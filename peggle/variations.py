@@ -19,6 +19,7 @@ Every function returns an exact Fraction unless its name or docstring says float
 
 import random
 from collections.abc import Callable
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import cache
 from math import ceil, comb, cos, exp, factorial, lgamma, log, log10, pi, sin
@@ -360,9 +361,18 @@ def elo_chance(gap: float) -> float:
     return 1 / (1 + 10 ** (-gap / 400))
 
 
-def elo_gap(p: float) -> float:
-    """The rating gap that gives winning chance p."""
-    return 400 * log10(p / (1 - p))
+def elo_gap(p: float | Fraction) -> float:
+    """The rating gap that gives winning chance p, rounded once to a float.
+
+    Use the exact odds and a decimal logarithm so the saved number does
+    not depend on the platform's last bit of log10.
+    """
+    chance = Fraction(p)
+    if not 0 < chance < 1:
+        raise ValueError("a finite Elo gap requires a chance strictly between zero and one")
+    odds = chance / (1 - chance)
+    with localcontext(prec=50):
+        return float(400 * (Decimal(odds.numerator) / odds.denominator).log10())
 
 
 def lead_for_gap(gap: float, alpha: float = 0.05) -> int:
@@ -596,7 +606,7 @@ def main() -> None:
     )
     print("Elo gaps (floating point): chance, lead needed for 5% error, its error, mean games,")
     print("and the shortest best-of-n with 95%")
-    for gap in (elo_gap(0.55), 50, 100, 200, 400):
+    for gap in (elo_gap(P55), 50, 100, 200, 400):
         p = elo_chance(gap)
         c = lead_for_gap(gap)
         worse, games = lead_float(p, c)

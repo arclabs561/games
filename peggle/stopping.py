@@ -219,6 +219,26 @@ def outcome(p: Fraction, cap: int, rule: Rule = verdict) -> Outcome:
     return Outcome(totals[1], totals[-1], totals[0], games)
 
 
+def best_at_cap(cap: int) -> tuple[int, Fraction]:
+    """Cutoff and chance of a verdict at the cutoff for a 5% symmetric test.
+
+    A player with more wins than the cutoff wins outright. Below it, the
+    player cannot win. At equal skill all records are equally likely. Give
+    each player 1/40 of the records, starting with the most wins. This
+    maximizes the chance of correctly naming a stronger player when the
+    length of the match carries no cost. See the proof in peggle.typ.
+    """
+    if cap < 1:
+        raise ValueError("the match needs at least one game")
+    remaining = Fraction(2**cap, 40)
+    for wins in range(cap, cap // 2, -1):
+        records = comb(cap, wins)
+        if records >= remaining:
+            return wins, remaining / records
+        remaining -= records
+    raise AssertionError("strict majorities account for at least a quarter of all records")
+
+
 def fixed_length(p: Fraction, n: int, rule: Rule = verdict) -> Outcome:
     """The same chances when the friends play exactly n games and look once."""
     totals = {1: Fraction(0), -1: Fraction(0), 0: Fraction(0)}

@@ -151,6 +151,8 @@ def test_match_format_numbers():
 def test_elo():
     assert abs(variations.elo_chance(400) - 10 / 11) < 1e-15
     assert abs(variations.elo_gap(0.55) - 34.86) < 0.01
+    assert variations.elo_gap(P55) == 34.86007028756006
+    assert variations.elo_gap(1 - P55) == -variations.elo_gap(P55)
     assert [variations.lead_for_gap(g) for g in (variations.elo_gap(0.55), 100, 200, 400)] == [
         15,
         6,

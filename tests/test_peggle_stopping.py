@@ -43,6 +43,32 @@ def test_other_rules_match_brute_force():
                 assert stopping.outcome(p, cap, rule) == brute_force(p, cap, rule)
 
 
+def test_best_at_cap_spends_five_percent_and_matches_ranked_records():
+    p = Fraction(11, 20)
+    for n in range(1, 10):
+        cutoff, draw = stopping.best_at_cap(n)
+        assert n // 2 < cutoff <= n and 0 < draw <= 1
+        records = [sum(seq) for seq in product((0, 1), repeat=n)]
+        decisions = [draw if k == cutoff else int(k > cutoff) for k in records]
+        assert 2 * sum(decisions) / len(records) == Fraction(1, 20)
+        chances = [stopping.path_chance(k, n, p) for k in records]
+        actual = sum(d * prob for d, prob in zip(decisions, chances, strict=True))
+        ranked = sorted(chances, reverse=True)
+        full, remainder = divmod(len(records), 40)
+        assert actual == sum(ranked[:full]) + Fraction(remainder, 40) * ranked[full]
+
+
+def test_waiting_beats_the_repeated_threshold_even_without_randomization():
+    from peggle import report
+
+    for n, cutoff in ((100, 60), (1000, 531)):
+        record = report.at_cap(n)
+        assert record["cutoff"] == cutoff
+        repeated = stopping.posterior_rule(stopping.STRICT[n])
+        first = stopping.outcome(Fraction(11, 20), n, repeated).first
+        assert first < record["without_draw"] < record["with_draw"]
+
+
 def test_bayes_factor_is_a_martingale_for_equal_players():
     for n in range(40):
         for k in range(n + 1):

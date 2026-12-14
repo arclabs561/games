@@ -11,7 +11,7 @@ simulation, for the tests.
 
 import json
 from fractions import Fraction
-from math import ceil, log, log10, sqrt
+from math import ceil, comb, log, log10, sqrt
 from pathlib import Path
 
 from peggle import peggle, stopping, variations
@@ -121,6 +121,18 @@ def strict() -> dict:
     return out
 
 
+def at_cap(cap: int) -> dict:
+    cutoff, draw = stopping.best_at_cap(cap)
+    certain = stopping.fixed_length(P55, cap, lambda k, n: int(k > cutoff)).first
+    tied = comb(cap, cutoff) * stopping.path_chance(cutoff, cap, P55)
+    return {
+        "cutoff": cutoff,
+        "draw": float(draw),
+        "without_draw": float(certain),
+        "with_draw": float(certain + draw * tied),
+    }
+
+
 def formats() -> dict:
     out = {}
     for n in (1, 3, 5, 7):
@@ -146,8 +158,9 @@ def formats() -> dict:
 
 def elo() -> dict:
     rows = []
-    for gap in (variations.elo_gap(0.55), 100, 200, 400):
-        p = variations.elo_chance(gap)
+    gap_55 = variations.elo_gap(P55)
+    for gap in (gap_55, 100, 200, 400):
+        p = float(P55) if gap == gap_55 else variations.elo_chance(gap)
         c = variations.lead_for_gap(gap)
         worse, games = variations.lead_float(p, c)
         rows.append([gap, p, c, worse, games, variations.fewest_best_of_float(p)])
@@ -157,7 +170,7 @@ def elo() -> dict:
     return {
         "rows": rows,
         "lead_constant": 400 * log10(19),
-        "gap_55": variations.elo_gap(0.55),
+        "gap_55": gap_55,
         "gap_400": {"worse": frac(worse), "games": frac(games), "games_value": float(games)},
         "scale_561": [p561, w561, g561],
     }
@@ -270,6 +283,7 @@ def results(quick: bool = False) -> dict:
             "far": {"10000": stopping.verdict_chance_float(stopping.bayes_factor_bounds(10_000))},
         },
         "strict": strict(),
+        "at_cap": {str(n): at_cap(n) for n in CAPS},
         "wald": {
             "lead": lead,
             "worse": float(worse),

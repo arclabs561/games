@@ -38,6 +38,7 @@ All results are exact unless marked.
 | Equal players, play until 95% sure, cap 100 | someone declared better with chance 0.528 | dynamic program over (wins, games)<!--raw-typst  (@tab-stop)--> |
 | Equal players, play until the Bayes factor reaches 20 | 0.0276 (N = 100); never more than 0.05 for any cap | dynamic program; Ville's inequality<!--raw-typst  (@prop-ville)--> |
 | Stricter posterior threshold that keeps it at 5% | 0.99704 (N = 100), 0.9987003 (N = 1,000) | bisection with the same dynamic program<!--raw-typst  (@tab-rules)--> |
+| Best chance of identifying the better player at p = 0.55, cap 100 | 16.76%, against 11.31% with the repeated stricter threshold | proof for symmetric rules with at most 5% false verdicts, randomization allowed and no cost for waiting<!--raw-typst  (@sec-cap)--> |
 | Better player (p = 0.55) wins a best-of-seven match | 0.608 | exact<!--raw-typst  (@tab-formats)--> |
 | "Play until one leads by 15", p = 0.55 | the worse player is declared better with chance 0.0470 | gambler's ruin<!--raw-typst  (@prop-ruin)--> |
 | Repeated binomial tests | 31 of 34 entries of Armitage, McPherson and Rowe (1969) agree to five decimals, the other three within 2·10<sup>−5</sup> | comparison with a published table<!--raw-typst  (@sec-check)--> |
@@ -78,7 +79,7 @@ All results are exact unless marked.
 
 - **The first-shooter edge in Peggle.** Who shoots first in a Peggle duel, and how large is that edge? The first-shooter edges here are assumed values, not measurements. Their size in actual duels, and whether it depends on the board, would need recorded duels.
 - **Drift and stopping.** A player whose chance rises from 0.45 to 0.55 halfway through 1,000 games is usually declared the worse player by the 95% rule. Does some rule that looks only at wins and games avoid this, or does it need the order of the games? For skill that changes smoothly, is there a stopping rule whose verdict keeps a clear meaning, such as "better over the last 100 games", with a guarantee like Ville's inequality?
-- **Other boundaries.** A threshold that changes with n could keep the 5% for equal players and declare the better player better more often at p = 0.55 than one fixed threshold does. Which boundary does this best for a given cap is not worked out here.
+- **Other boundaries.** Waiting until the cap and drawing lots at the cutoff maximizes the chance of a correct verdict at p = 0.55 under the 5% limit for equal players. If the threshold can change with the number of games but drawing lots is forbidden, which symmetric boundary does best?
 - **The Kiefer–Weiss test for 0.45 against 0.55.** Weiss gives a scheme for the test that minimizes the largest mean length over all p. Computing it with the dynamic program here, and comparing its length at p = 1/2 with the 225 games of Wald's test, is left undone.
 
 <!-- /shared -->

@@ -506,7 +506,7 @@ At $p = 0.55$ the Bayes factor rule wrongly favors the worse player only #pct(bf
 
 The Bayes factor rule is safe for every cap at once. When the cap is fixed in advance, the 95% rule can be made safe for equal players by asking for more certainty. The chance of a verdict between equal players falls as the threshold rises, and it changes only at thresholds equal to a posterior that occurs. So bisection, with the dynamic program at each step, finds the least strict threshold that keeps the chance at or below 5%. #let S1 = R.strict.at("100")
 #let S2 = R.strict.at("1000")
-The posterior must reach #S1.threshold with $N = 100$ and #S2.threshold with $N = 1000$; a threshold of 0.997037 or 0.9987002, a little lower, lets the chance pass 5%. Equal players are then declared unequal with chance #fix(S1.equal.at(0), 4) for both caps, exactly. These rules need #S1.wins_needed wins in 100 games, or #S2.wins_needed in 1,000. They spend the whole 5% within the cap, so at $p = 0.55$ they declare the better player better with chance #fix(S1.p55.at(0), 3) and #fix(S2.p55.at(0), 3), against #fix(O.at("bayes factor").p55.at("100").at(0), 3) and #fix(O.at("bayes factor").p55.at("1000").at(0), 3) for the Bayes factor rule, after #fix(S1.p55.at(2), 1) and #fix(S2.p55.at(2), 1) games on average (@tab-rules).
+The posterior must reach #S1.threshold with $N = 100$ and #S2.threshold with $N = 1000$; a threshold of 0.997037 or 0.9987002, a little lower, lets the chance pass 5%. Equal players are then declared unequal with chance #fix(S1.equal.at(0), 4) for both caps, exactly. These rules need #S1.wins_needed wins in 100 games, or #S2.wins_needed in 1,000. They spend nearly the whole 5% within the cap, so at $p = 0.55$ they declare the better player better with chance #fix(S1.p55.at(0), 3) and #fix(S2.p55.at(0), 3), against #fix(O.at("bayes factor").p55.at("100").at(0), 3) and #fix(O.at("bayes factor").p55.at("1000").at(0), 3) for the Bayes factor rule, after #fix(S1.p55.at(2), 1) and #fix(S2.p55.at(2), 1) games on average (@tab-rules).
 
 #figure(
   placement: top,
@@ -544,6 +544,20 @@ The posterior must reach #S1.threshold with $N = 100$ and #S2.threshold with $N 
   )),
   caption: [Four stopping rules: the posterior rule at 95% and at the thresholds that keep equal players' chance of a verdict at 5%, the Bayes factor rule and Wald's test. For equal players, the chance that someone is declared better and the mean number of games; for $p = 0.55$, the chances that the better or the worse player is declared better, and the mean number of games. Exact, by the dynamic program; the last row, with no cap, by the gambler's ruin.],
 ) <tab-rules>
+
+== Can waiting give more correct verdicts? <sec-cap>
+
+#let B1 = R.at_cap.at("100")
+#let B2 = R.at_cap.at("1000")
+Play all 100 games. Declare a player better with at least #(B1.cutoff + 1) wins. At exactly #B1.cutoff wins, draw lots and declare that player better with probability #pct(B1.draw, 2). Otherwise withhold judgment. The percentages here are rounded. At $p = 0.55$ the chance of a correct verdict rises from #pct(S1.p55.at(0), 2) for the repeated strict rule to #pct(B1.without_draw, 2) for waiting without the draw and #pct(B1.with_draw, 2) with it.
+
+*Why this is best.* Suppose that players are treated symmetrically and playing more games up to the cap carries no cost. Give each player at most a 2.5% chance of being declared better when they are equal. Imagine playing all $N$ games in advance. Any early decision can be reproduced by ignoring games after it.
+
+Between equals every particular record has probability $2^(-N)$. For a player with $p > 1 slash 2$, a particular record with $k$ wins has probability $p^k (1-p)^(N-k)$, increasing in $k$. Moving a little chance of a verdict from a record with fewer wins to one with more wins helps that player at no cost under equality. So assign verdicts from the most wins down. Use the same rule for the opponent. The two tails do not overlap, since either player wins a strict majority with probability at least a quarter under equality.
+
+For the win count $X$ under equality, choose the cutoff $k$ with $P(X > k) <= 0.025 <= P(X >= k)$. Above it declare the player better. At $k$ use the remaining allowance by drawing with probability
+$ (0.025 - P(X > k)) / P(X = k). $
+At 1,000 games this gives a cutoff of #B2.cutoff wins. For $p=0.55$ the best chance is #pct(B2.with_draw, 2), against #pct(S2.p55.at(0), 2) with the repeated rule. If an earlier decision has value of its own, the comparison changes.
 
 = Wald's test: play until someone leads by 15 <sec-wald>
 
