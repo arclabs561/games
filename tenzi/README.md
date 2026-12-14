@@ -2,7 +2,7 @@
 
 <!-- shared:summary -->
 
-You keep four sixes. On the next roll, five of the other dice come up twos. Switch to twos. In ten-die Tenzi, switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. Switching also gives the best chance of finishing by any deadline through roll 163. By then its chance of still rolling is below one in a trillion.
+You keep four sixes. On the next roll, five of the other dice come up twos. Switch to twos. In ten-die Tenzi, switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. For any number of fair dice with the same number of faces, keeping the largest group gives the best chance of finishing by every deadline under the one-face rule.
 
 <!-- /shared -->
 
@@ -10,7 +10,7 @@ You keep four sixes. On the next roll, five of the other dice come up twos. Swit
 
 *The first two turns of a seeded game. Shaded dice show the kept face and stay put; the rest are rolled again.*
 
-The analysis is written up in [`tenzi.pdf`](tenzi.pdf), with a narrow edition for phones in [`tenzi-phone.pdf`](tenzi-phone.pdf). Its section "A formula good to ten decimals" explains why H₁₀ / ln(6/5) + 1/2 is so close to the mean with the face named first, and compares the distribution with the MathFest slides of Bacinski and Pennings. "The race" has the race of 2 to 30 players against the slides, "The best strategy" the decision process, and "Is switching also best in a race?" the programs over deadlines.
+The analysis is written up in [`tenzi.pdf`](tenzi.pdf), with a narrow edition for phones in [`tenzi-phone.pdf`](tenzi-phone.pdf). Its section "A formula good to ten decimals" explains why H₁₀ / ln(6/5) + 1/2 is so close to the mean with the face named first, and compares the distribution with the MathFest slides of Bacinski and Pennings. "The race" has the race of 2 to 30 players against the slides, "The best strategy" the decision process, and "Is switching also best in a race?" the proofs for every deadline.
 
 ## Rules as modeled
 
@@ -35,7 +35,7 @@ All results are exact unless marked.
 | Mean turns, fixed face | 15.35 (median 14, most likely 12) | Markov chain on the number of matched dice<!--raw-typst  (@fig-turns)--> |
 | Mean turns, switching | 15.29 (15.2944) | the same<!--raw-typst  (@sec-switch)--> |
 | Best mean over all strategies | 15.29, switching's own | policy iteration with exact fractions, over every choice of dice to keep<!--raw-typst  (@sec-best)--> |
-| Largest chance of being done by turn t | switching's, for every t up to 163 | dynamic program over deadlines, in whole numbers<!--raw-typst  (@sec-deadline)--> |
+| Largest chance of being done by turn t | switching’s, for every t | proof for one face, exact inequalities for any keep with ten six-sided dice<!--raw-typst  (@sec-deadline)--> |
 | Mean turns, face named first | 16.56 (16.5648), standard deviation 6.83 | Markov chain, and in closed form<!--raw-typst  (@sec-named)--> |
 | The same mean, from a formula | H₁₀ / ln(6/5) + 1/2, within 4.18·10<sup>−10</sup> | proved, with a Fourier series for the difference; checked in 60-digit arithmetic<!--raw-typst  (@sec-harmonic)--> |
 | Games longer than 30 turns, fixed face | 3.3% | Markov chain |
@@ -53,7 +53,7 @@ All results are exact unless marked.
 <!-- shared:checks -->
 
 - Each exact mean lies inside the 95% interval of a seeded simulation of 100,000 games, and the race of four players inside that of 20,000 simulated races<!--raw-typst  (@tab-checks)-->. Each simulation draws its games from its own generator, with seeds 1 to 5 in `tenzi.SEEDS`, so the simulations share no random numbers and are independent checks.
-- The decision process agrees with value iteration over every ordered roll and every subset of dice to keep, on small games up to four dice on three faces. The deadline programs agree with brute force on small games.
+- The decision process agrees with value iteration over every ordered roll and every subset of dice to keep, on small games up to four dice on three faces. The deadline programs agree with brute force on small games. For ten six-sided dice they check both rules through turn 163. A separate check in `optimal.py` covers all deadlines by testing 90 possible keeps against 10 functions of the largest group.
 - `maximum.py` checks the harmonic-number formula and its Fourier remainder in 60-digit arithmetic.
 - Bacinski and Pennings report the same distribution with the first roll left out<!--raw-typst  (@sec-named)-->.
 - `report.py` writes every number quoted in the README and the paper to `results.json`. The tests recompute its exact parts and its simulations, and check that the README's shared sections are what `tools/sync_docs.py` writes from `docs/` and `results.json`, and that the committed figures are what `figures.py` draws. CI runs them.
@@ -69,10 +69,9 @@ All results are exact unless marked.
 
 <!-- shared:open -->
 
-- **A proof for every deadline.** Switching is best for every deadline up to turn 163, by computation. An argument that covers every deadline, and every number of dice and faces, is still missing.
 - **Speed.** The slides ask how much a faster player gains; in a lockstep race every player rolls at the same pace. Their chart of a player who rolls faster gives a jump of 0.0235 at equal speeds, about half the exact chance of a tie between two players, 0.048. Where does 0.0235 come from?
-- **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race bound assumes that the other players make their choices independently of our dice.
-- **Other sizes.** The same chain and decision process work for any number of dice and faces. For two to six dice on two to six faces, switching was best through the last deadline checked for each game.
+- **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race proof assumes that the other players make their choices independently of our dice.
+- **Mixed keeps.** If you may keep several faces, is switching still best at every deadline for every game size? The proof works for ten six-sided dice and for two to six dice with two to six faces. With ten eight-sided dice, the largest group on the next roll is bigger on average if you keep two pairs instead of one. That breaks the proof. Does it ever help you finish sooner?
 
 <!-- /shared -->
 
@@ -92,7 +91,7 @@ uv run python -m tenzi.figures   # the figures in figures/
 ## Files
 
 - `tenzi.py` computes the distributions and the race, runs the simulations, and writes `turns.csv` for the figure in `tenzi.pdf`.
-- `optimal.py` solves the decision process and the deadline programs, and checks both against brute force on small games.
+- `optimal.py` checks the inequalities for all deadlines. It also solves the decision process and the deadline programs and checks both against brute force on small games.
 - `maximum.py` checks the harmonic-number formula and its Fourier remainder.
 - `monte_carlo.py` simulates a million games while keeping the shortest and longest ones, and checks the Gumbel-max trick for sampling a die whose faces are not equally likely.
 - `report.py` writes `results.json`, every number that the README and `tenzi.typ` quote.

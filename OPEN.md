@@ -1,6 +1,6 @@
 # Open questions
 
-72 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
+71 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
 
 Each status comes from the question's wording, by the rules in the script's docstring. It guides the choice of what to work on next and is not itself a finding.
 
@@ -9,7 +9,7 @@ Each status comes from the question's wording, by the rules in the script's docs
 | blocked on data | 9 |
 | blocked on compute | 3 |
 | partly answered | 5 |
-| open | 55 |
+| open | 54 |
 
 | Game | Question | Status |
 |---|---|---|
@@ -75,10 +75,9 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Spot It](spot_it/README.md) | What is the largest maximal family of order 7 that is not a plane? Random searches found 37 cards, and Theorem 4 allows at most 47. | partly answered |
 | [Spot It](spot_it/README.md) | Does a plane of order 12, a deck of 157 cards, exist? It is the smallest order still open. | open |
 | [Spot It](spot_it/README.md) | Which two cards does a real box leave out? A card list of an actual box, with a license that allows checking it here, would settle it. | blocked on data |
-| [Tenzi](tenzi/README.md) | **A proof for every deadline.** Switching is best for every deadline up to turn 163, by computation. An argument that covers every deadline, and every number of dice and faces, is still missing. | open |
 | [Tenzi](tenzi/README.md) | **Speed.** The slides ask how much a faster player gains; in a lockstep race every player rolls at the same pace. Their chart of a player who rolls faster gives a jump of 0.0235 at equal speeds, about half the exact chance of a tie between two players, 0.048. Where does 0.0235 come from? | open |
-| [Tenzi](tenzi/README.md) | **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race bound assumes that the other players make their choices independently of our dice. | open |
-| [Tenzi](tenzi/README.md) | **Other sizes.** The same chain and decision process work for any number of dice and faces. For two to six dice on two to six faces, switching was best through the last deadline checked for each game. | open |
+| [Tenzi](tenzi/README.md) | **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race proof assumes that the other players make their choices independently of our dice. | open |
+| [Tenzi](tenzi/README.md) | **Mixed keeps.** If you may keep several faces, is switching still best at every deadline for every game size? The proof works for ten six-sided dice and for two to six dice with two to six faces. With ten eight-sided dice, the largest group on the next roll is bigger on average if you keep two pairs instead of one. That breaks the proof. Does it ever help you finish sooner? | open |
 | [Yahtzee](yahtzee/README.md) | Why Glenn's rule lists score 7.9 points more here than he reports. His tables leave open what a keep rule such as "Small straight" keeps, and whether a "tripleton" may be four of a kind. | partly answered |
 | [Yahtzee](yahtzee/README.md) | Which rules Kelly and Liese used, and whether exact rational arithmetic for the full game reproduces their fraction. | open |
 | [Yahtzee](yahtzee/README.md) | Whether a card can get closer than 9 points. The split of the sheet's loss suggests where to look: keeps that depend on more than the most common face, the longest run and the pairs. | open |

@@ -8,6 +8,7 @@ from pathlib import Path
 from statistics import mean, stdev
 
 from tenzi import maximum, tenzi
+from tenzi.optimal import check_convex_certificate, outcomes
 
 
 def test_first_roll():
@@ -116,6 +117,55 @@ def test_switching_is_optimal():
         assert values[(1,)] == values[()]  # one kept die is as good as a rerolled one
 
 
+def test_ten_dice_convex_certificate():
+    result = check_convex_certificate()
+    assert result == {
+        "keeps": 90,
+        "hinges": 10,
+        "monotone_checks": 100,
+        "convex_checks": 90,
+        "action_checks": 900,
+    }
+
+
+def test_certificate_includes_empty_keep_and_completed_state():
+    assert outcomes((), 2, 2) == {(2,): Fraction(1, 2), (1, 1): Fraction(1, 2)}
+    assert outcomes((2,), 2, 2) == {(2,): Fraction(1)}
+    assert check_convex_certificate(2, 2) == {
+        "keeps": 2,
+        "hinges": 2,
+        "monotone_checks": 4,
+        "convex_checks": 2,
+        "action_checks": 4,
+    }
+    assert check_convex_certificate(1, 2) == {
+        "keeps": 1,
+        "hinges": 1,
+        "monotone_checks": 1,
+        "convex_checks": 0,
+        "action_checks": 1,
+    }
+
+
+def test_mixed_keeps_require_more_than_stochastic_dominance():
+    def chance_of_four(keep):
+        return sum(
+            (probability for roll, probability in outcomes(keep, 10, 6).items() if roll[0] >= 4),
+            Fraction(0),
+        )
+
+    # Retaining both triples makes a group of four more likely on the next
+    # roll. Convex functions of the largest group still favor the pure keep.
+    assert chance_of_four((3, 3)) - chance_of_four((3,)) == Fraction(889, 23328)
+
+
+def test_largest_group_can_favor_a_mixed_keep_with_eight_faces():
+    def expected_largest(keep):
+        return sum(roll[0] * p for roll, p in outcomes(keep, 10, 8).items())
+
+    assert expected_largest((2, 2)) - expected_largest((2,)) == Fraction(30245, 8388608)
+
+
 def test_by_turn_matches_brute_force_on_small_games():
     from tenzi import optimal
 
@@ -187,6 +237,7 @@ def test_small_games_switching_is_best_for_every_deadline():
 
     for dice in range(2, 7):
         for faces in range(2, 7):
+            optimal.check_convex_certificate(dice, faces)
             for any_dice in (False, True):
                 assert not optimal.by_turn(dice, faces, any_dice)[1]
 

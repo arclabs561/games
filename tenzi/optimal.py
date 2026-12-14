@@ -15,8 +15,10 @@ on small games by value iteration over every ordered roll and every subset of di
 
 `by_turn` asks a stronger question: does switching also give the largest chance of being done
 by turn t, for every t at once? A finite-horizon dynamic program per t, in whole numbers,
-says yes for ten dice up to the turn where that chance is within 10^-12 of 1. A strategy that
-is best for every deadline is best for any race (see tenzi.typ). `brute_force_by_turn` checks
+says yes for ten dice up to the turn where that chance is within 10^-12 of 1. The proof in tenzi.typ
+covers every deadline for the one-face rule. Even with mixed keeps allowed, the exact
+inequalities in `check_convex_certificate` suffice for every deadline on ten six-sided dice.
+This settles lockstep races against independent opponents. `brute_force_by_turn` checks
 the program on small games over every ordered roll and every subset of dice.
 
     uv run python -m tenzi.optimal
@@ -171,6 +173,67 @@ def brute_force(dice: int, faces: int, tol: float = 1e-13) -> float:
             return 1 + sum(value.values()) / len(rolls)
 
 
+def check_convex_certificate(dice: int = 10, faces: int = 6) -> dict[str, int]:
+    """Check a sufficient condition for switching to be optimal at every deadline.
+
+    An increasing convex function on {0, ..., dice} is a constant plus a
+    nonnegative combination of the hinges h_j(m) = max(m - j, 0). Check that
+    the transition after keeping k matching dice preserves this cone, and
+    that no mixed keep beats the choice to retain only its largest
+    group on any hinge. This finite certificate implies the deadline claim by
+    induction, starting with the completion indicator h_(dice-1).
+
+    All comparisons use exact fractions. A failed inequality raises
+    AssertionError with its inputs. A pass certifies these dice and faces;
+    it does not assert that the inequalities hold for every game size.
+    """
+    if not __debug__:
+        raise RuntimeError("The certificate requires assertions enabled.")
+    pure = [() if k == 0 else (k,) for k in range(dice + 1)]
+    # Includes keeping nothing. Keeping all dice is the absorbing completion
+    # case when they match; otherwise it is excluded by keeps().
+    allowed = [keep for total in range(dice) for keep in partitions(total, faces)]
+    transitions = {keep: outcomes(keep, dice, faces) for keep in {*pure, *allowed}}
+    for keep, distribution in transitions.items():
+        assert sum(distribution.values(), Fraction(0)) == 1, ("normalization", keep)
+
+    def hinge_values(keep: Counts) -> tuple[Fraction, ...]:
+        return tuple(
+            sum(
+                (
+                    probability * max(roll[0] - j, 0)
+                    for roll, probability in transitions[keep].items()
+                ),
+                Fraction(0),
+            )
+            for j in range(dice)
+        )
+
+    values = {keep: hinge_values(keep) for keep in transitions}
+    monotone_checks = convex_checks = action_checks = 0
+    for j in range(dice):
+        for k in range(dice):
+            gap = values[pure[k + 1]][j] - values[pure[k]][j]
+            assert gap >= 0, ("monotone", k, j, gap)
+            monotone_checks += 1
+        for k in range(dice - 1):
+            gap = values[pure[k + 2]][j] - 2 * values[pure[k + 1]][j] + values[pure[k]][j]
+            assert gap >= 0, ("convex", k, j, gap)
+            convex_checks += 1
+        for keep in allowed:
+            largest = keep[0] if keep else 0
+            gap = values[pure[largest]][j] - values[keep][j]
+            assert gap >= 0, ("action", keep, j, gap)
+            action_checks += 1
+    return {
+        "keeps": len(allowed),
+        "hinges": dice,
+        "monotone_checks": monotone_checks,
+        "convex_checks": convex_checks,
+        "action_checks": action_checks,
+    }
+
+
 def by_turn(
     dice: int = 10, faces: int = 6, any_dice: bool = False, within: Fraction = Fraction(1, 10**12)
 ) -> tuple[list[Fraction], list[tuple[int, Counts, list[Counts]]]]:
@@ -263,6 +326,7 @@ def main() -> None:
     print("  " + ", ".join(f"{k}: {float(values[(k,) if k else ()]):.3f}" for k in range(10)))
     print(f"  as a fraction, the optimal mean is {best}")
 
+    print("\nAll deadlines, ten six-sided dice:", check_convex_certificate())
     print("\nBest chance of being done by turn t, one finite-horizon program per t:")
     for any_dice in (False, True):
         chances, worse = by_turn(any_dice=any_dice)

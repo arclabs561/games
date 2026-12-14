@@ -140,6 +140,7 @@ def results(quick: bool = False) -> dict:
         },
         "deadline": {
             "last": len(chances),
+            "certificate": optimal.check_convex_certificate(),
             "switching_best": not worse and not any_worse and chances == any_chances,
             "chances": {str(t): float(chances[t - 1]) for t in DEADLINES},
         },

@@ -251,7 +251,7 @@ With $n$ players who roll together, the game ends on the first turn on which som
 #figure(
   placement: auto,
   text(10.5pt, table(
-    columns: 7, align: right, stroke: none, inset: (x: 5pt, y: 3.5pt),
+    columns: 7, align: right, stroke: none, inset: (x: if phone { 2pt } else { 5pt }, y: 3.5pt),
     table.hline(),
     table.header([players], [winning turn], [slides], [P(tie)], [one die left], [slides], [switching]),
     table.hline(stroke: 0.5pt),
@@ -287,11 +287,42 @@ These fall as $k$ grows, so keeping more is always better, and every other keep 
 
 = Is switching also best in a race? <sec-deadline>
 
-A race rewards finishing before the others, not finishing in few turns on average. A strategy with a slightly larger mean could still finish by turn 10 more often. So fix a deadline $t$ and ask for the largest chance of being done by turn $t$. It solves a finite-horizon program. Let $V_0("roll")$ be 1 if all ten dice match and 0 otherwise, and let $V_s ("roll")$ be the largest, over the keeps allowed after the roll, of $sum P("keep" -> "next") V_(s - 1)("next")$. The best chance of being done by turn $t$ is then the average of $V_(t - 1)$ over the first roll. The values are whole numbers divided by $6^(10 s)$, so `optimal.py` computes them exactly with whole numbers, for every $s$ and every one of the #R.optimal.kinds_of_roll kinds of roll.
+A race rewards finishing before the others, not finishing in few turns on average. A strategy with a slightly larger mean could still finish by turn 10 more often. So fix a deadline $t$ and ask for the largest chance of being done by turn $t$. *Switching gives the best chance at every deadline.* The proof for the usual rule works for any number of independent fair dice with the same number of faces.
 
-*From the start, switching gives the best chance of finishing by any turn through #R.deadline.last*, both when the kept dice must share one face and when any dice may be kept. Turn #R.deadline.last is where the chance of being done reaches $1 - 10^(-12)$, so after it no strategy can gain more than $10^(-12)$. The best chance of being done by turn 5, 10, 14, 20 and 30 is #("5", "10", "14", "20", "30").map(t => fix(R.deadline.chances.at(t), 4)).join(", ", last: " and "), and these are the switching strategy's own chances. On small games, up to four dice on three faces, the program agrees with value iteration over every ordered roll and every subset of dice to keep. In every game of two to six dice on two to six faces, switching is again best through the last deadline checked for that game.
+== One face
 
-To win a lockstep race outright, you have to finish before the first opponent does. Suppose the opponents roll independently of you and make their choices without using your dice. Fix their rolls and choices. If the first opponent finishes on turn $tau$, your deadline is $tau - 1$. If a tie counts as a win, your deadline is $tau$. In either case, switching is optimal for deadlines through #R.deadline.last. For any later deadline, its chance of still rolling is already below $10^(-12)$. Averaging over the opponents' finishing times gives the same bound on what any other strategy could gain, even one that watches the opponents or counts a tie as half a win.
+Suppose you keep $j$ dice showing A. Would keeping one more A help? Roll all the remaining dice except one. Compare setting that last die to A with setting it to some other face B. Fix a target $r$ for the size of the largest group.
+
+An A succeeds where a B fails precisely when A has $x = r - 1$ dice, B has $y < x$, and all other groups have fewer than $r$ dice. Swapping the total counts of A and B gives the opposite case. Which is more likely?
+
+Of the $x$ dice showing A, $j$ were kept. If $y < j$, the swapped case is impossible. Otherwise, with the other counts fixed, the multinomial probabilities are proportional to
+$ 1 / ((x-j)! y!) quad "and" quad 1 / ((y-j)! x!). $
+The first is at least as likely, since $x! / (x-j)! >= y! / (y-j)!$. So setting the die to A is at least as good as setting it to any B. Averaging over its faces shows that keeping the extra A is at least as good as rolling it.
+
+This works for every target $r$, hence for every increasing payoff on the largest group. Such a payoff is its initial value plus a sum of target indicators weighted by its successive increases. With no rolls left the payoff is the indicator that all dice match. If the best chance with one fewer roll left is increasing in the largest group, the comparison says to keep the whole largest group. The resulting chance is again increasing in its size. This proves the claim by induction, including ties.
+
+== Several faces
+
+Allowing mixed keeps changes the argument. With ten six-sided dice, keeping two triples gives a better chance of reaching four on the next roll than keeping one triple. Finishing requires ten, though, and the following smaller class of payoffs suffices.
+
+For $j = 0, dots, 9$ let $h_j(m) = max(m-j, 0)$, where $m$ is the largest group. Every increasing convex payoff on $0, dots, 10$ is a constant plus a nonnegative combination of these functions. The first coefficient is the first increase in the payoff, and the rest are the changes in successive increases. The payoff with no rolls left is $h_9$.
+
+For each $h_j$, `optimal.py` averages the payoff after the next roll using exact fractions. Call the average $F_j(k)$ when keeping $k$ dice of one face, including $k=0$ for a fresh roll and $k=10$ for a finished game. The check gives two facts.
+
++ For each $j$, the successive differences of $F_j$ are nonnegative and nondecreasing.
++ For every keep with largest group $k$, the average is at most $F_j(k)$. The check covers all #R.deadline.certificate.keeps ways of keeping fewer than ten dice, up to renaming faces.
+
+Both facts carry over to every increasing convex payoff by addition. If the largest group on the table is $m$, any keep has $k <= m$. Keeping all $m$ matches therefore maximizes the average, and the result is again increasing and convex in $m$. Induction now covers every deadline under this rule too.
+
+== A direct check
+
+A separate program checks one deadline at a time. Let $V_0("roll")$ be 1 if all ten dice match and 0 otherwise, and let $V_s ("roll")$ be the largest, over the keeps allowed after the roll, of $sum P("keep" -> "next") V_(s - 1)("next")$. The best chance of being done by turn $t$ is then the average of $V_(t - 1)$ over the first roll. The values are whole numbers divided by $6^(10 s)$, so `optimal.py` computes them exactly with whole numbers, for each $s$ tested and every one of the #R.optimal.kinds_of_roll kinds of unfinished roll.
+
+The program agrees with switching under both rules through turn #R.deadline.last, when the chance of still rolling first falls below $10^(-12)$. The best chance of being done by turn 5, 10, 14, 20 and 30 is #("5", "10", "14", "20", "30").map(t => fix(R.deadline.chances.at(t), 4)).join(", ", last: " and "), and these are the switching strategy's own chances. On small games, up to four dice on three faces, the program agrees with value iteration over every ordered roll and every subset of dice to keep. In every game of two to six dice on two to six faces, switching is again best through the last deadline checked for that game.
+
+== Back to the race
+
+To win a lockstep race outright, you have to finish before the first opponent does. Suppose the opponents roll independently of you and make their choices without using your dice. Fix their rolls and choices. If the first opponent finishes on turn $tau$, your deadline is $tau - 1$. If a tie counts as a win, your deadline is $tau$. Switching meets either deadline as often as any strategy can, even one that watches the opponents. Giving half credit for a tie averages the two chances. Averaging over the opponents’ finishing times preserves the result.
 
 = Checks
 
