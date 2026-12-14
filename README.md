@@ -4,7 +4,7 @@ Questions about games and puzzles, answered with code.
 
 | Game | One result | Folder |
 |---|---|---|
-| **Boggle** | On 15,000 simulated boards, “toe” appeared more often than any other word, on 19.1% of boards. | [`boggle/`](boggle) |
+| **Boggle** | With the New Boggle dice rolled and placed uniformly, “toe” appears on 19.0966% of boards. No other word in the ENABLE list is as likely. | [`boggle/`](boggle) |
 | **Cannonballs** | Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball. | [`cannonballs/`](cannonballs) |
 | **Chess** | When does a new blitz rating lose its question mark? Of 963 Lichess newcomers followed for at least 30 games, 960 crossed the estimated cutoff. Among those 960 the median was 11 games. | [`chess_ratings/`](chess_ratings) |
 | **Codenames** | Can you guess what someone else picked? Given the clue and the words left on the board, gpt-oss-120b matched the player on 358 of 551 single-pick turns in 68 held-out games. | [`codenames/`](codenames) |
@@ -19,7 +19,7 @@ Questions about games and puzzles, answered with code.
 | **Peggle** | Win six games out of ten. If each game has the same independent win probability and all win rates started equally plausible, the chance that yours exceeds one half is 743/1024, about 73%. | [`peggle/`](peggle) |
 | **Pokémon** | How many attacking types cover all 18 defending types for super-effective damage? Counting every set gives ten ways with seven types and none with six. | [`pokemon/`](pokemon) |
 | **Spot It** | One symbol appears only six times on the 55 cards. It goes on both missing cards. The other symbol counts and which pairs appear together determine the rest. | [`spot_it/`](spot_it) |
-| **Tenzi** | Is it worth switching which face you keep? In the ten-die game the best switching strategy averages 15.29 rolls, against 15.35 when you stick with your first choice. | [`tenzi/`](tenzi) |
+| **Tenzi** | Keep the largest group after every roll. This gives the best chance of finishing by any deadline and takes 15.29 rolls on average with ten six-sided dice. | [`tenzi/`](tenzi) |
 | **Yahtzee** | Give each player their own dice and scorecard. A player aiming for the highest average score beats the eight-rule cheat sheet in 57.03% of games. Counting both score distributions includes ties. | [`yahtzee/`](yahtzee) |
 | **Yu-Gi-Oh!** | Going second in a 40-card deck with 12 starters and 12 separate hand traps, you have a trap for the opponent’s first turn and a starter by your own first draw 75.69% of the time. | [`yugioh/`](yugioh) |
 
