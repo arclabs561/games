@@ -16,7 +16,7 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 
 | Result | How it is known |
 |---|---|
-| "toe" is the most common word, on 19.1% of boards (18.5% to 19.7%). | Simulated |
+| "toe" is the most likely word in `enable1.txt`, with chance 19.096567% under uniform placement and fair independent face rolls. | Exact probability; every other word is counted or bounded below it |
 | A board holds 97.8 words and 140 points on average; the best of the 15,000 boards scores 969. | Simulated |
 | Of the 172,723 different words of three or more letters in `enable1.txt`, 160,719 can appear on some board with these cubes and 12,004 cannot. | Exact, by matching faces to cubes; a board is built for every possible word |
 | Of the 131,552 words that no sampled board showed, 12,004 are impossible and 119,548 are possible but rare. | Exact split of a simulated set |
@@ -35,6 +35,39 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 **Which words are possible.** A word is possible if some shake of the cubes shows it along some path. Split it into faces, with "qu" as one face; a q followed by any other letter cannot be spelled. If each face can be given a different cube that carries it, lay those cubes along the path that runs through all 16 slots row by row, turning at each end. Each slot on that path neighbors the one before, so the word reads along it. If no such choice exists, no board shows the word. So only the matching of faces to cubes matters, not where the cubes land. When there is no matching, Hall's theorem gives a reason: some set of faces is needed more often than there are cubes carrying any of them. With the new cubes, 2,313 words are too long (more than 16 faces), 2,050 need two b's (only A B B J O O has a b), and 1,940 need two f's. The new set puts its only F and only K on one cube, so no word with an f and a k appears; the classic set has each of them on two cubes.
 
 The tests compare `possible` with a search over every choice of cubes on random small sets, check each reason against the cube counts, and check on a sample of words that the board `witness_board` builds can be rolled and that the solver finds the word on it. A run over every possible word, for both cube sets and both word lists, found each one on its board.
+
+## Which word is most likely?
+
+**TOE** is the likeliest word to appear. With the New Boggle cubes, it appears with exact probability 3932205375797791 / 20591163668275200, about 19.096567%. The calculation assumes that all placements of the sixteen cubes are equally likely and each cube independently shows one of its six faces. These are the five most likely entries of at least three letters in this copy of `enable1.txt`.
+
+| Word | Chance of appearing |
+|---|---:|
+| toe | 19.096567% |
+| tee | 18.787487% |
+| net | 17.842207% |
+| ten | 17.842207% |
+| tea | 17.671650% |
+
+NET and TEN tie because a path can be read backward. The simulated 19.1% for TOE, from 15,000 boards, agrees with the exact count.
+
+**Count boards once.** Fix the squares showing T and O. An E completes TOE if it neighbors an O that itself neighbors a T.
+
+Suppose r squares are unoccupied and c of them complete TOE. Placing e copies of E succeeds in exactly
+
+$$
+\binom{r}{e}-\binom{r-c}{e}
+$$
+
+ways. This counts a board once even when several paths spell the word. Enumerate the 3<sup>16</sup> disjoint placements of T and O, then weight each letter total by how many face rolls produce it. Conditional on those totals, each placement of the letters is equally likely. Repeated letters need separate counts. For TEE, an E beside another E must neighbor a T. Qu remains one face.
+
+**Bound every longer word.** All 972 three-letter entries are counted exactly. A longer word cannot be more likely than any of its consecutive three-face windows, even when that window is not a word. The least of those exact chances bounds 169,411 longer entries. The other 2,340 longer entries cannot fit on the board or contain a Q without its U. The largest bound is 17.253557%, for ATES and SETA, below TEA's exact chance. This establishes the top five across all 172,723 entries of at least three letters, while leaving the exact chances of longer words uncomputed.
+
+`word_probability.py` writes the exact fractions and bounds to [`results/word-probabilities.json`](results/word-probabilities.json). Tests compare the counts with the word finder on every small board, enumerate every roll and placement of four two-faced dice, and regenerate the result file.
+
+```bash
+uv run --group boggle python -m boggle.word_probability
+uv run --group boggle pytest tests/test_boggle_word_probability.py
+```
 
 ## Word lists
 
@@ -89,6 +122,7 @@ Searches from random boards find higher-scoring boards than Boyan's. `anneal.c` 
 - `board.py` has the cubes, the board, the word search and the sampler.
 - It also has the test of which words are possible, the roll counts, and hill climbing.
 - `figures.py` draws boards for the notebook and writes the three SVGs here.
+- `word_probability.py` counts short-word chances and bounds every longer dictionary entry.
 - `anneal.c` and `anneal.py` score boards fast and search 5 by 5 boards; `results/` holds every search and the summary.
 
 The notebook and the tests import both modules.
@@ -106,7 +140,7 @@ uv run pytest tests/test_boggle.py    # about a minute
 
 - **Findability and cancellation.** Whether a player finds a word, and whether an opponent finds it too, needs an experiment with people; the post describes one.
 - **Unseen words.** The exact count of possible words lets estimators of the number of unseen words (Good and Turing, Chao) be scored against the truth. That has not been done.
-- **Exact board probability of a word.** The chance of a whole board is a permanent. The chance that a board shows a given short word, such as "toe", is a finite sum over where the cubes carrying its letters land, but the paths overlap and the sum needs inclusion and exclusion. Only the simulated value is known here.
+- **Exact chances of longer words.** Words using three faces, and two-face words containing Qu, can now be counted exactly. Longer words have upper bounds from their three-face windows. Their exact board probabilities have not been computed.
 - **Other editions.** Big Boggle (5 by 5) and Super Big Boggle (6 by 6) have other cubes and minimum lengths. The published listings of the 5 by 5 set disagree on one cube.
 - **The best 5 by 5 board.** 1,920 searches found nothing above 10,397 points, Vanderkam's board. Whether any 5 by 5 board scores more is open: no bound is published, and branch and bound as for 4 by 4 boards is estimated at a billion CPU years. Longer searches, or a pool of boards climbed together as in Vanderkam's search, might find more.
 - **The best board for `enable1.txt`.** Vanderkam's proof is for ENABLE2K. Whether `perslatgsineters` is also best for `enable1.txt` has not been checked.

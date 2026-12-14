@@ -1,0 +1,181 @@
+{
+  "model": "New Boggle, independent uniform faces and uniform placement of all 16 dice",
+  "dictionary_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+  "cube_faces": [
+    [
+      "a",
+      "a",
+      "e",
+      "e",
+      "g",
+      "n"
+    ],
+    [
+      "a",
+      "b",
+      "b",
+      "j",
+      "o",
+      "o"
+    ],
+    [
+      "a",
+      "c",
+      "h",
+      "o",
+      "p",
+      "s"
+    ],
+    [
+      "a",
+      "f",
+      "f",
+      "k",
+      "p",
+      "s"
+    ],
+    [
+      "a",
+      "o",
+      "o",
+      "t",
+      "t",
+      "w"
+    ],
+    [
+      "c",
+      "i",
+      "m",
+      "o",
+      "t",
+      "u"
+    ],
+    [
+      "d",
+      "e",
+      "i",
+      "l",
+      "r",
+      "x"
+    ],
+    [
+      "d",
+      "e",
+      "l",
+      "r",
+      "v",
+      "y"
+    ],
+    [
+      "d",
+      "i",
+      "s",
+      "t",
+      "t",
+      "y"
+    ],
+    [
+      "e",
+      "e",
+      "g",
+      "h",
+      "n",
+      "w"
+    ],
+    [
+      "e",
+      "e",
+      "i",
+      "n",
+      "s",
+      "u"
+    ],
+    [
+      "e",
+      "h",
+      "r",
+      "t",
+      "v",
+      "w"
+    ],
+    [
+      "e",
+      "i",
+      "o",
+      "s",
+      "s",
+      "t"
+    ],
+    [
+      "e",
+      "l",
+      "r",
+      "t",
+      "t",
+      "y"
+    ],
+    [
+      "h",
+      "i",
+      "m",
+      "n",
+      "qu",
+      "u"
+    ],
+    [
+      "h",
+      "l",
+      "n",
+      "n",
+      "r",
+      "z"
+    ]
+  ],
+  "dictionary_words_at_least_three_letters": 172723,
+  "three_letter_words": 972,
+  "three_letter_positive_probability": 956,
+  "top_five": [
+    {
+      "word": "toe",
+      "probability": "3932205375797791/20591163668275200",
+      "percent": 19.096567047622173
+    },
+    {
+      "word": "tee",
+      "probability": "3837859291261/20427741734400",
+      "percent": 18.78748684588128
+    },
+    {
+      "word": "net",
+      "probability": "183695902143101/1029558183413760",
+      "percent": 17.8422069876625
+    },
+    {
+      "word": "ten",
+      "probability": "183695902143101/1029558183413760",
+      "percent": 17.8422069876625
+    },
+    {
+      "word": "tea",
+      "probability": "2911038706938539/16472930934620160",
+      "percent": 17.671650045108763
+    }
+  ],
+  "longer_word_certificate": {
+    "longer_words": 171751,
+    "method_counts": {
+      "bounded_by_three_consecutive_faces": 169411,
+      "invalid_q_or_more_than_16_faces": 2340
+    },
+    "distinct_triplets_up_to_reversal": 4523,
+    "maximum_longer_word_bound": "63948745513821667/370640946028953600",
+    "maximum_longer_word_bound_percent": 17.253556629122716,
+    "words_attaining_maximum_bound": [
+      "ates",
+      "seta"
+    ],
+    "unresolved": []
+  },
+  "unique_most_probable_word_certified": true,
+  "top_five_for_entire_dictionary_certified": true
+}
