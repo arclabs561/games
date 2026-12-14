@@ -78,7 +78,7 @@ Guessing results are shares of turns where the guess is the person's word; givin
 | Population pick minus first choice, two language-model guessers | −0.020 (−0.096 to 0.055), no detectable difference | played out once per clue, 998 boards; Holm over two tests; plan C11 | [c11](results/c11.md) |
 | GRPO-trained Qwen3.5-2B minus the feature policy | −0.107 (−0.162 to −0.057); a collapsed run | exact, 200 boards, three seed pairs; plan C7 | [c7](results/c7.md) |
 | A higher assassin cost never raises the largest best count | holds | proved | [mathematics](results/mathematics.md) |
-| The value of asking for n words has a single peak in n | holds on 267,237 clues and 100,000 random weightings | checked by computer, not proved | [mathematics](results/mathematics.md) |
+| Can asking for more words help after the value drops? | No for a fixed clue and one Luce guesser with fixed weights and costs | proof and a counterexample for two guessers averaged together | [single peak](results/single-peak.md) |
 
 ## How the results are checked
 
@@ -180,7 +180,7 @@ On the 998 boards where both models answered both clues, the population pick P s
 
 ## The best count
 
-If the assassin's cost rises, the largest best count does not rise; the proof is the simplest case of Topkis's monotonicity theorem. In every case checked, the value of asking for n words rises and then falls in n, but that is not proved. Detail: [mathematics.md](results/mathematics.md).
+If the assassin's cost rises, the largest best count does not rise; the proof is the simplest case of Topkis's monotonicity theorem. For one fixed clue and Luce guesser with fixed weights and costs, you can [stop raising the count at the first decrease](results/single-peak.md). Averaging two guessers can make the value rise again. See [the turn calculation](results/mathematics.md).
 
 ## Data
 
@@ -207,7 +207,6 @@ Only Cultural Codes and EAT are used in the numbers above. Prompts, replies, ada
 
 ## Open questions
 
-- Does the single-peak property of the value of a turn hold for every weighting?
 - Why does a better model of human guesses not make a better giver? The linear maps gave fewer words per clue on 100 boards, without intervals, and the LoRA encoder shows no detectable difference.
 - Does population training add anything over a count of one when the rule is a preregistered baseline, and do C3's policies or the count-1 rule do better than self-play with language-model guessers or with people?
 - Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers.

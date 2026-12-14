@@ -48,6 +48,23 @@ def test_recursion_matches_every_ordered_sequence():
             assert np.allclose(fast.first_wrong[k], slow.first_wrong[k])
 
 
+def test_single_peak_can_tie_and_averaging_can_create_a_valley():
+    kinds = (TEAM, TEAM, TEAM, ASSASSIN)
+    # With equal weights and cost two, the second pick breaks even.
+    equal = turn_odds(np.ones(4), kinds, 3)
+    scores = [equal.value(n, {ASSASSIN: 2})[0] for n in range(4)]
+    assert scores == pytest.approx([0, 0.25, 0.25, 0])
+
+    weights = np.array([[100, 0.001, 0.001, 1], [100, 100, 100, 1]])
+    odds = turn_odds(weights, kinds, 3)
+    ratios = odds.all_team[1:] / odds.all_team[:-1]
+    assert np.all(np.diff(ratios, axis=0) < 0)
+    values = np.array([odds.value(n, {ASSASSIN: 3}) for n in range(1, 4)])
+    assert np.all(np.diff(values[:, 0]) < 0)
+    assert np.all(np.diff(values[:, 1]) > 0)
+    assert values.mean(axis=1) == pytest.approx([0.973554, -0.019182, 0.454050], abs=1e-6)
+
+
 def test_one_pick_is_the_team_share_of_the_weight():
     w = np.array([3.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0])
     odds = turn_odds(w, KINDS, 1)
