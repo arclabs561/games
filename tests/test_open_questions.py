@@ -21,6 +21,7 @@ def test_headings_that_count():
     assert oq.is_open_heading("Questions left open")
     assert not oq.is_open_heading("Yu-Gi-Oh! opening hands")
     assert not oq.is_open_heading("Reopened")
+    assert not oq.is_open_heading("Following up the eight levels left open by the survey")
 
 
 def test_bullets_under_the_section_only():

@@ -1,6 +1,6 @@
 # Open questions
 
-79 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
+74 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
 
 Each status comes from the question's wording, by the rules in the script's docstring. It guides the choice of what to work on next and is not itself a finding.
 
@@ -9,7 +9,7 @@ Each status comes from the question's wording, by the rules in the script's docs
 | blocked on data | 10 |
 | blocked on compute | 3 |
 | partly answered | 6 |
-| open | 60 |
+| open | 55 |
 
 | Game | Question | Status |
 |---|---|---|
@@ -46,10 +46,6 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Erase](erase/README.md) | Can the seven-card base of the big-hands theorem be proved by hand? Find a short reason why seven nonzero cards outside the two families make 10 using all their cards, apart from 1 6 6 7 7 7 7. The induction handles sizes nine through forty once the seven- and eight-card bases are known. | open |
 | [Escape Velocity Nova](ev_nova/README.md) | Which other story changes move the best route? The starting map and the New Ireland rescue are checked above. Disasters, hypergates and wormholes could change prices or distances. | open |
 | [Escape Velocity Nova](ev_nova/README.md) | Do special commodity prices and rank discounts change which route pays best? Check them in a running copy of EV Nova. | blocked on data |
-| [FreeCell](freecell/README.md) | **A search in layers.** Cards never leave a foundation, so the four foundation heights only grow. Solver C (`solver_c.c`) groups positions by their foundations and searches one group at a time, in order of cards home. A group is complete when its turn comes, since every position that can enter it has fewer cards home. Only that group is held in memory, and positions waiting for a later group go to files when memory runs short. A group can be split further. In each dealt column, the cards still in their dealt places end in a run where each card fits on the one below it. Where that run starts never rises: a card returns to its dealt place only by fitting on the card below, which lengthens the run. So a group and the eight starting points together also only move one way. This split cut the largest group of deal 11982 from 39,573 positions to 1,936. Solver C writes a position in about 120 bits relative to the deal: how many of each column's dealt cards are still in place, then one bit per card for the suit of each run card, since a run card is one rank lower and of the other color than the card below it. | open |
-| [FreeCell](freecell/README.md) | **Two counts.** Solver B gained the same plan by layers, written in its own code with its own positions, moves and safe-card rule. On a lost level both list every reachable position, so their counts must be equal. They are, layer by layer, on every lost level counted by both, and both agree with Solver B's depth-first count on the small decks and on deal 11982. | open |
-| [FreeCell](freecell/README.md) | **Wins.** Solver C can also search the group with most cards home first. Every waiting position keeps its parent, and a group's search can be run again to find a path within it, so a win ends with a line of single-card moves. `rules.replay` checks each line. | open |
-| [FreeCell](freecell/README.md) | **Horne's rule.** Fish's solvers play a card of rank r home when the foundations of the other color are at r − 2 or more and the other one of its color at r − 3 or more. This plays more cards home than the rule here. It is safe too: in any winning line, a card of the other color that would be placed on it goes home instead, since its foundation is at r − 2; a card placed on that one goes home too, since its foundation is at r − 3; and nothing of rank r − 3 of the other color is left out to go on top. Both layered solvers have it as an option. On deals 1 to 400 with one free cell the two rules give the same verdict on all 308 lost deals, and the counts differ on 31, where the two layered solvers again agree. | open |
 | [FreeCell](freecell/README.md) | **The four open levels.** Deals 13167 and 13599 with one free cell (won in the published list), 24966 with one (lost) and 982 with two (lost) are still undecided. Split into groups, their largest group of positions held more than 32 GB could store. Fish (2012) decided 982 on a machine with 512 GB. A disk-backed table for the largest group, or a finer split of it, could decide them here. | blocked on compute |
 | [FreeCell](freecell/README.md) | **A short certificate with free cells.** No proof that 11982 is lost avoids listing positions. Sells (2026) tried counting free places at the moment a stuck card must move; he found that it fails once a column can be emptied. With a free cell, the only certificate here is the fence. A short argument like the stuck-card set would need to bound how long cards can stay in free cells. | partly answered |
 | [FreeCell](freecell/README.md) | **Deals with no frozen card.** In 27 lost deals of the survey every card moves in some line, and deal 27708 with one free cell is another. What makes deal 8927 lost with three free cells? | open |
@@ -89,6 +85,5 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Yahtzee](yahtzee/README.md) | Whether a card can get closer than 9 points. The split of the sheet's loss suggests where to look: keeps that depend on more than the most common face, the longest run and the pairs. | open |
 | [Yahtzee](yahtzee/README.md) | Why Glenn counts 1,260 impossible pairs of upper boxes and totals where this solver counts 1,302, though the state count matches Verhoeff's. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | Pot of Prosperity is modeled above with its costs. Some cards banish cards from the deck, such as Pot of Desires (10 face-down). That changes nothing in the opening hand, because the banished cards are random. It matters when a starter searches a card that the banish removes. That needs a model of search targets, which roles do not have. | open |
-| [Yu-Gi-Oh! opening hands](yugioh/README.md) | A starter that needs the turn's one Normal Summon competes with another such starter. A need that counts Normal Summons would separate those hands. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | "Worth in starters" is measured on one need. For "a starter and an extender" a looker could be worth more, since it can take whichever card is missing. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | Ratios in real tournament decks, if a source with clear terms is found. | blocked on data |

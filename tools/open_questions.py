@@ -4,8 +4,9 @@
     python3 tools/open_questions.py --check   # exits 1 if OPEN.md is not what it would write
 
 A game is a folder with a README.md. Its open questions are the top-level bullets under any
-heading whose words include "open" (so "Open questions" and "Questions left open" count, and
-"opening hands" does not), up to the next heading of the same or a higher level. Each question
+heading named "Open questions", "Questions open" or "Questions left open", up to the
+next heading of the same or a higher level. A mention of open cases elsewhere in a heading
+does not make its bullets questions. Each question
 gets one status, assigned from its text by the first rule that matches:
 
 1. **blocked on data**: it asks for data the repository does not have, such as a list of real
@@ -78,7 +79,7 @@ def heading(line: str) -> tuple[int, str] | None:
 
 
 def is_open_heading(text: str) -> bool:
-    return re.search(r"\bopen\b", text, re.IGNORECASE) is not None
+    return re.fullmatch(r"open questions|questions (?:left )?open", text, re.IGNORECASE) is not None
 
 
 def open_questions(readme: str) -> list[str]:

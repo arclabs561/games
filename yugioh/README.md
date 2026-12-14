@@ -185,7 +185,6 @@ No card images are used, and the figures draw blank cards labeled by role. One c
 ## Open questions
 
 - Pot of Prosperity is modeled above with its costs. Some cards banish cards from the deck, such as Pot of Desires (10 face-down). That changes nothing in the opening hand, because the banished cards are random. It matters when a starter searches a card that the banish removes. That needs a model of search targets, which roles do not have.
-- A starter that needs the turn's one Normal Summon competes with another such starter. A need that counts Normal Summons would separate those hands.
 - "Worth in starters" is measured on one need. For "a starter and an extender" a looker could be worth more, since it can take whichever card is missing.
 - Ratios in real tournament decks, if a source with clear terms is found.
 
