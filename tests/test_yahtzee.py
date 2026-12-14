@@ -11,9 +11,9 @@ import pytest
 
 from yahtzee import policy
 from yahtzee.brute import brute_force
-from yahtzee.rules import Rules, score
+from yahtzee.rules import OFFICIAL, UPPER, Rules, score
 from yahtzee.simulate import deal, play
-from yahtzee.solver import reachable_count, solve, turn
+from yahtzee.solver import reachable_count, solve, turn, upper_totals
 
 HERE = Path(__file__).parent.parent / "yahtzee"
 SMALL = [
@@ -144,6 +144,36 @@ def test_greedy_is_worse_and_simulates_to_its_exact_value():
     assert value < start_value(rules) - 1
     games = play(t, greedy_values, deal(t, 20_000, seed=8))
     assert abs(games.mean() - value) < 4 * games.std() / np.sqrt(len(games))
+
+
+def test_impossible_upper_totals_split_at_bonus_cap():
+    cap = OFFICIAL.threshold
+    upper = [(1 << i, UPPER.index(c) + 1) for i, c in enumerate(OFFICIAL.categories) if c in UPPER]
+    actual = {
+        (mask, total) for mask, totals in upper_totals(OFFICIAL, cap).items() for total in totals
+    }
+    # Each box is open (-1) or records zero through five matching dice.
+    expected = set()
+    for counts in product(range(-1, OFFICIAL.dice + 1), repeat=len(upper)):
+        mask = sum(bit for (bit, _), count in zip(upper, counts, strict=True) if count >= 0)
+        total = sum(
+            face * count for (_, face), count in zip(upper, counts, strict=True) if count >= 0
+        )
+        expected.add((mask, min(total, cap)))
+    assert actual == expected
+    assert len(actual) == 2_794
+
+    masks = {mask for mask, _ in actual}
+    missing_below_cap = {(mask, total) for mask in masks for total in range(cap)} - actual
+    missing_at_cap = {mask for mask in masks if (mask, cap) not in actual}
+    assert len(missing_below_cap) == 1_260
+    assert len(missing_at_cap) == 42
+    assert len(missing_below_cap) + len(missing_at_cap) == 1_302
+    assert missing_at_cap == {
+        mask
+        for mask in masks
+        if OFFICIAL.dice * sum(face for bit, face in upper if mask & bit) < cap
+    }
 
 
 def test_reachable_states():

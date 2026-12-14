@@ -1,10 +1,14 @@
 # How the solver works, and its checks
 
-The state space, the dynamic program, the exact distribution, and every check. Moved unchanged from the [Yahtzee README](../README.md), which keeps the short answers. "Exact" means computed by the dynamic program in double precision.
+The state space, the dynamic program, the exact distribution, and every check. The [Yahtzee README](../README.md) keeps the short answers. "Exact" means computed by the dynamic program in double precision.
 
 ## How it works
 
-The state between turns is Glenn's triple: the set of filled boxes, the upper total capped at 63, and whether the Yahtzee box holds 50. A higher total earns no more, so 63 stands for 63 or more. There are 2¹³ · 64 · 2 = 1,048,576 triples, and 536,448 of them can occur. A total can be impossible for the filled upper boxes; for example, a total of 1 cannot come from the Twos box alone. And the Yahtzee box cannot hold 50 while it is open. Glenn says 1,260 of the 4,096 pairs of upper boxes and totals are impossible; the count here is 1,302. That gap was not resolved, but the state count matches Verhoeff's.
+The state between turns is Glenn's triple: the set of filled boxes, the upper total capped at 63, and whether the Yahtzee box holds 50. A higher total earns no more, so 63 stands for 63 or more. There are 2¹³ · 64 · 2 = 1,048,576 triples, and 536,448 of them can occur. A total can be impossible for the filled upper boxes; for example, a total of 1 cannot come from the Twos box alone. And the Yahtzee box cannot hold 50 while it is open.
+
+Glenn reports 1,260 impossible pairs out of 4,096 in §4.3. Exactly 1,260 pairs are impossible **below** 63. At 63 there are 42 more, for 1,302 in all. For example, even five each of Aces, Fives and Sixes give only 60. Add the face values of the filled boxes and multiply by five. This maximum must be at least 63 to reach the cap, and rolling five matches per box attains it. The 42 sets with a sum at most 12 account for the entire numerical gap. The report does not say how Glenn counted the cap.
+
+The test lists all seven choices per upper box (open or zero through five matches) and compares the resulting pairs with `upper_totals`. That leaves 4,096 − 1,260 − 42 = 2,794 reachable pairs. Multiply by 64 choices of which other lower boxes are filled and three states of the Yahtzee box (open, zero or 50) to get 536,448, Verhoeff's count.
 
 Within a turn, a roll is a sorted multiset of dice (252 of them) and a keep is a multiset of zero to five dice (462). `solver.py` solves each turn backwards:
 

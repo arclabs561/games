@@ -25,8 +25,9 @@ built one die at a time, from keeps of four dice down to keeps of none.
 
 Only reachable states are solved. A state is unreachable when no rolls give its upper total
 with its filled upper boxes, or when the Yahtzee box holds 50 while it is still open. Of the
-4,096 pairs of filled upper boxes and capped totals, 1,302 are unreachable (Glenn reports 1,260),
-which leaves 536,448 states, the number Verhoeff reports.
+4,096 pairs of filled upper boxes and capped totals, 1,302 are unreachable. The 1,260 below
+the cap match Glenn's reported count. Another 42 cannot reach the cap even at five matches
+per filled box. That leaves 536,448 states, the number Verhoeff reports.
 
     uv run python -m yahtzee.solver     # the official rules; about a minute
 """

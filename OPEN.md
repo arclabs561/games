@@ -1,6 +1,6 @@
 # Open questions
 
-73 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
+72 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
 
 Each status comes from the question's wording, by the rules in the script's docstring. It guides the choice of what to work on next and is not itself a finding.
 
@@ -9,7 +9,7 @@ Each status comes from the question's wording, by the rules in the script's docs
 | blocked on data | 10 |
 | blocked on compute | 3 |
 | partly answered | 6 |
-| open | 54 |
+| open | 53 |
 
 | Game | Question | Status |
 |---|---|---|
@@ -82,7 +82,6 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Yahtzee](yahtzee/README.md) | Why Glenn's rule lists score 7.9 points more here than he reports. His tables leave open what a keep rule such as "Small straight" keeps, and whether a "tripleton" may be four of a kind. | partly answered |
 | [Yahtzee](yahtzee/README.md) | Which rules Kelly and Liese used, and whether exact rational arithmetic for the full game reproduces their fraction. | open |
 | [Yahtzee](yahtzee/README.md) | Whether a card can get closer than 9 points. The split of the sheet's loss suggests where to look: keeps that depend on more than the most common face, the longest run and the pairs. | open |
-| [Yahtzee](yahtzee/README.md) | Why Glenn counts 1,260 impossible pairs of upper boxes and totals where this solver counts 1,302, though the state count matches Verhoeff's. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | Pot of Prosperity is modeled above with its costs. Some cards banish cards from the deck, such as Pot of Desires (10 face-down). That changes nothing in the opening hand, because the banished cards are random. It matters when a starter searches a card that the banish removes. That needs a model of search targets, which roles do not have. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | "Worth in starters" is measured on one need. For "a starter and an extender" a looker could be worth more, since it can take whichever card is missing. | open |
 | [Yu-Gi-Oh! opening hands](yugioh/README.md) | Ratios in real tournament decks, if a source with clear terms is found. | blocked on data |
