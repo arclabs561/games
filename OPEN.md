@@ -6,10 +6,10 @@ Each status comes from the question's wording, by the rules in the script's docs
 
 | Status | Questions |
 |---|---:|
-| blocked on data | 10 |
+| blocked on data | 9 |
 | blocked on compute | 3 |
 | partly answered | 6 |
-| open | 53 |
+| open | 54 |
 
 | Game | Question | Status |
 |---|---|---|
@@ -66,7 +66,7 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Peggle: who is the better player?](peggle/README.md) | **Drift and stopping.** A player whose chance rises from 0.45 to 0.55 halfway through 1,000 games is usually declared the worse player by the 95% rule. Does some rule that looks only at wins and games avoid this, or does it need the order of the games? For skill that changes smoothly, is there a stopping rule whose verdict keeps a clear meaning, such as "better over the last 100 games", with a guarantee like Ville's inequality? | open |
 | [Peggle: who is the better player?](peggle/README.md) | **Other boundaries.** A threshold that changes with n could keep the 5% for equal players and declare the better player better more often at p = 0.55 than one fixed threshold does. Which boundary does this best for a given cap is not worked out here. | open |
 | [Peggle: who is the better player?](peggle/README.md) | **The Kiefer–Weiss test for 0.45 against 0.55.** Weiss gives a scheme for the test that minimizes the largest mean length over all p. Computing it with the dynamic program here, and comparing its length at p = 1/2 with the 225 games of Wald's test, is left undone. | open |
-| [Pokémon](pokemon/README.md) | **Schmitz's typing duel.** His matchup table is an image; reading it would settle whether his game or his solver differs from the one here. | blocked on data |
+| [Pokémon](pokemon/README.md) | **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](pokemon/results/games.md) rule out duplicating reversed pairs as the explanation. | open |
 | [Pokémon](pokemon/README.md) | **Weighted scores.** Weighting the notebook's sums by Showdown usage would change which typings and Pokémon rank first. | open |
 | [Pokémon](pokemon/README.md) | **Sets beyond damage.** Setup moves, recovery, hazards, items, Terastallization, and a policy that switches by choice. The six most used Pokémon do far better in full battles than under perfect switching. | open |
 | [Pokémon](pokemon/README.md) | **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium. | open |

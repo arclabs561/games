@@ -58,7 +58,7 @@ The last column links the note in [`results/`](results/README.md) with the detai
 
 ## The chart as a game
 
-`equilibrium.py` treats the chart as a two-player zero-sum game, solves it with linear programming, and then proves the result exactly in fractions. In the **duel** of Schmitz (2021), two Pokémon that differ only in type each attack with a move of their own type. Its equilibrium is unique and matches every weight he published, and the same seven types get no weight: Normal, Fire, Poison, Psychic, Bug, Rock and Ice. His follow-up (2023) plays the duel between typings and reports 27 typings led by Water/Flying. With the model as his text describes it, the equilibrium here is unique, on 23 typings, and Water/Flying loses against it by 0.062. Where his game or solver differs is not known. Detail, with the attack game, the log-ratio game and the charts of earlier generations: [games.md](results/games.md) and [generations.md](results/generations.md).
+`equilibrium.py` treats the chart as a two-player zero-sum game, solves it with linear programming, and then proves the result exactly in fractions. In the **duel** of Schmitz (2021), two Pokémon that differ only in type each attack with a move of their own type. Its equilibrium is unique and matches every weight he published, and the same seven types get no weight: Normal, Fire, Poison, Psychic, Bug, Rock and Ice. His follow-up (2023) plays the duel between typings and reports 27 typings led by Water/Flying. With the model as his text describes it, the equilibrium here is unique, on 23 typings, and Water/Flying loses against it by 0.062. All 36 scores in his damage table match. Counting both orders of a pair leaves the same weights. Restricting play to the 162 typings in the Generation 9 data changes the mix but keeps Electric/Flying first. Detail, with the attack game, the log-ratio game and the charts of earlier generations: [games.md](results/games.md) and [generations.md](results/generations.md).
 
 ## Does the equilibrium predict what people play?
 
@@ -115,7 +115,7 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 
 ## Questions left open
 
-- **Schmitz's typing duel.** His matchup table is an image; reading it would settle whether his game or his solver differs from the one here.
+- **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](results/games.md) rule out duplicating reversed pairs as the explanation.
 - **Weighted scores.** Weighting the notebook's sums by Showdown usage would change which typings and Pokémon rank first.
 - **Sets beyond damage.** Setup moves, recovery, hazards, items, Terastallization, and a policy that switches by choice. The six most used Pokémon do far better in full battles than under perfect switching.
 - **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium.

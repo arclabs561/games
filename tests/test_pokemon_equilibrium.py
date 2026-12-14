@@ -195,6 +195,55 @@ def test_duel_game_over_typings():
     assert is_unique(g, v)
 
 
+def test_all_matchup_scores_in_schmitz_2023():
+    # "All possible matchup scores", in sixteenths. Rows deal, columns receive.
+    multipliers = [Fraction(n, 4) for n in (16, 8, 4, 2, 1, 0)]
+    assert [[16 * duel_score(a, b) for b in multipliers] for a in multipliers] == [
+        [0, 8, 12, 14, 15, 16],
+        [-8, 0, 8, 12, 14, 16],
+        [-12, -8, 0, 8, 12, 16],
+        [-14, -12, -8, 0, 8, 16],
+        [-15, -14, -12, -8, 0, 16],
+        [-16, -16, -16, -16, -16, 0],
+    ]
+
+
+def test_ordering_and_repeating_types_leave_the_same_equilibrium():
+    game = duel_matrix(TYPINGS)
+    x, y, v = exact_equilibrium(game)
+    weights = support(TYPINGS, x)
+    duals = tuple(t for t in TYPINGS if len(t) == 2)
+    # Every reversed pair repeats a row and column, including against singles.
+    ordered = TYPINGS + tuple(t[::-1] for t in duals)
+    assert len(ordered) == 324
+    index = {frozenset(t): i for i, t in enumerate(TYPINGS)}
+    ids = [index[frozenset(t)] for t in ordered]
+    assert duel_matrix(ordered) == [[game[i][j] for j in ids] for i in ids]
+    assert all(p < v for p in payoffs_of_rows(game, y)[: len(TYPES)])
+
+    doubled = tuple((t, t) for t in TYPES) + duals
+    for choices in (duals, doubled):
+        alternative = duel_matrix(choices)
+        row, column, value = exact_equilibrium(alternative)
+        assert has_unique_certificate(alternative, row, column, value)
+        assert support(choices, row) == weights
+
+
+def test_generation_nine_changes_the_mix_but_keeps_the_leader():
+    existing = existing_typings(9)
+    assert len(existing) == 162
+    game = duel_matrix(existing)
+    x, y, v = exact_equilibrium(game)
+    assert has_unique_certificate(game, x, y, v)
+    mix = support(existing, x)
+    original = support(TYPINGS, exact_equilibrium(duel_matrix(TYPINGS))[0])
+    assert len(mix) == 23 and next(iter(mix)) == ("electric", "flying")
+    assert mix.keys() - original.keys() == {("water", "dragon"), ("fighting", "fairy")}
+    assert original.keys() - mix.keys() == {("fighting", "ghost"), ("fire", "fairy")}
+    pay = dict(zip(existing, payoffs_of_rows(game, y), strict=True))
+    assert pay["water", "flying"] < 0 and pay["poison", "dark"] < 0
+
+
 def test_duel_game_over_existing_typings():
     typings = existing_typings()
     assert len(typings) == 146
