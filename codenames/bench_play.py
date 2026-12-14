@@ -321,15 +321,16 @@ def c3_policies() -> dict:
 
 
 def cpu_quota() -> int:
-    """CPUs this container may use (cgroup v2 cpu.max), not the host's count, so that
-    torch does not start more threads than it has CPUs."""
+    """Prefer the cgroup quota, then CPU affinity, then the host count for torch."""
     try:
         quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()
         if quota != "max":
             return max(1, int(quota) // int(period))
     except (OSError, ValueError):
         pass
-    return len(os.sched_getaffinity(0))
+    if hasattr(os, "sched_getaffinity"):
+        return len(os.sched_getaffinity(0))
+    return os.cpu_count() or 1
 
 
 @cache

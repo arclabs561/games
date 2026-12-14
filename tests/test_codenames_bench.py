@@ -323,6 +323,19 @@ def test_policy_actions_match_rl_on_a_fresh_board():
     assert {n for _, n in clues} == {1, 2} and phi.shape == (len(clues), len(rl.FEATURES))
 
 
+def test_cpu_quota_without_linux_affinity(monkeypatch, tmp_path):
+    from codenames import bench_play
+
+    monkeypatch.setattr(bench_play, "Path", lambda _: tmp_path / "cpu.max")
+    monkeypatch.delattr(bench_play.os, "sched_getaffinity", raising=False)
+    monkeypatch.setattr(bench_play.os, "cpu_count", lambda: 6)
+    assert bench_play.cpu_quota() == 6
+    monkeypatch.setattr(bench_play.os, "cpu_count", lambda: None)
+    assert bench_play.cpu_quota() == 1
+    (tmp_path / "cpu.max").write_text("250000 100000")
+    assert bench_play.cpu_quota() == 2
+
+
 def test_bootstrap_interval_and_summary():
     from codenames import bench_play
 
