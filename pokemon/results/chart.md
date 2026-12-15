@@ -1,6 +1,6 @@
 # The type chart and its typings
 
-Covers, the typings that take the least, scores of typings and Pokémon, as `pokemon.ipynb` computes them. Moved unchanged from the [Pokémon README](../README.md), which keeps the short answers.
+Covers, the typings that take the least, scores of typings and Pokémon, as `pokemon.ipynb` computes them. Expanded from the [Pokémon README](../README.md), which keeps the short answers.
 
 
 `pokemon.ipynb` asks the questions a player would ask of the chart, in order: how many types there are, the smallest cover, a score for coverage, typings that take the least, typings whose two types disagree, attack and defense scores of typings, Pokémon and random teams, and the best starter.
@@ -13,3 +13,36 @@ Covers, the typings that take the least, scores of typings and Pokémon, as `pok
 ![Fairy/Steel: the best multiplier it deals to each type, sum 23, and the multiplier each type deals it, sum 53/4.](../figures/steel-fairy.svg)
 
 *Steel/Fairy, the typing that takes the least. The top row is what it deals with moves of its own types; the bottom row is what moves of each type deal it, with two immunities (Poison and Dragon) and one 1/4 (Bug).*
+
+## Why seven attacks are necessary
+
+Take Normal, Electric, Water, Psychic, Bug, Dragon and Fairy as defenders. Their
+weakness lists are, respectively: Fighting; Ground; Electric or Grass; Bug,
+Ghost or Dark; Fire, Flying or Rock; Ice, Dragon or Fairy; Poison or Steel.
+These lists are pairwise disjoint. One attack covers at most one of the seven,
+so six attacks cannot suffice. Dark, Electric, Fighting, Flying, Ground, Ice
+and Poison cover all 18 defenders and attain the bound. These are move types;
+they do not require seven Pokémon.
+
+## Can gaining a choice hurt?
+
+The historical coverage score falls from 6 for Ground to 2 for Ground and
+Normal. Normal adds a way to hit Flying, while Ground remains available
+against Rock. Penalizing Normal's resisted hits counts choices the player can
+avoid. For choosing attacks, use `outgoing`: the best available multiplier
+against each defender. Adding a move cannot lower any entry. The notebook
+keeps the old score to show this failure, not to recommend a moveset.
+
+## Defense depends on the attacks
+
+| Attacks received | Steel/Fairy | Steel/Flying |
+|---|---:|---:|
+| One hit of each type | 13.25 | 13.5 |
+| One hit of each type, plus Ground | 15.25 | 13.5 |
+
+Ground hits Steel/Fairy for 2 and Steel/Flying for 0. One extra Ground hit
+reverses this comparison. The totals add type multipliers with other damage
+factors held fixed; attack frequencies must be measured before either typing
+is recommended. The notebook checks these totals, the score counterexample
+and the cover proof with runnable assertions. `tests/test_pokemon_scoring.py`
+also checks every added option for all one- and two-move sets.

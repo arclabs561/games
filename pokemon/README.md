@@ -2,7 +2,7 @@
 
 Dark, Electric, Fighting, Flying, Ground, Ice and Poison. With a move of each type, you can hit all 18 single types for super-effective damage. Drop any one and you lose coverage. There are ten sets of seven that work, and no set of six does. Fighting and Ground appear in all ten. What else hits Normal or Electric for double damage?
 
-On defense, give each attacking type one hit. Steel/Fairy takes the least total damage among typings that exist in the games. For team play, see the [five battle models](results/team-study.md). For what people actually use on the Gen 9 OU ladder, see the [usage study](results/usage-test.md).
+On defense, give each attacking type one hit. Steel/Fairy takes the least total damage among typings that exist in the games. One extra Ground hit reverses its comparison with Steel/Flying; the [chart note](results/chart.md#defense-depends-on-the-attacks) shows why this is not a recommendation. For team play, see the [five battle models](results/team-study.md). For what people actually use on the Gen 9 OU ladder, see the [usage study](results/usage-test.md).
 
 ![The Generation 6 type chart: attacking types down the side, defending types across the top. Colored cells are 2 (red), 1/2 (light blue) and 0 (black); blank cells are 1.](figures/type-chart.svg)
 

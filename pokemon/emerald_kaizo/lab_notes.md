@@ -155,16 +155,6 @@ Result: Exact combinatorics is the right method for the marginal model.
 Clopper-Pearson is the conservative finite-sample interval for Monte Carlo.
 Hoeffding is too loose for rare targets.
 
-### ROM identity review
-
-Question: Can the local file be treated as verified Emerald Kaizo v2.1?
-
-Action: Hash the file, verify the adjacent vanilla base, compare against the
-public 1.1 patch, and inspect the GBA header.
-
-Result: No. The local file is a real Emerald-based Kaizo candidate, but its
-specific build remains unresolved.
-
 ### Parameterized role query
 
 Question: Can the analysis answer a real acceptance rule without pretending
@@ -238,7 +228,7 @@ Evidence: The base Emerald source uses `MAX_ENCOUNTER_RATE = 2880` and
 multiplies a map's land encounter rate by 16 before comparing it with a random
 value. A base Route 102 encounter rate of 20 therefore gives `20 * 16 / 2880 =
 1/9` per eligible step before bike, repel, flute, ability, and metatile effects.
-The local Kaizo map rate is not yet verified.
+The Kaizo map rate is not verified by the documented inputs used here.
 
 Using that base-mechanics scenario with the full-HP Poké Ball probability:
 
@@ -247,7 +237,7 @@ Using that base-mechanics scenario with the full-HP Poké Ball probability:
 - Eligible steps for 95% confidence: `20,003`.
 
 At half HP, the corresponding values are approximately 0.0348719%, 2,867.64,
-and 8,590. These are not claims about the local Kaizo ROM's exact step rate;
+and 8,590. These are not claims about Emerald Kaizo's exact step rate;
 they show why encounter events and walking time must remain separate units.
 
 ### Worked early target: Sandshrew
@@ -288,16 +278,15 @@ role-relevant IVs opportunistically.
 
 ## Next Experiments
 
-- Obtain or verify the official v2.1 patched output, then compare its hash with
-  the local ROM.
-- Extract the local ROM's wild encounter tables and map-specific slot weights.
+- Identify which published Kaizo version each source describes before combining
+  encounter tables and map-specific slot weights.
 - Add a target configuration for species, location, encounter method, nature
   set, ability, relevant IV thresholds, and capture policy.
 - Implement Gen III stat formulas with zero EVs and compare candidates against
   battle thresholds rather than generic percentiles.
 - Add Hidden Power predicates when a role depends on that move.
 - Model target-species slot odds and encounter rates when counting grass steps.
-- Use RomHackDex or the local ROM to verify the target species' actual route,
+- Use documented encounter data to verify the target species' actual route,
   method, rate, and level before applying an encounter-share multiplier.
 - Add catch-rate and ball/status calculations when counting throws rather than
   successfully obtained candidates.

@@ -138,3 +138,57 @@ def test_committed_svgs_are_what_the_script_writes(tmp_path):
         assert (tmp_path / name).read_bytes() == (figures.HERE / "figures" / name).read_bytes(), (
             name
         )
+
+
+def test_seven_disjoint_weakness_lists_prove_the_cover_lower_bound():
+    # A matching upper bound is checked on every defender, not only the witnesses.
+    witnesses = {
+        "normal": {"fighting"},
+        "electric": {"ground"},
+        "water": {"electric", "grass"},
+        "psychic": {"bug", "ghost", "dark"},
+        "bug": {"fire", "flying", "rock"},
+        "dragon": {"ice", "dragon", "fairy"},
+        "fairy": {"poison", "steel"},
+    }
+    for defender, attackers in witnesses.items():
+        assert {a for a in TYPES if gen6[a].get(defender, 1) == 2} == attackers
+    for left, right in combinations(witnesses.values(), 2):
+        assert left.isdisjoint(right)
+    cover = ("dark", "electric", "fighting", "flying", "ground", "ice", "poison")
+    assert len(cover) == len(witnesses) == 7
+    assert all(any(gen6[a].get(d, 1) == 2 for a in cover) for d in TYPES)
+
+
+def test_historical_score_penalizes_an_unused_option():
+    assert coverage_score(("ground",)) == 6
+    assert coverage_score(("ground", "normal")) == 2
+    before = outgoing(("ground",))
+    after = outgoing(("ground", "normal"))
+    assert before["flying"] == 0 and after["flying"] == 1
+    assert before["rock"] == after["rock"] == 2
+    assert all(after[d] >= before[d] for d in TYPES)
+
+
+def test_best_available_attack_never_penalizes_an_added_option():
+    # Every one- and two-move set, each possible added move, every defender.
+    # For larger sets the same max(x, new_option) argument applies inductively.
+    for size in (1, 2):
+        for moves in combinations(TYPES, size):
+            before = outgoing(moves)
+            for extra in TYPES:
+                after = outgoing((*moves, extra))
+                for defender in TYPES:
+                    assert after[defender] >= before[defender]
+                    assert after[defender] == max(before[defender], CHART[extra][defender])
+
+
+def test_one_more_ground_hit_reverses_the_defense_comparison():
+    fairy = incoming(("fairy", "steel"))
+    flying = incoming(("flying", "steel"))
+    assert (sum(fairy.values()), sum(flying.values())) == (Fraction(53, 4), Fraction(27, 2))
+    assert (fairy["ground"], flying["ground"]) == (2, 0)
+    assert (sum(fairy.values()) + fairy["ground"], sum(flying.values()) + flying["ground"]) == (
+        Fraction(61, 4),
+        Fraction(27, 2),
+    )

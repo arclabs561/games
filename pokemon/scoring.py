@@ -66,7 +66,10 @@ def covers(k: int) -> list[Typing]:
 
 def coverage_score(attackers: Iterable[str]) -> int:
     """An arbitrary score for a set of attacking types: two points for each type it hits
-    super-effectively, minus one for each it hits weakly and two for each it cannot touch."""
+    super-effectively, minus one for each it hits weakly and two for each it cannot touch.
+
+    Historical illustration: adding an option can lower this score. Use `outgoing`
+    for a player who chooses the best available attack against each defender."""
     a = list(attackers)
     return 2 * len(hits(a, SUPER)) - len(hits(a, RESISTED)) - 2 * len(hits(a, IMMUNE))
 
@@ -81,7 +84,10 @@ def best_coverage_scores(largest: int = 7) -> tuple[int, list[Typing]]:
 
 
 def outgoing(t: Sequence[str]) -> dict[str, Fraction]:
-    """The best multiplier a move of one of the typing's own types deals to each single type."""
+    """The best multiplier among the available attacking types against each single type.
+
+    This also accepts move types beyond a Pokémon's own typing. Adding a move type
+    cannot lower any entry; callers must supply at least one attacking type."""
     return {d: max(multiplier(a, [d]) for a in t) for d in TYPES}
 
 
