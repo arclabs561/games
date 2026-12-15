@@ -28,6 +28,11 @@ exactly and computes it in two ways that share only the listing of rings around 
 Both work for nuts with n sides (n + 1 nuts to a multiset), which the tests compare with a
 brute force over every multiset for four and five sides.
 
+Both also count classes by solution count, treating identical copies as interchangeable.
+For a class with r rings around C0 and s symmetries, its n!/s members have k solutions each.
+By relabeling, each of the (n-1)! possible centers occurs equally often across the class.
+So r = n*k/s. The Burnside calculation independently counts complete rings by multiset.
+
     uv run --group drive_ya_nuts python -m drive_ya_nuts.multisets          # about 10 minutes, 3 GB
     uv run --group drive_ya_nuts python -m drive_ya_nuts.multisets --sides 5
 """
@@ -38,7 +43,7 @@ import time
 from collections import Counter
 from collections.abc import Iterator, Sequence
 from itertools import combinations_with_replacement, product
-from math import factorial
+from math import factorial, prod
 from pathlib import Path
 
 import numpy as np
@@ -134,8 +139,55 @@ def distinct_nuts(keys: np.ndarray, size: int) -> np.ndarray:
     return count
 
 
-def repeated_with_c0(n: int) -> Counter[int]:
-    """Multisets with C0 and a repeated nut that some ring uses, by number of distinct nuts."""
+def class_solutions(
+    n: int, keys: np.ndarray, rings: np.ndarray, chunk: int = 1 << 17
+) -> np.ndarray:
+    """Convert C0 ring frequencies to solution counts using each class's symmetries.
+
+    The canonical representative contains C0. A symmetry has a unique preimage
+    nut type for C0, even when that type occurs several times. Try its n starts.
+    """
+    p = to_c0(n)
+    counts = np.empty_like(rings, dtype=np.int64)
+    shifts = 7 * np.arange(n, -1, -1)
+    for start in range(0, len(keys), chunk):
+        part = keys[start : start + chunk]
+        rows = (part[:, None] >> shifts) & 127
+        symmetries = np.zeros(len(part), np.int64)
+        for j in range(n + 1):
+            fresh = True if j == 0 else rows[:, j] != rows[:, j - 1]
+            for turn in range(n):
+                image = p[rows[:, j : j + 1], turn, rows]
+                symmetries += fresh & (pack(image) == part)
+        numerator = rings[start : start + chunk] * symmetries
+        if np.any(symmetries == 0) or np.any(numerator % n):
+            raise ValueError("invalid orbit or nonintegral solution count")
+        counts[start : start + chunk] = numerator // n
+    return counts
+
+
+def mirror_indices(n: int, keys: np.ndarray, chunk: int = 1 << 17) -> np.ndarray:
+    """Find the mirror partner of every class in a sorted, complete listing."""
+    orders = all_orders(n)
+    flip = np.array([orders.index(canonical(nut[::-1])) for nut in orders], np.uint8)
+    p = to_c0(n)
+    partners = np.empty(len(keys), np.int64)
+    shifts = 7 * np.arange(n, -1, -1)
+    for start in range(0, len(keys), chunk):
+        part = keys[start : start + chunk]
+        rows = (part[:, None] >> shifts) & 127
+        reflected = least_keys(flip[rows], p)
+        matches = np.searchsorted(keys, reflected)
+        if np.any(matches == len(keys)) or np.any(keys[matches] != reflected):
+            raise ValueError("missing reflected class")
+        partners[start : start + chunk] = matches
+    if np.any(partners[partners] != np.arange(len(keys))):
+        raise ValueError("reflection must be an involution")
+    return partners
+
+
+def repeated_with_c0(n: int) -> Counter[tuple[int, int]]:
+    """Solvable multisets with C0 and a repeat, by (distinct nuts, solutions)."""
     rings = all_rings_around_c0(n)
     repeated = (rings == 0).any(axis=1)
     for i in range(n):
@@ -151,9 +203,15 @@ def repeated_with_c0(n: int) -> Counter[int]:
         keys.append(pack(np.column_stack([np.full(len(picked), c, np.uint8), picked])))
     joined = np.concatenate(keys)
     del keys
-    unique = np.unique(joined)
+    unique, solutions = np.unique(joined, return_counts=True)
     del joined
-    return Counter(distinct_nuts(unique, n + 1).tolist())
+    distinct = distinct_nuts(unique, n + 1)
+    counts: Counter[tuple[int, int]] = Counter()
+    for d in np.unique(distinct):
+        values, frequencies = np.unique(solutions[distinct == d], return_counts=True)
+        for k, count in zip(values, frequencies, strict=True):
+            counts[int(d), int(k)] = int(count)
+    return counts
 
 
 def fixed_multisets(p: Sequence[int], size: int) -> Iterator[list[int]]:
@@ -176,8 +234,18 @@ def solvable(pool: Sequence[Order], n: int) -> bool:
     return count_rings(pool, n) > 0
 
 
-def fixed_solvable(n: int) -> dict[tuple[int, ...], tuple[int, int]]:
-    """For each cycle type other than the identity: (renamings, solvable multisets each fixes)."""
+def unmarked_solutions(pool: Sequence[Order], n: int) -> int:
+    """The indexed solver distinguishes copies. Each assignment of their indices is counted."""
+    indexed = count_rings(pool, n)
+    copies = prod(factorial(m) for m in Counter(pool).values())
+    count, remainder = divmod(indexed, copies)
+    if remainder:
+        raise ValueError("indexed rings do not divide into complete copy assignments")
+    return count
+
+
+def fixed_solvable(n: int) -> dict[tuple[int, ...], tuple[int, Counter[int]]]:
+    """For each nonidentity cycle type, count fixed multisets by positive solution count."""
     orders = all_orders(n)
     by_type: dict[tuple[int, ...], list[tuple[int, ...]]] = {}
     for g in renamings(n):
@@ -187,26 +255,34 @@ def fixed_solvable(n: int) -> dict[tuple[int, ...], tuple[int, int]]:
         if kind == (1,) * n:
             continue
         fixed = fixed_multisets(action(gs[0], n), n + 1)
-        out[kind] = (len(gs), sum(solvable([orders[j] for j in m], n) for m in fixed))
+        counts = Counter(unmarked_solutions([orders[j] for j in m], n) for m in fixed)
+        counts.pop(0, None)
+        out[kind] = (len(gs), counts)
     return out
 
 
-def burnside(n: int, distinct_solvable: int) -> dict:
-    """Classes of solvable multisets by Burnside's lemma, with the terms that make it up."""
+def burnside(n: int, distinct: dict[int, int]) -> dict:
+    """Apply Burnside separately for each positive number of solutions."""
     nuts = factorial(n - 1)
-    by_d = repeated_with_c0(n)
-    repeated = 0
-    for d, count in by_d.items():
+    repeated: Counter[int] = Counter()
+    for (d, k), count in repeated_with_c0(n).items():
         assert count * nuts % d == 0, (d, count)
-        repeated += count * nuts // d
+        repeated[k] += count * nuts // d
+    total = Counter({k: v for k, v in distinct.items() if k}) + repeated
     others = fixed_solvable(n)
-    total = distinct_solvable + repeated + sum(k * f for k, f in others.values())
-    assert total % factorial(n) == 0, total
+    for multiplicity, counts in others.values():
+        for k, count in counts.items():
+            total[k] += multiplicity * count
+    if any(count % factorial(n) for count in total.values()):
+        raise ValueError("nonintegral class count")
     return {
-        "solvable_distinct": distinct_solvable,
-        "solvable_repeated": repeated,
-        "fixed_by_type": {" ".join(map(str, k)): list(v) for k, v in others.items()},
-        "classes": total // factorial(n),
+        "solvable_distinct": sum(v for k, v in distinct.items() if k),
+        "solvable_repeated": repeated.total(),
+        "fixed_by_type": {
+            " ".join(map(str, k)): [g, counts.total()] for k, (g, counts) in others.items()
+        },
+        "classes": total.total() // factorial(n),
+        "classes_by_solutions": {str(k): v // factorial(n) for k, v in sorted(total.items())},
     }
 
 
@@ -243,16 +319,38 @@ EXAMPLES = {
 }
 
 
-def direct_record(n: int) -> dict:
-    """The direct listing's counts, as written to the results file."""
-    t0 = time.perf_counter()
-    keys, rings = direct(n)
+def listing_counts(n: int, keys: np.ndarray, rings: np.ndarray) -> dict:
+    """Summarize the listing. Only the extremal examples need individual keys in the file."""
     by_d = Counter(distinct_nuts(keys, n + 1).tolist())
     per_class = Counter(rings.tolist())
+    solutions = class_solutions(n, keys, rings)
+    partners = mirror_indices(n, keys)
+    if np.any(solutions[partners] != solutions):
+        raise ValueError("reflection must preserve the number of solutions")
+    same = partners == np.arange(len(keys))
+
+    def histogram(values):
+        return {str(k): int(v) for k, v in enumerate(np.bincount(values)) if v}
+
+    peak = np.flatnonzero(solutions == solutions.max())
+    orders = all_orders(n)
     record = {
         "classes": len(keys),
         "classes_by_distinct_nuts": {str(k): v for k, v in sorted(by_d.items())},
         "classes_by_rings_around_c0": {str(k): v for k, v in sorted(per_class.items())},
+        "classes_by_solutions": histogram(solutions),
+        "self_mirrors_by_solutions": histogram(solutions[same]),
+        "self_mirrors": int(same.sum()),
+        "classes_up_to_reflection": (len(keys) + int(same.sum())) // 2,
+        "maximum": int(solutions.max()),
+        "maximizers": [
+            {
+                "nuts": ["".join(map(str, orders[j])) for j in unpack(int(keys[i]), n + 1)],
+                "rings": int(rings[i]),
+                "mirror": int(np.searchsorted(peak, partners[i])),
+            }
+            for i in peak
+        ],
     }
     if n == 6:
         found = {}
@@ -261,6 +359,13 @@ def direct_record(n: int) -> dict:
             i = int(np.searchsorted(keys, key))
             found[str(count)] = int(rings[i]) if i < len(keys) and keys[i] == key else 0
         record["examples"] = found
+    return record
+
+
+def direct_record(n: int) -> dict:
+    """The direct listing's counts, as written to the results file."""
+    t0 = time.perf_counter()
+    record = listing_counts(n, *direct(n))
     print(f"direct listing ({time.perf_counter() - t0:.0f} s):", record["classes"], flush=True)
     return record
 
@@ -269,11 +374,11 @@ def burnside_record(n: int) -> dict:
     """Burnside's lemma, with the count of solvable sets of distinct nuts from `exact`."""
     t0 = time.perf_counter()
     if n == 6:
-        distinct = sum(v for k, v in read_csv().items() if k > 0)
+        distinct = read_csv()
     else:
         from drive_ya_nuts.exact import exact_distribution
 
-        distinct = sum(v for k, v in exact_distribution(n).items() if k > 0)
+        distinct = exact_distribution(n)
     record = burnside(n, distinct)
     print(f"Burnside's lemma ({time.perf_counter() - t0:.0f} s):", record, flush=True)
     return record
@@ -294,21 +399,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     record: dict = {"sides": n}
     if args.part != "both" and args.write and RESULTS.exists():
         record = json.loads(RESULTS.read_text())
+        if record["sides"] != n:
+            parser.error("cannot combine counts for different numbers of sides")
     if args.part in ("both", "direct"):
         record["direct"] = direct_record(n)
     if args.part in ("both", "burnside"):
         record["burnside"] = burnside_record(n)
+    if "direct" in record and "burnside" in record:
+        for field in ("classes", "classes_by_solutions"):
+            if record["burnside"].get(field) != record["direct"].get(field):
+                print(f"the two methods disagree on {field}")
+                return 1
+        print("the two solution distributions agree")
+        if n == 6:
+            print(f"the comment reports {REPORTED:,}:", end=" ")
+            print("agree" if record["direct"]["classes"] == REPORTED else "differ")
     if args.write:
         RESULTS.write_text(json.dumps(record, indent=1) + "\n")
-    if "direct" not in record or "burnside" not in record:
-        return 0
-    agree = record["burnside"]["classes"] == record["direct"]["classes"]
-    print("the two methods", "agree" if agree else "DISAGREE", end="; ")
-    if n == 6:
-        print(f"the comment reports {REPORTED:,}:", end=" ")
-        print("agree" if record["direct"]["classes"] == REPORTED else "differ", end="")
-    print()
-    return 0 if agree else 1
+    return 0
 
 
 if __name__ == "__main__":

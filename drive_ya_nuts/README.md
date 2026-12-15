@@ -32,6 +32,7 @@ All results are exact.
 | Classes with exactly one solution | 4,417,343 of the 5,623,238 solvable (78.56%) | Burnside's lemma, per number of solutions |
 | Solvable multisets of seven nuts, a nut allowed more than once | 4,967,864,520, of which 919,853,040 repeat a nut | exact (`multisets.py`) |
 | Classes of those up to renaming | 6,901,100, as the Stack Exchange comment reports | two methods that agree: a direct listing and Burnside's lemma |
+| Of those classes, how many have a unique solution? | 5,416,999. The maximum stays at 20, reached by three classes. | [Two counts for every solution total](#what-do-the-120-rings-count), with identical copies interchangeable |
 | Search size of the original: calls of a fixed solver, one complete search from each side of the center, added up | 573 with the solver's look-ahead, 855 without | counted; two implementations agree |
 | One-solution sets that need a smaller search than the original | 42.64% with the look-ahead, 54.25% without | exact, by listing all 3,180,020,160 (`difficulty.c`); sampled, 200,000 sets, seeds 1 to 10: 42.67% (95% interval 42.46% to 42.89%) |
 
@@ -164,7 +165,7 @@ The full table is in [`class_counts.csv`](class_counts.csv). Of the 5,623,238 cl
 
 This answers the Mathematics Stack Exchange question [How many essentially different Drive Ya Nuts puzzles exist?](https://math.stackexchange.com/questions/3306917/how-many-essentially-different-drive-ya-nuts-puzzles-exist) (2019), which had no answer when checked in November 2026. It asks for the number of sets of seven different nuts up to renaming, and for how many of them have a unique solution. It reads nuts clockwise, which turns every set into its mirror image, with the same number of solutions, so the counts are the same. The question expects only renamings that are 6-cycles or 5-cycles to keep a set, and its edit proves that 5-cycles keep none. The counts above show that 6-cycles and renamings of types (3, 3) and (2, 2, 2) do. A comment there reports 6,901,100 classes of solvable sets in which a nut may appear twice; the next section defines that count and confirms it.
 
-## When a nut may appear twice
+## When pieces can repeat
 
 There are 6,901,100 classes of solvable multisets, the number the Stack Exchange comment reports. Exact, by two methods that agree.
 
@@ -195,6 +196,22 @@ The identity's count is the 4,048,011,480 solvable sets of distinct nuts plus 91
 
 The 5,623,238 classes of seven different nuts are the solvable classes of the section above. The two classes with only two different nuts each hold three copies of one nut and four of the other. The counts are in [`multiset_counts.json`](multiset_counts.json).
 
+### What do the 120 rings count?
+
+One of Taylor's examples gives **120 rings around C0, 40 arrangements with numbered copies, and 20 solutions**. All three counts describe the same puzzle. Taylor reads clockwise. Here is his puzzle after relabeling, with each nut read counterclockwise from 1.
+
+```text
+123456  123456  123564  126453  152463  156423  162453
+```
+
+Write an X on the back of one of the identical nuts. Each solution can now put the X in two places, explaining the 40. To get 120, take the mark off and pool all ways of renaming the printed numbers. Count only arrangements whose center reads 123456.
+
+Here is the conversion. Suppose **s** of the 720 renamings preserve the multiset. Its class contains 720/s different multisets. Each has the same number **k** of solutions. Across this whole class each of the 120 possible centers occurs equally often, since a renaming can take any center to any other. Thus the number **r** of rings around C0 is (720/s) × k / 120. So **k = rs/6**. Count each symmetry once, even if its preimage of C0 occurs several times.
+
+The example has s = 1. The earlier seven-distinct-piece puzzle has s = 2 and only 60 rings around C0. Both have twenty solutions. To check the distribution independently of this conversion, the Burnside program groups each fixed multiset by its solution count before averaging. For the identity it counts complete rings grouped by multiset. For the other renamings it divides the indexed solver's count by the factorial of each copy count.
+
+The two repeated-piece classes at twenty are mirror images of each other. The distinct-piece class is its own mirror up to renaming. Across the full listing, 6,850 classes are their own mirrors. If we decide to group a puzzle with the puzzle made by reversing **all** seven nuts, the count becomes (6,901,100 + 6,850) / 2 = **3,453,975**. Flipping one piece during play remains illegal.
+
 ## Where the question began
 
 The first version of `drive-ya-nuts/solver.py`, commit `8407a72` on November 26, 2016, already had the seven-hexagon ASCII sketch and asked for the distribution of solution counts over all seven-piece sets. The sketch remains in [`solver.py`](solver.py). Commit `6af8926` revised the documentation in August 2017. The complete distinct-set enumeration arrived in commit `a6d6fd2` in November 2026. The early question and the later exhaustive answer are different stages of the work.
@@ -217,7 +234,7 @@ For sets that allow repeated pieces, Peter Taylor's [2019 enumeration](https://g
 
 ## Open questions
 
-- How many solutions do the 6,901,100 classes of multisets have? The listing counts rings around C0 for each class, which is not the number of solutions of one multiset. Counting those would need the listing of every ring that contains C0, as `exact.py` does for sets.
+- What prevents a twenty-first solution, even when pieces repeat? The enumeration settles the maximum. The two forbidden corners explain one puzzle, without giving a general bound.
 - How were the original nuts chosen? A designer who kept drawing until a set had one solution would find one after about 18.7 draws on average.
 
 ## Usage

@@ -2,6 +2,7 @@
 #let S = json("sampling.json")
 #let T = json("twenty.json")
 #let D = json("difficulty.json").exact
+#let M = json("multiset_counts.json").direct
 #let pct(n, d, digits: 2) = str(calc.round(100 * n / d, digits: digits)) + "%"
 #import "/tools/editions.typ": phone, fitw, html-css
 #context if target() == "html" { html.elem("style", html-css) }
@@ -124,7 +125,30 @@ This direct check proves that these 360 sets have twenty solutions. The claim th
 
 Rotations, reflections and renamings play different roles. Rotating an individual nut does not make a new piece. Turning the whole board does not make a new solution. Renaming all labels defines an equivalence between sets. Reflection is not an allowed move of a piece. Reflecting every piece gives another puzzle with a corresponding solution for each original solution. The counts here do not identify sets by reflection as an additional rule.
 
-The main counts require seven different pieces. Allow repeated pieces and the population changes. Peter Taylor's 2019 enumeration of 6,901,100 solvable classes allows repeats. Its agreement with the repository's repeated-piece calculation does not independently verify the distinct-piece distribution.
+= Can 120 rings mean twenty solutions?
+
+Put two identical nuts in the box. Here is Peter Taylor's 120-ring example from 2019 after relabeling. Read each nut counterclockwise, starting at 1.
+
+#align(center)[
+  #raw(M.maximizers.first().nuts.slice(0, 4).join("  ")) \
+  #raw(M.maximizers.first().nuts.slice(4).join("  "))
+]
+
+Write an X on the back of one of the two copies of 123456. A search that tracks the X counts forty arrangements. In each, exchange the two copies. You have changed where the X is, yet the face of the puzzle looks exactly the same. Rub out the X and there are twenty solutions.
+
+Where do the 120 rings come from? Rename the numbers in every possible way and pool the solutions of all the resulting puzzles. Keep just the rings whose center reads 123456. Call that count $r$.
+
+Suppose $s$ renamings preserve the seven pieces, including their multiplicities. Each different puzzle then arises $s$ times among the 720 renamings. There are $720/s$ different puzzles, each with the same $k$ solutions. Across the class, all 120 centers occur equally often. A renaming that takes one center to another gives a bijection between their rings. Hence
+$ r = (720/s times k)/120, quad k = (r s)/6. $
+
+#table(columns: (1fr, auto, auto, auto), inset: (x: 5pt, y: 4pt),
+  table.hline(), table.header([Puzzle], [$r$], [$s$], [$k$]), table.hline(stroke: 0.5pt),
+  [Seven different pieces in @sec-center], [#M.maximizers.last().rings], [2], [#M.maximum],
+  [Two copies of 123456 above], [#M.maximizers.first().rings], [1], [#M.maximum], table.hline())
+
+The same calculation works for all #fmt(M.classes) solvable classes with repeats allowed. Exactly #fmt(M.classes_by_solutions.at("1")) have one solution. Three classes reach twenty. The two with a repeated piece are mirror images of each other. The one with seven different pieces is its own mirror after a renaming.
+
+*Why can't we simply halve the number of classes to count mirror pairs?* Reverse every piece and look up the resulting class. Exactly #fmt(M.self_mirrors) come back to themselves. Those count once each and the rest pair off. That gives #fmt(M.classes_up_to_reflection) classes if we identify mirrors. This comparison changes the catalog of puzzles. A player still cannot turn a piece over.
 
 = Is the original hard?
 
@@ -148,7 +172,8 @@ From the repository root, run the small checks:
 #text(size: if phone { 8pt } else { 9pt })[```sh
 uv run pytest tests/test_drive_ya_nuts_twenty.py \
   tests/test_drive_ya_nuts_sampling.py \
-  tests/test_drive_ya_nuts_figures.py
+  tests/test_drive_ya_nuts_figures.py \
+  tests/test_drive_ya_nuts_multisets.py
 ```]
 
 The full distribution requires a larger run:
@@ -156,11 +181,13 @@ The full distribution requires a larger run:
 #text(size: if phone { 8pt } else { 9pt })[```sh
 uv run --group drive_ya_nuts python \
   -m drive_ya_nuts.exact --check 3000
+uv run --group drive_ya_nuts python \
+  -m drive_ya_nuts.multisets
 ```]
 
-The game README explains the larger counts and their outputs.
+The second command counts the classes at each solution total a second way, using Burnside's lemma. It counts the fixed multisets separately at each total before averaging over renamings. The tests also try every distinct placement of the three record holders, treating identical pieces as interchangeable.
 
-The remaining research question is sharper than “why is this puzzle interesting?” Can a small collection of local obstructions explain much of the distribution, or why twenty is the maximum, without enumerating all the rings? The two-edge proof establishes one forbidden center. It gives no bound of twenty for the rest.
+Why can't a puzzle have twenty-one solutions? The two forbidden corners restrict one particular puzzle. A proof of a general bound without enumerating the rings remains open here.
 
 = Sources and provenance
 
