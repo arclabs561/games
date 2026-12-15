@@ -2,6 +2,8 @@
 
 Questions about games and puzzles, answered with code.
 
+[Try a question at the table](QUESTIONS.md) before reading the results. Each game has a short puzzle, a hint and an answer. Start with [the two nines in Erase](QUESTIONS.md#erase) or [the misread picture in Spot It](QUESTIONS.md#spot-it).
+
 | Game | One result | Folder |
 |---|---|---|
 | **Boggle** | With the New Boggle dice rolled and placed uniformly, “toe” appears on 19.0966% of boards. No other word in the ENABLE list is as likely. | [`boggle/`](boggle) |
@@ -31,7 +33,7 @@ Each folder's README gives the rest of its results, its files and how to run the
 
 In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
 
-For a single offline copy, `just reader` builds `dist/notebooks.html` from the saved outputs. It opens in a browser, with the code folded away and the figures, formulas and related readings included.
+For offline reading, `just reader` builds two files. Open `dist/questions.html` to try the puzzles one at a time. Open `dist/notebooks.html` to follow the calculations, with saved figures, formulas and code you can expand.
 
 **Papers.** The phone editions use narrower pages. Both sizes come from the same Typst sources.
 
@@ -79,7 +81,7 @@ uv run erase/smt/z3_lemmas.py
 
 Each paper above has a Typst source beside its PDFs. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
 
-To build the offline reading copy without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
+To build just the notebook collection without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
 
 ```bash
 uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb

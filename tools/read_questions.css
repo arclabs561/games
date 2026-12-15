@@ -1,0 +1,156 @@
+/* The problem, hint and answer stay together at every width. */
+.book { max-width: 54rem; margin: auto; }
+.spine, .book footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; font: 550 .94rem/1.45 var(--sans);
+}
+.spine { padding: 1.4rem 0 .85rem; border-bottom: 1px solid var(--ink); }
+.book :is(.spine, footer) a { text-decoration: none; padding-block: .55rem; }
+.spine a:first-child { color: var(--ink); font: bold 1.36rem/1.2 Georgia, serif; letter-spacing: -.04em; }
+.spine a:last-child { display: flex; align-items: center; gap: .55rem; }
+.spine a:last-child::before {
+  content: ""; width: 1em; height: .65em; border-block: 1.5px solid;
+  background: linear-gradient(currentColor, currentColor) center/100% 1.5px no-repeat;
+}
+.book :is(.spine, footer, ol) a:hover { text-decoration: underline; }
+.book :is(article, section) { margin: 0 auto; padding-block: clamp(2rem, 6vh, 4rem) 2rem; }
+.book :is(article, section):focus { outline: none; }
+.book .eyebrow {
+  text-align: center; color: var(--blue); font: 650 .82rem/1.4 var(--sans);
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.book h1 {
+  margin: .55rem -2.75rem 1.6rem; font: bold clamp(2.05rem, 4.6vw, 3rem)/1.1 Georgia, serif;
+  text-align: center; letter-spacing: -.045em;
+}
+.book article { max-width: 38rem; scroll-margin-top: 8rem; }
+.book article p { margin: 1em 0; }
+.book article > p:last-of-type { margin-bottom: 1.4em; }
+.book article > p img { max-height: 18rem; }
+.book details { margin: 0; border-top: 1px solid var(--line); }
+.book details summary {
+  display: flex; align-items: center; justify-content: space-between; list-style: none;
+  padding: .95rem 0; color: var(--blue); font: 600 1rem/1.4 var(--sans);
+}
+.book summary::-webkit-details-marker { display: none; }
+.book summary::after { content: "+"; font: 400 1.42rem/1 var(--sans); }
+.book details[open] summary::after { content: "−"; }
+.book details summary:hover { text-decoration: underline; }
+.book details p:first-of-type { margin-top: .12em; }
+.book details.hint p { font-style: italic; }
+.book footer { border-top: 1px solid var(--ink); padding-top: .85rem; }
+.book footer a { flex: 1; line-height: 1.45; }
+.book footer a:last-child { text-align: right; }
+.book footer span { font-variant-numeric: tabular-nums; color: var(--muted); }
+.book #contents { scroll-margin-top: 8rem; max-width: 44rem; }
+.book #contents h1 { margin: 0 auto .65rem; }
+.book #contents p { text-align: center; font-style: italic; max-width: 27em; margin: .8em auto 2em; }
+.book ol { counter-reset: entry; padding: 0; list-style: none; }
+.book li { counter-increment: entry; margin: 0; border-top: 1px solid var(--line); }
+.book li a {
+  display: grid; grid-template-columns: 2ch 9rem 1fr; align-items: baseline; gap: 1rem;
+  padding-block: .85rem; color: var(--ink); text-decoration: none; line-height: 1.4;
+}
+.book li a::before { content: counter(entry, decimal-leading-zero); color: var(--muted); font: .82rem var(--sans); }
+.book li b { color: var(--blue); font: 600 .93rem/1.4 var(--sans); }
+.book .deal {
+  display: flex; align-items: center; justify-content: center; margin: 2.05rem auto;
+  column-gap: 1.35em; flex-wrap: wrap; row-gap: 1.1em; font-size: clamp(1.4rem, 4vw, 2rem);
+}
+.deal figure { margin: 0; }
+.deal figure > span { display: flex; gap: .16em; }
+.deal b {
+  display: grid; place-items: center; width: 1.43em; aspect-ratio: 7/10;
+  font: 600 1em/1 Georgia, serif; font-variant-numeric: lining-nums;
+  border: 1px solid; border-radius: .13em; box-shadow: 0 .07em 0 #d8d8dc;
+}
+.deal figcaption { text-align: center; margin-top: .7rem; color: var(--muted); font: 550 .88rem/1.45 var(--sans); }
+#erase figure:last-child b { background: #edf3ff; border-color: var(--blue); box-shadow: 0 .07em 0 #adc2ec; }
+#erase figure:last-child figcaption { color: var(--blue); }
+.columns, .tiles {
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .36em; margin: 1.5em auto;
+  font: 600 clamp(.87rem, 3.55vw, 1.08rem)/1.5 "SFMono-Regular", Consolas, monospace;
+}
+.tiles b { text-align: center; padding: .5em 0; border: 1px solid var(--line); border-radius: .25em; }
+#boggle .answer p:last-child {
+  text-align: center; text-wrap: balance; font: 1rem/1.8 "SFMono-Regular", Consolas, monospace;
+}
+#boggle .answer p:last-child strong { color: var(--blue); text-decoration: underline; }
+#mastermind .tiles { grid-template-columns: repeat(3, 1fr); max-width: 23rem; font-size: 1.12rem; }
+.columns { grid-template-columns: repeat(8, 1fr); gap: .15em; font: 600 clamp(.93rem, 3.9vw, 1.27rem)/1.55 Georgia,serif; }
+.columns span:not(:empty) { text-align: center; border: 1px solid var(--line); border-radius: .18em; padding-block: .14em; }
+.columns .red { color: #ac2430; }
+.nuts { display: flex; flex-wrap: wrap; justify-content: center; gap: .5em; margin-block: 1.55em; }
+.nuts div {
+  width: 4.55em; aspect-ratio: 1.15; background: #747885; isolation: isolate;
+  clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  position: relative; font: 500 clamp(1rem, 4.8vw, 1.08rem)/1 Georgia,serif;
+}
+.nuts div::before { content: ""; position: absolute; inset: 1.3px; clip-path: inherit; z-index: -1; background: white; }
+.nuts div:first-child { background: var(--blue); }
+.nuts div:first-child::before { background: #edf3ff; }
+.nuts :is(span,b) { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.nuts b { font: 600 .9rem var(--sans); color: var(--blue); }
+.nuts span { font-variant-numeric: lining-nums; }
+.nuts span:nth-of-type(1) { left: 77%; top: 32%; }
+.nuts span:nth-of-type(2) { top: 17%; }
+.nuts span:nth-of-type(3) { left: 23%; top: 32%; }
+.nuts span:nth-of-type(4) { left: 23%; top: 68%; }
+.nuts span:nth-of-type(5) { top: 83%; }
+.nuts span:nth-of-type(6) { left: 77%; top: 68%; }
+@media (max-width: 48rem) {
+  .spine { padding-block: .6rem .4rem; }
+  .spine a:first-child { font-size: 1.16rem; }
+  .book h1 { margin-inline: 0; margin-bottom: 1.15rem; }
+  .book article p { line-height: 1.48; }
+  .book li a { grid-template-columns: 2ch 1fr; gap: .25rem .5rem; }
+  .book li span { grid-column: 2; }
+  .book .deal { margin: 1.35rem auto; row-gap: .72em; }
+  .book footer { font-size: .85rem; gap: .5rem; }
+  .book :is(td,th) { padding-inline: .38em; overflow-wrap: anywhere; }
+}
+@media (max-width: 38rem) {
+  .book .deal { flex-direction: column; }
+  .book #egyptian_ratscrew figure { display: flex; align-items: center; flex-direction: row-reverse; gap: .7em; }
+  .book #egyptian_ratscrew figcaption { margin: 0; }
+}
+@media screen {
+  .book #contents .print { display: none; }
+}
+/* Without :has the questions form one continuous chapter with working anchors. */
+@supports selector(:has(*)) {
+  @media screen {
+    .book:has(:target) > :is(article, section):not(:target),
+    .book:not(:has(:target)) > :is(section, article:not(:first-of-type)) { display: none; }
+  }
+}
+@media print {
+  @page {
+    size: letter; margin: .77in .9in;
+    @bottom-center { content: counter(page); font: 10pt Georgia, serif; color: #545969; }
+  }
+  @page :first {
+    counter-reset: page 0;
+    @bottom-center { content: none; }
+  }
+  .book { font-size: 11.5pt; line-height: 1.44; print-color-adjust: exact; font-variant-ligatures: none; }
+  .spine, .book footer, .book #contents .screen { display: none; }
+  .book :is(article,section) { padding: 0; max-width: none; }
+  .book h1 { margin: .5rem 0 1.3rem; font-size: 23pt; }
+  .book #contents h1 { font-size: 27pt; }
+  .book #contents p { max-width: 30em; }
+  .book li a { padding-block: .49em; grid-template-columns: 2ch 8rem 1fr; gap: .55rem; }
+  .book li b { font-size: 9.5pt; }
+  .book details:not([open]) { display: block; }
+  .book details::details-content { content-visibility: visible; }
+  .book details summary { font-size: 10pt; padding: .68em 0 .4em; }
+  .book details summary::after { display: none; }
+  .book .deal { margin: 1.5rem auto; font-size: 1.5rem; }
+  .book .nuts div { font-size: 1rem; }
+  .book .columns, .book .tiles { font-size: 11pt; }
+  #boggle .answer p:last-child { font-size: 10pt; }
+  .book table { font-size: 10pt; }
+  .book article p:has(img) { margin: .85em auto; }
+  .book img { max-height: 11rem; }
+  .book #spot_it p { margin-block: .65em; line-height: 1.38; }
+}

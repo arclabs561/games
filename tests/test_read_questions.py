@@ -1,0 +1,122 @@
+"""The puzzles should stand alone and deal the same cards as the studies."""
+
+import json
+import re
+from itertools import zip_longest
+
+import pytest
+from printed_scores import exhaustive_best
+
+from boggle.board import CLASSIC_CUBES, CUBES
+from egyptian_ratscrew.census import THREE_JACKS
+from freecell import home_choice
+from freecell.deals import ms_deal, name, parse_card
+from freecell.rules import apply, replay, start
+from mastermind import fallout3
+from tools.read_questions import ROOT, build
+
+
+@pytest.fixture(scope="module")
+def book():
+    return build()
+
+
+def problem(book, slug):
+    return book.split(f'<article id="{slug}"', 1)[1].split("<details", 1)[0]
+
+
+def test_each_game_has_a_question_and_a_way_back(book):
+    games = re.findall(r"\[`(\w+)/`\]\(\1\)", (ROOT / "README.md").read_text())
+    chapters = re.findall(r'<article id="(\w+)"[^>]*>(.*?)</article>', book, re.S)
+    order = [slug for slug, _ in chapters]
+    assert games and sorted(order) == sorted(games)
+    assert re.findall(r'<li><a href="#(\w+)">', book) == order
+    route = ["contents", *order, "contents"]
+    for i, (_, body) in enumerate(chapters, 1):
+        assert re.findall(r"<summary>(.*?)</summary>", body) == ["Hint", "Answer"]
+        assert re.findall("<details[^>]*>", body) == [
+            '<details class="hint">',
+            '<details class="answer">',
+        ]
+        assert re.findall(r'href="#(\w+)"', body) == [route[i - 1], route[i + 1]]
+    assert "<script" not in book and "<math " in book
+    assert all(link.startswith(("#", "https://")) for link in re.findall(' href="([^"]+)"', book))
+    images = re.findall(' src="([^"]+)"', book)
+    assert images and all(src.startswith("data:image/") for src in images)
+
+
+def test_repository_answers_link_to_existing_sections():
+    text = (ROOT / "QUESTIONS.md").read_text()
+    for file, anchor in re.findall(r"\]\(([^)]+\.md)#([^)]+)\)", text):
+        headings = re.findall(r"^#+ (.+)$", (ROOT / file).read_text(), re.M)
+        assert anchor in [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
+
+
+def test_tiles_and_nuts_match_the_physical_puzzles(book):
+    dice = re.findall(r"<b>(.*?)</b>", problem(book, "boggle"))
+    assert dice == ["".join(face.capitalize() for face in cube) for cube in CUBES]
+    word = book.split('id="boggle"', 1)[1].split("</article>", 1)[0]
+    classic = re.findall(r"([A-Z]*)<strong>([A-Z])</strong>([A-Z]*)", word)
+    assert "".join(letter for _, letter, _ in classic) == "CUPCAKE"
+    cubes = {tuple("".join(parts).lower()) for parts in classic}
+    assert len(cubes) == 7 and cubes.issubset(CLASSIC_CUBES)
+    nuts = json.loads((ROOT / "drive_ya_nuts/twenty.json").read_text())["nuts"]
+    rows = re.findall(r"<b>([A-G])</b>(.*?)</div>", problem(book, "drive_ya_nuts"))
+    assert [letter for letter, _ in rows] == list("ABCDEFG")
+    assert [[int(n) for n in re.findall(r"<span>(\d)</span>", row)] for _, row in rows] == nuts
+
+
+def test_two_nines_and_three_jacks(book):
+    def hands(slug):
+        rows = re.findall(r"<figure><span>(.*?)</span>", problem(book, slug))
+        return [re.findall(r"<b>(.*?)</b>", row) for row in rows]
+
+    assert hands("egyptian_ratscrew") == [list(map(str, hand)) for hand in THREE_JACKS]
+    hand, center = hands("erase")
+    assert hand.count("1") == hand.count("9") == center.count("9") == 1
+    hand.remove("1")
+
+    def leftover():
+        return sum(
+            exhaustive_best(hand.count(a), hand.count(b), center.count(a), center.count(b))
+            for a, b in zip("1234", "9876", strict=True)
+        )
+
+    assert leftover() == 1
+    hand.remove("9")
+    assert leftover() == 0
+
+
+def test_word_game_has_one_winning_opener(book):
+    words = re.findall(r"<b>(.*?)</b>", problem(book, "mastermind"))
+    table = fallout3.likeness_table(words)
+    scores = fallout3.most_cracked(table, attempts=3)
+    assert [word for word, score in zip(words, scores, strict=True) if score == 6] == ["MARE"]
+    for guess, group, replies in (
+        ("CARD", ["NAIL", "WALK", "TAPE"], [4, 1, 1]),
+        ("MARE", ["NAIL", "DOVE", "WALK"], [4, 0, 1]),
+    ):
+        three = fallout3.partition(table, words.index(guess), range(6))[1]
+        assert [words[i] for i in three] == group
+        assert [table[words.index("NAIL")][i] for i in three] == replies
+
+
+def test_position_and_direct_winning_move(book):
+    record = json.loads(home_choice.RESULTS.read_text())
+    win = next(entry for entry in record["wins"] if entry["hold"] == "3D")
+    line = [tuple(m) for m in win["line"]]
+    rules = home_choice.RULES
+    deal = ms_deal(home_choice.DEAL)
+    pos = start(rules, deal)
+    for move in line[:9]:
+        pos = apply(rules, pos, move)
+    cards = re.findall(r'<span class="(?:red|black)">(.*?)</span>', problem(book, "freecell"))
+    symbols = str.maketrans({"T": "10", "C": "♣", "D": "♦", "H": "♥", "S": "♠"})
+    assert cards == [
+        name(c).translate(symbols) if c is not None else ""
+        for row in zip_longest(*pos[0])
+        for c in row
+    ]
+    # The stored line parks the 2 in the cell first. The puzzle plays it directly.
+    direct = [(parse_card("2C"), parse_card("3D")), (parse_card("JS"), parse_card("QD"))]
+    assert replay(rules, deal, line[:9] + direct + line[12:])

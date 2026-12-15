@@ -29,8 +29,9 @@ test:
 notebooks:
     uv run pytest -p tests.nbval_figures --nbval --nbval-current-env --nbval-sanitize-with tests/nbval_sanitize.cfg $(git ls-files '*.ipynb')
 
-# Assemble the saved notebooks into a single offline HTML file.
+# Build the puzzles and the saved notebooks as separate offline editions.
 reader:
+    uv run --group tools python -m tools.read_questions
     uv run --group tools python tools/read_notebooks.py
 
 # Rerun every notebook and save its new outputs.
