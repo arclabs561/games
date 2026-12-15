@@ -17,7 +17,7 @@ How would you arrange books by color? Sorting by hue puts the grays together at 
 
 ## The questions as modeled
 
-- A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. The best ordering is a shortest Hamiltonian path with free ends. Other color distances (CIEDE2000) were not tried.
+- A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. The best ordering is a shortest Hamiltonian path with free ends. The [CIEDE2000 comparison](results/shelf-distance.md) changes the color difference and checks how the conclusion moves.
 - **Neighbor preservation** is scored by Venna and Kaski's trustworthiness T(k) and continuity C(k), which compare each point's k nearest neighbors in the data and on the map. Both are 1 for a map that keeps every k-neighborhood. Maps with ties (a shelf; a SOM, where points share a unit) are scored as Venna and Kaski did, by averaging the best and the worst order of the tied points.
 - **Distortion** of a random map is the smallest ε with (1 − ε)|u − v|² ≤ |f(u) − f(v)|² ≤ (1 + ε)|u − v|² for every pair: squared distances, as in the lemma's statements.
 - **Point sets.** The 139 distinct CSS named colors. The raw base stats of the 721 Pokémon species of Generations 1 to 6, in six dimensions. Some species have the same stats (Charmander and Cyndaquil, for one), so there are 705 distinct points. The 400 Codenames words of `codenames/words.txt` as unit vectors from the wordllama static table, in 256 dimensions.
@@ -69,7 +69,9 @@ Hue sorts fail for three reasons, all visible in the picture above. Grays have n
 
 *The 139 CSS colors in seven orders. The hue sorts scatter grays and whites across the shelf. Find black at the end of the SOM row. Its neighbor midnightblue is the closest available color, so even the smoothest shelf must contain a jump of at least 0.322. No other jump in that SOM ordering is larger.*
 
-The two scores disagree. The shortest shelf has the least total jump and the best T(2) (0.993). But its C(5) is 0.908, against 0.964 for the 1D t-SNE and 0.948 for the 1D SOM. A shortest path visits each region of color once and leaves by its cheapest exit, so two close colors visited at different times end up far apart. Its largest single jump (0.407) is also larger than the SOM's (0.322) and t-SNE's (0.330).
+The two scores disagree. The shortest shelf has the least total jump and the best T(2) (0.993). But its C(5) is 0.908, against 0.964 for the 1D t-SNE and 0.948 for the 1D SOM. Nearby colors visited at different times can end up far apart on the shelf. Its largest single jump (0.407) is also larger than the SOM's (0.322) and t-SNE's (0.330).
+
+**What counts as a color jump changes the answer.** On three books, Oklab prefers black–midnightblue–darkslategray. CIEDE2000 prefers black–darkslategray–midnightblue. On all 139 colors, the old Oklab optimum loses to the old greedy ordering under CIEDE2000. Reoptimizing cuts that new score by about 15%. The CIEDE2000 optimum also minimizes the largest step, so the tradeoff between total change and worst step disappears. [The worked comparison](results/shelf-distance.md) gives the scores, the lower-bound proof and the viewing assumptions. Neither formula establishes which shelf a person would prefer.
 
 For the 139 colors, greedy + 2-opt comes within 2.6% of the shortest ordering. On 100 random shelves of 10 books it finds the shortest ordering 91 times, and is never more than 4.2% longer. The 1D t-SNE has a larger mean excess on 10 books (22.5%) than on this 139-color shelf (13.9%). Its finite steps can change the order. In the [notebook](shelf.ipynb), three points change from A–B–C to C–A–B in one step. The comparison does not establish why the small shelves fare worse. The 10-book number depends on the random start; over t-SNE seeds 0 to 9 it runs from 17.6% to 22.5%. With the paper's learning rate of 100, ten books fly hundreds of units apart; the package uses 10.
 
@@ -243,7 +245,7 @@ Here “PCA” means **uncentered SVD**, retaining the original origin. Ordinary
 
 ## Open questions
 
-- Does CIEDE2000 instead of Oklab distance change which shelf method wins?
+- Which shelf order do people prefer under specified viewing conditions? CIEDE2000 reverses the Oklab optimum and greedy ordering, but the mathematical comparison supplies no preference data.
 - A NeRV sweep (λ KL(P‖Q) + (1 − λ) KL(Q‖P)) would trace the whole frontier between precision and recall on these data; λ = 1 is SNE, already implemented.
 - How far apart are t-SNE's local minima on the Pokémon in cost? Over 20 seeds, T(10) runs from 0.966 to 0.972; the costs were not compared.
 - Do kNN affinities match Gaussian ones on the Pokémon under openTSNE's optimizer (exaggeration 12 for 250 steps, learning rate n/12), as Böhm et al. ran them?
@@ -272,6 +274,7 @@ Hilbert curve   jump 12.510  max_jump 0.461  T2 0.944  C2 0.885  T5 0.914  C5 0.
 | File | What it does |
 |---|---|
 | `colors.py` | sRGB to Oklab, HSV hue, the CSS colors, distance matrices |
+| `color_difference.py`, `shelf_distance.py` | CIEDE2000 with D65 CIELAB, the three-book reversal, and both scores on the saved and reoptimized shelves |
 | `paths.py` | total jump, brute force, Held-Karp, the integer program, nearest neighbor, 2-opt, the Hilbert index |
 | `shelf.py` | the seven shelf methods and their scores |
 | `ranks.py` | trustworthiness, continuity (with ties), precision and recall |
