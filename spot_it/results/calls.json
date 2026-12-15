@@ -1,0 +1,23 @@
+{
+  "calls": [
+    38,
+    41,
+    43,
+    45,
+    45,
+    46,
+    48,
+    48,
+    53,
+    51
+  ],
+  "mean_distinct": "9617705533/289896750",
+  "mean_repeats": "2688/55",
+  "variance_repeats": "786933728/18758025",
+  "simulation": {
+    "trials": 100000,
+    "seed": 20261215,
+    "at_least_66": 672,
+    "first_nine_at_least_51": 12511
+  }
+}

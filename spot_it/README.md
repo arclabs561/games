@@ -35,7 +35,8 @@ Exact unless marked. The last column links the note in [`results/`](results/READ
 | Chances in the table | Exact, by counting; two of them also by listing pairs and triples | [chances](results/chances.md) |
 | Nine cards always hold a triplet | Proof (Bose's parity argument), and exhaustive count | [chances](results/chances.md) |
 | The sets of eight cards with no triplet are the conics | Exhaustive comparison with every quadratic form, as Segre's theorem predicts | [chances](results/chances.md) |
-| The real deck's card list | Not checked: the only list found has an unknown license and describes 57 cards | below |
+| Missing pictures in observed boxes | Published reconstructions agree apart from STOP versus hammer; complete 55-card transcription not replayed here | [observations](results/observed.md) |
+| Spread of the strategy paper's fair-race model | Exact moments give SD 3.84 rounds; the reported 22.72 is impossible on its 28–55 range | [source checks](results/observed.md#does-the-strategy-paper-establish-an-advantage) |
 
 ## How the results are checked
 
@@ -74,15 +75,19 @@ The count of Lemma 2 also shows that 55 cards of 8 symbols need at least 57 symb
 
 ## What does the real deck look like?
 
-A dataset of card photos [on Kaggle](https://www.kaggle.com/datasets/grouby/dobble-card-images) includes a list of which symbols are on which card. Its license is listed as unknown, so the list is not committed here. It describes 57 cards taken from a 2012 MathsJam talk, not the 55 cards of a box, and it does not say which two cards a box leaves out. A check run once outside the repository found that its 57 cards form a projective plane of order 7. That is a check of the list, not of a box.
+The snowman belongs on both missing cards. [Scott Harper](https://harper-scott.github.io/dobble.html) gives one of them a hammer where [Collin Park](https://collinpark.blogspot.com/2013/06/but-wait-spot-it-has-only-55-cards.html) gives it STOP. Both readings make sense. In [Mario Bergeron's dataset](https://www.kaggle.com/datasets/grouby/dobble-card-images), card 39 shows a hammer in the scan and STOP in the slide version. The other seven pictures agree.
 
-The symbol counts of an actual box are therefore not checked against a card list. They follow from Theorem 4 once the box has 55 cards of 8 symbols, the Spot It property, and 57 symbols: one symbol on 6 cards, fourteen on 7 and 42 on 8.
+Transcribing the 55 scanned cards produced one mistake. A tiny snowman looked like a lightbulb. Five pairs had no match. Seven had two. **Every broken pair involved card 50.** The five partners that lost a match all showed a snowman. The seven that gained a match all showed a lightbulb. The deck told us which picture to change.
+
+The full-size scan confirmed the correction. All 1,485 pairs now match exactly once. Both recovery methods give [the published missing cards](results/observed.md#which-pictures-are-missing). With the rows and symbol names fixed, the box can [correct any three substitutions](results/observed.md#how-many-errors-can-the-deck-correct). Four can leave a tie.
 
 ## What are the chances in the game?
 
 Deal seven cards with no symbol on three of them. In the full deck you can always choose an eighth that keeps it that way. In the box, one such hand in 25 leaves you stuck. Draw the eighth at random and your chance is exactly 1/50 either way. [Why do the odds agree?](results/chances.md#can-you-tell-two-cards-are-missing)
 
 All of these are exact, from counting cards of the plane of order 7 (`chance.py`). Removing up to two cards leaves the three-card chance at exactly 6/55. Nine cards always contain a triplet, by the dual of Bose's 1947 parity argument, so the table of the mini-game Triplet never stalls while nine cards are out. The 16,758 sets of eight with no triplet are exactly the conics, as Segre's theorem says they must be. The full table, the counts for every number of cards and the arguments are in [chances.md](results/chances.md).
+
+Hummert and Krause heard 66 repeats in ten games. Does allowing for the dependence between overlapping windows explain the excess? The corrected standard deviation changes only from 6.60 to 6.48. A bigger issue is that one game supplies 15 of the repeats. [The ten-game comparison](results/observed.md#does-correcting-the-dependence-explain-the-extra-repeats) shows what survives the correction and why the study cannot identify a psychological advantage.
 
 | Question | 57 cards | 55 cards |
 |---|---:|---:|
@@ -94,10 +99,11 @@ All of these are exact, from counting cards of the plane of order 7 (`chance.py`
 
 | Source | What | License | Committed |
 |---|---|---|---|
-| [Kaggle dataset of card photos](https://www.kaggle.com/datasets/grouby/dobble-card-images) | a list of which symbols are on which of 57 cards, from a 2012 MathsJam talk | listed as unknown | no |
+| [Dobble Card Images](https://www.kaggle.com/datasets/grouby/dobble-card-images) | deck 03 scans, deck 01 comparison, symbol names and 57-card mapping | listed as unknown | checksums only |
+| [Hummert and Krause (2024)](https://www.gathering4gardner.org/g4g15gift/ExchangeArchive-SpottedIt-G15-013-1.pdf) | ten game lengths and counts from Tables II and III | unknown | numerical observations and calculations |
 | [Rules of Dobble](https://cdn.svc.asmodee.net/production-asmodeeaccess/uploads/2026/10/DobbleClassic_EN_Rules.pdf) (Asmodee) | the Spot It property and the mini-games | publisher's copyright | no; quoted only |
 
-No card art is used. The figures draw generic symbols, and the decks here are built from the planes.
+The figures use generic symbols. Run `python -m spot_it.box DIR` with the two label files from the [scan check](results/observed.md#checking-the-scans) in `DIR`. The other checks build their decks from the planes.
 
 ## Sources
 
@@ -119,7 +125,7 @@ No card art is used. The figures draw generic symbols, and the decks here are bu
 
 - What is the largest maximal family of order 7 that is not a plane? Random searches found 37 cards, and Theorem 4 allows at most 47.
 - Does a plane of order 12, a deck of 157 cards, exist? It is the smallest order still open.
-- Which two cards does a real box leave out? A card list of an actual box, with a license that allows checking it here, would settle it.
+- Does checking recently called symbols first improve play? The ten-game observation has no randomized strategy comparison, and the proposed null model needs to account for how the two players select the next card.
 
 ## Usage
 
@@ -131,6 +137,7 @@ uv run python -m spot_it.plane     # both constructions, orders 2 to 13 (under a
 uv run python -m spot_it.missing   # the missing cards, every pair, orders 2 to 9 (about 6 s)
 uv run python -m spot_it.extend    # identities, maximal families, uniqueness, searches (about 35 s)
 uv run python -m spot_it.chance    # the chances and the Triplet counts (about 12 s)
+uv run python -m spot_it.source_checks  # exact checks of the strategy paper's model
 uv run pytest tests/test_spot_it.py
 uv run python -m spot_it.figures   # the figures in figures/ (under a second)
 ```
@@ -142,7 +149,9 @@ uv run python -m spot_it.figures   # the figures in figures/ (under a second)
 | `field.py` | Finite fields from irreducible polynomials, and a check of the field axioms |
 | `plane.py` | Projective planes in coordinates and by slopes, and checks of the Spot It property |
 | `missing.py` | The two missing cards, by counting and by an exact-cover search |
+| `box.py` | The scanned deck, repair of up to three misread symbols and both missing cards |
 | `extend.py` | Deficits, forced cards, maximal families, uniqueness counts and random searches |
 | `chance.py` | Shared-symbol chances, symbol counts, and sets of cards with no symbol on three |
+| `source_checks.py` | Exact race lengths and dependence between overlapping repeat windows |
 | `figures.py`, `figures/` | This README's figures, as SVG; a test checks they are current |
 | `results/` | Notes with the detail behind each section, and [an index](results/README.md) |

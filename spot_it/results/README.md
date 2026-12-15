@@ -8,3 +8,4 @@ Detail behind the [Spot It README](../README.md), moved here from it.
 | [extension.md](extension.md) | Does every such deck extend to the plane: the number of symbols, maximal decks, which orders exist |
 | [chances.md](chances.md) | What are the chances in the game: shared symbols, three cards, Triplet and the conics |
 | [proofs.md](proofs.md) | Lemmas 1 to 3, Theorem 4, and decks on any number of symbols |
+| [observed.md](observed.md) | How the scans identify the missing cards, how to repair one misread symbol, and which claims of the strategy paper survive recalculation |
