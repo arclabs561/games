@@ -35,6 +35,54 @@ the hint; these two legal histories alone do not say which deal that convention
 would produce. A ceiling drop identifies a lost possibility with all cards
 visible. It does not establish that the player could recognize or avoid it.
 
+There is a safe alternative in both deals. Give your partner a red hint and
+a perfect continuation still exists in each. Those continuations may differ.
+Uncertainty about the discard alone does not force a loss on this turn.
+
+## Can every choice risk a point?
+
+One turn remains. Four piles are complete and blue needs its five. You hold
+five cards facing away from you. Card counting tells you exactly which five
+cards remain, but every ordering fits your entire observation history.
+Here are two of the 120 possibilities.
+
+| Deal | Card 1 | Card 2 | Card 3 | Card 4 | Card 5 | Only move reaching 25 |
+|---|---|---|---|---|---|---|
+| A | Green 2 | Yellow 1 | Red 1 | White 1 | Blue 5 | Play card 5 |
+| B | Green 2 | Yellow 1 | Red 1 | Blue 5 | White 1 | Play card 4 |
+
+The other cards are all used up on their piles. Playing one loses a life
+and leaves the score at 24. A hint spends your last turn. All eight hint
+tokens are available, so discarding is illegal. The partner who can see
+your cards has no turn left to help.
+
+All 120 orderings come from the standard deck and the same 59 legal actions.
+The [saved witness](results/forced-choice.json) starts from seed 5 and
+permutes draw positions 36, 38, 42, 44 and 49, counting from zero. All five
+cards go into your hand and stay there. Your partner holds the same cards
+and takes the same actions throughout. The checker compares your full
+observations at all 30 decision points, including card counting. It then
+plays every legal final move in each world. Each move ends the game, so
+no search cutoff enters the result.
+
+Whatever rule you use, one of the five slots has at most a one-in-five
+chance of being chosen. The blue five could be in that slot. Choosing
+uniformly among all five slots guarantees one chance in five in every
+world, and no rule can guarantee more. For this final move, the uncertainty
+is as bad as it can be among five slots.
+
+If an experiment chooses the 120 histories equally, the best success rate
+is also 20%. This is conditional on the constructed history. Earlier hints
+or an agreed convention could prevent the predicament. It does not measure
+how often people face unavoidable guesses.
+
+Read the [proof and reproduction details](results/forced-choice.md).
+The command below replays and checks the witness.
+
+```sh
+uv run python -m hanabi.forced_choice
+```
+
 ## What can you deduce without a hint?
 
 In Hanabi you see your partner's cards and hold your own facing away.
@@ -261,6 +309,7 @@ uv run python -m hanabi.figures                           # the picture of a dea
 | `solver.py`, `dfs_solver.py`, `solver_cp.py` | Solver A, Solver B with the last-card and free-order certificates, and a constraint model for small decks |
 | `upper_bound.py`, `h1.py` | Exact counts on small decks, sampled verdicts on the full game, plan H1's summary |
 | `humans_data.py`, `humans.py`, `ceiling.py`, `matched.py` | The human games, their ceilings and the command line |
+| `hidden_fork.py`, `forced_choice.py` | Two hidden discard consequences and a last turn with no shared winning move |
 | `llm.py`, `hosted.py`, `h2.py` | Plan H2: text observations, hosted models with a cost meter, the games and the report |
 | `jax_bridge.py`, `ippo.py`, `h4.py` | Plan H4: JaxMARL beside `rules.py`, recurrent IPPO, and the evaluation |
 | `figures.py`, `figures/` | The picture of a deal; a test checks it is current |

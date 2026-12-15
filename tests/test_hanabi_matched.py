@@ -119,10 +119,9 @@ def test_paired_scores_use_one_vote_per_distinct_deck():
     two, three = (summary["players"][n] for n in ("2", "3"))
     witness = two["other_record_perfect_at_23"]
     total = two["games_at_23"]
-    assert (
-        f"Of {total} two-player games that ended on 23, {witness} have another"
-        in (OUT.parents[1] / "README.md").read_text()
-    )
+    opening = (OUT.parent / "README.md").read_text().split("\n\n")[1]
+    assert f"{total} two-player games ended on 23" in opening
+    assert f"In {witness} cases [people made 25 on the same cards](results/matched.md)" in opening
     assert two["human_per_game"] > three["human_per_game"]
     assert two["human_per_deck"] < three["human_per_deck"]
     assert h5() == summary["h5"]
