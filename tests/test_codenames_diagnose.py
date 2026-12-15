@@ -209,8 +209,8 @@ def test_slices_and_disagree_pages_are_rendered_from_their_json():
     assert set(s["sizes"]) == set(dg.SLICES) and s["label"] == "exploratory"
     d = json.loads((dg.OUT / "disagree.json").read_text())
     assert (dg.OUT / "disagree.md").read_text() == dg.render_disagree(d)
-    for x in d["top"][: d["cases"]]:
-        assert (dg.OUT / "cases" / f"c10-{x['board']:03d}.md").exists()
+    expected = {f"c10-{x['board']:03d}.md" for x in d["top"][: d["cases"]]}
+    assert {p.name for p in (dg.OUT / "cases").glob("*.md")} == expected
 
 
 def test_slice_means_recover_the_full_c10_result():
