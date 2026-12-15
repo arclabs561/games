@@ -1,0 +1,19 @@
+[
+  {
+    "bonus_live": false,
+    "keep": [
+      6
+    ],
+    "expected_remaining_points": 22.999999999999982
+  },
+  {
+    "bonus_live": true,
+    "keep": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected_remaining_points": 37.63888888888889
+  }
+]

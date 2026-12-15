@@ -12,6 +12,12 @@ You keep four sixes. On the next roll, five of the other dice come up twos. Swit
 
 The analysis is written up in [`tenzi.pdf`](tenzi.pdf), with a narrow edition for phones in [`tenzi-phone.pdf`](tenzi-phone.pdf). Its section "A formula good to ten decimals" explains why H₁₀ / ln(6/5) + 1/2 is so close to the mean with the face named first, and compares the distribution with the MathFest slides of Bacinski and Pennings. "The race" has the race of 2 to 30 players against the slides, "The best strategy" the decision process, and "Is switching also best in a race?" the proofs for every deadline.
 
+## Does switching save time?
+
+The roll count assumes that inspecting and moving dice take no extra time. Let F be the fixed-face mean and S the switching mean in `results.json`. If a roll takes t seconds either way and switching adds a total of h seconds per game, switching is faster on average only when h < (F − S)t. If instead every roll takes a factor 1 + d longer while watching for switches, the condition is d < F/S − 1. The stored means give F − S ≈ 0.054 rolls and F/S − 1 ≈ 0.00354: about 0.35% extra time per roll cancels the gain. These compare mean completion times, not the chance of winning a race.
+
+Time both strategies for the same player, alternate their order, and record scanning and moving separately. Until that comparison is measured, the smaller roll count supports a conditional time saving. The [manufacturer's rules](https://ilovetenzi.com/rules/) start everyone together only on the first roll; the lockstep race below is a different timing model.
+
 ## Rules as modeled
 
 <!-- shared:rules -->
@@ -93,7 +99,7 @@ uv run python -m tenzi.figures   # the figures in figures/
 - `tenzi.py` computes the distributions and the race, runs the simulations, and writes `turns.csv` for the figure in `tenzi.pdf`.
 - `optimal.py` checks the inequalities for all deadlines. It also solves the decision process and the deadline programs and checks both against brute force on small games.
 - `maximum.py` checks the harmonic-number formula and its Fourier remainder.
-- `monte_carlo.py` simulates a million games while keeping the shortest and longest ones, and checks the Gumbel-max trick for sampling a die whose faces are not equally likely.
+- `monte_carlo.py` simulates a million games while keeping the shortest and longest ones, and keeps a uniform sample without storing every game.
 - `report.py` writes `results.json`, every number that the README and `tenzi.typ` quote.
 - `docs/`: the sections that the README and the write-up share, with placeholders for the numbers in `results.json`.
 - `figures.py` draws the figures in `figures/`; a test checks they are current.

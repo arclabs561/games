@@ -1,10 +1,9 @@
-"""Tenzi by Monte Carlo, with reservoir sampling and the Gumbel-max trick.
+"""Tenzi by Monte Carlo, with reservoir sampling.
 
 Plays a million games of Tenzi with the fixed-face strategy (keep the face that is most
 common after the first roll, and reroll the rest until all ten dice show it). Two heaps keep
 the ten shortest and ten longest games, and reservoir sampling keeps a uniform sample of 100
-games, without storing every result. The Gumbel-max trick samples a die whose faces are not
-equally likely, and the script checks it against the face weights.
+games, without storing every result.
 
     uv run python -m tenzi.monte_carlo          # a million games, about 15 seconds
     uv run python -m tenzi.monte_carlo --fast   # a hundred thousand
@@ -13,7 +12,6 @@ equally likely, and the script checks it against the face weights.
 from __future__ import annotations
 
 import heapq
-import math
 import random
 import sys
 import time
@@ -86,61 +84,6 @@ class TopKTracker[T]:
         return sorted([(s, item) for s, _, item in self.heap], key=lambda x: -x[0])
 
 
-def gumbel_max_sample(weights: list[float], rng: random.Random | None = None) -> int:
-    """Sample a categorical index using the Gumbel-max trick.
-
-    For each category i with log-weight log(w_i), add independent Gumbel(0,1)
-    noise: G_i = log(w_i) + gumbel_noise. Return argmax(G_i).
-
-    This avoids computing the normalizing constant (sum of weights), which is
-    the key advantage for streaming/approximate settings.
-    """
-    r = rng or random.Random()
-    best_idx = 0
-    best_val = -math.inf
-    for i, w in enumerate(weights):
-        if w <= 0:
-            continue
-        # Gumbel(0,1) = -log(-log(U)), U ~ Uniform(0,1)
-        u = r.random()
-        while u == 0.0:  # avoid log(0)
-            u = r.random()
-        gumbel = -math.log(-math.log(u))
-        val = math.log(w) + gumbel
-        if val > best_val:
-            best_val = val
-            best_idx = i
-    return best_idx
-
-
-def verify_gumbel_sampling(n_samples: int = 50_000) -> None:
-    """Verify the Gumbel-max trick produces correct categorical frequencies."""
-    weights = [1.0, 2.0, 3.0, 0.5, 0.5]
-    total = sum(weights)
-    expected = [w / total for w in weights]
-
-    counts = [0] * len(weights)
-    rng = random.Random(42)
-    for _ in range(n_samples):
-        idx = gumbel_max_sample(weights, rng)
-        counts[idx] += 1
-
-    observed = [c / n_samples for c in counts]
-    print("=== Gumbel-max trick verification ===")
-    print("  weights:", weights)
-    print(f"  {'face':<6s} {'expected':>10s} {'observed':>10s} {'error':>10s}")
-    max_error = 0.0
-    for i, (e, o) in enumerate(zip(expected, observed, strict=True)):
-        err = abs(e - o)
-        max_error = max(max_error, err)
-        print(f"  {i:<6d} {e:>10.4f} {o:>10.4f} {err:>10.4f}")
-    print(f"  max absolute error: {max_error:.4f}")
-    if max_error < 0.02:
-        print("  PASSED: frequencies match within tolerance\n")
-    else:
-        print("  WARNING: frequencies diverge (may need more samples)\n")
-
-
 def run_simulation(
     n_games: int = 1_000_000,
     n_dice: int = 10,
@@ -207,7 +150,6 @@ def main() -> None:
     if "--fast" in sys.argv:
         n_games = 100_000
 
-    verify_gumbel_sampling()
     run_simulation(n_games=n_games)
 
 

@@ -320,3 +320,14 @@ def test_note_reads_its_numbers_from_results():
         "34.46 k",
     ):
         assert stale not in note, stale
+
+
+def test_time_break_even_uses_mean_completion_time():
+    fixed = tenzi.expected_turns(tenzi.reroll)
+    switching = tenzi.expected_turns(tenzi.reroll_switching)
+    slowdown = fixed / switching - 1
+    assert switching * (1 + slowdown) == fixed
+    assert switching * Fraction(1003, 1000) < fixed
+    assert switching * Fraction(1004, 1000) > fixed
+    assert round(float(fixed - switching), 3) == 0.054
+    assert round(float(slowdown), 5) == 0.00354

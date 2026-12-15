@@ -80,6 +80,16 @@ For equally long runs, keep the higher run. For equal box margins, take the firs
 
 Its expected score is 243.18 (exact), with standard deviation 61.78 and median 236. In 20,000 seeded games (seed 1) it averaged 242.61 ± 0.85, which contains the exact value. The keeps lose more than the boxes. Played with the sheet's boxes and optimal keeps, the score would be 252.23. With the sheet's keeps and optimal boxes, it would be 245.56.
 
+## When should four matching dice go back?
+
+Only Chance is open. You roll 1 1 1 1 6 and have two rerolls left. If your Yahtzee box holds zero, keep the six. With one reroll left, a fresh die averages 3.5, so keep 4, 5 and 6. With two rerolls left, a fresh die followed by that rule averages 4.25, so keep 5 and 6. Matching ones have no value of their own in Chance.
+
+If your Yahtzee box holds 50, keep the four ones instead: completing another Yahtzee earns 100 bonus points as well as the Chance score. The same dice and open box demand different keeps because of a previously filled box. `uv run python -m yahtzee.study chance-example` solves both positions and writes [the choices and values](results/chance-example.json). The test checks the choices against the game solver and the no-bonus value against the single-die calculation above.
+
+How much is this rule worth on the cheat sheet? Replace **every** keep on a last turn in Chance with the bonus dead, leaving every other decision alone. The change earns 4.57 points on that turn, but it comes up in only 2.49% of games. The whole-game mean rises from 243.178 to 243.292, a gain of **0.114 points**. The upper bonus and Large Straight still deserve more space on the sheet.
+
+Run `uv run python -m yahtzee.study chance-replay` to [replay both sheets](results/chance-replay.json) from an empty card. Divide the whole-game gain by the last-turn gain to recover the frequency. That division works because the two sheets play identically until the exception, and the gain is the same at every upper subtotal.
+
 ## What does optimal play score?
 
 254.5896094820 on average, with standard deviation 59.6117 and median 248. The long right tail comes from Yahtzee bonuses: the score is 400 or more in 3.84% of games. `distribution.csv` lists the chance of every score; [optimal.md](results/optimal.md) has the quantiles, the per-box statistics and the comparison with Verhoeff's and Glenn's numbers.

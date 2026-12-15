@@ -14,6 +14,12 @@ What if you keep playing until one of you is 95% sure? Between two evenly matche
 
 The analysis is written up in [`peggle.pdf`](peggle.pdf), with a narrow edition for phones in [`peggle-phone.pdf`](peggle-phone.pdf). It has a reading guide, puzzles and a glossary. Its sections "The Bayesian answer" and "Why coin flips: Bayes's billiard table" give and prove the coin-flip answer, and "Which prior?" compares the three priors. "Playing until someone is sure", "A verdict that is safe for equal players" and "Wald's test" cover stopping rules; "Match formats", "Ratings" and "When the chances are not constant" cover best-of-n matches, Elo gaps, the first shooter's edge and players who improve.
 
+## What would a skill claim need?
+
+The two opening percentages answer different questions. The first is a posterior probability after a fixed record, under a chosen prior. The second fixes equal players and asks how often repeated checking produces a confident verdict. It is not the probability that a particular player's verdict is wrong.
+
+Try this before interpreting six wins: keep the same record, but change the prior. Then keep equal players, but change when you inspect their scores. The paper treats both changes. Neither tells us who has the first-shot advantage in Peggle. That needs recorded duels matched by board and character, with starting player varied and game order retained so improvement can be checked.
+
 ## Rules as modeled
 
 <!-- shared:rules -->

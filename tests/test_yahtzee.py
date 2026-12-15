@@ -233,3 +233,50 @@ def test_committed_distribution(official):
         12,
         1575,
     )  # Verhoeff's least score of optimal play; the most possible
+
+
+def test_final_chance_changes_with_the_yahtzee_bonus():
+    import json
+
+    from yahtzee.study import chance_example
+
+    rows = chance_example()
+    saved = json.loads((HERE / "results/chance-example.json").read_text())
+    for actual, recorded in zip(rows, saved, strict=True):
+        assert actual["bonus_live"] == recorded["bonus_live"]
+        assert actual["keep"] == recorded["keep"]
+        assert actual["expected_remaining_points"] == pytest.approx(
+            recorded["expected_remaining_points"], abs=1e-12
+        )
+    assert rows[0]["keep"] == [6]
+    assert rows[1]["keep"] == [1, 1, 1, 1]
+    # A fresh die with two rolls available: keep 4+ on its last roll.
+    one_roll_then_choice = (3 * Fraction(7, 2) + 4 + 5 + 6) / 6
+    assert rows[0]["expected_remaining_points"] == pytest.approx(
+        float(6 + 4 * one_roll_then_choice)
+    )
+    assert rows[1]["expected_remaining_points"] > rows[0]["expected_remaining_points"]
+
+
+def test_chance_replay_measures_only_the_dead_bonus_exception():
+    import json
+
+    from yahtzee.human import Strategy
+    from yahtzee.solver import Tables, terminal
+    from yahtzee.study import FinalChance, chance_replay
+
+    saved = json.loads((HERE / "results/chance-replay.json").read_text())
+    baseline = json.loads((HERE / "results/cards.json").read_text())["cheat"]["score"]
+    assert chance_replay() == pytest.approx(saved, abs=1e-9)
+    assert saved["original"] == pytest.approx(baseline, abs=1e-9)
+    assert saved["gain"] == pytest.approx(0.11390734, abs=1e-8)
+    assert saved["chance_of_affected_turn"] == pytest.approx(0.02491056, abs=1e-8)
+    t = Tables(OFFICIAL)
+    mask = ((1 << len(OFFICIAL.categories)) - 1) ^ t.bit["chance"]
+    other = np.array([t.index(mask, 0, 1), t.index(0, 0, 0)])
+    for left in (1, 2):
+        np.testing.assert_array_equal(
+            FinalChance().keeps(t, other, left), Strategy().keeps(t, other, left)
+        )
+    dead = np.array([t.index(mask, 0, 0)])
+    assert turn(t, terminal(t), dead, rule=FinalChance())[0] == pytest.approx(70 / 3)

@@ -10,6 +10,7 @@ Times are for one core. `optimal` also writes distribution.csv.
 """
 
 import csv
+import json
 import sys
 import time
 from decimal import Decimal, getcontext
@@ -19,9 +20,11 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from yahtzee import policy
+from yahtzee.human import Card, Strategy, expected_score
+from yahtzee.learn import from_json
 from yahtzee.rules import CATEGORIES, OFFICIAL, Rules
 from yahtzee.simulate import deal, interval, play
-from yahtzee.solver import reachable_count, solve, turn
+from yahtzee.solver import Tables, reachable_count, solve, terminal, turn
 
 HERE = Path(__file__).parent
 # Kelly and Liese's exact value, as Verhoeff's trivia page gives it.
@@ -276,6 +279,74 @@ def simulate(games: int = 20_000, seed: int = 1) -> None:
     )
 
 
+def chance_example() -> list[dict]:
+    """Solve 11116 with only Chance open and two rerolls, for each bonus state."""
+    t = Tables(OFFICIAL)
+    mask = (1 << len(OFFICIAL.categories)) - 1 - t.bit["chance"]
+    states = np.array([t.index(mask, 0, flag) for flag in (0, 1)])
+    widget = turn(t, terminal(t), states, choices=True)
+    r = t.rolls.index((1, 1, 1, 1, 6))
+    return [
+        {
+            "bonus_live": bool(flag),
+            "keep": list(t.keeps[widget.keeps[0][flag, r]]),
+            "expected_remaining_points": float(widget.levels[0][flag, r]),
+        }
+        for flag in (0, 1)
+    ]
+
+
+class FinalChance(Strategy):
+    """Change the saved sheet only on a last turn in Chance with no Yahtzee bonus."""
+
+    def keeps(self, t: Tables, states: np.ndarray, left: int) -> np.ndarray:
+        old = super().keeps(t, states, left)
+        c = Card(t, states)
+        only_chance = ((1 << len(t.rules.categories)) - 1) ^ t.bit["chance"]
+        change = (c.mask == only_chance) & ~c.flag
+        if not change.any():
+            return old
+        cutoff = 5 if left == 2 else 4
+        keep = [t.keep_index[tuple(d for d in roll if d >= cutoff)] for roll in t.rolls]
+        return np.where(change, keep, old)
+
+
+def chance_replay() -> dict[str, float]:
+    """Replay both sheets, including all the games that never reach the exception."""
+    data = json.loads((HERE / "results" / "cards.json").read_text())["cheat"]
+    sheet = from_json(data["card"])
+    fixed = FinalChance(sheet.keep_rules, sheet.box_rules, sheet.par, sheet.weight, sheet.default)
+    t = Tables(OFFICIAL)
+    mask = ((1 << len(OFFICIAL.categories)) - 1) ^ t.bit["chance"]
+    states = np.array([t.index(mask, u, 0) for u in range(t.width)])
+    end = terminal(t)
+    delta = turn(t, end, states, rule=fixed) - turn(t, end, states, rule=sheet)
+    # Any upper bonus already earned cancels when the keeps are compared.
+    assert np.allclose(delta, delta[0], rtol=0, atol=1e-10)
+    before = expected_score(sheet, t, batch=128)
+    after = expected_score(fixed, t, batch=128)
+    return {
+        "original": before,
+        "changed": after,
+        "gain": after - before,
+        "gain_on_affected_turn": float(delta[0]),
+        "chance_of_affected_turn": float((after - before) / delta[0]),
+    }
+
+
+def write_chance_replay() -> None:
+    (HERE / "results" / "chance-replay.json").write_text(
+        json.dumps(chance_replay(), indent=2) + "\n"
+    )
+
+
+def write_chance_example() -> None:
+    """Write the final-Chance teaching example, without solving a whole game."""
+    (HERE / "results" / "chance-example.json").write_text(
+        json.dumps(chance_example(), indent=2) + "\n"
+    )
+
+
 def main(argv: list[str]) -> None:
     sections = {
         "optimal": optimal,
@@ -283,6 +354,8 @@ def main(argv: list[str]) -> None:
         "openings": openings,
         "greedy": greedy,
         "simulate": simulate,
+        "chance-example": write_chance_example,
+        "chance-replay": write_chance_replay,
     }
     for name in argv or sections:
         print(f"== {name}")
