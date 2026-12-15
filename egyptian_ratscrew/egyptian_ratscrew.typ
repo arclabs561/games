@@ -20,6 +20,9 @@
 #show math.equation.where(block: true): it => if phone { fitw(it) } else { it }
 #set table(stroke: none)
 #let R = json("paper.json")
+#let E = json("bystander.json")
+#let B = E.balanced
+#let F = E.fair_shuffle
 #let card(x) = box(width: 0.31in, height: 0.43in, stroke: 0.6pt, radius: 3pt,
   fill: if x == [J] { rgb("#edf2f7") } else { white }, align(center + horizon, x))
 #let hand(..xs) = stack(dir: ltr, spacing: 3pt, ..xs.pos().map(card))
@@ -28,7 +31,7 @@
   if parts.len() == 2 { $frac(#parts.at(0), #parts.at(1))$ } else { s }
 }
 #context if target() == "html" { html.elem("h1")[Can You Slap Your Way Out?] } else { align(center, text(18pt, weight: "bold")[Can You Slap Your Way Out?]) }
-#align(center)[Two small Egyptian Ratscrew experiments]
+#align(center)[Experiments with six and nine cards]
 
 Give yourself these five cards and your opponent these four, with the top card on the left. You lead. Slap every pair or sandwich and keep playing. Can either of you collect the other player's hand?
 
@@ -127,6 +130,44 @@ Also allow slaps on four ascending or descending consecutive ranks. The opening 
 
 The new rule distinguishes the numbers' order. Our arbitrary renaming of $a,b,c,d$ no longer preserves the rules. This is a concrete escape from the trap, and a reason to attach the house rules to the theorem. Under a convention that requires taking every card, one further card makes a sandwich and collects the last pile at card 15.
 
+= A fair three-player game with infinite mean
+
+Deal the same nine cards evenly among three players. Each row reads from top card to bottom. Player 1 leads. Go around the table in order, skipping empty hands. All three players can still slap.
+
+#table(columns: (auto, 1fr), inset: (x: 6pt, y: 5pt),
+  table.header([Player], [Hand]), table.hline(),
+  ..B.hands.enumerate().map(((i, h)) => (str(i+1), h.map(str).join("  "))).flatten(), table.hline())
+
+The first slappable pile appears at card #B.loop.decisions.first().card. Give it to player 3. After card #B.loop.loop_at the full position repeats every #B.loop.loop_length cards, with no further slap. The game can never end.
+
+Give the first slap to player 2 instead. The next slap, at card #B.finish.decisions.last().card, decides the game. Even if a third slap comes up, its winner can change only the length of the game. Try to take the game away from the second winner.
+
+#table(columns: (auto, auto, auto), inset: (x: 4pt, y: 4pt),
+  table.hline(), table.header([Second slap], [Third slap], [Last card]), table.hline(),
+  [Player 1], [1, 2 or 3], [35, 46 or 46],
+  [Player 2], [None], [#B.finish.cards.len()],
+  [Player 3], [1, 2 or 3], [49, 49 or 36], table.hline())
+
+Player 1 taking the first slap leaves both possibilities open. Choose each slap winner independently and uniformly. The chances of infinite play given the three possible first winners, in order, are
+$ #ratio(F.given_first_winner.first()), quad 0, quad 1. $
+Their average is #ratio(F.displayed), about 34%. Even a tiny positive probability of infinite play makes the mean duration infinite. For this conclusion the shares can be unequal. Player 3 only needs a positive chance at the first slap.
+
+== How much did the choice of deal matter?
+
+Shuffle the same deck uniformly. There are 36 ways to place two jacks and 21 ways to place the twos in the seven remaining spots. The five singletons can trade places without changing a single play. None can match another card or issue a challenge. Each of the #F.patterns patterns therefore represents the same number of shuffles.
+
+Of these patterns, #F.certain_loop lead straight to a loop without a slap. Another #F.certain_end end with probability one. The remaining #F.mixed can go either way. The average probability of infinite play over all shuffles is #ratio(F.infinite), about *2.52%*. Dropping unfinished games would hide the reason the mean is infinite.
+
+*Where do those fractions come from?* Between slaps everything is forced. Follow play until it ends, a full position repeats, or a slap comes up. Record 0 for a finish and 1 for a repeat. At a slap the probability is the average of the three probabilities after the pile is taken. Write the new leader first, keeping the seats in cyclic order. This rotation works because the shares are equal.
+
+Starting from every pattern gives #F.states positions to evaluate, counting the starts and the positions just after slaps. Some equations depend on one another. Group together positions that can reach each other. Each group with a slap has a way out, so no group can keep slapping forever with positive probability. Solve the groups in order from the known values back to the deals. The largest simultaneous system has #F.largest_system unknowns.
+
+`bystander.py` computes these fractions exactly. A separate simulator replays all seven finishes in the table and several turns around the 54-card loop.
+
+*Why the number of players matters.* Return to the original two hands and give an empty third player a seat. Our rules let that player slap back in. Let player 3 take the first slap and player 1 the next. Player #E.finish.winner wins after #E.finish.cards.len() cards. The two-player no-escape proof covered only two choices at each slap. Adding a third choice invalidates that proof, even without adding cards.
+
+These examples leave two questions open. Can three players be trapped while slaps continue forever? Can a shuffled full deck reach a trap under these rules? A nine-card example cannot answer the full-deck question.
+
 = Half every six cards
 
 Put away the nine-card deal. Use the six cards `2 2 3 3 J Q`. Shuffle uniformly and deal alternating cards, three to each player. The first player leads, and each slap goes to either player with probability one half, independently. Count time in cards laid.
@@ -173,16 +214,18 @@ This proves a geometric *upper bound*. It supplies neither the true rate nor con
 
 = Reproduce and challenge
 
-The module `egyptian_ratscrew.paper` writes `paper.json` using exact fractions. The paper reads its six-card counts and probabilities from that file. From the repository root, run
+Rebuild the six-card results in `paper.json` and the nine-card results in `bystander.json` from the repository root.
 
 ```sh
 uv run python -m egyptian_ratscrew.paper
+uv run python -m egyptian_ratscrew.bystander
 uv run pytest \
+  tests/test_egyptian_ratscrew_bystander.py \
   tests/test_egyptian_ratscrew_paper.py \
   tests/test_egyptian_ratscrew_nine.py \
   tests/test_egyptian_ratscrew_termination.py
 ```
 
-The replay tests check both slap choices, both seats laying the sandwich, and all renamings of the four distinct ordinary ranks. The Markov-chain tests also compare trajectories against the separate rules engine. These checks protect the implementation of the stated rules. They cannot decide which house rules your group intended.
+The tests replay both slap choices from both seats under all renamings of the four distinct ordinary ranks. They compare play against a second rules engine and group all 90,720 three-player rank orders.
 
-The study guide and notebook in `egyptian_ratscrew/` cover larger experiments. Which extra slap patterns destroy every trap in a deck? The run-of-four escape covers only one deal.
+Which extra slap patterns destroy every trap in a deck? The run-of-four escape covers only one deal.

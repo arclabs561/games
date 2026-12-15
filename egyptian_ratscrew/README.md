@@ -148,6 +148,18 @@ So random slaps can fail in two ways: a loop that never offers a slap (Theorem 2
 
 The census for eight cards and for nine was run on GitHub runners, in slices, and the slices merged. The other rows run here in about two minutes. Each count is exact. The nine-card census with three players was not run.
 
+### A three-player deal with an infinite mean
+
+Deal player 1 **2 2 J**, player 2 **J 6 4**, and player 3 **5 3 7**, top card first. Player 1 leads. The first slap arrives at card 24. If player 3 takes it, the full position repeats every 54 cards after card 28, with no further slap. If player 2 instead takes that slap and the next, at card 29, player 2 wins at card 31.
+
+In fact, if player 2 takes the first slap, **whoever takes the second slap wins the game**. Player 2 wins on card 31 if they take it. If player 1 or 3 takes it, there is a third slap. That slap can change the length of the game but never the winner. All seven continuations finish by card 49.
+
+Choose each slap winner independently and uniformly. Given that player 1, 2 or 3 wins the first slap, the chances of playing forever are **31,217/1,583,095, zero and one**, respectively. Their average is 33.99%. The unconditional mean duration is infinite. Dropping unfinished games would answer a different question.
+
+Was that a freak deal? Shuffle those nine cards. Choose two places for the jacks and two of the remaining places for the twos. The five other ranks are all different, so permuting them cannot affect a slap or a challenge. Of the 756 equally likely patterns, 12 force a loop before any slap, 462 end with probability one and 282 allow both outcomes. The exact chance of playing forever is **54,219,031/2,154,275,676**, about **2.52%**. Every reachable pattern can get to a finish or a slap-free loop. This rules out a trap with continuing slaps for three players on this particular deck. Other decks, including the full deck, remain open.
+
+The [paper](egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
+
 ### What the slap randomness buys
 
 Beggar-my-neighbour has no chance, so each deal either ends or loops. Whether some deal loops was asked by Conway and was open for decades. [Paulhus (1999)](https://doi.org/10.2307/2589054) built looping games for reduced decks. [Casella et al. (2024)](https://arxiv.org/abs/2403.13855) settled the question for the full deck with a deal that loops, and they list as still open how many loops can be reached from a deal and how many deals with equal hands loop. [Andorno et al. (2026)](https://arxiv.org/abs/2602.23406) find further loops with an automated search in standard and generalized settings. So termination for every deal is no longer an open problem; it is false.
@@ -179,6 +191,6 @@ Precisely, random slaps buy three things and cannot buy a fourth.
 ## Open questions
 
 - Can a deal of the full deck reach a trapped position? A trap with slaps in it, as in the nine-card deck, would not show up as a slap-free loop of Beggar-my-neighbour, so searching those loops is not enough.
-- Which nine-card deck types have a trap with three players? The census was run for two players only.
+- Which other nine-card deck types have a trap with three players? Two jacks, two twos and five different singletons give a slap-free trap. The complete nine-card census covers two players only.
 - What is the smallest deck with a trap with slaps in it for three players? For two players it has nine cards, and the census finds one such deck type among the 1,349.
 - Is the seat effect with four players zero, or too small to see in 200,000 games?
