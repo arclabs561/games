@@ -76,4 +76,16 @@ First increase the size in $H$ while keeping the time distribution fixed. The me
 
 Try three team words and one assassin of weight 1 and cost 3. One guesser gives the team words weights (100, 0.001, 0.001), the other (100, 100, 100). The equal average of their turn values for counts 1, 2 and 3 goes from 0.974 down to −0.019 and back up to 0.454. [The test](../../tests/test_codenames.py) computes all three values directly.
 
+In that example, stopping at one still gives the best answer. Try the very same guessers with the first partner one time in three and the second partner twice in three. Now the stopping rule costs you points.
+
+| Partner | Ask for one | Ask for two | Ask for three |
+|---|---:|---:|---:|
+| Recognizes one connection | 0.960 | −2.002 | −2.008 |
+| Recognizes all three | 0.987 | 1.964 | 2.916 |
+| Before you know who is guessing | 0.978 | 0.642 | **1.275** |
+
+Why is the third pick so much safer? The first partner usually finds the obvious word and then hits the assassin. That mistake is already in the bill for two. Almost nobody from that group is still playing when the third pick arrives. The second partner usually gets through to the third pick and earns another point. You have changed the mix of people still guessing without changing either person's preferences.
+
+Let p be the fraction of turns with the first partner. For each extra count, compare its value with asking for one. If the second partner gains g and the first loses L, the change is (1 − p)g − pL. It switches sign at g/(g + L). The thresholds for two and three are about 24.8% and 39.4%. **Between them, two is worse than one and three is better than either.** These are example weights, not estimated player frequencies.
+
 Stopping at the first decrease is safe for a fixed clue and guesser, even after subtracting a fixed penalty for a rare clue. An ensemble must consider later counts too. The proof assumes that weights and costs stay fixed as the count and the preceding picks vary.

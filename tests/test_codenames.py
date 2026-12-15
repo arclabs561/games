@@ -65,6 +65,24 @@ def test_single_peak_can_tie_and_averaging_can_create_a_valley():
     assert values.mean(axis=1) == pytest.approx([0.973554, -0.019182, 0.454050], abs=1e-6)
 
 
+def test_stopping_at_first_drop_can_miss_the_best_count():
+    kinds = (TEAM, TEAM, TEAM, ASSASSIN)
+    weights = np.array([[100, 0.001, 0.001, 1], [100, 100, 100, 1]])
+    odds = turn_odds(weights, kinds, 3)
+    scores = np.array([odds.value(n, {ASSASSIN: 3}) for n in range(1, 4)])
+    for partner, row in enumerate(weights):
+        brute = turn_odds_brute(row, kinds, 3)
+        assert scores[:, partner] == pytest.approx(
+            [brute.value(n, {ASSASSIN: 3})[0] for n in range(1, 4)]
+        )
+    means = scores @ np.array([1 / 3, 2 / 3])
+    assert means == pytest.approx([0.977940, 0.641730, 1.274699], abs=1e-6)
+    assert means[1] < means[0] < means[2]
+    change = scores[1:] - scores[0]
+    thresholds = change[:, 1] / (change[:, 1] - change[:, 0])
+    assert thresholds == pytest.approx([0.247983, 0.393926], abs=1e-6)
+
+
 def test_one_pick_is_the_team_share_of_the_weight():
     w = np.array([3.0, 1.0, 1.0, 2.0, 1.0, 1.0, 1.0])
     odds = turn_odds(w, KINDS, 1)
@@ -258,3 +276,40 @@ def test_calibrate_stops_rather_than_drop_models(monkeypatch, scheme):
     monkeypatch.setattr(study, "all_words", lambda: pytest.fail("calibrate did work"))
     with pytest.raises(SystemExit, match="outputs/codenames-embed"):
         study.calibrate(scheme)
+
+
+def test_documented_rl_example_prints_without_writing(monkeypatch, tmp_path, capsys):
+    """Exercise the real CLI boundary; replace expensive training, not output handling."""
+    import shlex
+    import sys
+    from pathlib import Path
+
+    from codenames import rl
+
+    readme = Path(__file__).parents[1] / "codenames/results/README.md"
+    command = next(
+        line
+        for line in readme.read_text().splitlines()
+        if line.startswith("uv run python -m codenames.rl ")
+    )
+    args = shlex.split(command.split("#", 1)[0])
+    monkeypatch.setattr(sys, "argv", ["codenames.rl", *args[5:]])
+    monkeypatch.chdir(tmp_path)
+    historical = tmp_path / "codenames/results/rl-potion.json"
+    historical.parent.mkdir(parents=True)
+    historical.write_text("historical evidence\n")
+    before = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    calls = []
+
+    def computed_result(**kwargs):
+        calls.append(kwargs)
+        return {"config": kwargs, "result": "fixture"}
+
+    monkeypatch.setattr(rl, "run", computed_result)
+    rl.main()
+    result = json.loads(capsys.readouterr().out)
+    assert len(calls) == 1 and calls[0]["giver"] == "potion" and calls[0]["held_out"] == "bge"
+    assert result["config"]["out"] is None
+    assert result["result"] == "fixture"
+    after = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    assert after == before
