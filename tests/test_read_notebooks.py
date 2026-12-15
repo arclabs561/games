@@ -53,6 +53,8 @@ def test_offline_reading_and_return_links(edition):
         ("boggle-unseen", "PRIMAGES"),
         ("three-players", "1/7,560"),
         ("shelf-distance", "data:image/svg+xml;base64,"),
+        ("sne-ties", "the tenth and eleventh neighbors"),
+        ("som-ties", "the tenth and eleventh neighbors"),
         ("pokemon-usage", "Electric/Flying"),
     ):
         aside = edition.split(f'<aside id="{note}-note">')[1].split("</aside>")[0]

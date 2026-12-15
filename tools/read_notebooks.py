@@ -126,6 +126,16 @@ STUDIES = (
 # Key each passage by chapter and note. The notes share their source
 # with the corresponding studies so a correction does not need a second edit here.
 NOTES = {
+    **{
+        (study, f"{study}-ties"): (
+            "results/ties.md",
+            "Maps",
+            "maps/results/ties.md",
+            "# Equal neighbors",
+            None,
+        )
+        for study in ("sne", "som")
+    },
     ("boggle", "boggle-unseen"): (
         "README.md#how-can-most-words-be-missing-while-most-appearances-are-familiar",
         "Boggle",
@@ -270,6 +280,17 @@ def svg(path: Path) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def excerpt(body: str, path: str, slug: str) -> str:
+    """Embed figures and retain public references in an offline study passage."""
+    body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+    body = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", body)
+    return re.sub(
+        r'src="((?:\.\./)?figures/[\w.-]+\.svg)"',
+        lambda m: f'src="{svg((ROOT / path).parent / m[1])}"',
+        markdown(body, slug + "-note", []),
+    )
+
+
 def companion(chapter: str, slug: str) -> str:
     _, name, path, start, end = NOTES[chapter, slug]
     src = (ROOT / path).read_text()
@@ -283,12 +304,7 @@ def companion(chapter: str, slug: str) -> str:
         "../boggle/README.md#can-cup-and-cake-share-their-dice",
         "#boggle-can-cup-and-cake-share-their-dice",
     )
-    body = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", body)
-    content = re.sub(
-        r'src="((?:\.\./)?figures/[\w.-]+\.svg)"',
-        lambda m: f'src="{svg((ROOT / path).parent / m[1])}"',
-        markdown(body, slug + "-note", []),
-    )
+    content = excerpt(body, path, slug)
     return (
         f'<aside id="{slug}-note"><div class="label">From {name}</div>'
         f"<h2>{escape(title)}</h2>{content}"

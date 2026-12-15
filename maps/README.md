@@ -18,7 +18,7 @@ How would you arrange books by color? Sorting by hue puts the grays together at 
 ## The questions as modeled
 
 - A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. The best ordering is a shortest Hamiltonian path with free ends. The [CIEDE2000 comparison](results/shelf-distance.md) changes the color difference and checks how the conclusion moves.
-- **Neighbor preservation** is scored by Venna and Kaski's trustworthiness T(k) and continuity C(k), which compare each point's k nearest neighbors in the data and on the map. Both are 1 for a map that keeps every k-neighborhood. Maps with ties (a shelf; a SOM, where points share a unit) are scored as Venna and Kaski did, by averaging the best and the worst order of the tied points.
+- **Neighbor preservation** is scored by Venna and Kaski's trustworthiness T(k) and continuity C(k), which compare each point's k nearest neighbors in the data and on the map. With distinct distances both are 1 for a map that keeps every k-neighborhood. For ties on the map, we average its best and worst scores. For ties in the original data, we average each endpoint over all orders of the equally distant neighbors. This extension makes the score independent of row order. [The derivation and replay](results/ties.md) explain the convention.
 - **Distortion** of a random map is the smallest ε with (1 − ε)|u − v|² ≤ |f(u) − f(v)|² ≤ (1 + ε)|u − v|² for every pair: squared distances, as in the lemma's statements.
 - **Point sets.** The 139 distinct CSS named colors. The raw base stats of the 721 Pokémon species of Generations 1 to 6, in six dimensions. Some species have the same stats (Charmander and Cyndaquil, for one), so there are 705 distinct points. The 400 Codenames words of `codenames/words.txt` as unit vectors from the wordllama static table, in 256 dimensions.
 
@@ -108,7 +108,7 @@ The Gaussian maps are the more continuous and t-SNE the more trustworthy, on the
 
 *Kohonen's color map after 20,000 steps. Neighboring units hold similar colors, and the edges hold the strong ones.*
 
-A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three Pokémon share a unit. Its trustworthiness at k = 10 is 0.967, between 0.953 and 0.981 depending on how ties are ordered. That matches t-SNE (0.966) and is above PCA and SNE. Its continuity, 0.917, is the lowest of the five maps. Venna and Kaski (2001) found the same pattern for SOMs against multidimensional scaling on three other data sets. The notebook shows each stat's component plane and the U-matrix.
+A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three Pokémon share a unit. At k = 10, its favorable and unfavorable trustworthiness scores average to 0.981 and 0.953 over the original distance ties. Their midpoint, 0.967, matches t-SNE (0.966) and is above PCA and SNE. Its continuity, 0.917, is the lowest of the five maps. Venna and Kaski (2001) found the same pattern for SOMs against multidimensional scaling on three other data sets. The notebook shows each stat's component plane and the U-matrix.
 
 ## t-SNE from neighbor ranks ([`ranktsne.py`](ranktsne.py))
 
@@ -125,16 +125,16 @@ A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three P
 | T(5) | 0.9836 | 0.9732 | −0.0105 (−0.0110 to −0.0099) |
 | T(10) | 0.9691 | 0.9685 | −0.0006 (−0.0014 to 0.0002) |
 | T(20) | 0.9502 | 0.9554 | +0.0052 (0.0044 to 0.0060) |
-| C(5) | 0.9647 | 0.9571 | −0.0076 (−0.0080 to −0.0072) |
-| C(10) | 0.9513 | 0.9512 | −0.0001 (−0.0006 to 0.0004) |
-| C(20) | 0.9361 | 0.9371 | +0.0010 (0.0006 to 0.0014) |
+| C(5) | 0.9646 | 0.9571 | −0.0075 (−0.0079 to −0.0071) |
+| C(10) | 0.9512 | 0.9512 | −0.0001 (−0.0006 to 0.0004) |
+| C(20) | 0.9362 | 0.9372 | +0.0010 (0.0006 to 0.0014) |
 
 *Means over seeds 0 to 19; the differences are paired by seed, with 95% t intervals.*
 
 - **Smallest neighborhoods.** The kNN affinities keep fewer 5-neighborhoods. A likely reason, not tested here: all 15 neighbors get the same weight, so nothing holds the nearest few closer than the 15th. On the CSS colors the same holds and reaches k = 10: T(10) is 0.009 lower (0.007 to 0.012).
 - **Words.** On the 400 word vectors the kNN maps score higher: T(10) by 0.053 (0.048 to 0.057), C(10) by 0.033 (0.028 to 0.038). A likely reason, also not tested: in 256 dimensions the distances bunch together, so a Gaussian of perplexity 30 spreads its weight thinly over many words, while the kNN weights stop at the 15th.
 - **Choice of k.** From the PCA start on the Pokémon, k = 10 gives T(10) 0.9719 and C(10) 0.9515, against 0.9697 and 0.9520 for Gaussian t-SNE. k = 45 gives T(10) 0.940. Böhm et al.'s k = 15 is close to the best of k = 5, 10, 15, 30 and 45 here.
-- **Ties.** Base stats are integers, and 39 of the 705 stat lines have their 15th and 16th neighbors at the same distance. Those ties are ordered by index, as in the rank scores.
+- **Ties.** Base stats are integers, and 39 of the 705 stat lines have their 15th and 16th neighbors at the same distance. Training's kNN affinities choose among those ties by index. The evaluation averages over tied original neighbors, so shuffling rows of the same data and map cannot alter the score. Changing which neighbors training includes could still change the map.
 
 **Layouts.** Böhm et al. report that kNN affinities give embeddings of MNIST "almost identical" to Gaussian ones (their Figure 4, judged by eye). The same holds here on the Pokémon and the colors, and not on the words:
 

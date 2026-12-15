@@ -962,12 +962,12 @@ z
    </g>
    <g id="line2d_36">
     <g clip-path="url(#p759a33e0f9)">
-     <use xlink:href="#me83e3603ba" x="272.472119" y="80.897566" style="fill: #2a78d6; stroke: #2a78d6"/>
+     <use xlink:href="#me83e3603ba" x="272.472119" y="81.039617" style="fill: #2a78d6; stroke: #2a78d6"/>
     </g>
    </g>
    <g id="line2d_37">
     <g clip-path="url(#p759a33e0f9)">
-     <use xlink:href="#me83e3603ba" x="274.065716" y="130.615631" style="fill: #2a78d6; stroke: #2a78d6"/>
+     <use xlink:href="#me83e3603ba" x="274.065716" y="130.757683" style="fill: #2a78d6; stroke: #2a78d6"/>
     </g>
    </g>
    <g id="patch_3">
@@ -1148,7 +1148,7 @@ z
    </g>
    <g id="text_22">
     <!-- t-SNE -->
-    <g style="fill: #0b0b0b" transform="translate(278.472119 77.897566) scale(0.08 -0.08)">
+    <g style="fill: #0b0b0b" transform="translate(278.472119 78.039617) scale(0.08 -0.08)">
      <defs>
       <path id="DejaVuSans-10" d="M 313 2009 
 L 1997 2009 
@@ -1167,7 +1167,7 @@ z
    </g>
    <g id="text_23">
     <!-- SOM -->
-    <g style="fill: #0b0b0b" transform="translate(280.065716 127.615631) scale(0.08 -0.08)">
+    <g style="fill: #0b0b0b" transform="translate(280.065716 127.757683) scale(0.08 -0.08)">
      <defs>
       <path id="DejaVuSans-32" d="M 2522 4238 
 Q 1834 4238 1429 3725 
