@@ -16,6 +16,22 @@ Deal 11982 buries both black aces. With the usual four free cells, neither ace c
 
 `rules.py` states these rules for any deck, number of columns and number of free cells, so that the same code plays small games.
 
+## Can sending a card home lose the game?
+
+Deal 5319 needs only one free cell. Ten cards can go straight to their foundations without another kind of move. Send all ten and the game is lost. This example comes from [Keller's FreeCell FAQ](https://www.solitairelaboratory.com/fcfaq.html), which credits the AllPlay analysis to Joe McCauley. The two winning lines here were found independently.
+
+Try keeping either 3♦ or 4♥ on the tableau while sending the other nine cards home. Keeping 3♦ lets you put 2♣ on it. Keeping 4♥ lets you put 3♣ on it. Both choices lead to a checked win with one free cell. The foundation move is legal in each case. It destroys a place to stack a card, and the single free cell cannot replace it.
+
+| Opening choice | Result with one free cell | Check |
+|---|---|---|
+| Send all ten home | lost | all 20 reachable positions, with literal columns and no pruning |
+| Keep 3♦, send the other nine | won | Solver A's 171 single-card moves replay |
+| Keep 4♥, send the other nine | won | Solver B's 309 single-card moves replay |
+
+After all ten go home, the foundation heights in clubs, diamonds, hearts and spades are (0, 3, 4, 3). Across all 20 positions, only one more card can go home, 5♥. The club foundation never starts. A second move generator checks that these 20 positions contain the starting position, contain no win, and contain every legal successor. This is a small loss certificate that you can inspect.
+
+Run `uv run python -m freecell.home_choice` to reproduce the [record and winning lines](results/home-choice-5319.json). Their lengths are the lines found by these searches, with no claim that they are shortest. The tests replay them and independently check the losing set. Playing only *safe* home moves, as the solvers do, preserves solvability. Playing every available home move does not.
+
 ## Results
 
 The first 32,000 deals after the follow-up searches. Wins have lines of moves that `rules.replay` checks. Losses come from exhaustive search. Four levels are still open.
@@ -227,6 +243,7 @@ The full survey ran on GitHub Actions through `.github/workflows/experiment.yml`
 | `brute.py` | Every reachable position, nothing pruned |
 | `fence.py` | Checks a fence, written apart from both solvers |
 | `certificates.py` | Blocked deals and stuck cards; the cheapest reason for one deal |
+| `home_choice.py` | Deal 5319's two winning openings and the 20-position loss after sending all ten cards home |
 | `survey.py` | Verdicts for a range of deals with 0 to 4 free cells |
 | `report.py` | Merges the runs and compares them with the published results |
 | `small.py` | Exact counts on small decks |
