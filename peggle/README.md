@@ -18,7 +18,7 @@ The analysis is written up in [`peggle.pdf`](peggle.pdf), with a narrow edition 
 
 The two opening percentages answer different questions. The first is a posterior probability after a fixed record, under a chosen prior. The second fixes equal players and asks how often repeated checking produces a confident verdict. It is not the probability that a particular player's verdict is wrong.
 
-Try this before interpreting six wins: keep the same record, but change the prior. Then keep equal players, but change when you inspect their scores. The paper treats both changes. Neither tells us who has the first-shot advantage in Peggle. That needs recorded duels matched by board and character, with starting player varied and game order retained so improvement can be checked.
+The Bayes factor guarantee also depends on how the next game is arranged. If the winner starts next and the starter wins with chance 0.6, its false-verdict rate by 100 games exceeds one in ten, even between equal players. Choose the board and characters, then toss a fresh fair coin for who starts. If the starting advantage applies equally to either player, each has a half chance conditional on all past results. That restores the guarantee even when the advantage changes from duel to duel. The paper proves the cancellation and gives the exact counts below. Actual Peggle advantages still need recorded duels.
 
 ## Rules as modeled
 
@@ -43,6 +43,7 @@ All results are exact unless marked.
 | Wins needed to be 95% sure | 8 in 10, 59 in 100, 527 in 1,000 | exact<!--raw-typst  (@tab-wins)--> |
 | Equal players, play until 95% sure, cap 100 | someone declared better with chance 0.528 | dynamic program over (wins, games)<!--raw-typst  (@tab-stop)--> |
 | Equal players, play until the Bayes factor reaches 20 | 0.0276 (N = 100); never more than 0.05 for any cap | dynamic program; Ville's inequality<!--raw-typst  (@prop-ville)--> |
+| Equal skill, winner starts next, starting wins with chance 0.6 | 0.1032 false verdicts by 100 games with the Bayes factor rule | exact under the stated starting advantage. Fresh fair random starts restore 0.0276<!--raw-typst  (@sec-model)--> |
 | Stricter posterior threshold that keeps it at 5% | 0.99704 (N = 100), 0.9987003 (N = 1,000) | bisection with the same dynamic program<!--raw-typst  (@tab-rules)--> |
 | Best chance of identifying the better player at p = 0.55, cap 100 | 16.76%, against 11.31% with the repeated stricter threshold | proof for symmetric rules with at most 5% false verdicts, randomization allowed and no cost for waiting<!--raw-typst  (@sec-cap)--> |
 | Better player (p = 0.55) wins a best-of-seven match | 0.608 | exact<!--raw-typst  (@tab-formats)--> |
@@ -65,6 +66,7 @@ All results are exact unless marked.
 - With a two-sided binomial test after each game in place of the posterior, the dynamic program reproduces Table 1 of Armitage, McPherson and Rowe (1969). Of its 34 entries for 2α = 0.01 and 0.05, 31 agree to the five printed decimals, and the other three agree within 2·10<sup>−5</sup>.
 - `python -m peggle.stopping` simulates 200,000 duels in each of four cases, with seed 1, for N = 100: p = 0.5, 0.55, 0.7, and p drawn from the uniform prior. All eight exact values it reports fall inside the 95% intervals of the simulation.
 - `report.py` writes every number quoted in the README and the paper to `results.json`. The tests recompute it and check that the README's shared sections are what `tools/sync_docs.py` writes from `docs/` and `results.json`, and that the committed CSV files and figures are what the scripts write. CI runs them.
+- Random starts are checked by separately enumerating starter choices and wins, with a starting advantage that changes after previous results. Every win sequence has its fair-coin probability under the equal-player symmetry.
 
 <!-- /shared -->
 

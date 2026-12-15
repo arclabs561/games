@@ -178,12 +178,18 @@ def elo() -> dict:
 
 def changing() -> dict:
     shooter = {}
+    bayes_starter = {}
     iid = stopping.fixed_length(HALF, 100)
     shooter["none"] = [
         float(iid.first + iid.second),
         *(float(outcome(HALF, cap).first * 2) for cap in CAPS),
     ]
     for edge, e in ((Fraction(3, 5), "e60"), (Fraction(7, 10), "e70")):
+        random = variations.random_starts(variations.constant(edge), variations.constant(1 - edge))
+        bayes_starter[e] = {}
+        for name, chance in (("winner", variations.winner_starts(edge)), ("random", random)):
+            o = variations.changing_outcome(100, stopping.bayes_factor_rule, chance, 10)
+            bayes_starter[e][name] = float(o.first + o.second)
         for name, chance in (
             ("alternate", variations.alternate(edge)),
             ("winner", variations.winner_starts(edge)),
@@ -211,7 +217,12 @@ def changing() -> dict:
             "one_look": float(look.first + look.second),
             "stop": [float(o.first), float(o.second), float(o.games)],
         }
-    return {"shooter": shooter, "drift": drift}
+    return {
+        "shooter": shooter,
+        "bayes_starter": bayes_starter,
+        "eight_straight_e70": float(Fraction(7, 10) ** 7),
+        "drift": drift,
+    }
 
 
 def simulation() -> dict:

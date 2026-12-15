@@ -224,6 +224,57 @@ def test_hoeffding_one_look_is_at_most_the_iid_chance():
             assert o.first + o.second <= iid.first + iid.second
 
 
+def test_winner_starts_breaks_the_bayes_factor_guarantee():
+    early = variations.changing_outcome(
+        8, stopping.bayes_factor_rule, variations.winner_starts(Fraction(7, 10)), 10
+    )
+    # The first winner is arbitrary. Seven further wins each have probability .7.
+    assert early.first + early.second == Fraction(7, 10) ** 7 > Fraction(1, 20)
+    for edge, expected in ((Fraction(3, 5), "0.1032"), (Fraction(7, 10), "0.2712")):
+        chance = variations.winner_starts(edge)
+        o = variations.changing_outcome(100, stopping.bayes_factor_rule, chance, 10)
+        assert f"{float(o.first + o.second):.4f}" == expected
+        assert o.first + o.second > Fraction(1, 20)
+        assert variations.changing_outcome(10, stopping.bayes_factor_rule, chance, 10) == (
+            brute_changing(10, stopping.bayes_factor_rule, chance)
+        )
+    certain = variations.changing_outcome(
+        8, stopping.bayes_factor_rule, variations.winner_starts(Fraction(1)), 1
+    )
+    assert certain.first == 1 and certain.games == 8
+
+
+def test_random_starts_cancel_an_advantage_that_depends_on_past_results():
+    # Enumerate who starts and who wins separately. The advantage can change after
+    # every game, including in response to the last winner. Each win sequence must
+    # still have the fair-coin probability once all starter sequences are summed.
+    cap = 5
+
+    def edge(n, last):
+        return Fraction(9 if last > 0 else 2 + n % 5, 10)
+
+    random = variations.random_starts(edge, lambda n, last: 1 - edge(n, last))
+    for wins in product((1, -1), repeat=cap):
+        probability = Fraction(0)
+        for starters in product((1, -1), repeat=cap):
+            weight, last = Fraction(1), 0
+            for n, (won, first) in enumerate(zip(wins, starters, strict=True), 1):
+                q = edge(n, last) if first == 1 else 1 - edge(n, last)
+                weight *= (q if won == 1 else 1 - q) / 2
+                last = won
+            probability += weight
+        assert probability == Fraction(1, 2**cap)
+    assert variations.changing_outcome(100, stopping.bayes_factor_rule, random, 2) == (
+        stopping.outcome(HALF, 100, stopping.bayes_factor_rule)
+    )
+    unequal = variations.random_starts(
+        variations.constant(Fraction(4, 5)), variations.constant(Fraction(2, 5))
+    )
+    assert variations.changing_outcome(10, stopping.verdict, unequal, 5) == (
+        stopping.outcome(Fraction(3, 5), 10)
+    )
+
+
 def test_committed_csvs_are_current(tmp_path, monkeypatch):
     monkeypatch.setattr(variations, "HERE", tmp_path)
     variations.write_csvs()

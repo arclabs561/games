@@ -472,6 +472,15 @@ def loser_starts(edge: Fraction) -> Chance:
     return lambda n, last: edge if last <= 0 else 1 - edge
 
 
+def random_starts(when_first: Chance, when_second: Chance) -> Chance:
+    """Win chance after a fresh fair coin chooses the starter, independently of the game.
+
+    Both supplied chances may depend on previous results. They refer to the same player
+    starting or going second, with the board and characters already fixed.
+    """
+    return lambda n, last: (when_first(n, last) + when_second(n, last)) / 2
+
+
 def step_change(before: Fraction, after: Fraction, switch: int) -> Chance:
     """The first player wins with chance `before` in games 1..switch and `after` later."""
     return lambda n, last: before if n <= switch else after
