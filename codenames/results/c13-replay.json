@@ -1,0 +1,157 @@
+{
+ "archive_commit": "6f5ace48aa29b4c693fdc3e281714b0f497480ec",
+ "boards_dropped": 25,
+ "boards_kept": 375,
+ "boards_total": 400,
+ "bootstrap": "10000, seed 0; shared boards and paired training seeds within giver",
+ "corrected_primary": {
+  "h_rule": {
+   "ci": [
+    0.0663,
+    0.1701
+   ],
+   "holm_rejects": true,
+   "inside_margin": false,
+   "mde_at_0.05": 0.0638,
+   "mde_at_holm": 0.0702,
+   "mean": 0.1157,
+   "n": 375,
+   "p": 0.0,
+   "sd": 0.4416
+  },
+  "h_self": {
+   "ci": [
+    -0.2749,
+    -0.0588
+   ],
+   "holm_rejects": true,
+   "mde_at_0.05": 0.1503,
+   "mde_at_holm": 0.1654,
+   "mean": -0.1696,
+   "n": 375,
+   "p": 0.0038,
+   "sd": 1.0397
+  }
+ },
+ "counts": {
+  "gpt-oss-120b": {
+   "arm_cells": 9600,
+   "calls": 2643,
+   "changed_arm_cells": 44,
+   "distinct_prompts": 2431,
+   "retried_prompts": 212
+  },
+  "llama-3.3-70b": {
+   "arm_cells": 9600,
+   "calls": 2503,
+   "changed_arm_cells": 227,
+   "distinct_prompts": 2431,
+   "retried_prompts": 72
+  }
+ },
+ "exploratory_matched": {
+  "held_out": {
+   "h_rule": {
+    "ci": [
+     -0.0167,
+     0.0265
+    ],
+    "mean": 0.0045,
+    "n": 375
+   },
+   "h_self": {
+    "ci": [
+     0.2419,
+     0.3375
+    ],
+    "mean": 0.2894,
+    "n": 375
+   }
+  },
+  "interpretation": "Paired scorer interaction on the same complete boards and training seeds",
+  "lm_minus_held_out": {
+   "h_rule": {
+    "ci": [
+     0.0642,
+     0.1621
+    ],
+    "mean": 0.1113,
+    "n": 375
+   },
+   "h_self": {
+    "ci": [
+     -0.568,
+     -0.3482
+    ],
+    "mean": -0.459,
+    "n": 375
+   }
+  }
+ },
+ "historical_primary": {
+  "h_rule": {
+   "ci": [
+    0.0647,
+    0.168
+   ],
+   "holm_rejects": true,
+   "inside_margin": false,
+   "mde_at_0.05": 0.0639,
+   "mde_at_holm": 0.0702,
+   "mean": 0.114,
+   "n": 375,
+   "p": 0.0,
+   "sd": 0.4416
+  },
+  "h_self": {
+   "ci": [
+    -0.2584,
+    -0.0349
+   ],
+   "holm_rejects": true,
+   "mde_at_0.05": 0.1557,
+   "mde_at_holm": 0.1713,
+   "mean": -0.1483,
+   "n": 375,
+   "p": 0.011,
+   "sd": 1.0771
+  }
+ },
+ "inputs": {
+  "gpt-oss-120b": {
+   "calls_sha256": "a61a81a59123ed3e6912e0224deac0e48a977387e4e845479a902ef4ba1e0241",
+   "guesses_sha256": "274f0775afcee5679b9544ed0c9f01f37adb5736f85a2e13e405932ccfff57c7"
+  },
+  "llama-3.3-70b": {
+   "calls_sha256": "5e1ff0e6f1b8a67fc3ca50997bc6741e76f7d52071fb8df87cbdfd194ae3799d",
+   "guesses_sha256": "3ca86a0fd9fecc829fd237044af3b4b8942f919fa71d313ccb5938291a4ceed2"
+  }
+ },
+ "lists_sha256": "3bbfcd349eae5b877741261179e89e5a56673c89a7041b1c466918ab14663a68",
+ "margin_h_rule": 0.1,
+ "picks_sha256": "b2a3d564a4d5fd2f7d8501b60b3781d660a8f2886bd08bdfee502d9726cdd0ce",
+ "scope": "Original clue filter and fixed guessers; scoring correction on the original cohort",
+ "strict_legal_secondary": {
+  "boards_kept": 269,
+  "corrected": {
+   "h_rule": {
+    "ci": [
+     0.0697,
+     0.1933
+    ],
+    "mean": 0.1275,
+    "n": 269
+   },
+   "h_self": {
+    "ci": [
+     -0.2515,
+     0.0186
+    ],
+    "mean": -0.1178,
+    "n": 269
+   }
+  },
+  "criterion": "All 24 arms pass current strict_legal; subset of the complete-board cohort"
+ },
+ "test_seed": 13004
+}

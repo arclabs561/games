@@ -15,8 +15,8 @@ Detail behind the [Codenames README](../README.md): one note per question, then 
 | [c6.md](c6.md) | Language models choosing among 120 legal actions | `experiments/plans/C6.md` |
 | [c7.md](c7.md) | GRPO training of a small language model to choose | `experiments/plans/C7.md` |
 | [c10.md](c10.md) | A language model as the listener inside the giver | `experiments/plans/C10.md` |
-| [archived-followups.md](archived-followups.md) | C13 scoring limits and C15's board-perturbation probe; remaining questions | archived plans C13, C15 |
-| [c11.md](c11.md) | The population pick with language-model guessers | `experiments/plans/C11.md`, part A |
+| [archived-followups.md](archived-followups.md) | C13's replay with two language-model guessers and C15's board-perturbation probe | archived plans C13, C15 |
+| [c11.md](c11.md) | The population pick with language-model guessers, including the 40 pilot boards | `experiments/plans/C11.md`, parts A and B (model scores only) |
 | [bench.md](bench.md) | The AI competition framework's word-vector bots, replayed and played against this folder's givers | exploratory |
 | [llm-providers.md](llm-providers.md) | Which provider served each hosted call, and how to pin one | exploratory |
 | [mathematics.md](mathematics.md) | Exact turn odds, the best count, and the single-peak observation | |
@@ -87,7 +87,7 @@ GloVe and fastText could not be downloaded on that machine, so the static baseli
 - Would LoRA beat the potion map with other settings (a larger learning rate, more epochs, harrier-oss-v1-0.6b)? Would five epochs on the human turns alone give part of the teacher's gain? Does the gain grow with more teacher turns?
 - Would language-model givers do better with a prompt that states the whole clue rule (no word contained in a board word) and the cost of the assassin, or with a retry after an illegal clue?
 - Do language-model clues fare better with people than with embedding guessers?
-- Does population training add anything over a count of one when the rule is a preregistered baseline (and a count of at most 2 beside it), over all 14 tasks and five seeds? Do C3's policies or the count-1 rule do better than self-play with language-model guessers or with people?
+- Would C13's ordering hold over all 14 tasks? If givers select from legal clues and people guess, which policy wins more complete games?
 - Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers.
 - Would C6's choosers do better with a cap that cuts off fewer than 5% of replies?
 - Would GRPO with the list shuffled for each sample, more replies per board, a format warm start, an entropy bonus, or several gradient steps per batch keep exploring past the first listed clue (C7)?

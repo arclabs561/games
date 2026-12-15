@@ -29,10 +29,10 @@ Across 551 turns where a person picked one word, gpt-oss-120b matched them 358 t
 - **What a clue loses with a stranger.** A giver expects 1.8 to 2.1 of its words per clue from a guesser on its own model. A guesser on another model finds 57% to 73% of that, and one that follows human association counts finds 37% to 53%.
 - **Population training, and what it amounts to.** Trained by policy gradient against six other embedding models, a giver gains 0.31 words per turn with a seventh, in all 70 runs, at a cost of 0.50 with its own model. Three checks qualify the gain:
   - A rule that always asks for one word gets 97% (89% to 105%) of the gain, and no difference between it and the trained policy is detectable (−0.016 to 0.034, 14 tasks; exploratory).
-  - The trained potion giver's clues are a form of a board word, or share a compound part with one, on 16.6% of boards, against 3.5% for self-play. The rulebook forbids both; every experiment here filtered clues only by substrings.
+  - The trained potion giver's clues are a form of a board word, or share a compound part with one, on 16.6% of boards, against 3.5% for self-play. The rulebook forbids both. C3 filtered only by substrings.
   - On the AI competition's single-team score, it takes 1.24 turns (0.48 to 2.00) more than self-play when the framework's own guessers play (exploratory).
 
-  No language model or person has scored C3's policies. C11 scored a related population pick (C10's, untrained) with two language models: no detectable lead (−0.020, interval −0.096 to 0.055), against a lead of 0.22 under potion.
+- **Who is guessing matters.** On the same 375 boards, training against several partners beat self-play by 0.289 points per turn with the embedding guessers and lost by 0.170 with GPT and Llama. On the 269 boards where every choice passed the stricter clue check, the interval for that loss includes zero. [C13](results/archived-followups.md#c13-who-is-guessing) tested two of C3's 14 tasks. People have yet to play these clues.
 - **What did not help.**
   - Language models as givers lose 0.29 to 0.89 words per turn, with a fixed prompt, little or no reasoning and no retry.
   - Choosing among 120 legal actions, Qwen3.8-27B is 0.059 words per turn below the embedding giver's first choice. The 64-token reply cap decided that result: on 58% of boards its action was the first choice, by fallback.
@@ -41,7 +41,7 @@ Across 551 turns where a person picked one word, gpt-oss-120b matched them 358 t
 
 ![Two dot plots of differences with 95% intervals. Top, predicting human guesses: C1, C4 and C8 lie above zero and C2 includes zero. Bottom, clues for guessers never trained with: only C3 lies above zero, C10's population comparison includes zero, and C6, C7, C10's listener and C4 lie below zero.](figures/findings.svg)
 
-*The primary comparison of each experiment, read from `results/*.json`. Three of four guessing comparisons clear zero, and one of six giving comparisons. Every giving comparison uses model guessers, and C7's is a collapsed training run.*
+*Of the comparisons shown, three of four guessing intervals and one of six giving intervals lie above zero. Every giving comparison uses model guessers. C7's training collapsed. The table below adds the C13 replay.*
 
 ## Rules as modeled
 
@@ -50,7 +50,7 @@ The rules are those of the Codenames AI competition (Summerville et al. 2019) an
 Departures from the printed game (Czech Games Edition, rules of 2015):
 
 - **The clue rule.** A clue may not be a board word, contain one, or be contained in one (`words.legal`). The rulebook instead forbids any form of a board word (broken for BREAK) and parts of compound words, and it allows land for ENGLAND. So the filter here is stricter than the rulebook in some cases and looser in others. `legality.py` holds a closer check, used by C11 and by the [legality diagnostics](results/diagnostics/legality.md).
-- **The guesser never stops early.** It picks until n words or a miss. The extra pick beyond n, and clues of 0 or unlimited, are left out.
+- **Stopping.** Simulated embedding guessers pick until n words or a miss. The language-model replays also stop when the reply runs out of named words. We omit the extra pick beyond n and clues of 0 or unlimited.
 - **Score.** The value of a turn charges the assassin as the team words left, not as a lost game, so the right amount of risk does not depend on the score.
 - **The human data come from Codenames Duet**, a two-player variant with its own key, while every simulated board is classic Codenames with one team.
 
@@ -70,6 +70,7 @@ Guessing results are shares of turns where the guess is the person's word; givin
 | Clue value kept with another model's guesser | 57% to 73% | exact, 200 boards, eight models; exploratory, no interval | [crossplay](results/crossplay.md) |
 | Population training minus self-play, held-out embedding guesser | +0.31 (0.26 to 0.36) | exact, 200 boards, 70 runs; stratified bootstrap; plan C3 | [c3](results/c3.md) |
 | Population training minus the count-1 rule | +0.009 (−0.016 to 0.034), no detectable difference | same boards and bootstrap, 14 tasks; exploratory | [c3](results/c3.md) |
+| Population training with GPT and Llama guessing | −0.170 (−0.275 to −0.059) against self-play, +0.116 (0.066 to 0.170) against count-1 | 375 complete boards, two tasks, five training seeds each, Holm over two tests | [C13 replay](results/archived-followups.md#c13-who-is-guessing) |
 | Population giver's clues that break the printed rule | potion 16.6% (11.6% to 21.9%), self-play 3.5% (1.0% to 6.0%) | checked by `legality.py`, intervals over boards; exploratory | [legality](results/diagnostics/legality.md) |
 | Population minus self-play, competition score (turns, lower is better) | +1.24 (0.48 to 2.00) | simulated, 200 boards, one training seed; exploratory | [bench](results/bench.md) |
 | Language-model giver minus the embedding giver | −0.304 (−0.460 to −0.166) | exact under seven unseen embedding guessers, 200 boards; plan C4 | [c4](results/c4.md) |
@@ -171,7 +172,7 @@ No (plan C10). gpt-oss-120b guesses on each of the giver's 10 best clues, and th
 
 ## Does the population pick's lead hold with language-model guessers?
 
-On the 998 boards where both models answered both clues, the population pick P scored 0.020 below the giver’s first choice F. The interval allows a small lead either way. The held-out embedding guesser, potion, scored 0.222 higher with P on those same boards. Potion’s willingness to guess was fitted to human first picks. The two language models each answered once per clue. People have yet to play the pilot. Its language-model benchmark remains unresolved: saved Part B scores include padded guesses, and the original replies are needed before comparing them with human picks. [Scores and replay](results/c11.md).
+On the 998 boards where both models answered both clues, the population pick P scored 0.020 below the giver’s first choice F. The interval allows a small lead either way. The held-out embedding guesser, potion, scored 0.222 higher with P on those same boards. Potion’s willingness to guess was fitted to human first picks. The two language models each answered once per clue. On the 40 pilot boards chosen because the clues differ, P scored 0.200 below F with those models (interval −0.425 to +0.025). People have yet to play the pilot. [Scores and replay](results/c11.md).
 
 | Hypothesis (Holm over both) | Difference (95% interval) | Holm |
 |---|---|---|
@@ -208,7 +209,7 @@ Only Cultural Codes and EAT are used in the numbers above. Prompts, replies, ada
 ## Open questions
 
 - Why does a better model of human guesses not make a better giver? The linear maps gave fewer words per clue on 100 boards, without intervals, and the LoRA encoder shows no detectable difference.
-- Does population training add anything over a count of one when the rule is a preregistered baseline, and do C3's policies or the count-1 rule do better than self-play with language-model guessers or with people?
+- With people guessing and only legal clues available, which policy wins more complete games, self-play, population training or the one-word rule?
 - Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers.
 - Would five epochs on the human turns alone give part of the teacher's gain, and does the gain grow with more teacher turns?
 - Would language-model givers do better with a prompt that states the whole clue rule and the cost of the assassin, or with a retry after an illegal clue?
@@ -224,7 +225,7 @@ Only Cultural Codes and EAT are used in the numbers above. Prompts, replies, ada
 The `codenames` dependency group holds the third-party packages. The four Hugging Face models' vectors are computed on a runner that can reach the Hub and kept on the branch `outputs/codenames-embed`. Without them `study calibrate` stops, rather than rewrite `calibrate.json` without their rows. Times are from a fresh clone on a machine with two CPUs at a load of about 2; at a load of 4 to 6 they can be twice as long. [results/README.md](results/README.md) has the commands for every experiment, including the GPU and Inference Providers jobs.
 
 ```bash
-uv run python -m codenames.fetch all              # models and data, 184 MB on disk (10 to 20 s)
+uv run python -m codenames.fetch all              # models and data, plus pinned source archives
 git fetch origin outputs/codenames-embed          # the Hugging Face models' vectors, about 240 MB
 git restore --source=FETCH_HEAD --worktree -- codenames/vectors/
 uv run python -m codenames.study calibrate        # guessers.md (7 min from an empty cache, most of it encoding granite and bge)
@@ -235,6 +236,8 @@ uv run python -m codenames.figures                # the figures in figures/
 ```
 
 `git restore --worktree` writes the vector files without adding them to the index, and git ignores `codenames/vectors/`.
+
+Every `fetch` checks cached bytes before returning them. Raw files must match their pinned SHA-256 hashes. For ZIP and tar sources, it retains the download as `.source.zip` or `.source.tgz`, checks its pinned hash and compares each extracted file with the archive. This adds the compressed downloads to the cache. An older cache containing only extracted files downloads its source once for this check. Valid caches then work offline. A mismatch stops with the affected path and leaves the existing files in place.
 
 ## Files
 

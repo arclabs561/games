@@ -74,8 +74,8 @@ Keep the Boggle dictionaries for comparison and independent solvers for verifica
 
 ### Codenames · What if the guesser stopped?
 
-- [x] **Protect the Part B comparison.** For “trooper, 2,” try SOLDIER and stop. Appending ROOM, the assassin, turns +1 into −8. The [regression](../tests/test_codenames_human_pilot.py) checks both. The human summary withholds the affected model comparison. The corrected [main C11 replay](../codenames/results/c11.md) and human scores stay separate.
-- [x] **Qualify the benchmark.** The [bounds](../codenames/c11_bounds.py) check 80 items per model. The pooled difference ranges from −0.3875 to +0.025 under the short-reply model. Its sign is unresolved. These are missing-information bounds, without a confidence level. If the original replies surface, score only named words and rebuild the 40 paired differences and intervals.
+- [x] **Protect the Part B comparison.** For “trooper, 2,” try SOLDIER and stop. Appending ROOM, the assassin, turns +1 into −8. The [regression](../tests/test_codenames_human_pilot.py) checks both. The scorer withholds comparisons when the materials or replay fail verification.
+- [x] **Qualify the benchmark.** The [bounds](../codenames/c11_bounds.py) allow −0.3875 to +0.025 from the old scores alone. The [recovered replies](../codenames/results/c11.md#part-bs-items) give −0.200 on 40 paired boards (interval −0.425 to +0.025). People have yet to play.
 
 ## 1 · Bring the notebooks up to date
 
@@ -143,8 +143,8 @@ Keep the Boggle dictionaries for comparison and independent solvers for verifica
 
 ### Codenames · Would the clue actually help my partner?
 
-- [ ] **Compare against asking for one word.** On C3 boards that rule captured about 97% of the gain. [C13](../codenames/results/archived-followups.md) used padded replies on 375 boards. Recover original answers before scoring it again. For whole games match legal clues, boards and unfamiliar partners. Fix the value of a turn, then report paired wins, turns, illegal clues and intervals.
-- [ ] **Keep the experiments separate.** All 68 [C4](../codenames/results/c4.md) test games share a training player. [C15](../codenames/results/archived-followups.md) changed distractors on training turns and helped the language model more than its control. Neither tests unfamiliar people. After correcting Part B, vary clue order and report first exposures separately.
+- [ ] **Compare whole games.** The [C13 replay](../codenames/results/archived-followups.md#c13-who-is-guessing) puts population training behind self-play and ahead of asking for one word with GPT and Llama. For whole games match legal clues, boards and unfamiliar partners. Fix the value of a turn, then report paired wins, turns, illegal clues and intervals.
+- [ ] **Keep the experiments separate.** All 68 [C4](../codenames/results/c4.md) test games share a training player. [C15](../codenames/results/archived-followups.md) changed distractors on training turns and helped the language model more than its control. Neither tests unfamiliar people. In Part B, vary clue order and report first exposures separately.
 
 ### Hanabi · Could I have known what I threw away?
 
