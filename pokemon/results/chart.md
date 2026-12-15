@@ -46,3 +46,35 @@ factors held fixed; attack frequencies must be measured before either typing
 is recommended. The notebook checks these totals, the score counterexample
 and the cover proof with runnable assertions. `tests/test_pokemon_scoring.py`
 also checks every added option for all one- and two-move sets.
+
+
+### The exact change of winner
+
+Let x be the extra Ground weight on top of one hit of every type. Steel/Fairy
+takes 13.25 + 2x and Steel/Flying takes 13.5, so they tie at **x = 1/8**.
+This is also the global change of winner among the 146 typings that existed
+in Generation 7. Each of the other 144 starts at 14.25 or higher, and every
+Ground multiplier is nonnegative. None can ever get below Steel/Flying's
+constant 13.5. Thus Steel/Fairy wins for 0 ≤ x < 1/8, both tie at 1/8,
+and Steel/Flying wins for every larger x.
+
+![Two lines for incoming damage as extra Ground weight increases. Steel/Fairy rises from 13.25 and crosses Steel/Flying's constant 13.5 at one eighth. All other 144 typings stay at or above 14.25.](../figures/ground-defense.svg)
+
+*Only two typings can win anywhere on this axis. The dashed line bounds all
+144 others from below. The plot ends at x = 1/2, but the proof covers every
+nonnegative x.*
+
+Eight hits of each type followed by one extra Ground hit reach the tie.
+Ground then supplies 9 of 145 hits, or 6.21%, up from 1 of 18, or 5.56%.
+The difference is about 0.65 percentage points. These are deliberately
+chosen frequencies with all other attack types equally represented. They
+measure how fragile the chart ranking is under this change.
+
+The notebook executes the proof checks and plots the two lines. Run
+`uv run python -m pokemon.defense` to regenerate [the exact intervals](ground-defense.json).
+For only 146 typings we can check every pair of lines at their exact
+crossing. [EV Nova](../../ev_nova/README.md) has too many trade routes for
+that. It compares the best routes at two landing costs and asks which route
+wins where those two tie. If a third one wins, it splits the interval there
+and repeats. Both arguments work because the difference in damage, or the
+comparison of two travel rates after clearing denominators, is linear.

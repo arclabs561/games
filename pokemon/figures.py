@@ -94,6 +94,51 @@ def draw_typing(t: Sequence[str]) -> Figure:
     return fig
 
 
+def draw_ground_defense() -> Figure:
+    """Show the exact change of best typing as extra Ground weight increases."""
+    from pokemon.defense import ground_lines
+
+    lines = ground_lines()
+    fairy, flying = ("fairy", "steel"), ("flying", "steel")
+    with plt.style.context("default"):
+        fig, ax = plt.subplots(figsize=(6.4, 3.4))
+        for t, name, col in [
+            (fairy, "Steel/Fairy", "#b35b25"),
+            (flying, "Steel/Flying", "#2166ac"),
+        ]:
+            a, b = lines[t]
+            ax.plot([0, 0.5], [float(a), float(a + b / 2)], label=name, color=col, lw=2)
+        floor = min(a for t, (a, _) in lines.items() if t not in (fairy, flying))
+        ax.axhline(float(floor), color="#777777", linestyle="--", lw=1)
+        ax.text(
+            0.02,
+            float(floor) + 0.055,
+            "Other 144 typings stay at or above 14.25",
+            color="#555555",
+            fontsize=9,
+        )
+        ax.plot([0.125], [13.5], "o", color="#333333", ms=5)
+        ax.axvline(0.125, color="#bbbbbb", linestyle=":", zorder=0)
+        ax.annotate(
+            "Tie at x = 1/8",
+            (0.125, 13.5),
+            (0.19, 13.32),
+            fontsize=9,
+            arrowprops={"arrowstyle": "-", "color": "#555555"},
+        )
+        ax.set(
+            xlim=(0, 0.5),
+            ylim=(13.15, 14.48),
+            xlabel="Extra Ground hits beyond one hit of every type",
+            ylabel="Sum of damage multipliers",
+        )
+        ax.set_xticks([0, 0.125, 0.25, 0.375, 0.5], ["0", "1/8", "1/4", "3/8", "1/2"])
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 0.86), fontsize=9)
+        fig.tight_layout()
+    return fig
+
+
 def save_svg(fig: Figure, path: Path) -> None:
     """Write an SVG whose bytes depend only on the drawing: no date, a fixed hash salt."""
     with mpl.rc_context({"svg.hashsalt": "pokemon", "svg.fonttype": "path"}):
@@ -104,6 +149,7 @@ def save_svg(fig: Figure, path: Path) -> None:
 FIGURES = {
     "type-chart.svg": lambda: draw_chart(),
     "steel-fairy.svg": lambda: draw_typing(("fairy", "steel")),
+    "ground-defense.svg": draw_ground_defense,
 }
 
 

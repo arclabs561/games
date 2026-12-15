@@ -1,0 +1,53 @@
+{
+  "generation": 7,
+  "chart_generation": 6,
+  "typings": 146,
+  "steel_fairy": [
+    "53/4",
+    "2"
+  ],
+  "steel_flying": [
+    "27/2",
+    "0"
+  ],
+  "other_typings_minimum_intercept": "57/4",
+  "minimum_ground_multiplier": "0",
+  "intervals": [
+    {
+      "from": "0",
+      "until": "1/8",
+      "winners_inside": [
+        [
+          "fairy",
+          "steel"
+        ]
+      ],
+      "winners_at_start": [
+        [
+          "fairy",
+          "steel"
+        ]
+      ]
+    },
+    {
+      "from": "1/8",
+      "until": null,
+      "winners_inside": [
+        [
+          "flying",
+          "steel"
+        ]
+      ],
+      "winners_at_start": [
+        [
+          "fairy",
+          "steel"
+        ],
+        [
+          "flying",
+          "steel"
+        ]
+      ]
+    }
+  ]
+}
