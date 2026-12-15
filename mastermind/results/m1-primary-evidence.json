@@ -1,0 +1,124 @@
+{
+  "source_commit": "3e973068afe0a4853ec3cb5266e37985d7055aa6",
+  "plan": "experiments/plans/M1.md",
+  "source_result_sha256": "fad13032579a93c2d0445b23e226d488c8adab30df21c04883645a036e8ac962",
+  "primary_reported": {
+    "h_common": {
+      "detectable_effect_points": 0.34181,
+      "excludes_0": true,
+      "high": 1.331,
+      "low": 0.849,
+      "points": 1.089,
+      "resamples": 10000,
+      "sd_points": {
+        "a": 5.751165,
+        "b": 6.437064
+      },
+      "seed": 0
+    },
+    "metric": "best play, percent of passwords cracked within four attempts, common - ENABLE",
+    "row": "Very Easy 20"
+  },
+  "replicate_reported": {
+    "outside": 17,
+    "cells": 126,
+    "seed_3": {
+      "cells": 42,
+      "mismatches": []
+    }
+  },
+  "arms": [
+    {
+      "words": "enable",
+      "zipf": null,
+      "seed": 31,
+      "screens": 5000,
+      "wordfreq": null,
+      "enable_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+      "source_path": "mastermind/results/m1-slices/slice-0.json",
+      "source_sha256": "546673984e6165a0cdd9ed6490a4c40a707c111406d8e378105728aa6410eb31",
+      "histogram": {
+        "14": 9,
+        "15": 56,
+        "16": 299,
+        "17": 705,
+        "18": 1076,
+        "19": 1353,
+        "20": 1502
+      }
+    },
+    {
+      "words": "common",
+      "zipf": 3.0,
+      "seed": 32,
+      "screens": 5000,
+      "wordfreq": "3.1.1",
+      "enable_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+      "source_path": "mastermind/results/m1-slices/slice-1.json",
+      "source_sha256": "b5e86cf6dfa52c43c39822e0feefa71a51f58ae3696a826d13140c632c88d32a",
+      "histogram": {
+        "14": 4,
+        "15": 22,
+        "16": 146,
+        "17": 562,
+        "18": 1108,
+        "19": 1441,
+        "20": 1717
+      }
+    },
+    {
+      "words": "common",
+      "zipf": 2.5,
+      "seed": 32,
+      "screens": 5000,
+      "wordfreq": "3.1.1",
+      "enable_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+      "source_path": "mastermind/results/m1-slices/slice-2.json",
+      "source_sha256": "bb3c1045e771f74b1ad941bb7cdc4d4144c0cd210decacf8eddac5131173a3e3",
+      "histogram": {
+        "13": 1,
+        "14": 1,
+        "15": 26,
+        "16": 168,
+        "17": 555,
+        "18": 1129,
+        "19": 1479,
+        "20": 1641
+      }
+    },
+    {
+      "words": "common",
+      "zipf": 3.5,
+      "seed": 32,
+      "screens": 5000,
+      "wordfreq": "3.1.1",
+      "enable_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+      "source_path": "mastermind/results/m1-slices/slice-3.json",
+      "source_sha256": "023512ea247f84c4cda1643427384775a1b95cf1ee7d90186008750914ec644a",
+      "histogram": {
+        "14": 1,
+        "15": 14,
+        "16": 90,
+        "17": 440,
+        "18": 955,
+        "19": 1588,
+        "20": 1912
+      }
+    }
+  ],
+  "hardest_common_10": {
+    "cracked": 6,
+    "screen": [
+      "FLAG",
+      "PILL",
+      "CHEF",
+      "BORA",
+      "SECS",
+      "RUDD",
+      "DRUG",
+      "GREY",
+      "ECHO",
+      "HASH"
+    ]
+  }
+}

@@ -150,6 +150,21 @@ Intervals under 0.1 points are left out. "100" means every password on every sam
 
 **The first guess matters less than the later ones.** Take a player who uses a rule for the first guess and then makes the best guess every time. On the screens with the most words at each level (5,000 screens), the minimax rule keeps 99.41% ± 0.05 of the best possible chance on average, and its first guess is an optimal one on 90.5% of screens. Expected size keeps 99.31% and common keeps 99.11%. A uniformly random first word keeps 96.91%.
 
+## Does the word list change the answer?
+
+The archived [M1 experiment](../experiments/plans/M1.md) compared 5,000 simulated 20-word Very Easy screens from ENABLE with 5,000 from its common-word subset. Common meant a wordfreq 3.1.1 English Zipf frequency of at least 3.0. Seeds were 31 and 32 respectively. The password was uniform over each screen; optimal play was scored against every password within four attempts.
+
+| Word pool | Passwords cracked by optimal play | Normal 95% half-width |
+|---|---:|---:|
+| ENABLE | 92.85% | 0.18 points |
+| Common words, Zipf ≥ 3.0 | 93.94% | 0.16 points |
+
+The difference is 1.09 percentage points, with a 95% bootstrap interval of 0.85 to 1.33 points over screens. This establishes sensitivity to the word pool. It does not establish performance on actual Fallout screens. At frequency cuts 2.5 and 3.5, the gains were 0.93 and 1.90 points, so the choice of cut also matters.
+
+The evidence comes from commit `3e973068afe0a4853ec3cb5266e37985d7055aa6`, preserved on `github/runs/m1`. [`results/m1-primary-evidence.json`](results/m1-primary-evidence.json) keeps the four primary histograms, settings and source hashes. [`m1_check.py`](m1_check.py) recomputes their means and intervals without loading wordfreq or drawing new screens. It writes [`results/m1-primary.json`](results/m1-primary.json). The new bootstrap upper endpoint is 1.333 points versus the archived 1.331, agreeing at the precision above. A test also replays the archived ten-word screen FLAG PILL CHEF BORA SECS RUDD DRUG GREY ECHO HASH and confirms that optimal play cracks only six passwords.
+
+There is a qualification to the planned analysis. The archive reports that 17 of 126 ENABLE replication cells fell outside nominal 95% bands, triggering the plan's instruction to check the code before reading common-word results. It also reports exact reproduction of all 42 printed seed-3 cells. The retained histograms verify the primary arithmetic; they do not establish the order in which that gate was handled. Treat this as recovered simulation evidence with that procedural limit. The game's word-selection process and whether duds are chosen to resemble the password remain unknown.
+
 ## Data
 
 | Source | What | License | Committed |
@@ -157,11 +172,12 @@ Intervals under 0.1 points are left out. "100" means every password on every sam
 | ENABLE (`boggle/enable1.txt`) | the word list the screens are drawn from | public domain | yes, in `boggle/` |
 | Math Goes Pop (2016) | three Fallout 4 screens and their results | not stated | the screens' words, in `fallout3.py` (`FALLOUT4_SCREENS`) |
 | Fallout wiki and GECK wiki | word lengths, word counts, the four-attempt rule | read, not copied | no |
+| wordfreq 3.1.1, R. Speer, using SUBTLEX and other corpora | common-word cutoff for archived M1 | code Apache 2.0; data CC BY-SA 4.0, with SUBTLEX attribution | aggregate histograms and one example screen; no frequency table or filtered pool |
 
 ## Open questions
 
 - How does the game choose a screen's words, and are duds chosen to share letters with the password? A list of real screens would settle whether the ENABLE screens here are easier or harder than the game's.
-- ENABLE has many words that a game would not use, such as JAUK and WHIT. Would screens of common words change the table?
+- M1 found that a common-word cutoff changed the hardest row. Would a second frequency source give the same shift?
 - Is there a rule for the first guess that keeps more of the best possible chance than minimax's 99.41%?
 
 ## Usage

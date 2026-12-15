@@ -1,0 +1,33 @@
+{
+  "arms": [
+    {
+      "zipf": null,
+      "percent": 92.85,
+      "normal_half_width": 0.17842629847866529,
+      "screens_without_guarantee": 3498
+    },
+    {
+      "zipf": 3.0,
+      "percent": 93.939,
+      "normal_half_width": 0.15941414935783807,
+      "screens_without_guarantee": 3283
+    },
+    {
+      "zipf": 2.5,
+      "percent": 93.783,
+      "normal_half_width": 0.16024266486129204,
+      "screens_without_guarantee": 3359
+    },
+    {
+      "zipf": 3.5,
+      "percent": 94.746,
+      "normal_half_width": 0.14764189206501827,
+      "screens_without_guarantee": 3088
+    }
+  ],
+  "difference_points": 1.0889999999999986,
+  "bootstrap_95": [
+    0.8490000000000038,
+    1.3329999999999984
+  ]
+}
