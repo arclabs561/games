@@ -63,12 +63,17 @@ def consistent_prefix(elo: np.ndarray, diff: np.ndarray) -> int:
 
 
 def implied_deviation(
-    diff: float, elo: float, opp: float, score: float, white: bool
+    diff: float,
+    elo: float,
+    opp: float,
+    score: float,
+    white: bool,
+    opponent_rd: float = ASSUMED_OPPONENT_RD,
 ) -> float | None:
     """The deviation after a game, backed out of its rating change (None when not usable)."""
     if score == 0.5 or abs(diff) < 3:
         return None
-    gj = g(ASSUMED_OPPONENT_RD / SCALE)
+    gj = g(opponent_rd / SCALE)
     adv = WHITE_ADVANTAGE if white else -WHITE_ADVANTAGE
     e = 1 / (1 + exp(-gj * (elo + adv - opp) / SCALE))
     change = diff / REGULATOR["blitz"] if diff > 0 else diff
@@ -76,7 +81,13 @@ def implied_deviation(
     return SCALE * sqrt(phi2) if phi2 > 0 else None
 
 
-def summarize(rows: list[tuple], games: int = GAMES) -> dict:
+def summarize(
+    rows: list[tuple],
+    games: int = GAMES,
+    *,
+    opponent_rd: float = ASSUMED_OPPONENT_RD,
+    minimum_games: int = 30,
+) -> dict:
     """Aggregates over new players from rows (player, elo, diff, opp, score, white, k)."""
     by_player: dict[str, list[tuple]] = {}
     for row in rows:
@@ -91,12 +102,12 @@ def summarize(rows: list[tuple], games: int = GAMES) -> dict:
         path = []
         for k in range(min(n, games)):
             _, e, d, o, s, w, _ = record[k]
-            path.append(implied_deviation(d, e, o, s, bool(w)))
+            path.append(implied_deviation(d, e, o, s, bool(w), opponent_rd))
             if s != 0.5:
                 abs_diff[k].append(abs(d))
         devs.append(path)
         below = [k + 1 for k, v in enumerate(path) if v is not None and v < PROVISIONAL]
-        if below and n >= 30:
+        if below and n >= minimum_games:
             first_established.append(below[0])
         if n > games:
             ratings.append(elo[: games + 1])
@@ -137,3 +148,47 @@ def summarize(rows: list[tuple], games: int = GAMES) -> dict:
             {"game": k + 1, "share": float((gap[:, k] <= 100).mean())} for k in range(games)
         ]
     return out
+
+
+def sensitivity() -> dict:
+    """Recompute sensitivities available without the original player records."""
+    import json
+    from pathlib import Path
+
+    from chess_ratings import calibrate as cal
+    from chess_ratings.settle import games_to_establish, games_to_establish_formula
+
+    results = Path(__file__).with_name("results")
+    real = json.loads((results / "trajectories.json").read_text())
+    fit = json.loads((results / "calibration-fit.json").read_text())
+    priors = {}
+    for clock, logweights in fit["population"]["prior"].items():
+        mean, lo, hi = cal.summarize(cal.normalize(np.array(logweights)), cal.GRID)
+        priors[clock] = {"mean": mean, "lo": lo, "hi": hi, "width": hi - lo}
+    return {
+        "retention": {
+            "apparent_newcomers": real["players"],
+            "at_least_30": real["players_with_30_games"],
+            "more_than_60": real["players_with_more_than_60_games"],
+            "share_at_least_30": real["players_with_30_games"] / real["players"],
+            "share_more_than_60": real["players_with_more_than_60_games"] / real["players"],
+        },
+        "equal_rating_opponent_rd": {
+            str(rd): {
+                "games": games_to_establish(rd),
+                "without_color_advantage": games_to_establish_formula(rd),
+            }
+            for rd in (45, 60, 80, 110, 200, 500)
+        },
+        "same_win_implied_rd": {
+            str(rd): implied_deviation(30, 1500, 1500, 1, True, rd)
+            for rd in (45, 60, 80, 110, 200, 500)
+        },
+        "prior_only": priors,
+    }
+
+
+if __name__ == "__main__":
+    import json
+
+    print(json.dumps(sensitivity(), indent=2, sort_keys=True))

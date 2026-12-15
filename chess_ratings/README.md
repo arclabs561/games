@@ -66,13 +66,25 @@ Being near one's strength takes longer. The first rating change is about 230 to 
 
 Real players settle more slowly than this model. Among the 323 new players with more than 60 games in the first ten files of September 2025, the rating at game 20 was within 100 of the rating at game 61 for 0.70 of them (0.65 to 0.75). The model, given the same final ratings as strengths, says 0.84. The gap is 0.15 at game 10 and 0.11 at game 30. Real strength is not fixed: new accounts include beginners who improve and strong players on new accounts. The model's strength is fixed.
 
-Game 61 is a later observed rating, not a measurement of true strength. The
-70% versus 84% comparison mixes model error, changing strength and noise in that
-reference rating. It does not isolate improvement as the cause. Before giving
-advice on how many games to play, compare minimum record lengths and assumptions
-about opponent deviations on the same players. Report who remains in each comparison. A useful
-check would repeat the game-20 comparison against several later ratings; that
-needs the underlying records, not just these aggregates.
+Game 61 is a later observed rating, not a measurement of true strength.
+The comparison already includes this noise on both sides: the simulation also
+compares each early rating with that same simulated player's rating at game 61.
+Its simulated strength is assigned from the observed final-rating histogram.
+Thus noise in the reference alone is not a missing correction that explains the
+gap. Changing strength, selection and model assumptions remain possible causes.
+
+Only 5.27% of apparent newcomers have 30 consecutive games; only 1.77% have
+more than 60. These are retention rates in the available files, not rates of
+returning to Lichess. Varying the minimum record length requires the original
+rows. `trajectories.summarize` now accepts `minimum_games` and `opponent_rd` for
+that comparison; the historical aggregates remain unchanged.
+
+Opponent uncertainty can change the verdict on the very same result. A win
+worth +30 from 1500 against 1500 implies deviation 104.5 if the opponent's
+deviation is 60, but 112.5 if it is 200. One is below the provisional cutoff;
+the other is above it. In the model with evenly matched ratings, deviations
+60, 200 and 500 require 10, 14 and 34 games respectively. These are assumptions
+to check, not alternative estimates from the human records.
 
 A settled rating does not stop moving. At the floor deviation of 45, each decisive game moves the rating about 5.6 points. For a player of fixed strength the rating then has a standard deviation of 31.5 points (simulated) or 31.4 (by the AR(1) approximation in `settle.noise_floor`). So two settled players of equal strength have ratings more than 87 points apart 5% of the time.
 
@@ -163,12 +175,27 @@ has greater absolute error. Use that tradeoff when deciding whether an interval
 is useful; coverage alone cannot justify a rating judgment from one game.
 
 The average-rating guess above is a point baseline, not a test of a prior-only
-95% interval. A comparison with the same rating prior and no moves remains
-needed. It should report error, coverage and width by rating band and clock,
-with both players of each sampled game kept together in resampling. Those paired intervals and clock slices cannot be reconstructed from the stored
-aggregate tables.
-Freeze that comparison before opening fresh games; neither another model run
-nor a new significance claim is supported by these summaries alone.
+95% interval. The frozen population prior does permit a narrower check without
+any move data:
+
+| Clock | Prior mean | Central 95% interval | Width |
+|---|---:|---:|---:|
+| 3 minutes | 1,733 | 1,004 to 2,393 | 1,390 |
+| 5 minutes | 1,547 | 849 to 2,174 | 1,325 |
+| 5 minutes + 3 seconds | 1,450 | 793 to 2,088 | 1,295 |
+
+These are distributions before seeing moves, not measured coverage. A constant
+estimate can be perfectly accurate for a player at its mean while its interval
+is unhelpfully wide. The historical summaries lack the rating-by-clock pairs
+needed to score these priors on the same people. `calibration.prior_comparison`
+now evaluates the frozen arm against its own prior without moves, by rating band
+and exact clock. It reports error, width and coverage, and resamples whole games
+for the paired gain in absolute error. This evaluator is tested but has not been
+run on the original records; the published study has not been rescored.
+
+Reproduce the retention rates, assumption checks and prior intervals with
+`uv run python -m chess_ratings.trajectories`; the output is
+[stored here](results/sensitivity.json). No model fitting is involved.
 
 Maia-3's top move matched the move played 55.0% of the time at the players' own ratings, as on the September games.
 
@@ -182,10 +209,51 @@ In the 24 positions that occur most often after 6 to 14 half-moves, in the first
 
 In the middle of real games the comparison is small and noisy. One position per player-game was taken, between half-moves 20 and 59, from the 500 test player-games. 85% of them had at least one blunder among their legal moves, which averaged 33. Players blundered in 40 of the 500, and Maia-3 at the player's rating, with history, expected 52. By band, from the lowest: 10, 7, 11, 9 and 3 blunders in 100 positions each, against 11.6, 12.1, 10.7, 8.4 and 9.0 expected. Only the top band differs by more than chance would give (3 of 100, Wilson interval 1.0% to 8.5%, against 9.0%). The searches here are 100,000 nodes per move, light enough that some labels may change at a deeper search.
 
+## Does a puzzle have a single difficulty?
+
+In [YBAfU](https://lichess.org/training/YBAfU) a black knight takes a
+pawn on e4. White can check with the queen on a4, then take the knight
+after Black blocks. How strong must you be to find both moves half the time?
+
+| Rating given to both players | Give the check | Take the knight after the block | Find both |
+|---|---:|---:|---:|
+| 1500 | 53.8% | 98.4% | 53.0% |
+| 2300 | 92.4% | 99.8% | 92.2% |
+| 3000 | 21.8% | 99.9% | 21.7% |
+
+Those are Maia3-5M's estimates for the listed moves in a game. Multiply the
+first probability by the second, conditional on reaching that position.
+The model changes its mind about giving check. Once there, taking the
+knight is nearly automatic. [Chessformer, §4](https://proceedings.iclr.cc/paper_files/paper/2026/file/3d167db04a90885ad5208fe8b273668b-Paper-Conference.pdf)
+describes training on blitz games. A player told there is a puzzle has
+a different task. These numbers cannot tell us whether stronger people
+actually miss the check more often.
+
+[Plan R1](../experiments/plans/R1.md) proposes reading difficulty off the
+rating where the product crosses one half. We checked all 10,000 archived
+**validation** puzzles, at 100-point steps from 400 through 3000. Only
+3,646 cross once upward. Another 1,291 cross more than once, nine cross
+once downward, 4,978 stay below and 76 stay at or above. The example above
+was selected for the largest margin on both sides among multiple crossings.
+Restricting the grid to 600 through 2600 still leaves 445 multiple crossings.
+
+This matters for 1,251 puzzles that start below half, reach it and end
+below it. The plan's endpoint rule assigns 3000. The [archived code](https://github.com/arclabs561/games/blob/01932ad0d0f814923080455ee43e5249b3b11f69/chess_ratings/puzzles.py)
+takes the first upward crossing. For YBAfU that's between 1400 and 1500.
+Choose and record a rule before scoring the test set. Count actual crossings
+separately from ratings clipped to an endpoint. This check leaves R1's
+prediction comparison open.
+
+[Counts and examples](results/puzzle-thresholds.json) come from
+`uv run python -m chess_ratings.puzzle_thresholds --repo .` with the
+archived compute commit available. Each curve uses up to eight solver
+moves. Exact halves count as reaching the threshold. No model was refit.
+
 ## Data and licenses
 
 | Source | What it is | License | Committed |
 |---|---|---|---|
+| [Lichess chess puzzles](https://huggingface.co/datasets/Lichess/chess-puzzles), revision `4617259` | R1 validation puzzles | CC0-1.0 | counts and two example curves |
 | [Lichess open database](https://database.lichess.org), as the Hugging Face dataset `Lichess/standard-chess-games`, August and September 2025 | rated games with ratings, rating changes, clocks and moves | "Database exports are released under the Creative Commons CC0 license." The dataset is tagged cc0-1.0. | aggregates only, in `results/` |
 | Maia3-5M (`UofTCSSLab/Maia3-5M`) and the `maia3` package (github.com/CSSLab/maia3, commit 1e13597) | the model and its inference code | code AGPL-3.0; the 5M card says "see repo for code/weights license", and the 79M card says "AGPLv3" | no; installed and downloaded only inside the job |
 | Stockfish 17.1 (Debian package) | engine evaluations | GPL-3.0 | no; run as a separate program inside the job |
@@ -196,7 +264,7 @@ The boards are drawn here with letters. No piece artwork is used: the Cburnett s
 
 ## Sources
 
-- M. E. Glickman, Example of the Glicko-2 system (glicko.net).
+- M. E. Glickman, [Example of the Glicko-2 system](https://www.glicko.net/glicko/glicko2.pdf).
 - D. Monroe, G. Eilender, P. Chalmers, Z. Tang and A. Anderson, Chessformer: A Unified Architecture for Chess Modeling, ICLR 2026 (arXiv:2605.19091). The paper reports 55.4% move matching for Maia3-5M and 57.1% for Maia3-79M on the Allie test set of 2022 games.
 - Y. Zhang, A. P. Jacob, V. Lai, D. Fried and D. Ippolito, Human-aligned Chess with a Bit of Search, ICLR 2025 (arXiv:2410.03893; Allie).
 - Y. Zhang, the Allie 2.1 README (github.com/y0mingzhang/allie, read 2026-11-20). It reports that Allie 2.1, with 9.2B parameters, matches 60.29% of moves on Maia-3's protocol, against 59.06% for Maia3-79M on the same July 2026 positions. Not reproduced here: the model needs about 10 GB in int8.

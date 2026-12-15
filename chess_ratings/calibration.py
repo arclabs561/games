@@ -47,6 +47,39 @@ def evaluate(arm: Arm, records: list[Record]) -> list[tuple[Record, dict]]:
     return [(r, arm.evaluate(r)) for r in records]
 
 
+def prior_comparison(arm: Arm, records: list[Record], resamples: int = 2000) -> dict:
+    """Compare a frozen population arm with its prior alone, paired by game."""
+    if arm.prior is None:
+        raise ValueError("A population prior is required")
+    baseline = Arm("prior only", tau=0, prior=arm.prior, old_grid=arm.old_grid)
+    full, prior = evaluate(arm, records), evaluate(baseline, records)
+    groups = {"all": list(range(len(records)))}
+    for i, r in enumerate(records):
+        groups.setdefault("band:" + r.band, []).append(i)
+        groups.setdefault("clock:" + r.time_control, []).append(i)
+    out = {}
+    for name, indices in groups.items():
+        rows = [records[i] for i in indices]
+        a, b = [full[i] for i in indices], [prior[i] for i in indices]
+        delta = np.array(
+            [
+                abs(ep["estimate"] - r.rating) - abs(ef["estimate"] - r.rating)
+                for (r, ef), (_, ep) in zip(a, b, strict=True)
+            ]
+        )
+        interval, _ = cal.game_bootstrap(
+            rows, lambda idx, delta=delta: delta[idx].mean(), seed=52, resamples=resamples
+        )
+        out[name] = {
+            "games": len({r.game for r in rows}),
+            "with_moves": cal.by_band(a)["all"],
+            "prior_only": cal.by_band(b)["all"],
+            "mae_gain_from_moves": float(delta.mean()),
+            "mae_gain_interval": list(interval),
+        }
+    return out
+
+
 def cases(records: list[Record], arm: Arm, seed: int = 40) -> str:
     """Case files: the ten largest errors in the two lower bands, and one random player-game per
     band."""
