@@ -48,7 +48,7 @@ The tests compare `possible` with a search over every choice of cubes on random 
 | ten | 17.842207% |
 | tea | 17.671650% |
 
-NET and TEN tie because a path can be read backward. The simulated 19.1% for TOE, from 15,000 boards, agrees with the exact count.
+NET and TEN tie because a path can be read backward. TEA, ATE and EAT each have expected path count 272/945, but their chances of appearing are 17.671650%, 17.253557% and 16.712668%. Reordering the letters preserves the expectation over the 408 directed three-square paths, not the number of boards with at least one path. The notebook derives this distinction, and the exact fractions are in the result file. The simulated 19.1% for TOE, from 15,000 boards, agrees with the exact count.
 
 **Count boards once.** Fix the squares showing T and O. An E completes TOE if it neighbors an O that itself neighbors a T.
 
@@ -123,6 +123,7 @@ Searches from random boards find higher-scoring boards than Boyan's. `anneal.c` 
 - It also has the test of which words are possible, the roll counts, and hill climbing.
 - `figures.py` draws boards for the notebook and writes the three SVGs here.
 - `word_probability.py` counts short-word chances and bounds every longer dictionary entry.
+- `unseen.py` evaluates missing appearances and missing vocabulary on seeded, held-out boards.
 - `anneal.c` and `anneal.py` score boards fast and search 5 by 5 boards; `results/` holds every search and the summary.
 
 The notebook and the tests import both modules.
@@ -139,7 +140,7 @@ uv run pytest tests/test_boggle.py    # about a minute
 ## Questions left open
 
 - **Findability and cancellation.** Whether a player finds a word, and whether an opponent finds it too, needs an experiment with people; the post describes one.
-- **Unseen words.** The exact count of possible words lets estimators of the number of unseen words (Good and Turing, Chao) be scored against the truth. That has not been done.
+- **Unseen words.** The exact count of possible words lets estimators of the number of unseen words (Good and Turing, Chao) be scored against the truth. A small exploratory evaluation now freezes the vocabulary at 100 and 500 boards for each of three independent seeds, then checks 100 held-out boards. `unseen.py` writes the incidence Good–Turing prediction, observed unseen words per board and its standard error, and bias-corrected Chao2 estimate against the exact missing vocabulary, by length, to `results/unseen.json`. This does not validate the extrapolation from 15,000 boards. At 500 boards, the three seeds predict 11.5–11.8 new words per fresh board and observe 10.8–12.4. Yet Chao2 estimates only 8,057–8,560 missing words against 148,333–148,649 actually missing. Estimating new appearances can work while estimating the size of the unseen vocabulary fails badly.
 - **Exact chances of longer words.** Words using three faces, and two-face words containing Qu, can now be counted exactly. Longer words have upper bounds from their three-face windows. Their exact board probabilities have not been computed.
 - **Other editions.** Big Boggle (5 by 5) and Super Big Boggle (6 by 6) have other cubes and minimum lengths. The published listings of the 5 by 5 set disagree on one cube.
 - **The best 5 by 5 board.** 1,920 searches found nothing above 10,397 points, Vanderkam's board. Whether any 5 by 5 board scores more is open: no bound is published, and branch and bound as for 4 by 4 boards is estimated at a billion CPU years. Longer searches, or a pool of boards climbed together as in Vanderkam's search, might find more.

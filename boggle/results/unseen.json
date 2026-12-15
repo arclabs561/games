@@ -1,0 +1,435 @@
+{
+  "seeds": [
+    7,
+    31,
+    101
+  ],
+  "cutoffs": [
+    100,
+    500
+  ],
+  "heldout_boards": 100,
+  "note": "Exploratory calibration; no human recognition or cancellation measured.",
+  "rows": [
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": "all",
+      "predicted_new_per_board": 32.51,
+      "observed_new_per_board": 31.54,
+      "heldout_standard_error": 2.2288022783458374,
+      "chao2_missing_estimate": 6174.788961038961,
+      "actual_missing": 155649
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 3,
+      "predicted_new_per_board": 1.67,
+      "observed_new_per_board": 1.84,
+      "heldout_standard_error": 0.18352331753978315,
+      "chao2_missing_estimate": 104.75106870229008,
+      "actual_missing": 155
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 4,
+      "predicted_new_per_board": 10.14,
+      "observed_new_per_board": 9.87,
+      "heldout_standard_error": 0.6664628476312294,
+      "chao2_missing_estimate": 1068.182962184874,
+      "actual_missing": 1895
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 5,
+      "predicted_new_per_board": 12.25,
+      "observed_new_per_board": 12.16,
+      "heldout_standard_error": 0.9047260872381722,
+      "chao2_missing_estimate": 3620.5024390243902,
+      "actual_missing": 6882
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 6,
+      "predicted_new_per_board": 5.91,
+      "observed_new_per_board": 5.67,
+      "heldout_standard_error": 0.6519674962462594,
+      "chao2_missing_estimate": 4794.4875,
+      "actual_missing": 13952
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 7,
+      "predicted_new_per_board": 2.05,
+      "observed_new_per_board": 1.66,
+      "heldout_standard_error": 0.28399032562836546,
+      "chao2_missing_estimate": 6900.299999999999,
+      "actual_missing": 21713
+    },
+    {
+      "seed": 7,
+      "boards": 100,
+      "letters": 8,
+      "predicted_new_per_board": 0.49,
+      "observed_new_per_board": 0.34,
+      "heldout_standard_error": 0.10072464715974212,
+      "chao2_missing_estimate": 1164.24,
+      "actual_missing": 111052
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": "all",
+      "predicted_new_per_board": 11.768,
+      "observed_new_per_board": 10.75,
+      "heldout_standard_error": 0.9444548424858382,
+      "chao2_missing_estimate": 8559.549270564916,
+      "actual_missing": 148430
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 3,
+      "predicted_new_per_board": 0.032,
+      "observed_new_per_board": 0.03,
+      "heldout_standard_error": 0.01714466079977653,
+      "chao2_missing_estimate": 4.129655172413793,
+      "actual_missing": 13
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 4,
+      "predicted_new_per_board": 1.074,
+      "observed_new_per_board": 0.89,
+      "heldout_standard_error": 0.14205917105490967,
+      "chao2_missing_estimate": 256.47887142857144,
+      "actual_missing": 493
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 5,
+      "predicted_new_per_board": 4.454,
+      "observed_new_per_board": 4.15,
+      "heldout_standard_error": 0.36358901206853006,
+      "chao2_missing_estimate": 2456.4982105263157,
+      "actual_missing": 3972
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 6,
+      "predicted_new_per_board": 4.254,
+      "observed_new_per_board": 3.83,
+      "heldout_standard_error": 0.4158610393393496,
+      "chao2_missing_estimate": 5830.695085271318,
+      "actual_missing": 11948
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 7,
+      "predicted_new_per_board": 1.562,
+      "observed_new_per_board": 1.51,
+      "heldout_standard_error": 0.2500484801478354,
+      "chao2_missing_estimate": 7999.495263157895,
+      "actual_missing": 21100
+    },
+    {
+      "seed": 7,
+      "boards": 500,
+      "letters": 8,
+      "predicted_new_per_board": 0.392,
+      "observed_new_per_board": 0.34,
+      "heldout_standard_error": 0.10072464715974212,
+      "chao2_missing_estimate": 9535.89,
+      "actual_missing": 110904
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": "all",
+      "predicted_new_per_board": 33.45,
+      "observed_new_per_board": 33.44,
+      "heldout_standard_error": 2.4201727962350876,
+      "chao2_missing_estimate": 5840.624050632912,
+      "actual_missing": 155424
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 3,
+      "predicted_new_per_board": 1.8,
+      "observed_new_per_board": 1.35,
+      "heldout_standard_error": 0.15464197817585434,
+      "chao2_missing_estimate": 102.89612903225806,
+      "actual_missing": 130
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 4,
+      "predicted_new_per_board": 10.26,
+      "observed_new_per_board": 10.19,
+      "heldout_standard_error": 0.7856921287706281,
+      "chao2_missing_estimate": 1022.7244597249509,
+      "actual_missing": 1843
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 5,
+      "predicted_new_per_board": 12.49,
+      "observed_new_per_board": 12.6,
+      "heldout_standard_error": 0.9236510775889958,
+      "chao2_missing_estimate": 3111.218709677419,
+      "actual_missing": 6778
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 6,
+      "predicted_new_per_board": 6.6,
+      "observed_new_per_board": 6.69,
+      "heldout_standard_error": 0.7069203375461507,
+      "chao2_missing_estimate": 6332.214705882353,
+      "actual_missing": 13887
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 7,
+      "predicted_new_per_board": 1.9,
+      "observed_new_per_board": 2.09,
+      "heldout_standard_error": 0.31369257291659025,
+      "chao2_missing_estimate": 3555.09,
+      "actual_missing": 21726
+    },
+    {
+      "seed": 31,
+      "boards": 100,
+      "letters": 8,
+      "predicted_new_per_board": 0.4,
+      "observed_new_per_board": 0.52,
+      "heldout_standard_error": 0.10490977364412053,
+      "chao2_missing_estimate": 386.1,
+      "actual_missing": 111060
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": "all",
+      "predicted_new_per_board": 11.742,
+      "observed_new_per_board": 12.36,
+      "heldout_standard_error": 1.0607334988372696,
+      "chao2_missing_estimate": 8275.708484119346,
+      "actual_missing": 148333
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 3,
+      "predicted_new_per_board": 0.056,
+      "observed_new_per_board": 0.11,
+      "heldout_standard_error": 0.03732196796699355,
+      "chao2_missing_estimate": 13.472999999999999,
+      "actual_missing": 15
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 4,
+      "predicted_new_per_board": 1.154,
+      "observed_new_per_board": 1.13,
+      "heldout_standard_error": 0.1554758092846835,
+      "chao2_missing_estimate": 317.70813793103446,
+      "actual_missing": 486
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 5,
+      "predicted_new_per_board": 4.252,
+      "observed_new_per_board": 4.56,
+      "heldout_standard_error": 0.4376982956098846,
+      "chao2_missing_estimate": 2201.520751953125,
+      "actual_missing": 4049
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 6,
+      "predicted_new_per_board": 4.072,
+      "observed_new_per_board": 4.23,
+      "heldout_standard_error": 0.41141662139932605,
+      "chao2_missing_estimate": 4614.925758928572,
+      "actual_missing": 11927
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 7,
+      "predicted_new_per_board": 1.748,
+      "observed_new_per_board": 1.81,
+      "heldout_standard_error": 0.2684391848437854,
+      "chao2_missing_estimate": 6798.892821428571,
+      "actual_missing": 20989
+    },
+    {
+      "seed": 31,
+      "boards": 500,
+      "letters": 8,
+      "predicted_new_per_board": 0.46,
+      "observed_new_per_board": 0.52,
+      "heldout_standard_error": 0.10490977364412053,
+      "chao2_missing_estimate": 5256.465999999999,
+      "actual_missing": 110867
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": "all",
+      "predicted_new_per_board": 30.45,
+      "observed_new_per_board": 33.09,
+      "heldout_standard_error": 2.176276822483943,
+      "chao2_missing_estimate": 5385.1468309859165,
+      "actual_missing": 155876
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 3,
+      "predicted_new_per_board": 1.72,
+      "observed_new_per_board": 1.48,
+      "heldout_standard_error": 0.18173129236942828,
+      "chao2_missing_estimate": 116.47152,
+      "actual_missing": 143
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 4,
+      "predicted_new_per_board": 9.79,
+      "observed_new_per_board": 10.89,
+      "heldout_standard_error": 0.7263990332837424,
+      "chao2_missing_estimate": 957.462,
+      "actual_missing": 1919
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 5,
+      "predicted_new_per_board": 11.45,
+      "observed_new_per_board": 12.9,
+      "heldout_standard_error": 0.9358731676133182,
+      "chao2_missing_estimate": 3087.5742857142855,
+      "actual_missing": 6985
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 6,
+      "predicted_new_per_board": 5.6,
+      "observed_new_per_board": 5.82,
+      "heldout_standard_error": 0.5749624493667549,
+      "chao2_missing_estimate": 6198.191999999999,
+      "actual_missing": 13997
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 7,
+      "predicted_new_per_board": 1.6,
+      "observed_new_per_board": 1.59,
+      "heldout_standard_error": 0.24704107538887726,
+      "chao2_missing_estimate": 12592.800000000001,
+      "actual_missing": 21760
+    },
+    {
+      "seed": 101,
+      "boards": 100,
+      "letters": 8,
+      "predicted_new_per_board": 0.29,
+      "observed_new_per_board": 0.41,
+      "heldout_standard_error": 0.07666666666666667,
+      "chao2_missing_estimate": 401.94,
+      "actual_missing": 111072
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": "all",
+      "predicted_new_per_board": 11.516,
+      "observed_new_per_board": 11.99,
+      "heldout_standard_error": 1.03313732256304,
+      "chao2_missing_estimate": 8057.113586945934,
+      "actual_missing": 148649
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 3,
+      "predicted_new_per_board": 0.038,
+      "observed_new_per_board": 0.02,
+      "heldout_standard_error": 0.014070529413628968,
+      "chao2_missing_estimate": 6.320666666666666,
+      "actual_missing": 7
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 4,
+      "predicted_new_per_board": 1.238,
+      "observed_new_per_board": 1.19,
+      "heldout_standard_error": 0.16678480661370723,
+      "chao2_missing_estimate": 397.6842875,
+      "actual_missing": 506
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 5,
+      "predicted_new_per_board": 4.112,
+      "observed_new_per_board": 4.83,
+      "heldout_standard_error": 0.4658119879101525,
+      "chao2_missing_estimate": 1844.5449868766405,
+      "actual_missing": 4107
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 6,
+      "predicted_new_per_board": 4.198,
+      "observed_new_per_board": 4.14,
+      "heldout_standard_error": 0.42687968167419565,
+      "chao2_missing_estimate": 6036.943126373626,
+      "actual_missing": 12015
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 7,
+      "predicted_new_per_board": 1.586,
+      "observed_new_per_board": 1.4,
+      "heldout_standard_error": 0.2141461787158152,
+      "chao2_missing_estimate": 7288.370790697675,
+      "actual_missing": 21085
+    },
+    {
+      "seed": 101,
+      "boards": 500,
+      "letters": 8,
+      "predicted_new_per_board": 0.344,
+      "observed_new_per_board": 0.41,
+      "heldout_standard_error": 0.07666666666666667,
+      "chao2_missing_estimate": 14676.588,
+      "actual_missing": 110929
+    }
+  ]
+}

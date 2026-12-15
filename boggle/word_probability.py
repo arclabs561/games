@@ -12,6 +12,7 @@ import json
 import math
 from collections import Counter
 from fractions import Fraction
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
@@ -149,6 +150,29 @@ def probability(cubes, labels, geometry):
     return Fraction(numerator, math.factorial(n) * math.prod(map(len, cubes)))
 
 
+def expected_three_face_paths(cubes, faces, rows=4, cols=4):
+    """Expected directed paths for three faces, not probability of finding the word.
+
+    Sum over distinct dice on one path, then multiply by the number of paths.
+    Uniform placement makes each ordered triple of dice equally likely.
+    """
+    n = rows * cols
+    if len(cubes) != n or len(faces) != 3 or n < 3:
+        raise ValueError("need three faces and one die per square")
+    adjacent = neighbors(rows, cols)
+    paths = sum(mask.bit_count() * (mask.bit_count() - 1) for mask in adjacent)
+    chance = sum(
+        (
+            math.prod(
+                Fraction(cubes[d].count(f), len(cubes[d])) for d, f in zip(ds, faces, strict=True)
+            )
+            for ds in permutations(range(n), 3)
+        ),
+        Fraction(0),
+    ) / (n * (n - 1) * (n - 2))
+    return paths * chance
+
+
 def pattern_for(faces):
     """Choose the category pattern for two or three faces, including repeated letters."""
     unique = set(faces)
@@ -226,6 +250,13 @@ def report():
     ranking = sorted(chances, key=lambda word: (-chances[word], word))
     longer = certify_longer(CUBES, geometries, words, chances[ranking[0]])
     return {
+        "anagrams": {
+            word: {
+                "probability": str(chances[word]),
+                "expected_paths": str(expected_three_face_paths(CUBES, word)),
+            }
+            for word in ("tea", "ate", "eat")
+        },
         "model": "New Boggle, independent uniform faces and uniform placement of all 16 dice",
         "dictionary_sha256": hashlib.sha256((HERE / "enable1.txt").read_bytes()).hexdigest(),
         "cube_faces": CUBES,

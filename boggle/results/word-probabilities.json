@@ -1,4 +1,18 @@
 {
+  "anagrams": {
+    "tea": {
+      "probability": "2911038706938539/16472930934620160",
+      "expected_paths": "272/945"
+    },
+    "ate": {
+      "probability": "63948745513821667/370640946028953600",
+      "expected_paths": "272/945"
+    },
+    "eat": {
+      "probability": "61943991921611963/370640946028953600",
+      "expected_paths": "272/945"
+    }
+  },
   "model": "New Boggle, independent uniform faces and uniform placement of all 16 dice",
   "dictionary_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
   "cube_faces": [

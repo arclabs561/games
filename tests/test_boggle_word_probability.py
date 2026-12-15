@@ -105,3 +105,90 @@ class ExactWordsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_path_expectation_against_all_physical_rolls():
+    from boggle.word_probability import expected_three_face_paths
+
+    cubes = ["aa", "ab", "bc", "ca"]
+    total = Counter()
+    # Every pair of different squares touches on a 2 by 2 board. Count paths,
+    # independently of the category geometry and of the board-once finder.
+    for order in itertools.permutations(range(4)):
+        for roll in itertools.product(range(2), repeat=4):
+            flat = [cubes[d][roll[d]] for d in order]
+            total.update(
+                "".join(flat[i] for i in path) for path in itertools.permutations(range(4), 3)
+            )
+    for word in ("abc", "bac", "cab", "aab", "aba", "aaa"):
+        assert expected_three_face_paths(cubes, word, 2, 2) == Fraction(total[word], 384)
+
+
+def test_anagrams_share_expectation_not_board_probability():
+    from boggle.board import CUBES
+    from boggle.word_probability import expected_three_face_paths, neighbors
+
+    assert sum(m.bit_count() * (m.bit_count() - 1) for m in neighbors(4, 4)) == 408
+    record = json.loads(word_probability.RESULTS.read_text())["anagrams"]
+    expectations = {expected_three_face_paths(CUBES, word) for word in record}
+    assert len(expectations) == 1
+    for word, row in record.items():
+        assert Fraction(row["expected_paths"]) == expected_three_face_paths(CUBES, word)
+    assert Fraction(record["tea"]["probability"]) > Fraction(record["ate"]["probability"])
+    assert Fraction(record["ate"]["probability"]) > Fraction(record["eat"]["probability"])
+
+
+def test_cupcake_hall_obstruction_and_classic_witness():
+    from boggle.board import CLASSIC_CUBES, CUBES, cube_matching, possible, witness_board
+
+    assert possible("cup") and possible("cake") and not possible("cupcake")
+    demands = "ccpk"
+    eligible = {i for i, die in enumerate(CUBES) if set(demands).intersection(die)}
+    assert len(eligible) == 3
+    assert cube_matching(demands) is None
+    for i in range(4):
+        match = cube_matching(demands[:i] + demands[i + 1 :])
+        assert match is not None and len(set(match)) == 3
+    board = witness_board("cupcake", CLASSIC_CUBES)
+    assert set(get_words(board, make_trie(["cupcake"]))) == {"cupcake"}
+
+
+def test_boyan_is_already_beaten_under_identical_rules():
+    from boggle.board import load_words, parse_board, points
+
+    trie = make_trie(load_words(word_probability.HERE / "enable1.txt"))
+    for letters, expected in [
+        ("RSTCSDEIAEGNLRPEAT ESMSSID".replace(" ", ""), (10112, 2290)),
+        ("ligdrmanesietildsracsepes", (10397, 2338)),
+    ]:
+        found = set(get_words(parse_board(letters), trie, min_len=3))
+        assert (sum(map(points, found)), len(found)) == expected
+
+
+def test_unseen_uses_board_incidence_not_token_count():
+    from boggle.unseen import estimates
+
+    # A frequent word changes the number of tokens but not the predicted number
+    # of unseen words per next board. Two singleton words in four boards => 1/2.
+    assert estimates(Counter({"tea": 4, "ate": 1, "eat": 1}), 4) == (0.5, 0.75)
+    assert estimates(Counter({"tea": 400, "ate": 1, "eat": 1}), 4) == (0.5, 0.75)
+
+
+def test_unseen_record_reproduces_frozen_vocabulary_evaluation():
+    from boggle.unseen import HERE, report
+
+    record = json.loads((HERE / "results" / "unseen.json").read_text())
+    assert report() == record
+    for seed in record["seeds"]:
+        rows = [r for r in record["rows"] if r["seed"] == seed]
+        for cutoff in record["cutoffs"]:
+            total = next(r for r in rows if r["boards"] == cutoff and r["letters"] == "all")
+            groups = [r for r in rows if r["boards"] == cutoff and r["letters"] != "all"]
+            assert total["actual_missing"] == sum(r["actual_missing"] for r in groups)
+            assert (
+                abs(
+                    total["observed_new_per_board"]
+                    - sum(r["observed_new_per_board"] for r in groups)
+                )
+                < 1e-10
+            )
