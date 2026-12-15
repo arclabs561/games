@@ -1,6 +1,6 @@
 # Egyptian Ratscrew
 
-Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Try it with nine cards. Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game. We checked every position this deal can reach, including both outcomes of every slap. Whether a full deck can get stuck this way is open.
+Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Try it with nine cards. Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game. [Pause at that sandwich](nine-cards.md) and you can prove it in two cases. Give each player half the slaps and the gap between slaps can be 35 cards every time or 57 every time. Whether a full deck can get stuck this way is open.
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
@@ -21,11 +21,11 @@ Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the
 |---|---|
 | The challenger keeps the pile with chance 0.811 after a jack, 0.674 after a queen, 0.574 after a king and 0.503 after an ace. | Exact, by recursion on counts of unseen cards; checked by brute force on small decks and by simulation (20,000 exchanges per royal, seed 1) |
 | Counting only the first answer, as simple arithmetic does, gives 0.706 to 0.236: 13% below the exact answer for a jack and under half of it for an ace. | Exact |
-| Two players with equal shares take a median of 289 cards, four take 1,051. Long two-player games end at a steady 0.0031 per card (0.0030 to 0.0032 after 300 cards). | Simulated, 10,000 games each, seeds 2 and 4 |
+| Two players with equal shares take a median of 289 cards, four take 1,051. Long two-player games averaged 0.0031 endings per card (0.0030 to 0.0032 after 300 cards). | Simulated, 10,000 games each, seeds 2 and 4 |
 | Six cards, 2 2 3 3 J J, can loop forever with no slappable pile: 16 of the 720 orders deal into such a trap. | Exact, every position |
 | Among all decks of up to eight cards, for two and three players, traps occur only in three six-card and three eight-card deck types, and none offers a slap. Of the 1,349 nine-card deck types, 31 have a trap for two players. | Exact, every position of every deck type |
 | The nine-card deal J 2 4 6 7 against 2 3 5 J never ends, whoever wins its slaps: a trap with slaps in it. | Exact: all 745 reachable positions listed by the rules alone, and the chain's closed classes; 1,000 games of the rules engine (seed 3) run 20,000 cards without ending |
-| Without a reachable trap the tail has a geometric upper bound. On 2 2 3 3 J Q the exact rate is 0.891 per card and the mean 7.78 cards; 20,000 simulated games give 7.69 to 7.80. | Proved by hand; exact for small decks; simulated check, seed 5 |
+| Without a reachable trap the tail has a geometric upper bound. On 2 2 3 3 J Q survival halves every six cards from card 19 onward and the mean is 7.78 cards; 20,000 simulated games give 7.69 to 7.80. | Proved by hand; exact for small decks; simulated check, seed 5 |
 | Whether some deal of the full deck reaches a trap. | Not known |
 | Winning 55% of the slaps wins 64% of the games, 70% wins 90%; the scaled logistic strength predicts three- and four-player win chances with root mean square errors of 0.017 and 0.022. | Simulated, with seeds and intervals in `runs.json` |
 | The first of two players wins 49.77% (49.67% to 49.86%); with slaps off, 49.87%, in line with Andorno et al. (2026) and Collins. | Simulated, 1,000,000 games each |
@@ -62,7 +62,7 @@ A position **can finish** if some run of slap winners leads from it to the end. 
 
 *Proof.* For the first part, the trapped position is reached with positive probability, and from it no run of slap winners reaches the end. For the second, take y in R. A shortest way from y to the end lays at most L cards. Each card on it is either forced or a slap won by a named player, which has chance at least s, so the game follows that way with chance at least s^L. This gives δ ≥ s^L. Wherever the game stands after mL cards, it is at a position of R. From there it ends within L more cards with chance at least δ, whatever happened before, because the chain forgets its past (the Markov property). So the chance of lasting more than (m + 1)L cards is at most 1 − δ times the chance of lasting more than mL cards, and induction on m gives (1 − δ)^m. For any t, take m = ⌊t/L⌋, which is at least t/L − 1. ∎
 
-The second part is the standard fact that a finite absorbing Markov chain is absorbed with probability 1 (Kemeny and Snell, *Finite Markov Chains*, 1960, chapter 3), with the constants written out. The bound ρ\* is crude. The exact rate is ρ, the largest eigenvalue of the matrix Q of one-card chances among unfinished positions. The largest row sum of Q^t is the largest chance, over starting positions, of still playing after t cards, and its t-th root tends to ρ (Gelfand's formula for the spectral radius). By the Perron–Frobenius theory of nonnegative matrices (Seneta, *Non-negative Matrices and Markov Chains*, 1981, chapter 1), ρ is itself an eigenvalue, real and nonnegative, which is why power iteration finds it.
+The second part is the standard fact that a finite absorbing Markov chain is absorbed with probability 1 (Kemeny and Snell, *Finite Markov Chains*, 1960, chapter 3), with the constants written out. The bound ρ\* is crude. The geometric survival rate is ρ, the largest eigenvalue of the matrix Q of one-card chances among unfinished positions. The largest row sum of Q^t is the largest chance, over starting positions, of still playing after t cards, and its t-th root tends to ρ (Gelfand's formula for the spectral radius). By the Perron–Frobenius theory of nonnegative matrices (Seneta, *Non-negative Matrices and Markov Chains*, 1981, chapter 1), ρ is itself an eigenvalue, real and nonnegative, which is why power iteration finds it.
 
 **Theorem 2.** Suppose that play from a position never makes the pile slappable and returns to a position it has been in. Then the position is trapped, whatever the shares.
 
@@ -76,7 +76,7 @@ A trap needs at least six cards: no deck of five or fewer cards has a trapped po
 
 ### Small decks, every position
 
-For small decks the whole chain can be built: start from every order of the deck, deal it round the table, and follow every slap outcome. Then a backward search from the ended positions finds every position that can finish. The table gives, for two players with equal shares, the number of positions, the orders of the deck (cards of equal rank told apart) that deal into a trap, the constants L and δ of Theorem 1, the bound ρ\*, the exact rate ρ per card, and the exact mean length of a game.
+For small decks the whole chain can be built: start from every order of the deck, deal it round the table, and follow every slap outcome. Then a backward search from the ended positions finds every position that can finish. The table gives, for two players with equal shares, the number of positions, the orders of the deck (cards of equal rank told apart) that deal into a trap, the constants L and δ of Theorem 1, the bound ρ\*, the geometric survival rate ρ, and the exact mean length of a game.
 
 | deck | positions | trapped orders | L | δ | ρ\* | ρ | mean cards |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -97,7 +97,19 @@ Three things hold in every deck and number of players checked. They are computed
 - From every position that can finish, some single player winning every slap finishes the game. A run of slaps won by one player is enough, and no mixing of winners is needed.
 - The crude bound ρ\* lies well above the exact ρ, because δ is the chance of the single worst position.
 
-The exact rates were checked in several ways. On the deck 2 2 3 3 J Q, power iteration agrees with a dense eigenvalue computation to 10^−9 for two share vectors, and the exact mean length agrees with the solution of the linear system for expected times. For t up to 6, a listing of every deal and every run of slap winners gives the same chances of lasting more than t cards. On the deck 2 2 3 3 4 4 J J, 100,000 simulated games (seed 1) give an ending chance per card, among games still going after 30 cards, of 0.0879 (95% interval 0.0861 to 0.0896). The exact value of the same quantity is 0.0871. The ending chance per card settles to its limit 1 − ρ = 0.0832 only after about 200 cards: the exact one-card ending chance after 100 cards is 0.0880, after 200 cards 0.0830 and after 400 cards 0.0833.
+The exact rates were checked in several ways. On the deck 2 2 3 3 J Q, power iteration agrees with a dense eigenvalue computation to 10^−9 for two share vectors, and the exact mean length agrees with the solution of the linear system for expected times. For t up to 6, a listing of every deal and every run of slap winners gives the same chances of lasting more than t cards. On the deck 2 2 3 3 4 4 J J, 100,000 simulated games (seed 1) give an ending chance per card, among games still going after 30 cards, of 0.0879 (95% interval 0.0861 to 0.0896). The exact value of the same quantity is 0.0871. The one-card ending chances after 100, 200 and 400 cards are 0.0880, 0.0830 and 0.0833. These are close to 1 − ρ = 0.0832. Three readings cannot establish convergence.
+
+### Can the hundredth card end the game?
+
+On 2 2 3 3 J Q with a fair deal and fair slaps, it cannot. If you are still playing after 99 cards, you get through the next card for free. Card 101 has a one-in-five chance of ending the game.
+
+| Next card | 20 | 21 | 22 | 23 | 24 | 25 |
+|---|---:|---:|---:|---:|---:|---:|
+| Chance it ends the game, given you reach it | 4/19 | 0 | 0 | 1/5 | 1/8 | 2/21 |
+
+Repeat this row forever. After 19 cards the game is still going with probability 19/1,440. After 25 the probability is 19/2,880. Two totals alone would prove very little. The decisive check is that **every unfinished position has exactly half its earlier probability**, including the positions that had zero. Only 12 of the 1,528 positions have positive mass at card 19. Each move splits or transfers that mass, so starting with half gives half at every later step. Condition on still playing and the halves cancel.
+
+The geometric survival rate is the sixth root of one half, about 0.891. The chance on the next card never settles. There is a third quantity if you count endings per card played past 20. Write S(t) for the chance of playing more than t cards. Endings count S(20) per deal. Cards played count S(20) + S(21) + …, twice the first six terms because each block halves. The ratio is **15/154**, about 0.0974. The [notebook](egyptian_ratscrew.ipynb) compares that value with simulation. Run `uv run pytest tests/test_egyptian_ratscrew_termination.py -k six_card_cycle` for the exact fractions and an independent numerical check.
 
 ### The full deck
 
@@ -107,7 +119,7 @@ Theorem 1 applies to the full deck, but its condition cannot be checked by build
 - Their construction places "pieces" between jacks: player 0 holds piece J piece J piece J -, and player 1 holds J -. Taking every choice of three pieces from their list of 26 (Appendix C), in every order, and every way of making each royal of a piece a Q, K or A, gives 2,598,750 full decks. Of these, 103,992 loop, and every one of those loops lays a royal pair or sandwich. Computed by `template_search`, about ten minutes.
 - With slaps, the looping deal leaves its loop. Giving its 36 other cards the ranks 2 to 10 at random and playing with equal shares, 10,000 of 10,000 games end, the longest after 3,551 cards. Simulated, seed 2.
 
-So for the full deck, ending with probability 1 from every deal is supported by simulation and by the absence of slap-free loops among the loops checked. It is not proved. If it holds, Theorem 1 gives a geometric upper bound. The simulated rate is steady: among two-player games still going after 300 cards, the ending chance per card is 0.00318 (95% interval 0.00315 to 0.00321; 100,000 games, seed 2026), and after 600 cards it is 0.00316 (0.00311 to 0.00320). That is ρ ≈ 0.9968 per card, and 27.2% of the remaining games end within each further 100 cards (27.0% to 27.5%), in line with the 27% to 28% above. The small decks end far faster, with ρ near 0.9 per card, so their rates say nothing about the size of the full deck's rate. What they test is the method: on a deck where both can be computed, the simulated tail rate matches the exact one.
+So for the full deck, ending with probability 1 from every deal is supported by simulation and by the absence of slap-free loops among the loops checked. It is not proved. If it holds, Theorem 1 gives a geometric upper bound. In simulation, among two-player games still going after 300 cards, the pooled rate is 0.00318 endings per card (95% interval 0.00315 to 0.00321; 100,000 games, seed 2026), and after 600 cards it is 0.00316 (0.00311 to 0.00320). A constant rate would predict that 27.2% of the remaining games end within each further 100 cards (27.0% to 27.5%), in line with the 27% to 28% above. The small decks end far faster, with ρ near 0.9 per card, so their rates say nothing about the size of the full deck's rate. What they test is the method: on a deck where both can be computed, the simulated tail rate matches the exact one.
 
 ### Every small deck
 

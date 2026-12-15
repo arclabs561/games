@@ -18,6 +18,7 @@ from egyptian_ratscrew.termination import (
     decay_rate,
     decks_with_traps,
     ended,
+    fair_positions,
     fast_beggar_loop,
     moves,
     one_player_wins_slaps,
@@ -166,6 +167,24 @@ def test_known_loops_offer_royal_slaps():
 def test_royal_slap():
     assert royal_slap(("-", "Q", "-", "Q")) and royal_slap(("A", "A"))
     assert not royal_slap(("-", "-")) and not royal_slap(("K", "-", "-", "K"))
+
+
+def test_six_card_cycle():
+    c = chain(SMALL)
+    live = list(fair_positions(c, 25))
+    assert len(c.states) == 1528 and len(live[19]) == 12
+    assert live[25] == {i: mass / 2 for i, mass in live[19].items()}
+    s = [sum(row.values(), Fraction()) for row in live]
+    assert (s[19], s[25]) == (Fraction(19, 1440), Fraction(19, 2880))
+    hazard = [1 - s[t + 1] / s[t] for t in range(19, 25)]
+    assert hazard == [Fraction(4, 19), 0, 0, Fraction(1, 5), Fraction(1, 8), Fraction(2, 21)]
+    assert s[20] / (2 * sum(s[20:26])) == Fraction(15, 154)
+    assert decay_rate(c, [1, 1]) == pytest.approx(2 ** (-1 / 6))
+    alive = survival(c, [1, 1], 101)
+    np.testing.assert_allclose(alive[:26], list(map(float, s)))
+    np.testing.assert_allclose(
+        1 - alive[20:] / alive[19:-1], np.resize(list(map(float, hazard)), 82), atol=1e-14
+    )
 
 
 def test_tail_rate():

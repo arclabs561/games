@@ -13,6 +13,7 @@ import random
 import sys
 from collections import Counter, deque
 from collections.abc import Iterator, Sequence
+from fractions import Fraction
 from itertools import combinations_with_replacement, permutations, product
 from math import factorial, prod
 from typing import NamedTuple
@@ -267,6 +268,25 @@ def survival(c: Chain, slap_shares: Sequence[float], cards: int) -> np.ndarray:
     return np.array(out)
 
 
+def fair_positions(c: Chain, cards: int) -> Iterator[dict[int, Fraction]]:
+    """Unfinished positions after 0 through cards plays. Each slap winner is equally likely.
+
+    The mass at a position includes the chance of getting that far. Missing entries are zero.
+    """
+    total = sum(c.deals.values())
+    live = {i: Fraction(w, total) for i, w in c.deals.items() if not c.ended[i]}
+    yield live
+    for _ in range(cards):
+        nxt: dict[int, Fraction] = {}
+        for i, mass in live.items():
+            share = mass / len(c.edges[i])
+            for _, j in c.edges[i]:
+                if not c.ended[j]:
+                    nxt[j] = nxt.get(j, Fraction()) + share
+        live = nxt
+        yield live
+
+
 def _transitions(c: Chain, slap_shares: Sequence[float]) -> tuple[np.ndarray, ...]:
     """The chain's moves as arrays: from, to, and probability, one entry per edge."""
     src, dst, prob = [], [], []
@@ -280,8 +300,8 @@ def _transitions(c: Chain, slap_shares: Sequence[float]) -> tuple[np.ndarray, ..
 
 
 def decay_rate(c: Chain, slap_shares: Sequence[float], steps: int = 4_000) -> float:
-    """The spectral radius of the chain among unfinished states: the factor by which the
-    chance of still playing eventually falls per card. Found by power iteration on the lazy
+    """The spectral radius among unfinished states gives the long-run geometric rate.
+    Ratios for consecutive cards can cycle forever. Found by power iteration on the lazy
     chain (I + Q) / 2, whose largest eigenvalue (1 + rho) / 2 is the only one of its size,
     so the iteration settles even when play runs in cycles."""
     src, dst, prob = _transitions(c, slap_shares)
@@ -339,9 +359,9 @@ def decks_with_traps(cards: int, players: int) -> list[tuple[Card, ...]]:
 
 
 def tail_rate(lengths: Sequence[int], after: int) -> tuple[float, float, float]:
-    """The chance per card that a game still going after `after` cards ends with the next
-    card, if that chance is constant: games ending later, over cards laid later. Returns the
-    estimate and a 95% interval, treating the number of endings as Poisson."""
+    """Endings divided by cards laid after the cutoff. This estimates a pooled rate.
+    It estimates the next-card chance only under a constant hazard. The approximate
+    95% interval treats the number of endings as Poisson."""
     endings = sum(n > after for n in lengths)
     exposure = sum(n - after for n in lengths if n > after)
     half = 1.96 * endings**0.5 / exposure
@@ -522,14 +542,14 @@ def main() -> None:
         order = list(deck)
         rng.shuffle(order)
         lengths.append(play_from(start([order[0::2], order[1::2]]), [1, 1], rng)[0])
-    print(f"deck {' '.join(map(str, deck))}, ending chance per card after 30 cards:")
+    print(f"deck {' '.join(map(str, deck))}, pooled endings per card after 30 cards:")
     print(f"  exact {alive[30] / alive[30:].sum():.5f}, simulated", tail_rate(lengths, 30))
     for t in (100, 200, 400):
         print(
             f"  exact chance that a game still going after {t} cards ends with the next:",
             f"{1 - alive[t + 1] / alive[t]:.5f}",
         )
-    print(f"  in the limit, exact: {1 - decay_rate(c, [1, 1]):.5f}")
+    print(f"  one minus the geometric survival rate: {1 - decay_rate(c, [1, 1]):.5f}")
 
     for hands in LOOPS:
         tricks = beggar_loop_tricks(start(hands))
@@ -549,7 +569,7 @@ def main() -> None:
     rng = random.Random(2026)
     lengths = [play_from(start(deal(2, rng)), [1, 1], rng)[0] for _ in range(100_000)]
     for after in (300, 600):
-        print(f"full deck, ending chance per card after {after} cards:", tail_rate(lengths, after))
+        print(f"full deck, pooled endings per card after {after} cards:", tail_rate(lengths, after))
     if "--template" in sys.argv:
         print("template decks:", template_search())
 
