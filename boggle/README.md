@@ -23,7 +23,7 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 | With the classic cubes, 169,378 of the same words are possible and 3,345 are not. | Exact |
 | `perslatgsineters`, the best board for ENABLE2K (Vanderkam, 2025), scores 3,623 points from 1,044 words with `enable1.txt` and 3,625 from 1,045 with ENABLE2K, as he reports. The extra word is *tenge*. | Exact |
 | A shake of the new cubes shows that board, in some orientation, with chance 8 × 1,054,080 / (16! × 6<sup>16</sup>), about 1 in 7.0 × 10<sup>18</sup>. With the classic cubes it is 8 × 221,616 / (16! × 6<sup>16</sup>), about 1 in 3.3 × 10<sup>19</sup>. | Exact, as a permanent of face counts (Ryser's formula) |
-| Replacing one cube by a blank costs from 28 points (the Qu cube) to 45 points (E I O S S T) on average. | Simulated |
+| Replacing one cube by a blank costs from 28 to 45 points on average. The two largest means cannot be ordered by simultaneous paired intervals; the Qu cube has the lowest mean. | Simulated; all 120 comparisons, Bonferroni-adjusted normal intervals |
 | Norvig's three boards score as he reports: 449 points from 252 words, 245 from 125, and Boyan's 5 by 5 board 10,112 from 2,290. | Exact; agrees with a cited source |
 | Each of the 625 boards one square away from Boyan's scores less; the best of them 10,046. So the board is a strict local maximum for one-square changes. | Exact, every case |
 | With Big Boggle's minimum of four letters, Boyan's board scores 9,968 from 2,146 words. | Exact |
@@ -43,6 +43,16 @@ CUP and CAKE each fit on the new dice. Try spelling CUPCAKE. You need C, C, P an
 *Choose one shaded cell in each column without using a row twice. Every three columns can be covered. All four cannot. On the classic dice CUPCAKE can be spelled. The [notebook](boggle.ipynb) checks both readings. In [Hanabi](../hanabi/README.md#what-can-you-deduce-without-a-hint), the same supply argument rules out cards from hidden slots.*
 
 The tests compare `possible` with a search over every choice of cubes on random small sets, check each reason against the cube counts, and check on a sample of words that the board `witness_board` builds can be rolled and that the solver finds the word on it. A run over every possible word, for both cube sets and both word lists, found each one on its board.
+
+## Is the highest-ranked cube really best?
+
+Blank each cube in turn on the same board. EIOSST loses 1.35 more points than AAEEGN on average across the 15,000 boards, but a simultaneous interval for the difference runs from **−0.08 to +2.77**. Either can have the larger mean. Both outrank the other fourteen under this procedure. Even the estimated gap is less than 1% of an average board's available score. The original table's ordering was more precise than its evidence.
+
+The [paired calculation](cube_values.py) uses the per-board differences and covers all 120 comparisons with Bonferroni-adjusted normal intervals with approximately 95% simultaneous confidence. This accounts for picking the apparent leaders after sorting the sample. It resolves 101 pairwise orders and gives each cube a range of possible ranks. The [notebook](boggle.ipynb) prints those ranges. These are large-sample intervals, not exact finite-sample bounds.
+
+The Qu cube has the lowest mean, yet blanking it costs more than blanking EIOSST on 4,818 of those boards, about 32%. Means over shakes do not tell you which cube matters on a particular board. Nor do blanking costs measure what would happen if you replaced the die or changed its faces. The cubes work together. The sixteen losses sum to 595 points against a mean board score of 140 because a word disappears when *any* cube common to all its paths is blanked.
+
+Run `python -m boggle.cube_values` to regenerate [the paired record](results/cube-values.json), using the notebook's seed 20161126. Tests check the recorded results and verify that adding the same difficulty change to both cubes on each board leaves every paired comparison unchanged.
 
 ## Which word is most likely?
 
