@@ -146,7 +146,7 @@ def fuel_report(g: Galaxy, landing: Fraction, tanks: tuple[int, ...]) -> None:
 
 
 def capital_report(g: Galaxy, landing: Fraction, cases) -> None:
-    """The best route when one load may cost at most a given number of credits."""
+    """Best single-commodity cycle with a fixed spending cap on every leg."""
     for cargo, credits in cases:
         edges = trade_graph(
             g, landing, gain=lambda a, b, c=cargo, k=credits: capital_trade(a, b, c, k)[0]
@@ -158,7 +158,8 @@ def capital_report(g: Galaxy, landing: Fraction, cases) -> None:
             for a, b in zip(best.route, best.route[1:] + best.route[:1], strict=True)
         ]
         print(
-            f"  {cargo} tons, {credits:,} credits: {show(best.rate)} credits per unit, "
+            f"  {cargo} tons, fixed cap {credits:,} credits, single commodity: "
+            f"{show(best.rate)} credits per unit, "
             f"route {' -> '.join(best.route)} carrying {', '.join(c or 'nothing' for c in legs)}"
         )
 

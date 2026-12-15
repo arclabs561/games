@@ -28,7 +28,13 @@ EV Nova's data are not in this repository (see Data). These results come from a 
 - Counting jumps only, with one landing per visit, no route beats 217.
 - With a landing cost x, the best route is Ver'ar Shan and Ver'ar Sho, two stations in Ver'ashan, up to x = 167/77. It gains 334 per pass with no jumps. From there to x = 943/304, the best route is Earth, then Port Kane, then Europa: 809 per pass in four jumps. Above that it is Earth and New Ireland (Tuatha), 742 per pass in six jumps.
 - At x = 1 the best route stays within a single system, so it uses no jump fuel. Special commodities leave the optimum at the same rate, if they cost 80% of their base price where sold and fetch 125% where bought (an assumption; see below).
-- A new player has a 10-ton Shuttle and 25,000 credits, which fill the hold; the best rate at x = 1 is 1,670 credits per unit of cost. A 125-ton Terrapin with the same credits can fill only part of its hold. The best route is the same, but its rate is 10,004.5, against 20,875 with 100,000 credits.
+- A new player has a 10-ton Shuttle and 25,000 credits, which fill the hold; the best rate at x = 1 is 1,670 credits per unit of cost. A 125-ton Terrapin with the same credits can fill only part of its hold. Among single-commodity loads with that fixed spending cap on every leg, the best route is the same, but its rate is 10,004.5, against 20,875 with a 100,000-credit cap. These capped results do not optimize mixed cargo or reinvest earnings.
+
+### What changes when credits run short?
+
+Consider two ports and a two-ton hold. At the first port, A costs 6 credits and B costs 4. At the second, they sell for 13 and 8. With 10 credits, the best single-commodity load is two B: profit 8. One A plus one B costs the same and earns 11. Thus the single-commodity restriction can miss the best load. The [archived Naev comparison](naev-notes.md) solves this mixed-cargo problem with a fixed spending cap.
+
+Now return empty and reinvest. Your 10 credits have become 21, enough to buy two A next time and earn 14. The same leg no longer has the same gain. The cycle certificate proves optimality for fixed leg gains; it does not prove the fastest way to grow a starting wallet. That question needs wealth as part of the state, a target or time horizon, and a model of actual travel time. Here travel is measured in jumps with a fixed charge per landing. Elapsed seconds are not modeled.
 
 ## What happens to the New Ireland run?
 

@@ -26,6 +26,16 @@ def test_integer_loads_against_enumeration():
             assert sum((b[c] - a[c]) * n for c, n in load.items()) == gain
 
 
+def test_fixed_spending_cap_is_not_reinvested_wealth():
+    a, b = {"A": 6, "B": 4}, {"A": 13, "B": 8}
+    assert capital_trade(a, b, cargo=2, credits=10) == (8, "B")
+    gain, load = exact(a, b, cargo=2, cap=10)
+    assert (gain, load) == (11, {"A": 1, "B": 1})
+    assert exact(b, a, cargo=2, cap=21) == (0, {})
+    # An empty return preserves wealth. Reinvestment changes this leg's gain.
+    assert exact(a, b, cargo=2, cap=10 + gain) == (14, {"A": 2})
+
+
 def test_archived_medicine_load():
     g = naev.galaxy(hidden=False)
     a, b = g.prices["Tankard Cloister"], g.prices["Modus"]
