@@ -189,8 +189,14 @@ def test_prepared_page_consent_resume_partial_export_and_key(tmp_path, monkeypat
     assert "new Date()" not in page and "const ACTIVE = false" in (hp.OUT / "play.html").read_text()
 
 
-def test_summary_is_paired_and_excludes_incomplete_blocks_and_private_fields():
+@pytest.mark.parametrize("order_seed", [hp.ORDER_SEED, hp.PLAY_ORDER_SEED])
+def test_summary_is_paired_and_excludes_incomplete_blocks_and_private_fields(
+    monkeypatch, order_seed
+):
     boards, key = (json.loads(t) for t in committed()[:2])
+    if order_seed == hp.PLAY_ORDER_SEED:
+        texts = hp.materials(*hp.rebuild(key), order_seed=order_seed)
+        boards, key = (json.loads(t) for t in texts[:2])
     items = {x["item"]: x for x in boards["items"]}
 
     def sample(code, version, n):
@@ -218,8 +224,16 @@ def test_summary_is_paired_and_excludes_incomplete_blocks_and_private_fields():
     )
     assert (r["complete"], r["completed_first_block"], r["sessions"]) == (1, 2, 3)
     assert r["primary"]["mean"] == r["first_block"]["mean"] == 1.0
-    assert set(r["minus_matched_model"]) == {"potion"}
-    assert r["language_model_comparison"]["status"] == "unresolved"
+    assert set(r["minus_matched_model"]) == {"potion", "gpt-oss-120b", "llama-3.3-70b"}
+    assert r["language_model_comparison"]["status"] == "verified_named_only_replay"
+    assert r["minus_matched_model"]["llama-3.3-70b"]["mean"] == pytest.approx(1.175)
+    from codenames import c11_items
+
+    with monkeypatch.context() as context:
+        context.setattr(c11_items, "VERIFIED_SHA256", "unverified")
+        withheld = hp.summarize(boards, key, [a], draws=100)
+    assert set(withheld["minus_matched_model"]) == {"potion"}
+    assert withheld["language_model_comparison"]["status"] == "unresolved"
     assert r["second_block"] is None and r["block_by_arm"] is None
     assert not any(v in json.dumps(r) for v in ("abcd1234", "private comment", "dbca1234"))
     with pytest.raises(ValueError, match="conflicting"):

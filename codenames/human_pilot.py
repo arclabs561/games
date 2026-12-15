@@ -330,7 +330,7 @@ def write(texts, out: Path = OUT) -> None:
 
 
 def matched_benchmark() -> dict:
-    """Rebuild potion and historical LM scores; mark the unreplayed comparison unresolved."""
+    """Rebuild scores, using the verified named-only replay when available."""
     from codenames import c11
     from codenames.c4score import bootstrap
     from codenames.game import Clue
@@ -360,7 +360,18 @@ def matched_benchmark() -> dict:
     for model, table in values.items():
         diffs = [table[i, "P"] - table[i, "F"] for i in range(len(boards["boards"]))]
         out[model] = {"board_differences": diffs, "estimate": bootstrap(diffs)}
-    return qualify_benchmark(out, boards, key, guesses)
+    historical = qualify_benchmark(out, boards, key, guesses)
+    from codenames.c11_items import verified
+
+    replay = verified(boards, key)
+    if replay is None:
+        return historical
+    return {
+        "potion": historical["potion"],
+        **replay["models"],
+        "pooled": replay["pooled"],
+        "historical": historical,
+    }
 
 
 def qualify_benchmark(out: dict, boards: dict, key: dict, guesses: dict) -> dict:
@@ -467,10 +478,24 @@ def summarize(boards: dict, key: dict, exports: list[dict], draws: int = 10_000)
                 for m, v in benchmarks.items()
                 if m == "potion"
             }
+            from codenames.c11_items import verified
+
+            replay = verified(boards, key)
             result["language_model_comparison"] = {
                 "status": "unresolved",
-                "reason": "Part B model replies have not been replayed without padding.",
+                "reason": "No verified named-only replay matches this material edition.",
             }
+            if replay is not None:
+                result["minus_matched_model"].update(
+                    {
+                        m: estimate(diffs - v["board_differences"])
+                        for m, v in replay["models"].items()
+                    }
+                )
+                result["language_model_comparison"] = {
+                    "status": "verified_named_only_replay",
+                    "note": "Model benchmark corrected; this does not establish human transfer.",
+                }
 
     block_diffs = {}
     for block, label in ((1, "first_block"), (2, "second_block")):
