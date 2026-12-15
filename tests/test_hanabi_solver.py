@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from hanabi.rules import Rules, card_name, full_deck, seeded_deck
+from hanabi.rules import Rules, card_name, full_deck, new_game, play, seeded_deck, step
 from hanabi.solver import brute_winnable, replay, root_certificates, winnable
 from hanabi.upper_bound import deals, multiset_orders, total_orders, verdict
 
@@ -42,6 +42,21 @@ def test_deal_weights_add_up():
     for rules in TINY + [Rules(players=2, colors=1, hand_size=3)]:
         assert sum(w for _, w in deals(rules)) == total_orders(rules)
     assert total_orders(Rules(players=1, colors=1)) == 75600
+
+
+def test_final_round_separates_the_open_game_from_unlimited_solitaire():
+    # Baffier's one storage slot wins 2,1,3: store 2, play 1, release 2, play 3.
+    # A two-card hand under our drawing rule runs out of turns instead.
+    rules = Rules(players=1, colors=1, counts=(1, 1, 1), hand_size=2)
+    deck = [1, 0, 2]
+    state = new_game(rules, deck)
+    step(state, play(1))
+    assert state.hands == [[1, 2]] and state.turns_left == 1
+    step(state, play(0))
+    assert state.over and state.score == 2 and state.hands == [[2]]
+    assert brute_winnable(rules, deck, target=2)
+    assert not brute_winnable(rules, deck, target=3)
+    assert not winnable(rules, deck)[0]
 
 
 def test_van_den_bergh_hand_5():

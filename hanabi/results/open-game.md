@@ -1,9 +1,17 @@
 # Which deals can reach 25?
 
-The open game, the two solvers and their certificates, and exact counts on every deal of small decks. Plan H1 on the full game is in [h1.md](h1.md). Moved unchanged from the [Hanabi README](../README.md), which keeps the short answers.
+The open game, the two solvers and their certificates, and exact counts on every deal of small decks. Plan H1 on the full game is in [h1.md](h1.md). The [Hanabi README](../README.md) keeps the short answers.
 
 
-With every card in view, a hint carries no information; it only passes the turn and costs a token. Van den Bergh (2015) calls this the open game and shows that a deal can be won in the real game only if it can be won in the open game. Baffier et al. (2017) prove that deciding this is NP-complete, even with hands of two cards, so the answer here comes from search.
+With every card in view, a hint only passes the turn and costs a token. Van den Bergh (2015) calls this the open game and shows that a deal can be won in the real game only if it can be won in the open game. Here search decides a fixed deal under the stated rules.
+
+### What does the hardness theorem tell us?
+
+[Baffier et al. (2017), Sections 1.3, 4 and 5](https://arxiv.org/html/1603.01911v3), study a family of solitaire games with growing numbers of colors and ranks. One player sees the full order, may play straight from the deck, and stores at most h cards. There are no tokens or final-round deadline. Their NP-completeness theorem holds even with two storage slots and two copies of each card. Their dynamic program runs in polynomial time when both the number of colors and storage slots are fixed. The theorem therefore gives no lower bound on the running time of our solver for the standard 50-card game, and cannot explain why a particular deal remains undecided.
+
+Even the hand-size comparison needs care. The paper compares h stored cards with h + 1 cards in a normal hand. Take one color, one copy each of ranks 1, 2 and 3, in draw order **2, 1, 3**. In their model, store 2, play 1 from the deck, release 2, then play 3. One storage slot suffices. In our reduced one-player game with a two-card hand, play 1 and draw the last card, 3. Only one turn remains. Play 2 and score two, leaving 3 unplayed. A test searches every legal action and checks that two is the exact ceiling. Storage capacity agrees in this example, but the final round changes solvability.
+
+### How the solvers prune the search
 
 `solver.py` has two engines. `brute_winnable` tries every legal action of the rules engine. `winnable` searches the open game: it tries plays first, writes every card that can no longer be played as one "trash" symbol, never discards the last copy of a needed card, and cuts off states that fail three bounds:
 
