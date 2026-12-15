@@ -28,9 +28,9 @@ The first 32,000 deals after the follow-up searches. Wins have lines of moves th
 | 1 | 25,710 | 6,287 | 3 | 25,711 | Pringle's list (2016); the FAQ gives at least 6,289 won |
 | 0 | 31,931 | 69 | 0 | 31,931 | FreeCell FAQ: 69 deals won |
 
-![Bar chart of the first 32,000 deals by the least number of free cells that wins them: 69 need none, 6,216 need one, 19,083 need two, 6,419 need three, 198 need four, and one deal needs five or more. Fourteen deals are left out because Solver B left one of their levels undecided.](results/least-cells.svg)
+![Bar chart of the first 32,000 deals by the least number of free cells that wins them: 69 need none, 6,218 need one, 19,091 need two, 6,419 need three, 198 need four, one needs five or more, and four remain undecided.](results/least-cells.svg)
 
-*The least number of free cells that wins each deal, as Solver B found it; the 14 deals it left undecided at some level are not counted. Most deals need two.*
+*The least winning number of free cells, combining both solvers and the four follow-up decisions. All 32,000 deals are counted, including the four still undecided. Most deals need two.*
 
 - **Agreement.** Solver A and Solver B decide the least number of free cells for 31,768 deals together, and they agree on every one. They also list the same cards that never move, on each of the 64,386 lost levels that both decide.
 - **The published list.** Theodore Pringle's list gives the least winning number of free cells for each of the 32,000 deals. Solver B's number for each of its 31,986 decided deals equals it. The 69 deals won with no free cell are the FAQ's 69. The deals below 1000 that need all four are the FAQ's eleven.
@@ -50,6 +50,10 @@ Four of the eight are decided here, and each agrees with the published list. Dea
 | 27708 | 1 | lost | both list 277,578,773 positions; every card moves in some line, and still none wins | lost |
 | 982 | 2 | undecided | every search ran out of memory | lost; Fish (2012) counts 3,095,862,346 positions with Horne's rule |
 | 17760 | 2 | won | a line of 136 moves that replays; the search visited 85,327,707 positions | won |
+
+Deal 27708 gives a concrete conflict between two necessary moves. You can send 4♣ home, and you can send 6♠ home, but you cannot do both. Foundations never shrink, so doing both at different times would still require a position with both cards home. The [51 recorded foundation layers](results/runs/layers-bl-27708-1.tsv) contain no such position. More generally, the two black foundations never hold more than nine cards together, although clubs alone can reach seven and spades alone six. At most twelve cards of all suits go home. Thus every card being movable somewhere says little about whether those moves fit into one successful game.
+
+This obstruction is extracted from the exhaustive search. The layer counts total 277,578,773, matching the separate counts from Solvers C and B. The layer file does not itself prove that no reachable layer was omitted. A short argument from the dealt cards explaining the bound of nine remains open here.
 
 The original survey, before these four decisions:
 
@@ -80,6 +84,7 @@ deal 11982, 5 cells: won in 111 moves
 - **Reachable positions.** With safe cards played home at once and with columns and free cells taken in any order, there are 61,643 reachable positions. Sells (2026) reports the same number for his own search. With no automatic moves there are 83,239 (Solver B). With the columns kept in their places there are 84,767 (`brute.py`); Sells checks a set of that size in Lean.
 - **Cards home.** In none of these positions are more than two cards on the foundations. A search of 1995, quoted by Sells, found the same maximum.
 - **Stuck cards.** Eight cards never move in any reachable position (shaded in the picture). Both black aces stay buried.
+- **Either red ace, never both.** The complete unpruned enumeration permits a diamond ace on its foundation and permits a heart ace there, but never both in the same position. At most two cards go home, and they must belong to one red suit. So two individually achievable goals cannot be combined. An empty column also always leaves at most one free cell empty, and no reachable position has two empty columns. The spaces that seem to promise freedom compete with each other. These are checked properties of all 84,767 literal positions, not a short hand proof. `brute.bottleneck` reproduces [the foundation and space sets](results/bottleneck-11982.json), and `uv run pytest tests/test_freecell.py -k red_aces` checks them against the move generator.
 - **Variations.** Swapping the A♠ and the A♦ makes the deal lost with two free cells and won with three. The FAQ reports that the swapped deal is won with three free cells.
 
 ## Why a deal is lost
@@ -103,7 +108,17 @@ How many lost deals each kind explains. Fence sizes are Solver B's positions wit
 - **Blocked deals.** The FAQ reports 1,325 deals blocked at the start with no free cell, the first being 1, 23, 25, 28, 46 and 51; 1,325 are found here too. Every blocked deal also has stuck cards, so the stuck-card set explains 18,656 deals. In 88 of them no ace is stuck, but some other card is.
 - **Soundness.** No stuck card is ever moved by Solver B, in any of the 18,656 deals. On small decks the stuck cards are never more than the cards that never move (table below).
 - **No frozen card.** In a fence, the cards that no position ever moves give a short summary of where a deal is stuck. For most lost deals at least one card never moves. It is not so for 14 deals lost with one free cell, 12 with two and one (8927) with three. Every card of such a deal moves in some line, and still no line finishes.
-- **What is left to trust.** The fences of the survey were not stored, so the losses in the first table rest on two independent exhaustive searches that agree. `fence.py` checks both solvers' fences on sample deals in the tests.
+- **What is left to trust.** The survey's fences were not stored. Its 64,457 lost deal and cell-count pairs include 64,386 with explicit losses from both solvers and matching frozen-card lists. The remaining 71 have explicit losses from Solver B only. The two later losses, 20410 and 27708 with one cell, have matching counts by layer from Solvers C and B. `fence.py` checks both solvers' fences on sample deals in the tests.
+
+| Free cells | Original losses | Explicit losses from both | Solver B only |
+|---:|---:|---:|---:|
+| 0 | 31,931 | 31,929 | 2 |
+| 1 | 25,708 | 25,659 | 49 |
+| 2 | 6,618 | 6,598 | 20 |
+| 3 | 199 | 199 | 0 |
+| 4 | 1 | 1 | 0 |
+
+These totals follow from the stored per-solver counts and their intersection. The full original run records are not committed, so the 71 individual pairs cannot be recovered from this checkout. When given those records, `report.loss_coverage` lists the pairs and counts the explicit overlap without inferring lower-level verdicts.
 
 ## How the results are checked
 

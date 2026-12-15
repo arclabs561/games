@@ -71,3 +71,24 @@ def reachable(layout: Layout, cells: int, limit: int | None = None) -> tuple[int
 def brute_winnable(layout: Layout, cells: int) -> bool:
     """Is some literal position reachable from the deal won?"""
     return reachable(layout, cells)[1]
+
+
+def bottleneck(layout: Layout, cells: int) -> dict:
+    """Enumerate foundation heights and jointly available space, with no pruning."""
+    first = (tuple(tuple(col) for col in layout), (), (0, 0, 0, 0))
+    seen, queue = {first}, deque([first])
+    foundations, space = set(), set()
+    while queue:
+        state = queue.popleft()
+        cols, occupied, home = state
+        foundations.add(home)
+        space.add((cells - len(occupied), sum(not col for col in cols)))
+        for nxt in successors(state, cells):
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return {
+        "positions": len(seen),
+        "foundations": [list(x) for x in sorted(foundations)],
+        "space": [list(x) for x in sorted(space)],
+    }

@@ -8,9 +8,11 @@ every run.
 
 The deal picture marks the eight cards of deal 11982 that no reachable position moves (see
 `test_deal_11982_is_lost_with_four_cells_and_won_with_five`). The bar chart reads
-`results/least_cells.tsv`, which `freecell.report` writes.
+`results/least_cells.tsv`, which `freecell.report` writes, and the verified followups in
+`results/open_levels.json`.
 """
 
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -102,11 +104,24 @@ def bars_svg(counts: dict[str, int], title: str) -> str:
     return "\n".join(out) + "\n"
 
 
-def least_counts(tsv: Path = RESULTS / "least_cells.tsv") -> dict[str, int]:
-    """Deals by least winning number of free cells, as Solver B found them."""
+def least_counts(
+    tsv: Path = RESULTS / "least_cells.tsv",
+    followups: Path = RESULTS / "open_levels.json",
+) -> dict[str, int]:
+    """Combine decided A/B minima and verified followups, retaining unknown deals."""
     rows = [line.split("\t") for line in tsv.read_text().splitlines()[1:]]
-    found = Counter(row[2] for row in rows)
-    labels = {"0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5 or more"}
+    minima = {}
+    for deal, a, b, _published in rows:
+        known = {int(x) for x in (a, b) if x != "?"}
+        if len(known) > 1:
+            raise ValueError(f"solvers disagree on deal {deal}")
+        minima[int(deal)] = str(known.pop()) if known else "?"
+    # These levels were the sole gaps between established lower and upper bounds.
+    for level in json.loads(followups.read_text())["levels"]:
+        if level["verdict"] in ("won", "lost"):
+            minima[level["deal"]] = str(level["cells"] + (level["verdict"] == "lost"))
+    found = Counter(minima.values())
+    labels = {"0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5 or more", "?": "undecided"}
     return {lab: found[k] for k, lab in labels.items()}
 
 
@@ -118,7 +133,7 @@ def figures() -> dict[str, str]:
             ms_deal(11982), frozen, "Deal 11982; shaded cards never move in any reachable position"
         ),
         "least-cells.svg": bars_svg(
-            least_counts(), "Deals among the first 32,000 (the 31,986 that Solver B decides)"
+            least_counts(), "All 32,000 deals after the follow-up searches"
         ),
     }
 

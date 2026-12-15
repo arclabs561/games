@@ -377,3 +377,90 @@ def test_minimum_requires_matching_bounds():
     assert least([{"deal": 2, "cells": 4, "verdict": "lost"}]) == {2: 5}
     with pytest.raises(ValueError, match="won at 1 cells but lost at 2"):
         least([*high_loss, {"deal": 2, "cells": 1, "verdict": "won"}])
+
+
+def test_explicit_loss_coverage_does_not_infer_lower_levels():
+    from freecell.report import loss_coverage
+
+    a = [{"deal": 1, "cells": 2, "verdict": "lost"}]
+    b = [
+        {"deal": 1, "cells": 2, "verdict": "lost"},
+        {"deal": 1, "cells": 1, "verdict": "lost"},
+        {"deal": 2, "cells": 1, "verdict": "unknown"},
+    ]
+    coverage = loss_coverage(a, b)
+    assert coverage["explicit lost levels"] == 2
+    assert coverage["both"] == 1
+    assert coverage["B only"] == [[1, 1]]
+    assert coverage["by level"]["0"] == {"both": 0, "A only": 0, "B only": 0}
+
+
+def test_stored_survey_loss_coverage():
+    summary = json.loads((HERE / "results" / "f1.json").read_text())
+    a = summary["certificates (Solver A)"]
+    b = summary["certificates (Solver B)"]
+    # The stored intersection equals all of A's explicit losses, so A is a subset.
+    assert (
+        sum(row["lost"] for row in a.values())
+        == summary["A and B"]["lost levels both decide"]
+        == 64386
+    )
+    assert sum(row["lost"] for row in b.values()) == 64457
+    assert {k: b[k]["lost"] - a[k]["lost"] for k in b} == {"0": 2, "1": 49, "2": 20, "3": 0, "4": 0}
+    readme = (HERE / "README.md").read_text()
+    for k in b:
+        assert (
+            f"| {k} | {b[k]['lost']:,} | {a[k]['lost']:,} | {b[k]['lost'] - a[k]['lost']} |"
+            in readme
+        )
+
+
+def test_reconciled_chart_retains_every_deal_and_open_case():
+    from freecell.draw import least_counts
+
+    counts = least_counts()
+    assert counts == {
+        "0": 69,
+        "1": 6218,
+        "2": 19091,
+        "3": 6419,
+        "4": 198,
+        "5 or more": 1,
+        "undecided": 4,
+    }
+    assert sum(counts.values()) == 32000
+
+
+def test_11982_red_aces_and_empty_spaces_cannot_be_combined():
+    from freecell.brute import bottleneck
+
+    result = bottleneck(ms_deal(11982), 4)
+    assert result == json.loads((HERE / "results" / "bottleneck-11982.json").read_text())
+    assert result["positions"] == 84767
+    assert result["foundations"] == [
+        [0, 0, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 2, 0],
+        [0, 1, 0, 0],
+        [0, 2, 0, 0],
+    ]
+    assert all(columns <= 1 and (not columns or cells <= 1) for cells, columns in result["space"])
+
+
+def test_27708_necessary_foundation_moves_conflict():
+    rows = [
+        tuple(map(int, line.split()))
+        for line in (HERE / "results/runs/layers-bl-27708-1.tsv").read_text().splitlines()[1:]
+    ]
+    assert len(rows) == 51
+    assert sum(row[4] for row in rows) == 277578773
+    followups = json.loads((HERE / "results/open_levels.json").read_text())
+    level = next(r for r in followups["levels"] if r["deal"] == 27708)
+    assert level["positions"]["c"] == level["positions"]["bl"] == sum(row[4] for row in rows)
+    assert max(row[0] for row in rows) == 7
+    assert max(row[3] for row in rows) == 6
+    assert max(row[0] + row[3] for row in rows) == 9
+    assert any(row[0] >= 4 for row in rows)
+    assert any(row[3] >= 6 for row in rows)
+    assert not any(row[0] >= 4 and row[3] >= 6 for row in rows)
+    assert max(sum(row[:4]) for row in rows) == 12

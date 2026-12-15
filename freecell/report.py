@@ -166,6 +166,28 @@ def certificates(records: list[dict], least_cells: dict) -> dict:
     return out
 
 
+def loss_coverage(rec_a: list[dict], rec_b: list[dict]) -> dict:
+    """Explicit loss records, without inferring lower levels by monotonicity."""
+    a, b = (
+        {(r["deal"], r["cells"]) for r in records if r["verdict"] == "lost"}
+        for records in (rec_a, rec_b)
+    )
+    return {
+        "explicit lost levels": len(a | b),
+        "both": len(a & b),
+        "A only": [list(k) for k in sorted(a - b)],
+        "B only": [list(k) for k in sorted(b - a)],
+        "by level": {
+            str(c): {
+                "both": sum(k[1] == c for k in a & b),
+                "A only": sum(k[1] == c for k in a - b),
+                "B only": sum(k[1] == c for k in b - a),
+            }
+            for c in range(5)
+        },
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--a", type=Path, nargs="+", help="folders of Solver A runs")
@@ -199,6 +221,7 @@ def main() -> None:
         "lost levels both decide": len(fa.keys() & fb.keys()),
         "frozen cards differ": sorted(k for k in fa.keys() & fb.keys() if fa[k] != fb[k]),
     }
+    summary["loss coverage"] = loss_coverage(rec_a, rec_b)
     summary["either solver"] = by_level(rec_a + rec_b)
     summary["published"] = {
         "least cells": dict(sorted(Counter(pub.values()).items())),
