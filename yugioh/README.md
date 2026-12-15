@@ -172,6 +172,14 @@ Now predict success after Pot using just two slots. Require a Rabbit or Goblindb
 
 Run `uv run python -m yugioh.rabbit` to count physical hands, banished sets and draws by multiplicity. [The test](../tests/test_yugioh_targets.py) separately checks all 3,780 outcomes of a nine-card version with two in hand, two removed and one drawn.
 
+### Can Pot bait an interruption?
+
+Give the opponent one known [Ash Blossom & Joyous Spring](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Ash+Blossom+%26+Joyous+Spring&ope=1&request_locale=en&rp=10&sess=1). It can stop Pot's draw or Rabbit's summon from the deck. It cannot stop Goblindbergh summoning from the hand. Pot's ten cards are banished **before** the opponent responds, even if no draw follows. This follows Konami's [activation rules](https://www.yugioh-card.com/en/play/psct/psct-3/) and the card texts, checked December 15, 2026.
+
+Both players know the deck and the available Ash. Your hand and banished cards stay hidden from the opponent. Take a Goblindbergh pair immediately if you have one. Otherwise play Pot. Summoning first would spend your only Normal Summon, and Ash could stop Rabbit.
+
+On this deck the opponent's best reply is always to stop Pot. The chance of making the pair falls from 24.304% without interference to **12.779%**. Giving the opponent your opening hand lowers it further to **7.400%**. Some hands want Ash spent on Pot, others need Pot to resolve. Choosing the worst reply separately for each hidden hand gives the opponent information the game withholds. The [worked example and exact table](results/rabbit-ash.md) show both hands and the optimality argument. `uv run python -m yugioh.rabbit` rebuilds the table, checked against every physical outcome of a small deck.
+
 ## Pot of Prosperity
 
 The generic looker above is an upper bound. One real card of that kind, Pot of Prosperity, gives 87.57% for a starter going first in the example deck, 2.51 points above the deck without it and 3.93 points below the three generic lookers. Most of that gap is the card's limit of one copy. Its other costs take less: revealing 3 cards instead of 6 costs 0.56 points, and the rule against drawing costs 0.25 points in a deck that also holds three draw-2 cards. All exact ([`results/prosperity.md`](results/prosperity.md), simulation in [`results/prosperity_simulation.md`](results/prosperity_simulation.md)).
@@ -226,7 +234,7 @@ No card images are used, and the figures draw blank cards labeled by role. Card 
 
 ## Open questions
 
-- On the [Rabbit example](#when-can-drawing-two-cards-hurt), how much would one interruption change the choice between drawing first and summoning first? Specify which effects it can stop and what the opponent sees.
+- On the [Rabbit example](#can-pot-bait-an-interruption), the policy against one known Ash Blossom is solved. What changes when the player only assigns a probability to the opponent holding it? A deck with several ways to summon may also permit real baiting before Pot.
 - "Worth in starters" is measured on one need. For "a starter and an extender" a looker could be worth more, since it can take whichever card is missing.
 - Ratios in real tournament decks, if a source with clear terms is found.
 
