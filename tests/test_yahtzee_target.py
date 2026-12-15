@@ -1,6 +1,7 @@
 """Playing for a target score or against an opponent, and head to head against the cheat sheet."""
 
 import json
+import re
 from fractions import Fraction
 from pathlib import Path
 
@@ -191,7 +192,6 @@ def pct(p: float) -> str:
 
 
 def test_added_numbers_come_from_the_results():
-    from tests.readme_moves import numbers
     from yahtzee.study import DENOMINATOR, NUMERATOR
 
     duels, data = committed_versus(), committed_target()
@@ -238,4 +238,7 @@ def test_added_numbers_come_from_the_results():
         "44788982543",
         "44791753155",
     }  # games, seeds, cores, branches
-    assert numbers(added_text()) - computed - cited - words == set()
+    # Keep this bounded results check independent of the retired README migration lists.
+    digit = "0-9⁰¹²³⁴⁵⁶⁷⁸⁹"
+    number = re.compile(rf"−?[{digit}](?:[{digit}]|[.,](?=[{digit}]))*")
+    assert set(number.findall(added_text())) - computed - cited - words == set()

@@ -1,6 +1,6 @@
 # Notes on Hanabi
 
-Detail behind the [Hanabi README](../README.md). The notes marked "moved" hold text moved unchanged from the README; a test checks that no number was lost. The JSON and JSONL files are written by the scripts the notes name.
+Detail behind the [Hanabi README](../README.md). The notes marked "moved" hold text moved from the README. The JSON and JSONL files are written by the scripts the notes name.
 
 | Note | Question | Plan |
 |---|---|---|

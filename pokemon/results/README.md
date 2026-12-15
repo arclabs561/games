@@ -1,6 +1,6 @@
 # Notes on Pokémon
 
-Detail behind the [Pokémon README](../README.md). The notes marked "moved" hold text moved unchanged from the README; a test checks that no number was lost. The others were there before; two are written by the scripts named beside them.
+Detail behind the [Pokémon README](../README.md). The notes marked "moved" hold text moved from the README. The others were there before; two are written by the scripts named beside them.
 
 | Note | Question | Source |
 |---|---|---|
