@@ -44,7 +44,7 @@ Exact unless marked. The last column links the note in [`results/`](results/READ
 - **Proofs against counts.** The identities of Lemma 2 are checked on random subfamilies, and Theorem 4 exhaustively for orders 2 and 3. The planes of orders 2, 3 and 4 are counted by exhaustive search and agree with the counts that their automorphism groups predict.
 - **Chances.** Two of the chances are also computed by listing pairs and triples, and the Triplet counts are checked against a count by hand and the number of conics.
 - **The figures.** A test checks that the committed SVGs are what `figures.py` draws. The figure of the missing cards recovers them by counting and asserts that they are the cards removed.
-- **The notes.** A test checks that every number of this README before its detail moved to `results/` is still in the README or a note.
+- **The opening.** A test checks its deck size and removal count against a constructed plane. It also checks that an incorrect deck size fails, even when that number appears elsewhere.
 
 CI runs the tests in `tests/test_spot_it.py`, `tests/test_spot_it_figures.py` and `tests/test_spot_it_readme.py`.
 
@@ -56,15 +56,19 @@ The projective planes of every prime-power order q up to 13, built in two ways. 
 
 Count how many cards show each symbol. In a 55-card deck one symbol is on 6 cards, fourteen are on 7 and the other 42 are on 8. The symbol on 6 cards is on both missing cards. Each missing card holds it and seven of the fourteen symbols seen 7 times. Two of the fourteen belong to the same missing card exactly when no card in the deck shows both. So the rule "never together" sorts them into two groups of seven.
 
+Counts alone do not reconstruct the pair. They leave C(14, 7) / 2 = 1,716 ways to divide the fourteen symbols between two unnamed cards. Every division repairs the symbol counts. Only one also repairs the pairwise matches. The "never together" rule supplies the information the counts lose; a test enumerates all 1,716 divisions for a sample removal.
+
 The answer is unique: no other card of 8 symbols from the 57 shares exactly one symbol with each of the 55 cards. Lemmas 2 and 3 ([proofs.md](results/proofs.md)) prove both claims. `missing.py` checks them on every one of the C(57, 2) = 1,596 ways to remove two cards from the plane of order 7, and on every pair for the orders 2, 3, 4, 5, 8 and 9. A second method, an exact-cover search that shares no code with the counting, lists every set of n + 1 symbols that meets each remaining card once. In every case it returns the two removed cards and nothing else.
 
 ![A grid of the 57 symbols, each with the number of the 55 cards that show it: 42 symbols show 8, fourteen show 7 and one shows 6. The fourteen are shaded in two colors by the missing card they belong to, the one on 6 cards is outlined, and the two missing cards are drawn on the right.](figures/missing.svg)
 
-*Two cards removed at random (seed 0) from the plane of order 7. The counts alone give them back: the symbol on 6 cards is on both, and "never together on a card" splits the fourteen on 7 cards into two groups of seven.*
+*Two cards removed at random (seed 0) from the plane of order 7. Counts and co-occurrence give them back: the symbol on 6 cards is on both, and "never together on a card" splits the fourteen on 7 cards into two groups of seven.*
 
 ## Does every such deck extend to the plane?
 
 Yes. Any 55 cards of 8 symbols, drawn from 57 symbols, with the Spot It property, complete to a projective plane of order 7 on the same 57 symbols in exactly one way (Theorem 4). No card list is needed: the symbol counts 6, 7 and 8 above are forced. More generally, on n² + n + 1 symbols every such family of at least n² cards completes, uniquely, and for odd n so does every family of n² − 1 cards: for order 7, any 48 or more cards. The bound n² is Vanstone's, in dual form, and Fowler proves n² − 1 for every n.
+
+The matching rule alone does not force a plane. Put one shared star on every card and give each card seven symbols used nowhere else. All 55 cards match once, but use 1 + 55 × 7 = 386 symbols. You could keep adding such cards forever. The observed 57-symbol alphabet rules out this construction. This is why the completion claim specifies the alphabet size.
 
 The count of Lemma 2 also shows that 55 cards of 8 symbols need at least 57 symbols. Unless all 55 share one symbol, exactly 57 are used. A maximal family other than a plane has at most n² − 1 cards, or n² − 2 when n is odd. For order 7 there is one of nine cards on 36 symbols, built from the complete graph on 9 vertices. Seeded random searches found maximal families of 13, 19 and 37 cards for orders 4, 5 and 7, lower bounds only. `extend.py` confirms by counting that the planes of orders 2, 3 and 4 are unique. Order 12, a deck of 157 cards, is the smallest order still open. Detail, with the cited results on which orders exist: [extension.md](results/extension.md).
 

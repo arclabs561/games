@@ -63,6 +63,33 @@ def test_missing_cards_order_seven_sample():
         assert sorted(extend.complete(rest, 7)[55:], key=sorted) == removed
 
 
+def test_counts_do_not_determine_missing_pair():
+    deck = plane.projective_plane(7)
+    left, right, *rest = deck
+    shared = left & right
+    deficient = sorted(left ^ right)
+    candidates = []
+    for group in combinations(deficient[1:], 6):
+        first = {deficient[0], *group}
+        second = set(deficient) - first
+        candidates.append([shared | first, shared | second])
+    assert len(candidates) == comb(14, 7) // 2 == 1716
+    # Every split has identical frequencies; only one meets every remaining card once.
+    valid = [pair for pair in candidates if plane.has_spot_it_property(rest + pair)]
+    assert len(valid) == 1
+    assert {frozenset(c) for c in valid[0]} == {frozenset(left), frozenset(right)}
+
+
+def test_matching_rule_alone_allows_unbounded_decks():
+    cards = [frozenset((0, *range(7 * i + 1, 7 * i + 8))) for i in range(55)]
+    assert all(len(card) == 8 for card in cards)
+    assert len(frozenset.union(*cards)) == 386
+    assert plane.has_spot_it_property(cards)
+    assert not plane.is_projective_plane(cards, 7)
+    cards.append(frozenset((0, *range(386, 393))))
+    assert plane.has_spot_it_property(cards)
+
+
 def test_identities_and_forced_completion():
     for n in (3, 7):
         for fam in extend.random_subfamilies(n, trials=3, seed=1):
