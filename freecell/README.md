@@ -118,7 +118,9 @@ How many lost deals each kind explains. Fence sizes are Solver B's positions wit
 | 3 | 199 | 199 | 0 |
 | 4 | 1 | 1 | 0 |
 
-These totals follow from the stored per-solver counts and their intersection. The full original run records are not committed, so the 71 individual pairs cannot be recovered from this checkout. When given those records, `report.loss_coverage` lists the pairs and counts the explicit overlap without inferring lower-level verdicts.
+The [71 individual pairs and their records](results/loss-coverage.json) were recovered from the three compute commits listed under Data. Solver A explicitly returned unknown on every one; none is an absent run or a disagreement. The two zero-cell pairs are deals 11747 and 27962. The recovery matches the original per-deal minima and every original survey count before taking the difference. The later decisions on 20410 and 27708 are a separate cohort.
+
+Run `uv run python -m freecell.coverage --repo .` in a clone containing those compute commits to reproduce the record comparison. The command reads local Git objects and the small committed reruns; it neither runs a solver nor changes Git state. The result pins the three source commits. It establishes which losses lack a second recorded verdict, without supplying that missing verdict.
 
 ## How the results are checked
 

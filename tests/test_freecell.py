@@ -464,3 +464,39 @@ def test_27708_necessary_foundation_moves_conflict():
     assert any(row[3] >= 6 for row in rows)
     assert not any(row[0] >= 4 and row[3] >= 6 for row in rows)
     assert max(sum(row[:4]) for row in rows) == 12
+
+
+def test_recovered_unshared_losses_are_explicit_unknowns():
+    from freecell.coverage import SOURCES
+    from freecell.report import loss_coverage
+
+    result = json.loads((HERE / "results/loss-coverage.json").read_text())
+    assert result["sources"] == SOURCES
+    coverage = result["coverage"]
+    records = coverage["unshared records"]
+    assert len(records) == 71
+    assert all(r["A"]["verdict"] == "unknown" and r["B"]["verdict"] == "lost" for r in records)
+    assert all(
+        (r["deal"], r["cells"]) == (r[s]["deal"], r[s]["cells"])
+        for r in records
+        for s in ("A", "B")
+    )
+    assert (
+        loss_coverage([r["A"] for r in records], [r["B"] for r in records])["B only"]
+        == coverage["B only"]
+    )
+    assert coverage["A only"] == []
+    assert coverage["both"] == 64386 and coverage["explicit lost levels"] == 64457
+    assert [r["deal"] for r in records if r["cells"] == 0] == [11747, 27962]
+    assert not ({(20410, 1), (27708, 1)} & {(r["deal"], r["cells"]) for r in records})
+
+
+def test_recover_coverage_from_local_compute_commits():
+    import os
+
+    from freecell.coverage import recover
+
+    repo = os.environ.get("FREECELL_SURVEY_REPO")
+    if not repo:
+        pytest.skip("set FREECELL_SURVEY_REPO to a clone containing the three compute commits")
+    assert recover(Path(repo)) == json.loads((HERE / "results/loss-coverage.json").read_text())

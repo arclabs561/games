@@ -1,0 +1,2210 @@
+{
+ "sources": {
+  "F1-a-44619109023": "e1c43d41cf8961e6c21fdf7f5fdc35c01cae131b",
+  "F1-b-44619090164": "6d3e6ac0b0cdad41da62752b6bba75ceb1802fbe",
+  "F1-b2-44643061114": "e1e53e25bbcee8ddeac08e95a6d5bba76f7e37b3"
+ },
+ "coverage": {
+  "explicit lost levels": 64457,
+  "both": 64386,
+  "A only": [],
+  "B only": [
+   [
+    1568,
+    1
+   ],
+   [
+    1706,
+    1
+   ],
+   [
+    1968,
+    1
+   ],
+   [
+    2545,
+    1
+   ],
+   [
+    3129,
+    2
+   ],
+   [
+    3613,
+    1
+   ],
+   [
+    3628,
+    1
+   ],
+   [
+    3880,
+    1
+   ],
+   [
+    5174,
+    1
+   ],
+   [
+    5196,
+    1
+   ],
+   [
+    5595,
+    2
+   ],
+   [
+    5717,
+    1
+   ],
+   [
+    5804,
+    1
+   ],
+   [
+    6123,
+    1
+   ],
+   [
+    7091,
+    1
+   ],
+   [
+    7214,
+    2
+   ],
+   [
+    7301,
+    2
+   ],
+   [
+    8559,
+    1
+   ],
+   [
+    8983,
+    1
+   ],
+   [
+    9613,
+    1
+   ],
+   [
+    9971,
+    1
+   ],
+   [
+    10023,
+    1
+   ],
+   [
+    10113,
+    1
+   ],
+   [
+    10120,
+    1
+   ],
+   [
+    10914,
+    1
+   ],
+   [
+    10996,
+    1
+   ],
+   [
+    11266,
+    2
+   ],
+   [
+    11416,
+    2
+   ],
+   [
+    11747,
+    0
+   ],
+   [
+    12038,
+    2
+   ],
+   [
+    12064,
+    2
+   ],
+   [
+    13995,
+    1
+   ],
+   [
+    14445,
+    2
+   ],
+   [
+    14790,
+    2
+   ],
+   [
+    15630,
+    1
+   ],
+   [
+    15804,
+    2
+   ],
+   [
+    16263,
+    1
+   ],
+   [
+    16330,
+    1
+   ],
+   [
+    16700,
+    2
+   ],
+   [
+    17184,
+    2
+   ],
+   [
+    17632,
+    1
+   ],
+   [
+    17840,
+    1
+   ],
+   [
+    18032,
+    1
+   ],
+   [
+    18262,
+    1
+   ],
+   [
+    19678,
+    2
+   ],
+   [
+    20792,
+    2
+   ],
+   [
+    21453,
+    1
+   ],
+   [
+    21779,
+    2
+   ],
+   [
+    22628,
+    1
+   ],
+   [
+    23770,
+    1
+   ],
+   [
+    23816,
+    1
+   ],
+   [
+    23981,
+    1
+   ],
+   [
+    25264,
+    2
+   ],
+   [
+    25360,
+    2
+   ],
+   [
+    25887,
+    1
+   ],
+   [
+    26030,
+    1
+   ],
+   [
+    26063,
+    1
+   ],
+   [
+    26124,
+    2
+   ],
+   [
+    27256,
+    1
+   ],
+   [
+    27780,
+    1
+   ],
+   [
+    27962,
+    0
+   ],
+   [
+    28126,
+    1
+   ],
+   [
+    28660,
+    1
+   ],
+   [
+    29577,
+    2
+   ],
+   [
+    30019,
+    1
+   ],
+   [
+    30154,
+    1
+   ],
+   [
+    30163,
+    1
+   ],
+   [
+    30561,
+    1
+   ],
+   [
+    31068,
+    1
+   ],
+   [
+    31287,
+    1
+   ],
+   [
+    31830,
+    1
+   ]
+  ],
+  "by level": {
+   "0": {
+    "both": 31929,
+    "A only": 0,
+    "B only": 2
+   },
+   "1": {
+    "both": 25659,
+    "A only": 0,
+    "B only": 49
+   },
+   "2": {
+    "both": 6598,
+    "A only": 0,
+    "B only": 20
+   },
+   "3": {
+    "both": 199,
+    "A only": 0,
+    "B only": 0
+   },
+   "4": {
+    "both": 1,
+    "A only": 0,
+    "B only": 0
+   }
+  },
+  "unshared records": [
+   {
+    "deal": 1568,
+    "cells": 1,
+    "A": {
+     "deal": 1568,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 1568,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 154278828,
+     "most_home": 15,
+     "frozen": [
+      "2S",
+      "3C",
+      "TH",
+      "KD"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 1706,
+    "cells": 1,
+    "A": {
+     "deal": 1706,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 1706,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 6713838,
+     "most_home": 10,
+     "frozen": [
+      "2C",
+      "6C",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 1968,
+    "cells": 1,
+    "A": {
+     "deal": 1968,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 1968,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 101122243,
+     "most_home": 17,
+     "frozen": [
+      "5D",
+      "QH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 2545,
+    "cells": 1,
+    "A": {
+     "deal": 2545,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 2545,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 12413152,
+     "most_home": 17,
+     "frozen": [
+      "2C",
+      "6S",
+      "8D",
+      "TC",
+      "JC",
+      "QC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 3129,
+    "cells": 2,
+    "A": {
+     "deal": 3129,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 3129,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 20293724,
+     "most_home": 8,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 3613,
+    "cells": 1,
+    "A": {
+     "deal": 3613,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 3613,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 4441335,
+     "most_home": 8,
+     "frozen": [
+      "AH",
+      "AS",
+      "8S",
+      "QC",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 3628,
+    "cells": 1,
+    "A": {
+     "deal": 3628,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000002,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 3628,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 75589400,
+     "most_home": 7,
+     "frozen": [
+      "AS",
+      "3D",
+      "3H",
+      "4C",
+      "4S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 3880,
+    "cells": 1,
+    "A": {
+     "deal": 3880,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 3880,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 35224147,
+     "most_home": 14,
+     "frozen": [
+      "AH",
+      "6S",
+      "7H",
+      "9S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 5174,
+    "cells": 1,
+    "A": {
+     "deal": 5174,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 5174,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 4372666,
+     "most_home": 14,
+     "frozen": [
+      "2D",
+      "4S",
+      "8S",
+      "KH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 5196,
+    "cells": 1,
+    "A": {
+     "deal": 5196,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 5196,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 74036625,
+     "most_home": 14,
+     "frozen": [
+      "4S",
+      "TS"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 5595,
+    "cells": 2,
+    "A": {
+     "deal": 5595,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 5595,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 5039005,
+     "most_home": 10,
+     "frozen": [
+      "7S",
+      "TS",
+      "JH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 5717,
+    "cells": 1,
+    "A": {
+     "deal": 5717,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 5717,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 25792263,
+     "most_home": 8,
+     "frozen": [
+      "AS",
+      "2C",
+      "5H",
+      "7H",
+      "8C",
+      "9H",
+      "QD",
+      "KH",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 5804,
+    "cells": 1,
+    "A": {
+     "deal": 5804,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000005,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 5804,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 27473733,
+     "most_home": 9,
+     "frozen": [
+      "3H",
+      "4C",
+      "4D",
+      "9S",
+      "TC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 6123,
+    "cells": 1,
+    "A": {
+     "deal": 6123,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 6123,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 31692064,
+     "most_home": 11,
+     "frozen": [
+      "2S",
+      "3C",
+      "4D",
+      "9D",
+      "TC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 7091,
+    "cells": 1,
+    "A": {
+     "deal": 7091,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 7091,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 18820405,
+     "most_home": 13,
+     "frozen": [
+      "AH",
+      "2C",
+      "6D",
+      "TC",
+      "TD",
+      "JC",
+      "QC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 7214,
+    "cells": 2,
+    "A": {
+     "deal": 7214,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 7214,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 12614955,
+     "most_home": 10,
+     "frozen": [
+      "AC",
+      "7S",
+      "9H"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 7301,
+    "cells": 2,
+    "A": {
+     "deal": 7301,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 7301,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 6442186,
+     "most_home": 8,
+     "frozen": [
+      "AS",
+      "4C",
+      "7C",
+      "7S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 8559,
+    "cells": 1,
+    "A": {
+     "deal": 8559,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 8559,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 32464595,
+     "most_home": 9,
+     "frozen": [
+      "7H"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 8983,
+    "cells": 1,
+    "A": {
+     "deal": 8983,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 8983,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 231964195,
+     "most_home": 10,
+     "frozen": [
+      "AC",
+      "3S",
+      "7D",
+      "JH",
+      "QS",
+      "KC"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 9613,
+    "cells": 1,
+    "A": {
+     "deal": 9613,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 9613,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 17707828,
+     "most_home": 6,
+     "frozen": [
+      "AD",
+      "AH",
+      "2H",
+      "5H",
+      "7S",
+      "JC",
+      "JH",
+      "QD",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 9971,
+    "cells": 1,
+    "A": {
+     "deal": 9971,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000005,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 9971,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 4929517,
+     "most_home": 10,
+     "frozen": [
+      "AH",
+      "2D",
+      "3H",
+      "6D",
+      "6S",
+      "JD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 10023,
+    "cells": 1,
+    "A": {
+     "deal": 10023,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 10023,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 37371075,
+     "most_home": 9,
+     "frozen": [
+      "TS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 10113,
+    "cells": 1,
+    "A": {
+     "deal": 10113,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000006,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 10113,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 19977623,
+     "most_home": 14,
+     "frozen": [
+      "3S",
+      "6D",
+      "6H",
+      "9S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 10120,
+    "cells": 1,
+    "A": {
+     "deal": 10120,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 10120,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 57329028,
+     "most_home": 13,
+     "frozen": [
+      "2S",
+      "3H",
+      "4D",
+      "9D",
+      "JD",
+      "QS",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 10914,
+    "cells": 1,
+    "A": {
+     "deal": 10914,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 10914,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 30380988,
+     "most_home": 8,
+     "frozen": [
+      "2H",
+      "4S",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 10996,
+    "cells": 1,
+    "A": {
+     "deal": 10996,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 10996,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 23816642,
+     "most_home": 6,
+     "frozen": [
+      "2D",
+      "2S",
+      "3H",
+      "3S",
+      "7S",
+      "JH",
+      "QC",
+      "KH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 11266,
+    "cells": 2,
+    "A": {
+     "deal": 11266,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 11266,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 167286798,
+     "most_home": 9,
+     "frozen": [
+      "AD",
+      "6C",
+      "7D"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 11416,
+    "cells": 2,
+    "A": {
+     "deal": 11416,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 11416,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 7816665,
+     "most_home": 9,
+     "frozen": [
+      "AC",
+      "4C",
+      "9D"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 11747,
+    "cells": 0,
+    "A": {
+     "deal": 11747,
+     "cells": 0,
+     "verdict": "unknown",
+     "states": 4000006,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 11747,
+     "cells": 0,
+     "verdict": "lost",
+     "states": 14712121,
+     "most_home": 12,
+     "frozen": [
+      "2D",
+      "2H",
+      "4S",
+      "TH",
+      "KH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 12038,
+    "cells": 2,
+    "A": {
+     "deal": 12038,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 12038,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 36710586,
+     "most_home": 8,
+     "frozen": [
+      "KD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 12064,
+    "cells": 2,
+    "A": {
+     "deal": 12064,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 12064,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 14973028,
+     "most_home": 9,
+     "frozen": [
+      "AS",
+      "3H",
+      "3S",
+      "7S",
+      "8S",
+      "9S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 13995,
+    "cells": 1,
+    "A": {
+     "deal": 13995,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 13995,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 10546909,
+     "most_home": 14,
+     "frozen": [
+      "7S",
+      "TH",
+      "JD",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 14445,
+    "cells": 2,
+    "A": {
+     "deal": 14445,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 14445,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 31266193,
+     "most_home": 18,
+     "frozen": [
+      "3C",
+      "5D",
+      "7C",
+      "QD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 14790,
+    "cells": 2,
+    "A": {
+     "deal": 14790,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 14790,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 98164091,
+     "most_home": 13,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 15630,
+    "cells": 1,
+    "A": {
+     "deal": 15630,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 15630,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 83982285,
+     "most_home": 14,
+     "frozen": [
+      "2C",
+      "3D",
+      "4S",
+      "TH",
+      "QC"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 15804,
+    "cells": 2,
+    "A": {
+     "deal": 15804,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 15804,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 26072267,
+     "most_home": 7,
+     "frozen": [
+      "AC",
+      "6C"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 16263,
+    "cells": 1,
+    "A": {
+     "deal": 16263,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 16263,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 14801419,
+     "most_home": 11,
+     "frozen": [
+      "5S",
+      "QH",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 16330,
+    "cells": 1,
+    "A": {
+     "deal": 16330,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 16330,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 102103797,
+     "most_home": 10,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 16700,
+    "cells": 2,
+    "A": {
+     "deal": 16700,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 16700,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 4489404,
+     "most_home": 13,
+     "frozen": [
+      "AC",
+      "5C",
+      "5H",
+      "QD",
+      "KD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 17184,
+    "cells": 2,
+    "A": {
+     "deal": 17184,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 17184,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 19242320,
+     "most_home": 14,
+     "frozen": [
+      "AD",
+      "3H",
+      "6D",
+      "7D",
+      "TH",
+      "QS",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 17632,
+    "cells": 1,
+    "A": {
+     "deal": 17632,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000008,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 17632,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 15158046,
+     "most_home": 14,
+     "frozen": [
+      "2C",
+      "7D",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 17840,
+    "cells": 1,
+    "A": {
+     "deal": 17840,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 17840,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 7784241,
+     "most_home": 22,
+     "frozen": [
+      "5D",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 18032,
+    "cells": 1,
+    "A": {
+     "deal": 18032,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 18032,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 199770280,
+     "most_home": 11,
+     "frozen": [
+      "3C",
+      "3D",
+      "TH",
+      "KD"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 18262,
+    "cells": 1,
+    "A": {
+     "deal": 18262,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 18262,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 21522720,
+     "most_home": 12,
+     "frozen": [
+      "7S",
+      "8D",
+      "KH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 19678,
+    "cells": 2,
+    "A": {
+     "deal": 19678,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 19678,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 11607766,
+     "most_home": 9,
+     "frozen": [
+      "AC",
+      "7H",
+      "8S",
+      "JH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 20792,
+    "cells": 2,
+    "A": {
+     "deal": 20792,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 20792,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 87217773,
+     "most_home": 8,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 21453,
+    "cells": 1,
+    "A": {
+     "deal": 21453,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 21453,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 22260923,
+     "most_home": 8,
+     "frozen": [
+      "6C",
+      "8H"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 21779,
+    "cells": 2,
+    "A": {
+     "deal": 21779,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000007,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 21779,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 27711853,
+     "most_home": 11,
+     "frozen": [
+      "AC",
+      "3D",
+      "3H",
+      "9C",
+      "9D",
+      "9S",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 22628,
+    "cells": 1,
+    "A": {
+     "deal": 22628,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 22628,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 21560954,
+     "most_home": 14,
+     "frozen": [
+      "4C",
+      "KH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 23770,
+    "cells": 1,
+    "A": {
+     "deal": 23770,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 23770,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 7217996,
+     "most_home": 11,
+     "frozen": [
+      "2S",
+      "3C",
+      "4C",
+      "7S",
+      "8S",
+      "QH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 23816,
+    "cells": 1,
+    "A": {
+     "deal": 23816,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 23816,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 59235167,
+     "most_home": 15,
+     "frozen": [
+      "JC",
+      "JD",
+      "KS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 23981,
+    "cells": 1,
+    "A": {
+     "deal": 23981,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 23981,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 28114672,
+     "most_home": 16,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 25264,
+    "cells": 2,
+    "A": {
+     "deal": 25264,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000002,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 25264,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 7139264,
+     "most_home": 16,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 25360,
+    "cells": 2,
+    "A": {
+     "deal": 25360,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000002,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 25360,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 6258123,
+     "most_home": 14,
+     "frozen": [
+      "AD",
+      "5H",
+      "JC",
+      "KD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 25887,
+    "cells": 1,
+    "A": {
+     "deal": 25887,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 25887,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 235709696,
+     "most_home": 20,
+     "frozen": [
+      "8C",
+      "TC",
+      "QC"
+     ],
+     "autoplay": true,
+     "partial": false
+    }
+   },
+   {
+    "deal": 26030,
+    "cells": 1,
+    "A": {
+     "deal": 26030,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000005,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 26030,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 111654483,
+     "most_home": 17,
+     "frozen": [
+      "4S",
+      "7D"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 26063,
+    "cells": 1,
+    "A": {
+     "deal": 26063,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 26063,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 39153335,
+     "most_home": 14,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 26124,
+    "cells": 2,
+    "A": {
+     "deal": 26124,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000004,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 26124,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 23782109,
+     "most_home": 10,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 27256,
+    "cells": 1,
+    "A": {
+     "deal": 27256,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 27256,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 7697742,
+     "most_home": 12,
+     "frozen": [
+      "3S",
+      "4S",
+      "8C"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 27780,
+    "cells": 1,
+    "A": {
+     "deal": 27780,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000007,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 27780,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 12280826,
+     "most_home": 8,
+     "frozen": [
+      "AC",
+      "AD",
+      "6D",
+      "TC",
+      "JC",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 27962,
+    "cells": 0,
+    "A": {
+     "deal": 27962,
+     "cells": 0,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 27962,
+     "cells": 0,
+     "verdict": "lost",
+     "states": 32780527,
+     "most_home": 16,
+     "frozen": [
+      "3C",
+      "3S",
+      "7H",
+      "JC",
+      "KD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 28126,
+    "cells": 1,
+    "A": {
+     "deal": 28126,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 28126,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 5091690,
+     "most_home": 9,
+     "frozen": [
+      "AD",
+      "2H",
+      "3C",
+      "4D",
+      "6H",
+      "7S",
+      "8S",
+      "9H",
+      "QC",
+      "QS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 28660,
+    "cells": 1,
+    "A": {
+     "deal": 28660,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 28660,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 54822752,
+     "most_home": 17,
+     "frozen": [
+      "4C",
+      "5D",
+      "5H"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 29577,
+    "cells": 2,
+    "A": {
+     "deal": 29577,
+     "cells": 2,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 29577,
+     "cells": 2,
+     "verdict": "lost",
+     "states": 81600871,
+     "most_home": 6,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 30019,
+    "cells": 1,
+    "A": {
+     "deal": 30019,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 30019,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 28080777,
+     "most_home": 24,
+     "frozen": [
+      "2C",
+      "4C",
+      "4D",
+      "TH"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 30154,
+    "cells": 1,
+    "A": {
+     "deal": 30154,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000003,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 30154,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 28165906,
+     "most_home": 13,
+     "frozen": [
+      "9H",
+      "JS"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 30163,
+    "cells": 1,
+    "A": {
+     "deal": 30163,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 30163,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 6572500,
+     "most_home": 9,
+     "frozen": [
+      "AS",
+      "2D",
+      "9S",
+      "TC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 30561,
+    "cells": 1,
+    "A": {
+     "deal": 30561,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 30561,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 28959955,
+     "most_home": 14,
+     "frozen": [],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 31068,
+    "cells": 1,
+    "A": {
+     "deal": 31068,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 31068,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 22704961,
+     "most_home": 12,
+     "frozen": [
+      "2C",
+      "3H",
+      "3S",
+      "7H",
+      "TS",
+      "JD"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 31287,
+    "cells": 1,
+    "A": {
+     "deal": 31287,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000001,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 31287,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 4787342,
+     "most_home": 15,
+     "frozen": [
+      "9D",
+      "JC",
+      "QC",
+      "KC"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   },
+   {
+    "deal": 31830,
+    "cells": 1,
+    "A": {
+     "deal": 31830,
+     "cells": 1,
+     "verdict": "unknown",
+     "states": 4000000,
+     "autoplay": false,
+     "partial": false
+    },
+    "B": {
+     "deal": 31830,
+     "cells": 1,
+     "verdict": "lost",
+     "states": 11263633,
+     "most_home": 17,
+     "frozen": [
+      "AH",
+      "4C",
+      "8C",
+      "8S"
+     ],
+     "autoplay": false,
+     "partial": false
+    }
+   }
+  ]
+ }
+}
