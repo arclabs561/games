@@ -171,7 +171,7 @@ No (plan C10). gpt-oss-120b guesses on each of the giver's 10 best clues, and th
 
 ## Does the population pick's lead hold with language-model guessers?
 
-On the 998 boards where both models answered both clues, the population pick P scored 0.020 below the giver’s first choice F. The interval allows a small lead either way. The held-out embedding guesser, potion, scored 0.222 higher with P on those same boards. Potion’s willingness to guess was fitted to human first picks. The two language models each answered once per clue. People have yet to play the pilot. [Scores and replay](results/c11.md).
+On the 998 boards where both models answered both clues, the population pick P scored 0.020 below the giver’s first choice F. The interval allows a small lead either way. The held-out embedding guesser, potion, scored 0.222 higher with P on those same boards. Potion’s willingness to guess was fitted to human first picks. The two language models each answered once per clue. People have yet to play the pilot. Its language-model benchmark remains unresolved: saved Part B scores include padded guesses, and the original replies are needed before comparing them with human picks. [Scores and replay](results/c11.md).
 
 | Hypothesis (Holm over both) | Difference (95% interval) | Holm |
 |---|---|---|

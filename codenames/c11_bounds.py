@@ -3,13 +3,14 @@
 python -m codenames.c11_bounds
 """
 
+import argparse
 import json
 from itertools import combinations
 
 import numpy as np
 
 from codenames import c4
-from codenames.c11 import GUESSERS, GUESSES, LISTS, TEST, read_cell, read_guesses
+from codenames.c11 import GUESSERS, GUESSES, ITEM_SEED, LISTS, TEST, read_cell, read_guesses
 from codenames.game import Board
 
 
@@ -86,6 +87,62 @@ def primary_bounds(rows: list[dict], guesses: dict) -> dict:
     )
 
 
+def pilot_bounds(boards: dict, key: dict, guesses: dict) -> dict:
+    """Attainable P minus F means; missing-reply bounds, not confidence intervals.
+
+    Part B has distinct prompts. Reject shared prompts rather than treat their
+    possible replies as independent. Each board must have exactly one P and F item.
+    """
+    items = boards["items"]
+    prompts = {(x["board"], x["clue"], x["count"]) for x in items}
+    if len(prompts) != len(items):
+        raise ValueError("pilot bounds require distinct prompts")
+    arms = [(x["board"], key["items"][x["item"]]) for x in items]
+    expected = {(i, a) for i in range(len(boards["boards"])) for a in ("P", "F")}
+    if not expected or len(arms) != len(expected) or set(arms) != expected:
+        raise ValueError("pilot bounds require one P and F item per board")
+    result = {}
+    for model in GUESSERS:
+        total = np.zeros(3)
+        ambiguous = 0
+        for item, raw in zip(items, guesses["items", model, ITEM_SEED, 0], strict=True):
+            cell = read_cell(raw)
+            if cell is None:
+                raise ValueError("pilot model reply missing")
+            found, value, _ = cell
+            b = boards["boards"][item["board"]]
+            board = Board(tuple(b["words"]), tuple(b["kinds"]))
+            options = {value, *short_reply_values(board, item["count"]).get((found, value), ())}
+            ambiguous += len(options) > 1
+            sign = 1 if key["items"][item["item"]] == "P" else -1
+            signed = [sign * v for v in options]
+            total += [min(signed), sign * value, max(signed)]
+        result[model] = dict(
+            zip(("lower", "historical", "upper"), total / len(boards["boards"]), strict=True)
+        )
+        result[model]["ambiguous_items"] = ambiguous
+    result["pooled"] = {
+        name: sum(result[m][name] for m in GUESSERS) / len(GUESSERS)
+        for name in ("lower", "historical", "upper")
+    }
+    return result
+
+
 if __name__ == "__main__":
-    boards = [row for row in json.loads(LISTS.read_text())["boards"] if row["seed"] == TEST]
-    print(json.dumps(primary_bounds(boards, read_guesses(GUESSES.read_text())), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--pilot", action="store_true", help="bound Part B instead of the main test"
+    )
+    args = parser.parse_args()
+    guesses = read_guesses(GUESSES.read_text())
+    if args.pilot:
+        folder = GUESSES.parent / "human-pilot"
+        result = pilot_bounds(
+            json.loads((folder / "boards.json").read_text()),
+            json.loads((folder / "key.json").read_text()),
+            guesses,
+        )
+    else:
+        boards = [row for row in json.loads(LISTS.read_text())["boards"] if row["seed"] == TEST]
+        result = primary_bounds(boards, guesses)
+    print(json.dumps(result, indent=2))

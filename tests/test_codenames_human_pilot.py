@@ -218,6 +218,8 @@ def test_summary_is_paired_and_excludes_incomplete_blocks_and_private_fields():
     )
     assert (r["complete"], r["completed_first_block"], r["sessions"]) == (1, 2, 3)
     assert r["primary"]["mean"] == r["first_block"]["mean"] == 1.0
+    assert set(r["minus_matched_model"]) == {"potion"}
+    assert r["language_model_comparison"]["status"] == "unresolved"
     assert r["second_block"] is None and r["block_by_arm"] is None
     assert not any(v in json.dumps(r) for v in ("abcd1234", "private comment", "dbca1234"))
     with pytest.raises(ValueError, match="conflicting"):
@@ -237,3 +239,34 @@ def test_benchmark_model_scores_match_historical_pilot_board_cells():
         d = reference[name]["board_differences"]
         assert len(d) == 40 and sum(d) / 40 == pytest.approx(historical[name]["P_minus_F"]["mean"])
     assert len(reference["potion"]["board_differences"]) == 40
+
+
+def test_human_stop_does_not_append_the_assassin():
+    from codenames import c11
+
+    board = c4.boards(c11.TEST, 897)[896]
+    assert board.kind("soldier") == "T" and board.kind("room") == "A"
+    assert hp.turn_value(list(board.words), list(board.kinds), ["soldier"], 2) == (1, 1)
+    assert hp.turn_value(list(board.words), list(board.kinds), ["soldier", "room"], 2) == (1, -8)
+
+
+def test_benchmark_marks_missing_replies_and_reproduces_bounds():
+    from codenames import c11
+
+    reference = json.loads((hp.OUT / "benchmark.json").read_text())
+    rebuilt = hp.qualify_benchmark(
+        reference,
+        json.loads((hp.OUT / "boards.json").read_text()),
+        json.loads((hp.OUT / "key.json").read_text()),
+        c11.read_guesses(c11.GUESSES.read_text()),
+    )
+    assert reference == rebuilt
+    for model in c11.GUESSERS:
+        assert reference[model]["status"] == "unresolved_historical_padding"
+    assert reference["pooled"]["identification_bounds"] == pytest.approx(
+        {
+            "lower": -0.3875,
+            "historical": -0.2125,
+            "upper": 0.025,
+        }
+    )

@@ -330,7 +330,7 @@ def write(texts, out: Path = OUT) -> None:
 
 
 def matched_benchmark() -> dict:
-    """Score the 40 pilot boards under the held-out potion model and the two saved LMs."""
+    """Rebuild potion and historical LM scores; mark the unreplayed comparison unresolved."""
     from codenames import c11
     from codenames.c4score import bootstrap
     from codenames.game import Clue
@@ -360,6 +360,25 @@ def matched_benchmark() -> dict:
     for model, table in values.items():
         diffs = [table[i, "P"] - table[i, "F"] for i in range(len(boards["boards"]))]
         out[model] = {"board_differences": diffs, "estimate": bootstrap(diffs)}
+    return qualify_benchmark(out, boards, key, guesses)
+
+
+def qualify_benchmark(out: dict, boards: dict, key: dict, guesses: dict) -> dict:
+    """Keep historical values as provenance, never as corrected human comparisons."""
+    from codenames.c11 import GUESSERS
+    from codenames.c11_bounds import pilot_bounds
+
+    out = {model: dict(values) for model, values in out.items()}
+    bounds = pilot_bounds(boards, key, guesses)
+    out["potion"]["status"] = "exact_model"
+    for model in GUESSERS:
+        out[model]["status"] = "unresolved_historical_padding"
+        out[model]["identification_bounds"] = bounds[model]
+    out["pooled"] = {
+        "status": "unresolved_historical_padding",
+        "identification_bounds": bounds["pooled"],
+        "note": "Attainable sample means, not confidence intervals. Original replies required.",
+    }
     return out
 
 
@@ -444,7 +463,13 @@ def summarize(boards: dict, key: dict, exports: list[dict], draws: int = 10_000)
         if n == N_BOARDS and boards["board_seed"] == BOARD_SEED:
             benchmarks = json.loads(benchmark_path.read_text())
             result["minus_matched_model"] = {
-                m: estimate(diffs - v["board_differences"]) for m, v in benchmarks.items()
+                m: estimate(diffs - v["board_differences"])
+                for m, v in benchmarks.items()
+                if m == "potion"
+            }
+            result["language_model_comparison"] = {
+                "status": "unresolved",
+                "reason": "Part B model replies have not been replayed without padding.",
             }
 
     block_diffs = {}

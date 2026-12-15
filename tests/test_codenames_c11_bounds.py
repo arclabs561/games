@@ -54,3 +54,26 @@ def test_committed_primary_bounds():
         "h_a1": {"lower": -0.241483, "historical": -0.023046, "upper": 0.210922},
         "h_a2": {"lower": -0.463312, "historical": -0.244876, "upper": -0.010908},
     }
+
+
+def test_pilot_bounds_preserve_the_historical_means_and_reject_shared_prompts():
+    folder = c11.GUESSES.parent / "human-pilot"
+    boards = json.loads((folder / "boards.json").read_text())
+    key = json.loads((folder / "key.json").read_text())
+    guesses = c11.read_guesses(c11.GUESSES.read_text())
+    bounds = c11_bounds.pilot_bounds(boards, key, guesses)
+    assert bounds["gpt-oss-120b"] == {
+        "lower": -0.4,
+        "historical": -0.225,
+        "upper": 0.0,
+        "ambiguous_items": 15,
+    }
+    assert bounds["llama-3.3-70b"] == {
+        "lower": -0.375,
+        "historical": -0.2,
+        "upper": 0.05,
+        "ambiguous_items": 16,
+    }
+    boards["items"][1] = boards["items"][0]
+    with pytest.raises(ValueError, match="distinct prompts"):
+        c11_bounds.pilot_bounds(boards, key, guesses)
