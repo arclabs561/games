@@ -14,6 +14,9 @@ Now allow subtraction and multiplication too. A zero can take any spare cards wi
 
 Erase is a make-ten card game for classrooms. It is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling.
 
+[Should I take the obvious pair?](classroom.md) gives the printed-rule strategy,
+a five-round comparison, and the rule change that lets a zero absorb spare cards.
+
 Start with the classroom deal in the [print paper](paper/erase.pdf) or the [phone edition](paper/erase-phone.pdf). “Playing it for real” shows a solvable deal that defeats pairs-first play. “Big hands always make 10” proves the classification from two finite bases. “Is 10 special?” follows the target experiment to all forty cards. The [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
 
 ## Rules as modeled

@@ -1,0 +1,124 @@
+"""Printed-rule scores, physical deal weights, and the classroom counterexample."""
+
+import json
+import re
+from collections import Counter
+from fractions import Fraction
+from functools import cache
+from itertools import combinations, combinations_with_replacement, product
+from pathlib import Path
+
+import hand_constructions
+import make_certs
+import printed_check
+import printed_match
+import verify_certs
+from printed_scores import exhaustive_best, optimal
+from smt.statespace import finals
+from verify_certs import value
+
+
+@cache
+def search(hand, center):
+    following = []
+    for i, card in enumerate(hand):
+        if 10 - card in center:
+            following.append(search(hand[:i] + hand[i + 1 :], center))
+        for j in range(i + 1, len(hand)):
+            if card + hand[j] == 10:
+                following.append(
+                    search(tuple(v for k, v in enumerate(hand) if k not in (i, j)), center)
+                )
+    return min(following) if following else len(hand)
+
+
+def test_classroom_deal_and_changed_arithmetic():
+    hand = (1, 2, 3, 4, 7, 8, 9)
+    center = (6, 7, 8, 9)
+    assert printed_check.left(hand, center, "hand") == search(hand, center) == 0
+    assert printed_check.left(hand, center, "center") == 3
+    assert search(hand[1:], center) == 1  # Spending the 1 strands the hand 9.
+    assert search(hand, (5, 5, 5, 5)) == 1
+    leaves = []
+    assert value("(1+9)+((2+8)-(3+7))*4", leaves) == 10
+    assert sorted(leaves) == list(hand)
+
+
+def test_pair_rule_against_exhaustive_moves():
+    for x, y, a, b in product(range(5), repeat=4):
+        assert optimal(x, y, a, b) == exhaustive_best(x, y, a, b)
+    for n in range(5):
+        for hand in combinations_with_replacement((0, 4, 5, 6, 10), n):
+            for k in range(4):
+                for center in combinations((0, 4, 5, 6, 10), k):
+                    score = optimal(hand.count(0), hand.count(10), 0 in center, 10 in center)
+                    score += optimal(hand.count(4), hand.count(6), 4 in center, 6 in center)
+                    score += 0 if 5 in center else hand.count(5) % 2
+                    assert score == search(hand, center)
+
+
+def test_saved_match_counts_regenerate():
+    saved = json.loads(Path(printed_match.__file__).with_name("printed_match.json").read_text())
+    assert saved == {p: printed_match.results("hand", p) for p in ("hand", "center")}
+    assert saved["hand"][-1]["win"] == saved["hand"][-1]["loss"]
+    # Independent one-player marginal calculation, before joint convolution.
+    expected_gap = Fraction(575450978, 177232627) - Fraction(43589684, 16112057)
+    assert saved["center"][-1]["mean_saved"] == float(5 * expected_gap)
+    for rows in saved.values():
+        for row in rows:
+            assert sum(int(row[k + "_weight"]) for k in ("win", "tie", "loss")) == int(
+                row["total_weight"]
+            )
+
+
+def test_physical_dealing_agrees_with_exact_match():
+    printed_check.check(games=10000)
+
+
+def test_both_base_constructions_pass_the_independent_checker(tmp_path, monkeypatch):
+    hand_constructions.check_tables(verify_certs)
+    counts = []
+    for n in (7, 8):
+        solved = blocked = exceptional = 0
+        for hand in combinations_with_replacement(range(1, 11), n):
+            if max(Counter(hand).values()) > 4:
+                continue
+            if verify_certs.in_families(hand):
+                blocked += 1
+                continue
+            if hand == hand_constructions.EXCEPTION:
+                exceptional += 1
+                verify_certs.check(hand, {"uses": "subset", "expr": "1+7+7+7-6-6"})
+                continue
+            if n == 7:
+                expression = hand_constructions.seven(hand)
+            else:
+                smaller, a, b = hand_constructions.reduce_hand(hand)
+                assert max(Counter(smaller).values()) <= 4
+                assert not verify_certs.in_families(smaller)
+                assert smaller != hand_constructions.EXCEPTION
+                expression = hand_constructions.seven(smaller)
+                expression, replaced = re.subn(rf"\b{b - a}\b", f"({b}-{a})", expression, count=1)
+                assert replaced == 1
+            verify_certs.check(hand, {"uses": "all", "expr": expression})
+            solved += 1
+        counts.append((solved, blocked, exceptional))
+    assert counts == [(10854, 35, 1), (22084, 26, 0)]
+    # Keep the original solver's certificates as a genuinely separate route.
+    archive = tmp_path / "original-certificates.jsonl.gz"
+    monkeypatch.setattr(make_certs, "OUT", archive)
+    make_certs.main()
+    verify_certs.main(archive)
+
+
+def test_exception_and_modular_obstructions_by_independent_moves():
+    assert 10 not in finals(hand_constructions.EXCEPTION)
+    assert 10 in finals((1, 6, 6, 7, 7, 7))
+    # Exhaustively check short representatives, including odd-card positions
+    # implicit in every expression tree and arbitrary intermediate negatives.
+    for n in range(1, 5):
+        for hand in combinations_with_replacement((3, 6, 9), n):
+            assert all(v % 3 == 0 for v in finals(hand))
+        for hand in combinations_with_replacement((1, 4, 8), n):
+            if hand.count(1) <= 1:
+                assert all(v % 2 or v % 4 == 0 for v in finals(hand))
