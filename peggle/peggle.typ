@@ -28,31 +28,7 @@
 #let pct(x, d) = fix(x * 100, d) + "%"
 #let words = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
-// ---------- editions (as in the Erase paper) ----------
-// print (default): US letter. phone: a narrow page that a phone shows at reading size,
-// compiled with sys input edition=phone. html: compiled with format "html"; drawings
-// become inline SVG through html.frame, everything else becomes plain HTML.
-#let edition = sys.inputs.at("edition", default: "print")
-#let phone = edition == "phone"
-#let vis(x) = context if target() == "html" { box(html.frame(x)) } else { x }    // inline drawing
-#let visb(x) = context if target() == "html" { html.frame(x) } else { x }         // block drawing
-// shrink something too wide for the text column (phone pages only)
-#let fitw(x) = layout(size => {
-  let w = measure(x).width
-  if w > size.width { scale(size.width / w * 100%, reflow: true, x) } else { x }
-})
-// phone pages: lay something out as if the column were w wide, then scale it to fit
-#let wide(x, w: 4.8in) = if not phone { x } else { layout(size => {
-  let m = measure(x, width: w)
-  if m.width > size.width { scale(size.width / m.width * 100%, reflow: true, block(width: m.width, x)) } else { x }
-}) }
-
-// HTML edition: one style sheet, inlined, so the page is a single self-contained file
-#let html-css = " :root { color-scheme: light; } body { max-width: 42rem; margin: 0 auto; padding: 1.2rem 1.1rem 4rem; font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; font-size: 1.12rem; line-height: 1.55; color: #161616; background: #fff; } h1 { font-size: 2rem; line-height: 1.2; text-align: center; margin: 1.2rem 0 0.4rem; } p.subtitle { text-align: center; font-style: italic; margin: 0; } p.date { text-align: center; color: #666; font-size: 0.9rem; margin: 0.3rem 0 1.6rem; } h2 { font-size: 1.45rem; margin: 2.2rem 0 0.6rem; line-height: 1.25; } h3 { font-size: 1.15rem; margin: 1.6rem 0 0.5rem; } p { margin: 0.7rem 0; } a { color: #0072B2; text-decoration: none; } a:hover { text-decoration: underline; } svg { max-width: 100%; height: auto !important; vertical-align: middle; } svg[style*=\"display: block\"] { margin: 0.8rem auto; } figure { margin: 1.6rem 0; text-align: center; overflow-x: auto; } figure.thm, figure:has(div.thm) { text-align: left; } figcaption { font-size: 0.9rem; color: #444; margin-top: 0.5rem; text-align: center; } table { border-collapse: collapse; margin: 0.4rem auto; font-size: 0.9rem; line-height: 1.35; border-top: 1.5px solid #222; border-bottom: 1.5px solid #222; } td, th { padding: 0.25rem 0.55rem; text-align: left; vertical-align: top; } tr:first-child td, tr:first-child th { font-weight: 600; border-bottom: 1px solid #222; } aside.box { border-left: 4px solid; padding: 0.6rem 0.95rem; margin: 1.3rem 0; border-radius: 0 5px 5px 0; font-size: 1rem; line-height: 1.45; } aside.idea { background: #fdf6e7; border-color: #E69F00; } aside.tryit { background: #f0f1f3; border-color: #5b6770; } aside.box p { margin: 0.35rem 0; } .boxlabel { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; margin-right: 0.45em; } aside.idea .boxlabel { color: #8a5a00; } aside.tryit .boxlabel { color: #3d464d; } pre { text-align: left; overflow-x: auto; font-size: 0.78rem; line-height: 1.45; background: #fafafa; border: 1px solid #ddd; border-radius: 4px; padding: 0.7rem 0.8rem; } code { font-size: 0.9em; overflow-wrap: anywhere; } pre code { overflow-wrap: normal; } math { font-size: 1.06em; font-family: \"STIX Two Math\", \"Latin Modern Math\", \"Cambria Math\", math; } math[display=\"block\"] { margin: 0.9rem 0; overflow-x: auto; overflow-y: hidden; } ul, ol { padding-left: 1.4rem; } li { margin: 0.25rem 0; } .thm { margin: 1.2rem 0; } blockquote.epigraph { margin: 0.2rem 0 1.4rem auto; max-width: 30rem; text-align: right; font-style: italic; font-size: 0.95rem; } p.mnote { font-size: 0.88rem; font-style: italic; color: #555; margin-left: 1.2rem; } blockquote.epigraph footer { font-style: normal; font-size: 0.85rem; color: #555; } "
-// Erase's tables have no table.header, so its style sheet treats the first row as the header.
-// Here a table.header becomes <thead>; keep the first body row plain and rule off the header.
-// Long URLs in the sources may break, so that no line is wider than a phone's screen.
-#let html-css = html-css + " thead th { font-weight: 600; } thead tr:last-child th { border-bottom: 1px solid #222; } thead + tbody tr:first-child td { font-weight: normal; border-bottom: none; } body { overflow-wrap: break-word; } "
+#import "/tools/editions.typ": phone, visb, fitw, wide, html-css
 #context if target() == "html" { html.elem("style", html-css) }
 // HTML has no align: keep the content, drop the alignment (CSS centers figures and drawings)
 #show align: it => context if target() == "html" { it.body } else { it }
@@ -85,7 +61,7 @@
 // tables with a 1fr column fill the width they get, so lay those out at 4.8in; tables
 // of auto columns keep their natural width (up to 7in) and are scaled down whole
 // the shared table of results (tools/shared_docs.typ) fills the width it gets
-#show table: it => if phone and it.at("label", default: none) != <shared-table> {
+#show table: it => if phone and it.at("label", default: none) not in (<shared-table>, <phone-breaks>) {
   let fr = type(it.columns) == array and it.columns.any(c => type(c) == fraction)
   wide(it, w: if fr { 4.8in } else { 7in })
 } else { it }
@@ -228,7 +204,7 @@ $ P(p > 1/2 | k, n) = 1 / 2^(n + 1) sum_(j = 0)^k binom(n + 1, j). $
 ]
 
 #let (six-num, six-den) = R.coins.six_of_ten
-For six wins in ten games the formula gives $#(2 * six-num) slash #(2 * six-den) = #six-num slash #six-den approx #fix(R.coins.six_of_ten_value, 3)$. The claim of being better is more likely right than wrong, but about one time in four a player with that record is in fact the weaker one. `peggle.py` checks the identity against the Beta integral, computed exactly with fractions, for every $k$ and every $n$ up to 12.
+For six wins in ten games the formula gives $#(2 * six-num) slash #(2 * six-den) = #six-num slash #six-den approx #fix(R.coins.six_of_ten_value, 3)$. The claim of being better is more likely right than wrong, but under the uniform prior about one quarter of the posterior probability still lies below $p = 1/2$. This is a statement under the model, not a measured share of real players with that record. `peggle.py` checks the identity against the Beta integral, computed exactly with fractions, for every $k$ and every $n$ up to 12.
 
 @tab-wins shows how many wins it takes to be 95% sure.
 
@@ -385,7 +361,7 @@ After six wins in ten games the three chances of being better are #fix(PR.six_of
 
 = Playing until someone is sure <sec-stop>
 
-#idea[stopping rules][A _stopping rule_ decides after each game whether to play another, looking only at the games so far. "Play exactly 100 games" is one. "Play until someone is 95% sure, or until 100 games" is another, and it is the one most friends use without saying so. The cap of $N$ games keeps the duel from going on forever.]
+#idea[stopping rules][A _stopping rule_ decides after each game whether to play another, looking only at the games so far. "Play exactly 100 games" is one. "Play until someone is 95% sure, or until 100 games" is another. The friends can agree on either rule before they start. The cap of $N$ games keeps the duel from going on forever.]
 
 Suppose the friends play until one of them is 95% sure of being better, or until $N$ games. The rule looks only at $k$ and $n$, so the number of win-loss sequences that first stop at each $(k, n)$ does not depend on $p$; a dynamic program counts them, and each has chance $p^k (1 - p)^(n - k)$. `stopping.py` sums these exactly (@tab-stop), agrees with seeded simulation, and with a binomial test in place of the posterior reproduces Table 1 of Armitage, McPherson and Rowe @armitage.
 
@@ -411,7 +387,7 @@ Suppose the friends play until one of them is 95% sure of being better, or until
   caption: [Play until one player is 95% sure, or $N$ games. For $p = 0.5$ the first column is the chance that either player is declared better. Exact.],
 ) <tab-stop>
 
-Between equal players someone is declared better #pct(R.equal_verdict.posterior.at("100"), 0) of the time with $N = 100$ and #pct(R.equal_verdict.posterior.at("1000"), 0) with $N = 1000$, against #pct(R.one_look.at("100"), 1) and #pct(R.one_look.at("1000"), 1) for one look after $N$ games. The threshold on $k - n slash 2$ grows like $0.82 sqrt(n)$, and by the law of the iterated logarithm a fair random walk passes any multiple of $sqrt(n)$, so the chance tends to one as $N$ grows. The error rate of the 95% rule is not 5%, and stopping early is why.
+Between equal players someone is declared better #pct(R.equal_verdict.posterior.at("100"), 0) of the time with $N = 100$ and #pct(R.equal_verdict.posterior.at("1000"), 0) with $N = 1000$, against #pct(R.one_look.at("100"), 1) and #pct(R.one_look.at("1000"), 1) for one look after $N$ games. The threshold on $k - n slash 2$ grows like $0.82 sqrt(n)$, and by the law of the iterated logarithm a fair random walk passes any multiple of $sqrt(n)$, so the chance tends to one as $N$ grows. There are two reasons the error rate is not 5%. Even at one planned look, either player can be declared better, so the two tails together approach 10% for equal players as $N$ grows. Repeated looks raise that chance further, eventually toward 100%. Neither number is the posterior chance of naming the worse player under the prior.
 
 *Yet each verdict means what it says.* Draw $p$ from the uniform prior and play by the same rule: #pct(R.uniform_prior.at("100").at(2), 1) of verdicts are wrong with $N = 100$ and #pct(R.uniform_prior.at("1000").at(2), 1) with $N = 1000$, exactly. The reason is that the stopping rule cannot change the posterior.
 
@@ -830,11 +806,13 @@ Each answer gives the puzzle's rating and its source; "new" marks a puzzle made 
 
 = Words and symbols <app-words>
 
+#[
+#show figure: set block(breakable: phone)
 #figure(
-  table(inset: (x: 6pt, y: if phone { 2pt } else { 3pt }),
+  [#table(inset: (x: 6pt, y: if phone { 2pt } else { 3pt }),
     columns: (auto, 1fr), align: (left, left),
     table.hline(),
-    [word or symbol], [meaning, and how to read it aloud],
+    table.header([word or symbol], [meaning, and how to read it aloud]),
     table.hline(stroke: 0.5pt),
     [$p$], [The chance that the first player wins a game.],
     [$hat(p)$], [“p hat”: the share of games won, $k slash n$, an estimate of $p$.],
@@ -862,8 +840,9 @@ Each answer gives the puzzle's rating and its source; "new" marks a puzzle made 
     [exact], [Computed with fractions or whole numbers, with no rounding until printing.],
     [$qed$], [The end of a proof.],
     table.hline(),
-  ),
+  ) <phone-breaks>],
   caption: [Words and symbols used in this note.],
 )
+]
 
 #bibliography("peggle.yml", style: "ieee")

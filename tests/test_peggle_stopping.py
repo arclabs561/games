@@ -143,7 +143,9 @@ def test_optional_stopping_declares_equal_players_unequal():
     for cap in (100, 1000):
         stopped = stopping.outcome(HALF, cap)
         one_look = stopping.fixed_length(HALF, cap)
-        assert one_look.first + one_look.second < Fraction(1, 10)
+        # Two possible verdicts already exceed 5% at one planned look.
+        assert one_look.first == one_look.second
+        assert Fraction(1, 20) < one_look.first + one_look.second < Fraction(1, 10)
         assert stopped.first + stopped.second > 5 * (one_look.first + one_look.second)
     assert float(stopping.outcome(HALF, 1000).first * 2) > 0.72
 
