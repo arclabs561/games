@@ -1,8 +1,8 @@
-"""Write certificates.jsonl.gz: one expression for each base case of the big-hands theorem
-(Theorem 15 of the paper).
+"""Write certificates.jsonl.gz for the big-hands theorem.
 
 Cases: multisets of 7 or 8 nonzero cards (at most four of each value) outside both
-families. Check the output with verify_certs.py.
+families. Seven cards suffice for induction. Eight give a cross-check.
+Check the output with verify_certs.py.
 """
 
 import gzip

@@ -133,6 +133,42 @@ At most two sevens remain outside products; their signed sum is one of
 whole-hand impossibility. It does not make the hand a dead deal: the
 six-card subset above still makes ten.
 
+### Eight cards need no new base case
+
+The earlier proof checked both seven and eight cards, then removed two
+cards at a time. We can reduce the larger hand by one. This cuts the
+finite premise from 32,939 cases to the 10,855 seven-card cases, including
+the exception. The original certificate archive still checks both sizes.
+
+Reserve one card not divisible by three. Also reserve a 2, 6 or 10 if
+possible, otherwise two odd cards. At most three cards are reserved,
+and any hand retaining them stays outside both modular families.
+
+From eight cards, at least five remain free. Since the deck has only four
+of each value, two different values must be free. Choose the two smallest
+distinct ones, a < b. Replace them by their difference b − a. The result
+is a legal card value, and the reserved cards remain.
+
+Could the difference create a fifth copy? Four existing copies would
+include a free one. It cannot be below a or strictly between a and b.
+Since b − a < b, it must equal a. Removing a before adding the difference
+keeps its count at four. This is why choosing the two smallest distinct
+values matters.
+
+If the replacement gives the exceptional seven-card hand, instead pair
+a free seven with a different free card. The original had at least three
+sevens and a six, so at most one seven was reserved. Five free cards
+ensure a different free value. The replacement difference is at most
+six. At most three sevens remain, so the exception is gone. No other
+value can gain a fifth copy. Any value occurring four times originally
+would leave at least three copies after the first replacement. In the
+exception only seven occurs at least three times.
+
+Now use the seven-card result repeatedly. Whenever the smaller hand's
+expression uses the new card, substitute the difference that made it.
+Every original card occurs once. The proof works up to the full deck.
+The seven-card constructions still need their case checks.
+
 ### What was checked in the proposed construction
 
 [hand_constructions.py](hand_constructions.py) preserves the proposed
@@ -154,8 +190,8 @@ They also reproduce the exceptional hand's impossibility using the
 separate pairwise-move enumerator. These are finite verification results.
 The short impossibility proofs above are checked separately; passing the
 construction checks does not certify every sentence of the proposed
-longer hand proof. The [paper's](paper/erase.pdf) existing induction and
-proof-status labels remain in force.
+longer hand proof. The [paper](paper/erase.pdf) now uses the reduction above for its induction.
+Its seven-card base remains computer-checked.
 
 The related puzzles also use different rules. The [24 Game counter](twenty_four.py)
 uses all four cards, permits negative intermediate values, and distinguishes

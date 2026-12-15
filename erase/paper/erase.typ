@@ -316,7 +316,7 @@ Under that reading the same hand clears completely, in four groups that reuse th
 
 It can even be cleared in one breath, with a single calculation that uses all seven cards: $(4 + 6) + (5 - 5) times 4 times 8 times 9 = 10$. The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
 
-With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from two verified base sizes.
+With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from one verified base size.
 
 = The answer at a glance
 
@@ -840,17 +840,24 @@ Even a hand with no repeated card manages.
 
 The two families from @sec-silent can never make 10, and the next theorem says that for big hands they are essentially the only obstacle. A deal uses eleven cards. The induction reaches the entire forty-card nonzero deck.
 
-#idea[certificates][Finding an expression that makes 10 can take a long search, but checking one takes a minute with pencil and paper. A _certificate_ is such a checkable answer, written down. The computer found #fmt(R.certificates.cases) of them, one for each seven- and eight-card base case. Nobody has to trust the program that found them, because any one can be checked by hand, and a short, separate program checks them all.]
+#idea[certificates][Finding an expression that makes 10 can take a long search, but checking one takes a minute with pencil and paper. A _certificate_ is such a checkable answer, written down. The archive has #fmt(R.certificates.cases) of them, covering seven and eight cards. You can check any one by hand, and a short, separate program checks them all.]
 
-#theorem(title: [big hands; finite bases and induction])[
+#theorem(title: [big hands; seven-card base and induction])[
   Let $M$ be a multiset of seven to forty nonzero cards, with at most four of each value, that is in neither family. Then $M$ makes 10, using every one of its cards, with exactly one exception, $M = #ms(1,6,6,7,7,7,7)$. That multiset has a part that makes 10, namely $1 + 7 + 7 + 7 - 6 - 6$, but all seven cards together cannot.
 ] <thm-big>
 
-#proof(title: [Base cases and induction])[For seven and eight cards the independent checker verifies #fmt(R.certificates.cases) witnesses, one per eligible multiset. The exceptional seven cards have the subset witness displayed above. A separate enumeration by pairwise moves, `smt/statespace.py`, excludes 10 using all seven.
+#proof(title: [Seven-card base and induction])[For seven cards the independent checker covers #fmt(R.certificates.by_size.at("7")) eligible multisets. All but the displayed exception have whole-hand witnesses. The next argument proves its impossibility by hand. The archive retains the eight-card witnesses as a separate check, but the induction no longer needs them.
 
-For nine or more cards, reserve a card not divisible by 3. Also reserve a 2, 6 or 10 if present, otherwise two odd cards. These at most three cards keep any remainder containing them outside both families. At least six unreserved cards fall into five boxes: 1–2, 3–4, 5–6, 7–8, 9–10. Remove two from the same box. If the remainder is the exceptional hand, take out two 7s instead. The new remainder keeps a 1 and two 6s, and has at most two 7s because the deck has only four.
+Take eight or more cards. Reserve one not divisible by 3. Also reserve one of 2, 6 or 10 if present, otherwise two odd cards. At most three cards are reserved. Keeping them protects us from both modular families.
 
-By induction the remainder makes 10 using every card. Restore an equal pair by adding its difference, or a consecutive pair by multiplying by its positive difference. Each expression uses the whole multiset.]
+At least five cards remain free. Since each value occurs at most four times, at least two different values are free. Let $a<b$ be the two smallest distinct free values. Replace one of each by $d=b-a$. The new card lies between 1 and 9. The hand gets one card smaller while keeping its reserved cards.
+
+Could this create a fifth copy of $d$? Then four copies were already present, and at least one was free. Since $d<b$, the choice of $a,b$ forces $d=a$. But we removed an $a$, so adding $d$ restores the count to four.
+
+One repair suffices if the smaller hand is the seven-card exception. The original then had at least three 7s. It also had a 6, so the reservations include at most one 7. Take a free 7 and a different free value instead. Their difference is at most 6, and removing the 7 leaves at most three. Thus the exception is avoided. This repair cannot create a fifth copy of another value. If the original had four equal cards, at least three of them survived the first replacement. In the exception only 7 occurs that often.
+
+By induction the smaller hand makes 10 using every card. Replace the occurrence of the new card by its difference $b-a$. The resulting expression uses each original card once.]
+
 
 #mnote(inline: true)[One exceptional seven-card hand.]*Why does the extra seven hurt?* The enumeration gives every whole number from 0 to 20 _except_ 10. We can explain the hole by hand. Suppose the seven cards make 10. In that expression replace every 7 by 0 and both 6s by $-1$. This preserves the remainder modulo 7. Only three inputs survive, each of magnitude 1.
 
@@ -1155,11 +1162,11 @@ Every claim in this note is known in one of four ways: by a proof written out he
   caption: [The map of the proof. Green boxes with solid borders are proved by hand; purple boxes with dashed borders use the case-checked @thm-big. Arrows carry silent cards and the families (green), the wastebasket (grey) or big hands (purple). @thm-any, for groups that may use any number of center cards, rests on the families, the wastebasket and @thm-big.],
 ) <fig-map>
 
-*Certificates for @thm-big.* The search emits one expression per base case. The checker enumerates the cases independently and parses expressions with Python’s own parser. It accepts only card values and the three operations. @lst-check shows the actual check on the value and leaves. It also rejects missing cases and duplicate records.
+*Certificates for @thm-big.* The search emits one expression per eligible hand at sizes seven and eight. The checker enumerates the cases independently and parses expressions with Python’s own parser. It accepts only card values and the three operations. @lst-check shows the actual check on the value and leaves. The checker also rejects missing cases and duplicate records.
 
 #figure(
   kind: raw,
-  caption: [Checking one witness for the seven- and eight-card bases.],
+  caption: [Checking a witness for the seven-card base or the eight-card cross-check.],
   wide(w: 5.4in)[#raw("def check(" + read("../verify_certs.py").split("def check(").last().split("def main(").first().trim(at: end), block: true, lang: "python")],
 ) <lst-check>
 

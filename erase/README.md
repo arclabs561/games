@@ -17,7 +17,7 @@ Erase is a make-ten card game for classrooms. It is Game 9 in *Math Fact Fluency
 [Should I take the obvious pair?](classroom.md) gives the printed-rule strategy,
 a five-round comparison, and the rule change that lets a zero absorb spare cards.
 
-Start with the classroom deal in the [print paper](paper/erase.pdf) or the [phone edition](paper/erase-phone.pdf). “Playing it for real” shows a solvable deal that defeats pairs-first play. “Big hands always make 10” proves the classification from two finite bases. “Is 10 special?” follows the target experiment to all forty cards. The [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
+Start with the classroom deal in the [print paper](paper/erase.pdf) or the [phone edition](paper/erase-phone.pdf). “Playing it for real” shows a solvable deal that defeats pairs-first play. “Big hands always make 10” proves the classification from the seven-card base. “Is 10 special?” follows the target experiment to all forty cards. The [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
 
 ## Rules as modeled
 
@@ -47,8 +47,8 @@ All results are exact. A row that names no reading of the rules is for the gener
 |---|---|---|
 | Deals stuck under the printed rules (pairs that sum to 10) | 96.02% | proved by hand<!--raw-typst  (@prop-pairs)-->, then counted over every deal (`count.py --pairs`) |
 | Deals stuck with addition only | 71.10% | exact count (`count.py --addition`) |
-| **Deals stuck with +, − and ×** | **12,362,536 of 2,530,881,913,560, about 1 in 204,722** | brute-force count (`count.py`); the classification<!--raw-typst  (@thm-class)--> is proved using the theorem on big hands, by induction from two checked base sizes |
-| Groups needed to clear a deal | one: the whole hand plus at most one center card | proved<!--raw-typst  (@thm-single)--> using the theorem on big hands<!--raw-typst  (@thm-big)-->, with 32,939 certified base cases |
+| **Deals stuck with +, − and ×** | **12,362,536 of 2,530,881,913,560, about 1 in 204,722** | brute-force count (`count.py`); the classification<!--raw-typst  (@thm-class)--> is proved using the theorem on big hands, by induction from the seven-card base |
+| Groups needed to clear a deal | one: the whole hand plus at most one center card | proved<!--raw-typst  (@thm-single)--> using the theorem on big hands<!--raw-typst  (@thm-big)-->, with 10,855 classified seven-card cases |
 | Stuck hands without a 0 | caught by a remainder argument, mod 3 or mod 4 | proved<!--raw-typst  (@thm-class)--> using the theorem on big hands |
 | Cards 1 to 10 only (40 cards) | 51,840 of 762,894,475,200 deals stuck, about 1 in 14.7 million | brute-force count (`count.py --no-zero`), and proved<!--raw-typst  (@prop-oneten)--> using the theorem on big hands |
 | With the four kings as wild cards | 12,362,536 of 7,456,416,121,440 deals stuck, about 1 in 603,146 | proved by hand: a deal with a wild card clears in one group<!--raw-typst  (@prop-wild)--> |
@@ -66,7 +66,7 @@ All results are exact. A row that names no reading of the rules is for the gener
 
 <!-- shared:checks -->
 
-- The remainder arguments, zero trick and induction on hand size have hand proofs. The induction reduces the big-hands theorem<!--raw-typst  (@thm-big)--> to seven and eight cards. `make_certs.py` emits 32,939 base witnesses. A separate parser in `verify_certs.py` checks their values, cards and coverage. `smt/statespace.py` checks the exceptional hand cannot make ten with all seven cards.
+- The remainder arguments, zero trick and induction on hand size have hand proofs. The induction reduces the big-hands theorem<!--raw-typst  (@thm-big)--> to seven cards. Its 10,855 cases include one exception, proved impossible by hand. `make_certs.py` retains 32,939 witnesses across seven and eight cards, so the older eight-card checks still run. A separate parser in `verify_certs.py` checks their values, cards and coverage. `smt/statespace.py` checks the exceptional hand cannot make ten with all seven cards.
 - `count.py` and `exact_play.py` independently count stuck deals under the printed rules, with addition, and with full arithmetic. The latter also scores running totals, capped group sizes and three ways of taking pairs on every legal hand and center. It checks the physical deal weights against the deck totals. `simulate.py` preserves five seeded comparisons.
 - `exact_variants.py` counts the hand-size and division rows, checks the congruence shapes against their residue tests, and produces the list of missed hands. `smt/z3_lemmas.py` checks the induction steps for the hand proofs. `smt/z3_programs.py` checks the ten impossible six-card hands.
 - For targets 1–30, `verify_targets.py` independently evaluates the original expression certificates through eleven cards. The C++20 counter in `deck_targets.cpp` reproduces those rows, then checks targets 1–131 through all 40 cards. Every larger hand either inherits a construction or has a modular obstruction.
@@ -95,7 +95,7 @@ The paper gives the full references.
 
 <!-- shared:open -->
 
-- Can the seven-card base of the big-hands theorem<!--raw-typst  (@thm-big)--> be proved by hand? Find a short reason why seven nonzero cards outside the two families make 10 using all their cards, apart from 1 6 6 7 7 7 7. The induction handles sizes nine through forty once the seven- and eight-card bases are known.
+- Can the seven-card base of the big-hands theorem<!--raw-typst  (@thm-big)--> be proved by hand? Find a short reason why seven nonzero cards outside the two families make 10 using all their cards, apart from 1 6 6 7 7 7 7. The induction handles sizes eight through forty from the seven-card base alone.
 
 <!-- /shared -->
 
@@ -110,8 +110,8 @@ python3 erase/count.py          # 12362536 2530881913560 1 in 204,722 (about 35 
 python3 erase/count.py --pairs  # 2430260556960 2530881913560 96.02% (a second)
 python3 erase/count.py --addition   # 1799426861128 2530881913560 71.10% (about 2 min)
 python3 erase/count.py --alone  # 42060 38320568 1 in 911: hands with no center cards (about 10 s)
-python3 erase/make_certs.py     # writes seven- and eight-card base certificates
-python3 -O erase/verify_certs.py  # all 32,939 base cases certified
+python3 erase/make_certs.py     # seven-card base and eight-card cross-check
+python3 -O erase/verify_certs.py  # all 32,939 cases certified
 python3 erase/simulate.py       # seeded comparison runs, 30,000 deals each (about 4 min)
 python3 erase/report.py exact_play variants make_ten hand_features  # rule variants and source tables
 python3 erase/report.py whole_deck  # targets 1–131, all 40 cards

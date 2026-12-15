@@ -1,6 +1,7 @@
-"""Independent checker for the big-hands theorem (Theorem 15 of the paper). Shares no code with the search.
+"""Independent checker for the big-hands theorem. Shares no code with the search.
 
-Theorem. The base cases use 7 or 8 nonzero cards (values 1..10, at most four of
+The archive covers the seven-card base and a separate eight-card check.
+Cases use 7 or 8 nonzero cards (values 1..10, at most four of
 each), in neither the 3-family (all multiples of 3) nor the 4-family (no 2, 6 or 10,
 at most one odd card). Such a multiset M makes 10 using every card, except M = {1,6,6,7,7,7,7},
 which makes 10 with a sub-collection.
@@ -52,7 +53,7 @@ def check(m, cert):
 
 def main(path):
     # Older archives have sizes 9–11 as well. Check every supplied witness and
-    # require complete coverage of every supplied layer in addition to both bases.
+    # require complete coverage for sizes 7 and 8 and every extra layer supplied.
     seen = set()
     sizes = {7, 8}
     with gzip.open(path, "rt") as f:

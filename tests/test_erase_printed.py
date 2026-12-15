@@ -1,6 +1,7 @@
 """Printed-rule scores, physical deal weights, and the classroom counterexample."""
 
 import json
+import random
 import re
 from collections import Counter
 from fractions import Fraction
@@ -122,3 +123,37 @@ def test_exception_and_modular_obstructions_by_independent_moves():
         for hand in combinations_with_replacement((1, 4, 8), n):
             if hand.count(1) <= 1:
                 assert all(v % 2 or v % 4 == 0 for v in finals(hand))
+
+
+def test_reduction_lifts_every_size_through_the_full_deck():
+    rng = random.Random(1741)
+    deck = [v for v in range(1, 11) for _ in range(4)]
+    for size in range(8, 41):
+        for _ in range(25):
+            hand = tuple(sorted(rng.sample(deck, size)))
+            if verify_certs.in_families(hand):
+                continue
+            remainder = hand
+            while len(remainder) > 7:
+                smaller, a, b = hand_constructions.reduce_hand(remainder)
+                expected = Counter(remainder)
+                expected.subtract((a, b))
+                expected[b - a] += 1
+                assert Counter(smaller) == +expected
+                assert len(smaller) == len(remainder) - 1
+                assert 1 <= min(smaller) <= max(smaller) <= 10
+                assert max(Counter(smaller).values()) <= 4
+                assert not verify_certs.in_families(smaller)
+                assert smaller != hand_constructions.EXCEPTION
+                remainder = smaller
+            # The separate parser checks the expanded expression's value and every leaf.
+            verify_certs.check(hand, {"uses": "all", "expr": hand_constructions.whole_hand(hand)})
+
+
+def test_smallest_distinct_free_values_avoid_a_fifth_copy():
+    hand = (1, 1, 1, 1, 2, 3, 4, 6)
+    # The superficially harmless replacement 4-3 would introduce a fifth one.
+    smaller, a, b = hand_constructions.reduce_hand(hand)
+    assert (a, b) == (1, 3)
+    assert smaller == (1, 1, 1, 2, 2, 4, 6)
+    verify_certs.check(hand, {"uses": "all", "expr": hand_constructions.whole_hand(hand)})

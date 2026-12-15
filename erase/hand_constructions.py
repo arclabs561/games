@@ -239,6 +239,15 @@ def seven(h):
 
 
 def reduce_hand(h):
+    """Reduce a legal nonzero hand of at least eight cards outside both families.
+
+    Reserve witnesses against the two modular obstructions. Of the remaining
+    cards, take the two smallest distinct values a < b and substitute b-a.
+    Four existing copies of b-a would include an unreserved one. It cannot
+    be smaller than a or lie strictly between a and b. If b-a equals a,
+    removing a makes room. The classroom note gives the exception repair.
+    """
+
     def replace(a, b):
         rest = list(h)
         rest.remove(a)
@@ -256,6 +265,17 @@ def reduce_hand(h):
         assert 7 in free
         a, b = sorted((7, next(x for x in free if x != 7)))
     return replace(a, b), a, b
+
+
+def whole_hand(h):
+    """Lift the seven-card construction through positive-difference reductions."""
+    if len(h) == 7:
+        return seven(h)
+    smaller, a, b = reduce_hand(h)
+    expression = whole_hand(smaller)
+    expression, count = re.subn(rf"\b{b - a}\b", f"({b}-{a})", expression, count=1)
+    assert count == 1
+    return expression
 
 
 def main():
