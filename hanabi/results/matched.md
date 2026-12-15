@@ -33,13 +33,36 @@ one. For the second question we first average all human scores on each order.
 | Two | 1,858 | 1,328 | 23.37 | 23.69 |
 | Three | 1,221 | 480 | 23.25 | 23.97 |
 
-The lead changes hands. Repeats occur entirely in the two training files.
+The lead changes hands. **How many repeats does that take?** Give each order
+one ticket per game, up to a common limit. Every ticket carries that order's
+average over *all* its plays. We only change the weight. A limit of one gives
+the last column. A limit of 65 gives the column before it.
+
+| Ticket limit per order | Two players | Three players |
+|---|---:|---:|
+| 29 | 23.368 | 23.370 |
+| 30 | 23.368 | 23.365 |
+
+The two-player side stops moving at 28. Only four three-player orders earn
+the 30th ticket. They were played 37, 43, 56 and 65 times. Those four new
+tickets average 21.81, enough to pull the three-player mean just below
+the two-player mean. [Checking all 65 limits](../../tests/test_hanabi_matched.py)
+with exact fractions finds just this one reversal. The extra digits show
+where these records cross. They say nothing about the precision of a
+prediction for new games.
+
+Repeats occur entirely in the two training files.
 Even within those files alone the lead changes. Each has 1,000 games. Two
 players lead 23.101 to 23.048 per game. Three lead 23.79 to 23.72 across
 259 and 470 orders respectively. Each validation order occurs once and none
 appears in training for its player count. Player mix, selection of games and
 the reason an order recurs remain unknown. Neither average measures the
 effect of adding a third player.
+
+Try the same change of viewpoint with [Drive Ya Nuts](../../drive_ya_nuts/README.md#how-lucky-was-the-designer).
+Among uniformly chosen solvable sets, 78.56% have a unique solution.
+Among uniformly chosen completed arrangements, 60.92% do. A puzzle with
+ten solutions gets ten chances to be picked that way.
 
 ## Can a clue do two jobs?
 

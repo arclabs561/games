@@ -59,6 +59,8 @@ The last method gives a set with ten solutions ten tickets in the draw. A set wi
 
 For the real puzzle, all three fractions have numerator 3,180,020,160. Their denominators are 59,487,568,920 sets, 4,048,011,480 solvable sets and 5,220,000,960 completed arrangements. These count rotations of the whole board once and use distinct nuts throughout. [`sampling.py`](sampling.py) derives the denominators from the exact table and writes [`sampling.json`](sampling.json). Tests check both the table and the three-set example. None of these drawing rules is established as the manufacturer's method.
 
+The same choice changes who leads in [Hanabi](../hanabi/results/matched.md#how-many-times-should-this-deck-count). A deck order played 65 times gets 65 tickets if you draw a game, one if you draw an order. Here we know why a puzzle gets extra tickets. In the Hanabi records we can count the repeats but cannot tell why people replayed those decks.
+
 ![A bar chart on a log scale of the number of sets by their number of solutions, from 0 to 20. The bar for 0 is highest at 93.195%, the bar for 1, in orange, is 5.346%, and the bars fall by about a factor of ten every three solutions.](figures/distribution.svg)
 
 *How many solutions a set of seven distinct nuts has (`exact_counts.csv`). Note the log scale: sets with one solution, like the original, outnumber all the sets with more.*

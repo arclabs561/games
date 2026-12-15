@@ -1,7 +1,8 @@
 """Does each player learn only what the clue can convey?"""
 
 import json
-from collections import Counter
+from collections import Counter, defaultdict
+from fractions import Fraction
 
 from hanabi.humans import GAMES_FILE, read_games
 from hanabi.information import InfoTeam, play_info_game
@@ -125,3 +126,28 @@ def test_paired_scores_use_one_vote_per_distinct_deck():
     assert two["human_per_game"] > three["human_per_game"]
     assert two["human_per_deck"] < three["human_per_deck"]
     assert h5() == summary["h5"]
+
+
+def test_only_four_orders_gain_the_ticket_that_reverses_the_lead():
+    rows = json.loads((OUT / "matched-rows.json").read_text())
+    scores = {(g["players"], g["game_id"]): g["score"] for g in read_games(OUT / GAMES_FILE)}
+    averages = {}
+    for n in (2, 3):
+        groups = defaultdict(list)
+        for game, order, *_ in rows[str(n)]:
+            groups[order].append(scores[n, game])
+        tickets = [(len(v), Fraction(sum(v), len(v))) for v in groups.values()]
+        if n == 2:
+            assert max(count for count, _ in tickets) == 28
+        else:
+            assert sorted(count for count, _ in tickets if count >= 30) == [37, 43, 56, 65]
+            extra = sum(value for count, value in tickets if count >= 30) / 4
+            assert round(float(extra), 2) == 21.81
+        for limit in range(1, 66):
+            total = sum(min(limit, count) * value for count, value in tickets)
+            averages[n, limit] = total / sum(min(limit, count) for count, _ in tickets)
+    for limit in range(1, 66):
+        difference = averages[3, limit] - averages[2, limit]
+        assert difference > 0 if limit <= 29 else difference < 0
+    for n, limit, rounded in ((2, 29, "23.368"), (3, 29, "23.370"), (3, 30, "23.365")):
+        assert f"{float(averages[n, limit]):.3f}" == rounded
