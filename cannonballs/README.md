@@ -48,6 +48,19 @@ Exact unless marked.
 
 <!-- /shared -->
 
+## Two piles of 100
+
+On a 4 by 11 base the layers hold 44, 30, 18 and 8 balls. On a 5 by 8 base they hold 40, 28, 18, 10 and 4. Both spread out to the same 10 by 10 square. Could two piles with four and five layers each give a square if the bases had the **same difference** between their sides?
+
+Call that difference c. One more column on the base adds one column to each layer. Four layers gain 4 + 3 + 2 + 1 = 10 balls. Five gain 15. Start at c = 0 and the two totals are therefore 30 + 10c and 55 + 15c.
+
+- A square divisible by 10 has a side divisible by both 2 and 5. Write its side as 10s. Four layers work exactly when c = 10s² − 3 for a positive integer s.
+- For five layers the side must be 5t. Solving gives c = (5t² − 11)/3. This is a nonnegative integer exactly when t is at least 2 and is not divisible by 3, since squares leave remainder 0 or 1 modulo 3.
+
+The first choices, s = 1 and t = 2, give the two piles of 100. But **no gap works for both**. Equating the formulas gives 30s² + 2 = 5t². The left side leaves remainder 2 on division by 5, the right side 0.
+
+A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. The 7/12 result above counts short sides for which *some* length works. Fixing the gap asks a different question.
+
 ## Where the count lands
 
 ![How many balls each square pile of 1 to 60 layers is from the nearest square, on a log scale; only 1 and 24 are exactly squares, on their own row, and 2, 47 and 48 are one ball away](gaps.svg)

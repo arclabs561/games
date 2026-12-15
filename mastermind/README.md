@@ -94,6 +94,29 @@ The search tries every code as a guess, including codes ruled out by the replies
 
 **Larger games.** How the number of guesses grows with the number of pegs n and colors k is a different question, studied with asymptotic bounds. Each reply is one of at most (n + 1)<sup>2</sup> pairs, so any strategy needs at least about n log k / (2 log(n + 1)) guesses. V. Chvátal, "Mastermind", *Combinatorica* 3 (1983), showed that for k up to n<sup>1−ε</sup>, with ε > 0 fixed, random guesses determine the code within a constant factor of that bound, and that n colors need at most of order n log n guesses. B. Doerr, C. Doerr, R. Spöhel and H. Thomas, ["Playing Mastermind with many colors"](https://doi.org/10.1145/2987372), *J. ACM* 63 (2016), lowered that to order n log log n for k = n, using black pegs only. They also showed that any strategy fixed in advance needs order n log n. The known lower bound for k = n is of order n. These bounds hide constants and say nothing about four pegs and six colors; there only the exact search answers. (Chvátal's statements are given here as Doerr et al. summarize them; his paper was not read.)
 
+## Why guess something already ruled out?
+
+Follow the five-guess tree through guesses 1123, 1415 and 1256. Suppose each reply is one peg right in place and one right in color only. There are then six possible secrets. Try the impossible guess 1161 and compare its replies:
+
+| Secret | Right in place | Right in color only |
+|---|---:|---:|
+| 1364 | 2 | 0 |
+| 1634 | 1 | 1 |
+| 1661 | 3 | 0 |
+| 2453 | 0 | 0 |
+| 3155 | 1 | 0 |
+| 6116 | 1 | 2 |
+
+Every reply is different. Guess four cannot win, but it identifies the secret, so guess five wins. There are 58 guesses with this property among all 1,296 codes. None of the six surviving candidates has it. A candidate guess can win immediately on one secret, but on another reply it leaves at least two secrets for the last turn. At this position, preserving the five-guess guarantee requires a guess already ruled out.
+
+This is a finite experiment that the reader can check. Score each candidate against the other five and look for repeated replies. [`curiosities.py`](curiosities.py) checks all 1,296 guesses, follows the stored tree to this position and writes [`results/curiosities.json`](results/curiosities.json). The tests replay that calculation.
+
+## Who pays the extra guess?
+
+The totals differ by one guess, but 27 secrets take different numbers of guesses in the two stored trees. The five-guess guarantee saves two guesses for one secret and one for twelve. It costs one extra guess for thirteen secrets and two for one. The other 1,269 secrets take the same number of guesses. Thus one extra guess in total is a redistribution of effort across secrets.
+
+That comparison assumes every secret is equally likely. Secret 5343 takes six guesses in the best-average tree and four in the five-guess tree. Give that secret twice the probability of each other secret, keeping the two trees fixed. Their weighted totals become 5,631 and 5,630 over 1,297 units of probability. The tree with the guarantee now also has the better average. This does not solve the optimization problem for the changed probabilities. It shows why an average-optimal strategy must name its distribution of secrets.
+
 ## How well do these strategies crack Fallout 3 terminals?
 
 On large screens of short words, the best play cracks 92.5% within four attempts; minimax and expected size fall 5.0 and 4.4 points short of it. From Average level up they come within 0.05 points.

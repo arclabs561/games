@@ -3,6 +3,7 @@
 import random
 from fractions import Fraction
 from itertools import combinations
+from math import comb
 
 import pytest
 
@@ -129,6 +130,19 @@ def test_triplet_free_sets():
     assert counts[:6] == [chance.triplet_free_formula(k) for k in range(6)]
     assert counts[8] == 7**5 - 7**2 and counts[9] == 0  # conics; no nine
     assert counts[7] == 8 * counts[8]
+    box = chance.triplet_free_counts(chance.deck_55())
+    for k in range(10):
+        assert Fraction(box[k], comb(55, k)) == Fraction(counts[k], comb(57, k))
+    # Independently list every good eight. A duplicate seven would have two extensions.
+    eights = chance.triplet_free_sets(chance.PLANE, 8)
+    sevens = {hand - {card} for hand in eights for card in hand}
+    assert len(sevens) == 8 * len(eights) == counts[7] == 134064
+    missing = {0, 1}
+    in_box = sum(hand.isdisjoint(missing) for hand in sevens)
+    extendible = 8 * sum(hand.isdisjoint(missing) for hand in eights)
+    assert in_box == box[7] == 102900 and extendible == 8 * box[8] == 98784
+    assert Fraction(in_box - extendible, in_box) == Fraction(1, 25)
+    assert Fraction(extendible, in_box * 48) == Fraction(1, 50)
     # For odd q the q + 1 card sets are the conics; for q = 4 there are 168 hyperovals.
     assert chance.triplet_free_sets(plane.projective_plane(5), 6) == chance.conics(5)
     pg5 = chance.triplet_free_counts(plane.projective_plane(5), kmax=7)

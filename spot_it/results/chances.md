@@ -1,6 +1,6 @@
 # What are the chances in the game?
 
-Exact chances for draws from the 57-card and 55-card decks, and the Triplet counts. Moved unchanged from the [Spot It README](../README.md), which keeps the short answers. Lemmas 1 to 3 and Theorem 4 are in [proofs.md](proofs.md); the cited works are listed under Sources in the README.
+Exact chances for draws from the 57-card and 55-card decks, and the Triplet counts. The [Spot It README](../README.md) gives the short answers. Lemmas 1 to 3 and Theorem 4 are in [proofs.md](proofs.md); the cited works are listed under Sources in the README.
 
 
 All of these are exact, from counting cards of the plane of order 7 (`chance.py`).
@@ -27,3 +27,22 @@ The counts of k-card sets with no symbol on three cards, for k = 0 to 9, by exha
 | 55 cards | 1 | 55 | 1,485 | 23,373 | 202,566 | 779,688 | 874,650 | 102,900 | 12,348 | 0 |
 
 For up to five cards the 57-card counts match a count by hand (57 · 56 · 49 · 36 · 20 / 5! for five). The 8-card count equals q⁵ − q², the number of conics of the plane of order q = 7. The 7-card count is eight times it: two conics share at most four points, so the seven-card subsets of the 16,758 sets of eight are all different, and the code confirms that they are all 134,064 sets of seven. The 55-card counts were computed for two different pairs of removed cards and agree. The symmetries of the plane take any pair of cards to any other, a standard fact, so every pair gives the same counts.
+
+## Can you tell two cards are missing?
+
+Deal seven cards with no symbol on three of them. Can you choose an eighth that keeps it that way?
+
+- **Full deck.** Always, in exactly one way. Each of the 16,758 good eights contains eight sevens. Two eights cannot share a seven, by the conic argument above. That accounts for all 134,064 sevens.
+- **Box with two cards missing.** Of 102,900 good sevens, only 8 × 12,348 = 98,784 still have their eighth card. The other 4,116 are stuck. That is exactly one hand in 25.
+
+Now **draw** the eighth card instead of choosing it. In the full deck your one useful card is among 50. In the box, 24 times out of 25 it is among 48, and the other time it is gone. Multiply 24/25 by 1/48. The chance is **1/50 in both decks**. A player who can look through the remaining cards will notice a difference that a player drawing blind cannot see in the average.
+
+### Why the coincidences keep happening
+
+Erase the names of the pictures but keep track of which pictures match. Every pattern among a fixed number of randomly drawn cards, up to 55, has the same probability in both decks. This includes a triplet, the absence of any triplet, and the entire arrangement of matches within the draw.
+
+First take out two cards *at random*, then draw your hand. Shuffle the full deck and set aside the first two cards face down. Taking the next seven is as good as taking the first seven. The argument works for any hand size that fits.
+
+Why does it work for **any particular** pair missing from the box? In the [plane construction](constructions.md), read cards as points by duality. Two distinct points are represented by independent vectors of three coordinates modulo 7. Complete them to a basis. Do the same for the pair you want them to become. The invertible linear map carrying the first basis to the second carries lines to lines, so it renames the cards and symbols without disturbing a single match. Every pair of deletions therefore gives the same answer as the random pair.
+
+Three deletions break the argument. No renaming can carry three cards with one common symbol to three with three different pairwise matches. The two different fractions for three deletions above are the first place to look. And asking about a **named** picture, or about what remains outside the hand, breaks the symmetry even earlier.

@@ -76,6 +76,8 @@ The symbol counts of an actual box are therefore not checked against a card list
 
 ## What are the chances in the game?
 
+Deal seven cards with no symbol on three of them. In the full deck you can always choose an eighth that keeps it that way. In the box, one such hand in 25 leaves you stuck. Draw the eighth at random and your chance is exactly 1/50 either way. [Why do the odds agree?](results/chances.md#can-you-tell-two-cards-are-missing)
+
 All of these are exact, from counting cards of the plane of order 7 (`chance.py`). Removing up to two cards leaves the three-card chance at exactly 6/55. Nine cards always contain a triplet, by the dual of Bose's 1947 parity argument, so the table of the mini-game Triplet never stalls while nine cards are out. The 16,758 sets of eight with no triplet are exactly the conics, as Segre's theorem says they must be. The full table, the counts for every number of cards and the arguments are in [chances.md](results/chances.md).
 
 | Question | 57 cards | 55 cards |

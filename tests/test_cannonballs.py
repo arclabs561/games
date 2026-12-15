@@ -26,6 +26,16 @@ def test_formulas_count_the_balls_that_are_built(n):
         assert piles.oblong(n, b) == sum(p * q for p, q in piles.layer_sizes_oblong(n, b))
 
 
+def test_four_and_five_layer_squares_by_gap():
+    four = {10 * s**2 - 3 for s in range(1, 101)}
+    five = {(5 * t**2 - 11) // 3 for t in range(2, 101) if t % 3}
+    assert four.isdisjoint(five)
+    for gap in range(10001):
+        assert lucas.is_square(piles.oblong(4, 4 + gap)) == (gap in four)
+        assert lucas.is_square(piles.oblong(5, 5 + gap)) == (gap in five)
+    assert 2 not in four | five and piles.oblong(7, 9) == 14**2
+
+
 def test_hand_examples():
     # 1 + 4 + 9 + 16 = 30; the triangle of side 4 is a bowling rack of 10 pins
     assert piles.pyramid(4) == 30 and piles.triangular(4) == 10 == piles.tetrahedral(3)
