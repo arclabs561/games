@@ -9,7 +9,7 @@ Questions about games and puzzles, answered with code.
 | **Chess** | When does a new blitz rating lose its question mark? Of 963 Lichess newcomers followed for at least 30 games, 960 crossed the estimated cutoff. Among those 960 the median was 11 games. | [`chess_ratings/`](chess_ratings) |
 | **Codenames** | Can you guess what someone else picked? Given the clue and the words left on the board, gpt-oss-120b matched the player on 358 of 551 single-pick turns in 68 held-out games. | [`codenames/`](codenames) |
 | **Drive Ya Nuts** | The seven original nuts fit together in exactly one way. Among all solvable sets of seven distinct nuts, about 79% also have a unique solution. The search counts every arrangement. | [`drive_ya_nuts/`](drive_ya_nuts) |
-| **Egyptian Ratscrew** | Deal nine particular cards and slap every pair or sandwich. Either player can win the first slap, yet neither can ever win the game. A short proof follows both outcomes back to the same position up to renaming. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
+| **Egyptian Ratscrew** | Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
 | **Erase** | Can every deal make ten? Even allowing addition, subtraction and multiplication, an exact count leaves 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. | [`erase/`](erase) |
 | **EV Nova** | Buy Equipment at Port Kane and sell it at Altia. Bring Medical Supplies back. The round trip pays 217 credits per ton per jump. Two routes tie it at the start of EV Nova 1.1.1, counting jumps with one landing per system visit. | [`ev_nova/`](ev_nova) |
 | **FreeCell** | Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses. | [`freecell/`](freecell) |
@@ -31,7 +31,7 @@ Each folder's README gives the rest of its results, its files and how to run the
 
 In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
 
-For a single offline copy, `just reader` builds `dist/notebooks.html` from the saved outputs. Send that file to a reader. It opens in a browser, with the code folded away and the figures, formulas and four related readings included.
+For a single offline copy, `just reader` builds `dist/notebooks.html` from the saved outputs. It opens in a browser, with the code folded away and the figures, formulas and related readings included.
 
 **Papers.** The phone editions use narrower pages. Both sizes come from the same Typst sources.
 
