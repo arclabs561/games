@@ -1,0 +1,138 @@
+{
+  "analysis_commit": "0280805821262f860f96d707d956d3c9b99ca3fc",
+  "arms": {
+    "replicate": {
+      "battles": 78120,
+      "checks": {
+        "agree": 217589,
+        "choice_errors": 0,
+        "stat_problems": 0
+      },
+      "commit": "9de83cc0bf37c776ad3380bf84c1f3109e1afe10",
+      "flagged_battles": [],
+      "pairs": 1953,
+      "sources": [
+        {
+          "bytes": 4549530,
+          "path": "runs/P2-replicate/44824691419/seed-1/battles-1.json",
+          "sha256": "b861568402a9be897b6cc6bdc2b4cb640d245010c79b72f6db6bcfd6b90082a9"
+        },
+        {
+          "bytes": 4549843,
+          "path": "runs/P2-replicate/44824691419/seed-2/battles-2.json",
+          "sha256": "8f557cabb452044aa83987e08d3726516b01e9ed89a4a5e912e024ee73265072"
+        },
+        {
+          "bytes": 4551588,
+          "path": "runs/P2-replicate/44824691419/seed-3/battles-3.json",
+          "sha256": "37426fd0f1f9bb92b333bea9b17bd4c0fa352bc05a91829590f9176d14cd1b18"
+        },
+        {
+          "bytes": 4552058,
+          "path": "runs/P2-replicate/44824691419/seed-4/battles-4.json",
+          "sha256": "3e11708120672fa436785bd4e8871fd422c63a4cf38aad2e4e0579a95db908f3"
+        }
+      ]
+    },
+    "strength": {
+      "battles": 2520,
+      "checks": {
+        "agree": 8387,
+        "choice_errors": 0,
+        "stat_problems": 0
+      },
+      "commit": "aa35caba03776a57f5c0844a6dca62772b8e1530",
+      "flagged_battles": [],
+      "pairs": 63,
+      "sources": [
+        {
+          "bytes": 585980,
+          "path": "runs/P2-strength/44824699683/battles-1.json",
+          "sha256": "e88d22e0a03c009c9fbea8c604c70a3c96383cb81e37ac78a66e5d47f6b274ef"
+        }
+      ]
+    },
+    "switch": {
+      "battles": 78120,
+      "checks": {
+        "agree": 229818,
+        "choice_errors": 0,
+        "differ": 5,
+        "differ:garchomp:earthquake:hatterene": 4,
+        "differ:kingambit:kowtow-cleave:slowking-galar": 1,
+        "stat_problems": 0
+      },
+      "commit": "ab31a1a7fc676c8869d88e530a06617393bc311f",
+      "flagged_battles": [
+        {
+          "checks": {
+            "agree": 1,
+            "differ": 1,
+            "differ:kingambit:kowtow-cleave:slowking-galar": 1
+          },
+          "key": "p2-switch-11-62-0",
+          "winner": "p1"
+        },
+        {
+          "checks": {
+            "agree": 4,
+            "differ": 1,
+            "differ:garchomp:earthquake:hatterene": 1
+          },
+          "key": "p2-switch-34-60-36",
+          "winner": "p1"
+        },
+        {
+          "checks": {
+            "agree": 4,
+            "differ": 1,
+            "differ:garchomp:earthquake:hatterene": 1
+          },
+          "key": "p2-switch-34-60-13",
+          "winner": "p2"
+        },
+        {
+          "checks": {
+            "agree": 3,
+            "differ": 1,
+            "differ:garchomp:earthquake:hatterene": 1
+          },
+          "key": "p2-switch-34-60-22",
+          "winner": "p1"
+        },
+        {
+          "checks": {
+            "agree": 5,
+            "differ": 1,
+            "differ:garchomp:earthquake:hatterene": 1
+          },
+          "key": "p2-switch-34-60-27",
+          "winner": "p2"
+        }
+      ],
+      "pairs": 1953,
+      "sources": [
+        {
+          "bytes": 4493049,
+          "path": "runs/P2-switch/44824695539/seed-1/battles-1.json",
+          "sha256": "390ef8070eac3d3b4a467424401d8172d494f5c6542efdcb959109729384db0f"
+        },
+        {
+          "bytes": 4493069,
+          "path": "runs/P2-switch/44824695539/seed-2/battles-2.json",
+          "sha256": "6239b0d42551ade60878667bea166e05bb26fbf1c8d1e68a11f55270729b9dcc"
+        },
+        {
+          "bytes": 4495453,
+          "path": "runs/P2-switch/44824695539/seed-3/battles-3.json",
+          "sha256": "2c8719348ea06af8973a7f829950481df94d6e04c7ff94967554efb492b8b37b"
+        },
+        {
+          "bytes": 4494950,
+          "path": "runs/P2-switch/44824695539/seed-4/battles-4.json",
+          "sha256": "bfd8262b7d34f2a4b362aee8550953455f1365835800a58ab81c846f2d795275"
+        }
+      ]
+    }
+  }
+}

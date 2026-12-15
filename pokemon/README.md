@@ -79,6 +79,8 @@ On Smogon's Gen 9 OU ladder, counting the available Pokémon and forms of each t
 
 No single team is best at any level of detail. The pool is the 40 most used Pokémon of `gen9ou`, each with one fixed set of one ability and four damaging moves. Five levels compute a one-on-one matchup from types alone up to the Showdown simulator, and a team scores against another by perfect switching. Each level's team game has a mixed equilibrium, and what it mixes changes as the model gets more detailed. Primarina survives every level; the Pokémon players use most do not appear until full battles. Detail, with every figure: [team-study.md](results/team-study.md) and [teams.md](results/teams.md).
 
+The [archived switching study](results/p2.md) tests the same 63 teams with voluntary switching. The published full-battle mixture is easier to exploit by 0.232 payoff units (95% interval 0.101 to 0.349), though five damage-check disagreements remain unresolved. Separately, the fixed challenger that won 77.6% against the simulated-duel mixture wins 75.2% in the archived damage-only replicate and 70.6% with switching. Those latter comparisons are exploratory archival checks.
+
 | Level | Ranking share of M | Teams in the equilibrium | The six most used, against it |
 |---|---:|---:|---:|
 | 1. Types | 12.7% | 3 | −0.240 |
@@ -117,7 +119,7 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 
 - **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](results/games.md) rule out duplicating reversed pairs as the explanation.
 - **Weighted scores.** Weighting the notebook's sums by Showdown usage would change which typings and Pokémon rank first.
-- **Sets beyond damage.** Setup moves, recovery, hazards, items, Terastallization, and a policy that switches by choice. The six most used Pokémon do far better in full battles than under perfect switching.
+- **Sets beyond damage.** Setup moves, recovery, hazards, items and Terastallization. The [archived P2 study](results/p2.md) adds voluntary switching, with five unresolved damage-check disagreements. The six most used Pokémon do far better in full battles than under perfect switching.
 - **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium.
 - **Level 4 played out**, through six-against-six battles with the level-5 policy, to separate perfect switching from Showdown's mechanics; and **a larger pool** of 60 or 80 Pokémon.
 - **Emerald Kaizo encounters.** How often each species appears, and the generator's timing.

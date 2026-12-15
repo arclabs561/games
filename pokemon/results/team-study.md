@@ -66,3 +66,11 @@ The equilibrium of the 63-team matrix is unique, on 15 teams. The heaviest team 
 [`results/teams.md`](teams.md) has every table of the study.
 
 **Simulator and license.** Pokémon Showdown is MIT-licensed (its `LICENSE` at the pinned commit). poke-env is also MIT (its `LICENSE` on GitHub and on PyPI, version 0.17.0), but it plays through a server, which picks each battle's random seed. The battles here use Showdown's own battle stream instead (`teams_showdown.js`), which takes a seed per battle, so every battle can be rerun.
+
+## Archived switching comparison
+
+[P2](p2.md) compares this fixed full-battle equilibrium against two new matrices
+from archived runs. Switching raises its exploitability by 0.232 payoff units
+(95% interval 0.101 to 0.349). Five damage-check disagreements in the switching
+arm remain unresolved. The same note separately checks the fixed 77.6%
+challenger against the simulated-duel mixture.

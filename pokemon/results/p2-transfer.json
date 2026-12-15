@@ -1,0 +1,43 @@
+{
+  "arms": {
+    "replicate": {
+      "payoff": 0.503692,
+      "payoff_interval": [
+        0.423778,
+        0.583031
+      ],
+      "score": 0.751846
+    },
+    "switch": {
+      "payoff": 0.411761,
+      "payoff_interval": [
+        0.306908,
+        0.51595
+      ],
+      "score": 0.705881
+    }
+  },
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 0,
+    "unit": "battle within pair, independent arms"
+  },
+  "challenger": 2,
+  "pokemon": [
+    "raging-bolt",
+    "iron-treads",
+    "ting-lu",
+    "zapdos",
+    "moltres",
+    "primarina"
+  ],
+  "selection_payoff": 0.551628,
+  "selection_score": 0.775814,
+  "switch_minus_replicate": {
+    "interval": [
+      -0.222964,
+      0.040634
+    ],
+    "payoff": -0.091931
+  }
+}
