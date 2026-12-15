@@ -1,0 +1,185 @@
+{
+  "opponent_rd": 60.0,
+  "all_records": [
+    {
+      "gap_days": 1,
+      "horizon": 10,
+      "records": 59049,
+      "first_crossing": {
+        "10": 59049
+      },
+      "uncrossed": 0,
+      "rd_at_first_crossing": [
+        109.91966783998123,
+        109.92123583958639
+      ],
+      "hours_until_return": [
+        7.938789394163223,
+        8.12566248624064
+      ]
+    },
+    {
+      "gap_days": 7,
+      "horizon": 11,
+      "records": 177147,
+      "first_crossing": {
+        "11": 177147
+      },
+      "uncrossed": 0,
+      "rd_at_first_crossing": [
+        109.89836120308789,
+        109.91174523064207
+      ],
+      "hours_until_return": [
+        8.895289168145517,
+        10.284704303542416
+      ]
+    }
+  ],
+  "fixed_volatility": {
+    "1": {
+      "postgame_limit_without_floor": 50.35392776063695,
+      "pregame_limit_without_floor": 50.871567367829286,
+      "max_gap_to_cross": 24.699339414501157,
+      "max_gap_to_stay_below": 20.346793594640374
+    },
+    "7": {
+      "postgame_limit_without_floor": 81.21821787587864,
+      "pregame_limit_without_floor": 83.44571405223124,
+      "max_gap_to_cross": 24.699339414501157,
+      "max_gap_to_stay_below": 20.346793594640374
+    },
+    "21": {
+      "postgame_limit_without_floor": 105.8364440423126,
+      "pregame_limit_without_floor": 110.9131088906118,
+      "max_gap_to_cross": 24.699339414501157,
+      "max_gap_to_stay_below": 20.346793594640374
+    },
+    "25": {
+      "postgame_limit_without_floor": 110.31624312867483,
+      "pregame_limit_without_floor": 116.10181581882622,
+      "max_gap_to_cross": 24.699339414501157,
+      "max_gap_to_stay_below": 20.346793594640374
+    },
+    "30": {
+      "postgame_limit_without_floor": 115.17982470991902,
+      "pregame_limit_without_floor": 121.81273244736023,
+      "max_gap_to_cross": 24.699339414501157,
+      "max_gap_to_stay_below": 20.346793594640374
+    }
+  },
+  "repeated_records": {
+    "0": {
+      "win_loss": {
+        "game": 10,
+        "elapsed_days": 0,
+        "rd": 109.20343587359139,
+        "volatility": 0.08995263646856022
+      },
+      "draws": {
+        "game": 10,
+        "elapsed_days": 0,
+        "rd": 109.20343587359139,
+        "volatility": 0.08981234725864715
+      }
+    },
+    "1": {
+      "win_loss": {
+        "game": 10,
+        "elapsed_days": 9,
+        "rd": 109.9210395761664,
+        "volatility": 0.08995254339941286
+      },
+      "draws": {
+        "game": 10,
+        "elapsed_days": 9,
+        "rd": 109.91966783998123,
+        "volatility": 0.08981250179253338
+      }
+    },
+    "7": {
+      "win_loss": {
+        "game": 11,
+        "elapsed_days": 70,
+        "rd": 109.9100696072918,
+        "volatility": 0.08994852462129702
+      },
+      "draws": {
+        "game": 11,
+        "elapsed_days": 70,
+        "rd": 109.89836120308789,
+        "volatility": 0.08979130330356623
+      }
+    },
+    "14": {
+      "win_loss": {
+        "game": 13,
+        "elapsed_days": 168,
+        "rd": 109.56251121185356,
+        "volatility": 0.08994076888602473
+      },
+      "draws": {
+        "game": 13,
+        "elapsed_days": 168,
+        "rd": 109.52960194285508,
+        "volatility": 0.08974845594315073
+      }
+    },
+    "21": {
+      "win_loss": {
+        "game": 18,
+        "elapsed_days": 357,
+        "rd": 109.32503915598551,
+        "volatility": 0.08992218979147885
+      },
+      "draws": {
+        "game": 17,
+        "elapsed_days": 336,
+        "rd": 109.98567058002448,
+        "volatility": 0.08966225323594636
+      }
+    },
+    "24": {
+      "win_loss": {
+        "game": 25,
+        "elapsed_days": 576,
+        "rd": 109.90272648371594,
+        "volatility": 0.08989695747274268
+      },
+      "draws": {
+        "game": 24,
+        "elapsed_days": 552,
+        "rd": 109.89856945798883,
+        "volatility": 0.08950997367948182
+      }
+    },
+    "25": {
+      "win_loss": {
+        "game": 158,
+        "elapsed_days": 3925,
+        "rd": 109.99955581308053,
+        "volatility": 0.08943781869758248
+      },
+      "draws": {
+        "game": 37,
+        "elapsed_days": 900,
+        "rd": 109.99077920211778,
+        "volatility": 0.08922750427918612
+      }
+    },
+    "30": {
+      "win_loss": {
+        "game": 2719,
+        "elapsed_days": 81540,
+        "rd": 109.99860053417655,
+        "volatility": 0.08164653795200756
+      },
+      "draws": {
+        "game": 444,
+        "elapsed_days": 13290,
+        "rd": 109.99226589858917,
+        "volatility": 0.08156043632958387
+      }
+    }
+  }
+}

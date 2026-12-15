@@ -1,6 +1,6 @@
 # Chess: what a rating says, and what a player at a rating plays
 
-When does the question mark disappear from a new Lichess blitz rating? Among newcomers whose records cover at least 30 games, 960 had a rating change that put their deviation below the cutoff. Their median was 11 games. The formula gives 10 against established opponents with rating deviations of 45 to 60, and 34 if every opponent is new. How long before the rating is close to the player's strength? At four strengths, a simulation of 20,000 players each needed 35 to 48 games to put nine players in ten within 100 points.
+When does the question mark first disappear from a new Lichess blitz rating? Among newcomers whose records cover at least 30 games, 960 had a rating change that put their deviation below the cutoff. Their median was 11 games. The formula gives 10 against established opponents with rating deviations of 45 to 60, and 34 if every opponent is new. With one game a day it can return about eight hours after first disappearing. How long before the rating is close to the player's strength? At four strengths, a simulation of 20,000 players each needed 35 to 48 games to put nine players in ten within 100 points.
 
 Once settled, a rating still wanders, with a standard deviation of about 31 points. Maia-3, an open model of human moves published at ICLR 2026, says what players at each rating play in a position. From one game it guesses a player's rating with a mean error of 199 points, against 451 for guessing the average (500 player-games), and it rates players below 1400 about 200 points too high. The bias is in Maia-3's likelihood, not in the prior: weaker players' moves look stronger to it, more so at five-minute time controls. On 1,000 player-games from August 2025, scored once, a map of the rating scale fitted on pilot games halves that bias (+166 to +88). Raising the likelihood to the power 0.56 brings the 95% intervals' coverage from 89% to 97%. Both cost a little accuracy. It expects more blunders from players below 1800 than they make. The rating results are exact or simulated with seeds; everything that uses Maia-3 is exploratory.
 
@@ -21,6 +21,7 @@ Once settled, a rating still wanders, with a standard deviation of about 31 poin
 |---|---|---|
 | Games until the question mark goes, opponents' deviation 45 to 60 | 10 | exact: closed form, and iteration of Lichess's update |
 | The same, opponents' deviation 80 or 110; 200; all opponents new (500) | 11; 14; 34 | exact |
+| One game a day against opponents with deviation 60 | first below 110 on game 10, provisional again 7.94–8.13 hours later | all 59,049 win/draw/loss records; full volatility update |
 | Newcomers observed for at least 30 consecutive games: first inferred deviation below 110 | median 11, quartiles 10 and 11 (960 players) | backed out of real rating changes, assuming opponents' deviation 60; Lichess 2025-09 |
 | Chance of being within 100 of strength after 20 games: strength 1500; 1100 or 1900; 800; 2300 | 0.797; 0.783 to 0.785; 0.703; 0.631 | exact: all 2²⁰ records |
 | Games until within 100 of strength nine times in ten: 1100; 1900; 800; 2300 | 36; 35; 43; 48 | simulated, 20,000 players each, seeds 100 to 104 |
@@ -89,6 +90,22 @@ to check, not alternative estimates from the human records.
 A settled rating does not stop moving. At the floor deviation of 45, each decisive game moves the rating about 5.6 points. For a player of fixed strength the rating then has a standard deviation of 31.5 points (simulated) or 31.4 (by the AR(1) approximation in `settle.noise_floor`). So two settled players of equal strength have ratings more than 87 points apart 5% of the time.
 
 Head-to-head games tell two players apart slowly too. Peggle's one-look rule declares a player better when the posterior chance, under a uniform prior, reaches 95%. For a player 100 points stronger, who wins 64% of decisive games, that verdict is more likely than not after 29 decisive games and has chance 0.9 after 103. A 50-point gap needs 127 and 412 games, and a 200-point gap 10 and 27.
+
+### Can the question mark come back?
+
+One game a day still puts the deviation below 110 after game 10 against
+evenly rated opponents with deviation 60. But it returns above 110 before
+the next game, after just 7.94 to 8.13 hours. Playing once a week first
+clears the cutoff on game 11 and loses it again about nine to ten hours
+later. Both statements cover every win/draw/loss record up to that first
+crossing, with the full volatility update.
+
+Longer gaps expose another assumption. At 25 days between games, freezing
+volatility at its starting value predicts that the question mark never goes.
+Allow volatility to adapt and 37 consecutive draws remove it. Alternating
+wins as White and losses as Black needs 158 games. The [calendar calculation](results/calendar.md)
+shows why the outcome path matters once time passes between games. These are
+specified records under the matching model, without a prediction of real play.
 
 ## What would a 1500 play here?
 
@@ -285,7 +302,7 @@ Maia-3's paper reports it ahead of every model it compares with, Allie among the
 - Does Maia-3 expect fewer opening blunders when it sees the moves that led to a position? Running the common positions with each occurrence's history would tell.
 - Does a rating map fitted separately for each time control remove the rest of the bias below 1400? The pilot's bias was twice as large at 5 minutes plus 3 seconds as at 3 minutes, and the map here was fitted on all time controls together.
 - Would Maia3-79M or Allie 2.1 estimate a rating from one game better than Maia3-5M, and is the error floor set by the model or by the noise in the rating itself (about 31 points)?
-- With one game a day instead of back to back, the deviation grows between games by 0.21436 σ² per day. How does that change the games needed to settle?
+- With real gaps and opponent deviations, how often does the question mark return after its first disappearance? The [calendar model](results/calendar.md) shows that it can return before the next daily game. Public PGN records omit the deviations and volatility needed to replay the same calculation for a person.
 
 ## Usage
 
@@ -310,6 +327,7 @@ The calibration study ran `calib-records` for each split and sample, then `calib
 
 - `glicko.py`: Lichess's Glicko-2 for one game.
 - `settle.py`: the deviation path, the exact rating distribution, the simulations, the noise floor, the Peggle comparison and the comparison with real players.
+- `calendar.py`: exhaustive daily and weekly records, inactivity crossings and the effect of changing volatility.
 - `trajectories.py`: new players' records from the Lichess Parquet files, reduced to aggregates.
 - `maia.py`, `whatwould.py`: Maia-3's move probabilities and the command line.
 - `games.py`, `estimate.py`, `blunders.py`: parsing and sampling games, the rating estimate from one game, and Lichess's blunder rule with Stockfish.
