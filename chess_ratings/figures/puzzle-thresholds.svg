@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="491" viewBox="0 0 640 491" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Two thresholds for chess puzzle YBAfU</title>
+<desc>Maia3-5M&#x27;s chance of playing the listed solution rises through 50% between 1400–1500, then falls below it between 2900–3000. The archived code selects the first crossing. The written plan selects 3000 because the last probability is below half.</desc>
+<rect width="640" height="491" fill="#ffffff"/>
+<text x="66" y="27" font-size="18" font-weight="bold" fill="#0b0b0b">One puzzle, two crossings of half</text>
+<text x="66" y="53" font-size="14" fill="#52514e">YBAfU · Maia3-5M · chance of playing both listed moves</text>
+<rect x="267.54" y="85" width="20.15" height="240" fill="#fff0e8"/>
+<rect x="569.85" y="85" width="20.15" height="240" fill="#fff0e8"/>
+<line x1="66" y1="325" x2="590" y2="325" stroke="#d9d8d4"/>
+<text x="56" y="330" font-size="14" fill="#52514e" text-anchor="end">0%</text>
+<line x1="66" y1="265" x2="590" y2="265" stroke="#d9d8d4"/>
+<text x="56" y="270" font-size="14" fill="#52514e" text-anchor="end">25%</text>
+<line x1="66" y1="205" x2="590" y2="205" stroke="#d9d8d4"/>
+<text x="56" y="210" font-size="14" fill="#52514e" text-anchor="end">50%</text>
+<line x1="66" y1="145" x2="590" y2="145" stroke="#d9d8d4"/>
+<text x="56" y="150" font-size="14" fill="#52514e" text-anchor="end">75%</text>
+<line x1="66" y1="85" x2="590" y2="85" stroke="#d9d8d4"/>
+<text x="56" y="90" font-size="14" fill="#52514e" text-anchor="end">100%</text>
+<line x1="66" y1="205" x2="590" y2="205" stroke="#d95926" stroke-dasharray="6 4" stroke-width="1.5"/>
+<text x="74" y="196" font-size="14" fill="#d95926">half the time</text>
+<polyline id="solution-probability" points="66,319.44 86.15,313.59 106.31,308.76 126.46,304.66 146.62,298.76 166.77,289.15 186.92,275.67 207.08,259.88 227.23,243.58 247.38,227.72 267.54,212.52 287.69,197.89 307.85,183.28 328,167.7 348.15,150.6 368.31,133.3 388.46,118.68 408.62,108.82 428.77,103.96 448.92,103.67 469.08,107.41 489.23,113.56 509.38,120.27 529.54,128.45 549.69,146.27 569.85,193.65 590,272.83" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
+<circle cx="66" cy="319.44" r="2.8" fill="#2a78d6"/>
+<circle cx="86.15" cy="313.59" r="2.8" fill="#2a78d6"/>
+<circle cx="106.31" cy="308.76" r="2.8" fill="#2a78d6"/>
+<circle cx="126.46" cy="304.66" r="2.8" fill="#2a78d6"/>
+<circle cx="146.62" cy="298.76" r="2.8" fill="#2a78d6"/>
+<circle cx="166.77" cy="289.15" r="2.8" fill="#2a78d6"/>
+<circle cx="186.92" cy="275.67" r="2.8" fill="#2a78d6"/>
+<circle cx="207.08" cy="259.88" r="2.8" fill="#2a78d6"/>
+<circle cx="227.23" cy="243.58" r="2.8" fill="#2a78d6"/>
+<circle cx="247.38" cy="227.72" r="2.8" fill="#2a78d6"/>
+<circle cx="267.54" cy="212.52" r="2.8" fill="#2a78d6"/>
+<circle cx="287.69" cy="197.89" r="2.8" fill="#2a78d6"/>
+<circle cx="307.85" cy="183.28" r="2.8" fill="#2a78d6"/>
+<circle cx="328" cy="167.7" r="2.8" fill="#2a78d6"/>
+<circle cx="348.15" cy="150.6" r="2.8" fill="#2a78d6"/>
+<circle cx="368.31" cy="133.3" r="2.8" fill="#2a78d6"/>
+<circle cx="388.46" cy="118.68" r="2.8" fill="#2a78d6"/>
+<circle cx="408.62" cy="108.82" r="2.8" fill="#2a78d6"/>
+<circle cx="428.77" cy="103.96" r="2.8" fill="#2a78d6"/>
+<circle cx="448.92" cy="103.67" r="2.8" fill="#2a78d6"/>
+<circle cx="469.08" cy="107.41" r="2.8" fill="#2a78d6"/>
+<circle cx="489.23" cy="113.56" r="2.8" fill="#2a78d6"/>
+<circle cx="509.38" cy="120.27" r="2.8" fill="#2a78d6"/>
+<circle cx="529.54" cy="128.45" r="2.8" fill="#2a78d6"/>
+<circle cx="549.69" cy="146.27" r="2.8" fill="#2a78d6"/>
+<circle cx="569.85" cy="193.65" r="2.8" fill="#2a78d6"/>
+<circle cx="590" cy="272.83" r="2.8" fill="#2a78d6"/>
+<text x="66" y="347" font-size="14" fill="#52514e" text-anchor="middle">400</text>
+<text x="186.92" y="347" font-size="14" fill="#52514e" text-anchor="middle">1000</text>
+<text x="287.69" y="347" font-size="14" fill="#52514e" text-anchor="middle">1500</text>
+<text x="388.46" y="347" font-size="14" fill="#52514e" text-anchor="middle">2000</text>
+<text x="489.23" y="347" font-size="14" fill="#52514e" text-anchor="middle">2500</text>
+<text x="590" y="347" font-size="14" fill="#52514e" text-anchor="middle">3000</text>
+<text x="328" y="373" font-size="15" fill="#52514e" text-anchor="middle">rating supplied for both players</text>
+<text x="448.92" y="87.67" font-size="14" fill="#2a78d6" text-anchor="middle">92.2% at 2300</text>
+<text x="578" y="295.83" font-size="14" fill="#2a78d6" text-anchor="end">21.7%</text>
+<text x="277.62" y="73" font-size="14" fill="#d95926" text-anchor="middle">1400–1500</text>
+<text x="579.92" y="73" font-size="14" fill="#d95926" text-anchor="middle">2900–3000</text>
+<line x1="30" y1="392" x2="610" y2="392" stroke="#d9d8d4"/>
+<text x="42" y="416" font-size="14" fill="#52514e">Archived code</text>
+<text x="42" y="445" font-size="22" font-weight="bold" fill="#0b0b0b">1400–1500</text>
+<text x="42" y="474" font-size="13" fill="#52514e">Use the first upward crossing.</text>
+<text x="344" y="416" font-size="14" fill="#52514e">Written plan</text>
+<text x="344" y="445" font-size="22" font-weight="bold" fill="#0b0b0b">3000</text>
+<text x="344" y="474" font-size="13" fill="#52514e">Last value below half → use 3000.</text>
+</svg>

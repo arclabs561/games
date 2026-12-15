@@ -413,12 +413,124 @@ def calibration() -> str:
     return svg.render()
 
 
+def puzzle_thresholds() -> str:
+    """The two half-probability crossings of one archived validation puzzle."""
+    data = load("puzzle-thresholds.json")
+    example = data["examples"]["multiple"]
+    ratings, probabilities = data["grid"], example["probabilities"]
+    crossings = [
+        (ratings[i - 1], ratings[i])
+        for i in range(1, len(ratings))
+        if (probabilities[i - 1] >= 0.5) != (probabilities[i] >= 0.5)
+    ]
+    assert len(crossings) == 2 and probabilities[0] < 0.5 and probabilities[-1] < 0.5
+    left, top, width, height = 66, 85, 524, 240
+
+    def sx(rating: float) -> float:
+        return left + (rating - ratings[0]) / (ratings[-1] - ratings[0]) * width
+
+    def sy(probability: float) -> float:
+        return top + height * (1 - probability)
+
+    first, second = (f"{a}–{b}" for a, b in crossings)
+    svg = Svg(
+        640,
+        491,
+        f"Two thresholds for chess puzzle {example['id']}",
+        f"Maia3-5M's chance of playing the listed solution rises through 50% between {first}, "
+        f"then falls below it between {second}. The archived code selects the first crossing. "
+        f"The written plan selects {ratings[-1]} because the last probability is below half.",
+    )
+    svg.text(left, 27, "One puzzle, two crossings of half", 18, font_weight="bold")
+    svg.text(
+        left,
+        53,
+        f"{example['id']} · Maia3-5M · chance of playing both listed moves",
+        14,
+        fill=MUTED,
+    )
+    for a, b in crossings:
+        svg.add("rect", x=sx(a), y=top, width=sx(b) - sx(a), height=height, fill="#fff0e8")
+    for probability in (0, 0.25, 0.5, 0.75, 1):
+        svg.add(
+            "line", x1=left, y1=sy(probability), x2=left + width, y2=sy(probability), stroke=GRID
+        )
+        svg.text(
+            left - 10, sy(probability) + 5, f"{probability:.0%}", 14, fill=MUTED, text_anchor="end"
+        )
+    svg.add(
+        "line",
+        x1=left,
+        y1=sy(0.5),
+        x2=left + width,
+        y2=sy(0.5),
+        stroke=ORANGE,
+        stroke_dasharray="6 4",
+        stroke_width=1.5,
+    )
+    svg.text(left + 8, sy(0.5) - 9, "half the time", 14, fill=ORANGE)
+    points = " ".join(
+        f"{num(sx(r))},{num(sy(p))}" for r, p in zip(ratings, probabilities, strict=True)
+    )
+    svg.add(
+        "polyline",
+        id="solution-probability",
+        points=points,
+        fill="none",
+        stroke=BLUE,
+        stroke_width=2.5,
+    )
+    for rating, probability in zip(ratings, probabilities, strict=True):
+        svg.add("circle", cx=sx(rating), cy=sy(probability), r=2.8, fill=BLUE)
+    for rating in (400, 1000, 1500, 2000, 2500, 3000):
+        svg.text(sx(rating), top + height + 22, str(rating), 14, fill=MUTED, text_anchor="middle")
+    svg.text(
+        left + width / 2,
+        top + height + 48,
+        "rating supplied for both players",
+        15,
+        fill=MUTED,
+        text_anchor="middle",
+    )
+    peak = max(range(len(probabilities)), key=probabilities.__getitem__)
+    svg.text(
+        sx(ratings[peak]),
+        sy(probabilities[peak]) - 16,
+        f"{probabilities[peak]:.1%} at {ratings[peak]}",
+        14,
+        fill=BLUE,
+        text_anchor="middle",
+    )
+    svg.text(
+        sx(ratings[-1]) - 12,
+        sy(probabilities[-1]) + 23,
+        f"{probabilities[-1]:.1%}",
+        14,
+        fill=BLUE,
+        text_anchor="end",
+    )
+    # Label the brackets themselves, without interpolating probabilities between grid points.
+    for bounds, label in zip(crossings, (first, second), strict=True):
+        x = sx(sum(bounds) / 2)
+        svg.text(x, top - 12, label, 14, fill=ORANGE, text_anchor="middle")
+    svg.add("line", x1=30, y1=392, x2=610, y2=392, stroke=GRID)
+    for x, title, answer, reason in (
+        (42, "Archived code", first, "Use the first upward crossing."),
+        (344, "Written plan", str(ratings[-1]), "Last value below half → use 3000."),
+    ):
+        svg.text(x, 416, title, 14, fill=MUTED)
+        svg.text(x, 445, answer, 22, font_weight="bold")
+        svg.text(x, 474, reason, 13, fill=MUTED)
+    return svg.render()
+
+
 FIGURES = {
     "board": board,
     "settle": settle,
     "blunders": blunders,
     "estimate": estimate,
     "calibration": calibration,
+    "puzzle-thresholds": puzzle_thresholds,
 }
 
 

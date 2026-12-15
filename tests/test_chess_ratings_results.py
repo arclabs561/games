@@ -40,6 +40,29 @@ def test_committed_figure_is_current(name):
     assert figures.FIGURES[name]().encode("utf-8") == committed
 
 
+def test_puzzle_plot_uses_the_full_archived_curve():
+    from xml.etree import ElementTree as ET
+
+    data = load("puzzle-thresholds.json")
+    example = data["examples"]["multiple"]
+    root = ET.fromstring(figures.puzzle_thresholds())
+    curve = root.find(".//*[@id='solution-probability']")
+    assert curve is not None
+    points = [tuple(map(float, point.split(","))) for point in curve.attrib["points"].split()]
+    assert len(points) == len(data["grid"]) == 27
+    for (x, y), rating, probability in zip(
+        points, data["grid"], example["probabilities"], strict=True
+    ):
+        assert x == pytest.approx(66 + (rating - 400) / 2600 * 524, abs=0.0051)
+        assert y == pytest.approx(85 + 240 * (1 - probability), abs=0.0051)
+    # Both crossings are between measured grid points, without adding a fitted estimate.
+    p = example["probabilities"]
+    assert p[10] < 0.5 < p[11] and p[25] > 0.5 > p[26]
+    labels = list(root.itertext())
+    assert "1400–1500" in labels and "2900–3000" in labels
+    assert "Archived code" in labels and "Written plan" in labels
+
+
 def test_readme_transcript_is_the_job_output():
     readme = (HERE / "README.md").read_text()
     first = (RESULTS / "whatwould.txt").read_text().split("\n\n")[0]

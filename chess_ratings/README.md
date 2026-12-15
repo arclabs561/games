@@ -215,6 +215,12 @@ In [YBAfU](https://lichess.org/training/YBAfU) a black knight takes a
 pawn on e4. White can check with the queen on a4, then take the knight
 after Black blocks. How strong must you be to find both moves half the time?
 
+![Maia3-5M's chance of playing the two listed moves in puzzle YBAfU rises through 50% between ratings 1400 and 1500, peaks near 2300, and falls below 50% again between 2900 and 3000.](figures/puzzle-thresholds.svg)
+
+*Each dot is an archived model estimate. The shaded strips bracket the two
+crossings. Choosing the first crossing gives a different answer from assigning
+3000 whenever the last estimate lies below half.*
+
 | Rating given to both players | Give the check | Take the knight after the block | Find both |
 |---|---:|---:|---:|
 | 1500 | 53.8% | 98.4% | 53.0% |
