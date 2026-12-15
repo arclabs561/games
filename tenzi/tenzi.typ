@@ -59,7 +59,7 @@
 // of auto columns keep their natural width (up to 7in) and are scaled down whole
 #set table(stroke: none)
 // the shared table of results (tools/shared_docs.typ) fills the width it gets
-#show table: it => if phone and it.at("label", default: none) != <shared-table> {
+#show table: it => if phone and it.at("label", default: none) not in (<shared-table>, <speed-table>) {
   let fr = type(it.columns) == array and it.columns.any(c => type(c) == fraction)
   wide(it, w: if fr { 4.8in } else { 7in })
 } else { it }
@@ -247,6 +247,32 @@ With $n$ players who roll together, the game ends on the first turn on which som
 #let RS = R.race_simulated.at("target first")
 #let R4 = R.race.at("target first").at("4")
 The slides' figures differ from the exact ones by up to 0.1 turns and 0.05 players, as a simulation would. A seeded simulation of #fmt(R.race_simulated.races) races of four players gives $#fix(RS.turn.at(0), 3) plus.minus #fix(RS.turn.at(1), 3)$, $#fix(RS.tie.at(0), 3) plus.minus #fix(RS.tie.at(1), 3)$ and $#fix(RS.one_left.at(0), 3) plus.minus #fix(RS.one_left.at(1), 3)$, against the exact #fix(R4.at(0), 3), #fix(R4.at(1), 3) and #fix(R4.at(2), 3).
+
+== The speed advantage depends on the clock
+
+Suppose both players name a face before starting. Each roll takes exactly one second for your opponent and $1/r$ seconds for you. You both begin at time zero. Let $T$ and $U$ be the independent numbers of rolls you need. You win outright when $T/r<U$.
+
+At equal speed, the probability of a tie is $q=sum_(t>=1) P(T=t)^2$. If ties count half, each player has a one-half chance. Now become arbitrarily slightly faster. Every formerly tied pair of roll counts becomes your win. Each pair with different counts keeps its order once the speed change is small enough. The limiting chance is $(1+q)/2$. Approaching equal speed from below gives $(1-q)/2$.
+
+#let speed = R.speed.strategies.at("target first")
+Here $q$ is #fix(speed.rates.at("1").tie, 7). The limits are #pct(speed.left_limit, 4) and #pct(speed.right_limit, 4), around the tie-adjusted value of 50%. The gain from equal speed to just faster is half the jump, about #fix(100 * speed.half_jump, 3) percentage points. The full jump is the tie probability, exactly as the slides @slides state.
+
+More generally, at a reduced rational speed $r=a/b$, ties have $T=a k$ and $U=b k$. The jump is
+$ sum_(k>=1) P(T=a k)P(U=b k). $
+At irrational ratios no pair of integer roll counts ties. To justify taking the limit through the infinite sum, first keep finitely many outcomes. Their comparisons settle, and the discarded tail bounds the remaining change.
+
+#figure([#set par(justify: false)
+#table(columns: (1fr, 1fr, 1fr), inset: (x: 4pt, y: 4pt),
+  table.hline(), table.header([Speed gain], [Win outright], [Half credit for ties]), table.hline(stroke: 0.5pt),
+  ..(("0%", "1"), ("0.1%", "1001/1000"), ("1%", "101/100"), ("10%", "11/10")).map(((label, key)) => {
+    let row = speed.rates.at(key)
+    (label, [#pct(row.win, 4)], [#pct(row.half_credit, 4)])
+  }).flatten(), table.hline()) <speed-table>],
+  caption: [Independent named-face games on constant clocks. Exact rational sums through #R.speed.turns rolls. Omitted outcomes have probability below $3 times 10^(-15)$.])
+
+Do these jumps describe human players? Give each player even a small independent continuous timing offset. Completion-time differences then have no point mass at zero, so the winning chance is continuous at equal speeds. The jump disappears.
+
+Suppose both players need $t$ rolls, with independent uniform offsets between 0 and $h>0$ seconds. Your speed saves $delta=t(1-1/r)$ seconds. For $0<=delta<=h$, the square of possible offsets gives winning chance $1/2+delta/h-delta^2/(2h^2)$. It approaches one-half as the speed advantage vanishes. Set $h$ to zero first and any positive advantage wins. Those limits disagree. The practical prediction needs measured timing.
 
 = The best strategy <sec-best>
 
