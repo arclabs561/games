@@ -1,0 +1,58 @@
+"""The offline edition should contain the checked results and resolve its own reading links."""
+
+import json
+import re
+import subprocess
+from html import escape
+
+import pytest
+
+from tools.read_notebooks import ROOT, STUDIES, build, output_html
+
+
+@pytest.fixture(scope="module")
+def edition():
+    return build()
+
+
+def test_every_tracked_notebook_and_its_saved_figures(edition):
+    tracked = subprocess.check_output(["git", "ls-files", "*.ipynb"], cwd=ROOT, text=True)
+    assert sorted(s.path for s in STUDIES) == sorted(tracked.splitlines())
+    for study in STUDIES:
+        chapter = edition.split(f'<article id="{study.slug}">')[1].split("</article>")[0]
+        cells = json.loads((ROOT / study.path).read_text())["cells"]
+        assert chapter.count("<details>") == sum(c["cell_type"] == "code" for c in cells)
+        assert "<details open" not in chapter
+        for cell in cells:
+            if cell["cell_type"] == "code":
+                assert f"<code>{escape(''.join(cell['source']))}</code>" in chapter
+            for output in cell.get("outputs", []):
+                if "image/png" in output.get("data", {}):
+                    assert "".join(output["data"]["image/png"]).strip() in chapter
+                elif "text" in output:
+                    assert escape("".join(output["text"]).rstrip()) in chapter
+
+
+def test_offline_reading_and_return_links(edition):
+    anchors = re.findall(r' id="([^"]+)"', edition)
+    assert len(anchors) == len(set(anchors))
+    for href in re.findall(r' href="([^"]+)"', edition):
+        if not href.startswith(("http://", "https://")):
+            assert href.startswith("#") and href[1:] in anchors, href
+    assert "<script" not in edition
+    assert "data:image/" not in re.sub(r"<img [^>]+>", "", edition)
+    assert all(src.startswith("data:image/") for src in re.findall(r' src="([^"]+)"', edition))
+    assert "<math " in edition and "$" not in edition
+    assert "192,247" in edition and "7811" in edition
+    assert "35, 57, 35, 57" in edition
+
+
+def test_only_table_values_survive_a_rich_output():
+    html = (
+        '<style>body{display:none}</style><table onclick="bad()"><tr><td>1 &lt; 2</td></tr></table>'
+    )
+    output = output_html({"data": {"text/html": html}}, iter(()))
+    assert "<table><tr><td>1 &lt; 2</td></tr></table>" in output
+    assert "bad()" not in output and "display:none" not in output
+    with pytest.raises(ValueError):
+        output_html({"output_type": "error"}, iter(()))

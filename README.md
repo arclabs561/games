@@ -23,7 +23,28 @@ Questions about games and puzzles, answered with code.
 | **Yahtzee** | Give each player their own dice and scorecard. A player aiming for the highest average score beats the eight-rule cheat sheet in 57.03% of games. Counting both score distributions includes ties. | [`yahtzee/`](yahtzee) |
 | **Yu-Gi-Oh!** | Going second in a 40-card deck with 12 starters and 12 separate hand traps, you have a trap for the opponent’s first turn and a starter by your own first draw 75.69% of the time. | [`yugioh/`](yugioh) |
 
-Each folder's README gives the rest of its results, its files and how to run them. [`OPEN.md`](OPEN.md) collects the open questions of every folder's README in one list, with a rough status for each; `python3 tools/open_questions.py` rewrites it. Cannonballs, Erase, Peggle and Tenzi have write-ups as PDFs; Erase's also has a [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) with the latest PDFs and a changelog.
+Each folder's README gives the rest of its results, its files and how to run them. [`OPEN.md`](OPEN.md) collects the open questions of every folder's README in one list, with a rough status for each. Run `python3 tools/open_questions.py` to rebuild it.
+
+## Read without running code
+
+**Notebooks.** GitHub previews the saved text, figures and code. Start with [Boggle](boggle/boggle.ipynb), [Egyptian Ratscrew](egyptian_ratscrew/egyptian_ratscrew.ipynb) or [Pokémon](pokemon/pokemon.ipynb).
+
+In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
+
+For a single offline copy, `just reader` builds `dist/notebooks.html` from the saved outputs. Send that file to a reader. It opens in a browser, with the code folded away and the figures, formulas and four related readings included.
+
+**Papers.** The phone editions use narrower pages. Both sizes come from the same Typst sources.
+
+| Study | Phone | Print |
+|---|---|---|
+| [Cannonballs](cannonballs/) | [Phone PDF](cannonballs/cannonballs-phone.pdf) | [Print PDF](cannonballs/cannonballs.pdf) |
+| [Erase](erase/) | [Phone PDF](erase/paper/erase-phone.pdf) | [Print PDF](erase/paper/erase.pdf) |
+| [Peggle](peggle/) | [Phone PDF](peggle/peggle-phone.pdf) | [Print PDF](peggle/peggle.pdf) |
+| [Tenzi](tenzi/) | [Phone PDF](tenzi/tenzi-phone.pdf) | [Print PDF](tenzi/tenzi.pdf) |
+
+Erase also has a [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) with the latest PDFs and a changelog.
+
+**Diagrams and proofs.** Look at the seven hexagons at the top of the [Drive Ya Nuts solver](drive_ya_nuts/solver.py). Fix the middle nut. At each outer position only one number can face the center, so a piece fits there in at most one orientation. [The twenty-solution puzzle](drive_ya_nuts/README.md#twenty-solutions-yet-one-nut-cannot-be-the-center) asks the reverse question. Can a piece be shut out of the center in every solution?
 
 ## Usage
 
@@ -56,7 +77,7 @@ uv run erase/smt/z3_lemmas.py
 
 The write-ups in `cannonballs/`, `erase/paper/`, `peggle/` and `tenzi/` are Typst. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
 
-A notebook uses its folder's dependency group:
+To build the offline reading copy without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
 
 ```bash
 uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb
