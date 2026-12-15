@@ -2,6 +2,8 @@
 
 Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Try it with nine cards. Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game. [Pause at that sandwich](nine-cards.md) and you can prove it in two cases. Give each player half the slaps and the gap between slaps can be 35 cards every time or 57 every time. Whether a full deck can get stuck this way is open.
 
+Read the illustrated note **Can You Slap Your Way Out?** as a [PDF](egyptian_ratscrew.pdf), [phone PDF](egyptian_ratscrew-phone.pdf) or [web page](egyptian_ratscrew.html). It gives the two-case proof and an exact six-card example where survival halves regularly but next-card ending chances keep cycling.
+
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
 *Piles that can and cannot be slapped, drawn by `figures.py`. Royals are shaded; the matching cards of a pair or sandwich are outlined.*
@@ -36,6 +38,7 @@ The notebook works through these in the order of Peter Norvig's [War notebook](h
 
 ```bash
 uv run python -m egyptian_ratscrew.game
+uv run python -m egyptian_ratscrew.paper  # exact numbers in the illustrated note
 uv run --group egyptian_ratscrew python -m egyptian_ratscrew.figures  # the SVGs in figures/
 uv run --group egyptian_ratscrew --with jupyter jupyter lab egyptian_ratscrew/egyptian_ratscrew.ipynb
 uv run python -m egyptian_ratscrew.study  # plays any run missing from runs.json; under an hour on two cores

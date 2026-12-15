@@ -1,0 +1,31 @@
+{
+  "deck": [
+    2,
+    2,
+    3,
+    3,
+    "J",
+    "Q"
+  ],
+  "labeled_orders": 720,
+  "reachable_positions": 1528,
+  "live_positions_at_19": 12,
+  "survival_at_19": "19/1440",
+  "survival_at_25": "19/2880",
+  "cards": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "hazards": [
+    "4/19",
+    "0",
+    "0",
+    "1/5",
+    "1/8",
+    "2/21"
+  ]
+}
