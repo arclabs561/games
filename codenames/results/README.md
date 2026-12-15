@@ -15,6 +15,7 @@ Detail behind the [Codenames README](../README.md): one note per question, then 
 | [c6.md](c6.md) | Language models choosing among 120 legal actions | `experiments/plans/C6.md` |
 | [c7.md](c7.md) | GRPO training of a small language model to choose | `experiments/plans/C7.md` |
 | [c10.md](c10.md) | A language model as the listener inside the giver | `experiments/plans/C10.md` |
+| [archived-followups.md](archived-followups.md) | C13 scoring limits and C15's board-perturbation probe; remaining questions | archived plans C13, C15 |
 | [c11.md](c11.md) | The population pick with language-model guessers | `experiments/plans/C11.md`, part A |
 | [bench.md](bench.md) | The AI competition framework's word-vector bots, replayed and played against this folder's givers | exploratory |
 | [llm-providers.md](llm-providers.md) | Which provider served each hosted call, and how to pin one | exploratory |
