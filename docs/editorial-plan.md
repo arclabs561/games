@@ -92,7 +92,7 @@ Keep the Boggle dictionaries for comparison and independent solvers for verifica
 
 ### FreeCell · Count what both solvers checked
 
-- [ ] **Reconcile the [survey](../freecell/report.py).** The corrected totals are 64,457 losing deal and cell-count pairs and 64,386 shared explicit losses. The 71 others split 2, 49 and 20 across zero, one and two cells. Tests check the stored counts and set arithmetic. The original full solver records are needed to identify all 71 pairs by deal.
+- [x] **Reconcile the [survey](../freecell/report.py).** Matched all 32,000 minima to three archived computation runs. Of 64,457 losses, both solvers recorded 64,386. On [all other 71](../freecell/results/loss-coverage.json) A returned unknown and B proved a loss. The split was 2, 49 and 20 with zero, one and two cells. There was no contradictory verdict.
 
 ## 2 · Give the reader a proof
 
@@ -136,39 +136,39 @@ Keep the Boggle dictionaries for comparison and independent solvers for verifica
 ### FreeCell, Mastermind and Spot It · What would count as progress?
 
 - [x] **FreeCell.** In [27708](../freecell/README.md) with one cell every card can move. The four of clubs and six of spades can each reach home, but no recorded layer contains both. The 51 layers account for all 277,578,773 positions counted by both solvers. On 11982 the two red aces give an even smaller obstruction. A direct explanation from the deal would improve these computational proofs.
-- [x] **Mastermind.** After 1123, 1415 and 1256 each return one exact and one misplaced, six secrets survive. Show that the impossible guess 1161 separates all six while no survivor does. Replay [both trees](../mastermind/results/optimal.json) on all 1,296 secrets and show how 27 changed outcomes net one extra guess. Reserve claims about Fallout for recorded screens.
+- [x] **Mastermind.** After 1123, 1415 and 1256 each return one exact and one misplaced, six secrets survive. Show that the impossible guess 1161 separates all six while no survivor does. Replay [both trees](../mastermind/results/optimal.json) on all 1,296 secrets and show how 27 changed outcomes net one extra guess. The [M1 simulation](../mastermind/README.md#does-the-word-list-change-the-answer) gains 1.09 percentage points with common words. Reserve claims about Fallout for recorded screens.
 - [x] **Spot It.** Keep [the reconstruction](../spot_it/README.md) and its credit. The [draw calculation](../spot_it/results/chances.md) now shows why all unlabeled hand patterns survive two deletions. Of 102,900 triplet-free sevens in the model box, 4,116 cannot extend. Drawing at random still gives 1/50 in either deck. A named edition needs an actual card list and a check of every pair.
 
 ## 3 · Test advice against what players know
 
 ### Codenames · Would the clue actually help my partner?
 
-- [ ] **Compare against asking for one word.** On exploratory C3 boards that simple rule captured about 97% of the measured gain. Give both policies the same clue restrictions, board pairs and unfamiliar partners. Decide how many extra turns a win is worth before evaluation. Record illegal clues, turns and losses. Report the paired difference and interval even if neither wins clearly.
-- [ ] **Keep the experiments separate.** Matching 358 of 551 single picks in [C4](../codenames/results/c4.md) tests prediction. All 68 held-out games share a training player. Test unfamiliar people separately. Once the Part B scoring issue is settled, vary which clue comes first and report first exposures separately. More model training can wait until the simple comparison warrants it.
+- [ ] **Compare against asking for one word.** On C3 boards that rule captured about 97% of the gain. [C13](../codenames/results/archived-followups.md) used padded replies on 375 boards. Recover original answers before scoring it again. For whole games match legal clues, boards and unfamiliar partners. Fix the value of a turn, then report paired wins, turns, illegal clues and intervals.
+- [ ] **Keep the experiments separate.** All 68 [C4](../codenames/results/c4.md) test games share a training player. [C15](../codenames/results/archived-followups.md) changed distractors on training turns and helped the language model more than its control. Neither tests unfamiliar people. After correcting Part B, vary clue order and report first exposures separately.
 
 ### Hanabi · Could I have known what I threw away?
 
 - [x] **Start with two identical views.** Give the same hint about twos. Swap the oldest unmarked card with the top draw. A spare yellow 1 can be discarded safely in one deal. Losing the only green 5 caps the other at 24. Check identical observations and both ceilings before and after discarding.
-- [ ] **Measure attainable improvement.** Keep the [282 of 287 result](../hanabi/results/humans.md) for two-player games ending at 23 as an all-cards-visible ceiling. Fix one convention and test it with only legal information on matched deals. Report missing action histories, reply cutoffs, automatic discards and scores after losing the third life. Distinguish automatic moves from the player's own decisions.
+- [x] **Measure attainable improvement.** In [68 of the 287 games at 23](../hanabi/results/matched.md), people scored 25 elsewhere on the same cards. Replayed all 3,079 records, fixed the decoder and varied the literal clue. Mean gains per distinct order were 1.05 and 0.61 with two and three players. Counting games or orders reverses the human comparison. H5 records two cutoffs, seven automatic moves and five losses on strikes. All strikes came from chosen moves.
 
 ### Chess ratings · When does a rating settle?
 
-- [ ] **Show who stayed in the sample.** Of 18,285 apparent newcomers, 963 had at least 30 consecutive games and 960 crossed the inferred threshold. The median of 11 belongs to those 960. Vary record length and opponent uncertainty. For the longer records, investigate why 70% were within 100 points of game 61 at game 20 while the model predicted 84%.
-- [ ] **Show the price of calibration.** The [one-game study](../chess_ratings/README.md) raised interval coverage from 88.9% to 96.7% while median width rose from 728 to 1,033 points. Compare against a rating prior alone. Report error and width by rating band and clock, resampling games with both players together.
+- [ ] **Show who stayed in the sample.** Of 18,285 apparent newcomers, 963 had 30 consecutive games. The median of 11 belongs to the 960 who crossed the inferred threshold. [Changing opponent uncertainty](../chess_ratings/README.md) can reverse a verdict. Recover the original rows to vary record length and explain 70% versus 84% at game 20. Both comparisons already use a noisy game 61.
+- [ ] **Show the price of calibration.** Coverage rose from 88.9% to 96.7% as median width rose from 728 to 1,033. [Prior widths](../chess_ratings/results/sensitivity.json) and the paired evaluator are ready. Measure error by clock and rating on the original rows. Separately, settle [R1’s threshold](../chess_ratings/README.md#does-a-puzzle-have-a-single-difficulty) before scoring puzzles. The curve crosses half repeatedly in 1,291 validation puzzles.
 
 ## 3 · Test advice against the rules
 
 ### Tenzi, Yahtzee and Peggle · Does the advice win games?
 
 - [ ] **Tenzi.** Four sixes are set aside. Five twos appear. The [deadline proof](../tenzi/README.md) supports switching under its one-face rule. The mean saving is only about 0.054 rolls. Time both strategies within player, vary their order and separate scanning from moving dice. Keep speed advice conditional until elapsed time supports it. Mixed keeps and reacting opponents remain separate questions.
-- [ ] **Yahtzee.** With only Chance open, try 1 1 1 1 6 and two rerolls. Keep the six if the bonus is dead. Keep the ones if it is live. In a [full replay](../yahtzee/results/chance-replay.json), the exception added 0.114 points per game. Next compare the upper bonus and Large Straight at the same sheet length and reconcile [Glenn’s policy](../yahtzee/README.md) decision by decision.
+- [ ] **Yahtzee.** With only Chance open, keeping four ones when the bonus is live adds [0.114 per game](../yahtzee/results/chance-replay.json) for the exception rule. At eight rules a larger upper multiplier lost 2.006 and chasing straights sooner lost 10.249. [Three readings of Glenn](../yahtzee/results/card-search.md) miss his 218.18. Compare individual decisions with an original implementation if one surfaces.
 - [x] **Peggle.** Keep the [stopping lesson](../peggle/README.md). Six wins in ten give about 73% under a uniform prior. With equal players checking after every game, someone clears 95% by game 100 about 53% of the time. Reopen claims about first shot only with recorded duels matched by board and character, varying starter and keeping game order.
 
 ### Yu-Gi-Oh!, EV Nova and Pokémon · Can you execute the plan?
 
 - [x] **Yu-Gi-Oh!** In the [Rescue Rabbit example](../yugioh/README.md#when-can-drawing-two-cards-hurt), drawing a Warwolf can ruin the play even if the banish hits nothing useful. The two-role count misses working hands and accepts impossible ones. The [calculation](../yugioh/results/rabbit.md) includes both roles for Goblindbergh and distinguishes drawn, banished and available targets. The test lists all 3,780 small-deck outcomes independently.
 - [x] **EV Nova and Naev.** EV Nova's 217 credits per ton per jump assumes one landing per visit. The [Naev comparison](../ev_nova/naev-notes.md) now checks mixed loads against a single commodity per leg, with a fresh budget. At 10,000 credits and 50 tons, compare 32 Medicine plus 18 Water with 36 Medicine. The route certificates cover all three budgets. Reinvestment remains a separate problem.
-- [ ] **Pokémon.** Freeze the challenger selected from [63 teams](../pokemon/results/team-study.md) before generating fresh battles. Hold items and other mechanics fixed while varying voluntary switching. Compare paired results. The challenger won 77.6% in the same table used to pick it.
+- [ ] **Pokémon.** The 77.6% challenger won 75.2% and 70.6% on [archived battles](../pokemon/results/p2.md) without and with voluntary switching. The difference remains uncertain. The five flagged damage checks cannot affect either comparison directly. Investigate their cause and use fresh paired seeds for a prospective test with the same teams and mechanics.
 
 ## 3 · Choose the next research question
 
