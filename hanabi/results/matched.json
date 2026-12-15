@@ -1,0 +1,177 @@
+{
+ "source": "ah2ac2/datasets",
+ "revision": "a88a99e40bf78e582fab17ff0dcef6b7937f3c1b",
+ "sha256": {
+  "2_player_games_train_1k.safetensors": "8edd15e7842e4bb3af95e29d11893cb0b35a9a2cd1b45a7b1252aef45e9e4744",
+  "2_player_games_val.safetensors": "cfc0495e9c236b7e959ca95cd1e4dcc8902d5d29bdfe62a3d7512bd667b9c97a",
+  "3_player_games_train_1k.safetensors": "6de51c1bfb9dc79fc6e97f5b576c10e24e5d68f666b8b6e41af7854cd7fd6be3",
+  "3_player_games_val.safetensors": "0289af417187544fe6ff2008fbe775009134299b4ca23a3532a3afb0e6398aa4"
+ },
+ "intervals": "95% percentile bootstrap of paired differences, 10000 samples, seed 0",
+ "players": {
+  "2": {
+   "games": 1858,
+   "most_replayed": {
+    "first_id": 78904,
+    "human_mean": 22.5,
+    "perfect": 7
+   },
+   "below_25_ceiling_decks": 15,
+   "human_validation_mean": 23.67948717948718,
+   "human_training_per_game": 23.101,
+   "human_training_per_deck": 23.720100584737494,
+   "distinct_decks": 1328,
+   "most_games_on_one_deck": 28,
+   "repeated_decks": 138,
+   "different_human_scores": 118,
+   "training_decks": 470,
+   "validation_decks": 858,
+   "validation_games": 858,
+   "human_histories_stopping_early": 341,
+   "games_at_23": 287,
+   "distinct_decks_at_23": 246,
+   "ceiling_25_at_23": 282,
+   "other_record_at_23": 103,
+   "other_record_perfect_at_23": 68,
+   "distinct_decks_at_23_and_25": 36,
+   "literal_perfect_at_23": 0,
+   "human_per_deck": 23.693860899718842,
+   "human_per_game": 23.368137782561895,
+   "baseline_per_game": 14.152852529601722,
+   "literal_per_game": 15.1259418729817,
+   "baseline_per_deck": 14.18448795180723,
+   "literal_per_deck": 15.234939759036145,
+   "baseline_perfect_decks": 0,
+   "literal_perfect_decks": 0,
+   "baseline_strikes": 0,
+   "literal_strikes": 0,
+   "better": 765,
+   "same": 164,
+   "worse": 399,
+   "paired_per_deck": {
+    "mean": 1.0504518072289157,
+    "sd": 2.9309588474718,
+    "interval": [
+     0.8885542168674698,
+     1.207078313253012
+    ]
+   },
+   "paired_validation": {
+    "mean": 0.9662004662004662,
+    "sd": 2.9141788761490743,
+    "interval": [
+     0.7680652680652681,
+     1.1608391608391608
+    ]
+   }
+  },
+  "3": {
+   "games": 1221,
+   "most_replayed": {
+    "first_id": 127094,
+    "human_mean": 21.2,
+    "perfect": 5
+   },
+   "below_25_ceiling_decks": 0,
+   "human_validation_mean": 24.190045248868778,
+   "human_training_per_game": 23.048,
+   "human_training_per_deck": 23.790362438886493,
+   "distinct_decks": 480,
+   "most_games_on_one_deck": 65,
+   "repeated_decks": 130,
+   "different_human_scores": 111,
+   "training_decks": 259,
+   "validation_decks": 221,
+   "validation_games": 221,
+   "human_histories_stopping_early": 321,
+   "games_at_23": 179,
+   "distinct_decks_at_23": 99,
+   "ceiling_25_at_23": 179,
+   "other_record_at_23": 140,
+   "other_record_perfect_at_23": 109,
+   "distinct_decks_at_23_and_25": 42,
+   "literal_perfect_at_23": 18,
+   "human_per_deck": 23.974383065982504,
+   "human_per_game": 23.254709254709255,
+   "baseline_per_game": 21.85995085995086,
+   "literal_per_game": 22.628173628173627,
+   "baseline_per_deck": 21.908333333333335,
+   "literal_per_deck": 22.516666666666666,
+   "baseline_perfect_decks": 17,
+   "literal_perfect_decks": 49,
+   "baseline_strikes": 0,
+   "literal_strikes": 0,
+   "better": 250,
+   "same": 90,
+   "worse": 140,
+   "paired_per_deck": {
+    "mean": 0.6083333333333333,
+    "sd": 1.939785982785686,
+    "interval": [
+     0.4354166666666667,
+     0.7854166666666667
+    ]
+   },
+   "paired_validation": {
+    "mean": 0.5067873303167421,
+    "sd": 1.9670464927311764,
+    "interval": [
+     0.25339366515837103,
+     0.7737556561085973
+    ]
+   }
+  }
+ },
+ "h5": {
+  "source": "40e5dec8cffa0c999753c511b97d79797ec4bd82",
+  "baseline_by_seed": [
+   21,
+   21,
+   20,
+   22,
+   22,
+   21,
+   21,
+   22,
+   22,
+   22,
+   23,
+   25,
+   23,
+   20,
+   22,
+   21,
+   23,
+   20,
+   25,
+   25,
+   24,
+   21,
+   23,
+   21,
+   19,
+   24,
+   22,
+   21,
+   22,
+   23
+  ],
+  "baseline_mean": 22.033333333333335,
+  "model_mean": 10.7,
+  "reference_wins": 30,
+  "reference_minus_model": {
+   "mean": 11.333333333333334,
+   "sd": 5.435092444941252,
+   "interval": [
+    9.566666666666666,
+    13.366666666666667
+   ]
+  },
+  "zero_scores": 5,
+  "calls": 1941,
+  "truncated": 2,
+  "fallbacks": 7,
+  "fallback_strikes": 0,
+  "chosen_strikes": 52
+ }
+}

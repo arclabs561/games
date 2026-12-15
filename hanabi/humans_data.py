@@ -36,7 +36,7 @@ from pathlib import Path
 from hanabi.rules import Action, Rules, State, discard, hint, legal, make_card, new_game, play, step
 
 REPO_ID = "ah2ac2/datasets"
-REVISION = "main"
+REVISION = "a88a99e40bf78e582fab17ff0dcef6b7937f3c1b"
 FILES = {
     2: ("2_player_games_train_1k.safetensors", "2_player_games_val.safetensors"),
     3: ("3_player_games_train_1k.safetensors", "3_player_games_val.safetensors"),
@@ -64,7 +64,7 @@ def read_safetensors(path: str | Path) -> dict[str, tuple[list[int], list[int]]]
 
 @dataclass(frozen=True)
 class HumanGame:
-    """One recorded game: its id on hanab.live, the deck as `hanabi.rules` cards, and the
+    """One recorded game: its AH2AC2 game id, the deck as `hanabi.rules` cards, and the
     current player's action id on each turn."""
 
     game_id: int

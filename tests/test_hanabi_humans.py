@@ -443,10 +443,10 @@ def test_committed_results_are_what_the_scripts_write():
     assert f"{100 * two['deal_share_of_gap']:.2f}" == "0.79"
     assert (two["perfect_of_winnable"], two["winnable"]) == (731, 1839)
     assert [f"{x:.2f}" for x in (two["info_mean_score"], three["info_mean_score"])] == [
-        "15.06",
-        "22.22",
+        "14.15",
+        "21.86",
     ]
-    assert f"{three['human_minus_info']:.2f}" == "1.04"
+    assert f"{three['human_minus_info']:.2f}" == "1.39"
     assert (two["drops"], two["traced_games"], three["drops"], three["traced_games"]) == (
         2879,
         1816,

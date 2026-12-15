@@ -173,7 +173,9 @@ class InfoTeam:
         dead = mask & dead_mask
         alive = [t for t in self.order if mask >> t & 1 and not dead >> t & 1]
         elements = len(alive) + (1 if dead else 0)
-        block = max(h, math.ceil(elements / h))
+        # Dead values already occupy class 0. Leave room for all live values
+        # in the remaining classes, even when the block size exceeds h.
+        block = max(h, math.ceil(len(alive) / (h - bool(dead))))
         singles = 0
         for i in range(h + 1):
             if i + block * (h - i) >= elements:
@@ -188,6 +190,7 @@ class InfoTeam:
                 filled += 1
                 if filled == block:
                     filled, current = 0, current + 1
+        assert all(0 <= k < h for k in out.values())
         return out
 
     # --- hints ----------------------------------------------------------------------------
@@ -300,7 +303,11 @@ class InfoTeam:
             seen = sum(values[p][1][hands[p][values[p][0]]] for p in values)
             assert seen % self.hats == number, "hint does not decode"
             for p, (c, part) in values.items():
-                cls = part[hands[p][c]]
+                # Derive the class from the transmitted residue and the other
+                # recipients' visible cards. Never refine it with the hidden card.
+                others = sum(groups[hands[q][i]] for q, (i, groups) in values.items() if q != p)
+                cls = (number - others) % self.hats
+                assert cls == part[hands[p][c]]
                 keep = 0
                 for t, k in part.items():
                     if k == cls:

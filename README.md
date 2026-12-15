@@ -13,7 +13,7 @@ Questions about games and puzzles, answered with code.
 | **Erase** | Can every deal make ten? Even allowing addition, subtraction and multiplication, an exact count leaves 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. | [`erase/`](erase) |
 | **EV Nova** | Buy Equipment at Port Kane and sell it at Altia. Bring Medical Supplies back. The round trip pays 217 credits per ton per jump. Two routes tie it at the start of EV Nova 1.1.1, counting jumps with one landing per system visit. | [`ev_nova/`](ev_nova) |
 | **FreeCell** | Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses. | [`freecell/`](freecell) |
-| **Hanabi** | Could a team that scored 23 have made 25? An open-hand search found a perfect line on 282 of the 287 two-player deals that ended on 23 in the human game records. | [`hanabi/`](hanabi) |
+| **Hanabi** | Could we have made 25? Of 287 two-player games that ended on 23, 68 have another recorded game in which people made 25 with the same cards in the same order. | [`hanabi/`](hanabi) |
 | **Maps** | Sorting books by hue puts the grays at the red end. For 139 CSS colors, the jumps between neighbors add up to 3.1 times the smallest possible total in Oklab. | [`maps/`](maps) |
 | **Mastermind** | Play each of the 1,296 possible codes once. The best strategy takes 5,625 guesses in total. Guaranteeing a win within five guesses raises that total to 5,626. | [`mastermind/`](mastermind) |
 | **Peggle** | Win six games out of ten. If each game has the same independent win probability and all win rates started equally plausible, the chance that yours exceeds one half is 743/1024, about 73%. | [`peggle/`](peggle) |

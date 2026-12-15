@@ -1,13 +1,13 @@
 # Human games: the deal or the table?
 
-The 3,079 human games of the AH2AC2 dataset: their ceilings, where the ceiling fell, and the command line. Moved unchanged from the [Hanabi README](../README.md), which keeps the short answers.
+The 3,079 human games of the AH2AC2 dataset: their ceilings, where the ceiling fell, and the command line. See also the [Hanabi README](../README.md), which keeps the short answers.
 
 
 *"We finished on 23. Could any team have made 25 with these cards?"* Almost always, if it could have seen every card. Of 1,858 two-player games played by people on hanab.live, 19 were dealt a deck whose best possible score is below 25, and of 1,221 three-player games, none. Two-player teams averaged 1.63 points below 25. The deal ruled out 0.013 of those points (95% interval 0.007 to 0.019), under 1% of the gap. The other 1.62 (1.54 to 1.70) lie between the score and the deal's ceiling. They were lost to hidden information or to play, and these games cannot say how much to each.
 
 ![Two grids of games, one per number of players, counted by the deal's best possible score (rows 22 to 25) and the team's score (columns 13 to 25). Nearly all games sit in the top row, ceiling 25, with the largest counts at 25, 24 and 23 points.](humans-ceiling.svg)
 
-The grid counts games by their deal's ceiling and their score. Look at how few games lie below the top row: the ceiling is 25 for 1,839 of 1,858 two-player deals and for every three-player deal, so nearly all of the spread in scores is the team's distance from 25.
+The grid counts games by their deal's ceiling and their score. Look at how few games lie below the top row: the ceiling is 25 for 1,839 of 1,858 two-player games and for every three-player game, so nearly all of the spread in scores is the team's distance from 25.
 
 **The ceiling.** As in the section above, the ceiling of a deal is the best score of the open game: every card in view, the deck included, and a hint only a pass that costs a token. No team scores above it. No team that cannot see its own cards can be expected to reach it either: the strongest published two-player agents average 24.08 to 24.61 in self-play (the table above), on deals almost all of whose ceilings are 25. So the gap between a team's score and its ceiling has two causes mixed together: what the players could not know, and what they chose. Separating them needs a reference agent that plays the real game well on the same decks. This section does not have one and does not split that part.
 
@@ -18,23 +18,23 @@ Two things about the sample:
 - No game in it loses its third life. Every game has at most two strikes, and the lowest scores are 13 and 14, as the paper's Table 1 also gives. The sources read here do not say whether lost games were left out.
 - 341 two-player and 321 three-player records stop before the rules' end of the game. For each of them, a search of the open game from the last position proves that no further point could be scored. This fits hanab.live's ending a game once no further point can be scored. These records are treated as finished, with their recorded score.
 
-**Results.** Exact unless marked; intervals are 95% intervals over games, by percentile bootstrap (10,000 resamples, seed 0) for means and by Wilson's method for shares.
+**Results per game.** The 95% intervals treat games as independent, using a percentile bootstrap (10,000 resamples, seed 0) for means and Wilson's method for shares. Repeated decks make that assumption questionable. [Giving each order equal weight](matched.md) reverses the comparison of mean human scores.
 
 | | Two players | Three players | How it is known |
 |---|---:|---:|---|
 | Games | 1,858 | 1,221 | the dataset |
-| Deals whose ceiling is below 25 | 19 (1.02%; 0.66% to 1.59%) | 0 (0 to 0.31%) | exact search of each deal |
+| Games whose ceiling is below 25 | 19 (1.02%; 0.66% to 1.59%) | 0 (0 to 0.31%) | exact search of each deal |
 | Mean ceiling | 24.987 | 25 | exact search |
 | Mean score | 23.37 (23.28 to 23.45) | 23.25 (23.14 to 23.36) | the records, replayed |
 | Points below 25 ruled out by the deal | 0.013 (0.007 to 0.019) | 0 | exact search |
 | Points between the score and the ceiling | 1.62 (1.54 to 1.70) | 1.75 (1.64 to 1.86) | exact search |
 | Share of the gap ruled out by the deal | 0.79% (0.43% to 1.20%) | 0 | exact search |
-| Perfect games, of deals that allow 25 | 731 of 1,839 (39.7%; 37.5% to 42.0%) | 445 of 1,221 (36.4%; 33.8% to 39.2%) | the records |
-| Reference: the information strategy on the same decks | 15.06 (14.95 to 15.17) | 22.22 (22.13 to 22.31) | simulated, one game per deck |
-| Teams minus the reference, same decks | 8.31 (8.18 to 8.44) | 1.04 (0.90 to 1.17) | as above |
+| Perfect games, among games that allow 25 | 731 of 1,839 (39.7%; 37.5% to 42.0%) | 445 of 1,221 (36.4%; 33.8% to 39.2%) | the records |
+| Reference: the information strategy on the same decks | 14.15 (14.04 to 14.26) | 21.86 (21.76 to 21.96) | simulated, weighted by recorded plays |
+| Teams minus the reference, same decks | 9.22 (9.08 to 9.35) | 1.39 (1.25 to 1.53) | as above |
 
-- **The deals.** The 19 two-player deals below 25 allow 24 (15 deals), 23 (3) and 22 (1); each fails at least one certificate of `solver.py` (the pooled game for all 19, time for 10, storage for 2). Five of their teams reached the ceiling. The share of such deals, 1.02% (0.66% to 1.59%), is close to plan H1's 1.38% (1.23% to 1.55%) on 20,000 seeded deals, and the intervals overlap, as they should if hanab.live shuffles uniformly. With three players H1 found 17 to 24 such deals in 20,000, so about one was expected here and none was found.
-- **The reference.** The information strategy of `information.py`, with the official discard rule, played each deck once. It is one fixed convention, built for five players. With two players a hint carries one of only two values, and it scores 15.1. It marks what a simple fixed convention reaches on these decks; it is not an estimate of what hidden information costs. With three players the teams beat it by 1.04 points on the same decks, and it beat the team on 279 of the 1,221 decks.
+- **The deals.** The 19 two-player games below a ceiling of 25 came from 15 distinct orders. Their ceilings were 24 (15 games), 23 (3) and 22 (1). Each fails at least one certificate of `solver.py` (the pooled game for all 19, time for 10, storage for 2). Five teams reached the ceiling. Plan H1 found 276 losses on 20,000 independently seeded two-player deals. Overlapping intervals cannot establish how the human sample was selected.
+- **The reference.** The [corrected information strategy](matched.md) uses the official discard rule. With three players the teams beat it by 1.39 points on average and it beat the team in 235 of 1,221 games. A comparison with one fixed convention leaves open how much hidden information costs.
 
 **Where the ceiling falls.** The ceiling can only fall during a game, since the moves made are one of the open game's lines. For each point between a team's score and its ceiling, a binary search over the turns finds the turn after which that point was out of reach, and charges it to that turn's action. A charged action is not judged a mistake: a player who cannot see their own hand may have had no better move. Of 3,079 games, 3,012 were traced this way; in the other 67 (42 two-player, 25 three-player, holding 197 of the points) a search ran out of its budget, and they are left out of the table below.
 

@@ -1,6 +1,6 @@
 # Hanabi
 
-We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the whole deck visible found a path to 25 on 282 of those 287 deals. At the table you see your partner’s hand. Your own hand and the draw pile stay hidden. The records tell us what the cards allowed. They leave open how much a team could have known when it chose a move.
+We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the whole deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game. At the table you see your partner’s hand. Your own hand and the draw pile stay hidden. The records tell us what the cards allowed. They leave open how much a team could have known when it chose a move.
 
 ![The start of a two-player game: two hands of five cards, five empty piles, eight hint tokens, three lives, and the 40 cards of the deck in draw order.](figures/deal.svg)
 
@@ -35,12 +35,18 @@ the hint; these two legal histories alone do not say which deal that convention
 would produce. A ceiling drop identifies a lost possibility with all cards
 visible. It does not establish that the player could recognize or avoid it.
 
-To measure recoverable points, fix a convention before testing it on matched
-deals and give it only legal observations. Record scores and missing histories.
-Log reply cutoffs and distinguish automatic moves from chosen moves. Keep the
-rule for losing the third life fixed: here it scores zero. Until that comparison
-is run, the 282 of 287 deals show what is possible with the whole deck visible,
-not an attainable gain for those teams.
+## Can a clue do two jobs?
+
+Your partner holds a red one, yellow one, green three, white four and blue
+four. No piles have started. Your convention calls for a rank clue. Name
+fours as the usual rule does, or name ones? Both send the same coded message.
+Only one of them identifies two cards your partner can play right away.
+
+Choosing the value for its literal effect gained 1.05 points per two-player
+deck and 0.61 with three players. It also hurt on 399 of 1,328 two-player
+decks. The [replay](results/matched.md) shows why counting every recorded
+game gives a different answer from counting each deck once. It corrects
+an error in how our smaller tables decoded clues.
 
 ## Rules as modeled
 
@@ -61,12 +67,13 @@ Intervals are 95% intervals. The last column links the note in [`results/`](resu
 | Result | How it is known | Detail |
 |---|---|---|
 | The information strategy scores 24.680 ± 0.004 with five players, 76.31% ± 0.26% perfect; the paper gives 24.68 and 76% | Simulated, 100,000 games on HanSim's decks; game by game equal to HanSim on its first 10,000 | [information](results/information.md) |
-| With three and four players (a generalization made here) it scores 22.254 ± 0.032 and 24.564 ± 0.016 | Simulated, 10,000 seeded deals each | [information](results/information.md) |
+| With three and four players (a generalization made here) it scores 21.998 ± 0.032 and 24.564 ± 0.016 | Simulated, 10,000 seeded deals each | [information](results/information.md) |
 | Winnable orderings of small decks, such as 5,934 of 75,600 for one color, one player and a hand of one card | Exact, every deal; matches van den Bergh's Appendix A to all four digits | [open-game](results/open-game.md) |
 | Two-player deals that can reach 25: 0.9862 (0.9845 to 0.9877); 276 of 20,000 lost | Two solvers on seeded deals 0 to 19,999 (plan H1), with certificates added after the plan; Wilson interval | [h1](results/h1.md) |
 | Three, four and five players: 0.9988 to 0.9992, 0.99965 to 0.99985 and 0.99935 to 0.99995; 23 deals still undecided | Same | [h1](results/h1.md) |
 | On the sampled deals the mean score is at most 24.9838 ± 0.0021 with two players; 24.9990, 24.9998 and 24.9999 with three to five | Same | [h1](results/h1.md) |
-| Human two-player games: the deal ruled out 0.013 (0.007 to 0.019) of 1.63 points below 25; 19 of 1,858 deals stop below 25, and none of 1,221 three-player deals | Exact search of each deal; bootstrap over games, 10,000 resamples, seed 0 | [humans](results/humans.md) |
+| Human two-player games: the deal ruled out 0.013 (0.007 to 0.019) of 1.63 points below 25; 19 of 1,858 games had ceilings below 25, and none of 1,221 three-player games did | Exact search of each deal; bootstrap over games including repeats, 10,000 resamples, seed 0 | [humans](results/humans.md) |
+| Choosing the value within a clue gains 1.05 (0.89 to 1.21) with two players and 0.61 (0.44 to 0.79) with three | Paired simulation on 1,328 and 480 distinct orders | [matched](results/matched.md) |
 | gpt-oss-120b in self-play plays 18.63 (16.70 to 20.57) points below the ceiling; DeepSeek-V3.2 loses every game | Plan H2: 30 seeded deals, one game each; bootstrap over deals | [h2](results/h2.md) |
 | Listing candidates for each slot separately changes gpt-oss-120b's gap by −0.79 (−3.71 to 2.25) | Plan H2, paired on 24 deals | [h2](results/h2.md) |
 | A larger entropy bonus raises cross-play of independent PPO by 1.12 (0.83 to 1.41) points in a two-color game | Plan H4: 8 seeds an arm, 2,000 deals; bootstrap over deals and seeds | [h4](results/h4.md) |
@@ -126,6 +133,8 @@ Best possible score: 24 (exact).
 
 ## Language-model players
 
+With three players in [H5](results/matched.md), only two replies hit the longer cap. The model still lost five of 30 games on strikes. Its average was 10.70 against 22.03 for the corrected information strategy on the same seeds.
+
 Plan H2 ([plan](../experiments/plans/H2.md), with two dated amendments) seats the same hosted model in both chairs of a two-player game on seeded deals 0 to 29, all with ceiling 25. `llm.py` writes everything one player may know as text; with deduction on, the tested aid listed candidates for each slot separately. A card known to occupy another slot could still appear on the list. With deduction on, 24% of gpt-oss-120b's turns reached the 4,096-token cap before writing a move and fell back to a default move. DeepSeek-V3.2 wrote a legal move in 1,545 of its 1,546 replies and lost its lives to misplays. A later note, [h2-harness.md](results/h2-harness.md), finds that the cap limits gpt-oss-120b's numbers. The ten runs, pilot included, cost $3.60 by the providers' listed prices, against a cap of $4. Detail: [h2.md](results/h2.md).
 
 | Two players | Deals | Gap to the ceiling | Mean score | Lost all lives |
@@ -170,7 +179,7 @@ Because the dataset's license comes from a metadata tag alone and the site state
 
 ## Open questions
 
-- How much of the gap to the ceiling can one fixed convention recover on the same 3,079 decks? Choose the convention before testing it. Its remaining gap includes both hidden information and choices another convention might improve.
+- Can an H-group strategy improve on the [two clue rules](results/matched.md) on these same decks? How much of the difference holds with unfamiliar partners?
 - Settle the 23 deals still undecided ([h1.md](results/h1.md) lists them). No certificate proves any of them lost, and 13 are won in the free-order game.
 - How close to the open-game ceiling can one strategy get on average when it must play every deal with only the information at the table?
 - Whether the gap between self-play and cross-play at α = 0.05 closes with more training, as in Forkel et al.
@@ -197,7 +206,7 @@ uv run python -m hanabi.figures                           # the picture of a dea
 | `information.py`, `hansim_check.py` | The information strategy of Cox et al.; the game-by-game comparison with HanSim |
 | `solver.py`, `dfs_solver.py`, `solver_cp.py` | Solver A, Solver B with the last-card and free-order certificates, and a constraint model for small decks |
 | `upper_bound.py`, `h1.py` | Exact counts on small decks, sampled verdicts on the full game, plan H1's summary |
-| `humans_data.py`, `humans.py`, `ceiling.py` | The human games, their ceilings and the command line |
+| `humans_data.py`, `humans.py`, `ceiling.py`, `matched.py` | The human games, their ceilings and the command line |
 | `llm.py`, `hosted.py`, `h2.py` | Plan H2: text observations, hosted models with a cost meter, the games and the report |
 | `jax_bridge.py`, `ippo.py`, `h4.py` | Plan H4: JaxMARL beside `rules.py`, recurrent IPPO, and the evaluation |
 | `figures.py`, `figures/` | The picture of a deal; a test checks it is current |

@@ -1,9 +1,9 @@
 # Open questions
 
-The full list; the README keeps the main ones. Moved unchanged from the [Hanabi README](../README.md), which keeps the short answers.
+The full list; the README keeps the main ones. See also the [Hanabi README](../README.md), which keeps the short answers.
 
 
-- How much of the gap to the ceiling can an H-group convention bot or a challenge human proxy recover on the same 3,079 decks? Fix the policy before testing. This measures its play under hidden information. Other conventions may do better.
+- How much of the gap to the ceiling can an H-group convention bot or a challenge human proxy recover on the orders in the [3,079 records](matched.md)? Fix the policy before testing. This measures its play under hidden information. Other conventions may do better.
 - Trace the 67 human games whose drops a search could not settle, with larger budgets.
 - Settle the 23 deals still undecided (listed above). No certificate here proves any of them lost, and 13 are won in the free-order game, so many may be won; a search guided by the free-order game's winning line might find a real one.
 - The free-order game drops tokens. No full deal here is lost to tokens alone, but some small decks are: with three players, hands of one card and one token, 24 of the 180 orderings of a four-card deck are lost though the free-order game wins them.
