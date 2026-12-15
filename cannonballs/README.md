@@ -59,6 +59,8 @@ Call that difference c. One more column on the base adds one column to each laye
 
 The first choices, s = 1 and t = 2, give the two piles of 100. But **no gap works for both**. Equating the formulas gives 30s² + 2 = 5t². The left side leaves remainder 2 on division by 5, the right side 0.
 
+There is a shortcut if you only want to rule out a common gap. Both totals are multiples of five. A square divisible by five is divisible by 25, since its side must be divisible by five. But the two totals add to 85 + 25c, ten more than a multiple of 25.
+
 A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. The 7/12 result above counts short sides for which *some* length works. Fixing the gap asks a different question.
 
 ## Where the count lands
