@@ -126,6 +126,34 @@ STUDIES = (
 # Key each passage by chapter and note. The notes share their source
 # with the corresponding studies so a correction does not need a second edit here.
 NOTES = {
+    ("boggle", "boggle-unseen"): (
+        "README.md#how-can-most-words-be-missing-while-most-appearances-are-familiar",
+        "Boggle",
+        "boggle/README.md",
+        "## How can most words be missing",
+        "## Is the highest-ranked cube",
+    ),
+    ("egyptian_ratscrew", "three-players"): (
+        "README.md#when-does-a-third-player-change-the-answer",
+        "Egyptian Ratscrew",
+        "egyptian_ratscrew/README.md",
+        "### When does a third player",
+        "### What the slap randomness buys",
+    ),
+    ("shelf", "shelf-distance"): (
+        "results/shelf-distance.md",
+        "The color shelf",
+        "maps/results/shelf-distance.md",
+        "# Which book belongs next to black?",
+        None,
+    ),
+    ("pokemon", "pokemon-usage"): (
+        "results/weighted-chart.md",
+        "Pokémon",
+        "pokemon/results/weighted-chart.md",
+        "# Usage tells us who is on the team",
+        None,
+    ),
     ("boggle", "boggle"): (
         "../hanabi/README.md#what-can-you-deduce-without-a-hint",
         "Hanabi",
@@ -257,7 +285,7 @@ def companion(chapter: str, slug: str) -> str:
     )
     body = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", body)
     content = re.sub(
-        r'src="(figures/[\w.-]+\.svg)"',
+        r'src="((?:\.\./)?figures/[\w.-]+\.svg)"',
         lambda m: f'src="{svg((ROOT / path).parent / m[1])}"',
         markdown(body, slug + "-note", []),
     )

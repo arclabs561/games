@@ -49,6 +49,14 @@ def test_offline_reading_and_return_links(edition):
     assert "Strict reversals among 210 pairs" in starters
     assert "<td>infernape</td>" in starters and ">35</td>" in starters
     assert 'href="#pokemon-starters-reference"' in starters
+    for note, example in (
+        ("boggle-unseen", "PRIMAGES"),
+        ("three-players", "1/7,560"),
+        ("shelf-distance", "data:image/svg+xml;base64,"),
+        ("pokemon-usage", "Electric/Flying"),
+    ):
+        aside = edition.split(f'<aside id="{note}-note">')[1].split("</aside>")[0]
+        assert example in aside and f'href="#{note}-reference"' in aside
 
 
 def test_only_table_values_survive_a_rich_output():
