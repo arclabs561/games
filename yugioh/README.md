@@ -148,10 +148,25 @@ that draws the target can also reject playable hands.
 [`targets.py`](targets.py) computes this availability exactly. Its tests list
 every banished subset for decks through eight cards and check all target and
 banish counts. It does not model the additional draws of a real banishing card,
-the order of effects, or whether a target in hand can be played. A named combo
-still needs those rules and a joint count of hands, banishes and legal plays.
+the order of effects, or whether a target in hand can be played.
 
-## One real card: Pot of Prosperity
+### When can drawing two cards hurt?
+
+You hold Pot of Desires, Rescue Rabbit, one Gene-Warped Warwolf and two unrelated spells. Can you put two face-up Level 4 monsters on the table this turn? Yes. Normal Summon Rabbit, banish it and take the other two Warwolves from the deck.
+
+Try drawing first. Suppose Pot banishes ten unrelated cards and draws another Warwolf and an unrelated spell. **Nothing you needed was banished. You drew the very card you wanted, and now the play fails.** Rabbit needs two copies still in the deck. Your two Warwolves in hand compete for one Normal Summon.
+
+Use a 40-card example with one each of [Pot of Desires](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Pot+of+Desires&ope=1&request_locale=en&rp=10&sess=1) and [Rescue Rabbit](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Rescue+Rabbit&ope=1&request_locale=en&rp=10&sess=1), two [Goblindbergh](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Goblindbergh&ope=1&request_locale=en&rp=10&sess=1), three [Gene-Warped Warwolf](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Gene-Warped+Warwolf&ope=1&request_locale=en&rp=10&sess=1) and 33 inert spells or traps of different names. Start with an empty field, no interference and one Normal Summon. Stop as soon as you have the two monsters, before Rabbit's summons expire in the End Phase. This is a test of the effects in isolation, with no tournament format assumed.
+
+There are only two ways to reach the goal. Rabbit can fetch two Warwolves from the deck. A Normal Summoned Goblindbergh can bring out a second Level 4 from the hand, including Rabbit or another Goblindbergh. The second Goblindbergh was Special Summoned, so its effect cannot repeat. A Warwolf alone cannot bring out anything.
+
+Condition on Pot being in the opening five. In [the exact count](results/rabbit.md), the other four cards already work **14.996%** of the time. Always playing Pot first, banishing ten face down and drawing two, succeeds **21.734%** of the time. It rescues **9.308%** of all openings and spoils **2.570%**. If the opening works, make the pair immediately. Otherwise play Pot. That rule reaches **24.304%** without knowing the order of a single unseen card. Once you spend your Normal Summon, Pot cannot add another and the summon effects cannot be saved for later.
+
+Now predict success after Pot using just two slots. Require a Rabbit or Goblindbergh and a distinct second Level 4 monster in hand. This counts **18.477%** as successes. Of *all* deals, **2.478%** pass but fail in play, as in the opening example. Another **5.734%** fail the count but work, because Rabbit can make the pair with no other monster in hand.
+
+Run `uv run python -m yugioh.rabbit` to count physical hands, banished sets and draws by multiplicity. [The test](../tests/test_yugioh_targets.py) separately checks all 3,780 outcomes of a nine-card version with two in hand, two removed and one drawn.
+
+## Pot of Prosperity
 
 The generic looker above is an upper bound. One real card of that kind, Pot of Prosperity, gives 87.57% for a starter going first in the example deck, 2.51 points above the deck without it and 3.93 points below the three generic lookers. Most of that gap is the card's limit of one copy. Its other costs take less: revealing 3 cards instead of 6 costs 0.56 points, and the rule against drawing costs 0.25 points in a deck that also holds three draw-2 cards. All exact ([`results/prosperity.md`](results/prosperity.md), simulation in [`results/prosperity_simulation.md`](results/prosperity_simulation.md)).
 
@@ -197,14 +212,15 @@ Typical ratios from public deck lists were not collected. The [YGOPRODeck API gu
 | Source | What | License | Committed |
 |---|---|---|---|
 | Official Rulebook, version 10 (Konami) | deck size, copies, draws | copyrighted; cited only | no |
+| [Konami card database](#when-can-drawing-two-cards-hurt) | levels, monster types and summon and draw conditions linked above | copyrighted | no card text or images |
 | Public calculators above | printed percentages | not stated; quoted as numbers with their source | numbers only |
 | [Yugipedia, Pot of Prosperity](https://yugipedia.com/wiki/Pot_of_Prosperity) | the card's text, from Konami's card database | card text is Konami's copyright | no; paraphrased in `prosperity.py` |
 
-No card images are used, and the figures draw blank cards labeled by role. One card name, Pot of Prosperity, is used with its text paraphrased, not quoted, and one other is named in an open question.
+No card images are used, and the figures draw blank cards labeled by role. Card effects are paraphrased. The example deck is hypothetical.
 
 ## Open questions
 
-- Pot of Prosperity is modeled above with its costs. Some cards banish cards from the deck, such as Pot of Desires (10 face-down). That changes nothing in the opening hand, because the banished cards are random. It matters when a starter searches a card that the banish removes. That needs a model of search targets, which roles do not have.
+- On the [Rabbit example](#when-can-drawing-two-cards-hurt), how much would one interruption change the choice between drawing first and summoning first? Specify which effects it can stop and what the opponent sees.
 - "Worth in starters" is measured on one need. For "a starter and an extender" a looker could be worth more, since it can take whichever card is missing.
 - Ratios in real tournament decks, if a source with clear terms is found.
 

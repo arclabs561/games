@@ -166,7 +166,7 @@ Keep the Boggle dictionaries for comparison and independent solvers for verifica
 
 ### Yu-Gi-Oh!, EV Nova and Pokémon · Can you execute the plan?
 
-- [ ] **Yu-Gi-Oh!** The [target calculation](../yugioh/README.md) now checks availability after draws and banishment. A hand can still contain both roles and need the same Normal Summon twice. For one named combo, enumerate legal action sequences, including a flexible card and a target already in hand. Count false successes and misses against the role calculation.
+- [x] **Yu-Gi-Oh!** In the [Rescue Rabbit example](../yugioh/README.md#when-can-drawing-two-cards-hurt), drawing a Warwolf can ruin the play even if the banish hits nothing useful. The two-role count misses working hands and accepts impossible ones. The [calculation](../yugioh/results/rabbit.md) includes both roles for Goblindbergh and distinguishes drawn, banished and available targets. The test lists all 3,780 small-deck outcomes independently.
 - [x] **EV Nova and Naev.** EV Nova's 217 credits per ton per jump assumes one landing per visit. The [Naev comparison](../ev_nova/naev-notes.md) now checks mixed loads against a single commodity per leg, with a fresh budget. At 10,000 credits and 50 tons, compare 32 Medicine plus 18 Water with 36 Medicine. The route certificates cover all three budgets. Reinvestment remains a separate problem.
 - [ ] **Pokémon.** Freeze the challenger selected from [63 teams](../pokemon/results/team-study.md) before generating fresh battles. Hold items and other mechanics fixed while varying voluntary switching. Compare paired results. The challenger won 77.6% in the same table used to pick it.
 
