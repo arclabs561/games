@@ -81,7 +81,7 @@ The totals match Table 7 of B. Kooi, "Yet another Mastermind strategy", *ICGA Jo
 
 ## What is the best strategy?
 
-The best totals are 5,625 guesses with any worst case and 5,626 with at most five guesses for every code. K. Koyama and T. W. Lai, "An optimal Mastermind strategy", *J. Recreational Mathematics* 25 (1993), found both by exhaustive search. The second beats every row of the table above in both average and worst case. `optimal.py` repeats that search and gets the same two numbers:
+The best totals are 5,625 guesses with any worst case and 5,626 with at most five guesses for every code. K. Koyama and T. W. Lai, "An optimal Mastermind strategy", *J. Recreational Mathematics* 25 (1993), found both by exhaustive search. The second uses fewer guesses on average than every row above. Its worst case ties minimax at five guesses and improves on the other rows. `optimal.py` repeats that search and gets the same two numbers:
 
 | Best strategy | Total guesses | Average | Worst case | Codes solved in 1, 2, 3, 4, 5, 6 guesses |
 |---|---:|---:|---:|---|
