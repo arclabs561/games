@@ -9,7 +9,7 @@ Questions about games and puzzles, answered with code.
 | **Chess** | When does a new blitz rating lose its question mark? Of 963 Lichess newcomers followed for at least 30 games, 960 crossed the estimated cutoff. Among those 960 the median was 11 games. | [`chess_ratings/`](chess_ratings) |
 | **Codenames** | Can you guess what someone else picked? Given the clue and the words left on the board, gpt-oss-120b matched the player on 358 of 551 single-pick turns in 68 held-out games. | [`codenames/`](codenames) |
 | **Drive Ya Nuts** | The seven original nuts fit together in exactly one way. Among all solvable sets of seven distinct nuts, about 79% also have a unique solution. The search counts every arrangement. | [`drive_ya_nuts/`](drive_ya_nuts) |
-| **Egyptian Ratscrew** | Deal nine particular cards and slap every pair or sandwich. Either player can win the first slap, yet neither can ever win the game. An exhaustive search follows both outcomes of every slap. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
+| **Egyptian Ratscrew** | Deal nine particular cards and slap every pair or sandwich. Either player can win the first slap, yet neither can ever win the game. A short proof follows both outcomes back to the same position up to renaming. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
 | **Erase** | Can every deal make ten? Even allowing addition, subtraction and multiplication, an exact count leaves 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. | [`erase/`](erase) |
 | **EV Nova** | Buy Equipment at Port Kane and sell it at Altia. Bring Medical Supplies back. The round trip pays 217 credits per ton per jump. Two routes tie it at the start of EV Nova 1.1.1, counting jumps with one landing per system visit. | [`ev_nova/`](ev_nova) |
 | **FreeCell** | Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses. | [`freecell/`](freecell) |
@@ -38,11 +38,13 @@ For a single offline copy, `just reader` builds `dist/notebooks.html` from the s
 | Study | Phone | Print |
 |---|---|---|
 | [Cannonballs](cannonballs/) | [Phone PDF](cannonballs/cannonballs-phone.pdf) | [Print PDF](cannonballs/cannonballs.pdf) |
+| [Drive Ya Nuts](drive_ya_nuts/) | [Phone PDF](drive_ya_nuts/drive_ya_nuts-phone.pdf) | [Print PDF](drive_ya_nuts/drive_ya_nuts.pdf) |
+| [Egyptian Ratscrew](egyptian_ratscrew/) | [Phone PDF](egyptian_ratscrew/egyptian_ratscrew-phone.pdf) | [Print PDF](egyptian_ratscrew/egyptian_ratscrew.pdf) |
 | [Erase](erase/) | [Phone PDF](erase/paper/erase-phone.pdf) | [Print PDF](erase/paper/erase.pdf) |
 | [Peggle](peggle/) | [Phone PDF](peggle/peggle-phone.pdf) | [Print PDF](peggle/peggle.pdf) |
 | [Tenzi](tenzi/) | [Phone PDF](tenzi/tenzi-phone.pdf) | [Print PDF](tenzi/tenzi.pdf) |
 
-Erase also has a [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) with the latest PDFs and a changelog.
+The [shared Erase page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
 
 **Diagrams and proofs.** Look at the seven hexagons at the top of the [Drive Ya Nuts solver](drive_ya_nuts/solver.py). Fix the middle nut. At each outer position only one number can face the center, so a piece fits there in at most one orientation. [The twenty-solution puzzle](drive_ya_nuts/README.md#twenty-solutions-yet-one-nut-cannot-be-the-center) asks the reverse question. Can a piece be shut out of the center in every solution?
 
@@ -75,7 +77,7 @@ python3 erase/erase.py 4 4 6 9 5 8 5 --center 7 5 1 8
 uv run erase/smt/z3_lemmas.py
 ```
 
-The write-ups in `cannonballs/`, `erase/paper/`, `peggle/` and `tenzi/` are Typst. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
+Each paper above has a Typst source beside its PDFs. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
 
 To build the offline reading copy without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
 
