@@ -1,6 +1,8 @@
 # Drive Ya Nuts
 
-Do the seven nuts fit together in only one way, and was the designer lucky to get a set like that? The original nuts have exactly one solution. Of all 59,487,568,920 sets of seven distinct nuts, 6.805% can be solved, and 78.56% of those have exactly one solution, so a single solution is the usual case once a set can be solved at all. Up to renaming the numbers there are 82,628,379 different sets. If nuts may repeat, 6,901,100 classes can be solved. Two even use four copies of one nut and three of another. Every count is exact, by counting every arrangement and by Burnside's lemma, and checked against brute force.
+The original seven nuts have one solution. But uniqueness is common among solvable sets, and the set with the most solutions has a piece that can never go in the center. Those are different questions, with different explanations.
+
+Read **[Twenty Ways, One Forbidden Center](drive_ya_nuts.pdf)** ([phone edition](drive_ya_nuts-phone.pdf)) for a three-nut challenge, its hand proof, and the counting assumptions behind the results below.
 
 ![Seven hexagons, one in the center and six around it, each with the numbers 1 to 6 on its sides; every pair of touching sides shows the same number, drawn in the same color.](figures/puzzle.svg)
 
@@ -8,9 +10,9 @@ Do the seven nuts fit together in only one way, and was the designer lucky to ge
 
 ## Rules as modeled
 
-- A **nut** is a hexagon with the numbers 1 to 6 on its sides, one each, in some order. Two nuts are the same if one is a rotation of the other, so there are 120 distinct nuts.
+- A **nut** is a hexagon with the numbers 1 to 6 on its sides, one each, in some order. Nuts may rotate but cannot flip. Two nuts are the same if one is a rotation of the other, so there are 120 distinct nuts.
 - A **solution** places one nut in the middle and six around it so that every pair of touching sides shows the same number. Solutions that differ by turning the whole puzzle are counted once.
-- A **set** is seven distinct nuts. Sets in which a nut appears twice are not counted. The original nuts come from the Cube Lovers post by Stan Isaacs (see Sources).
+- A **set** is seven distinct nuts. Unless explicitly stated otherwise, sets in which a nut appears twice are not counted. The original nuts come from the Cube Lovers post by Stan Isaacs (see Sources).
 - Two sets are **equivalent** when renaming the numbers 1 to 6 turns one into the other. Equivalent sets have the same number of solutions. A **class** is a group of equivalent sets.
 
 ## Results
@@ -106,7 +108,7 @@ Here is a representative of the 360 sets with twenty solutions. Read each row co
 
 Why is A excluded? Put it in the center and look only at the outer nuts facing its adjacent sides 3 and 4. Their touching edges must match. On the nut facing 3, that edge is the number immediately before 3 in its row. On the nut facing 4, it is the number immediately after 4. In every one of B through G, the first number is even and the second is odd. No pair can match. Two neighboring positions already rule out the entire center, without trying complete rings.
 
-The distinction matters. A puzzle can have many solutions while forbidding one seemingly natural central piece. Twenty solutions need not mean that every local choice can be completed.
+**Which way can A face on the rim?** The mismatch rules out *any* meeting of three nuts at A's 3–4 corner. Its 6–1 corner fails too. The number before 6 is always odd and the number after 1 always even. Both ends of an inward side meet two other nuts, so A can face inward only at 2 or 5. The simultaneous swaps below exchange those sides and preserve the set. Search only the six possible centers with A against 2, then order the five other pieces. Ten of those 720 orders work. The swaps give the other ten.
 
 [`twenty.py`](twenty.py) tries all 7 × 6! = 5,040 choices of center and outer order. Once a center's rotation is fixed, each outer piece has only one rotation that matches it. The resulting [`twenty.json`](twenty.json) lists all twenty rings with zero-based piece indices, center first, followed by outer pieces facing successive numbers in the center's row. Two existing solvers independently confirm the count. Tests also check the parity obstruction above.
 

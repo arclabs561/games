@@ -4,7 +4,8 @@
 
 `puzzle` draws the original seven nuts in their one solution, found here by a direct search
 over every center, rotation and order of the outer nuts. `distribution` draws the exact
-counts in `exact_counts.csv`. A test compares both with the committed files.
+counts in `exact_counts.csv`. `center_obstruction` shows why one center cannot work.
+Tests compare the generated drawings with the committed files.
 """
 
 import csv
@@ -206,7 +207,63 @@ def distribution() -> str:
     return svg.render()
 
 
-FIGURES = {"puzzle": puzzle, "distribution": distribution}
+def center_obstruction() -> str:
+    """Two center matches force a mismatch between their neighboring outer nuts."""
+    from drive_ya_nuts.twenty import NUTS
+
+    svg = Svg(
+        420,
+        280,
+        "A forbidden center",
+        "A faces B at 3 and C at 4. B and C meet at 2 and 5, which do not match.",
+    )
+    radius, cx, cy = 62, 250, 140
+    placed = [("A", NUTS[0], 0, cx, cy, {2, 3}, set())]
+    for name, order, side in (("B", NUTS[1], 2), ("C", NUTS[2], 3)):
+        angle = math.radians(30 + 60 * side)
+        x, y = (
+            cx + math.sqrt(3) * radius * math.cos(angle),
+            cy - math.sqrt(3) * radius * math.sin(angle),
+        )
+        inward = (side + 3) % 6
+        turn = (inward - order.index(side + 1)) % 6
+        shared = 4 if name == "B" else 1
+        placed.append((name, order, turn, x, y, {inward}, {shared}))
+    for name, order, turn, x, y, matched, failed in placed:
+        points = " ".join(
+            f"{num(x + radius * math.cos(math.radians(60 * i)))},{num(y - radius * math.sin(math.radians(60 * i)))}"
+            for i in range(6)
+        )
+        svg.add("polygon", points=points, fill="#ffffff", stroke=GRID, stroke_width=2)
+        svg.text(x, y + 5, name, 17, text_anchor="middle", font_weight="bold")
+        for side in range(6):
+            angle = math.radians(30 + 60 * side)
+            color = ORANGE if side in failed else BLUE if side in matched else MUTED
+            svg.text(
+                x + 41 * math.cos(angle),
+                y - 41 * math.sin(angle) + 5,
+                str(edge(order, turn, side)),
+                18,
+                text_anchor="middle",
+                fill=color,
+            )
+    svg.add(
+        "line",
+        x1=126,
+        y1=140,
+        x2=188,
+        y2=140,
+        stroke=ORANGE,
+        stroke_width=3,
+        stroke_dasharray="4 3",
+    )
+    svg.text(20, 137, "2 ≠ 5", 17, fill=ORANGE)
+    svg.add("line", x1=72, y1=133, x2=116, y2=139, stroke=ORANGE, stroke_width=1)
+    svg.text(210, 257, "The center matches; its neighbors cannot.", 14, text_anchor="middle")
+    return svg.render()
+
+
+FIGURES = {"puzzle": puzzle, "distribution": distribution, "center-obstruction": center_obstruction}
 
 
 def main() -> None:
