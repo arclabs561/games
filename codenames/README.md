@@ -112,7 +112,7 @@ On each of 200 random boards, each giver picks the clue and count with the highe
 
 ## Does training on human guesses help?
 
-It makes a better guesser; a better giver has not been detected. LoRA shows no detectable difference from the potion map (plan C2), for one configuration: a learning rate at the top of its grid, one epoch, and 7 negatives per item against the map's 24. The teacher's labels raise the LoRA student by 3.3 points, to no detectable difference from the teacher (plan C8). As a giver, the tuned Qwen3 differs from the untrained one by −0.035 to 0.043 words per clue, every interval including 0. Detail: [c2.md](results/c2.md), [c8.md](results/c8.md).
+It improves agreement with human picks; better play has not been established. A better giver has not been detected. LoRA shows no detectable difference from the potion map (plan C2), for one configuration: a learning rate at the top of its grid, one epoch, and 7 negatives per item against the map's 24. The teacher's labels raise the LoRA student by 3.3 points, to no detectable difference from the teacher (plan C8). As a giver, the tuned Qwen3 differs from the untrained one by −0.035 to 0.043 words per clue, every interval including 0. Detail: [c2.md](results/c2.md), [c8.md](results/c8.md).
 
 | Arm | Training rows | Same word as the person (95% interval) |
 |---|---|---|
@@ -123,7 +123,7 @@ It makes a better guesser; a better giver has not been detected. LoRA shows no d
 
 ## Do language models guess or give better than embeddings?
 
-They guess better and, with this prompt, give worse (plan C4). Four open-weight models were asked once per board at temperature 0. The prompt states the clue rule only in part and gives no retry; Qwen3-32B runs with thinking off and gpt-oss-120b at low reasoning effort. About half of two models' clues broke the substring rule and fell back to the embedding giver's one-word clue; where their clue was legal, they trail by more. Language-model guessers, too, do best with the embedding giver's clues. Detail: [c4.md](results/c4.md).
+Two of the four models match human picks more often than the untrained embedding model; the other two show no detectable difference (plan C4). All four score lower as givers against the embedding guessers. Four open-weight models were asked once per board at temperature 0. The prompt states the clue rule only in part and gives no retry; Qwen3-32B runs with thinking off and gpt-oss-120b at low reasoning effort. About half of two models' clues broke the substring rule and fell back to the embedding giver's one-word clue; where their clue passed that filter, they trail by more. Language-model guessers, too, do best with the embedding giver's clues. Detail: [c4.md](results/c4.md).
 
 | Giver | Turn value (95% interval) | Minus the embedding giver |
 |---|---|---|
@@ -146,9 +146,9 @@ With embedding strangers it does, and a count of one accounts for nearly all of 
 | EAT guesser, population minus self-play | 0.39 (0.31 to 0.46) |
 | Own model, population minus self-play | −0.50 (−0.53 to −0.46) |
 
-## Can a language model choose well among legal clues?
+## Can a language model choose well among shortlisted clues?
 
-Not in these runs (plans C6 and C7). The EmbeddingGemma 2 giver proposes 30 legal clues with counts 1 to 4, and six hosted models choose one of the 120 actions. The best action in each list is worth 0.444 more than the giver's first choice, yet no model scored above the first choice. With thinking off and a 64-token cap, the selected model's replies were cut off on 84 of 200 boards. Detail: [c6.md](results/c6.md).
+Not in these runs (plans C6 and C7). The EmbeddingGemma 2 giver proposes 30 clues passing the substring filter, with counts 1 to 4, and six hosted models choose one of the 120 actions. The best action in each list is worth 0.444 more than the giver's first choice, yet no model scored above the first choice. With thinking off and a 64-token cap, the selected model's replies were cut off on 84 of 200 boards. Detail: [c6.md](results/c6.md).
 
 | C6 chooser, scored by seven unseen embedding guessers | Turn value | Minus the first choice |
 |---|---|---|
