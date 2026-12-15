@@ -341,6 +341,17 @@ def chapter(study: Study, number: int) -> str:
     )
 
 
+def document(title: str, body: str, extra_css: str = "") -> str:
+    styles = Path(__file__).with_name("reader.css").read_text()
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
+<title>{escape(title)}</title><style>{styles}{extra_css}</style></head>
+<body><main>{body}</main></body></html>
+"""
+
+
 def build() -> str:
     rows = "".join(
         f'<div><span class="num">{n:02d}</span><a href="#{s.slug}">{s.name}</a>'
@@ -348,24 +359,18 @@ def build() -> str:
         for n, s in enumerate(STUDIES, 1)
     )
     articles = "\n".join(chapter(s, n) for n, s in enumerate(STUDIES, 1))
-    styles = Path(__file__).with_name("reader.css").read_text()
     board = svg(ROOT / "boggle/figures/random-board.svg")
-    return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'">
-<title>Games · Seven notebooks</title><style>{styles}</style></head>
-<body><main>
-<header id="contents">
-<div class="mast"><strong>Games</strong><span>Reading edition</span></div>
-<div class="intro"><div><h1>Seven notebooks</h1>
-<p>Choose a title to read from the beginning, or a question to jump straight to the example. Open any code cell to see the calculation.</p></div>
+    body = f"""<header id="contents">
+<div class="mast"><strong>Games</strong><span>Notebooks</span></div>
+<div class="intro"><div><h1>Inside the calculations</h1>
+<p>Choose a game to follow the reasoning from the start, or jump to a particular example. Open a code cell to see how a result was calculated.</p></div>
 <a href="#boggle" aria-label="Read Boggle"><img src="{board}" alt="A path spells traveler on a Boggle board."></a></div>
 <nav aria-label="Notebooks" class="list">{rows}</nav>
-<p class="fine">All seven notebooks, their saved results and related readings are in this file.
+<p class="fine">All seven notebooks, their figures and saved results work offline.
 External references need a connection. Code is for reading only.</p></header>
-{articles}</main></body></html>
+{articles}
 """
+    return document("Games · Seven notebooks", body)
 
 
 def main():
