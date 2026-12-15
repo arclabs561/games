@@ -1,0 +1,26 @@
+{
+  "seed": 1,
+  "swapped_deck_positions_zero_based": [
+    5,
+    10
+  ],
+  "hint_rank": 2,
+  "slot_one_based": 1,
+  "same_observation": true,
+  "worlds": [
+    {
+      "slot_card": "G5",
+      "critical": true,
+      "before25": true,
+      "after25": false,
+      "after24": true
+    },
+    {
+      "slot_card": "Y1",
+      "critical": false,
+      "before25": true,
+      "after25": true,
+      "after24": true
+    }
+  ]
+}

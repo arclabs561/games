@@ -6,6 +6,42 @@ We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player ga
 
 *Two-player deal 161 of plan H1, before the first turn, drawn by `figures.py`. Each player sees the other hand but not their own, and no one sees the deck. Even with every card in view this deal reaches at most 24 (exact): it is one of the 276 lost two-player deals.*
 
+## Could I have known what I threw away?
+
+Your partner hints about twos. Only your newest card is marked. Your oldest
+card could be a spare yellow 1 or the only green 5. The hint, your partner's
+hand and every other part of your view are identical in these two deals:
+
+| Oldest card, hidden from you | Ceiling before discarding | Ceiling after discarding |
+|---|---:|---:|
+| Green 5 | 25 | 24 |
+| Yellow 1 | 25 | 25 |
+
+Start with two-player seed 1 and swap deck positions 5 and 10 (counting from
+zero): your oldest card and the next draw. Both decks have the standard card
+counts. Give the rank-2 hint, then discard your oldest card. The rules engine
+accepts both actions. The solver replays a path to each reachable ceiling;
+losing the only green 5 also proves by hand why 25 becomes impossible.
+[The result](results/hidden-fork.json) is reproduced by:
+
+```sh
+uv run python -m hanabi.hidden_fork
+```
+
+The test checks equality of the actual player observations, including the
+candidate lists, and all four ceilings. This is a constructed example, not a
+frequency estimate or advice to discard. A convention could attach meaning to
+the hint; these two legal histories alone do not say which deal that convention
+would produce. A ceiling drop identifies a lost possibility with all cards
+visible. It does not establish that the player could recognize or avoid it.
+
+To measure recoverable points, fix a convention before testing it on matched
+deals and give it only legal observations. Record scores and missing histories.
+Log reply cutoffs and distinguish automatic moves from chosen moves. Keep the
+rule for losing the third life fixed: here it scores zero. Until that comparison
+is run, the 282 of 287 deals show what is possible with the whole deck visible,
+not an attainable gain for those teams.
+
 ## Rules as modeled
 
 `rules.py` follows the official rule sheet and the Hanabi Learning Environment (Bard et al., 2020):

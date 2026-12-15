@@ -55,9 +55,24 @@ Once settled, a rating still wanders, with a standard deviation of about 31 poin
 
 Against evenly matched opponents with rating deviation 60, the question mark goes after 10 games. After each game, Glicko-2 sets 1/φ'² = 1/φ² + g(φ_opp)² E(1 − E), where φ is the deviation. When opponents are rated the player's current rating, E is 1/2 (up to White's small edge), whatever the results. So the deviation after n games is fixed in advance: on the Glicko-2 scale, 1/φ_n² = 1/φ_0² + n g(φ_opp)²/4. Against opponents with deviation 60 it falls from 500 to 109.2 at game 10. The files contain 18,285 apparent newcomers. Only 963 had 30 consecutive games on record, and 960 of those had a usable rating change below the cutoff. Short records do not enter the 11-game median. Across the available records the deviation, backed out of each game's rating change assuming opponents' deviation 60, has median 112.5 at game 10 and 107.4 at game 11. It is 2% to 4% above the model's at every game from 1 to 60, as if opponents' deviations were a little above 60.
 
+The sample is selected twice: staying for 30 recorded games, then having a
+usable change that crosses the inferred cutoff. The median of 11 describes
+those 960 players, not all 18,285 apparent newcomers. A short record is not
+evidence that its player never settled. The inferred deviation also depends on
+the assumed opponent deviation; the public record does not directly supply the
+quantity being inferred.
+
 Being near one's strength takes longer. The first rating change is about 230 to 245 points (the real median is 242), and the changes shrink as the deviation does, so a player far from 1500 needs more games to get there. After 20 games the chance of being within 100 is 0.80 at strength 1500 and 0.63 at 2300, exactly. Nine times in ten takes 35 or 36 games at 1100 or 1900, 43 at 800 and 48 at 2300. With 10% draws it takes 42 games at 1100, and with opponents spread 100 points around the player, 38.
 
 Real players settle more slowly than this model. Among the 323 new players with more than 60 games in the first ten files of September 2025, the rating at game 20 was within 100 of the rating at game 61 for 0.70 of them (0.65 to 0.75). The model, given the same final ratings as strengths, says 0.84. The gap is 0.15 at game 10 and 0.11 at game 30. Real strength is not fixed: new accounts include beginners who improve and strong players on new accounts. The model's strength is fixed.
+
+Game 61 is a later observed rating, not a measurement of true strength. The
+70% versus 84% comparison mixes model error, changing strength and noise in that
+reference rating. It does not isolate improvement as the cause. Before giving
+advice on how many games to play, compare minimum record lengths and assumptions
+about opponent deviations on the same players. Report who remains in each comparison. A useful
+check would repeat the game-20 comparison against several later ratings; that
+needs the underlying records, not just these aggregates.
 
 A settled rating does not stop moving. At the floor deviation of 45, each decisive game moves the rating about 5.6 points. For a player of fixed strength the rating then has a standard deviation of 31.5 points (simulated) or 31.4 (by the AR(1) approximation in `settle.noise_floor`). So two settled players of equal strength have ratings more than 87 points apart 5% of the time.
 
@@ -140,6 +155,20 @@ On August 2025 games, which neither Maia-3 nor any choice here had seen, a ratin
 - **Primary 2, coverage:** 88.9% (86.8 to 90.7) for the old method, 96.7% (95.4 to 97.6) tempered. The new intervals cover 78 additional player-games and lose none. The Wilson intervals and the planned McNemar test (p below 10⁻²⁰) count the two players in each game separately. Count whole games instead: even if every gain came in pairs, at least 39 games gained coverage and none lost it. A one-sided sign test over independent games gives p at most 2⁻³⁹. The published totals omit the pairing needed for a game-bootstrap interval. The new intervals are a little too wide on these games: their median width is 1,030 points, against 730.
 - **Accuracy:** the mean absolute error is 189 (179 to 200) for the old method, 195 (185 to 205) with the rating map and 205 (194 to 216) tempered. The repairs cost 5.5 (1 to 10) and 16 (12 to 19) points. The old grid stops at 600 and 2600, which keeps estimates for players near its ends close to them. Guessing the mean rating is off by 451.
 - **Population prior.** On 600 player-games drawn without regard to rating, the tempered likelihood with Lichess's rating distribution for the time control has a mean error of 163, against 189 for the old method, with 97.2% coverage. It pulls the ends toward the middle: players in games above 2200 by −259 and below 1000 by +274, 28 and 26 player-games. It helps for a random player and hurts at the ends, the fault being fixed here.
+
+**What the calibration buys.** Coverage and precision answer different
+questions. Raising coverage from 88.9% to 96.7% expands median width from about
+728 to 1,033 rating points on the same test sample. The tempered estimate also
+has greater absolute error. Use that tradeoff when deciding whether an interval
+is useful; coverage alone cannot justify a rating judgment from one game.
+
+The average-rating guess above is a point baseline, not a test of a prior-only
+95% interval. A comparison with the same rating prior and no moves remains
+needed. It should report error, coverage and width by rating band and clock,
+with both players of each sampled game kept together in resampling. Those paired intervals and clock slices cannot be reconstructed from the stored
+aggregate tables.
+Freeze that comparison before opening fresh games; neither another model run
+nor a new significance claim is supported by these summaries alone.
 
 Maia-3's top move matched the move played 55.0% of the time at the players' own ratings, as on the September games.
 
