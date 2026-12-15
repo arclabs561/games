@@ -1,0 +1,94 @@
+{
+  "seed": 20161126,
+  "training_boards": 15000,
+  "dictionary_sha256": "a392640f14602fcbb36779eb6671d170260c06d43f41c16383e7f0e35b221b4a",
+  "seen": 41171,
+  "possible": 160719,
+  "once": 11018,
+  "twice": 4958,
+  "predicted_new_per_board": 0.7345333333333334,
+  "chao2_missing_estimate": 12238.073567883312,
+  "heldout": {
+    "boards": 1000,
+    "unseen_appearances": 723,
+    "distinct_new": 705,
+    "mean_new": 0.723,
+    "standard_error": 0.04800599520451144,
+    "normal_95_interval": [
+      0.6289082493991576,
+      0.8170917506008424
+    ],
+    "boards_with_new": 370,
+    "wilson_95_interval": [
+      0.34062614660286095,
+      0.4003688470296006
+    ],
+    "histogram": {
+      "0": 630,
+      "1": 206,
+      "2": 88,
+      "3": 36,
+      "4": 20,
+      "5": 7,
+      "6": 4,
+      "7": 6,
+      "9": 1,
+      "20": 1,
+      "23": 1
+    },
+    "most_new": {
+      "board_index": 345,
+      "words": [
+        "emprises",
+        "gamier",
+        "grasses",
+        "grassier",
+        "imager",
+        "impresas",
+        "impresses",
+        "masquer",
+        "messages",
+        "piroques",
+        "pregame",
+        "premise",
+        "premises",
+        "premiss",
+        "premisses",
+        "primage",
+        "primages",
+        "primas",
+        "prisms",
+        "prisses",
+        "semises",
+        "spireme",
+        "spiremes"
+      ],
+      "faces": [
+        [
+          "r",
+          "g",
+          "qu",
+          "y"
+        ],
+        [
+          "a",
+          "s",
+          "e",
+          "o"
+        ],
+        [
+          "s",
+          "m",
+          "i",
+          "r"
+        ],
+        [
+          "e",
+          "s",
+          "p",
+          "g"
+        ]
+      ]
+    }
+  }
+}

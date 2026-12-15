@@ -44,6 +44,29 @@ CUP and CAKE each fit on the new dice. Try spelling CUPCAKE. You need C, C, P an
 
 The tests compare `possible` with a search over every choice of cubes on random small sets, check each reason against the cube counts, and check on a sample of words that the board `witness_board` builds can be rolled and that the solver finds the word on it. A run over every possible word, for both cube sets and both word lists, found each one on its board.
 
+## How can most words be missing while most appearances are familiar?
+
+The notebook saw 41,171 of the 160,719 possible words. Freeze that vocabulary and roll 1,000 more boards from the same seeded generator. Those boards contain **723 appearances of unseen words**, representing **705 different words**. An average of 0.723 unseen words per board agrees with the incidence Good–Turing prediction of 0.735. A board-based approximate 95% interval for the mean is 0.629 to 0.817.
+
+Yet **370 of the 1,000 boards have an unseen word**, about 37% (95% Wilson interval 34% to 40%). A small share of unfamiliar word appearances does not make unfamiliar boards equally rare. Words arrive together. The most extreme of these held-out boards has 23 unseen words, including PREMISE, PREMISES, PREMISS, PREMISSES, PRIMAGE and PRIMAGES.
+
+```text
+R G Qu Y
+A S E  O
+S M I  R
+E S P  G
+```
+
+*This is board 346 of the 1,000, selected because it has the most unseen words. It is an extreme example. The full frequency table, board and word list are in [the record](results/unseen-notebook.json).*
+
+Why does the prediction use the words seen once? Leave out one training board and ask how many of its words disappear from the remaining sample. Only words found on exactly that board count. Add those discoveries over all 15,000 possible omissions and the sum is exactly the 11,018 singleton words. Dividing gives 0.735 discoveries per omitted board. This identity tolerates words that always appear together. Under independent shakes, it estimates discovery after 14,999 training boards. Applying it after 15,000 is a one-board extrapolation, checked here against fresh boards.
+
+The bias-corrected Chao2 calculation estimates 12,238 missing words. The known missing vocabulary is **119,548**. Chao2 estimates a lower bound on richness under uneven occurrence rates. Treating its output as a completed census would miss most of this tail. It carries sampling error, so a particular estimate can even exceed the true missing count. [Chao and Colwell (2017)](https://doi.org/10.2436/20.8080.02.49) explain that near-unbiased estimation needs similar detection probabilities among the rare species. Their derivation uses Cauchy–Schwarz, and its inequality can be loose. Good prediction of new appearances establishes no claim that the vocabulary is nearly complete.
+
+The incidence sampling model comes from [Chao, Colwell, Lin and Gotelli (2009)](https://doi.org/10.1890/07-2147.1). The bias-corrected formula is given in §2.2 of [Pan, Chao and Foissner (2009)](https://pmc.ncbi.nlm.nih.gov/articles/PMC2899312/). Here a sample is a whole board and a species is a word found on that board.
+
+Run `python -m boggle.unseen --notebook` to repeat this check. It reconstructs the notebook's 15,000 boards with seed 20161126, then tests the frozen vocabulary on the next 1,000. The normal interval uses variation between whole boards. It is approximate, and this is one training history. The earlier [three-seed check](results/unseen.json) uses 100 and 500 training boards and remains available. Neither study measures words people notice or opponents cancel.
+
 ## Is the highest-ranked cube really best?
 
 Blank each cube in turn on the same board. EIOSST loses 1.35 more points than AAEEGN on average across the 15,000 boards, but a simultaneous interval for the difference runs from **−0.08 to +2.77**. Either can have the larger mean. Both outrank the other fourteen under this procedure. Even the estimated gap is less than 1% of an average board's available score. The original table's ordering was more precise than its evidence.
@@ -158,7 +181,7 @@ uv run pytest tests/test_boggle.py    # about a minute
 ## Questions left open
 
 - **Findability and cancellation.** Whether a player finds a word, and whether an opponent finds it too, needs an experiment with people; the post describes one.
-- **Unseen words.** The exact count of possible words lets estimators of the number of unseen words (Good and Turing, Chao) be scored against the truth. A small exploratory evaluation now freezes the vocabulary at 100 and 500 boards for each of three independent seeds, then checks 100 held-out boards. `unseen.py` writes the incidence Good–Turing prediction, observed unseen words per board and its standard error, and bias-corrected Chao2 estimate against the exact missing vocabulary, by length, to `results/unseen.json`. This does not validate the extrapolation from 15,000 boards. At 500 boards, the three seeds predict 11.5–11.8 new words per fresh board and observe 10.8–12.4. Yet Chao2 estimates only 8,057–8,560 missing words against 148,333–148,649 actually missing. Estimating new appearances can work while estimating the size of the unseen vocabulary fails badly.
+- **Unseen words.** The original 15,000-board prediction agrees with the mean on 1,000 fresh boards. How stable is that agreement across independent training histories, especially for words of eight or more letters? The earlier three-seed check covers only 100 and 500 training boards. Chao2 estimates a lower bound that remains far below the known vocabulary.
 - **Exact chances of longer words.** Words using three faces, and two-face words containing Qu, can now be counted exactly. Longer words have upper bounds from their three-face windows. Their exact board probabilities have not been computed.
 - **Other editions.** Big Boggle (5 by 5) and Super Big Boggle (6 by 6) have other cubes and minimum lengths. The published listings of the 5 by 5 set disagree on one cube.
 - **The best 5 by 5 board.** 1,920 searches found nothing above 10,397 points, Vanderkam's board. Whether any 5 by 5 board scores more is open: no bound is published, and branch and bound as for 4 by 4 boards is estimated at a billion CPU years. Longer searches, or a pool of boards climbed together as in Vanderkam's search, might find more.

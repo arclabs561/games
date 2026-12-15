@@ -4,13 +4,15 @@ Run with python -m boggle.unseen. Boards, not word tokens, are sampling units.
 The vocabulary freezes at each cutoff; held-out words never update the training set.
 """
 
+import argparse
+import hashlib
 import json
 import random
 import statistics
 from collections import Counter
 from pathlib import Path
 
-from boggle.board import get_words, load_words, make_trie, possible, rand_board
+from boggle.board import get_words, load_words, make_trie, possible, rand_board, wilson
 
 HERE = Path(__file__).parent
 
@@ -71,5 +73,58 @@ def report(seeds=(7, 31, 101), cutoffs=(100, 500), heldout=100):
     )
 
 
+def frozen_test(counts, boards):
+    """Evaluate a fixed learned vocabulary on whole boards, counting each word once."""
+    novel = [set(board) - counts.keys() for board in boards]
+    sizes = [len(words) for words in novel]
+    mean = statistics.mean(sizes)
+    error = statistics.stdev(sizes) / len(sizes) ** 0.5
+    any_new = sum(bool(words) for words in novel)
+    peak = max(range(len(sizes)), key=sizes.__getitem__)
+    return dict(
+        boards=len(boards),
+        unseen_appearances=sum(sizes),
+        distinct_new=len(set().union(*novel)),
+        mean_new=mean,
+        standard_error=error,
+        normal_95_interval=[mean - 1.96 * error, mean + 1.96 * error],
+        boards_with_new=any_new,
+        wilson_95_interval=list(wilson(any_new, len(boards))),
+        histogram=dict(sorted(Counter(sizes).items())),
+        most_new=dict(board_index=peak, words=sorted(novel[peak])),
+    )
+
+
+def notebook_report(training=15000, heldout=1000, seed=20161126):
+    """Replay the notebook's sample, then check its frozen vocabulary on fresh boards."""
+    path = HERE / "enable1.txt"
+    words = {w for w in load_words(path) if len(w) >= 3}
+    trie = make_trie(words)
+    rng = random.Random(seed)
+    counts = Counter()
+    for _ in range(training):
+        counts.update(get_words(rand_board(rng), trie))
+    future = [rand_board(rng) for _ in range(heldout)]
+    observed = frozen_test(counts, [set(get_words(board, trie)) for board in future])
+    observed["most_new"]["faces"] = future[observed["most_new"]["board_index"]]
+    predicted, chao = estimates(counts, training)
+    return dict(
+        seed=seed,
+        training_boards=training,
+        dictionary_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        seen=len(counts),
+        possible=sum(possible(w) for w in words),
+        once=sum(c == 1 for c in counts.values()),
+        twice=sum(c == 2 for c in counts.values()),
+        predicted_new_per_board=predicted,
+        chao2_missing_estimate=chao,
+        heldout=observed,
+    )
+
+
 if __name__ == "__main__":
-    (HERE / "results" / "unseen.json").write_text(json.dumps(report(), indent=2) + "\n")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--notebook", action="store_true", help="check the original 15,000 boards")
+    args = parser.parse_args()
+    name, result = ("unseen-notebook", notebook_report()) if args.notebook else ("unseen", report())
+    (HERE / "results" / (name + ".json")).write_text(json.dumps(result, indent=2) + "\n")
