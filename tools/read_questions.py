@@ -4,7 +4,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from tools.read_notebooks import ROOT, document, markdown, svg
+from tools.read_notebooks import ROOT, document, excerpt, markdown, svg
 
 
 def illustration(slug: str, block: str) -> str:
@@ -52,10 +52,24 @@ def passage(source: str, slug: str) -> str:
     )
 
 
-def build() -> str:
-    intro, *entries = (ROOT / "QUESTIONS.md").read_text().split("\n## ")
-    title, subtitle = intro.strip().split("\n\n")
-    title = title.removeprefix("# ")
+def study_passage(target: str, slug: str) -> str:
+    """Carry the linked section with the answer, even without a checkout."""
+    path, _, anchor = target.partition("#")
+    source = (ROOT / path).read_text()
+    for section in re.split(r"(?m)(?=^#+ )", source)[1:]:
+        title, _, body = section.partition("\n")
+        title = title.lstrip("# ")
+        if not anchor or anchor == re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"):
+            if not body.strip():
+                break
+            return excerpt(body, path, slug)
+    raise ValueError(f"Missing or empty study section in {target}")
+
+
+def group(source: str) -> tuple[str, str]:
+    """Each group returns to contents after its last question."""
+    intro, *entries = source.split("\n## ")
+    title, subtitle = intro.strip().removeprefix("# ").split("\n\n")
     index = []
     pages = []
     for entry in entries:
@@ -63,13 +77,12 @@ def build() -> str:
         question, text = text.split("\n\n", 1)
         challenge, rest = text.split("<details>\n<summary>Hint</summary>")
         hint, rest = rest.split("</details>\n\n<details>\n<summary>Answer</summary>")
-        # The repository edition links directly to the study. The portable edition
-        # needs only the self-contained answer and any public sources within it.
         answer, link = rest.removesuffix("</details>").strip().rsplit("\n\n", 1)
-        path = re.fullmatch(r"\[[^\]]+\]\(([^)]+)\)", link)
-        if not path or not (ROOT / path[1].split("#")[0]).is_file():
+        path = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", link)
+        if not path:
             raise ValueError(f"Missing study in {game}")
-        slug = path[1].split("/")[0]
+        label, target = path.groups()
+        slug = target.split("/")[0]
         game, question = escape(game), escape(question)
         index.append((slug, game, question))
         pages.append(
@@ -77,32 +90,40 @@ def build() -> str:
             f'<div class="eyebrow">{game}</div><h1>{question}</h1>'
             f"{passage(challenge, slug)}"
             f'<details class="hint"><summary>Hint</summary>{passage(hint, slug)}</details>'
-            f'<details class="answer"><summary>Answer</summary>{passage(answer, slug)}</details>'
+            f'<details class="answer"><summary>Answer</summary>{passage(answer, slug)}'
+            f'<details class="study"><summary>{escape(label)}</summary>'
+            f"{study_passage(target, slug)}</details></details>"
         )
     items = "".join(
         f'<li><a href="#{slug}"><b>{game}</b><span>{question}</span></a></li>'
         for slug, game, question in index
     )
-    contents = (
-        '<section id="contents" tabindex="-1"><h1><span class="screen">All questions</span>'
-        f'<span class="print">{escape(title)}</span></h1>'
-        f"<p>{escape(subtitle)}</p><ol>{items}</ol></section>"
-    )
+    contents = f"<h2>{escape(title)}</h2><p>{escape(subtitle)}</p><ol>{items}</ol>"
     for i in range(len(pages)):
-        back, prev, _ = index[i - 1] if i else ("contents", "All questions", "")
-        forward, nxt, _ = index[i + 1] if i + 1 < len(pages) else ("contents", "All questions", "")
+        back, prev, _ = index[i - 1] if i else ("contents", "Contents", "")
+        forward, nxt, _ = index[i + 1] if i + 1 < len(pages) else ("contents", "Contents", "")
         pages[i] += (
             f'<footer><a href="#{back}">← {prev}</a>'
             f"<span>{i + 1} / {len(pages)}</span>"
             f'<a href="#{forward}">{nxt} →</a></footer></article>'
         )
+    return contents, "".join(pages)
+
+
+def build() -> str:
+    source = (ROOT / "QUESTIONS.md").read_text()
+    puzzles, examples = source.split("\n# Worked examples\n")
+    first, problems = group(puzzles)
+    more, notes = group("# Worked examples\n" + examples)
+    title = "Game questions"
     head = (
-        f'<div class="book"><div class="spine"><a href="#{index[0][0]}">{escape(title)}</a>'
+        f'<div class="book"><div class="spine"><a href="#">{title}</a>'
         '<a href="#contents">Contents</a></div>'
     )
+    contents = f'<section id="contents" tabindex="-1">{first}{more}</section>'
     return document(
         title,
-        head + contents + "".join(pages) + "</div>",
+        head + contents + problems + notes + "</div>",
         Path(__file__).with_suffix(".css").read_text(),
     )
 

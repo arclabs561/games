@@ -1,6 +1,6 @@
-# Games at the table
+# Five puzzles to try
 
-Pick a game. Take a side before you read the answer. Each puzzle includes the rules you need.
+Pick a move before opening the hint. Each puzzle gives you the rules and the position. The answer leads into the study.
 
 ## Erase
 
@@ -33,7 +33,7 @@ That gives a rule for every deal. Take pairs from your hand first. If a center c
 
 Now allow larger groups that add to ten. With **1, 2, 7, 9** and no help from the center, taking 1 and 9 still erases two cards. Can you erase three instead? Try 1 + 2 + 7. The argument for taking pairs first depended on each card having only one possible partner value.
 
-[What changes when you allow more arithmetic](erase/classroom.md)
+[Back to the seven cards, with four fives in the center](erase/classroom.md#now-allow-more-arithmetic)
 
 </details>
 
@@ -76,45 +76,6 @@ AA**C**IOT · GILR**U**W · EHIN**P**S · A**C**DEMP · **A**BILTY · D**K**NOTU
 
 </details>
 
-## Spot It
-
-### Can the cards correct a mistake?
-
-Every Spot It card has eight pictures. Any two cards share exactly one. A transcription of [55 scanned cards](https://www.kaggle.com/datasets/grouby/dobble-card-images) had one wrong picture. Twelve pairs broke the rule. Every one involved card 50.
-
-| What went wrong with card 50 | What its partners shared |
-|---|---|
-| Five cards had no match | All five showed a snowman |
-| Seven cards matched twice | All seven showed a lightbulb |
-
-Which picture should come off card 50? What belongs there instead?
-
-<details>
-<summary>Hint</summary>
-
-A missing picture destroys matches. An extra picture creates them.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Replace the lightbulb with a snowman. The five cards that lost a match can share only one picture. It must be the missing one. The same reasoning identifies the extra lightbulb. Zoom in on the scan and you can see the carrot nose.
-
-**Can you fix three mistakes?** Two cards are missing from a set of 57. Each of 57 pictures appears eight times in the set. Each pair of pictures occurs together once.
-
-Keep the card numbers and picture names fixed. Two repairs costing at most three substitutions each would share at least 49 intact cards. Those force all 57.
-
-Pick a missing card. At most seven others are missing. Each meets it in just one picture, so some picture X still appears seven times. Find X by counting. Its seven cards show 49 different companions. The remaining seven must go with X. Repeat.
-
-In that set, switching one card for another costs seven changes. The repairs have only six between them. The answer is unique.
-
-**Four can tie.** Keep 54 cards. Take two unused cards A and B. Copy their common picture, three more from each and one on neither. Either repair costs four. A closer repair would keep 51 or more intact cards, forcing the same set. A third card could keep at most one picture from A, one from B and the outsider.
-
-[Why three errors are always correctable](spot_it/results/observed.md#how-many-errors-can-the-deck-correct)
-
-</details>
-
 ## FreeCell
 
 ### Should the 3♦ go home?
@@ -148,6 +109,39 @@ Keep the 3♦ and put the 2♣ on it. You can still win. Sending the 3♦ home l
 The red three has two jobs. It is a card you eventually need to clear, and a temporary support for a black two. The single spare cell cannot replace every support you remove. In the winning line, that temporary parking spot frees the jack of spades to move onto the queen of diamonds. [Keller’s FAQ](https://www.solitairelaboratory.com/fcfaq.html) records the deal.
 
 [The deal and its checked continuations](freecell/README.md#can-sending-a-card-home-lose-the-game)
+
+</details>
+
+## Mastermind
+
+### Which word guarantees a win in three guesses?
+
+One of these six words is the password. Guess a word from the list. You learn how many letters are in the right positions. For instance, CARD and MARE agree on A and R, so the reply is 2.
+
+```text
+NAIL  CARD  DOVE
+WALK  MARE  TAPE
+```
+
+You get three guesses and must actually say the password. You can use a word even after ruling it out. Start with CARD or MARE? CARD gives four possible replies. MARE gives only three.
+
+<details>
+<summary>Hint</summary>
+
+Suppose the reply is 1. In each case, write down the three words that survive. Try NAIL next.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Start with **MARE**. A 4 wins. A 2 leaves CARD and TAPE, so you can try both. A 1 leaves NAIL, WALK and DOVE. Guess NAIL. The replies are 4, 1 and 0 respectively. You can always finish.
+
+After **CARD** gets a 1, the three survivors are NAIL, WALK and TAPE. Any two agree only on the A. Try one and a miss leaves two words for your last guess. None of the other three guesses can separate NAIL from WALK. You cannot guarantee a win.
+
+Three possibilities can be as good as solved or already too many. On a simulated twenty-word Fallout 3 screen with four guesses, the same trap costs one password. WEEP gives four possible replies and can solve fifteen passwords. AGAS gives three and can solve sixteen.
+
+[What happens on larger screens](mastermind/results/first-guess.md#four-guesses-on-simulated-screens)
 
 </details>
 
@@ -191,6 +185,10 @@ Changing the names of ordinary ranks preserves every match and challenge. The ne
 
 </details>
 
+# Worked examples
+
+Try reconstructing a missing piece of information in Spot It, changing the deadline in Hanabi or putting a price on a landing in EV Nova.
+
 ## Drive Ya Nuts
 
 ### Which piece can never go in the middle?
@@ -231,6 +229,81 @@ An exhaustive search gives three solutions each with B, C, D or F in the middle 
 
 </details>
 
+## Spot It
+
+### Can the cards correct a mistake?
+
+Every Spot It card has eight pictures. Any two cards share exactly one. Someone misread one picture while transcribing [55 scanned cards](https://www.kaggle.com/datasets/grouby/dobble-card-images). Here are five comparisons from that first reading.
+
+| Cards | Pictures they share |
+|---|---|
+| 6 and 50 | One-way sign and lightbulb |
+| 11 and 50 | Lightbulb and target |
+| 50 and 51 | None |
+| 50 and 52 | None |
+| 51 and 52 | Snowman |
+
+Which card needs fixing? What picture should replace what?
+
+<details>
+<summary>Hint</summary>
+
+Which card is in every broken pair? Find one picture whose removal repairs both double matches.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Card 50 is in all four broken pairs. Only the lightbulb appears in both double matches. Remove it. Now one picture must give card 50 a match with both 51 and 52. The only picture they share is the snowman.
+
+That single change repairs twelve pairs across all 55 cards. Seven had matched twice and five had lost a match. Zoom in on the scan and you can see the carrot nose.
+
+**Can you fix three mistakes?** Two cards are missing from a set of 57. Each of 57 pictures appears eight times in the set. Each pair of pictures occurs together once.
+
+Keep the card numbers and picture names fixed. Two repairs costing at most three substitutions each would share at least 49 intact cards. Those force all 57.
+
+Pick a missing card. At most seven others are missing. Each meets it in just one picture, so some picture X still appears seven times. Find X by counting. Its seven cards show 49 different companions. The remaining seven must go with X. Repeat.
+
+In that set, switching one card for another costs seven changes. The repairs have only six between them. The answer is unique.
+
+**Four can tie.** Keep 54 cards. Take two unused cards A and B. Copy their common picture, three more from each and one on neither. Either repair costs four. A closer repair would keep 51 or more intact cards, forcing the same set. A third card could keep at most one picture from A, one from B and the outsider.
+
+[What if you lose a card as well?](spot_it/results/observed.md#what-if-a-card-is-missing-too)
+
+</details>
+
+## Cannonballs
+
+### Can both stacks spread into squares?
+
+Stack balls in rectangular layers. Going up one layer shortens both sides by one ball. Stop when the shorter side reaches one.
+
+| Base | Balls in successive layers | Total |
+|---|---|---:|
+| 4 by 11 | 44 + 30 + 18 + 8 | 100 |
+| 5 by 8 | 40 + 28 + 18 + 10 + 4 | 100 |
+
+Either stack spreads out into a square ten balls across. The first base is seven longer than it is wide. The second is three longer. Can you choose **one common difference** that lets a four-layer stack and a five-layer stack each spread out into a square? The two squares can be different sizes.
+
+<details>
+<summary>Hint</summary>
+
+Start with square bases. Widening each layer by one column adds ten balls to one stack and fifteen to the other. What multiple of five can be a square?
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+No difference works. The square bases give 16 + 9 + 4 + 1 = 30 balls and 25 + 30 = 55 balls. With a difference of $d$, the totals become $30+10d$ and $55+15d$. Both are multiples of five. For either to be square, its side must be divisible by five, so the total must be divisible by 25.
+
+Add the totals. You get $85+25d$, ten more than a multiple of 25. Widening both stacks adds exactly 25 balls each time. The same ten balls will always be left over.
+
+[What changes with a seventh layer](cannonballs/README.md#two-piles-of-100)
+
+</details>
+
 ## Hanabi
 
 ### Can you finish a game with only three cards?
@@ -253,7 +326,9 @@ Playing 1 draws 3 and starts your last turn. You can play 2, then the game ends 
 
 Remove the deadline and the same order works. Hold 2 aside, play 1, release 2, then play 3. This is the trap in applying a [published solitaire result](https://arxiv.org/html/1603.01911v3) to the game at the table. Its player can store the 2 and play directly from the deck with no final countdown. Even with every card visible, a deadline changes which deals can be finished.
 
-[The small deal and the ending rule](hanabi/results/open-game.md#what-does-the-hardness-theorem-tell-us)
+Now bring back a partner. You have 24 points and one turn. You need the blue five. Can a perfect memory of the game tell you where it is? In one legal example, all 120 orders of your last five cards fit everything you saw. Each slot wins in 24 of them. Picking a slot uniformly guarantees one chance in five. Earlier hints could have changed that predicament.
+
+[One turn too late to ask](hanabi/results/forced-choice.md)
 
 </details>
 
@@ -279,33 +354,159 @@ Yes. At one second per ordinary roll, the switching strategy would take about 15
 
 The rare switch is mathematically worth taking when it is free. Whether noticing and making it improves your play depends on your hands and eyes. This comparison concerns average finishing time. Winning a particular race also depends on the opponent's finish.
 
-[Rolls, switching and elapsed time](tenzi/README.md#does-switching-save-time)
+[When keeping two pairs can help](tenzi/README.md#when-two-faces-help)
 
 </details>
 
-## Peggle
+## Yahtzee
 
-### What if the winner keeps getting the first shot?
+### Does a fair game give you a 50% chance to win?
 
-Two equally skilled friends play repeated Peggle duels. Suppose starting gives either player a 70% chance of winning, and each duel otherwise starts fresh. The winner starts the next duel.
+Give two players independent dice and the same strategy. Neither has an advantage. Must each win exactly half the games?
 
-One friend wins all eight opening games. How surprising is that? For eight independent fair games, the chance that either friend sweeps is 2 out of 256, under 1%.
+Then try a numerical version. Your opponent has finished on 250. With the strategy that maximizes your average score, the chance of reaching at least 250 is 48.3683%. The chance of finishing on exactly 250 is 0.8604%. What is your chance of winning outright?
 
 <details>
 <summary>Hint</summary>
 
-After the first win, who starts each remaining duel?
+A tie takes one game away from both players’ win counts.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Whoever wins the first game needs seven more wins while starting. The chance of a sweep is 0.7⁷, about 8.24%. No particular winner had to be named in advance.
+Your chance of beating 250 is 47.5079%. Subtract the games that finish on 250. In the identical-player contest, the players share the remaining wins equally. Each wins half of one minus the tie probability.
 
-The result of one duel changes the conditions of the next. A streak can grow without any difference in skill. Toss a fair coin for the starter before each duel and the sweep chance drops back below 1%. This assumes the same starting advantage for both friends. The 70% is hypothetical.
+Awarding half a point for a tie restores an average of one half for each identical player. Counting outright wins gives a smaller number. The distinction changes how to read a published result. [Glenn’s Table IV](https://vigir.missouri.edu/~gdesouza/Research/Conference_CDs/IEEE_SSCI_2007/CI%20and%20Games%20-%20CIG%202007/data/papers/CIG/S001P018.pdf) labels its figures as strictly above the target. Ten of its twelve rows fit the calculation that includes ties. The other two remain unexplained.
 
-[Starting rules and claims about skill](peggle/README.md#what-would-a-skill-claim-need)
+[The score distribution and the published comparison](yahtzee/results/optimal.md#does-beating-a-score-include-a-tie)
+
+</details>
+
+## EV Nova
+
+### Can a route beat 217 credits per jump without jumping?
+
+In Escape Velocity Nova, buy Equipment at Port Kane and sell it at Altia for 247 more credits per ton. Bring Medical Supplies back for another 187. Two jumps earn 434 credits per ton, averaging 217 per jump.
+
+Two stations in one system offer a circuit. Ver'ar Shan and Ver'ar Sho earn 334 credits per ton without a jump. What happens to the comparison?
+
+<details>
+<summary>Hint</summary>
+
+You still have to travel between the stations and land.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Repeat the local circuit ten times and you earn 3,340 credits per ton. Add a trip out and back. You can keep adding profitable laps without changing the two jumps in the denominator. If you can repeat those trades indefinitely, even routes with a positive jump count have no best rate.
+
+Give each landing the cost of one jump. The local circuit now costs two units and earns 167 credits per ton per unit.
+
+The original trip now earns 434 / 4 = 108.5 per unit, so the local trip wins. Make a landing cost four jumps and the original earns 434 / 10 = 43.4 against 334 / 8 = 41.75. The better of these two routes depends on how long it takes to land.
+
+[Routes and the cost of landing](ev_nova/README.md#ev-nova-what-is-the-best-route)
+
+</details>
+
+## Maps
+
+### Which book belongs in the middle?
+
+Arrange three books so that the changes in color between neighbors add up to as little as possible. Which cover would you put in the middle by eye?
+
+![Three covers in midnight blue, black and dark slate gray.](maps/figures/three-covers.svg)
+
+A color formula called Oklab gives the three pair differences as 0.322, 0.405 and 0.181. They correspond to black–blue, black–gray and blue–gray. Which pair should never touch?
+
+<details>
+<summary>Hint</summary>
+
+Every shelf uses two of the three pairs.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Leave out black–gray, the largest difference. Put midnight blue between the other two books. The sum is then 0.322 + 0.181 = 0.503. Reversing the shelf changes nothing.
+
+Now switch to a formula called CIEDE2000. The same three pairs score 27.325, 24.308 and 27.230. Leave out black–blue and put dark slate gray in the middle.
+
+![Two orders of the same books. The formulas disagree about what goes next to black.](maps/figures/shelf-distance.svg)
+
+The choice matters even with 139 books. An order built by picking nearby colors and then reversing sections of the shelf beats the Oklab optimum when both are judged by CIEDE2000. To decide which shelf looks smoother to people, we would have to ask them.
+
+[The two color formulas and the larger shelf](maps/results/shelf-distance.md)
+
+</details>
+
+## Pokémon
+
+### What if your opponent stops flipping a coin?
+
+Choose a defender before you see your opponent. Half the time you face a Normal type. Half the time you face Fire/Poison. Each uses only its own types. The table shows how much damage each attack does. Lower is better.
+
+| Defender | Normal | Fire | Poison |
+|---|---:|---:|---:|
+| Steel/Flying | ½ | 2 | 0 |
+| Electric/Flying | 1 | 1 | 1 |
+
+Which defender takes less damage on average if the Fire/Poison player flips a fair coin to choose an attack? What if that player always picks the stronger one?
+
+<details>
+<summary>Hint</summary>
+
+Electric/Flying always takes one. Against Steel/Flying, how often does Fire/Poison waste its turn?
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+Steel/Flying wins with the coin. It takes (½ + 1) / 2 = ¾. With the stronger attack it takes (½ + 2) / 2 = 1¼. Electric/Flying wins that comparison. The defenses tie when the player picks Fire three times in four.
+
+Why include the Normal opponent? **One opponent alone could never flip the winner** under these rules. The nonzero chart values double at each step. If one defender’s worst hit is larger, it’s at least twice as large. Even averaged with zero, it still does at least as much damage as the other defender’s worst hit. The best you can do is tie.
+
+These same winners trade places across twelve months of [Smogon team data](https://www.smogon.com/forums/threads/weighted-stats-faq.3478570/) for Generation 9 OU at the 1500 cutoff. The team lists tell us who was present. They cannot tell us which moves people used.
+
+[The two attack policies](pokemon/results/weighted-chart.md)
+
+</details>
+
+## Yu-Gi-Oh!
+
+### Can secrecy help even when you never bluff?
+
+You want two Level 4 monsters on the table. Your opponent has one Ash Blossom to stop one effect. You activate Pot of Desires, setting aside ten cards face down to draw two. Your opponent can stop the draw or wait to stop Rescue Rabbit from bringing two Warwolves out of the deck. They cannot stop Goblindbergh from bringing a second monster out of your hand.
+
+Two hidden hands give these chances of success.
+
+| Your hand besides Pot | Stop the draw | Save Ash for Rabbit |
+|---|---:|---:|
+| Goblindbergh and three unhelpful cards | 0% | 26.89% |
+| Rabbit, Warwolf and two unhelpful cards | 50.42% | 11.26% |
+
+If the two hands are equally likely, what should the opponent do? What changes if they can see your hand?
+
+<details>
+<summary>Hint</summary>
+
+Compare the averages of the two columns. Then try taking the smaller number in each row.
+
+</details>
+
+<details>
+<summary>Answer</summary>
+
+If your hand stays hidden, waiting is better for your opponent. Your chance averages 19.1% if they wait and 25.2% if they stop the draw. If they see your hand, they stop the first hand’s draw and wait against the second. Your average falls to about 5.6%.
+
+Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhelpful cards. Consider every five-card hand containing Pot. Play a Goblindbergh pair immediately if you can. Otherwise use Pot. With this mix, the opponent should stop the draw. Even then, hiding your hand raises your chance from 7.400% to 12.779%. You gain without making a false claim.
+
+[The card effects and exact hidden-hand calculation](yugioh/results/rabbit-ash.md)
 
 </details>
 
@@ -344,39 +545,6 @@ If you always played with either partner alone, you could stop testing higher co
 
 </details>
 
-## Mastermind
-
-### Which word guarantees a win in three guesses?
-
-One of these six words is the password. Guess a word from the list. You learn how many letters are in the right positions. For instance, CARD and MARE agree on A and R, so the reply is 2.
-
-```text
-NAIL  CARD  DOVE
-WALK  MARE  TAPE
-```
-
-You get three guesses and must actually say the password. You can use a word even after ruling it out. Start with CARD or MARE? CARD gives four possible replies. MARE gives only three.
-
-<details>
-<summary>Hint</summary>
-
-Suppose the reply is 1. In each case, write down the three words that survive. Try NAIL next.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Start with **MARE**. A 4 wins. A 2 leaves CARD and TAPE, so you can try both. A 1 leaves NAIL, WALK and DOVE. Guess NAIL. The replies are 4, 1 and 0 respectively. You can always finish.
-
-After **CARD** gets a 1, the three survivors are NAIL, WALK and TAPE. Any two agree only on the A. Try one and a miss leaves two words for your last guess. None of the other three guesses can separate NAIL from WALK. You cannot guarantee a win.
-
-Three possibilities can be as good as solved or already too many. On a simulated twenty-word Fallout 3 screen with four guesses, the same trap costs one password. WEEP gives four possible replies and can solve fifteen passwords. AGAS gives three and can solve sixteen.
-
-[The screen and its complete comparison](mastermind/results/first-guess.md)
-
-</details>
-
 ## Chess ratings
 
 ### Can your question mark return without another game?
@@ -403,185 +571,28 @@ The tenth result barely pushes uncertainty below the cutoff. Lichess lets uncert
 
 </details>
 
-## Pokémon
+## Peggle
 
-### What if your opponent stops flipping a coin?
+### What if the winner keeps getting the first shot?
 
-Choose a defender before you see your opponent. Half the time you face a Normal type. Half the time you face Fire/Poison. Each uses only its own types. The table shows how much damage each attack does. Lower is better.
+Two equally skilled friends play repeated Peggle duels. Suppose starting gives either player a 70% chance of winning, and each duel otherwise starts fresh. The winner starts the next duel.
 
-| Defender | Normal | Fire | Poison |
-|---|---:|---:|---:|
-| Steel/Flying | ½ | 2 | 0 |
-| Electric/Flying | 1 | 1 | 1 |
-
-Which defender takes less damage on average if the Fire/Poison player flips a fair coin to choose an attack? What if that player always picks the stronger one?
+One friend wins all eight opening games. How surprising is that? For eight independent fair games, the chance that either friend sweeps is 2 out of 256, under 1%.
 
 <details>
 <summary>Hint</summary>
 
-Electric/Flying always takes one. Against Steel/Flying, how often does Fire/Poison waste its turn?
+After the first win, who starts each remaining duel?
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Steel/Flying wins with the coin. It takes (½ + 1) / 2 = ¾. With the stronger attack it takes (½ + 2) / 2 = 1¼. Electric/Flying wins that comparison. The defenses tie when the player picks Fire three times in four.
+Whoever wins the first game needs seven more wins while starting. The chance of a sweep is 0.7⁷, about 8.24%. No particular winner had to be named in advance.
 
-Why include the Normal opponent? **One opponent alone could never flip the winner** under these rules. The nonzero chart values double at each step. If one defender’s worst hit is larger, it’s at least twice as large. Even averaged with zero, it still does at least as much damage as the other defender’s worst hit. The best you can do is tie.
+The result of one duel changes the conditions of the next. A streak can grow without any difference in skill. Toss a fair coin for the starter before each duel and the sweep chance drops back below 1%. This assumes the same starting advantage for both friends. The 70% is hypothetical.
 
-These same winners trade places across twelve months of [Smogon team data](https://www.smogon.com/forums/threads/weighted-stats-faq.3478570/) for Generation 9 OU at the 1500 cutoff. The team lists tell us who was present. They cannot tell us which moves people used.
-
-[The two attack policies](pokemon/results/weighted-chart.md)
-
-</details>
-
-## Maps
-
-### Which book belongs in the middle?
-
-Arrange three books so that the changes in color between neighbors add up to as little as possible. Which cover would you put in the middle by eye?
-
-![Three covers in midnight blue, black and dark slate gray.](maps/figures/three-covers.svg)
-
-A color formula called Oklab gives the three pair differences as 0.322, 0.405 and 0.181. They correspond to black–blue, black–gray and blue–gray. Which pair should never touch?
-
-<details>
-<summary>Hint</summary>
-
-Every shelf uses two of the three pairs.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Leave out black–gray, the largest difference. Put midnight blue between the other two books. The sum is then 0.322 + 0.181 = 0.503. Reversing the shelf changes nothing.
-
-Now switch to a formula called CIEDE2000. The same three pairs score 27.325, 24.308 and 27.230. Leave out black–blue and put dark slate gray in the middle.
-
-![Two orders of the same books. The formulas disagree about what goes next to black.](maps/figures/shelf-distance.svg)
-
-The choice matters even with 139 books. An order built by picking nearby colors and then reversing sections of the shelf beats the Oklab optimum when both are judged by CIEDE2000. To decide which shelf looks smoother to people, we would have to ask them.
-
-[The two color formulas and the larger shelf](maps/results/shelf-distance.md)
-
-</details>
-
-## EV Nova
-
-### Can a route beat 217 credits per jump without jumping?
-
-In Escape Velocity Nova, buy Equipment at Port Kane and sell it at Altia for 247 more credits per ton. Bring Medical Supplies back for another 187. Two jumps earn 434 credits per ton, averaging 217 per jump.
-
-Two stations in one system offer a circuit. Ver'ar Shan and Ver'ar Sho earn 334 credits per ton without a jump. What happens to the comparison?
-
-<details>
-<summary>Hint</summary>
-
-You still have to travel between the stations and land.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Repeat the local circuit ten times and you earn 3,340 credits per ton. Add a trip out and back. You can keep adding profitable laps without changing the two jumps in the denominator. If you can repeat those trades indefinitely, even routes with a positive jump count have no best rate.
-
-Give each landing the cost of one jump. The local circuit now costs two units and earns 167 credits per ton per unit.
-
-The original trip now earns 434 / 4 = 108.5 per unit, so the local trip wins. Make a landing cost four jumps and the original earns 434 / 10 = 43.4 against 334 / 8 = 41.75. The better of these two routes depends on how long it takes to land.
-
-[Routes and the cost of landing](ev_nova/README.md#ev-nova-what-is-the-best-route)
-
-</details>
-
-## Yu-Gi-Oh!
-
-### Can secrecy help even when you never bluff?
-
-You want two Level 4 monsters on the table. Your opponent has one Ash Blossom to stop one effect. You activate Pot of Desires, setting aside ten cards face down to draw two. Your opponent can stop the draw or wait to stop Rescue Rabbit from bringing two Warwolves out of the deck. They cannot stop Goblindbergh from bringing a second monster out of your hand.
-
-Two hidden hands give these chances of success.
-
-| Your hand besides Pot | Stop the draw | Save Ash for Rabbit |
-|---|---:|---:|
-| Goblindbergh and three unhelpful cards | 0% | 26.89% |
-| Rabbit, Warwolf and two unhelpful cards | 50.42% | 11.26% |
-
-If the two hands are equally likely, what should the opponent do? What changes if they can see your hand?
-
-<details>
-<summary>Hint</summary>
-
-Compare the averages of the two columns. Then try taking the smaller number in each row.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-If your hand stays hidden, waiting is better for your opponent. Your chance averages 19.1% if they wait and 25.2% if they stop the draw. If they see your hand, they stop the first hand’s draw and wait against the second. Your average falls to about 5.6%.
-
-Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhelpful cards. Consider every five-card hand containing Pot. Play a Goblindbergh pair immediately if you can. Otherwise use Pot. With this mix, the opponent should stop the draw. Even then, hiding your hand raises your chance from 7.400% to 12.779%. You gain without making a false claim.
-
-[The card effects and exact hidden-hand calculation](yugioh/results/rabbit-ash.md)
-
-</details>
-
-## Yahtzee
-
-### Does a fair game give you a 50% chance to win?
-
-Give two players independent dice and the same strategy. Neither has an advantage. Must each win exactly half the games?
-
-Then try a numerical version. Your opponent has finished on 250. With the strategy that maximizes your average score, the chance of reaching at least 250 is 48.3683%. The chance of finishing on exactly 250 is 0.8604%. What is your chance of winning outright?
-
-<details>
-<summary>Hint</summary>
-
-A tie takes one game away from both players’ win counts.
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Your chance of beating 250 is 47.5079%. Subtract the games that finish on 250. In the identical-player contest, the players share the remaining wins equally. Each wins half of one minus the tie probability.
-
-Awarding half a point for a tie restores an average of one half for each identical player. Counting outright wins gives a smaller number. The distinction changes how to read a published result. [Glenn’s Table IV](https://vigir.missouri.edu/~gdesouza/Research/Conference_CDs/IEEE_SSCI_2007/CI%20and%20Games%20-%20CIG%202007/data/papers/CIG/S001P018.pdf) labels its figures as strictly above the target. Ten of its twelve rows fit the calculation that includes ties. The other two remain unexplained.
-
-[The score distribution and the published comparison](yahtzee/results/optimal.md#does-beating-a-score-include-a-tie)
-
-</details>
-
-## Cannonballs
-
-### Can both stacks spread into squares?
-
-Stack balls in rectangular layers. Going up one layer shortens both sides by one ball. Stop when the shorter side reaches one.
-
-| Base | Balls in successive layers | Total |
-|---|---|---:|
-| 4 by 11 | 44 + 30 + 18 + 8 | 100 |
-| 5 by 8 | 40 + 28 + 18 + 10 + 4 | 100 |
-
-Either stack spreads out into a square ten balls across. The first base is seven longer than it is wide. The second is three longer. Can you choose **one common difference** that lets a four-layer stack and a five-layer stack each spread out into a square? The two squares can be different sizes.
-
-<details>
-<summary>Hint</summary>
-
-Start with square bases. Widening each layer by one column adds ten balls to one stack and fifteen to the other. What multiple of five can be a square?
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-No difference works. The square bases give 16 + 9 + 4 + 1 = 30 balls and 25 + 30 = 55 balls. With a difference of $d$, the totals become $30+10d$ and $55+15d$. Both are multiples of five. For either to be square, its side must be divisible by five, so the total must be divisible by 25.
-
-Add the totals. You get $85+25d$, ten more than a multiple of 25. Widening both stacks adds exactly 25 balls each time. The same ten balls will always be left over.
-
-[What changes with a seventh layer](cannonballs/README.md#two-piles-of-100)
+[What six wins in ten duels tell you](peggle/README.md)
 
 </details>

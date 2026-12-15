@@ -13,7 +13,7 @@ from freecell import home_choice
 from freecell.deals import ms_deal, name, parse_card
 from freecell.rules import apply, replay, start
 from mastermind import fallout3
-from tools.read_questions import ROOT, build
+from tools.read_questions import ROOT, build, study_passage
 
 
 @pytest.fixture(scope="module")
@@ -25,31 +25,46 @@ def problem(book, slug):
     return book.split(f'<article id="{slug}"', 1)[1].split("<details", 1)[0]
 
 
-def test_each_game_has_a_question_and_a_way_back(book):
-    games = re.findall(r"\[`(\w+)/`\]\(\1\)", (ROOT / "README.md").read_text())
+def test_featured_puzzles_and_worked_examples_have_separate_routes(book):
+    contents = book.split('<section id="contents"', 1)[1].split("</section>", 1)[0]
+    puzzles, examples = [
+        re.findall(r'<li><a href="#(\w+)">', group)
+        for group in re.findall(r"<ol>(.*?)</ol>", contents, re.S)
+    ]
+    invitations = re.findall(
+        r"\(QUESTIONS.md#([\w-]+)\)", (ROOT / "README.md").read_text().split("## Studies")[0]
+    )
+    assert puzzles and examples
+    assert [slug.replace("_", "-") for slug in puzzles] == invitations
     chapters = re.findall(r'<article id="(\w+)"[^>]*>(.*?)</article>', book, re.S)
     order = [slug for slug, _ in chapters]
-    assert games and sorted(order) == sorted(games)
-    assert re.findall(r'<li><a href="#(\w+)">', book) == order
-    route = ["contents", *order, "contents"]
-    for i, (_, body) in enumerate(chapters, 1):
-        assert re.findall(r"<summary>(.*?)</summary>", body) == ["Hint", "Answer"]
-        assert re.findall("<details[^>]*>", body) == [
-            '<details class="hint">',
-            '<details class="answer">',
-        ]
-        assert re.findall(r'href="#(\w+)"', body) == [route[i - 1], route[i + 1]]
+    assert order == puzzles + examples and len(set(order)) == len(order)
+    by_slug = dict(chapters)
+    for group in (puzzles, examples):
+        route = ["contents", *group, "contents"]
+        for i, slug in enumerate(group, 1):
+            body = by_slug[slug]
+            assert re.findall(r"<summary>(.*?)</summary>", body)[:2] == ["Hint", "Answer"]
+            assert re.findall("<details[^>]*>", body) == [
+                '<details class="hint">',
+                '<details class="answer">',
+                '<details class="study">',
+            ]
+            assert re.findall(r'href="#(\w+)"', body) == [route[i - 1], route[i + 1]]
     assert "<script" not in book and "<math " in book
     assert all(link.startswith(("#", "https://")) for link in re.findall(' href="([^"]+)"', book))
     images = re.findall(' src="([^"]+)"', book)
     assert images and all(src.startswith("data:image/") for src in images)
 
 
-def test_repository_answers_link_to_existing_sections():
-    text = (ROOT / "QUESTIONS.md").read_text()
-    for file, anchor in re.findall(r"\]\(([^)]+\.md)#([^)]+)\)", text):
-        headings = re.findall(r"^#+ (.+)$", (ROOT / file).read_text(), re.M)
-        assert anchor in [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
+def test_linked_studies_travel_with_the_answers(book):
+    assert "Multiplying that zero" in book
+    assert "15.294" in book and "3.662416%" in book
+    assert "Only the blue five can raise the score" in book
+    assert "data:image/svg+xml;base64," in book.split('id="boggle"', 1)[1].split("</article>")[0]
+    assert "&lt;!--" not in book
+    with pytest.raises(ValueError, match="Missing or empty"):
+        study_passage("boggle/README.md#unknown", "boggle")
 
 
 def test_tiles_and_nuts_match_the_physical_puzzles(book):

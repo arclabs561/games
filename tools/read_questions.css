@@ -43,8 +43,12 @@
 .book footer a:last-child { text-align: right; }
 .book footer span { font-variant-numeric: tabular-nums; color: var(--muted); }
 .book #contents { scroll-margin-top: 8rem; max-width: 44rem; }
-.book #contents h1 { margin: 0 auto .65rem; }
-.book #contents p { text-align: center; font-style: italic; max-width: 27em; margin: .8em auto 2em; }
+.book #contents h2 { margin: 0 auto .65rem; }
+.book #contents ol + h2 { margin-top: 2.2rem; }
+.book #contents p { font-style: italic; max-width: 33em; margin: .8em 0 1.35em; }
+.book .study { margin-top: 1.45em; border-left: 2px solid var(--blue); padding-left: 1em; border-top: none; font-size: .94em; }
+.book .study summary { padding-block: .55rem; gap: 1rem; }
+.book .study pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .book ol { counter-reset: entry; padding: 0; list-style: none; }
 .book li { counter-increment: entry; margin: 0; border-top: 1px solid var(--line); }
 .book li a {
@@ -72,10 +76,10 @@
   font: 600 clamp(.87rem, 3.55vw, 1.08rem)/1.5 "SFMono-Regular", Consolas, monospace;
 }
 .tiles b { text-align: center; padding: .5em 0; border: 1px solid var(--line); border-radius: .25em; }
-#boggle .answer p:last-child {
+#boggle .answer > p:last-of-type {
   text-align: center; text-wrap: balance; font: 1rem/1.8 "SFMono-Regular", Consolas, monospace;
 }
-#boggle .answer p:last-child strong { color: var(--blue); text-decoration: underline; }
+#boggle .answer > p:last-of-type strong { color: var(--blue); text-decoration: underline; }
 #mastermind .tiles { grid-template-columns: repeat(3, 1fr); max-width: 23rem; font-size: 1.12rem; }
 .columns { grid-template-columns: repeat(8, 1fr); gap: .15em; font: 600 clamp(.93rem, 3.9vw, 1.27rem)/1.55 Georgia,serif; }
 .columns span:not(:empty) { text-align: center; border: 1px solid var(--line); border-radius: .18em; padding-block: .14em; }
@@ -114,9 +118,6 @@
   .book #egyptian_ratscrew figure { display: flex; align-items: center; flex-direction: row-reverse; gap: .7em; }
   .book #egyptian_ratscrew figcaption { margin: 0; }
 }
-@media screen {
-  .book #contents .print { display: none; }
-}
 /* Without :has the questions form one continuous chapter with working anchors. */
 @supports selector(:has(*)) {
   @media screen {
@@ -134,23 +135,26 @@
     @bottom-center { content: none; }
   }
   .book { font-size: 11.5pt; line-height: 1.44; print-color-adjust: exact; font-variant-ligatures: none; }
-  .spine, .book footer, .book #contents .screen { display: none; }
+  .spine, .book footer, .book details.study { display: none; }
   .book :is(article,section) { padding: 0; max-width: none; }
   .book h1 { margin: .5rem 0 1.3rem; font-size: 23pt; }
-  .book #contents h1 { font-size: 27pt; }
-  .book #contents p { max-width: 30em; }
-  .book li a { padding-block: .49em; grid-template-columns: 2ch 8rem 1fr; gap: .55rem; }
+  .book #contents h2 { font-size: 18pt; margin-block: 0 .25rem; }
+  .book #contents ol + h2 { margin-top: .8rem; }
+  .book #contents p { margin-block: 0 .6rem; max-width: none; font-size: 10pt; }
+  .book li a { padding-block: .37em; grid-template-columns: 2ch 8rem 1fr; gap: .55rem; }
   .book li b { font-size: 9.5pt; }
-  .book details:not([open]) { display: block; }
+  .book article > details:not([open]) { display: block; }
   .book details::details-content { content-visibility: visible; }
   .book details summary { font-size: 10pt; padding: .68em 0 .4em; }
   .book details summary::after { display: none; }
   .book .deal { margin: 1.5rem auto; font-size: 1.5rem; }
   .book .nuts div { font-size: 1rem; }
   .book .columns, .book .tiles { font-size: 11pt; }
-  #boggle .answer p:last-child { font-size: 10pt; }
+  #boggle .answer > p:last-of-type { font-size: 10pt; }
   .book table { font-size: 10pt; }
   .book article p:has(img) { margin: .85em auto; }
   .book img { max-height: 11rem; }
   .book #spot_it p { margin-block: .65em; line-height: 1.38; }
+  .book #spot_it :is(td, th) { padding-block: .22em; }
+  .book #spot_it .scroll { margin-bottom: .75em; }
 }

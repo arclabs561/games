@@ -25,6 +25,10 @@ typecheck:
 test:
     uv run pytest
 
+# Replay the published counts from the original survey records. Require both inputs.
+evidence:
+    FREECELL_SURVEY_REPO="${FREECELL_SURVEY_REPO:-.}" AH2AC2="${AH2AC2:-data/ah2ac2}" uv run pytest tests/test_freecell.py::test_recover_coverage_from_local_compute_commits tests/test_hanabi_deductions.py::test_all_recorded_turns
+
 # Rerun every notebook and compare its text and figures with the committed ones.
 notebooks:
     uv run pytest -p tests.nbval_figures --nbval --nbval-current-env --nbval-sanitize-with tests/nbval_sanitize.cfg $(git ls-files '*.ipynb')
