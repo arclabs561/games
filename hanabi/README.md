@@ -35,6 +35,53 @@ the hint; these two legal histories alone do not say which deal that convention
 would produce. A ceiling drop identifies a lost possibility with all cards
 visible. It does not establish that the player could recognize or avoid it.
 
+## What can you deduce without a hint?
+
+In Hanabi you see your partner's cards and hold your own facing away.
+On turn 54 of two-player game 7811, the yellow pile is up to four, red to
+one and blue to three. Here is what past hints and visible cards tell you
+about three of your cards, counting from the oldest. **Can you play one
+safely without another hint?**
+
+| Card | Possible fives |
+|---|---|
+| First | Red or blue |
+| Second | Red or blue |
+| Fourth | Red, blue or yellow |
+
+There is just one five of each color. The hints leave open which of the
+first two is red. Yet between them they take both red and blue. **The fourth
+is yellow.** It goes on the four. The player did play it, with ten cards
+still in the deck.
+
+In [Boggle](../boggle/README.md#can-cup-and-cake-share-their-dice), four letters of CUPCAKE compete
+for three dice. Hall's marriage theorem rules out the word. Here two slots
+have *exactly* two cards between them. Putting either card in the fourth
+slot would leave the first two competing for one. You can know what to
+play by proving that a different part of your hand would be impossible.
+
+How often does the extra work buy a play? Before each recorded move, first
+use the hints and visible cards, striking out copies as you identify
+individual cards. Repeat until this tells you nothing more. Then count
+groups of slots together. A slot is safe if **every** remaining possibility
+can be played now.
+
+| Players | Turns | Possibilities narrowed | New safe play | Played one |
+|---|---:|---:|---:|---:|
+| Two | 121,597 | 3,227 | 44 | 17 |
+| Three | 70,650 | 2,047 | 34 | 18 |
+| Both | 192,247 | 5,274 | 78 | 35 |
+
+On 5,196 of the 5,274 turns where you learn something, you gain no new
+safe play. These counts ignore conventions. The records tell us which
+card was played. They cannot tell us why, or whether a different move
+would have scored more.
+
+To reproduce [the counts and the hand](results/deductions.json), use
+the [four AH2AC2 files](results/matched.md#reproduce) and run
+`uv run python -m hanabi.deductions data/ah2ac2`. This replay of human
+games is separate from the H2 model experiment.
+
 ## Can a clue do two jobs?
 
 Your partner holds a red one, yellow one, green three, white four and blue

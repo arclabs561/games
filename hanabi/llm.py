@@ -75,9 +75,8 @@ def mask_text(mask: int, names) -> str:
     return "".join(str(n) for i, n in enumerate(names) if mask >> i & 1)
 
 
-def possible_values(state: State, player: int) -> list[list[int]]:
-    """For each own card, the card values left by hints and by counting the cards the player
-    sees (other hands, board, discards). Counting ignores what other players' actions imply."""
+def slot_candidates(state: State, player: int) -> tuple[list[list[int]], Counter[int]]:
+    """For each slot, use the literal hints and visible cards."""
     rules = state.rules
     seen: Counter[int] = Counter(state.discards)
     for c in range(rules.colors):
@@ -96,7 +95,14 @@ def possible_values(state: State, player: int) -> list[list[int]]:
             and seen[t] < copies(t, rules)
         ]
         candidates.append(vals)
+    return candidates, seen
 
+
+def possible_values(state: State, player: int) -> list[list[int]]:
+    """For each own card, the card values left by hints and by counting the cards the player
+    sees (other hands, board, discards). Counting ignores what other players' actions imply."""
+    candidates, seen = slot_candidates(state, player)
+    rules = state.rules
     # Each group of slots needs one card per slot. If it needs every unseen copy
     # of its candidate values, no other slot can take one of those copies.
     # Conversely, forcing a candidate can only break a previously tight group

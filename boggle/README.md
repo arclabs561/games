@@ -34,6 +34,14 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 
 **Which words are possible.** A word is possible if some shake of the cubes shows it along some path. Split it into faces, with "qu" as one face; a q followed by any other letter cannot be spelled. If each face can be given a different cube that carries it, lay those cubes along the path that runs through all 16 slots row by row, turning at each end. Each slot on that path neighbors the one before, so the word reads along it. If no such choice exists, no board shows the word. So only the matching of faces to cubes matters, not where the cubes land. When there is no matching, Hall's theorem gives a reason: some set of faces is needed more often than there are cubes carrying any of them. With the new cubes, 2,313 words are too long (more than 16 faces), 2,050 need two b's (only A B B J O O has a b), and 1,940 need two f's. The new set puts its only F and only K on one cube, so no word with an f and a k appears; the classic set has each of them on two cubes.
 
+### Can CUP and CAKE share their dice?
+
+CUP and CAKE each fit on the new dice. Try spelling CUPCAKE. You need C, C, P and K from three dice. Each letter passes its own supply check. The shortage appears only when the letters compete.
+
+![A table matches the two Cs, P and K in CUPCAKE with the dice ACHOPS, AFFKPS and CIMOTU. Each die can supply at most one letter. Four columns cannot be covered by three rows.](figures/cupcake.svg)
+
+*Choose one shaded cell in each column without using a row twice. Every three columns can be covered. All four cannot. On the classic dice CUPCAKE can be spelled. The [notebook](boggle.ipynb) checks both readings. In [Hanabi](../hanabi/README.md#what-can-you-deduce-without-a-hint), the same supply argument rules out cards from hidden slots.*
+
 The tests compare `possible` with a search over every choice of cubes on random small sets, check each reason against the cube counts, and check on a sample of words that the board `witness_board` builds can be rolled and that the solver finds the word on it. A run over every possible word, for both cube sets and both word lists, found each one on its board.
 
 ## Which word is most likely?

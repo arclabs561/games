@@ -1,0 +1,65 @@
+{
+  "revision": "a88a99e40bf78e582fab17ff0dcef6b7937f3c1b",
+  "players": {
+    "2": {
+      "games": 1858,
+      "turns": 121597,
+      "refined": 3227,
+      "newly_safe": 44,
+      "played": 17
+    },
+    "3": {
+      "games": 1221,
+      "turns": 70650,
+      "refined": 2047,
+      "newly_safe": 34,
+      "played": 18
+    }
+  },
+  "example": {
+    "game": 7811,
+    "turn": 54,
+    "slots": [
+      1,
+      2,
+      4
+    ],
+    "singles": [
+      [
+        "R5",
+        "B5"
+      ],
+      [
+        "R5",
+        "B5"
+      ],
+      [
+        "R5",
+        "Y5",
+        "B5"
+      ]
+    ],
+    "joint": [
+      [
+        "R5",
+        "B5"
+      ],
+      [
+        "R5",
+        "B5"
+      ],
+      [
+        "Y5"
+      ]
+    ],
+    "piles": [
+      1,
+      4,
+      5,
+      3,
+      2
+    ],
+    "deck_left": 10,
+    "played_newly_safe_slot": true
+  }
+}

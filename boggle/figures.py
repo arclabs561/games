@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 from matplotlib.patches import FancyBboxPatch
 
-from boggle.board import Board, find_path, parse_board, rand_board
+from boggle.board import CUBES, Board, find_path, parse_board, rand_board
 
 HERE = Path(__file__).resolve().parent
 
@@ -61,6 +61,69 @@ def draw_board(
     return fig
 
 
+def cupcake() -> Figure:
+    """Which physical die can supply each of CUPCAKE's four scarce letters?"""
+    demands = "ccpk"
+    cubes = [cube for cube in CUBES if set(demands).intersection(cube)]
+    with plt.style.context("default"):
+        fig, ax = plt.subplots(figsize=(6.8, 3.2))
+        ax.set_xlim(-2.6, 4.1)
+        ax.set_ylim(-0.85, len(cubes) + 1.1)
+        ax.axis("off")
+        ax.text(
+            -2.5,
+            3.85,
+            "Four letters need four different dice",
+            fontsize=13,
+            weight="bold",
+            color="#222222",
+        )
+        ax.text(-2.5, 3.18, "Eligible die", fontsize=11, color="#55524b")
+        for j, label in enumerate(("First C", "Second C", "P", "K")):
+            ax.text(j + 0.5, 3.18, label, ha="center", fontsize=11, color="#222222")
+        for i, cube in enumerate(cubes):
+            y = len(cubes) - 1 - i
+            ax.text(
+                -2.5,
+                y + 0.44,
+                " ".join(cube).upper(),
+                fontsize=11,
+                family="monospace",
+                color="#222222",
+            )
+            for j, letter in enumerate(demands):
+                fits = letter in cube
+                ax.add_patch(
+                    FancyBboxPatch(
+                        (j + 0.09, y + 0.08),
+                        0.82,
+                        0.75,
+                        boxstyle="round,pad=0,rounding_size=0.09",
+                        facecolor="#dcece5" if fits else "#f4f1ea",
+                        edgecolor="#b6c4bd",
+                    )
+                )
+                ax.text(
+                    j + 0.5,
+                    y + 0.46,
+                    "can" if fits else "—",
+                    ha="center",
+                    va="center",
+                    fontsize=12,
+                    color="#235e4c" if fits else "#77736b",
+                )
+        ax.text(
+            -2.5,
+            -0.4,
+            "Use each row at most once. Cover all four columns.",
+            fontsize=11,
+            color="#222222",
+        )
+        ax.text(-2.5, -0.77, "Every other die lacks C, P and K.", fontsize=10, color="#55524b")
+        fig.tight_layout(pad=0.5)
+    return fig
+
+
 def save_svg(fig: Figure, path: Path) -> None:
     """Write an SVG whose bytes depend only on the drawing: no date, a fixed hash salt."""
     with mpl.rc_context({"svg.hashsalt": "boggle", "svg.fonttype": "path"}):
@@ -69,6 +132,7 @@ def save_svg(fig: Figure, path: Path) -> None:
 
 
 FIGURES = {
+    "cupcake.svg": cupcake,
     "random-board.svg": lambda: draw_board(rand_board(random.Random(0)), ["traveler"], "A shake of the cubes (seed 0)"),
     "best-board.svg": lambda: draw_board(
         parse_board("perslatgsineters"), ["replastering"], "The best board for ENABLE2K: 3,625 points"
