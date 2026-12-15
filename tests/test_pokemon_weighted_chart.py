@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from itertools import combinations, pairwise
 from math import prod
 
 import numpy as np
@@ -71,3 +72,23 @@ def test_same_attacker_usage_two_attack_choices():
     _, best, split = study.matchups(candidates, [("ground", "water")])
     np.testing.assert_array_equal(best[:, 0], [2, 1])
     np.testing.assert_array_equal(split[:, 0], [1.5, 0.5])
+
+
+def test_a_strict_reversal_needs_two_opponents_or_a_third_attack():
+    # Check even typings that have no representative in this generation.
+    types = [(t,) for t in gen6] + list(combinations(gen6, 2))
+    _, best, split = study.matchups(types, types)
+    for worst, mean in zip(best.T, split.T, strict=True):
+        # Every strictly larger worst hit gives at least as large a mean.
+        for low, high in pairwise(np.unique(worst)):
+            assert mean[worst == low].max() <= mean[worst == high].min()
+
+    steel = ("flying", "steel")
+    defenders = [steel, ("electric", "flying")]
+    _, best, split = study.matchups(defenders, [("normal",), ("fire", "poison")])
+    np.testing.assert_array_equal(split.mean(axis=1), [0.75, 1])
+    np.testing.assert_array_equal(best.mean(axis=1), [1.25, 1])
+
+    _, best, split = study.matchups([steel, ("normal",)], [("fire", "poison", "ground")])
+    np.testing.assert_array_equal(split[:, 0], [2 / 3, 1])
+    np.testing.assert_array_equal(best[:, 0], [2, 1])

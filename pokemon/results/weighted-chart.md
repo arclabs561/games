@@ -15,6 +15,16 @@ Every value is an average type multiplier. Power, stats, abilities, items, cover
 
 The policy difference is visible without a dataset. Ground/Water attacking Steel/Flying can use Ground for zero damage or Water for a multiplier of one. Random choice gives one half. Choosing the stronger move gives one. Against Steel/Fairy the same two options give two and one. Usage frequencies tell us nothing about which choice was made.
 
+## Can one opponent reverse the ranking?
+
+**No.** Give the opponent one or two native attacks of equal base power. Switching from uniform choice to the strongest attack can create or break a tie. It cannot strictly reverse two defenders. Suppose A takes a larger worst hit than B. The chart gives only 0, ¼, ½, 1, 2 and 4. So A’s worst hit is at least twice B’s. Even if A takes zero from the other attack, its mean is at least B’s maximum.
+
+**Two opponents suffice.** Choose Normal or Fire/Poison with equal probability. Electric/Flying takes 1 from all three attacks. Steel/Flying takes ½ from Normal, 2 from Fire and 0 from Poison. If Fire/Poison picks Fire with probability $p$, the mean against Steel/Flying is $1/4+p$. It wins at $p=1/2$, ties at $p=3/4$ and loses at $p=1$. Neither opponent individually reverses the ranking. Changing how often one of them wastes a turn changes the winner overall.
+
+The two-attack limit matters. Allow one opponent equal access to Fire, Poison and Ground. Against Steel/Flying these give 2, 0 and 0. Against Normal all three give 1. Steel/Flying wins on the mean and loses on the maximum. This last example gives all three moves equal power and ignores same-type bonuses.
+
+## How stable is the winner in the data?
+
 The ranking changes across the archive too. Across all 48 month-and-cutoff combinations, Ground/Ice leads attack and Steel/Flying leads random-choice defense. When the opponent chooses its best attack, Electric/Flying wins in 28 combinations and Steel/Flying in 20. The pooled cutoff-1825 table chooses Steel/Flying, while the other three pooled cutoffs choose Electric/Flying. These are sensitivity checks on overlapping observational data, not 48 independent trials.
 
 Smogon's [Weighted Stats FAQ](https://www.smogon.com/forums/threads/weighted-stats-faq.3478570/) explains that usage weights count team inclusion, with a contribution based on the player's rating uncertainty. It also distinguishes raw team counts from Pokémon that actually appeared in battle. Neither count measures attacks received. The [October 2026 table](https://www.smogon.com/stats/2026-10/gen9ou-1695.txt) and [chaos file](https://www.smogon.com/stats/2026-10/chaos/gen9ou-1695.json) were read again for this check. The calculation reuses the derived shares and source hashes in `usage-typings.json`. Raw statistics have an unknown license and are not copied here.
