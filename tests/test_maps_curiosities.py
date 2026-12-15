@@ -129,3 +129,23 @@ def test_real_projected_pick_can_be_safe_or_lose_immediately():
             else:
                 assert board.left(TEAM) == 8
                 assert board.left(ASSASSIN) == 1
+
+
+def test_one_tsne_step_changes_the_middle_point_on_a_line():
+    from maps import sne
+
+    points = np.array([[0.0], [1.0], [2.0]])
+    initial = np.array([[0.0], [0.01], [0.03]])
+    distances = sne.sq_distances(points)
+    target = sne.joint_p(sne.conditional_p(distances, 1.5)[0])
+    _, gradient = sne.tsne_q_grad(initial, 4 * target)
+    # First step has zero momentum. Reproduce the adaptive gain and recentering.
+    gains = np.where(gradient > 0, 1.2, 0.8)
+    expected = initial - gains * gradient
+    expected -= expected.mean(axis=0)
+    actual = sne.embed(
+        distances, dims=1, perplexity=1.5, iterations=1, learning_rate=1, init=initial
+    ).y
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-14)
+    assert np.argsort(actual[:, 0]).tolist() == [2, 0, 1]
+    assert np.argsort(actual[:, 0])[1] != np.argsort(initial[:, 0])[1]

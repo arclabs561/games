@@ -67,11 +67,11 @@ Hue sorts fail for three reasons, all visible in the picture above. Grays have n
 
 ![The 139 CSS colors in seven orders, with total jump: HSV hue, Oklab hue, Hilbert curve, 1D SOM, 1D t-SNE, greedy plus 2-opt, and shortest.](figures/css-shelves.svg)
 
-*The 139 CSS colors in seven orders. The hue sorts scatter grays and whites across the shelf. The SOM and t-SNE run dark to light in long smooth stretches.*
+*The 139 CSS colors in seven orders. The hue sorts scatter grays and whites across the shelf. Find black at the end of the SOM row. Its neighbor midnightblue is the closest available color, so even the smoothest shelf must contain a jump of at least 0.322. No other jump in that SOM ordering is larger.*
 
 The two scores disagree. The shortest shelf has the least total jump and the best T(2) (0.993). But its C(5) is 0.908, against 0.964 for the 1D t-SNE and 0.948 for the 1D SOM. A shortest path visits each region of color once and leaves by its cheapest exit, so two close colors visited at different times end up far apart. Its largest single jump (0.407) is also larger than the SOM's (0.322) and t-SNE's (0.330).
 
-For the 139 colors, greedy + 2-opt comes within 2.6% of the shortest ordering. On 100 random shelves of 10 books it finds the shortest ordering 91 times, and is never more than 4.2% longer. The 1D t-SNE is worse on 10 books (22.5% over) than on 139 (13.9%): on a line, points cannot pass each other, so an early wrong order can stay. The 10-book number depends on the random start; over t-SNE seeds 0 to 9 it runs from 17.6% to 22.5%. With the paper's learning rate of 100, ten books fly hundreds of units apart; the package uses 10.
+For the 139 colors, greedy + 2-opt comes within 2.6% of the shortest ordering. On 100 random shelves of 10 books it finds the shortest ordering 91 times, and is never more than 4.2% longer. The 1D t-SNE has a larger mean excess on 10 books (22.5%) than on this 139-color shelf (13.9%). Its finite steps can change the order. In the [notebook](shelf.ipynb), three points change from A–B–C to C–A–B in one step. The comparison does not establish why the small shelves fare worse. The 10-book number depends on the random start; over t-SNE seeds 0 to 9 it runs from 17.6% to 22.5%. With the paper's learning rate of 100, ten books fly hundreds of units apart; the package uses 10.
 
 ## Random projections ([`jl.ipynb`](jl.ipynb))
 
@@ -154,7 +154,7 @@ On the Pokémon and the colors the two affinities give the same overall layout, 
 
 **Why the cost has this shape.** Take a point that gives its nearest neighbor p = 0.1 of its probability. If the map shows that neighbor far away, at q = 0.001, the term p log(p/q) adds 0.1 × ln 100 = 0.46 to the cost. Now take a far point with p = 0.001, shown nearby at q = 0.1. Its term is 0.001 × ln 0.01 = −0.005, about nothing. The mistake costs only through the other q's, which must shrink to make room, since the q's sum to 1. In general KL(P‖Q) = Σ p log(p/q) is an average over pairs drawn from P. Pairs that P calls likely are checked, and a small q for one of them costs up to log(1/q), without bound. Pairs that P calls unlikely are rarely drawn, so placing them close is cheap. Venna et al. (2010) read this as recall: KL(P‖Q) punishes true neighbors that the map misses, and the reverse divergence KL(Q‖P) punishes false neighbors, the precision side. With kNN affinities the asymmetry is total. A pair outside both neighbor lists has p = 0 and no term at all. Such pairs are kept apart only by Q's normalization, which acts as a repulsion between all points (Böhm et al., equation 1). So rank-only t-SNE fixes who is near whom and says only "apart" about the rest.
 
-## Random projections and the guesser's pick ([`guesses.py`](guesses.py))
+## Random projections and the guesser's pick
 
 Try **bay** as the clue on a board made from the first 25 words in this deck. The word vectors put **ball** just ahead of **bag** (cosines 0.151 and 0.142). Map those same vectors to 256 dimensions with the seed-0 Gaussian projection. Now **bag** edges ahead, 0.226 to 0.225. That counts as one changed pick.
 
@@ -164,7 +164,7 @@ Try **bay** as the clue on a board made from the first 25 words in this deck. Th
 
 **Question.** The embedding guesser of the Codenames folder ranks a board's 25 words by cosine with the clue and picks the top one. Here a clue is one of the 400 deck words and a board is any 25 of the other 399. After a random map to k dimensions, how often does the pick change? The distortion study bounds distances; this asks about the decision.
 
-**Method.** For one map the share is exact, over all 400 clues and all C(399, 25) boards for each, by counting. Fix a clue and a word w. Both guessers pick w exactly when w is on the board and none of the m_w words that beat w in either ranking is. That is C(398 − m_w, 24) of the C(399, 25) boards. The maps are the distortion study's: seeds 0 to 19 for each kind and k.
+**Method.** For one map, [`guesses.py`](guesses.py) counts the share exactly over all 400 clues and all C(399, 25) boards for each. Fix a clue and a word w. Both guessers pick w exactly when w is on the board and none of the m_w words that beat w in either ranking is. That is C(398 − m_w, 24) of the C(399, 25) boards. We use the same maps as in the distortion study, with seeds 0 to 19 for each kind and k.
 
 **Answer.** Random maps change most picks long after the distances look fine:
 
