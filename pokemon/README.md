@@ -73,7 +73,7 @@ On Smogon's Gen 9 OU ladder, counting the available Pokémon and forms of each t
 
 ## How much of the chart is a ranking
 
-`hodge.py` splits the chart into a ranking part, one score per type, and a cyclic part, following Jiang, Lim, Yao and Ye (2011). The ranking part carries 4.7% to 5.2% of the chart; the other 91–95% is cyclic. It ranks Steel first on every chart since Generation 2, for its defense. Detail: [ranking.md](results/ranking.md).
+`hodge.py` splits the chart into a ranking part, one score per type, and a cyclic part, following Jiang, Lim, Yao and Ye (2011). With immunities assigned finite log scores of −1 or −2, the ranking part carries 4.7% or 5.2% of the squared log-ratio flow. The remaining 95.3% or 94.8% is cyclic. These are shares of that chosen mathematical representation, not percentages of battle outcomes explained. It ranks Steel first on every chart since Generation 2, for its defense. Detail: [ranking.md](results/ranking.md).
 
 ## The best team of six
 
