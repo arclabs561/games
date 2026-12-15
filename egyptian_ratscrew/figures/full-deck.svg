@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 430" role="img">
+<rect width="360" height="430" fill="white"/>
+<g font-family="sans-serif" text-anchor="middle" fill="#222">
+<path d="M180.000,41.000L281.879,106.474" stroke="#acb8c2"/>
+<path d="M240.552,58.780L290.860,168.939" stroke="#acb8c2"/>
+<path d="M281.879,106.474L264.644,226.344" stroke="#acb8c2"/>
+<path d="M290.860,168.939L211.554,260.463" stroke="#acb8c2"/>
+<path d="M264.644,226.344L148.446,260.463" stroke="#acb8c2"/>
+<path d="M211.554,260.463L95.356,226.344" stroke="#acb8c2"/>
+<path d="M148.446,260.463L69.140,168.939" stroke="#acb8c2"/>
+<path d="M95.356,226.344L78.121,106.474" stroke="#acb8c2"/>
+<path d="M69.140,168.939L119.448,58.780" stroke="#acb8c2"/>
+<path d="M78.121,106.474L180.000,41.000" stroke="#acb8c2"/>
+<path d="M119.448,58.780L240.552,58.780" stroke="#acb8c2"/>
+<path d="M180.000,41.000L240.552,58.780" stroke="#0072b2"/>
+<path d="M240.552,58.780L281.879,106.474" stroke="#0072b2"/>
+<path d="M281.879,106.474L290.860,168.939" stroke="#0072b2"/>
+<path d="M290.860,168.939L264.644,226.344" stroke="#0072b2"/>
+<path d="M264.644,226.344L211.554,260.463" stroke="#0072b2"/>
+<path d="M211.554,260.463L148.446,260.463" stroke="#0072b2"/>
+<path d="M148.446,260.463L95.356,226.344" stroke="#0072b2"/>
+<path d="M95.356,226.344L69.140,168.939" stroke="#0072b2"/>
+<path d="M69.140,168.939L78.121,106.474" stroke="#0072b2"/>
+<path d="M78.121,106.474L119.448,58.780" stroke="#0072b2"/>
+<path d="M119.448,58.780L180.000,41.000" stroke="#0072b2"/>
+<circle cx="180.000" cy="41.000" r="17" fill="white" stroke="#0072b2"/>
+<text x="180.000" y="46.000" font-size="16">6</text>
+<circle cx="240.552" cy="58.780" r="17" fill="white" stroke="#0072b2"/>
+<text x="240.552" y="63.780" font-size="16">10</text>
+<circle cx="281.879" cy="106.474" r="17" fill="white" stroke="#0072b2"/>
+<text x="281.879" y="111.474" font-size="16">34</text>
+<circle cx="290.860" cy="168.939" r="17" fill="white" stroke="#0072b2"/>
+<text x="290.860" y="173.939" font-size="16">44</text>
+<circle cx="264.644" cy="226.344" r="17" fill="white" stroke="#0072b2"/>
+<text x="264.644" y="231.344" font-size="16">16</text>
+<circle cx="211.554" cy="260.463" r="17" fill="white" stroke="#0072b2"/>
+<text x="211.554" y="265.463" font-size="16">43</text>
+<circle cx="148.446" cy="260.463" r="17" fill="white" stroke="#0072b2"/>
+<text x="148.446" y="265.463" font-size="16">48</text>
+<circle cx="95.356" cy="226.344" r="17" fill="white" stroke="#0072b2"/>
+<text x="95.356" y="231.344" font-size="16">49</text>
+<circle cx="69.140" cy="168.939" r="17" fill="white" stroke="#0072b2"/>
+<text x="69.140" y="173.939" font-size="16">25</text>
+<circle cx="78.121" cy="106.474" r="17" fill="white" stroke="#0072b2"/>
+<text x="78.121" y="111.474" font-size="16">29</text>
+<circle cx="119.448" cy="58.780" r="17" fill="white" stroke="#0072b2"/>
+<text x="119.448" y="63.780" font-size="16">30</text>
+<rect x="67" y="334" width="46" height="40" rx="4" fill="#edf2f7"/>
+<text x="90" y="359" font-size="17">3</text>
+<rect x="157" y="334" width="46" height="40" rx="4" fill="#edf2f7"/>
+<text x="180" y="359" font-size="17">22</text>
+<rect x="247" y="334" width="46" height="40" rx="4" fill="#edf2f7"/>
+<text x="270" y="359" font-size="17">40</text>
+<text x="180" y="300" font-size="16">Eleven cards need at least four ranks.</text>
+<text x="180" y="326" font-size="15">Only possible outside copies</text>
+<text x="180" y="398" font-size="16">Three cards supply at most three.</text>
+<text x="180" y="424" font-size="15">Lines require different ranks.</text>
+</g></svg>

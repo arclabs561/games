@@ -121,8 +121,28 @@ Theorem 1 applies to the full deck, but its condition cannot be checked by build
 - [Casella et al. (2024)](https://arxiv.org/abs/2403.13855) give a deal that reaches a loop of 62 tricks. They also give two other full-deck positions that loop; for the second, three cards are removed from a 55-card version, as they describe. The loops lay 440, 624 and 628 cards, and 7 of the 62, 24 of the 72 and 15 of the 82 tricks hold a royal pair or a royal sandwich (Q - Q, for instance). Such a pile can be slapped whatever ranks the other cards have, so every pass round these loops offers slaps. Computed by `beggar_loop_tricks`.
 - Their construction places "pieces" between jacks: player 0 holds piece J piece J piece J -, and player 1 holds J -. Taking every choice of three pieces from their list of 26 (Appendix C), in every order, and every way of making each royal of a piece a Q, K or A, gives 2,598,750 full decks. Of these, 103,992 loop, and every one of those loops lays a royal pair or sandwich. Computed by `template_search`, about ten minutes.
 - With slaps, the looping deal leaves its loop. Giving its 36 other cards the ranks 2 to 10 at random and playing with equal shares, 10,000 of 10,000 games end, the longest after 3,551 cards. Simulated, seed 2.
+- [Christopher D. Long's six-trick loop](https://github.com/long-mathematics/beggar-my-neighbour-period/blob/ef6ef971219ccb06add5d70992cf99bbdf788a96/README.md#exact-witness) avoids every royal pair and sandwich. Its ordinary cards must still offer a slap. The [eleven-card obstruction](#eleven-cards-that-force-a-slap) below excludes every assignment of four copies of each rank from 2 to 10.
 
-So for the full deck, ending with probability 1 from every deal is supported by simulation and by the absence of slap-free loops among the loops checked. It is not proved. If it holds, Theorem 1 gives a geometric upper bound. In simulation, among two-player games still going after 300 cards, the pooled rate is 0.00318 endings per card (95% interval 0.00315 to 0.00321; 100,000 games, seed 2026), and after 600 cards it is 0.00316 (0.00311 to 0.00320). A constant rate would predict that 27.2% of the remaining games end within each further 100 cards (27.0% to 27.5%), in line with the 27% to 28% above. The small decks end far faster, with ρ near 0.9 per card, so their rates say nothing about the size of the full deck's rate. What they test is the method: on a deck where both can be computed, the simulated tail rate matches the exact one.
+No checked loop yields slap-free play with the full deck. That leaves other loops and traps with slaps open. If every full-deck deal ends with probability 1, Theorem 1 gives a geometric upper bound. In simulation, among two-player games still going after 300 cards, the pooled rate is 0.00318 endings per card (95% interval 0.00315 to 0.00321; 100,000 games, seed 2026), and after 600 cards it is 0.00316 (0.00311 to 0.00320). A constant rate would predict that 27.2% of the remaining games end within each further 100 cards (27.0% to 27.5%), in line with the 27% to 28% above. The small decks end far faster, with ρ near 0.9 per card, so their rates say nothing about the size of the full deck's rate. What they test is the method: on a deck where both can be computed, the simulated tail rate matches the exact one.
+
+#### Eleven cards that force a slap
+
+Long's queues repeat after six tricks of lengths 4, 6, 4, 15, 5 and 4. A `C` means any ordinary card. Read left to right, let the first hand lead, append captured cards in their played order and let the winner lead again.
+
+```text
+KCACCCCCQCCCQCACCCQKCACCCCCQCC
+CJCKCJCCAKCCCCCJCCCCJC
+```
+
+Could we replace the 36 Cs with four copies of each rank 2 through 10 and never slap? Number the physical cards from zero across the two queues. They return to their places after 2,376 tricks and 15,048 plays. During that return, 339 pairs of ordinary cards appear one or two places apart within a pile. Each such pair needs different ranks.
+
+![Eleven labeled cards form a ring. Each has lines to its two nearest neighbors in both directions. Three outside cards labeled 3, 22 and 40 are the only possible extra copies of a rank used on the ring.](figures/full-deck.svg)
+
+The finite check finds the ring drawn above. Four copies of a rank would need four gaps of at least three places around it, requiring twelve places. Only eleven are available, so each rank occurs at most three times. The ring therefore uses at least four ranks. Each needs another copy outside the ring. Every ring card conflicts with every outside ordinary card except possibly cards 3, 22 and 40. Those three cards cannot supply the four different ranks required. A pair or sandwich is unavoidable.
+
+The argument uses the [checked conflicts](full_deck.py), including the zero-based labels in [the record](full_deck.json). Tests replay the entire return through the game's separate rules engine and enumerate every possible set of four ordinary cards. The conclusion excludes this loop as a slap-free trap. A slap could lead into another loop or a trap with continuing slaps, so full-deck termination remains open.
+
+Run `uv run python -m egyptian_ratscrew.full_deck` to rebuild the record and diagram. The queues are mathematical witness data transcribed from Long's pinned README. Its license has not been established. No source code is imported.
 
 ### Every small deck
 
@@ -188,7 +208,7 @@ Precisely, random slaps buy three things and cannot buy a fourth.
 1. The question becomes one of reachability: the game ends with probability 1 from every deal exactly when no trapped position can be reached from a deal (Theorem 1).
 2. When that holds, the tail has an explicit geometric upper bound, and the exact rate is the largest eigenvalue of the chain (Theorem 1 and the remark after it).
 3. On small decks, a run of slaps won by one player finishes every game that can finish (computed).
-4. Random slaps cannot rescue a position whose play never offers a slap (Theorem 2), nor, as nine cards show, every position whose slaps all lead back into the same loop. For the full deck, a trap of that kind would be a loop of Beggar-my-neighbour, with the 36 other cards given ranks, in which no trick ever holds a pair or a sandwich of any rank. Every loop checked lays a royal pair or sandwich. Whether a loop without one exists is open as far as these sources show. And a royal pair in a loop is not enough by itself: the nine-card trap below offers slaps and still never ends.
+4. Random slaps cannot rescue a position whose play never offers a slap (Theorem 2), nor, as nine cards show, every position whose slaps all lead back into the same loop. A full-deck loop with no slaps would have to avoid pairs and sandwiches of every rank. Long's loop avoids royal slaps, but the eleven-card obstruction forces an ordinary slap. Whether another loop can avoid both remains open. And offering a slap does not by itself ensure an ending, as the nine-card trap shows.
 
 ### How each claim is known
 
@@ -202,6 +222,7 @@ Precisely, random slaps buy three things and cannot buy a fourth.
 | exact rates and lengths | checked against a dense eigenvalue solver, a linear solve and full enumeration on the deck 2 2 3 3 J Q (tests) |
 | `moves` follows the rules of `play_game` | the same seeded games played both ways, for two to four players (tests) |
 | royal slaps in the known loops, the template search | computed from the decks in Casella et al.; a fast loop finder checked against `beggar_loop_tricks` on a sample |
+| an ordinary slap in every rank assignment to Long's loop | eleven-card argument above, with its finite conflicts checked by two replays and by enumeration of compatible sets of four cards |
 | tail rates for 2 2 3 3 4 4 J J and the full deck, games from the looping deal | simulated, with seeds and intervals as given |
 | termination for the full deck | not known |
 

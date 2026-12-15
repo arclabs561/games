@@ -1,0 +1,38 @@
+{
+  "source": "https://github.com/long-mathematics/beggar-my-neighbour-period/blob/ef6ef971219ccb06add5d70992cf99bbdf788a96/README.md#exact-witness",
+  "hands": [
+    "KCACCCCCQCCCQCACCCQKCACCCCCQCC",
+    "CJCKCJCCAKCCCCCJCCCCJC"
+  ],
+  "first_player": 0,
+  "labels": "zero-based positions in the concatenated queues",
+  "pattern_trick_lengths": [
+    4,
+    6,
+    4,
+    15,
+    5,
+    4
+  ],
+  "physical_tricks": 2376,
+  "physical_plays": 15048,
+  "ordinary_conflicts": 339,
+  "ring": [
+    6,
+    10,
+    34,
+    44,
+    16,
+    43,
+    48,
+    49,
+    25,
+    29,
+    30
+  ],
+  "helpers": [
+    3,
+    22,
+    40
+  ]
+}

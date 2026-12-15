@@ -24,6 +24,7 @@
 #let B = E.balanced
 #let F = E.fair_shuffle
 #let C = json("census.json")
+#let L = json("full_deck.json")
 #let T = C.ten_card_witness
 #let card(x) = box(width: 0.31in, height: 0.43in, stroke: 0.6pt, radius: 3pt,
   fill: if x == [J] { rgb("#edf2f7") } else { white }, align(center + horizon, x))
@@ -246,6 +247,28 @@ $ q_25=frac(1,2)q_19. $
 
 Each later card applies the same linear transition rule. Applying that rule repeatedly proves $q_(t+6)=q_t/2$ for every $t>=19$. Summing the vector proves the survival relation. Dividing adjacent totals proves the repeating next-card risks. The exact enumeration is the computer-checked premise. The extension to arbitrarily late times is this short argument.
 
+= A full deck that must offer a slap
+
+#link(L.source)[Christopher D. Long's loop] repeats its ordinary-card pattern after six tricks, of lengths #L.pattern_trick_lengths.map(str).join(", ", last: " and "). It contains no pair or sandwich of royal cards. Could its ordinary cards be assigned ranks so that no slap ever occurs?
+
+Read the two hands from left to right. The first hand leads. Each winner appends the pile in played order and leads again. Here `C` stands for an ordinary card.
+
+#block(breakable: false)[
+  #for row in L.hands { par(raw(row)) }
+]
+
+Replace the Cs with four copies of each rank from 2 through 10. Give each physical card a label, starting at zero and continuing across both hands. These labels return to their original places after #L.physical_tricks tricks, or #L.physical_plays plays. During that return, #L.ordinary_conflicts pairs of ordinary cards appear one or two places apart within a pile. Each such pair must have different ranks to avoid a slap.
+
+*Proof, using the checked conflicts.* Each card in the ring conflicts with the next two cards in either direction. Four occurrences of one rank would need four gaps of at least three places, hence twelve places around the ring. Only eleven are available. Each rank can occupy at most three ring cards, so the ring needs at least four ranks.
+
+#figure(visb(image("figures/full-deck.svg", width: if phone { 80% } else { 65% })),
+  placement: if phone { auto } else { none },
+  caption: [The eleven-card obstruction. A line means that two cards cannot share a rank. Every ring card also conflicts with every ordinary card outside the ring except possibly the three shown below it.])
+
+Each rank used on the ring needs at least one more copy outside it. Every ring card conflicts with all outside ordinary cards except possibly #L.helpers.map(str).join(", ", last: " and "). Those three cards can supply at most three different ranks. The ring needs four. Some ordinary pair or sandwich must occur. #h(1fr)$qed$
+
+The finite premise is the set of conflicts, replayed through two implementations. The short counting argument excludes every assignment of the ordinary ranks to this loop. It does not rule out a different loop or a trap that continues through slaps. The queues are mathematical witness data from Long's pinned source. Its license has not been established.
+
 = What remains open
 
 Can a full 52-card deck enter an inescapable trap under these slap rules?
@@ -258,11 +281,12 @@ This proves a geometric *upper bound*. It supplies neither the true rate nor con
 
 = Reproduce and challenge
 
-The first two commands rebuild the six- and nine-card examples. The third checks the full nine- and ten-card census against `census.json` and needs a C++17 compiler. Run from the repository root.
+The first two commands rebuild the six- and nine-card examples. The third checks Long's full-deck loop and writes its diagram. The census command checks the full nine- and ten-card census against `census.json` and needs a C++17 compiler. Run from the repository root.
 
 ```sh
 uv run python -m egyptian_ratscrew.paper
 uv run python -m egyptian_ratscrew.bystander
+uv run python -m egyptian_ratscrew.full_deck
 uv run python -m egyptian_ratscrew.census
 uv run pytest tests/test_egyptian_ratscrew*.py
 ```
