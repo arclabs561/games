@@ -30,4 +30,44 @@ It does this for 2,048 states at once with numpy, layer by layer from full score
 - A strategy card is scored by two programs that share only the card: the solver told to follow it (`solver.solve(rule=card)`), and the card's own forward and backward passes in `human.py`. They agree to 10⁻⁹ on every state the tests compare. Seeded games played by the card and scored by `rules.py` agree with the exact means: the cheat sheet, Glenn's lists and a test card that uses most of the rule vocabulary. The card's moves are worked out once per combination of open boxes, 50 in the Yahtzee box and bonus pace; a test checks that this gives the same moves as working them out state by state.
 - The tests recompute the committed scores of the cheat sheet, Glenn's lists, the shortest cards on the frontier and one piece of advice, and check that the README holds the cheat sheet as `cards.py` writes it.
 
-Not done: exact rational arithmetic for the full game. That would test whether any decision is a near-tie that rounding gets wrong. It would also settle the comparison with Kelly and Liese's fraction.
+## Can rounding explain the disagreement?
+
+The gap from the fraction quoted by Verhoeff is about 0.000236 points.
+Ordinary rounding in this solver cannot account for it. An exact-rational
+rerun would still check decisions and arithmetic, but promising that it would
+settle this discrepancy overlooks the stability of the recurrence.
+
+Let u = 2⁻⁵³ and γₖ = ku/(1 − ku). For a dot product, the standard
+[rounding bound](https://www.tuhh.de/ti3/paper/rump/JeaRu13.pdf) applies to
+any order of summation, assuming round-to-nearest arithmetic with no overflow
+or underflow. Here all probabilities and continuation values are nonnegative.
+
+Each average has at most 252 terms. Each probability is an exact rational
+converted once to binary64. Along any term's path, allow that conversion,
+one multiplication and at most 251 additions. Budgeting 512 rounding factors
+per average is therefore conservative. Reward additions fit that budget too.
+A turn contains three averages and one reward addition. Thirteen turns give
+52 such stages.
+
+A maximum does not magnify the largest input error. Even when a rounded
+comparison chooses a different move, its computed value remains between the
+same lower and upper error bounds on the true maximum. Rewards are nonnegative
+integers, so adding one preserves the relative bounds. Induction therefore
+bounds the root's absolute error by 2048 γ₂₆₆₂₄, less than 6.1 × 10⁻⁹ points.
+The scale 2048 exceeds even 150 points on every turn plus the 35-point bonus.
+The bound counts the stages on one game's path, rather than multiplying by
+the number of stored states. A shared continuation does not add its errors
+together when the alternatives are averaged.
+
+The smallest positive path probability is at least 6⁻¹⁹⁵, since thirteen
+turns permit at most 195 individual dice rolls. Both the positive values and
+the score bound fit comfortably within normal binary64 range. This argument
+assumes the stated arithmetic model and a correct implementation of the
+recurrence. It does not certify the rules, indexing or external source.
+
+Run `python -m yahtzee.roundoff` to evaluate the bound using exact fractions.
+`tests/test_yahtzee_roundoff.py` independently enumerates every ordered reroll
+for every keep and checks the production transition matrix against its exact
+probabilities. It also checks that the bound, plus rounding of the printed
+decimal, cannot reach the quoted fraction. The unresolved work is to compare
+the source result and rules, or locate an implementation discrepancy.

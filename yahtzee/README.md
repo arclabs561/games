@@ -50,7 +50,7 @@ Verhoeff and Glenn let the player put a Yahtzee in any open box (**free choice**
 - **Cards scored twice.** A strategy card is scored by two programs that share only the card: the solver told to follow it, and the card's own forward and backward passes in `human.py`. They agree to 10⁻⁹ on every state the tests compare. Seeded games played by the card agree with the exact means.
 - **Committed numbers.** The tests recompute the committed scores of the cheat sheet, Glenn's lists, the shortest cards on the frontier and one piece of advice. They check that this README holds the cheat sheet as `cards.py` writes it, and that every number of the README before its detail moved to `results/` is still in the README or a note.
 
-Not done: exact rational arithmetic for the full game. That would test whether any decision is a near-tie that rounding gets wrong, and settle the comparison with Kelly and Liese's fraction. The full list of checks is in [method.md](results/method.md).
+The full-game values use double precision. A [rounding-error bound](results/method.md#can-rounding-explain-the-disagreement) is below one hundred-millionth of a point, even if rounding changes a near-tied decision. That rules out ordinary rounding as the cause of the disagreement with the quoted fraction. It does not check that both programs implement the same rules.
 
 ## The cheat sheet
 
@@ -94,7 +94,7 @@ Run `uv run python -m yahtzee.study chance-replay` to [replay both sheets](resul
 
 254.5896094820 on average, with standard deviation 59.6117 and median 248. The long right tail comes from Yahtzee bonuses: the score is 400 or more in 3.84% of games. `distribution.csv` lists the chance of every score; [optimal.md](results/optimal.md) has the quantiles, the per-box statistics and the comparison with Verhoeff's and Glenn's numbers.
 
-The exact fraction of Kelly and Liese, as Verhoeff quotes it, is 0.000236 lower. None of the readings of the Joker tried here gives it, and their paper was not read.
+Verhoeff's page quotes a fraction attributed to Kelly and Liese that is 0.000236 lower. The fraction was supplied in 2017, before their 2022 paper. The publisher exposes its abstract, but the article body has not been checked here. None of the Joker variants tried here reproduces the fraction. Its attribution to the published paper still needs verification.
 
 ## What is each rule worth?
 
@@ -185,7 +185,7 @@ The gain is largest near 240 points, where the best chance is 7.65 points higher
 
 The top curve cannot be the score distribution of one player. For a small example, leave only Chance open, with the Yahtzee box scored zero. Roll five fours with one reroll left. If you need twenty points from Chance, keeping everything succeeds for sure. If you need twenty-one, the best move is to reroll one die: a five or six wins, for a chance of one third. But now the chance of reaching twenty is only one half. Every reroll risks falling below twenty, so no strategy achieves both best chances. The test in `tests/test_yahtzee_target.py` checks every keep and every resulting roll.
 
-For any fixed strategy, summing its chances of reaching each positive integer target gives its mean score. Taking the best chance separately at each target gives an upper bound, not an attainable mean: choosing the strategy after choosing the target is an advantage. The sum is 264.4781 here, against Pawlewicz's 264.449. Since it exceeds the optimal mean of 254.5896, no single strategy can produce this curve. The difference, 0.029, is not explained. His optimal mean, 254.589, is the value here (254.5896) cut off after three decimals, or Kelly and Liese's fraction (254.5894) rounded. If the second, the two disagreements may share a cause, such as a reading of the rules; that is a guess.
+For any fixed strategy, summing its chances of reaching each positive integer target gives its mean score. Taking the best chance separately at each target gives an upper bound, not an attainable mean: choosing the strategy after choosing the target is an advantage. The sum is 264.4781 here, against Pawlewicz's 264.449. Since it exceeds the optimal mean of 254.5896, no single strategy can produce this curve. The difference, 0.029, remains unexplained. His slide rounds the optimal mean to 254.589, which does not distinguish truncating this solver's value from rounding the quoted fraction. That decimal supplies no evidence for a common cause. Comparing the rules or an intermediate state from his program would discriminate between the explanations.
 
 ## Data
 
@@ -209,7 +209,7 @@ Every other file here is computed by the code in this folder.
 ## Open questions
 
 - Why Glenn's rule lists score 7.9 points more here than he reports. His tables leave open what a keep rule such as "Small straight" keeps, and whether a "tripleton" may be four of a kind.
-- Which rules Kelly and Liese used, and whether exact rational arithmetic for the full game reproduces their fraction.
+- Whether the fraction quoted by Verhoeff matches Kelly and Liese's published result and rules. The rounding bound excludes ordinary binary64 rounding in this solver as the cause of the gap.
 - Whether a card can get closer than 9 points. The split of the sheet's loss suggests where to look: keeps that depend on more than the most common face, the longest run and the pairs.
 
 ## Usage
