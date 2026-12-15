@@ -13,6 +13,7 @@ import csv
 import json
 import sys
 import time
+from dataclasses import replace
 from decimal import Decimal, getcontext
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -20,7 +21,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from yahtzee import policy
-from yahtzee.human import Card, Strategy, expected_score
+from yahtzee.human import Card, Keep, Strategy, card_values, expected_score
 from yahtzee.learn import from_json
 from yahtzee.rules import CATEGORIES, OFFICIAL, Rules
 from yahtzee.simulate import deal, interval, play
@@ -347,6 +348,58 @@ def write_chance_example() -> None:
     )
 
 
+def matched_cards() -> dict[str, Strategy]:
+    """Two fixed, same-length edits to the published card; no search or fitting."""
+    saved = json.loads((HERE / "results/cards.json").read_text())["cheat"]["card"]
+    base = from_json(saved)
+    assert base.keep_rules[0] == Keep(("four or more in a row", "LS open"), "run")
+    return {
+        "baseline": base,
+        "upper_weight_3.5": replace(base, weight=3.5, _cache={}),
+        "three_run_large_straight": replace(
+            base,
+            keep_rules=(Keep(("three or more in a row", "LS open"), "run"), *base.keep_rules[1:]),
+            _cache={},
+        ),
+    }
+
+
+def matched_replay() -> dict:
+    """Compare complete policies by forward occupancy and backward value recursion."""
+    from yahtzee.glenn import Glenn
+
+    t = Tables(OFFICIAL)
+    policies = matched_cards()
+    policies.update(
+        {
+            "glenn_default": Glenn(),
+            "glenn_strict_triples": Glenn(strict_triples=True),
+            "glenn_stand_on_small": Glenn(stand_on_small=True),
+        }
+    )
+    out = {}
+    for name, card in policies.items():
+        forward = expected_score(card, t, batch=128)
+        _, values = card_values(card, t, batch=128)
+        backward = float(values[t.index(0, 0, 0)])
+        assert abs(forward - backward) < 1e-9
+        out[name] = {"score": forward, "backward_score": backward}
+        if name in matched_cards():
+            out[name]["rules"] = card.size()
+        print(name, forward, flush=True)
+    base = out["baseline"]["score"]
+    for name in matched_cards():
+        out[name]["change_from_baseline"] = out[name]["score"] - base
+    for name in policies:
+        if name.startswith("glenn_"):
+            out[name]["gap_to_reported"] = out[name]["score"] - 218.18
+    return out
+
+
+def write_matched_replay() -> None:
+    (HERE / "results/matched-replay.json").write_text(json.dumps(matched_replay(), indent=2) + "\n")
+
+
 def main(argv: list[str]) -> None:
     sections = {
         "optimal": optimal,
@@ -356,6 +409,7 @@ def main(argv: list[str]) -> None:
         "simulate": simulate,
         "chance-example": write_chance_example,
         "chance-replay": write_chance_replay,
+        "matched-replay": write_matched_replay,
     }
     for name in argv or sections:
         print(f"== {name}")

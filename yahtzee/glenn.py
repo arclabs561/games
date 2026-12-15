@@ -2,7 +2,7 @@
 
 Glenn ("Computer Strategies for Solitaire Yahtzee", IEEE CIG 2007) gives two lists of rules.
 Each list is read from the top and the first rule that matches is followed. He reports an
-average of 218.18 for the strategy. His words leave some choices open; the readings taken here:
+average of 218.18 for the strategy. His words leave some choices open; the default readings here:
 
 - A **tripleton** is three or more dice of one face, a **doubleton** exactly two, a
   **singleton** one. "High preferred" picks the highest face that qualifies.
@@ -17,6 +17,7 @@ average of 218.18 for the strategy. His words leave some choices open; the readi
 """
 
 import sys
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -29,8 +30,13 @@ FALLBACK += ["small_straight", "threes", "full_house", "fours", "three_kind", "f
 FACES = np.arange(1, 7)
 
 
+@dataclass(frozen=True)
 class Glenn(Strategy):
     """The rules of Glenn's Tables V and VI as a strategy the evaluator can follow."""
+
+    # Sensitivity readings, not corrections to the published policy.
+    strict_triples: bool = False
+    stand_on_small: bool = False
 
     dedupe = False  # "if it earns the bonus" reads the upper total itself
 
@@ -57,7 +63,7 @@ class Glenn(Strategy):
             return mask.any(axis=2), single[face]
 
         single = np.array([k[()]] + [k[(f,)] for f in range(1, 7)])
-        triple = cnt >= 3
+        triple = cnt == 3 if self.strict_triples else cnt >= 3
         y = o[:, BOX["yahtzee"] : BOX["yahtzee"] + 1]
         face_filled = ~np.take_along_axis(o[:, :6], np.broadcast_to(d.face - 1, (nb, nr)), 1)
         joker = ~y & face_filled
@@ -72,11 +78,12 @@ class Glenn(Strategy):
             (
                 (run >= 4)
                 & (any_open("small_straight") | any_open("large_straight") & any_open("chance")),
-                d.keep["run"],
+                d.keep["all"] if self.stand_on_small else d.keep["run"],
             ),
             keep_face(triple & up),
             (
-                (d.top[None] >= 3) & any_open("three_kind", "four_kind", "full_house", "chance"),
+                (d.top[None] == 3 if self.strict_triples else d.top[None] >= 3)
+                & any_open("three_kind", "four_kind", "full_house", "chance"),
                 d.keep["most"],
             ),
             keep_face((cnt == 2) & up),
@@ -86,7 +93,10 @@ class Glenn(Strategy):
                 mid,
             ),
             (lambda m: (m[0] & any_open("three_kind", "chance"), m[1]))(keep_face(cnt == 2)),
-            ((d.top[None] >= 3) & (y | c.flag), d.keep["most"]),
+            (
+                (d.top[None] == 3 if self.strict_triples else d.top[None] >= 3) & (y | c.flag),
+                d.keep["most"],
+            ),
             (lambda m: (m[0] & (n_up <= 4), m[1]))(keep_one((cnt >= 1) & up, high=False)),
             keep_face(cnt == 2),
             (lambda m: (m[0] & any_open("three_kind", "four_kind", "chance"), m[1]))(
@@ -108,6 +118,7 @@ class Glenn(Strategy):
         o = c.open[:, None, :]
         scores = (pts > 0) & o
         cnt = d.count[None]  # (1, R, 6)
+        triple = cnt == 3 if self.strict_triples else cnt >= 3
         upper = pts[:, :, :6]
         reach = (c.total[:, :, None] < 63) & (c.total[:, :, None] + upper >= 63)
         total = d.total[None]
@@ -125,13 +136,13 @@ class Glenn(Strategy):
             box("yahtzee"),
             box("large_straight"),
             box("small_straight"),
-            up((cnt >= 3) & reach),
+            up(triple & reach),
             up((cnt >= 4) & (FACES >= 5)),
             box("four_kind"),
-            up((cnt >= 3) & (FACES >= 5)),
+            up(triple & (FACES >= 5)),
             box("full_house"),
             box("three_kind", total >= 22),
-            up(cnt >= 3),
+            up(triple),
             box("three_kind"),
             box("chance", total >= 22),
             up(cnt == 2, high=False),

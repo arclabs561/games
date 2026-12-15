@@ -118,3 +118,73 @@ def test_committed_advice_matches_one_recomputation():
     assert [r["name"] for r in rows["cost"]] == names
     i = names.index("A forced zero goes in the upper section")
     assert advice.cost(i)["value"] == pytest.approx(rows["cost"][i]["value"], abs=1e-9)
+
+
+def test_matched_cards_change_one_instruction_at_the_same_length(t):
+    from yahtzee.study import matched_cards
+
+    variants = matched_cards()
+    base, upper, straight = variants.values()
+    assert {c.size() for c in variants.values()} == {8}
+    assert upper.keep_rules == base.keep_rules
+    assert upper.par == base.par and upper.box_rules == base.box_rules
+    assert upper.weight == 3.5 and base.weight == 2.75
+    assert straight.keep_rules[1:] == base.keep_rules[1:]
+    assert straight.weight == base.weight and straight.par == base.par
+    state = np.array([t.index(0, 0, 0)])
+    roll = t.rolls.index((1, 2, 3, 6, 6))
+    assert t.keeps[base.keeps(t, state, 2)[0, roll]] == (6, 6)
+    assert t.keeps[straight.keeps(t, state, 2)[0, roll]] == (1, 2, 3)
+    # Aces' margin is -3, Chance's -10: multiplying a deficit penalizes it.
+    roll = t.rolls.index((1, 2, 3, 5, 6))
+    assert base.box_choice(t, state)[0][0, roll] == BOX["aces"]
+    assert upper.box_choice(t, state)[0][0, roll] == BOX["chance"]
+
+
+def test_glenn_readings_have_explicit_counterexamples(t):
+    from yahtzee.glenn import Glenn
+
+    state = np.array([t.index(0, 0, 0)])
+    r = t.rolls.index((2, 2, 2, 2, 6))
+    assert t.keeps[Glenn().keeps(t, state, 2)[0, r]] == (2, 2, 2, 2)
+    assert t.keeps[Glenn(strict_triples=True).keeps(t, state, 2)[0, r]] == (6,)
+    state = np.array([t.index(t.bit["small_straight"], 0, 0)])
+    r = t.rolls.index((1, 2, 3, 4, 4))
+    assert t.keeps[Glenn().keeps(t, state, 2)[0, r]] == (1, 2, 3, 4)
+    assert t.keeps[Glenn(stand_on_small=True).keeps(t, state, 2)[0, r]] == (1, 2, 3, 4, 4)
+
+
+def test_matched_replay_values(t):
+    from yahtzee.study import matched_cards
+
+    saved = json.loads((HERE / "results/matched-replay.json").read_text())
+    from yahtzee.glenn import Glenn
+
+    policies = matched_cards()
+    policies.update(
+        {
+            "glenn_default": Glenn(),
+            "glenn_strict_triples": Glenn(strict_triples=True),
+            "glenn_stand_on_small": Glenn(stand_on_small=True),
+        }
+    )
+    for name, card in policies.items():
+        row = saved[name]
+        assert expected_score(card, t, batch=128) == pytest.approx(row["score"], abs=1e-9)
+        assert row["score"] == pytest.approx(row["backward_score"], abs=1e-9)
+        if name.startswith("glenn_"):
+            assert row["gap_to_reported"] == pytest.approx(row["score"] - 218.18, abs=1e-9)
+        else:
+            assert row["change_from_baseline"] == pytest.approx(
+                row["score"] - saved["baseline"]["score"], abs=1e-9
+            )
+
+
+def test_matched_cards_endgames_match_the_game_solver(t):
+    from yahtzee.study import matched_cards
+
+    states = np.concatenate([t.states(k) for k in (11, 12)])
+    for card in matched_cards().values():
+        _, solver_values = solve(OFFICIAL, rule=card, stop=11)
+        _, backward = card_values(card, t, stop=11, batch=128)
+        assert np.max(np.abs(solver_values[states] - backward[states])) < 1e-9

@@ -1,0 +1,35 @@
+{
+  "baseline": {
+    "score": 243.17773407019894,
+    "backward_score": 243.1777340701983,
+    "rules": 8,
+    "change_from_baseline": 0.0
+  },
+  "upper_weight_3.5": {
+    "score": 241.17199391092586,
+    "backward_score": 241.17199391092555,
+    "rules": 8,
+    "change_from_baseline": -2.005740159273074
+  },
+  "three_run_large_straight": {
+    "score": 232.92850740482658,
+    "backward_score": 232.9285074048263,
+    "rules": 8,
+    "change_from_baseline": -10.249226665372362
+  },
+  "glenn_default": {
+    "score": 226.08646625310078,
+    "backward_score": 226.08646625310098,
+    "gap_to_reported": 7.906466253100774
+  },
+  "glenn_strict_triples": {
+    "score": 192.8313194922521,
+    "backward_score": 192.8313194922517,
+    "gap_to_reported": -25.3486805077479
+  },
+  "glenn_stand_on_small": {
+    "score": 215.83065714155416,
+    "backward_score": 215.83065714155435,
+    "gap_to_reported": -2.3493428584458513
+  }
+}

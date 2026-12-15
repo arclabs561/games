@@ -131,6 +131,8 @@ Within about 9 points of optimal, and no closer in this search. A **card** is tw
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Best score found | 194.21 | 225.02 | 231.16 | 239.30 | 243.18 | 243.95 | 244.62 | 245.05 | 245.31 | 245.37 |
 
+The [same-length comparison](results/card-search.md#would-a-stronger-bonus-preference-or-earlier-straight-chase-help) tests two edits to the saved eight-rule sheet. Raising its upper-box multiplier to 3.5 loses 2.006 points per game; chasing three-long runs for Large Straight loses 10.249. Both are exact full-game replays, checked by forward and backward calculations. Neither replaces the saved sheet.
+
 ## What does common advice cost?
 
 Each piece was taken from a strategy page, forum or rule booklet and made precise. A player follows it wherever it applies and plays optimally elsewhere. Its **cost** is 254.5896 minus that player's exact expected score. [advice.md](results/advice.md) has each source and quote, and how often each piece applies and is obeyed.
