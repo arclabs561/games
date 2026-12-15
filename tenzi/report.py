@@ -12,7 +12,7 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
-from tenzi import maximum, optimal, speed, tenzi
+from tenzi import maximum, mixed, optimal, speed, tenzi
 
 FOLDER = Path(__file__).resolve().parent
 RESULTS = FOLDER / "results.json"
@@ -145,6 +145,7 @@ def results(quick: bool = False) -> dict:
             "chances": {str(t): float(chances[t - 1]) for t in DEADLINES},
         },
         "harmonic": harmonic(),
+        "mixed": mixed.results(),
         "speed": speed.results(RACE_TURNS),
     }
     if not quick:

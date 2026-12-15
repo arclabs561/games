@@ -318,11 +318,35 @@ For each $h_j$, `optimal.py` averages the payoff after the next roll using exact
 
 Both facts carry over to every increasing convex payoff by addition. If the largest group on the table is $m$, any keep has $k <= m$. Keeping all $m$ matches therefore maximizes the average, and the result is again increasing and convex in $m$. Induction now covers every deadline under this rule too.
 
+== When two faces help
+
+#shared(readme, "mixed")
+
+== The eight-sided proof <sec-eight>
+
+The mean largest group is an increasing convex payoff, so the second inequality above fails with eight faces. We can prove optimality using only payoffs that arise after another roll. The proof uses finite exact checks followed by induction on the rolls remaining.
+
+For a payoff $f$ on largest group sizes, write $(P f)(m)$ for its expected value after keeping $m$ matching dice and rerolling the rest. Write $Q_a f$ for its expected value after a particular keep $a$. A pure keep of $k$ matching dice is denoted by $(k)$, with $k=0$ meaning a fresh roll. As before, the completion payoff is $b = h_9$ and a completed game stays completed.
+
+With ten eight-sided dice, `optimal.py` checks three facts using exact fractions.
+
++ Each $P h_j$ is increasing and convex. Hence $P$ preserves the cone of increasing convex payoffs.
++ For each keep $a$ whose largest group has size $k$, $Q_((k)) b >= Q_a b$. These are the #R.mixed.eight_sided.certificate.last_roll_checks comparisons for the last roll.
++ For each such keep and each hinge, $Q_((k)) P h_j >= Q_a P h_j$. These are the #R.mixed.eight_sided.certificate.action_checks comparisons for two rolls.
+
+Keeping all ten dice when they do not match wastes a roll and cannot improve the chance of meeting a deadline. All other keeps occur among the #R.mixed.eight_sided.certificate.keeps checked cases, including keeping nothing.
+
+Suppose switching is optimal with fewer than $t$ rolls left. For $t >= 2$, its continuation payoff is $P^(t-1)b = P(P^(t-2)b)$. The inner payoff is increasing and convex, so expand it in nonnegative hinges and apply the third fact. Retaining the largest group in $a$ does at least as well as $a$. Retaining the largest group on the table does at least as well again, by the first fact. The second fact starts the induction at one roll. Thus switching is optimal for every deadline. #h(1fr)$qed$
+
+The arithmetic is checked a second way in `tests/test_tenzi_mixed.py`. That program rolls one fresh die at a time, grouping faces with equal counts. It uses neither multinomial coefficients nor the solver's enumeration of compositions. Every resulting distribution agrees exactly with the one used in the proof.
+
 == A direct check
 
 A separate program checks one deadline at a time. Let $V_0("roll")$ be 1 if all ten dice match and 0 otherwise, and let $V_s ("roll")$ be the largest, over the keeps allowed after the roll, of $sum P("keep" -> "next") V_(s - 1)("next")$. The best chance of being done by turn $t$ is then the average of $V_(t - 1)$ over the first roll. The values are whole numbers divided by $6^(10 s)$, so `optimal.py` computes them exactly with whole numbers, for each $s$ tested and every one of the #R.optimal.kinds_of_roll kinds of unfinished roll.
 
 The program agrees with switching under both rules through turn #R.deadline.last, when the chance of still rolling first falls below $10^(-12)$. The best chance of being done by turn 5, 10, 14, 20 and 30 is #("5", "10", "14", "20", "30").map(t => fix(R.deadline.chances.at(t), 4)).join(", ", last: " and "), and these are the switching strategy's own chances. On small games, up to four dice on three faces, the program agrees with value iteration over every ordered roll and every subset of dice to keep. In every game of two to six dice on two to six faces, switching is again best through the last deadline checked for that game.
+
+For the nine- and ten-sided examples, `mixed.py` evaluates switching while checking every competing keep at every preceding horizon. It stops at the first strict improvement. Its next-roll continuation is therefore optimal. Tests compare that first exception with the full optimizer above, which chooses again among all keeps after each possible roll. Both methods find the displayed two-pair exception.
 
 == Back to the race
 

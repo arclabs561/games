@@ -64,6 +64,32 @@ All results are exact unless marked.
 
 *The exact distribution of the number of turns. Switching (dashed) and the fixed face differ by less than 0.001 on every turn; naming the face first moves the curve about a turn later.*
 
+## When two faces help
+
+<!-- shared:mixed -->
+
+Suppose you may keep several faces. Ten dice show **1, 1, 2, 2, 3, 4, 5, 6, 7, 8**. Keep the ones and you could finish on the next roll. Keep both pairs and you give up that chance, but either pair could grow into a large group. The usual one-face rule forbids the second choice.
+
+With ten ten-sided dice, the better choice depends on how many rerolls remain. After the next throw, keep a largest group each time.
+
+| Rerolls left | Keep one pair | Keep both pairs |
+|---|---:|---:|
+| 9 | 2.265844% | 2.260948% |
+| 10 | 3.661354% | 3.662416% |
+
+These are the chances of finishing before the rolls run out. Switching is optimal from every roll with one through nine rerolls left. With ten left, keeping both pairs wins by about 0.00106 percentage points. Ten nine-sided dice give the same reversal at 15 rerolls. Thus switching is not always best when mixed keeps are allowed.
+
+**Eight-sided dice behave differently.** On the same displayed roll, keeping both pairs raises the mean size of the next largest group from 3.284 to 3.288. The gains come from small groups at the expense of big ones.
+
+| On the next roll | Keep one pair | Keep both pairs |
+|---|---:|---:|
+| At least three alike | 86.02% | 88.74% |
+| At least five alike | 7.59% | 5.92% |
+
+With ten eight-sided dice, switching still gives the best chance of finishing by **every deadline**, even with mixed keeps allowed. The proof checks payoffs after one further roll. Its 960 exact inequalities cover 96 possible keeps and ten functions of the largest group<!--raw-typst  (@sec-eight)-->.
+
+<!-- /shared -->
+
 ## How the results are checked
 
 <!-- shared:checks -->
@@ -71,6 +97,7 @@ All results are exact unless marked.
 - Each exact mean lies inside the 95% interval of a seeded simulation of 100,000 games, and the race of four players inside that of 20,000 simulated races<!--raw-typst  (@tab-checks)-->. Each simulation draws its games from its own generator, with seeds 1 to 5 in `tenzi.SEEDS`, so the simulations share no random numbers and are independent checks.
 - The decision process agrees with value iteration over every ordered roll and every subset of dice to keep, on small games up to four dice on three faces. The deadline programs agree with brute force on small games. For ten six-sided dice they check both rules through turn 163. A separate check in `optimal.py` covers all deadlines by testing 90 possible keeps against 10 functions of the largest group.
 - `maximum.py` checks the harmonic-number formula and its Fourier remainder in 60-digit arithmetic.
+- For ten eight-sided dice, `optimal.py` checks the last roll and 960 inequalities after one further roll. `mixed.py` finds the first reversals for nine and ten sides. Tests build all of these transition rows independently by rolling fresh dice one at a time, compare the reversals with the full optimizer, and reject a deliberately false transition.
 - `speed.py` compares finish times at rational speed ratios with exact fractions. Tests independently enumerate pairs of finish times, check reversal of the players, and verify that the jump at a rational ratio equals its tie mass. Published sums stop at 200 rolls and retain a bound on the omitted outcomes.
 - Bacinski and Pennings report the same distribution with the first roll left out<!--raw-typst  (@sec-named)-->.
 - `report.py` writes every number quoted in the README and the paper to `results.json`. The tests recompute its exact parts and its simulations, and check that the README's shared sections are what `tools/sync_docs.py` writes from `docs/` and `results.json`, and that the committed figures are what `figures.py` draws. CI runs them.
@@ -88,7 +115,7 @@ All results are exact unless marked.
 
 - **Timing.** How variable are actual roll times, and does inspecting a possible switch change their distribution? The constant-clock model explains the slides' speed discontinuity, but its jump disappears when completion times have independent continuous noise. The roll counts alone cannot estimate the benefit of moving faster in seconds.
 - **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race proof assumes that the other players make their choices independently of our dice.
-- **Mixed keeps.** If you may keep several faces, is switching still best at every deadline for every game size? The proof works for ten six-sided dice and for two to six dice with two to six faces. With ten eight-sided dice, the largest group on the next roll is bigger on average if you keep two pairs instead of one. That breaks the proof. Does it ever help you finish sooner?
+- **Where mixed keeps help.** Two pairs beat one at 10 rerolls with ten ten-sided dice, and at 15 with ten nine-sided dice. For ten eight-sided dice, switching remains best at every deadline. Which combinations of dice and faces allow a strict improvement, and what is the first deadline for each?
 
 <!-- /shared -->
 
@@ -99,6 +126,7 @@ uv run python -m tenzi.report    # writes results.json, every number quoted here
 uv run tools/sync_docs.py tenzi   # fills this README's shared sections from docs/ and results.json
 uv run python -m tenzi.tenzi
 uv run python -m tenzi.optimal
+uv run python -m tenzi.mixed     # eight-sided proof and nine- and ten-sided reversals
 uv run python -m tenzi.maximum
 uv run --group tenzi python -m tenzi.tenzi --plot   # also a histogram with a fitted gamma density
 uv run tools/typst_vendor.py tenzi/tenzi.typ --all   # the PDF, the phone PDF and the HTML page
@@ -109,6 +137,7 @@ uv run python -m tenzi.figures   # the figures in figures/
 
 - `tenzi.py` computes the distributions and the race, runs the simulations, and writes `turns.csv` for the figure in `tenzi.pdf`.
 - `optimal.py` checks the inequalities for all deadlines. It also solves the decision process and the deadline programs and checks both against brute force on small games.
+- `mixed.py` checks the eight-sided proof and the first deadline at which two pairs beat one with nine or ten sides. It prints exact fractions as well as decimals.
 - `maximum.py` checks the harmonic-number formula and its Fourier remainder.
 - `monte_carlo.py` simulates a million games while keeping the shortest and longest ones, and keeps a uniform sample without storing every game.
 - `report.py` writes `results.json`, every number that the README and `tenzi.typ` quote.

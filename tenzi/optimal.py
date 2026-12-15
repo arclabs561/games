@@ -18,7 +18,9 @@ by turn t, for every t at once? A finite-horizon dynamic program per t, in whole
 says yes for ten dice up to the turn where that chance is within 10^-12 of 1. The proof in tenzi.typ
 covers every deadline for the one-face rule. Even with mixed keeps allowed, the exact
 inequalities in `check_convex_certificate` suffice for every deadline on ten six-sided dice.
-This settles lockstep races against independent opponents. `brute_force_by_turn` checks
+Its two-step version covers ten eight-sided dice. `mixed.py` finds exact
+counterexamples for nine and ten sides, so the mixed-keeps claim is not universal.
+The certified cases settle lockstep races against independent opponents. `brute_force_by_turn` checks
 the program on small games over every ordered roll and every subset of dice.
 
     uv run python -m tenzi.optimal
@@ -173,7 +175,9 @@ def brute_force(dice: int, faces: int, tol: float = 1e-13) -> float:
             return 1 + sum(value.values()) / len(rolls)
 
 
-def check_convex_certificate(dice: int = 10, faces: int = 6) -> dict[str, int]:
+def check_convex_certificate(
+    dice: int = 10, faces: int = 6, *, two_step: bool = False
+) -> dict[str, int]:
     """Check a sufficient condition for switching to be optimal at every deadline.
 
     An increasing convex function on {0, ..., dice} is a constant plus a
@@ -182,6 +186,12 @@ def check_convex_certificate(dice: int = 10, faces: int = 6) -> dict[str, int]:
     that no mixed keep beats the choice to retain only its largest
     group on any hinge. This finite certificate implies the deadline claim by
     induction, starting with the completion indicator h_(dice-1).
+
+    With two_step=True, compare actions on P h_j, where P keeps a largest
+    group and rerolls the rest. Also check the one-roll completion payoff
+    directly. Preservation of increasing convexity by P then makes these
+    comparisons sufficient at every horizon. This weaker condition succeeds
+    for ten eight-sided dice, where direct hinge dominance fails.
 
     All comparisons use exact fractions. A failed inequality raises
     AssertionError with its inputs. A pass certifies these dice and faces;
@@ -222,16 +232,36 @@ def check_convex_certificate(dice: int = 10, faces: int = 6) -> dict[str, int]:
             convex_checks += 1
         for keep in allowed:
             largest = keep[0] if keep else 0
-            gap = values[pure[largest]][j] - values[keep][j]
+            if two_step:
+                # The continuation after this roll is P h_j.
+                def continued(action, j=j):
+                    return sum(
+                        (
+                            probability * values[pure[roll[0]]][j]
+                            for roll, probability in transitions[action].items()
+                        ),
+                        Fraction(0),
+                    )
+
+                gap = continued(pure[largest]) - continued(keep)
+            else:
+                gap = values[pure[largest]][j] - values[keep][j]
             assert gap >= 0, ("action", keep, j, gap)
             action_checks += 1
-    return {
+    result = {
         "keeps": len(allowed),
         "hinges": dice,
         "monotone_checks": monotone_checks,
         "convex_checks": convex_checks,
         "action_checks": action_checks,
     }
+    if two_step:
+        for keep in allowed:
+            largest = keep[0] if keep else 0
+            gap = values[pure[largest]][-1] - values[keep][-1]
+            assert gap >= 0, ("last roll", keep, gap)
+        result["last_roll_checks"] = len(allowed)
+    return result
 
 
 def by_turn(
