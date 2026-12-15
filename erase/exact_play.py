@@ -137,27 +137,58 @@ def clearing(cards):
     return bits
 
 
-def greedy(hand):
+def after_hand_pairs(hand):
+    """Every maximal sequence of complementary hand pairs leaves the same multiset."""
     counts = Counter(hand)
     for a in range(5):
         take = min(counts[a], counts[10 - a])
         counts[a] -= take
         counts[10 - a] -= take
     counts[5] %= 2
+    return tuple(sorted(counts.elements()))
+
+
+def after_center_pairs(cards):
     # Each surviving value disappears exactly in centers containing its complement.
     cases = [((), ALL)]
-    for v, k in sorted(counts.items()):
-        if k:
-            mask = WITH[10 - v]
-            cases = [(rest, bits & mask) for rest, bits in cases] + [
-                (rest + (v,) * k, bits & ~mask) for rest, bits in cases
-            ]
+    for v, k in sorted(Counter(cards).items()):
+        mask = WITH[10 - v]
+        cases = [(rest, bits & mask) for rest, bits in cases] + [
+            (rest + (v,) * k, bits & ~mask) for rest, bits in cases
+        ]
     return sum((bits if not rest else bits & clearing(rest)[-1]) for rest, bits in cases)
+
+
+def greedy(hand):
+    return after_center_pairs(after_hand_pairs(hand))
+
+
+def pair_stages(hand):
+    """Centers that still allow a clear after progressively stronger commitments.
+
+    If a hand pair exists, choose the best one, then play freely. Next require
+    all hand pairs. Finally also require all center matches. A free finish
+    can always imitate the next policy, so these masks must be nested.
+    """
+    rest = after_hand_pairs(hand)
+    all_pairs = clearing(rest)[-1] if rest else ALL
+    first = 0
+    if rest == hand:
+        first = all_pairs
+    else:
+        for a in range(6):
+            b = 10 - a
+            if a in hand and b in hand and (a != b or hand.count(a) >= 2):
+                left = list(hand)
+                left.remove(a)
+                left.remove(b)
+                first |= clearing(tuple(left))[-1] if left else ALL
+    return first, all_pairs, after_center_pairs(rest)
 
 
 def survey():
     """Stuck deals for each rule. Greedy failure is conditional on unrestricted solvability."""
-    rules = (*RULES, "greedy_stranded")
+    rules = (*RULES, "first_pair_stranded", "hand_pairs_stranded", "greedy_stranded")
     result = {deck: {rule: 0 for rule in rules} for deck in ("zero", "no_zero")}
     for row in result.values():
         row.update(total=0, patterns=0, hands=0)
@@ -167,7 +198,11 @@ def survey():
         weights = pattern_weights(hand)
         cleared = clearing(hand)
         failed = [ALL ^ bits for bits in cleared]
-        failed.append(cleared[-1] & ~greedy(hand))
+        policies = pair_stages(hand)
+        for flexible, stricter in zip((cleared[-1], *policies[:-1]), policies, strict=True):
+            if stricter & ~flexible:
+                raise ValueError(f"forcing an extra pair rescued an impossible hand: {hand}")
+        failed.extend(cleared[-1] & ~policy for policy in policies)
         for deck, valid in (("zero", ALL), ("no_zero", NONZERO_CENTERS if 0 not in hand else 0)):
             if not valid:
                 continue

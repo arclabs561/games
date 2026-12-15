@@ -36,24 +36,7 @@
 #let PM = R.plus_minus
 
 
-// ---------- editions ----------
-// print (default): US letter. phone: a narrow page that a phone shows at reading size,
-// compiled with sys input edition=phone. html: compiled with format "html"; drawings
-// become inline SVG through html.frame, everything else becomes plain HTML.
-#let edition = sys.inputs.at("edition", default: "print")
-#let phone = edition == "phone"
-#let vis(x) = context if target() == "html" { box(html.frame(x)) } else { x }    // inline drawing
-#let visb(x) = context if target() == "html" { html.frame(x) } else { x }         // block drawing
-// shrink something too wide for the text column (phone pages only)
-#let fitw(x) = layout(size => {
-  let w = measure(x).width
-  if w > size.width { scale(size.width / w * 100%, reflow: true, x) } else { x }
-})
-// phone pages: lay something out as if the column were w wide, then scale it to fit
-#let wide(x, w: 4.8in) = if not phone { x } else { layout(size => {
-  let m = measure(x, width: w)
-  if m.width > size.width { scale(size.width / m.width * 100%, reflow: true, block(width: m.width, x)) } else { x }
-}) }
+#import "/tools/editions.typ": phone, vis, visb, fitw, wide, html-css
 // a floating block in print, an ordinary one in HTML
 #let floated(body) = context if target() == "html" { body } else { place(auto, float: true, clearance: 1.2em, body) }
 // two things side by side in print, one above the other on a phone or in HTML
@@ -66,8 +49,6 @@
 #let lqd(..args) = visb(fitw(lq.diagram(..args)))
 
 
-// HTML edition: one style sheet, inlined, so the page is a single self-contained file
-#let html-css = " :root { color-scheme: light; } body { max-width: 42rem; margin: 0 auto; padding: 1.2rem 1.1rem 4rem; font-family: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; font-size: 1.12rem; line-height: 1.55; color: #161616; background: #fff; } h1 { font-size: 2rem; line-height: 1.2; text-align: center; margin: 1.2rem 0 0.4rem; } p.subtitle { text-align: center; font-style: italic; margin: 0; } p.date { text-align: center; color: #666; font-size: 0.9rem; margin: 0.3rem 0 1.6rem; } h2 { font-size: 1.45rem; margin: 2.2rem 0 0.6rem; line-height: 1.25; } h3 { font-size: 1.15rem; margin: 1.6rem 0 0.5rem; } p { margin: 0.7rem 0; } a { color: #0072B2; text-decoration: none; } a:hover { text-decoration: underline; } svg { max-width: 100%; height: auto !important; vertical-align: middle; } svg[style*=\"display: block\"] { margin: 0.8rem auto; } figure { margin: 1.6rem 0; text-align: center; overflow-x: auto; } figure.thm, figure:has(div.thm) { text-align: left; } figcaption { font-size: 0.9rem; color: #444; margin-top: 0.5rem; text-align: center; } table { border-collapse: collapse; margin: 0.4rem auto; font-size: 0.9rem; line-height: 1.35; border-top: 1.5px solid #222; border-bottom: 1.5px solid #222; } td, th { padding: 0.25rem 0.55rem; text-align: left; vertical-align: top; } tr:first-child td, tr:first-child th { font-weight: 600; border-bottom: 1px solid #222; } aside.box { border-left: 4px solid; padding: 0.6rem 0.95rem; margin: 1.3rem 0; border-radius: 0 5px 5px 0; font-size: 1rem; line-height: 1.45; } aside.idea { background: #fdf6e7; border-color: #E69F00; } aside.tryit { background: #f0f1f3; border-color: #5b6770; } aside.box p { margin: 0.35rem 0; } .boxlabel { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; margin-right: 0.45em; } aside.idea .boxlabel { color: #8a5a00; } aside.tryit .boxlabel { color: #3d464d; } pre { text-align: left; overflow-x: auto; font-size: 0.78rem; line-height: 1.45; background: #fafafa; border: 1px solid #ddd; border-radius: 4px; padding: 0.7rem 0.8rem; } code { font-size: 0.9em; overflow-wrap: anywhere; } pre code { overflow-wrap: normal; } math { font-size: 1.06em; font-family: \"STIX Two Math\", \"Latin Modern Math\", \"Cambria Math\", math; } math[display=\"block\"] { margin: 0.9rem 0; overflow-x: auto; overflow-y: hidden; } ul, ol { padding-left: 1.4rem; } li { margin: 0.25rem 0; } .thm { margin: 1.2rem 0; } blockquote.epigraph { margin: 0.2rem 0 1.4rem auto; max-width: 30rem; text-align: right; font-style: italic; font-size: 0.95rem; } p.mnote { font-size: 0.88rem; font-style: italic; color: #555; margin-left: 1.2rem; } blockquote.epigraph footer { font-style: normal; font-size: 0.85rem; color: #555; } "
 #context if target() == "html" { html.elem("style", html-css) }
 // HTML has no align: keep the content, drop the alignment (CSS centers figures and drawings)
 #show align: it => context if target() == "html" { it.body } else { it }
@@ -101,7 +82,7 @@
 // tables with a 1fr column fill the width they get, so lay those out at 4.8in; tables
 // of auto columns keep their natural width (up to 7in) and are scaled down whole
 // the shared table of results (tools/shared_docs.typ) fills the width it gets and breaks across pages
-// tables labeled <phone-breaks> (the glossary) are set at the phone's own width, so they can break
+// tables labeled <phone-breaks> use the phone's own width
 #show table: it => if phone and it.at("label", default: none) not in (<shared-table>, <phone-breaks>) {
   let fr = type(it.columns) == array and it.columns.any(c => type(c) == fraction)
   wide(it, w: if fr { 4.8in } else { 7in })
@@ -318,7 +299,7 @@ You hold the seven white cards. The four blue center cards can be used again.
 
 #align(center, deal((4, 4, 6, 9, 5, 8, 5), (7, 5, 1, 8)))
 
-#mnote(inline: true)[The 8 wants a 2. The 4 wants a 6. Nobody has one!]Erase $4+6$ and $5+5$, then the 9 with the center 1. The 4 and the 8 are left, so the score is 2.
+#mnote(inline: true)[The 8 wants a 2. The 4 wants a 6. Neither is left.]Erase $4+6$ and $5+5$, then the 9 with the center 1. The 4 and the 8 are left, so the score is 2.
 
 #shared(readme, "rules")
 
@@ -368,7 +349,7 @@ The answer depends on how generously "more than 2 cards" is read. @tab-readings 
 
 #mnote(inline: true)[Nobody can take your cards. It is you against the deal.]Players never compete for cards. Center cards are reused, and nobody touches anyone else's hand. So each player is effectively playing alone against a random deal of seven cards plus four center cards, and the table is about one such deal.
 
-So the worry from @sec-game, that every deal might clear, is exactly right at the bottom of the table and wrong at the top. With addition only, the most likely intent, Erase is very much a game. With full arithmetic it becomes a different game, in which the answer is almost always "zero" and the challenge is finding it. The analysis also gives a practical warning. Grabbing the easy pairs first, as the basic game trains you to, strands a card in about a quarter of hands (@sec-play).
+So the worry from @sec-game, that every deal might clear, is exactly right at the bottom of the table and wrong at the top. With addition only, the most likely intent, Erase is very much a game. With full arithmetic it becomes a different game, in which the answer is almost always "zero" and the challenge is finding it. Taking every pair in your hand and then every match with the center costs almost a quarter of the solvable deals. Which step does the damage? @sec-play separates them.
 
 How rare is one deal in #fmt(R.deals.one_in)? If you dealt yourself a hand every minute, day and night, you would wait about twenty weeks, on average, to see a stuck one.
 
@@ -421,14 +402,38 @@ The proof never asks what a calculation _does_ with the cards, only what kind of
 
 The numbers in @tab-readings are about perfect play on one hand. A few practical points change how it feels at the table.
 
-#mnote(inline: true)[Save a pair for later. The last card needs a friend.]*Grabbing pairs first is a trap.* First erase as many complementary hand–hand pairs as possible. Next erase every remaining hand card with a matching center card. Finally play optimally with $+$, $-$ and $times$. Of the #fmt(play.zero.solvable) deals that could clear, this policy strands a card on #fmt(play.zero.greedy_stranded), or #share(play.zero.greedy_stranded, play.zero.solvable). On cards 1 to 10 it strands #share(play.no_zero.greedy_stranded, play.no_zero.solvable) of solvable deals.
+#mnote(inline: true)[Stop with one 8 left.]*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
 
 #block(breakable: false, width: 100%)[
-  Here is one such deal.
+  Which of the following plays loses the deal?
   #align(center, deal((3, 3, 4, 7, 8, 8, 8), (1, 2, 6, 6)))
 ]
 
-The pairs $3 + 7$, $8 + 2$ (three times) and $4 + 6$ leave a lone 3, which no center card can rescue. Yet the whole hand clears at once: $3 + 3 + 4 + 7 times 8 times (8 - 8) = 10$. The lesson: keep two equal cards, or a 0, in reserve until the end. Multiplying by $8 - 8$, or by a 0, throws away the cards the last group cannot use (@sec-waste).
+Take $3+7$ from your hand. Use the center 6 for $4+6$ and the center 2 twice for $8+2$. You have a 3 and an 8 left. Take $8+2$ once more and the 3 is stranded. Instead use the center 1 for $3+8-1$. You can reuse the 2 as often as you like. The last 8 is the only partner left for the 3.
+
+To measure the cost of each instruction, start each row with the same solvable deals. Obey that row, then play as well as possible. In the first row you may choose the best pair. If none is available, play freely. In the second row the order cannot matter, since each value has only one complement.
+
+#let loss(key, digits) = (play.zero, play.no_zero).map(d => share(d.at(key), d.solvable, digits: digits))
+#figure(
+  kind: table,
+  caption: [Share of solvable deals lost. Each row includes the losses above it. The last row costs #fmt(play.zero.greedy_stranded) of #fmt(play.zero.solvable) deals on the deck with zeros.],
+  [#table(
+    columns: (1fr, auto, auto), align: (left, right, right),
+    table.hline(stroke: 0.6pt),
+    table.header([Take first], [0 to 10], [1 to 10]),
+    table.hline(stroke: 0.4pt),
+    [One hand pair if possible], ..loss("first_pair_stranded", 3),
+    [All hand pairs], ..loss("hand_pairs_stranded", 2),
+    [All hand pairs, then all center matches], ..loss("greedy_stranded", 2),
+    table.hline(stroke: 0.6pt),
+  ) <phone-breaks>],
+)
+
+Can even the first pair be fatal? Hold #box[3 3 3 3 4 6 9] with #box[6 6 9 9] in the center. The only pair is $4+6$. Take it and _every_ remaining card is divisible by three. Keep the 4 and you can play $4+3+3+(3-3) times 6 times 9$. The rarest mistake in the table has a short proof.
+
+*Two pairs buy one safe move.* If the hand contains two disjoint pairs, take _any_ hand pair. Five cards remain, still containing a pair. Of the 1,550 legal five-card multisets containing a pair, all but #box[1 5 8 9 9] clear without help. Even that one clears with any single center value. For instance, with a 1 in the center, use $5 times (1+1)$ and $9+9-8$. This is a finite check (`tests/test_erase.py`). It also explains why choosing the best first pair gives no advantage over choosing arbitrarily.
+
+The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center. Take $3+7$. Now $1+9$ leaves $8+4-2=10$. But $2+8$ leaves #box[1 4 9], which the solver checks cannot clear even with a reusable 10.
 
 *Small groups are nearly always enough.* Counting the center card in the group size, groups of at most three clear #share(play.zero.total - play.zero.at_most_3, play.zero.total) of deals. Groups of at most four clear #share(play.zero.total - play.zero.at_most_4, play.zero.total). Without zeros the two shares are #share(play.no_zero.total - play.no_zero.at_most_3, play.no_zero.total) and #share(play.no_zero.total - play.no_zero.at_most_4, play.no_zero.total).
 
@@ -439,7 +444,7 @@ The pairs $3 + 7$, $8 + 2$ (three times) and $4 + 6$ leave a lone 3, which no ce
 *If your table plays differently.* House rules vary, and the sheet leaves several points open. @tab-house collects what each choice changes.
 
 
-*Keeping it a game.* With full arithmetic nearly every hand scores 0, so the scoring stops distinguishing players. For a puzzle, a score of 0 every time is fine. The authors' teacher page says that scoring is de-emphasized and that thinking strategies come first. To keep a scored game, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
+*Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The loss on the last center match shows how actual scores can differ. The authors' teacher page says that scoring is de-emphasized and that thinking strategies come first. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
 
 #figure(
   // on a phone a float landed inside the first sentence of the next section
@@ -815,13 +820,13 @@ The proof for the hand with three 1s and four 0s borrows a classic argument.
 
 #epigraph[Many hands make light work.][proverb]
 
-Everything so far is proved by hand. One more ingredient finishes the job, and it concerns hands with no 0.
+The structural lemmas so far have hand proofs. One more ingredient finishes the job, and it concerns hands with no 0.
 
 Why should seven nonzero cards make 10 _using every card_? Because ten-makers are everywhere ($a + (10 - a)$, $2 times 5$, $3 times 3 + 1$, …), and leftover cards are easy to dispose of even without a real 0. Two equal cards make a homemade 0, $x - x$, which works as a wastebasket. Two cards that differ by 1 make a homemade 1, which multiplies anything harmlessly. The sheet's example hand clears in one breath, as in @fig-tree:
 
 #eqalt("(4 plus 6) plus (5 minus 5) times 4 times 8 times 9 equals 10.", $ (4 + 6) + (5 - 5) times 4 times 8 times 9 = 10. $)
 
-*Every hand has a homemade 0 or a homemade 1.* Sort the eleven card values into six boxes: 0 and 1, 2 and 3, 4 and 5, 6 and 7, 8 and 9, and 10 alone. Seven cards cannot all go into different boxes, so some box holds two of your cards. Those two are equal, which gives a homemade 0, or they differ by 1, which gives a homemade 1. By exact count, #share(hand-facts.equal, hand-facts.total, digits: 0) of hands hold two equal cards and #share(hand-facts.consecutive, hand-facts.total, digits: 0) hold two cards that differ by 1. A homemade 0 or 1 can only tidy cards away. It cannot make a 10 that is not there, which is why the hand of @prop-dead, full of equal cards, is still stuck.
+*Every hand has a homemade 0 or a homemade 1.* Sort the eleven card values into six boxes: 0 and 1, 2 and 3, 4 and 5, 6 and 7, 8 and 9, and 10 alone. Seven cards cannot all go into different boxes, so some box holds two of your cards. Those two are equal, which gives a homemade 0, or they differ by 1, which gives a homemade 1. By exact count, #share(hand-facts.equal, hand-facts.total, digits: 0) of hands hold two equal cards and #share(hand-facts.consecutive, hand-facts.total, digits: 0) hold two cards that differ by 1. These tricks let us keep a 10 we already have. They give no guarantee of finding one. The hand of @prop-dead is full of equal cards and still stuck.
 
 #figure(
   alt: "Six boxes labeled 0 or 1, 2 or 3, 4 or 5, 6 or 7, 8 or 9, and 10, holding the cards 1 to 7: the 1 alone, then 2 and 3, 4 and 5, and 6 and 7 in pairs; the last two boxes are empty.",
@@ -847,7 +852,13 @@ For nine or more cards, reserve a card not divisible by 3. Also reserve a 2, 6 o
 
 By induction the remainder makes 10 using every card. Restore an equal pair by adding its difference, or a consecutive pair by multiplying by its positive difference. Each expression uses the whole multiset.]
 
-#mnote(inline: true)[One exceptional seven-card hand.]The exception is a curiosity. All seven of its cards together can make every whole number from 0 to 20 _except_ 10, as the same listing shows.
+#mnote(inline: true)[One exceptional seven-card hand.]*Why does the extra seven hurt?* The enumeration gives every whole number from 0 to 20 _except_ 10. We can explain the hole by hand. Suppose the seven cards make 10. In that expression replace every 7 by 0 and both 6s by $-1$. This preserves the remainder modulo 7. Only three inputs survive, each of magnitude 1.
+
+A branch with $k$ surviving inputs has magnitude at most $k$. Addition and subtraction respect that bound. Multiplying branches with $a$ and $b$ survivors gives magnitude at most $a b$, strictly less than $a+b$ whenever $1 <= a+b <= 3$. No later operation can make up that loss.
+
+Only $+3$ between $-3$ and $+3$ has the right remainder. All three inputs must therefore contribute $+1$, with no multiplication above any of them. Restore the original numbers. Their signs force $1-6-6=-11$. The four sevens now owe us 21.
+
+Without multiplication, four signed sevens give an even multiple of 7. With multiplication, every product uses only sevens and so is divisible by 49. At most two sevens remain outside products. Their signed sum can give only $0, plus.minus 7$ or $plus.minus 14$ modulo 49. None gives 21. This proves the exception. The other hands still need their witnesses.
 
 *Why seven?* Call a multiset _ten-free_ if no part of it with two or more cards makes 10. @fig-seven counts the nonzero ten-free multisets that are in neither family.
 
@@ -863,7 +874,7 @@ By induction the remainder makes 10 using every card. Restore an equal pair by a
   caption: [How many ten-free multisets of nonzero cards lie outside both families, by number of cards. Look at the last bar: at seven cards none is left. Exhaustive count.],
 ) <fig-seven>
 
-Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies. The tenth survivor, three 6s with three 7s, has no such explanation. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3. It was checked directly. At seven cards nothing survives, and seven is exactly the number of cards Erase deals. We know no short proof of this last step, and small patterns cannot give one: in ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
+Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies. The tenth survivor, three 6s with three 7s, has no such explanation. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3. It was checked directly. At seven cards nothing survives, and seven is exactly the number of cards Erase deals. We know no short proof of this last step. Looking only for a smaller ten-making part misses at least one hand. In ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
 
 Now we can draw the consequences.
 
@@ -1182,13 +1193,15 @@ Every claim in this note is known in one of four ways: by a proof written out he
 *Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. @tab-results lists each result with how it is known, as the README does, and these are the checks behind it:
 
 #[
-// on a phone the table is longer than a page, so it breaks there (its header repeats)
-#show figure: set block(breakable: phone)
+// Start the print table with its caption. The phone edition repeats the header.
+#context if not phone and target() != "html" { pagebreak(weak: true) }
+#set table(inset: (x: 4pt, y: 2pt))
+#set table.cell(breakable: false)
+#show figure: set block(breakable: true)
 #figure(
-  placement: if phone { none } else { auto },  // placed before the checks list, so the float stays in this section
   kind: table,
-  caption: [The main results, one per row, and how each is known, as in the README. All are exact. @tab-status groups every claim by method.],
-  text(size: if phone { 9pt } else { 10pt }, shared(readme, "results", columns: (1fr, 1.2fr, 1.2fr))),
+  caption: [The main results and how each is known. @tab-status groups claims by method.],
+  text(size: if phone { 9pt } else { 9.5pt }, shared(readme, "results", columns: (1fr, 1.2fr, 1.2fr))),
 ) <tab-results>
 ]
 

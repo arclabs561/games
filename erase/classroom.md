@@ -69,12 +69,26 @@ zero; adding it to ten leaves ten. Several spare cards can go into that
 product, each used once. This construction needs cards to make both the
 zero and the ten; a spare card alone is not enough.
 
-The [existing exact counts](README.md#results) put the distinction in scale:
-96.02% of deals cannot clear under printed pairs rules, versus about one
-in 204,722 under the extension. “Cannot clear” concerns a score of zero,
-not who wins. The extension changes the classroom problem. The warning
-that hand pairs first can strand a solvable deal applies to that extension;
-the proof above applies to the printed rules.
+### Can the order of two pairs matter?
+
+Keep the same seven cards. Put four tens in the center. Take 3 + 7.
+You now hold **1, 2, 4, 8, 9**. Would you take 1 + 9 or 2 + 8?
+
+Take 1 + 9 and the other three cards make 8 + 4 − 2 = 10. Take 2 + 8
+and the 1, 4 and 9 cannot clear, even with the center 10. You may use
+that 10 again in another group, but each group needs a hand card.
+
+Surprisingly, the first move was safe whichever hand pair you took.
+With two disjoint pairs available, taking one leaves five cards that
+still contain a pair. Of the 1,550 possible such hands, only **1, 5,
+8, 9, 9** needs help. Any one center value works. Try a center 1.
+Can you use it with the other 1 and the 5? That leaves 9 + 9 − 8.
+[The check](../tests/test_erase.py) tries all eleven center values.
+
+The [exact counts](README.md#results) put this in perspective. Under
+printed rules 96.02% of deals cannot clear. With the extra arithmetic
+that falls to about one in 204,722. These figures concern scoring zero.
+Who wins also depends on how the other players use their cards.
 
 ## Boundaries of the larger results
 

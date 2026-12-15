@@ -27,11 +27,22 @@ def test_brackets_can_change_the_score():
     assert not masks["at_most_4"] & bit
 
 
-def test_pairs_first_can_strand_a_solvable_hand():
-    hand = (3, 3, 4, 7, 8, 8, 8)
-    bit = 1 << exact_play.CENTERS.index((1, 2, 6, 6))
-    assert exact_play.clearing(hand)[-1] & bit
-    assert not exact_play.greedy(hand) & bit
+def test_each_pair_requirement_can_lose_a_clear():
+    cases = [
+        # Taking 4+6 leaves only multiples of three, even in the center.
+        ((3, 3, 3, 3, 4, 6, 9), (6, 6, 9, 9), (False, False, False)),
+        # Take 1+9 and finish with 2+8+(1+1-2). Taking 2+8 separately loses.
+        ((1, 1, 1, 2, 2, 8, 9), (0, 0, 0, 0), (True, False, False)),
+        # The last center match strands a 3.
+        ((3, 3, 4, 7, 8, 8, 8), (1, 2, 6, 6), (True, True, False)),
+        # No hand pair to take. Reuse the center 5 for the unpaired 5.
+        ((1, 1, 1, 1, 2, 2, 5), (5, 8, 9, 9), (True, True, True)),
+    ]
+    for hand, center, expected in cases:
+        bit = 1 << exact_play.CENTERS.index(center)
+        assert exact_play.clearing(hand)[-1] & bit
+        assert tuple(bool(mask & bit) for mask in exact_play.pair_stages(hand)) == expected
+        assert bool(exact_play.greedy(hand) & bit) == expected[-1]
 
 
 def test_physical_deal_counts_agree_with_the_independent_counters():
@@ -43,7 +54,8 @@ def test_physical_deal_counts_agree_with_the_independent_counters():
         assert row["unrestricted"] == RESULTS[full]["stuck"]
         assert row["brackets_only"] == row["running"] - row["unrestricted"]
         assert row["solvable"] == row["total"] - row["unrestricted"]
-        assert 0 < row["greedy_stranded"] < row["solvable"]
+        assert 0 < row["first_pair_stranded"] < row["hand_pairs_stranded"]
+        assert row["hand_pairs_stranded"] < row["greedy_stranded"] < row["solvable"]
     variants = RESULTS["variants"]
     assert variants["sizes"][5]["stuck"] == RESULTS["deals"]["stuck"]
     assert (

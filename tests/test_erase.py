@@ -4,7 +4,7 @@ from itertools import combinations, combinations_with_replacement, islice
 
 from verify_certs import check
 
-from erase import in_families, make, multisets, solve
+from erase import in_families, make, multisets, solve, table
 
 
 def _evaluate(expr):
@@ -45,18 +45,49 @@ def test_rules_sheet_hand_clears():
 
 
 def test_greedy_trap_deal_clears():
-    # Pairing 3+7 and 4+6 first leaves 3, 8, 8, 8, which cannot be cleared.
-    _assert_clears((3, 3, 4, 7, 8, 8, 8), (1, 2, 6, 6))
+    center = (1, 2, 6, 6)
+    _assert_clears((3, 3, 4, 7, 8, 8, 8), center)
+    # Take 3+7, then 4+6. Even after two 8+2 plays, 3+8-1 still works.
+    for eights in (3, 2, 1):
+        _assert_clears((3,) + (8,) * eights, center)
+    assert solve((3,), center) is None
 
 
 def test_three_family_is_dead():
     assert solve((3, 3, 6, 6, 9, 9, 9), (0, 3, 6, 9)) is None
 
 
+def test_two_disjoint_hand_pairs_buy_one_safe_move():
+    # Removing any complementary pair lowers the maximum number of disjoint pairs by one.
+    # Check the possible remainders independently of the bit-mask policy calculation.
+    count = 0
+    needs_help = []
+    for hand in multisets(5, [4] * 11):
+        if not any(a + b == 10 for a, b in combinations(hand, 2)):
+            continue
+        count += 1
+        if solve(hand, ()) is None:
+            needs_help.append(hand)
+        else:
+            _assert_clears(hand, ())
+    assert count == 1550
+    assert needs_help == [(1, 5, 8, 9, 9)]
+    for value in range(11):
+        _assert_clears(needs_help[0], (value,))
+
+
+def test_second_pair_can_matter_with_four_tens():
+    center = (10,) * 4
+    _assert_clears((1, 2, 4, 8, 9), center)  # after 3+7
+    _assert_clears((2, 4, 8), center)  # after 1+9 as well
+    assert solve((1, 4, 9), center) is None  # 2+8 instead
+
+
 def test_exception_needs_a_subset():
     m = (1, 6, 6, 7, 7, 7, 7)
     assert not in_families(m)
     assert make(m, 10) is None
+    assert set(range(21)).difference(table(m)) == {10}
     assert make((1, 6, 6, 7, 7, 7), 10) is not None
 
 
