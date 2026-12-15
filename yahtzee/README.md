@@ -40,7 +40,7 @@ Verhoeff and Glenn let the player put a Yahtzee in any open box (**free choice**
 | Head to head, optimal play for the mean beats the cheat sheet in 57.03% of games and ties in 0.62% | Exact; in 20,000 seeded games of each (seeds 3 and 4), 57.32% (56.63% to 58.00%) | [head to head](#how-often-does-optimal-play-beat-the-cheat-sheet) |
 | Playing to beat the sheet's score raises that to 57.35%; against optimal play, to 50.02% from 49.66%, or 50.36% with a tie as half a win | Exact; one solve per opponent, on GitHub Actions | [head to head](#how-often-does-optimal-play-beat-the-cheat-sheet) |
 | The best chance of scoring 250 or more is 54.19%, against 48.37% for optimal play; of 300 or more, 17.60% against 14.33% | Exact, a solve for every target at once; checked against brute force on small games | [targets](#what-is-the-best-chance-of-reaching-a-score) |
-| The best chances, summed over all targets, give 264.4781; Pawlewicz reports 264.449 | Exact; disagrees with a cited source by 0.029, cause unknown | [targets](#what-is-the-best-chance-of-reaching-a-score) |
+| The best chances sum to 264.4781, not an attainable mean; Pawlewicz reports 264.449 | Exact; disagrees with a cited source by 0.029, cause unknown | [targets](#what-is-the-best-chance-of-reaching-a-score) |
 
 ## How the results are checked
 
@@ -167,7 +167,7 @@ Playing to win, knowing the opponent's strategy but not the opponent's dice, cha
 
 Some players need T points, to set a record or to pass an opponent who has finished. They can do better than optimal play for the mean. Every target has its own best strategy. `target.py` stores in each state the best chance of scoring each number of points still needed, as Pawlewicz (2010) does, and solves all targets at once. The full game took 48 minutes on four cores of a GitHub Actions runner ([`results/target.json`](results/target.json)).
 
-<img src="chances.svg" width="760" alt="The chance of scoring T or more against T from 100 to 500, for three players: the best chance for each target, optimal play for the mean, and the cheat sheet. The best chance lies above optimal play everywhere, by up to 7.65 points of chance near 240, and optimal play lies above the cheat sheet.">
+<img src="chances.svg" width="760" alt="The chance of scoring T or more against T from 100 to 500, for three curves: the best chance for each target, optimal play for the mean, and the cheat sheet. The best chance lies above optimal play everywhere, by up to 7.65 points of chance near 240, and optimal play lies above the cheat sheet.">
 
 *The chance of scoring T or more. The top curve takes a different strategy for each T; the other two are one strategy each. All exact.*
 
@@ -183,7 +183,9 @@ Some players need T points, to set a record or to pass an opponent who has finis
 
 The gain is largest near 240 points, where the best chance is 7.65 points higher than optimal play's. The program is checked against `brute.py`, told to maximize the chance of a target, on five small games, one of them with three rolls; they agree to 10⁻¹². Each state computes only the targets that the rest of the game can still reach, and a test checks that computing every target changes nothing.
 
-Pawlewicz treats the best chances as if they were one score distribution. Its mean, the sum of the best chances over all targets, is 264.4781 here, against his 264.449. The difference, 0.029, is not explained. His optimal mean, 254.589, is the value here (254.5896) cut off after three decimals, or Kelly and Liese's fraction (254.5894) rounded. If the second, the two disagreements may share a cause, such as a reading of the rules; that is a guess.
+The top curve cannot be the score distribution of one player. For a small example, leave only Chance open, with the Yahtzee box scored zero. Roll five fours with one reroll left. If you need twenty points from Chance, keeping everything succeeds for sure. If you need twenty-one, the best move is to reroll one die: a five or six wins, for a chance of one third. But now the chance of reaching twenty is only one half. Every reroll risks falling below twenty, so no strategy achieves both best chances. The test in `tests/test_yahtzee_target.py` checks every keep and every resulting roll.
+
+For any fixed strategy, summing its chances of reaching each positive integer target gives its mean score. Taking the best chance separately at each target gives an upper bound, not an attainable mean: choosing the strategy after choosing the target is an advantage. The sum is 264.4781 here, against Pawlewicz's 264.449. Since it exceeds the optimal mean of 254.5896, no single strategy can produce this curve. The difference, 0.029, is not explained. His optimal mean, 254.589, is the value here (254.5896) cut off after three decimals, or Kelly and Liese's fraction (254.5894) rounded. If the second, the two disagreements may share a cause, such as a reading of the rules; that is a guess.
 
 ## Data
 

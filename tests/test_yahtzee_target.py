@@ -3,6 +3,7 @@
 import json
 import re
 from fractions import Fraction
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +12,7 @@ import pytest
 from tests.test_yahtzee import SMALL
 from yahtzee import policy, target, versus
 from yahtzee.brute import brute_force
-from yahtzee.rules import OFFICIAL, Rules
+from yahtzee.rules import OFFICIAL, Rules, score
 from yahtzee.solver import Tables, best_keep, final_rolls, solve
 
 RESULTS = Path(__file__).parent.parent / "yahtzee" / "results"
@@ -70,6 +71,30 @@ def test_columns_left_out_change_nothing(rules):
 def test_more_workers_give_the_same_vector():
     rules = SMALL[4]
     assert np.array_equal(target.reach(rules), target.reach(rules, workers=2))
+
+
+def test_target_envelope_cannot_be_one_chance_strategy():
+    """Five fours, Chance only, no bonus, one reroll: the two targets conflict."""
+    exact = []
+    for kept in range(6):
+        scores = [
+            score((4,) * kept + rest, "chance") for rest in product(range(1, 7), repeat=5 - kept)
+        ]
+        exact.append([Fraction(sum(s >= goal for s in scores), len(scores)) for goal in (20, 21)])
+    assert [i for i, row in enumerate(exact) if row[0] == 1] == [5]
+    assert max(row[1] for row in exact) == Fraction(1, 3)
+    assert [i for i, row in enumerate(exact) if row[1] == Fraction(1, 3)] == [4]
+    assert exact[4] == [Fraction(1, 2), Fraction(1, 3)]
+    # Compare the independent ordered-roll count with the production transition matrix
+    # and the target solver's componentwise maximization at the same legal endgame.
+    t = Tables(Rules(categories=("chance",), yahtzee_bonus=0))
+    final = t.score[:, 0, None] >= np.array([20, 21])
+    keeps = target.Keeps(t)
+    average = keeps.average(final.astype(float))
+    for kept, row in enumerate(exact):
+        assert average[t.keep_index[(4,) * kept]] == pytest.approx([float(p) for p in row])
+    best = keeps.best(average.copy())
+    assert best[t.rolls.index((4,) * 5)] == pytest.approx([1, 1 / 3])
 
 
 def test_keeps_one_die_at_a_time_match_the_matrix():
@@ -154,6 +179,9 @@ def test_committed_best_chances():
     assert data["mean_of_best_chances"] == f[1:].sum()
     best = target.at_least(target.optimal_distribution())
     sheet = target.at_least(target.sheet_distribution())
+    # The envelope's implied mean exceeds the best attainable mean, so one policy
+    # cannot attain every target optimum in the full game either.
+    assert data["mean_of_best_chances"] > best[1:].sum()
     n = len(best)
     # The best chance for each target is at least that of any one strategy.
     assert (f[:n] >= best - 1e-12).all() and (f[: len(sheet)] >= sheet[: len(f)] - 1e-12).all()
