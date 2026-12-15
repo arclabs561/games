@@ -13,7 +13,7 @@ The vocabulary, in the order the notebook introduces it:
 - Its **attack** and **defense** are the sum of the outgoing multipliers and minus the sum of
   the incoming ones, each rescaled to run from 0 to 1 over the typings that some Pokémon has.
 
-Every number here is exact: multipliers and scores are Fractions.
+Multipliers and typing scores are Fractions. Percentile ranks are returned as floats.
 """
 
 from __future__ import annotations

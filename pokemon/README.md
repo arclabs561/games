@@ -31,7 +31,7 @@ The last column links the note in [`results/`](results/README.md) with the detai
 | The ranking part of the chart carries 14/297 (4.7%) of its squared norm with k = 1 and 89/1701 (5.2%) with k = 2; Steel ranks first. | Exact, checked against least squares | [ranking](results/ranking.md) |
 | Equilibrium weight against usage on `gen9ou`: Spearman's ρ is 0.08, against 0.40 for the number of Pokémon with each typing. The difference, Δρ, is −0.32, with interval −0.56 to −0.08, so the count ranks usage better. | Bootstrap over typings, 10,000 resamples, seed 0, 95% interval (plan P1) | [usage-test](results/usage-test.md) |
 | Fighting/Ice has the most conflicting types; Ground/Ice and Fighting/Ice attack best; Ice/Rock defends worst. | Exact, given the notebook's sums | `pokemon.ipynb` |
-| With the notebook's mix of base stats and typing, Empoleon is the best final starter of Generations 1 to 7, and Celesteela the best Pokémon new in Generation 7 that is not legendary. | Exact, given an arbitrary score | `pokemon.ipynb` |
+| Keep the same 21 final starter species. The notebook's percentile sum puts Empoleon first with all forms as its reference. Using only starters for the stat percentile puts Infernape first and reverses 35 of 210 pairwise orders. | Deterministic sensitivity check, independently checked with exact midranks | [score sensitivity](results/score-sensitivity.md) |
 | Teams of six from the 40 most used Pokémon of `gen9ou`, under perfect switching: the team game over all 3,838,380 teams has an equilibrium on 3, 11, 11, 15 and 11 teams at levels 1 to 5 (types, moves, abilities, stats, simulator). No team scores above 0 against it. | Exact: double oracle, then every team checked in rationals; level 5's matchups are simulated (50 battles per pair, seed 0) | [team-study](results/team-study.md) |
 | The share of the Pokémon matchups that one ranking explains rises from 12.7% (types) to 22.4% (stats) and 22.0% (simulator, 21.5% to 22.3%). Rankings: τ = 0.01 between types and stats, 0.86 (0.84 to 0.86) between stats and the simulator. | Exact for levels 1 to 4; bootstrap over battles for level 5 | [team-study](results/team-study.md) |
 | In full simulated battles among 63 teams, the equilibrium is unique, on 15 teams; the heaviest weighs 26.8% (20.4% to 32.2%). The six most used Pokémon, as one team, weigh 13.7%, though the perfect-switching models rank that team 55th to 62nd. | Simulated: 20 battles per pair, 39,060 battles, seed 0; bootstrap over battles | [team-study](results/team-study.md) |
@@ -51,6 +51,8 @@ The last column links the note in [`results/`](results/README.md) with the detai
 ## The type chart and its typings
 
 `pokemon.ipynb` asks the questions a player would ask of the chart, in order: the smallest cover, typings that take the least, typings whose two types disagree, attack and defense scores of typings, Pokémon and random teams, and the best starter. Fighting is the only type super-effective against Normal, and only Ground hits Electric hard, so both are in every cover of seven. Nine of the ten typings that take the least include Steel. The notebook's scores are sums chosen for simplicity, so its rankings of Pokémon are not facts about the games. Detail: [chart.md](results/chart.md).
+
+That scoring choice changes the answer without changing the candidates. Empoleon's base-stat total is 530 and Infernape's is 534. Their stat percentiles differ by 1.26 points among all Generation 7 forms, but 33.33 points among the 21 final starters. Hold the typing scores fixed and this alone makes Infernape first. Removing Megas or counting one base form per species preserves the original order. The [six-reference comparison](results/score-sensitivity.md) shows exactly where it breaks. Equal weights on two percentiles acquire their meaning from the comparison lists.
 
 ![Fairy/Steel: the best multiplier it deals to each type, sum 23, and the multiplier each type deals it, sum 53/4.](figures/steel-fairy.svg)
 
@@ -153,6 +155,7 @@ The one-on-one battles (39,000) took 132 seconds on one core, and the 39,060 ful
 |---|---|
 | `pokemon_types.py` | the Generation 6 chart, and `chart(g)` for every generation |
 | `scoring.py`, `figures.py` | covers, attack and defense scores, and the pictures; used by `pokemon.ipynb` |
+| `score_sensitivity.py` | the same starter candidates scored against six reference choices; writes `results/score-sensitivity.md` |
 | `pokedex.py`, `sources.py` | reading and building the PokeAPI files |
 | `equilibrium.py`, `hodge.py` | the chart as a game, and its ranking split |
 | `usage.py`, `p1.py` | plan P1 |

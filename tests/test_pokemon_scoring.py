@@ -192,3 +192,49 @@ def test_one_more_ground_hit_reverses_the_defense_comparison():
         Fraction(61, 4),
         Fraction(27, 2),
     )
+
+
+def test_starter_rank_reversal_changes_only_the_reference_population(gen7):
+    from pokemon.score_sensitivity import OUT, comparisons, report
+
+    table, groups, _, original = gen7
+    starters = [r for r in table if starter(r["ndex"], final=True) and r["name"] == r["species"]]
+    assert len(starters) == 21
+    assert len([r for r in table if starter(r["ndex"], final=True) and not r["mega"]]) == 23
+
+    def rank(values, value):
+        # Average the one-based positions in the sorted tied block, exactly.
+        positions = [i + 1 for i, x in enumerate(sorted(values)) if x == value]
+        return Fraction(100 * sum(positions), len(positions) * len(values))
+
+    exact = []
+    for stats, types in ((table, groups), (starters, groups), (starters, by_typing(starters))):
+        raw = {t: raw_scores(t) for t in types}
+        spans = [max(s[i] for s in raw.values()) - min(s[i] for s in raw.values()) for i in (0, 1)]
+        cover = {t: a / spans[0] + d / spans[1] for t, (a, d) in raw.items()}
+        totals = [r["total"] for r in stats]
+        exact.append(
+            {
+                r["name"]: (
+                    rank(totals, r["total"]),
+                    rank(list(cover.values()), cover[r["typing"]]),
+                )
+                for r in starters
+            }
+        )
+    rows = comparisons()
+    assert rows[0]["parts"] == {r["name"]: original[r["name"]] for r in starters}
+    for values, row in zip(exact, (rows[0], rows[3], rows[5]), strict=True):
+        for name, parts in values.items():
+            assert row["parts"][name] == pytest.approx(tuple(map(float, parts)))
+        assert row["reversals"] == sum(
+            (sum(values[a]) - sum(values[b])) * (sum(exact[0][a]) - sum(exact[0][b])) < 0
+            for a, b in combinations(values, 2)
+        )
+    assert rows[0]["ranked"][0] == "empoleon"
+    assert rows[3]["ranked"][0] == rows[5]["ranked"][0] == "infernape"
+    assert rows[3]["reversals"] == 35 and rows[5]["reversals"] == 32
+    assert all(exact[0][name][1] == exact[1][name][1] for name in exact[0])
+    assert exact[1]["infernape"][0] - exact[1]["empoleon"][0] == Fraction(100, 3)
+    assert rows[1]["reversals"] == rows[2]["reversals"] == rows[4]["reversals"] == 0
+    assert OUT.read_text() == report()

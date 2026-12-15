@@ -123,31 +123,38 @@ STUDIES = (
     ),
 )
 
-# Bring the notebooks' four local reading links along. The notes share their source
+# Key each passage by chapter and note. The notes share their source
 # with the corresponding studies so a correction does not need a second edit here.
 NOTES = {
-    "boggle": (
+    ("boggle", "boggle"): (
         "../hanabi/README.md#what-can-you-deduce-without-a-hint",
         "Hanabi",
         "hanabi/README.md",
         "## What can you deduce",
         "## Can a clue",
     ),
-    "egyptian_ratscrew": (
+    ("egyptian_ratscrew", "egyptian_ratscrew"): (
         "nine-cards.md",
         "Egyptian Ratscrew",
         "egyptian_ratscrew/nine-cards.md",
         "# Can a perfect slap",
         None,
     ),
-    "pokemon": (
+    ("pokemon", "pokemon-starters"): (
+        "results/score-sensitivity.md",
+        "Pokémon",
+        "pokemon/results/score-sensitivity.md",
+        "# The best starter changes",
+        None,
+    ),
+    ("pokemon", "pokemon"): (
         "../ev_nova/README.md",
         "Escape Velocity Nova",
         "ev_nova/README.md",
         "# Escape Velocity Nova",
         "## What happens",
     ),
-    "jl": (
+    ("jl", "jl"): (
         "README.md#random-projections-and-the-guessers-pick",
         "Codenames",
         "maps/README.md",
@@ -235,8 +242,8 @@ def svg(path: Path) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
-def companion(slug: str) -> str:
-    _, name, path, start, end = NOTES[slug]
+def companion(chapter: str, slug: str) -> str:
+    _, name, path, start, end = NOTES[chapter, slug]
     src = (ROOT / path).read_text()
     text = src[src.index(start) : src.index(end) if end else None]
     title, body = text.split("\n", 1)
@@ -289,12 +296,14 @@ def chapter(study: Study, number: int) -> str:
     if next(captions, None) is not None:
         raise ValueError(f"Unused figure descriptions for {study.path}")
     body = "".join(parts)
-    if slug in NOTES:
-        link = f'href="{NOTES[slug][0]}"'
+    for chapter_slug, note in NOTES:
+        if chapter_slug != slug:
+            continue
+        link = f'href="{NOTES[slug, note][0]}"'
         if body.count(link) != 1:
             raise ValueError(f"Expected one {link} in {study.path}")
-        body = body.replace(link, f'id="{slug}-reference" href="#{slug}-note"')
-        body += companion(slug)
+        body = body.replace(link, f'id="{note}-reference" href="#{note}-note"')
+        body += companion(slug, note)
     links = "".join(f'<a href="#{anchor}">{escape(title)}</a>' for anchor, title in sections[1:])
     return (
         f'<article id="{slug}"><nav><a href="#contents">↑ Contents</a>'
@@ -325,7 +334,7 @@ def build() -> str:
 <p>Choose a title to read from the beginning, or a question to jump straight to the example. Open any code cell to see the calculation.</p></div>
 <a href="#boggle" aria-label="Read Boggle"><img src="{board}" alt="A path spells traveler on a Boggle board."></a></div>
 <nav aria-label="Notebooks" class="list">{rows}</nav>
-<p class="fine">All seven notebooks, their saved results and four related readings are in this file.
+<p class="fine">All seven notebooks, their saved results and related readings are in this file.
 External references need a connection. Code is for reading only.</p></header>
 {articles}</main></body></html>
 """

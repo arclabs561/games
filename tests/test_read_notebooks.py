@@ -45,6 +45,10 @@ def test_offline_reading_and_return_links(edition):
     assert "<math " in edition and "$" not in edition
     assert "192,247" in edition and "7811" in edition
     assert "35, 57, 35, 57" in edition
+    starters = edition.split('<aside id="pokemon-starters-note">')[1].split("</aside>")[0]
+    assert "Strict reversals among 210 pairs" in starters
+    assert "<td>infernape</td>" in starters and ">35</td>" in starters
+    assert 'href="#pokemon-starters-reference"' in starters
 
 
 def test_only_table_values_survive_a_rich_output():
