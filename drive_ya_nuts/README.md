@@ -47,7 +47,17 @@ CI runs the tests. The full counts take minutes and 2 GB, so CI checks them thro
 
 ## How lucky was the designer?
 
-Not very, once the set can be solved: among the sets that can be solved, 78.56% have exactly one solution, as the original does. The rarer property is solvability, which about one random set in 15 has. This assumes the designer drew seven distinct nuts at random. Nothing is known here about how the nuts were in fact chosen.
+That depends on how the box was filled. Among uniformly drawn sets that can be solved, 78.56% have exactly one solution, as the original does. The rarer property is solvability, which about one random set in 15 has. Nothing is known here about how the designer chose the nuts.
+
+| How a puzzle is drawn | Chance of exactly one solution |
+|---|---:|
+| Uniformly from all sets of seven distinct nuts | 5.346% |
+| Uniformly from the solvable sets | 78.56% |
+| Uniformly from completed arrangements, then taken apart | 60.92% |
+
+The last method gives a set with ten solutions ten tickets in the draw. A set with one solution gets one ticket. That favors puzzles with several solutions even though every box is solvable. For a small example, suppose there are three sets A, B and C with zero, one and two solutions. Drawing a set gives B a chance of 1/3. Rejecting A makes it 1/2. Drawing an arrangement gives tickets B, C, C, so B is back to 1/3.
+
+For the real puzzle, all three fractions have numerator 3,180,020,160. Their denominators are 59,487,568,920 sets, 4,048,011,480 solvable sets and 5,220,000,960 completed arrangements. These count rotations of the whole board once and use distinct nuts throughout. [`sampling.py`](sampling.py) derives the denominators from the exact table and writes [`sampling.json`](sampling.json). Tests check both the table and the three-set example. None of these drawing rules is established as the manufacturer's method.
 
 ![A bar chart on a log scale of the number of sets by their number of solutions, from 0 to 20. The bar for 0 is highest at 93.195%, the bar for 1, in orange, is 5.346%, and the bars fall by about a factor of ten every three solutions.](figures/distribution.svg)
 
@@ -78,6 +88,28 @@ The full table is in [`exact_counts.csv`](exact_counts.csv). No set has more tha
 3. A ring with another center C and C0 among its outer nuts is a renamed ring around C0. For each C, the code renames the rings around C0 that contain the nut that becomes C0. This lists every ring whose set contains C0, 7 × 43,500,008 in all.
 4. Sorting those rings by set gives the count of every set that contains C0. Each nut is in the same number of sets with k solutions, so the number of all such sets is 120 / 7 times the number that contain C0.
 
+## Twenty solutions, yet one nut cannot be the center
+
+Here is a representative of the 360 sets with twenty solutions. Read each row counterclockwise around a nut, starting at 1. The names A through G identify physical pieces.
+
+| Nut | Numbers around it | Solutions with this nut in the center |
+|---|---|---:|
+| A | 1 2 3 4 5 6 | 0 |
+| B | 1 2 3 5 6 4 | 3 |
+| C | 1 2 3 6 4 5 | 3 |
+| D | 1 2 4 5 6 3 | 3 |
+| E | 1 2 5 6 4 3 | 4 |
+| F | 1 4 5 6 2 3 | 3 |
+| G | 1 6 4 5 2 3 | 4 |
+
+Why is A excluded? Put it in the center and look only at the outer nuts facing its adjacent sides 3 and 4. Their touching edges must match. On the nut facing 3, that edge is the number immediately before 3 in its row. On the nut facing 4, it is the number immediately after 4. In every one of B through G, the first number is even and the second is odd. No pair can match. Two neighboring positions already rule out the entire center, without trying complete rings.
+
+The distinction matters. A puzzle can have many solutions while forbidding one seemingly natural central piece. Twenty solutions need not mean that every local choice can be completed.
+
+[`twenty.py`](twenty.py) tries all 7 × 6! = 5,040 choices of center and outer order. Once a center's rotation is fixed, each outer piece has only one rotation that matches it. The resulting [`twenty.json`](twenty.json) lists all twenty rings with zero-based piece indices, center first, followed by outer pieces facing successive numbers in the center's row. Two existing solvers independently confirm the count. Tests also check the parity obstruction above.
+
+All 720 renamings give only 360 different sets. Exactly two renamings preserve this representative, the identity and the simultaneous swaps 1↔4, 2↔5, 3↔6. Thus each set is reached twice. Renaming preserves every matching edge, so these 360 sets all have twenty solutions. They account for the entire twenty-solution row of the exact table. The certificate checks this orbit directly; the claim that there are no further sets still depends on the full enumeration.
+
 ## How hard is the original set?
 
 A solver that tries each nut in the center needs 573 steps for the original, close to the median for sets with one solution. Of the 3,180,020,160 sets with exactly one solution, 42.64% need fewer steps, 0.31% the same number and 57.05% more; the median is 597. Exact, by listing every such set.
@@ -88,7 +120,7 @@ A solver that tries each nut in the center needs 573 steps for the original, clo
 
 The measure is the size of the search tree of the solver in `solver.py`. It puts each nut in the center and then fills the outer places in order around it. A nut fits a place when it matches the nut placed before it. The solver also skips a nut when its far side would show the number that the next nut must turn toward the center (the **look-ahead**). A **step** is one partial placement that passes these checks, dead ends included; the search finds every solution, so the order in which nuts are tried does not change the count. The count does depend on which side of the center the search starts from, so the **search size** adds the six complete searches, one from each side. It is then the same for every set of a class, and for mirror images.
 
-A plain search without the look-ahead needs 855 steps for the original, and 54.25% of one-solution sets need fewer (median 838). By both measures the original is near the middle of the range, which runs from 274 to 1,864 steps with the look-ahead. The measures differ only on which side of the median it falls.
+A plain search without the look-ahead needs 855 steps for the original, and 54.25% of one-solution sets need fewer (median 838). By both measures the original is near the middle of the range, which runs from 274 to 1,864 steps with the look-ahead. The measures differ only on which side of the median it falls. These are costs of two specified algorithms. They do not measure the time, false starts or insights of a human solving the puzzle.
 
 Each set with one solution has one ring, and renaming the numbers gives every center the same distribution of sizes. So `difficulty.c` lists the rings around C0 as in step 2 of the method above and keeps the 43,500,008 with seven different nuts. It solves the set of each and measures the 26,500,168 sets with one solution; 120 times that is the count of one-solution sets in `exact_counts.csv`. The number of rings in sets with k solutions, times 120 / k, also gives that table's count for every k. A separate Python search (`difficulty.py`) counts the same steps as `solver.recur`, call for call, and agrees with the C program on 61 sets. It drew 200,000 one-solution sets through random rings (seeds 1 to 10, 20,000 each, on GitHub Actions); their shares fall within the 95% intervals around the exact ones. The outputs are on the branches `compute/dyn-difficulty-exact-44790595008` and `compute/dyn-difficulty-sample-44790600897`.
 
@@ -158,6 +190,12 @@ The identity's count is the 4,048,011,480 solvable sets of distinct nuts plus 91
 | 2 | 2 |
 
 The 5,623,238 classes of seven different nuts are the solvable classes of the section above. The two classes with only two different nuts each hold three copies of one nut and four of the other. The counts are in [`multiset_counts.json`](multiset_counts.json).
+
+## Where the question began
+
+The first version of `drive-ya-nuts/solver.py`, commit `8407a72` on November 26, 2016, already had the seven-hexagon ASCII sketch and asked for the distribution of solution counts over all seven-piece sets. The sketch remains in [`solver.py`](solver.py). Commit `6af8926` revised the documentation in August 2017. The complete distinct-set enumeration arrived in commit `a6d6fd2` in November 2026. The early question and the later exhaustive answer are different stages of the work.
+
+For sets that allow repeated pieces, Peter Taylor's [2019 enumeration](https://gist.github.com/pjt33/54c97c5fca7e872cfb2dcd003f9b1728) is prior work. The 6,901,100-class result here reproduces that count with two methods. It uses a different population from the seven-distinct-piece question.
 
 ## Data
 
