@@ -74,6 +74,21 @@
     ],
     "displayed": "538104/1583095"
   },
+  "collect_all": {
+    "patterns": 756,
+    "states": 1414,
+    "largest_system": 27,
+    "certain_loop": 12,
+    "certain_end": 457,
+    "mixed": 287,
+    "infinite": "162674873/6462827028",
+    "given_first_winner": [
+      "31217/1583095",
+      "0",
+      "1"
+    ],
+    "displayed": "538104/1583095"
+  },
   "balanced": {
     "hands": [
       [

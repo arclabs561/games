@@ -25,7 +25,7 @@ Read the illustrated note **Can You Slap Your Way Out?** as a [PDF](egyptian_rat
 | Counting only the first answer, as simple arithmetic does, gives 0.706 to 0.236: 13% below the exact answer for a jack and under half of it for an ace. | Exact |
 | Two players with equal shares take a median of 289 cards, four take 1,051. Long two-player games averaged 0.0031 endings per card (0.0030 to 0.0032 after 300 cards). | Simulated, 10,000 games each, seeds 2 and 4 |
 | Six cards, 2 2 3 3 J J, can loop forever with no slappable pile: 16 of the 720 orders deal into such a trap. | Exact, every position |
-| Among all decks of up to eight cards, for two and three players, traps occur only in three six-card and three eight-card deck types, and none offers a slap. Of the 1,349 nine-card deck types, 31 have a trap for two players. | Exact, every position of every deck type |
+| At nine cards the same 31 deck types can trap two or three players. At ten cards the counts split to 18 and 71. The 53 extra types have no trapped starting deal. | [Every deck type and every starting pattern](#when-does-a-third-player-change-the-answer), following all possible slap winners |
 | The nine-card deal J 2 4 6 7 against 2 3 5 J never ends, whoever wins its slaps: a trap with slaps in it. | Exact: all 745 reachable positions listed by the rules alone, and the chain's closed classes; 1,000 games of the rules engine (seed 3) run 20,000 cards without ending |
 | Without a reachable trap the tail has a geometric upper bound. On 2 2 3 3 J Q survival halves every six cards from card 19 onward and the mean is 7.78 cards; 20,000 simulated games give 7.69 to 7.80. | Proved by hand; exact for small decks; simulated check, seed 5 |
 | Whether some deal of the full deck reaches a trap. | Not known |
@@ -134,7 +134,8 @@ So for the full deck, ending with probability 1 from every deal is supported by 
 | 6 | 324 | 3: 2 2 3 3 J J, 2 2 3 4 J J, 2 3 4 5 J J | the same 3 | 0 |
 | 7 | 553 | 0 | 0 | 0 |
 | 8 | 886 | 3: 2 3 4 5 6 J J with a Q, K or A | the same 3 | 0 |
-| 9 | 1,349 | 31 | not run | 30, all in 2 2 3 4 5 6 7 J J |
+| 9 | 1,349 | 31 | the same 31 | 30, all in 2 2 3 4 5 6 7 J J with two players |
+| 10 | 1,967 | 18 | 71 | 0 |
 
 Every trap of up to eight cards is of the kind in Theorem 2: play from a trapped position never offers a slap and loops. That is not true at nine cards. In the deck 2 2 3 4 5 6 7 J J with two players, 480 of the 61,920 trapped positions offer a slap, and 30 of its 150 closed classes hold one. In those classes a sandwich 2 - 2 comes round, someone slaps it, and whoever wins, play stays in the class.
 
@@ -146,7 +147,7 @@ On the fifteenth card of the opening deal, the pile shows 2 4 and you play a 2. 
 
 So random slaps can fail in two ways: a loop that never offers a slap (Theorem 2), and a loop whose slaps lead back into it whoever wins them. Theorem 1 covers both, since it asks only whether a trapped position can be reached.
 
-The census for eight cards and for nine was run on GitHub runners, in slices, and the slices merged. The other rows run here in about two minutes. Each count is exact. The nine-card census with three players was not run.
+The original [per-card census](traps.json) includes both player counts through eight cards and two players at nine. The [second census](census.json) covers both player counts at nine and ten cards. It counts starting patterns and tests reachability between collections. It reproduces the earlier list of 31 deck types at nine cards.
 
 ### A three-player deal with an infinite mean
 
@@ -156,9 +157,25 @@ In fact, if player 2 takes the first slap, **whoever takes the second slap wins 
 
 Choose each slap winner independently and uniformly. Given that player 1, 2 or 3 wins the first slap, the chances of playing forever are **31,217/1,583,095, zero and one**, respectively. Their average is 33.99%. The unconditional mean duration is infinite. Dropping unfinished games would answer a different question.
 
-Was that a freak deal? Shuffle those nine cards. Choose two places for the jacks and two of the remaining places for the twos. The five other ranks are all different, so permuting them cannot affect a slap or a challenge. Of the 756 equally likely patterns, 12 force a loop before any slap, 462 end with probability one and 282 allow both outcomes. The exact chance of playing forever is **54,219,031/2,154,275,676**, about **2.52%**. Every reachable pattern can get to a finish or a slap-free loop. This rules out a trap with continuing slaps for three players on this particular deck. Other decks, including the full deck, remain open.
+Was that a freak deal? Shuffle those nine cards. Choose two places for the jacks and two of the remaining places for the twos. The five other ranks are all different, so permuting them cannot affect a slap or a challenge. Of the 756 equally likely patterns, 12 force a loop before any slap, 462 end with probability one and 282 allow both outcomes. The exact chance of playing forever is **54,219,031/2,154,275,676**, about **2.52%**. Every reachable pattern can get to a finish or a slap-free loop. The census rules out a trap with continuing slaps for three players through ten cards. The full deck remains open.
 
 The [paper](egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
+
+### When does a third player change the answer?
+
+Deal **2 J 6 7** to the leader, **2 4 J** to the next player and **3 5 J** to the third. The first two cards make a pair. The third player has yet to lay a card. If they slap in first, the position after card 11 returns at card 131. There are no more slaps. If either of the others takes that pair, the game ends with probability one under fair slaps.
+
+Shuffle the same ten cards. Ignoring the names of the five singletons leaves 2,520 equally likely patterns. Exactly one can loop, the one above. The third player wins the opening slap with probability 1/3, so the chance of playing forever is **1/7,560**. Deal five cards each to two players instead and all 2,520 patterns finish with probability one.
+
+What would you miss by looking only for deals doomed from the outset? At ten cards the same 18 deck types have trapped deals with either player count. Another 53 types let three players reach a trap, even though every starting deal has a way out. The distinction is between a deal where **every** choice keeps you in a trap and one where **some** choice takes you into one.
+
+There is also a loop you can check without a computer. Deal **J 4 5**, **2 J 6**, **3 J 7**. After the opening J and 2, the hands read `4 5 J 2 / J 6 / 3 J 7`. Lay three tricks, `4 J 3 / 6 J 5 / 7 J 2`. Each player takes one pile. The first player leads again with `2 7 J 4 / J 3 / 6 J 5`. The only changes are the exchanges 2 ↔ 4, 3 ↔ 6 and 5 ↔ 7. The next three tricks undo them. Everyone still has cards.
+
+**What if winning requires collecting the table too?** [Bicycle](https://bicyclecards.com/how-to-play/egyptian-rat-screw) says the winner obtains all the cards and permits empty-handed players to slap back in. Keep only pairs and sandwiches and change just the stopping rule. Let the last player keep laying cards until the pile is collected. On the earlier nine-card deck with two jacks and two twos, five more patterns can now loop. The chance of infinite play rises from 2.51681% to 2.51709%. Both round to 2.52%. The rules disagree on real deals even when that headline stays the same.
+
+**How to check it.** Run `python -m egyptian_ratscrew.census` with a C++17 compiler. The program deals in rotation, starting with the leader. It visits 8,783,064 nine-card patterns and 63,551,960 ten-card patterns for each player count. Each row of [the record](census.json) gives counts of almost-sure finishes, unavoidable loops and mixed starts, then a flag for a closed class with continuing slaps. Omitted deck types finish almost surely from every deal. The patterns have equal weights *within* a deck type.
+
+Work backward from finishes to mark every position that can finish. All unmarked positions are traps. Work backward from those traps to find the starts that can reach them. If the only positions reachable from a start have some route to a finish, Theorem 1 gives almost-sure termination. A separate check works backward from positions with no route to another slap. Any positions left over force slaps forever. The [Python check](check_census.py) instead plays one card at a time up to each slap and looks for closed groups of positions. The [tests](../tests/test_egyptian_ratscrew_check_census.py) compare both approaches and replay the two deals.
 
 ### What the slap randomness buys
 
@@ -191,6 +208,6 @@ Precisely, random slaps buy three things and cannot buy a fourth.
 ## Open questions
 
 - Can a deal of the full deck reach a trapped position? A trap with slaps in it, as in the nine-card deck, would not show up as a slap-free loop of Beggar-my-neighbour, so searching those loops is not enough.
-- Which other nine-card deck types have a trap with three players? Two jacks, two twos and five different singletons give a slap-free trap. The complete nine-card census covers two players only.
-- What is the smallest deck with a trap with slaps in it for three players? For two players it has nine cards, and the census finds one such deck type among the 1,349.
+- At ten cards the 18 deck types with trapped starting deals agree across two and three players. Is there a reason that agreement should persist at larger sizes? The lists of reachable traps already differ.
+- What is the smallest deck with a closed class where slaps continue forever for three players? It needs at least eleven cards. For two players nine suffice.
 - Is the seat effect with four players zero, or too small to see in 200,000 games?

@@ -23,6 +23,8 @@
 #let E = json("bystander.json")
 #let B = E.balanced
 #let F = E.fair_shuffle
+#let C = json("census.json")
+#let T = C.ten_card_witness
 #let card(x) = box(width: 0.31in, height: 0.43in, stroke: 0.6pt, radius: 3pt,
   fill: if x == [J] { rgb("#edf2f7") } else { white }, align(center + horizon, x))
 #let hand(..xs) = stack(dir: ltr, spacing: 3pt, ..xs.pos().map(card))
@@ -31,7 +33,7 @@
   if parts.len() == 2 { $frac(#parts.at(0), #parts.at(1))$ } else { s }
 }
 #context if target() == "html" { html.elem("h1")[Can You Slap Your Way Out?] } else { align(center, text(18pt, weight: "bold")[Can You Slap Your Way Out?]) }
-#align(center)[Experiments with six and nine cards]
+#align(center)[Experiments with six, nine and ten cards]
 
 Give yourself these five cards and your opponent these four, with the top card on the left. You lead. Slap every pair or sandwich and keep playing. Can either of you collect the other player's hand?
 
@@ -166,11 +168,53 @@ Starting from every pattern gives #F.states positions to evaluate, counting the 
 
 *Why the number of players matters.* Return to the original two hands and give an empty third player a seat. Our rules let that player slap back in. Let player 3 take the first slap and player 1 the next. Player #E.finish.winner wins after #E.finish.cards.len() cards. The two-player no-escape proof covered only two choices at each slap. Adding a third choice invalidates that proof, even without adding cards.
 
-These examples leave two questions open. Can three players be trapped while slaps continue forever? Can a shuffled full deck reach a trap under these rules? A nine-card example cannot answer the full-deck question.
+*Does the last pile matter?* Bicycle requires one player to obtain all the cards. Keep our two slap rules and let the last player continue until the pile is collected. Now #E.collect_all.mixed starting patterns can go either way, up from #F.mixed. A player with an empty hand has time to slap back in. The probabilities of infinite play differ, though both round to 2.52%.
+
+== Can all three players stay in?
+
+Deal #C.three_jacks.hands.map(h => raw(h.map(str).join(" "))).join([, ], last: [ and ]). Check the hands after the opening jack and 2, then three tricks later.
+
+#align(center)[#table(columns: (auto, auto, auto, auto), inset: (x: 4pt, y: 4pt),
+  table.hline(), table.header([After], [Player 1], [Player 2], [Player 3]), table.hline(),
+  [`J 2`], [`4 5 J 2`], [`J 6`], [`3 J 7`],
+  [3 more tricks], [`2 7 J 4`], [`J 3`], [`6 J 5`], table.hline())]
+
+The three tricks are `4 J 3`, `6 J 5` and `7 J 2`. Each player collects once. Player 1 leads again. Exchange 2 with 4, 3 with 6 and 5 with 7 in the first row and you have the second. The next three tricks undo those exchanges. The position repeats every #C.three_jacks.period cards, and all three players still have cards.
+
+= One more card changes the answer
+
+At nine cards, exactly the same #C.at("9").both deck types admit a trap for two players and for three. Add a card and the agreement breaks. Try this deal. Player 1 has the extra card and leads.
+
+#figure(visb(grid(columns: (auto, auto), column-gutter: 12pt, row-gutter: 6pt,
+  ..T.hands.enumerate().map(((i, h)) => ([Player #str(i + 1)], hand(..h.map(x => [#x])))).flatten())),
+  caption: [The first two cards make a pair. Player 3 can decide the game before laying a single card.])
+
+Give the pair to player 3. After card #T.repeat_after the position repeats every #T.period cards without another slap. Give the pair to either of the players who laid it and play ends with probability one under fair slaps.
+
+Where can the two twos and three jacks go? Choose two places out of ten, then three of the remaining eight. The other five ranks are distinct. This gives $45 times 56=2520$ equally likely patterns. The displayed pattern is the only one with any chance of infinite play. That chance is one third. So after a fair shuffle the probability is #ratio(T.chance). Deal five cards each to two players instead and every pattern finishes with probability one.
+
+== Which question are we counting?
+
+A deck type specifies each royal count and the multiplicities of the ordinary ranks. Require at least one royal and at most four cards per rank. For each type, deal in rotation and allow every sequence of slap winners.
+
+#block(breakable: false)[
+  #set par(justify: false)
+  #table(columns: (1fr, auto, auto), inset: (x: 4pt, y: 4pt), align: (left, center, center),
+    table.hline(), table.header([Ten cards], [2 players], [3 players]), table.hline(),
+    [Types examined], [#C.at("10").two.deck_types], [#C.at("10").three.deck_types],
+    [Can start trapped], [#C.at("10").two.with_trapped_deals], [#C.at("10").three.with_trapped_deals],
+    [Can reach a trap], [#C.at("10").two.with_traps], [#C.at("10").three.with_traps], table.hline())
+]
+
+The gap of #(C.at("10").three.with_traps - C.at("10").three.with_trapped_deals) deck types is easy to miss. Each initial deal admits a route to a finish. One bad slap can still put a finish out of reach.
+
+From the finished positions work backward to mark every position with a route to a finish. The rest are traps. Now work backward from the traps. The first count uses deals inside traps. The second includes deals leading to them.
+
+To test for continuing slaps, mark every position that can reach a slap. From the unmarked positions work backward again. Any positions left out of this second search force slaps forever. With three players there are none through ten cards. At nine cards the two-player example in the opening section does force them. The 52-card question remains open.
 
 = Half every six cards
 
-Put away the nine-card deal. Use the six cards `2 2 3 3 J Q`. Shuffle uniformly and deal alternating cards, three to each player. The first player leads, and each slap goes to either player with probability one half, independently. Count time in cards laid.
+Put away the ten-card deal. Use the six cards `2 2 3 3 J Q`. Shuffle uniformly and deal alternating cards, three to each player. The first player leads, and each slap goes to either player with probability one half, independently. Count time in cards laid.
 
 Let $T$ be the number of cards until the game ends and let
 $ S_t=Pr(T>t). $
@@ -202,9 +246,9 @@ $ q_25=frac(1,2)q_19. $
 
 Each later card applies the same linear transition rule. Applying that rule repeatedly proves $q_(t+6)=q_t/2$ for every $t>=19$. Summing the vector proves the survival relation. Dividing adjacent totals proves the repeating next-card risks. The exact enumeration is the computer-checked premise. The extension to arbitrarily late times is this short argument.
 
-= What this does and does not settle
+= What remains open
 
-Neither small deck answers whether a full 52-card deck can enter an inescapable trap under these slap rules.
+Can a full 52-card deck enter an inescapable trap under these slap rules?
 
 The notebook simulates duration and winning chances for larger decks. Failure to observe a trap does not exclude a rare route into one. A stable ending rate pooled over many cards may conceal a periodic pattern like the six-card one.
 
@@ -214,16 +258,13 @@ This proves a geometric *upper bound*. It supplies neither the true rate nor con
 
 = Reproduce and challenge
 
-Rebuild the six-card results in `paper.json` and the nine-card results in `bystander.json` from the repository root.
+The first two commands rebuild the six- and nine-card examples. The third checks the full nine- and ten-card census against `census.json` and needs a C++17 compiler. Run from the repository root.
 
 ```sh
 uv run python -m egyptian_ratscrew.paper
 uv run python -m egyptian_ratscrew.bystander
-uv run pytest \
-  tests/test_egyptian_ratscrew_bystander.py \
-  tests/test_egyptian_ratscrew_paper.py \
-  tests/test_egyptian_ratscrew_nine.py \
-  tests/test_egyptian_ratscrew_termination.py
+uv run python -m egyptian_ratscrew.census
+uv run pytest tests/test_egyptian_ratscrew*.py
 ```
 
 The tests replay both slap choices from both seats under all renamings of the four distinct ordinary ranks. They compare play against a second rules engine and group all 90,720 three-player rank orders.

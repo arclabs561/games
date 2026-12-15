@@ -74,10 +74,10 @@ def patterns():
             yield normalize(start([cards[i::3] for i in range(3)]))
 
 
-def next_slap(state: State) -> list[State] | int:
+def next_slap(state: State, *, require_all: bool = False) -> list[State] | int:
     """Return all three successors, or 0 for a finish and 1 for a slap-free loop."""
     seen = set()
-    while not ended(state):
+    while not ended(state) or (require_all and state.pile):
         if state in seen:
             return 1
         seen.add(state)
@@ -88,7 +88,7 @@ def next_slap(state: State) -> list[State] | int:
     return 0
 
 
-def fair_shuffle() -> dict:
+def fair_shuffle(*, require_all: bool = False) -> dict:
     """Solve the chance of infinite play for every even deal of this particular deck."""
     states = list(patterns())
     count = len(states)
@@ -96,7 +96,7 @@ def fair_shuffle() -> dict:
     values: dict[int, Fraction] = {}
     edges: list[list[tuple[int | None, int]]] = []
     for i, state in enumerate(states):  # newly reached states join the same queue
-        result = next_slap(state)
+        result = next_slap(state, require_all=require_all)
         edges.append([])
         if isinstance(result, int):
             values[i] = Fraction(result)
@@ -148,6 +148,7 @@ def findings() -> dict:
         "hands": HANDS,
         "finish": trace(FINISH),
         "fair_shuffle": fair_shuffle(),
+        "collect_all": fair_shuffle(require_all=True),
         "balanced": {
             "hands": BALANCED,
             "deal_probability": str(deal_probability),
