@@ -89,6 +89,12 @@ Each brick lowers the chance of a clean hand. With 3 bricks in 40 cards, the han
 
 You go second. Your hand trap needs to be in your first five cards to interrupt your opponent. Your starter can arrive on draw six. With 12 of each in 40 cards and no overlap, the chance of having both on time is 75.69%. Counting all six for both roles gives 80.58%, including hands where the trap arrives too late. Add 9 extenders in separate slots and the chance of finding all three roles on time is 58.52%. [Exact counts](results/second.md).
 
+When a hand trap also has an engine role, you must choose how to use it before drawing. `p_going_second` finds an assignment after seeing all six cards. That gives a hindsight upper bound if choosing which trap to spend depends on draw six. For example, open a starter/trap and an extender/trap, with either a pure starter or a pure extender equally likely next. Every completed hand has an assignment. But you must spend one trap before drawing, and either choice leaves only a 1/2 chance of completing both engine roles. The percentages above use separate cards for each role, so this choice does not arise. They remain exact for their stated event.
+
+How much does seeing the draw help? Use a four-card deck containing one of each card above. Draw two, spend one trap and draw one more. Both traps appear together in one of the six possible openings. Only then do you have a choice. Hindsight turns a half chance into a certainty on that opening, so it adds 1/6 × 1/2 = 1/12 overall. The apparent 2/3 success rate falls to **7/12**.
+
+For each possible choice of traps to spend, `p_going_second_policy` averages success over the remaining physical cards. It then picks the choice with the highest average. Tests enumerate the physical hands and decisions independently. The model spends a fixed number of traps together, with one draw left. It rejects mixed slots such as “starter or trap” and traps requiring a Normal Summon. It leaves out opponent responses, later interruptions and effects that change the next draw.
+
 A **hand trap** is a card played from the hand during the opponent's turn. Here a card may carry several roles, and a need is a list of slots that different cards of the hand must fill. A card that is both a starter and an extender fills one slot, not two. A card that needs the **Normal Summon** competes with every other such card, since a turn has one Normal Summon.
 
 | Going second in 40 cards | 9 hand traps | 12 | 15 |

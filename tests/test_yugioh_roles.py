@@ -1,6 +1,7 @@
 """Two-role cards, hand traps and the Normal Summon: the exact sum against brute force."""
 
 from fractions import Fraction
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -143,3 +144,94 @@ def test_late_card_can_start_but_cannot_interrupt():
     assert roles.p_going_second(second.plain(12, 12), 6, second.STARTER_AND_TRAP, 40) == Fraction(
         7981, 10545
     )
+
+
+def test_going_second_hindsight_can_exceed_an_early_trap_policy():
+    # A and B can each be spent as a trap. If they open together, the last card
+    # decides which one hindsight spends, but a player must commit before that draw.
+    cards = (
+        group(1, "starter", "hand trap"),
+        group(1, "extender", "hand trap"),
+        group(1, "starter"),
+        group(1, "extender"),
+    )
+    want = need("starter", "extender", "hand trap")
+    assert roles.p_going_second(cards, 3, want, 4) == Fraction(2, 3)
+    policy = Fraction(0)
+    for opening in combinations(range(4), 2):
+        remaining = [i for i in range(4) if i not in opening]
+        # Optimize before averaging over the unseen draw. Randomizing the choice
+        # cannot beat the best pure action in this single-decision problem.
+        successes = max(
+            (
+                sum(
+                    roles.fits_cards(
+                        [cards[j] for j in opening if j != trap] + [cards[last]],
+                        need("starter", "extender"),
+                    )
+                    for last in remaining
+                )
+                for trap in opening
+                if "hand trap" in cards[trap].roles
+            ),
+            default=0,
+        )
+        policy += Fraction(successes, len(remaining))
+    assert roles.p_going_second_policy(cards, 3, want, 4) == policy / 6 == Fraction(7, 12)
+
+
+@pytest.mark.parametrize("traps", [0, 1, 2])
+@pytest.mark.parametrize("n", [1, 3, 5])
+def test_early_trap_policy_matches_physical_decisions(traps, n):
+    deck = (
+        group(2, "starter", "hand trap"),
+        group(1, "extender", "hand trap"),
+        group(1, "extender", summon=True),
+    )
+    cards = roles.physical(deck, 5)
+    want = need(*(["hand trap"] * traps), "starter", "extender", summons=1)
+    engine = need("starter", "extender", summons=1)
+    total = Fraction(0)
+    openings = list(combinations(range(5), n - 1))
+    for opening in openings:
+        remaining = [i for i in range(5) if i not in opening]
+        available = [
+            i
+            for i, card in enumerate(cards)
+            if i in opening and card is not None and "hand trap" in card.roles
+        ]
+        best = max(
+            (
+                sum(
+                    roles.fits_cards(
+                        [cards[i] for i in opening if i not in spent] + [cards[last]], engine
+                    )
+                    for last in remaining
+                )
+                for spent in combinations(available, traps)
+            ),
+            default=0,
+        )
+        total += Fraction(best, len(remaining))
+    probability = roles.p_going_second_policy(deck, n, want, 5)
+    assert probability == total / len(openings)
+    assert probability <= roles.p_going_second(deck, n, want, 5)
+
+
+def test_early_trap_policy_agrees_without_overlap():
+    deck = (group(2, "starter"), group(2, "hand trap"), group(1, "extender"))
+    for want in (need("starter"), need("starter", "hand trap"), need("hand trap", "hand trap")):
+        assert roles.p_going_second_policy(deck, 4, want, 6) == roles.p_going_second(
+            deck, 4, want, 6
+        )
+
+
+def test_early_trap_policy_rejects_unsupported_needs():
+    with pytest.raises(ValueError, match="dedicated"):
+        roles.p_going_second_policy((), 2, need("starter|hand trap"), 3)
+    with pytest.raises(ValueError, match="requiring a Normal Summon"):
+        roles.p_going_second_policy((group(1, "hand trap", summon=True),), 2, need("hand trap"), 3)
+    with pytest.raises(ValueError, match="nonnegative"):
+        roles.p_going_second_policy((), 2, need("starter", summons=-1), 3)
+    with pytest.raises(ValueError, match="fit in the deck"):
+        roles.p_going_second_policy((group(-1, "starter"),), 2, need("starter"), 3)

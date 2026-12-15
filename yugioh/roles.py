@@ -97,7 +97,11 @@ def p_need(deck: Deck, n: int, want: Need, total: int | None = None) -> Fraction
 
 
 def p_going_second(deck: Deck, n: int, want: Need, total: int) -> Fraction:
-    """The trap must be in the opening n−1 cards. The last card can fill its other roles."""
+    """Chance of a feasible assignment, with hand traps restricted to the first n−1 cards.
+
+    Assignments see the last card. With overlapping trap and engine roles this is a
+    hindsight upper bound, not a policy that chooses which trap to spend before drawing.
+    """
     if not 1 <= n <= total or total < size(deck):
         raise ValueError("draw and groups must fit in the deck")
     groups = (*deck, group(total - size(deck)))
@@ -112,6 +116,50 @@ def p_going_second(deck: Deck, n: int, want: Need, total: int) -> Fraction:
             if fits((*groups, late), (*h, 1), want):
                 good += g.cards * ways
     return Fraction(good, total * comb(total - 1, n - 1))
+
+
+def p_going_second_policy(deck: Deck, n: int, want: Need, total: int) -> Fraction:
+    """Best chance when trap cards are spent before seeing the one final draw.
+
+    All dedicated ``hand trap`` slots are filled together from the opening n−1 cards.
+    Those cards are consumed. After one uniform draw without replacement, distinct
+    remaining cards must fill the other slots, subject to the Normal Summon limit.
+    There are no opponent responses, additional draws, or later trap opportunities.
+    Mixed trap/engine slots and trap cards marked as requiring a summon are unsupported.
+    """
+    if not 1 <= n <= total or total < size(deck) or any(g.cards < 0 for g in deck):
+        raise ValueError("draw and groups must fit in the deck")
+    if any(not slot or ("hand trap" in slot and len(slot) != 1) for slot in want.slots):
+        raise ValueError("hand trap slots must be dedicated, and slots must be nonempty")
+    if any(g.summon and "hand trap" in g.roles for g in deck):
+        raise ValueError("trap cards requiring a Normal Summon are unsupported")
+    if want.summons is not None and want.summons < 0:
+        raise ValueError("Normal Summon limit must be nonnegative")
+    traps = sum(slot == {"hand trap"} for slot in want.slots)
+    engine = Need(tuple(slot for slot in want.slots if "hand trap" not in slot), want.summons)
+    groups = (*deck, group(total - size(deck)))
+    counts = tuple(g.cards for g in groups)
+    good = 0
+    for opening, ways in hands(counts, n - 1):
+        available = tuple(
+            c if "hand trap" in g.roles else 0 for c, g in zip(opening, groups, strict=True)
+        )
+        best = 0
+        # Spending is a choice, so action multiplicities are not probability weights.
+        for spent, _ in hands(available, traps):
+            kept = [c - used for c, used in zip(opening, spent, strict=True)]
+            successes = 0
+            for last, count in enumerate(counts):
+                # Spent cards do not return to the deck.
+                remaining = count - opening[last]
+                if remaining:
+                    kept[last] += 1
+                    if fits(groups, kept, engine):
+                        successes += remaining
+                    kept[last] -= 1
+            best = max(best, successes)
+        good += ways * best
+    return Fraction(good, comb(total, n - 1) * (total - n + 1))
 
 
 def physical(deck: Deck, total: int) -> list[Group | None]:
