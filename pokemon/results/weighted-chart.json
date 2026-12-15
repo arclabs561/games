@@ -1,0 +1,998 @@
+{
+ "format": "gen9ou",
+ "candidates": 162,
+ "comparison_opponents": 147,
+ "source": "usage-typings.json",
+ "results": [
+  {
+   "cutoff": 0,
+   "month": "2025-11",
+   "weights": "usage",
+   "listed_mass": 0.9962317166666668,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8750803005117467
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9768312519261122
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7397828488797192
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2025-12",
+   "weights": "usage",
+   "listed_mass": 0.9962639833333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8750526111394268
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9757666596699713
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7357283684466561
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-01",
+   "weights": "usage",
+   "listed_mass": 0.9958850666666668,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8822734045749323
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9767537180997324
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7358748969760633
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-02",
+   "weights": "usage",
+   "listed_mass": 0.9959951333333332,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8765571026551873
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9754285194967822
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7379164800303242
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-03",
+   "weights": "usage",
+   "listed_mass": 0.9957529,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8790916484735654
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9743389064361917
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7416271626391111
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-04",
+   "weights": "usage",
+   "listed_mass": 0.9956471333333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8830990038840396
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9754475179861244
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7432582122300759
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-05",
+   "weights": "usage",
+   "listed_mass": 0.9956961333333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8705558061154133
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9729840017456463
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7510905435540508
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-06",
+   "weights": "usage",
+   "listed_mass": 0.9958640500000001,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.859749782111323
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9726986831184437
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7467299837094563
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-07",
+   "weights": "usage",
+   "listed_mass": 0.9960046333333333,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8501165272356999
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9711748747219682
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7360648991626177
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-08",
+   "weights": "usage",
+   "listed_mass": 0.9957713166666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8572897820130354
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9677315804051999
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7366349166280297
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-09",
+   "weights": "usage",
+   "listed_mass": 0.9957346666666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.85890580288457
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9678707162282856
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7381603666840296
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "2026-10",
+   "weights": "usage",
+   "listed_mass": 0.9962868,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.865753097735846
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9662418743277539
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7381110581477809
+   }
+  },
+  {
+   "cutoff": 0,
+   "month": "pooled",
+   "weights": "usage",
+   "listed_mass": 0.9959277944444445,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.869460363684442
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9729304610229914
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7400811626219912
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2025-11",
+   "weights": "usage",
+   "listed_mass": 0.9986366833333331,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8707746332370696
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9693639583738507
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7319475846746469
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2025-12",
+   "weights": "usage",
+   "listed_mass": 0.99878055,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8718336408666887
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9701306174481138
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7276528925698442
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-01",
+   "weights": "usage",
+   "listed_mass": 0.9988086166666665,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8821284281071065
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9688598668310114
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7268180355605997
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-02",
+   "weights": "usage",
+   "listed_mass": 0.9985723333333333,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8711622710022342
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.96915382027074
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7296402288667455
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-03",
+   "weights": "usage",
+   "listed_mass": 0.9985445166666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8734496247045973
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9682877767208875
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.735233115378882
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-04",
+   "weights": "usage",
+   "listed_mass": 0.9984611999999999,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.879060531679482
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9677238250887132
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7350851052098971
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-05",
+   "weights": "usage",
+   "listed_mass": 0.9984880666666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8674868739876778
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9639010791716356
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7434421140803484
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-06",
+   "weights": "usage",
+   "listed_mass": 0.998597,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8540718294433756
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9656656205322736
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7409928462966877
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-07",
+   "weights": "usage",
+   "listed_mass": 0.9985846500000001,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8496311003779198
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9623535587760803
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7321530382193102
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-08",
+   "weights": "usage",
+   "listed_mass": 0.9986210833333335,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8609260202380729
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9633051675506216
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7329036192656656
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-09",
+   "weights": "usage",
+   "listed_mass": 0.998754,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.86017884951316
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9595712758096588
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.732484819835515
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "2026-10",
+   "weights": "usage",
+   "listed_mass": 0.9987940833333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8665918792570606
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9607520118636399
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7327479016570733
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "pooled",
+   "weights": "usage",
+   "listed_mass": 0.9986368986111109,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8672747146180442
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9657556603819941
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7334247653023405
+   }
+  },
+  {
+   "cutoff": 1500,
+   "month": "pooled",
+   "weights": "uniform",
+   "listed_mass": 147.0,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8503401360544218
+   },
+   "defense_best": {
+    "typing": "fairy/steel",
+    "multiplier": 0.9931972789115646
+   },
+   "defense_random": {
+    "typing": "fairy/steel",
+    "multiplier": 0.7423469387755102
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2025-11",
+   "weights": "usage",
+   "listed_mass": 0.9988011166666666,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8885606472172716
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9683522538779702
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7241706106589422
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2025-12",
+   "weights": "usage",
+   "listed_mass": 0.9991315333333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8821053624370978
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9593515648556916
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7167895849448718
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-01",
+   "weights": "usage",
+   "listed_mass": 0.9991914666666666,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9025718761142345
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9557506437538299
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7104289680015949
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-02",
+   "weights": "usage",
+   "listed_mass": 0.9989233,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.895661733988986
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9673500666500956
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7174506708039213
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-03",
+   "weights": "usage",
+   "listed_mass": 0.9991504333333333,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8892063650875663
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9641329785741641
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.719808393967902
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-04",
+   "weights": "usage",
+   "listed_mass": 0.9992187666666665,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8916934122834566
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9625885312468946
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.717169987516581
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-05",
+   "weights": "usage",
+   "listed_mass": 0.9992177499999999,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8828120380500981
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.956964076815756
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7264825159481005
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-06",
+   "weights": "usage",
+   "listed_mass": 0.9991708,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8703104781151196
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9646786740565276
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.723227917255655
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-07",
+   "weights": "usage",
+   "listed_mass": 0.9991199500000001,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8820556030334492
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9559027714006377
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7159358280754977
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-08",
+   "weights": "usage",
+   "listed_mass": 0.9991254999999999,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8962421554315918
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9676504853494382
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7284975127415593
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-09",
+   "weights": "usage",
+   "listed_mass": 0.99937765,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9036597926719694
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9613405319467236
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7160005612826477
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "2026-10",
+   "weights": "usage",
+   "listed_mass": 0.9993140166666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8910573087962121
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9595229751022039
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.719617372607319
+   }
+  },
+  {
+   "cutoff": 1695,
+   "month": "pooled",
+   "weights": "usage",
+   "listed_mass": 0.9991451902777778,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8896616024984145
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9649075943371298
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.719631494873235
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2025-11",
+   "weights": "usage",
+   "listed_mass": 0.99869015,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9158750339131712
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9379674675206652
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.6986774751908787
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2025-12",
+   "weights": "usage",
+   "listed_mass": 0.9990662833333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8926015536139684
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9496466592465161
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7039594048789922
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-01",
+   "weights": "usage",
+   "listed_mass": 0.9992964166666669,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9185473913020632
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9433267881727118
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7022937284124153
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-02",
+   "weights": "usage",
+   "listed_mass": 0.9991574833333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.892842935053498
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9456347797291681
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7020676286782885
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-03",
+   "weights": "usage",
+   "listed_mass": 0.9990806666666667,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9174607105465622
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9462437509216807
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7003652170061676
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-04",
+   "weights": "usage",
+   "listed_mass": 0.9990699000000001,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9167400849530147
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9344352932662668
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.6948170993841372
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-05",
+   "weights": "usage",
+   "listed_mass": 0.99928085,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8978716960969149
+   },
+   "defense_best": {
+    "typing": "electric/flying",
+    "multiplier": 0.9514382851761176
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7137118158523702
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-06",
+   "weights": "usage",
+   "listed_mass": 0.9993066666666666,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9081613418636925
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9413985238098417
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7046827863151786
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-07",
+   "weights": "usage",
+   "listed_mass": 0.9993076000000001,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9126983940346964
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9259580875464838
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.692520292717344
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-08",
+   "weights": "usage",
+   "listed_mass": 0.9992244499999999,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9236914438993162
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9578782491427894
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7164921463174099
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-09",
+   "weights": "usage",
+   "listed_mass": 0.9992775333333334,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.932538294499833
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9377291530554439
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.6989793559520301
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "2026-10",
+   "weights": "usage",
+   "listed_mass": 0.9993110333333333,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.8989087765167278
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9534135284740012
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.709342934470419
+   }
+  },
+  {
+   "cutoff": 1825,
+   "month": "pooled",
+   "weights": "usage",
+   "listed_mass": 0.9991724194444445,
+   "attack": {
+    "typing": "ground/ice",
+    "multiplier": 1.9106614130392372
+   },
+   "defense_best": {
+    "typing": "flying/steel",
+    "multiplier": 0.9445836027032494
+   },
+   "defense_random": {
+    "typing": "flying/steel",
+    "multiplier": 0.7031595006440761
+   }
+  }
+ ],
+ "pooled_1500_scores": {
+  "usage": {
+   "electric/flying": {
+    "attack": 1.372815949132507,
+    "defense_best": 0.9657556603819941,
+    "defense_random": 0.8107247635929269
+   },
+   "fairy/steel": {
+    "attack": 1.3712025269578334,
+    "defense_best": 1.0949873934201204,
+    "defense_random": 0.8184432831551623
+   },
+   "flying/steel": {
+    "attack": 1.2773253632127697,
+    "defense_best": 0.9783803774847445,
+    "defense_random": 0.7334247653023405
+   }
+  },
+  "uniform": {
+   "electric/flying": {
+    "attack": 1.3911564625850341,
+    "defense_best": 1.1224489795918366,
+    "defense_random": 0.9064625850340136
+   },
+   "fairy/steel": {
+    "attack": 1.4098639455782314,
+    "defense_best": 0.9931972789115646,
+    "defense_random": 0.7423469387755102
+   },
+   "flying/steel": {
+    "attack": 1.4234693877551021,
+    "defense_best": 1.034013605442177,
+    "defense_random": 0.7593537414965986
+   }
+  }
+ }
+}

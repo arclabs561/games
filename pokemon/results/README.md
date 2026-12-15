@@ -8,6 +8,7 @@ Detail behind the [Pokémon README](../README.md). The notes marked "moved" hold
 | [games.md](games.md) | The chart as a game: attack game, duel, Schmitz's results, log-ratio game, triangles, earlier charts | moved |
 | [generations.md](generations.md) | The games on the chart of each generation, with each generation's typings | an earlier note |
 | [usage-test.md](usage-test.md) | Does the equilibrium predict what people play (plan P1) | moved |
+| [weighted-chart.md](weighted-chart.md) | How usage weights and the opponent's attack choice change the defense winner | `weighted_chart.py` |
 | [p1.md](p1.md) | Plan P1: every secondary and exploratory result | `p1.py` |
 | [ranking.md](ranking.md) | How much of the chart is a ranking | moved |
 | [team-study.md](team-study.md) | The best team of six: pool, sets, levels, team game, full battles, ladder use | moved |

@@ -73,6 +73,10 @@ On Smogon's Gen 9 OU ladder, counting the available Pokémon and forms of each t
 | Highest base-stat total among them (secondary) | 0.59 | 0.46 to 0.69 |
 | **Δρ, equilibrium minus availability (primary)** | **−0.32** | **−0.56 to −0.08** |
 
+## Does weighting by usage fix the defense score?
+
+The same opponent usage gives different winners depending on how opponents choose attacks. Across the 147 typings in the pooled Gen 9 OU data at cutoff 1500, equal weights favor Steel/Fairy. Usage weights favor Electric/Flying when each opponent chooses its strongest native-type attack, and Steel/Flying when it chooses randomly between its types. Ground/Ice leads attack under either weighting. These are type-multiplier models. Smogon's usage counts team inclusion, so it cannot tell us which attacks were actually received. The [comparison](results/weighted-chart.md) checks all twelve months and four cutoffs and gives a one-opponent example of the ambiguity.
+
 ## How much of the chart is a ranking
 
 `hodge.py` splits the chart into a ranking part, one score per type, and a cyclic part, following Jiang, Lim, Yao and Ye (2011). With immunities assigned finite log scores of −1 or −2, the ranking part carries 4.7% or 5.2% of the squared log-ratio flow. The remaining 95.3% or 94.8% is cyclic. These are shares of that chosen mathematical representation, not percentages of battle outcomes explained. It ranks Steel first on every chart since Generation 2, for its defense. Detail: [ranking.md](results/ranking.md).
@@ -120,7 +124,7 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 ## Questions left open
 
 - **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](results/games.md) rule out duplicating reversed pairs as the explanation.
-- **Weighted scores.** Weighting the notebook's sums by Showdown usage would change which typings and Pokémon rank first.
+- **Actual attacks.** Usage weighting changes the chart's defense winner, but the result still depends on how opponents choose moves. What attack frequencies and switching choices would a battle-based score need? The [weighted chart](results/weighted-chart.md) makes the remaining assumptions explicit.
 - **Sets beyond damage.** Setup moves, recovery, hazards, items and Terastallization. The [archived P2 study](results/p2.md) adds voluntary switching, with five unresolved damage-check disagreements. The six most used Pokémon do far better in full battles than under perfect switching.
 - **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium.
 - **Level 4 played out**, through six-against-six battles with the level-5 policy, to separate perfect switching from Showdown's mechanics; and **a larger pool** of 60 or 80 Pokémon.
@@ -156,6 +160,7 @@ The one-on-one battles (39,000) took 132 seconds on one core, and the 39,060 ful
 | `pokemon_types.py` | the Generation 6 chart, and `chart(g)` for every generation |
 | `scoring.py`, `figures.py` | covers, attack and defense scores, and the pictures; used by `pokemon.ipynb` |
 | `score_sensitivity.py` | the same starter candidates scored against six reference choices; writes `results/score-sensitivity.md` |
+| `weighted_chart.py` | usage-weighted chart scores under two choices of attack, over every archived month and cutoff |
 | `pokedex.py`, `sources.py` | reading and building the PokeAPI files |
 | `equilibrium.py`, `hodge.py` | the chart as a game, and its ranking split |
 | `usage.py`, `p1.py` | plan P1 |
