@@ -131,7 +131,7 @@ def best_trade(here: Prices, there: Prices) -> tuple[int, Commodity | None]:
 
 
 def capital_trade(here: Prices, there: Prices, cargo: int, credits: int) -> tuple[int, str | None]:
-    """The largest profit from one load bought with at most `credits`, and the commodity.
+    """The largest profit from a single-commodity load within `credits`, and the commodity.
 
     With enough credits this is `cargo` times `best_trade`; with fewer, a cheap commodity that
     fills the hold can beat a dear one that cannot.

@@ -7,7 +7,7 @@ The data are Naev's XML files at commit `65cf3a39b892` (November 13, 2026). Pric
 - Counting jumps only, with one landing per visit to a system, no route beats 394 per jump. Howard's method and Karp's algorithm agree on this, as described under checks below.
 - With a landing cost x, the best route is Dvaer Prime and Eist Shipyard (both in Dvaer, 116 per pass, no jumps) up to x = 29/168. From there to x = 111/86 it is Burnan and Lora-Mor. From there to x = 10 it is Modus and Tankard Cloister, two jumps apart, with 1,132 per pass. At x = 1 the rate is 197.
 - Adding hidden jumps does not change the best route at x = 1. Nor does a fuel tank that holds only one or two jumps, when each refueling costs a landing. The best legs are one or two jumps long, and every system on them sells fuel.
-- Cargo space does not change the best route: the gain of every route grows in proportion to it. Credits do, when they cannot fill the hold. At x = 1 with 50 tons, a trader with 2,000 credits does best carrying Water and Ore between Eenerim and Modus. With 10,000 credits, Ore and Medicine between Modus and Tankard Cloister are best. With 100,000 credits, the best route is Burnan and Lora-Mor again.
+- With enough credits, cargo space does not change the best route: every gain scales with it. The original budget comparison restricts each leg to one commodity and grants a fresh budget at each stop. At x = 1 with 50 tons, its best routes are Eenerim–Modus at 2,000 credits, Modus–Tankard Cloister at 10,000, and Burnan–Lora-Mor at 100,000. Mixed cargo improves the first two rates; see below.
 - Prices drift around their means. One pass of Burnan and Lora-Mor gains 788 at mean prices, and between 748 and 828 at a single moment. This range is sampled every half period over 20,000 periods, ignoring the time the flight takes.
 - The systems with the highest betweenness are Iris, Holly and Tau Ceti. Betweenness counts, for each pair of systems, the share of their shortest paths that pass through a system; Iris has 27.2% of the largest possible total. Of the 542 systems, 108 are chokepoints, whose removal splits the map, and 83 are dead ends.
 
@@ -27,6 +27,42 @@ No published Naev trade guide was found to compare with. Two searches turned up 
 
 The prices follow `economy_initialiseCommodityPrices` in Naev's `src/economy.c`, which is under GPL-3. `naev.py` is a separate implementation of the same arithmetic. Each spob's price starts from the commodity's base price, times modifiers for the spob's class, population, faction and presence range. The system's radius, nebula volatility and interference raise it. Then each price is averaged with the others in its system, and each system's average with its neighbors'. Over time a price swings around this mean as the sum of two sine waves. One wave, of 3% to 8% of the price, has a period of 2,000/(jumps + 1) periods and is shared by all stops in a system. The other wave's period comes from the length of the spob's landscape image name minus 19. Naev computes that length in unsigned arithmetic, so names shorter than 19 characters (all of them) give a period near 10^17 periods, and that wave never moves. This is read from the code, not observed in the game. Only the eight standard commodities are modeled; one spob also trades Neblaze, which no other spob trades.
 
+
+## Why leave fourteen tons empty?
+
+At Tankard Cloister, 10,000 credits buy 36 tons of Medicine at 272 each. Selling
+at Modus for 1,189 earns 33,012 credits of profit. But 32 Medicine and 18 Water
+cost 9,910 and earn 34,960: Water costs 67 and sells for 379. Filling the space
+more than pays for giving up four tons of Medicine. This is why choosing the
+most profitable single commodity does not solve the budget problem.
+
+[`mixed-cargo.jsonl`](mixed-cargo.jsonl) records exact mixed-load optima with a
+50-ton hold, hidden jumps excluded, one landing charge per leg, and the **same
+spending cap restored independently on every leg**. These rates are credits per
+jump-plus-landing unit for the whole hold, unlike the per-ton rates above.
+
+| Cap per leg | One commodity | Mixed cargo | Route |
+|---|---:|---:|---|
+| 2,000 | 2,206 | 13,433/6 | Eenerim–Modus |
+| 10,000 | 21,881/3 | 22,855/3 | Modus–Tankard Cloister |
+| 100,000 | 9,850 | 9,850 | Burnan–Lora-Mor |
+
+At 2,000, 30 Water leave enough cash and room for one Food: an extra 197 credits
+per circuit. At 10,000, the Medicine–Water mixture adds 1,948 per circuit.
+At 100,000 the best single commodity already fills the hold, so mixing cannot
+improve that leg. The best routes stay the same in these three cases.
+
+`uv run python -m ev_nova.mixed_cargo` reproduces the file. Fractional tons give
+an upper bound for each leg. With two constraints (space and money), a best
+fractional load needs at most two commodities, including empty space. The
+solver finds the best cycle under these bounds, solves its loads in whole tons,
+then tightens the bounds and repeats. The route certificate checks every edge
+in exact arithmetic. Once the winning cycle attains its bound, no other cycle
+can do better. Small integer loads are also checked by exhaustive enumeration.
+
+This does not model a trader reinvesting profits. In that problem the budget
+on the next leg depends on earlier sales; the certificate for a fixed cap does
+not apply. Nor does the comparison include travel-time prices or market impact.
 
 ## Open questions
 

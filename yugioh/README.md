@@ -131,6 +131,26 @@ Real cards of these kinds have costs and limits that are left out, so these numb
 
 **Draw-1 cards cancel exactly.** Add c draw-1 cards to a deck of N. Play every one as soon as it is drawn. Then the final hand is the first n cards in the shuffled deck that are not draw-1 cards. In a uniformly shuffled deck, those N cards are in uniformly random order. So the hand is a uniform draw of n from the N, the same as from the deck without the draw-1 cards. The tests check this exactly for several decks. Draw-2 cards added to the deck do better than that: three of them as cards 41 to 43 raise the example deck from 85.06% to 86.35%.
 
+### A searcher can lose its target
+
+Condition on a known five-card hand from 40 cards. If exactly one search target
+remains among the 35 cards in the deck, uniformly banishing ten leaves it
+available with probability 25/35, or 5/7. With two targets still in the deck,
+failure requires removing both: (10/35)(9/34). Survival is then 110/119.
+If neither remains, a deck-only search fails before any banish happens.
+
+These are conditional probabilities, not deck success rates. Drawing a target
+may make the search unnecessary, or may spoil a play that needs to summon from
+the deck. This depends on the card's effect. A role counter that treats every searcher
+as a starter can therefore count false successes; simply rejecting every hand
+that draws the target can also reject playable hands.
+
+[`targets.py`](targets.py) computes this availability exactly. Its tests list
+every banished subset for decks through eight cards and check all target and
+banish counts. It does not model the additional draws of a real banishing card,
+the order of effects, or whether a target in hand can be played. A named combo
+still needs those rules and a joint count of hands, banishes and legal plays.
+
 ## One real card: Pot of Prosperity
 
 The generic looker above is an upper bound. One real card of that kind, Pot of Prosperity, gives 87.57% for a starter going first in the example deck, 2.51 points above the deck without it and 3.93 points below the three generic lookers. Most of that gap is the card's limit of one copy. Its other costs take less: revealing 3 cards instead of 6 costs 0.56 points, and the rule against drawing costs 0.25 points in a deck that also holds three draw-2 cards. All exact ([`results/prosperity.md`](results/prosperity.md), simulation in [`results/prosperity_simulation.md`](results/prosperity_simulation.md)).
