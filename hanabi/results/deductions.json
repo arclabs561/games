@@ -6,14 +6,20 @@
       "turns": 121597,
       "refined": 3227,
       "newly_safe": 44,
-      "played": 17
+      "first_safe": 34,
+      "played": 17,
+      "games_with_new_safe": 33,
+      "games_with_first_safe": 24
     },
     "3": {
       "games": 1221,
       "turns": 70650,
       "refined": 2047,
       "newly_safe": 34,
-      "played": 18
+      "first_safe": 25,
+      "played": 18,
+      "games_with_new_safe": 30,
+      "games_with_first_safe": 22
     }
   },
   "example": {

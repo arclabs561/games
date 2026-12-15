@@ -72,8 +72,15 @@ can be played now.
 | Three | 70,650 | 2,047 | 34 | 18 |
 | Both | 192,247 | 5,274 | 78 | 35 |
 
+Of those 78 turns, 59 unlock the first safe play in the hand: 34 in
+two-player games and 25 in three-player games. On the other 19 turns,
+you already had a safe alternative. These are turn counts, not separate
+games: the 78 turns occur in 63 games, and the 59 in 46 games.
+
 On 5,196 of the 5,274 turns where you learn something, you gain no new
-safe play. These counts ignore conventions. The records tell us which
+safe play. That does not make the deduction useless: ruling out a card
+could change what you discard or which hint you give. This survey tests
+only immediate safe plays along the recorded games. These counts ignore conventions. The records tell us which
 card was played. They cannot tell us why, or whether a different move
 would have scored more.
 
@@ -159,7 +166,7 @@ Plan H1 ([plan](../experiments/plans/H1.md)) fixed the full-game measurement bef
 | 4 | 3 | 4 | 0.99965 to 0.99985 | 0.9993 to 0.9999 | 24.9998 ± 0.0002 |
 | 5 | 1 | 12 | 0.99935 to 0.99995 | 0.9989 to 1 | 24.9999 ± 0.0001 |
 
-The mean bounds apply to these sampled deals. The ± values estimate sampling error from the sample standard deviation. With only one known loss at five players, use the winnable-share interval to judge how rare a loss might be on fresh deals. The bound is optimistic, since real players do not see the deck. Still, it says how much of each agent's gap to 25 is out of reach for anyone: 1.7% for SAD with an auxiliary task (Hu and Foerster, 2020) and 4.1% for SAD with SPARTA search (Lerer et al., 2020), whose gaps are 0.92 and 0.39 points.
+The mean bounds apply to these sampled deals. The ± values estimate sampling error from the sample standard deviation. With only one known loss at five players, use the winnable-share interval to judge how rare a loss might be on fresh deals. The bound is optimistic, since real players do not see the deck. For scale, this deck-only shortfall is 1.7% of the published 0.92-point gap for SAD with an auxiliary task (Hu and Foerster, 2020), and 4.1% of the 0.39-point gap for SAD with SPARTA search (Lerer et al., 2020). Those agents used different deals. The comparison does not separate avoidable mistakes from the cost of hidden information.
 
 ## Human games: the deal or the table?
 

@@ -31,20 +31,24 @@ def singles(state: State, player: int) -> list[list[int]]:
         choices = reduced
 
 
+def safe_slots(state: State, choices: list[list[int]]) -> set[int]:
+    """Slots whose every remaining card can be played now."""
+    assert all(choices)
+    return {
+        i
+        for i, cards in enumerate(choices)
+        if all(playable(t, state.board, state.rules) for t in cards)
+    }
+
+
 def new_plays(state: State) -> tuple[bool, list[int]]:
     """Did any list shrink? Which slots then became certain to play safely?"""
     before = singles(state, state.current)
     after = possible_values(state, state.current)
 
-    def safe(values):
-        return all(playable(t, state.board, state.rules) for t in values)
-
-    newly_safe = []
-    for i, (old, new) in enumerate(zip(before, after, strict=True)):
+    for old, new in zip(before, after, strict=True):
         assert new and set(new) <= set(old)
-        if safe(new) and not safe(old):
-            newly_safe.append(i)
-    return before != after, newly_safe
+    return before != after, sorted(safe_slots(state, after) - safe_slots(state, before))
 
 
 def labels(slots: list[list[int]], rules: Rules) -> list[list[str]]:
@@ -63,6 +67,8 @@ def survey(folder: Path) -> dict:
         counts = Counter()
         for game in rows:
             state = new_game(rules, list(game.deck))
+            game_new_safe = False
+            game_first_safe = False
             for turn, code in enumerate(game.actions, 1):
                 assert not state.over
                 player = state.current
@@ -72,6 +78,10 @@ def survey(folder: Path) -> dict:
                 counts["turns"] += 1
                 counts["refined"] += refined
                 counts["newly_safe"] += bool(safe)
+                first_safe = bool(safe) and not safe_slots(state, singles(state, player))
+                counts["first_safe"] += first_safe
+                game_new_safe |= bool(safe)
+                game_first_safe |= first_safe
                 counts["played"] += used
                 if n == 2 and game.game_id == 7811 and turn == 54:
                     result["example"] = {
@@ -88,6 +98,8 @@ def survey(folder: Path) -> dict:
                 if used:
                     assert event.success
             assert state.score == game.score
+            counts["games_with_new_safe"] += game_new_safe
+            counts["games_with_first_safe"] += game_first_safe
         result["players"][str(n)] = {"games": len(rows), **counts}
     return result
 
