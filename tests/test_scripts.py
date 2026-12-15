@@ -32,8 +32,19 @@ def script_metadata(path):
 
 
 def first_party_names():
-    names = {p.stem for p in tracked_python_files()}
+    tracked = tracked_python_files()
+    names = {p.stem for p in tracked}
     names |= {p.name for p in ROOT.iterdir() if p.is_dir()}
+    # Erase scripts also import local namespaces such as smt.statespace.
+    # Count a package on the configured search path only if it has tracked code.
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    for folder in config["tool"]["pytest"]["pythonpath"]:
+        base = ROOT / folder
+        names.update(
+            p.relative_to(base).parts[0]
+            for p in tracked
+            if p.is_relative_to(base) and p.parent != base
+        )
     return names
 
 
