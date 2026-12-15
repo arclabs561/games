@@ -1,5 +1,20 @@
 # A better first split can still be a worse guess
 
+## Six words and three guesses
+
+Try **NAIL, CARD, DOVE, WALK, MARE, TAPE**. You must guess the password itself. Each reply counts letters in the right positions. You may use any of the six words as a guess, even one already ruled out.
+
+| Opening | Reply 0 | Reply 1 | Reply 2 | Reply 4 |
+|---|---|---|---|---|
+| CARD | DOVE | NAIL, WALK, TAPE | MARE | CARD |
+| MARE | | NAIL, WALK, DOVE | CARD, TAPE | MARE |
+
+CARD splits more finely. But look at the two groups of three. After MARE, guessing NAIL separates all three survivors with replies 4, 1 and 0. Every other group leaves at most two candidates for two guesses. MARE guarantees a win.
+
+After CARD, any two survivors in the middle group agree only on the A. Guess one and a miss leaves two candidates for the last guess. No word outside the group separates NAIL from WALK. CARD can solve only five passwords. Even a guess that gives more possible replies and the same worst case can leave a harder problem.
+
+## Four guesses on simulated screens
+
 Minimax first makes the largest group of passwords sharing a reply as small as possible. The proposed refinement compares group sizes in descending order until a difference appears. It prefers a candidate over a ruled-out word, then the earlier screen word, if those lists tie. The test applies the rule only to the first move and grants optimal play afterward.
 
 A pilot used 300 four- or five-letter, 20-word ENABLE screens with seed 791. It tried descending group sizes, sum-of-squares as a minimax tie-break, and one- and two-step bounds based on guessing candidates sequentially at the end. The two bounds lost to minimax on average. Descending sizes and sum-of-squares ties each gained nine passwords across the pilot. Descending sizes was chosen for its direct extension of minimax. The following fresh sample evaluates that fixed choice. It does not compare every possible first-guess rule.
