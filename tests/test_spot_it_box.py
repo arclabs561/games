@@ -3,6 +3,7 @@
 import pytest
 
 from spot_it.box import read_mapping, repair
+from spot_it.extend import complete
 from spot_it.plane import has_spot_it_property, projective_plane, shared_counts
 
 
@@ -69,6 +70,66 @@ def test_a_duplicate_cannot_be_restored_with_three_edits():
     box[0] = box[1]
     with pytest.raises(ValueError, match="no box"):
         repair(box)
+
+
+@pytest.mark.parametrize("edits", [(3,), (2, 1), (1, 1, 1)])
+def test_one_missing_row_and_three_substitutions(edits):
+    plane = projective_plane(7)
+    box = plane[2:]
+    # Lose each possible card in turn, then corrupt the surviving rows.
+    for erased in range(len(box)):
+        surviving = box[:erased] + box[erased + 1 :]
+        draft = surviving.copy()
+        for j, count in enumerate(edits):
+            i = (erased + 17 * j) % len(draft)
+            old = set(sorted(surviving[i])[:count])
+            new = set(sorted(set(range(57)) - surviving[i])[:count])
+            draft[i] = (surviving[i] - old) | new
+        fixed = repair(draft)
+        assert fixed == surviving
+        recovered_plane = complete(fixed, 7)
+        assert set(recovered_plane) == set(plane)
+        absent = set(recovered_plane) - set(fixed)
+        assert absent == {plane[0], plane[1], box[erased]}
+        # All three additions make valid 55-card boxes. The observations
+        # cannot identify which absent card was in the original box.
+        assert all(has_spot_it_property([*fixed, card]) for card in absent)
+
+
+@pytest.mark.parametrize("edits", [(), (1,), (2,), (1, 1), (3,), (2, 1), (1, 1, 1)])
+def test_repair_at_the_guaranteed_missing_row_boundary(edits):
+    budget = sum(edits)
+    plane = projective_plane(7)
+    size = 48 + 2 * budget
+    for offset in range(len(plane)):
+        surviving = (plane[offset:] + plane[:offset])[:size]
+        draft = surviving.copy()
+        for j, count in enumerate(edits):
+            old = set(sorted(draft[j])[:count])
+            new = set(sorted(set(range(57)) - draft[j])[:count])
+            draft[j] = (draft[j] - old) | new
+        assert repair(draft, max_errors=budget) == surviving
+
+
+@pytest.mark.parametrize("budget", range(4))
+def test_fewer_rows_are_outside_the_guarantee(budget):
+    # These valid rows can be completed. The bound's failure says nothing
+    # about impossibility, so report an unsupported size instead of no repair.
+    rows = projective_plane(7)[: 47 + 2 * budget]
+    with pytest.raises(ValueError, match="surviving rows"):
+        repair(rows, max_errors=budget)
+
+
+def test_repair_respects_the_declared_error_budget():
+    box = projective_plane(7)[2:]
+    draft = box.copy()
+    draft[0] = (box[0] - {min(box[0])}) | {min(set(range(57)) - box[0])}
+    with pytest.raises(ValueError, match="no box"):
+        repair(draft, max_errors=0)
+    assert repair(draft, max_errors=1) == box
+    for budget in (-1, 4):
+        with pytest.raises(ValueError, match="max_errors"):
+            repair(box, max_errors=budget)
 
 
 def test_read_as_rows_even_when_columns_form_a_plane(tmp_path):

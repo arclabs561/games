@@ -45,6 +45,27 @@ Could a third box be closer? It would agree with at least 51 of the 54 fixed car
 
 Set aside every row with more than three conflicts. Complete the intact rows to their plane. For each damaged row, find the card that retains at least five of its pictures. Two such cards would share at least two pictures, which is impossible. Check that all 55 recovered cards are distinct and the total cost is at most three.
 
+### What if a card is missing too?
+
+Lose one of the 55 photographed rows and make three substitutions among the remaining 54. The surviving rows can still correct themselves. Two candidate repairs have at least 54 − 6 = 48 intact cards in common. Those cards force the same plane by Theorem 4. Changing between distinct cards of that plane would cost seven substitutions, but the two candidates have only six between them. The [corollary](proofs.md) gives the hand proof for any number of missing rows within the following bounds.
+
+| Maximum substitutions | Additional missing rows allowed | Surviving rows needed |
+|---|---:|---:|
+| 0 | 7 | 48 |
+| 1 | 5 | 50 |
+| 2 | 3 | 52 |
+| 3 | 1 | 54 |
+
+The symbol names and surviving row identities stay fixed. Each row must still have eight distinct symbols. These bounds suffice for unique repair. They make no claim about the next missing row beyond each bound.
+
+**The original box can remain ambiguous.** Repairing 54 rows leaves three cards absent from their plane. Any of the three could have been the card lost from the box. The other two would be the unprinted cards. The corrected survivors and the full plane are determined, but choosing the original 55-card box requires another observation.
+
+**The same conflict test works.** Let e be the substitution budget and d the number of missing cards from the full plane. An intact row has at most e conflicts. A row with one substitution has 13 conflicts in the full plane before other damage. Missing cards remove at most d, and other damaged rows hide at most e − 1. For a row with k substitutions, where k is two or three, its lost symbols alone give at least k(7 − k) conflicts before omissions and other damage. Removing at most d missing cards and e − k other damaged rows leaves at least k(8 − k) − d − e conflicts. Within each row of the table, these bounds exceed e.
+
+Set aside rows with more than e conflicts and complete the rest. The intact rows number at least 48 + e, enough to force the plane. Match each observed row to its closest card and reject the result if two rows use the same card or the total substitutions exceed e. `box.repair(rows, max_errors=e)` returns the corrected survivors in their original order. Its default budget remains three.
+
+Run `uv run pytest tests/test_spot_it_box.py`. The tests remove each of the 55 cards in turn and distribute three substitutions across one, two or three remaining rows. They also check the boundary in every row of the table and all three possible original boxes after a single loss. The decks are constructed planes, so the checks need no scan files or artwork.
+
 ### Checking the scans
 
 The source is `dobble_deck03.png`, read left to right in five rows of eleven, with the symbol IDs from `dobble_symbols.txt`. The close-ups are `card39_01.tif` in deck 01 and `card39_001.tif` and `card50_001.tif` in deck 03. The mapping was consulted during the check, so this was a visual audit with a correction. The two recovery algorithms used only the 55 observed cards.

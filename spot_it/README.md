@@ -35,7 +35,8 @@ Exact unless marked. The last column links the note in [`results/`](results/READ
 | Chances in the table | Exact, by counting; two of them also by listing pairs and triples | [chances](results/chances.md) |
 | Nine cards always hold a triplet | Proof (Bose's parity argument), and exhaustive count | [chances](results/chances.md) |
 | The sets of eight cards with no triplet are the conics | Exhaustive comparison with every quadratic form, as Segre's theorem predicts | [chances](results/chances.md) |
-| Missing pictures in observed boxes | Published reconstructions agree apart from STOP versus hammer; complete 55-card transcription not replayed here | [observations](results/observed.md) |
+| Missing pictures in observed boxes | Published reconstructions agree apart from STOP versus hammer; a checked scan corrects one misread picture | [observations](results/observed.md) |
+| Three substitutions can be corrected even after one card is lost | Hand proof from Theorem 4; repair tested with every choice of the lost card | [missing rows](results/observed.md#what-if-a-card-is-missing-too) |
 | Spread of the strategy paper's fair-race model | Exact moments give SD 3.84 rounds; the reported 22.72 is impossible on its 28–55 range | [source checks](results/observed.md#does-the-strategy-paper-establish-an-advantage) |
 
 ## How the results are checked
@@ -46,8 +47,9 @@ Exact unless marked. The last column links the note in [`results/`](results/READ
 - **Chances.** Two of the chances are also computed by listing pairs and triples, and the Triplet counts are checked against a count by hand and the number of conics.
 - **The figures.** A test checks that the committed SVGs are what `figures.py` draws. The figure of the missing cards recovers them by counting and asserts that they are the cards removed.
 - **The opening.** A test checks its deck size and removal count against a constructed plane. It also checks that an incorrect deck size fails, even when that number appears elsewhere.
+- **Damaged and missing rows.** The repair tests remove each of the 55 cards in turn, then place three substitutions on one, two or three surviving rows. They also test the bounds for zero, one and two substitutions, and reject repairs outside the stated budget.
 
-CI runs the tests in `tests/test_spot_it.py`, `tests/test_spot_it_figures.py` and `tests/test_spot_it_readme.py`.
+CI runs the tests in `tests/test_spot_it*.py`.
 
 ## Which decks have the Spot It property?
 
@@ -80,6 +82,8 @@ The snowman belongs on both missing cards. [Scott Harper](https://harper-scott.g
 Transcribing the 55 scanned cards produced one mistake. A tiny snowman looked like a lightbulb. Five pairs had no match. Seven had two. **Every broken pair involved card 50.** The five partners that lost a match all showed a snowman. The seven that gained a match all showed a lightbulb. The deck told us which picture to change.
 
 The full-size scan confirmed the correction. All 1,485 pairs now match exactly once. Both recovery methods give [the published missing cards](results/observed.md#which-pictures-are-missing). With the rows and symbol names fixed, the box can [correct any three substitutions](results/observed.md#how-many-errors-can-the-deck-correct). Four can leave a tie.
+
+Lose one card and those three substitutions can still be corrected among the 54 survivors. The [surviving rows determine their full plane](results/observed.md#what-if-a-card-is-missing-too). They cannot say which of its three absent cards was lost from the box and which two were never printed.
 
 ## What are the chances in the game?
 
@@ -149,7 +153,7 @@ uv run python -m spot_it.figures   # the figures in figures/ (under a second)
 | `field.py` | Finite fields from irreducible polynomials, and a check of the field axioms |
 | `plane.py` | Projective planes in coordinates and by slopes, and checks of the Spot It property |
 | `missing.py` | The two missing cards, by counting and by an exact-cover search |
-| `box.py` | The scanned deck, repair of up to three misread symbols and both missing cards |
+| `box.py` | The scanned deck, repair of up to three misread symbols with missing rows, and the plane's absent cards |
 | `extend.py` | Deficits, forced cards, maximal families, uniqueness counts and random searches |
 | `chance.py` | Shared-symbol chances, symbol counts, and sets of cards with no symbol on three |
 | `source_checks.py` | Exact race lengths and dependence between overlapping repeat windows |

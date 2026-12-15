@@ -17,21 +17,31 @@ SCAN_DIGEST = "bd14cb759da8de7310ea47b26c38dcb6b75ca2daba0601dc5a5f89eea030642c"
 NAMES_DIGEST = "7c4c42e2d2f7ce0c1d6717136e48a6687af7410fbae58fc39cec04b96741463b"
 
 
-def repair(deck: Deck) -> Deck:
-    """Recover a 55-card transcription within three symbol substitutions, if one exists."""
-    if len(deck) != 55 or any(len(c) != 8 or not c <= set(range(57)) for c in deck):
-        raise ValueError("expected 55 cards of eight distinct symbol IDs from 0 to 56")
+def repair(deck: Deck, *, max_errors: int = 3) -> Deck:
+    """Repair surviving rows in order, allowing at most max_errors substitutions.
 
-    # An intact card conflicts with at most the three damaged cards.
-    # A damaged card conflicts with at least six intact cards (see observed.md).
+    The guarantee covers 0 to 3 errors and 48 + 2 * max_errors through 55 rows.
+    Symbols keep their IDs 0 to 56. Missing rows are not returned, since their
+    membership in the original box is not determined. See observed.md.
+    """
+    if not 0 <= max_errors <= 3:
+        raise ValueError("max_errors must be between zero and three")
+    minimum = 48 + 2 * max_errors
+    if not minimum <= len(deck) <= 55:
+        raise ValueError(f"expected {minimum} to 55 surviving rows for this error budget")
+    if any(len(c) != 8 or not c <= set(range(57)) for c in deck):
+        raise ValueError("expected eight distinct symbol IDs from 0 to 56 per row")
+
+    # An intact card conflicts with at most max_errors damaged cards.
+    # A damaged card has more conflicts within the bound above (observed.md).
     conflicts = [0] * len(deck)
     for i, j in combinations(range(len(deck)), 2):
         if len(deck[i] & deck[j]) != 1:
             conflicts[i] += 1
             conflicts[j] += 1
-    intact = [card for card, count in zip(deck, conflicts, strict=True) if count <= 3]
-    if len(intact) < 52 or not has_spot_it_property(intact):
-        raise ValueError("no box within three substitutions")
+    intact = [card for card, count in zip(deck, conflicts, strict=True) if count <= max_errors]
+    if len(intact) < len(deck) - max_errors or not has_spot_it_property(intact):
+        raise ValueError(f"no box within {max_errors} substitutions")
 
     # The intact cards force the plane. Different lines share just one symbol,
     # so at most one line can keep five or more of an observed card's eight.
@@ -42,8 +52,8 @@ def repair(deck: Deck) -> Deck:
         closest = max(plane, key=lambda line: len(line & card))
         changes += len(closest - card)
         result.append(closest)
-    if changes > 3 or len(set(result)) != len(deck):
-        raise ValueError("no box within three substitutions")
+    if changes > max_errors or len(set(result)) != len(deck):
+        raise ValueError(f"no box within {max_errors} substitutions")
     return result
 
 
