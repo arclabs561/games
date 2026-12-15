@@ -2,7 +2,7 @@
 
 How much does it cost to guarantee a win in five guesses? Play once against each of the 1,296 possible codes. The strategy with the best average takes 5,625 guesses in all. The best one that always finishes in five takes 5,626. One extra guess buys the guarantee across the whole set. Koyama and Lai found both totals in 1993. Here an exhaustive search reproduces them, and you can replay both [strategies](#what-is-the-best-strategy) against every code.
 
-Fallout 3 gives you four guesses at a terminal password. We drew 1,000 screens of 20 short words from the ENABLE dictionary. With each word equally likely to be the password, the best strategy cracks 92.5%. Guessing at random among words that still fit the clues cracks 67.8%. Both chances were computed exactly for each screen.
+For one Fallout 3 terminal screen, allow four word guesses and no reset or bracket bonus. We drew 1,000 screens of 20 short words from the ENABLE dictionary. With each word equally likely to be the password, the best strategy cracks 92.5%. Guessing at random among words that still fit the clues cracks 67.8%. Both chances were computed exactly for each screen.
 
 ![A dark terminal panel lists 18 five-letter words in two columns. A log on the right shows the guesses PLANT, QUEEN and RIVER with likeness 0, 1 and 2, then WATER as the one candidate left and an exact match.](figures/terminal.svg)
 
@@ -28,7 +28,7 @@ On this screen it is sure to crack the password within four attempts, whichever 
 - **Mastermind.** A code is four pegs in six colors, 1,296 codes in all. The codemaker replies to each guess with the number of pegs right in color and place, and the number right in color only. A guess may be any code, including one already ruled out.
 - **Ties.** The totals of the heuristic strategies depend on how ties are broken. Like Knuth, each strategy prefers a guess that could be the secret, then the lowest-numbered code, and guesses the first candidate when two or fewer remain.
 - **Fallout 3 terminals.** A locked terminal shows a screen of words of one length, and one of them is the password. Each guess must be a word on the screen. The terminal replies with the likeness: how many letters are right and in the right place. Four wrong guesses lock the terminal ([Fallout wiki, Hacking](https://fallout.fandom.com/wiki/Hacking)). This is Mastermind with a short list of possible codes, so the strategies apply unchanged. A guess may be any word on the screen, including one already ruled out, since it can still split the remaining candidates.
-- **Not modeled.** Brackets in the screen's filler text, which remove a dud or restore the attempts, and the Computer Whiz perk, which allows a second try at a locked terminal.
+- **Outside this model.** The [official Fallout 3 manual](https://images.fallout.wiki/b/b3/Fallout_3_Manual.pdf), under “Hacking,” says exiting and reentering resets both the password and the attempts. Bracket bonuses can remove a dud or restore attempts. The Computer Whiz perk allows another hack after lockout. The study counts success on one screen using word guesses alone. It gives no estimate of the time or eventual success rate when players use these other actions.
 
 ## Results
 
@@ -117,7 +117,7 @@ The totals differ by one guess, but 27 secrets take different numbers of guesses
 
 That comparison assumes every secret is equally likely. Secret 5343 takes six guesses in the best-average tree and four in the five-guess tree. Give that secret twice the probability of each other secret, keeping the two trees fixed. Their weighted totals become 5,631 and 5,630 over 1,297 units of probability. The tree with the guarantee now also has the better average. This does not solve the optimization problem for the changed probabilities. It shows why an average-optimal strategy must name its distribution of secrets.
 
-## How well do these strategies crack Fallout 3 terminals?
+## How well do these strategies solve one terminal screen?
 
 On large screens of short words, the best play cracks 92.5% within four attempts; minimax and expected size fall 5.0 and 4.4 points short of it. From Average level up they come within 0.05 points.
 
@@ -150,6 +150,21 @@ Intervals under 0.1 points are left out. "100" means every password on every sam
 
 **The first guess matters less than the later ones.** Take a player who uses a rule for the first guess and then makes the best guess every time. On the screens with the most words at each level (5,000 screens), the minimax rule keeps 99.41% ± 0.05 of the best possible chance on average, and its first guess is an optimal one on 90.5% of screens. Expected size keeps 99.31% and common keeps 99.11%. A uniformly random first word keeps 96.91%.
 
+## Does a more balanced first split help?
+
+Minimax compares the largest reply groups. Break its ties by comparing the second largest, then the third, and so on. On 5,000 fresh ENABLE screens, this rule keeps 99.47% of the best possible chance, against 99.42% for minimax on those same screens. The paired improvement in success is 0.046 percentage points, with a normal 95% interval of 0.017 to 0.075 points. The gain comes mostly from Very Easy. Both players are allowed optimal play after their first guess.
+
+The improvement is small and has exceptions. One screen offers these first guesses:
+
+| Guess | Reply group sizes, largest first | Cracked from those groups | Total |
+|---|---|---|---:|
+| AGAS | 12, 7, 1 | 9 + 6 + 1 | 16 of 20 |
+| WEEP | 12, 5, 2, 1 | 7 + 5 + 2 + 1 | 15 of 20 |
+
+The new rule chooses WEEP, yet loses a password. Both largest groups have twelve words, but the remaining three guesses can crack nine in AGAS's group and only seven in WEEP's. The smaller groups gain one password, so the net loss is one. Group sizes omit how the surviving words compare with one another.
+
+The [comparison and full screen](results/first-guess.md) give the seed, pilot choices and counts, including all 65 screens where the new rule loses. They also distinguish the fraction of the optimum retained from the actual chance of success. This answers the first-guess question for the sampled population. Generalizing to the game's screens still requires knowing how it selects the words.
+
 ## Does the word list change the answer?
 
 The archived [M1 experiment](../experiments/plans/M1.md) compared 5,000 simulated 20-word Very Easy screens from ENABLE with 5,000 from its common-word subset. Common meant a wordfreq 3.1.1 English Zipf frequency of at least 3.0. Seeds were 31 and 32 respectively. The password was uniform over each screen; optimal play was scored against every password within four attempts.
@@ -178,7 +193,7 @@ There is a qualification to the planned analysis. The archive reports that 17 of
 
 - How does the game choose a screen's words, and are duds chosen to share letters with the password? A list of real screens would settle whether the ENABLE screens here are easier or harder than the game's.
 - M1 found that a common-word cutoff changed the hardest row. Would a second frequency source give the same shift?
-- Is there a rule for the first guess that keeps more of the best possible chance than minimax's 99.41%?
+- Can a simple rule use the words within each reply group to choose the first guess? Comparing group sizes alone improves slightly on fresh ENABLE screens but can still choose a worse move.
 
 ## Usage
 
@@ -191,6 +206,7 @@ uv run python -m mastermind.fallout3 --best doctrines=3 batteries scorpions gene
 uv run python -m mastermind.fallout3 --study       # the Fallout table, about 4 minutes
 uv run python -m mastermind.fallout3 --published   # the Fallout 4 screens, about half a minute
 uv run python -m mastermind.figures                # the figures in figures/
+uv run python -m mastermind.first_guess            # fresh paired comparison of first guesses
 ```
 
 ## Files
