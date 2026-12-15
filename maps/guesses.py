@@ -106,7 +106,8 @@ def change_rate_sampled(
     for _ in range(pairs):
         c = int(rng.integers(len(x)))
         others = np.delete(np.arange(len(x)), c)
-        b = rng.choice(others, board, replace=False)
+        # Match the exact count: equal cosines favor the smaller word index.
+        b = np.sort(rng.choice(others, board, replace=False))
         changed += b[np.argmax(cx[c, b])] != b[np.argmax(cy[c, b])]
     return changed / pairs
 

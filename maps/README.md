@@ -180,6 +180,8 @@ Try **bay** as the clue on a board made from the first 25 words in this deck. Th
 - **Why.** The pick's lead over the runner-up is small. Over all clues and boards, its median is 0.033 in cosine, and 5% of them have a lead under 0.0024 (exact). A random map moves each cosine by noise that shrinks like 1/√k. The share changed then falls like 1/√k: from k = 4,096 on, each fourfold k halves the share.
 - **PCA** keeps more picks at every k: 14.7% change at k = 128, against 64.1% for a random map. At k = 256 it is a rotation and changes none.
 
+Here “PCA” means **uncentered SVD**, retaining the original origin. Ordinary PCA centers first: subtracting the mean of these vectors preserves every pairwise distance, yet changes **7.03%** of picks under the same uniform draws of clues and boards. Cosines depend on the origin. A distance guarantee alone therefore cannot certify these decisions; norms relative to the origin and the winning margins matter too.
+
 ## Bits per dimension and the guesser's pick ([`quantize.py`](quantize.py))
 
 ![Share of picks changed against coordinate bits per word, for random projections to k dimensions and for three quantizers at 1 to 8 bits per dimension.](figures/storage.svg)

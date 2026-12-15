@@ -108,3 +108,21 @@ def test_bay_example_matches_the_readme():
         top = np.argsort(-scores)[:2]
         assert [words[i] for i in top] == expected_words
         assert scores[top].round(3).tolist() == expected_scores
+
+
+def test_sampled_ties_follow_the_exact_counts_index_order():
+    # All projected cosines tie. Random board order must not become a second
+    # source of randomness in the guesser's decision rule.
+    x = np.array([[1.0, 0], [0, 1], [1, 1], [-1, 0]])
+    y = np.ones_like(x)
+    exact = guesses.change_rate_brute(x, y, 2)
+    assert np.isclose(exact, 1 / 3)
+    assert np.isclose(guesses.change_rate(x, y, 2), exact)
+    assert abs(guesses.change_rate_sampled(x, y, 10_000, 0, 2) - exact) < 0.015
+
+
+def test_centering_preserves_distances_but_changes_cosine_picks():
+    _, x = data.codenames_words()
+    centered = x - x.mean(axis=0)
+    np.testing.assert_allclose(jl.pair_sq_distances(centered), jl.pair_sq_distances(x))
+    assert np.isclose(guesses.change_rate(x, centered), 0.0702934292864903)
