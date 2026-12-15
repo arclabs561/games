@@ -30,6 +30,16 @@ Under optimal play the final score has standard deviation 59.6117, as Verhoeff g
 
 The mean, standard deviation and share of zeros of each box also match Verhoeff's table to two decimals, for all thirteen boxes. The upper bonus is earned in 68.12% of games.
 
+## Does beating a score include a tie?
+
+[Glenn's CIG paper](https://vigir.missouri.edu/~gdesouza/Research/Conference_CDs/IEEE_SSCI_2007/CI%20and%20Games%20-%20CIG%202007/data/papers/CIG/S001P018.pdf), page 136, labels Table IV as P(score > n). At n = 250 it gives 0.483683. Our distribution puts 0.483683 above **or equal to** 250 and 0.475079 strictly above it. Exactly 250 has probability 0.008604. Those games account for the difference.
+
+Ten of the twelve printed rows agree with our inclusive tails within one unit of the last printed digit. None agrees with our strict tails at that tolerance. Two rows still disagree under the inclusive reading. At 100 the paper gives 0.999998, while the local value is 0.999985889. At 50 it gives a failure probability of 6.661782 × 10⁻¹², against 6.663001 × 10⁻¹² here. The saved [comparison](glenn-tails.json) retains every row and both readings. Run `python -m yahtzee.source_checks` to rebuild it. These tests use the saved distribution, without rerunning the full solver.
+
+On the same page, Equation 10 sums opponent scores strictly below the player's total. Glenn reports about 0.503 for the best chance of beating a player who maximizes the mean. Our corresponding solve gives 0.500195. A separate solve awarding half credit for a tie gives 0.503622. The printed equation supplies no half credit, so that nearby value does not settle the discrepancy. The opponent's tie-breaking among equally good moves can also change its distribution. Comparing the full distributions and terminal utilities would be needed to resolve this.
+
+This matters when reading a tiny claimed advantage. Two copies of the same strategy win equally often, yet each wins fewer than half the games because some games tie. A value above 0.5 under half-credit scoring need not mean winning more than half the games outright.
+
 ## How often optimal play makes a Yahtzee
 
 - The Yahtzee box holds 50 at the end in 33.74% of games, and 0 in the rest.

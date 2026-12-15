@@ -27,7 +27,7 @@ Verhoeff and Glenn let the player put a Yahtzee in any open box (**free choice**
 | Result | How it is known | Detail |
 |---|---|---|
 | Optimal play scores 254.5896094820 on average; 245.8707745141 without the Yahtzee bonus and the Joker | Exact; agrees with Verhoeff (1999) on both means (254.5896, 245.87) and with Glenn (2006) on the first (254.59), and with thirteen positions of Verhoeff's slides to two decimals | [optimal](results/optimal.md) |
-| Kelly and Liese's exact fraction, 254.5893738837, is 0.000236 below that | Exact; disagrees with a cited source, cause unknown | [optimal](results/optimal.md) |
+| The fraction attributed to Kelly and Liese on Verhoeff's page, 254.5893738837, is 0.000236 below that | Exact division of the webpage's fraction; its relation to the published paper remains unverified | [optimal](results/optimal.md) |
 | The score has standard deviation 59.6117 and median 248; it is 300 or more in 14.33% of games | Exact distribution; agrees with Verhoeff | [optimal](results/optimal.md) |
 | The Yahtzee box holds 50 in 33.74% of games; a Yahtzee bonus is earned in 8.245% | Exact | [optimal](results/optimal.md) |
 | The upper bonus is worth 16.75 points, the Yahtzee bonus 8.50 and the Joker 0.62; forced placement costs 0.0019 | Exact, one solve per variant | [variants](results/variants.md) |
@@ -161,7 +161,7 @@ Each piece was taken from a strategy page, forum or rule booklet and made precis
 
 In 57.03% of games, with 0.62% ties and 42.35% losses. The rules give the game to the higher total. Here two players keep separate score cards and do not react to each other: one plays for the highest mean, the other follows the cheat sheet. The 11.41-point gap in means is small beside the spread of one game. The margin has median 12 points and quartiles −34 and 57, and the sheet wins by 50 points or more in 18.98% of games. All exact, from the two exact score distributions (`versus.py`, [`results/versus.json`](results/versus.json)). In 20,000 seeded games of each (seeds 3 and 4), optimal play won 57.32% (95% interval 56.63% to 58.00%).
 
-Playing to win, knowing the opponent's strategy but not the opponent's dice, changes little. Against the sheet, the best such play wins 57.35% of games. Against optimal play for the mean, it wins 50.02%, while optimal play against itself wins 49.66% and ties 0.68%. Counting a tie as half a win, the best play against optimal scores 0.5036. Glenn's CIG 2007 paper could not be read here, so any value it gives for this is not compared. Each of these values is one solve of the program below with the opponent's score distribution at the end of the game, on GitHub Actions (branches `compute/yahtzee-target-44788982543` and `compute/yahtzee-target-sheet-44791753155`).
+Playing to win, knowing the opponent's strategy but not the opponent's dice, changes little. Against the sheet, the best such play wins 57.35% of games. Against optimal play for the mean, it wins 50.02%, while optimal play against itself wins 49.66% and ties 0.68%. Counting a tie as half a win, the best play against optimal scores 0.5036. Glenn's CIG 2007 paper reports about 0.503 under an equation that counts only strict wins. That disagrees with the 0.500195 here. His tail table mostly matches inclusive thresholds despite its strict label. [The source comparison](results/optimal.md#does-beating-a-score-include-a-tie) keeps those issues separate. Each local value comes from a solve using the opponent's final-score distribution, on GitHub Actions (branches `compute/yahtzee-target-44788982543` and `compute/yahtzee-target-sheet-44791753155`).
 
 ## What is the best chance of reaching a score?
 
@@ -210,6 +210,7 @@ Every other file here is computed by the code in this folder.
 
 - Why Glenn's rule lists score 7.9 points more here than he reports. His tables leave open what a keep rule such as "Small straight" keeps, and whether a "tripleton" may be four of a kind.
 - Whether the fraction quoted by Verhoeff matches Kelly and Liese's published result and rules. The rounding bound excludes ordinary binary64 rounding in this solver as the cause of the gap.
+- Why Glenn reports about 0.503 for the best chance of a strict win against optimal solitaire play, against 0.500195 here. His threshold table mostly agrees after including ties, but that does not settle the best-response comparison.
 - Whether a card can get closer than 9 points. The split of the sheet's loss suggests where to look: keeps that depend on more than the most common face, the longest run and the pairs.
 
 ## Usage

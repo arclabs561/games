@@ -236,6 +236,7 @@ def test_added_numbers_come_from_the_results():
         *(pct(sim[k]) for k in ("win", "tie")),
         *(pct(x) for x in sim["win_interval"]),
         *(pct(respond[k]) for k in ("respond-win", "respond-sheet-win")),
+        f"{respond['respond-win']:.6f}",
         f"{respond['respond-half']:.4f}",
         pct(respond["respond-half"]),
         f"{margin['mean']:.2f}",
@@ -251,7 +252,8 @@ def test_added_numbers_come_from_the_results():
         "254.5896",  # the optimal mean, in the results table above
         f"{NUMERATOR / DENOMINATOR:.4f}",  # Kelly and Liese's fraction
     }
-    cited = {"264.449", "254.589", "2007", "2010"}  # Pawlewicz, Glenn
+    # Glenn's Equation 10 and following sentence, CIG 2007 p.136, give about 0.503.
+    cited = {"264.449", "254.589", "0.503", "2007", "2010"}  # Pawlewicz, Glenn
     # Games, seeds, cores, branches, the interval, the figure's axis and width, and 10⁻¹².
     words = {
         "20,000",

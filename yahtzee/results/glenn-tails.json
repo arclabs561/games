@@ -1,0 +1,127 @@
+{
+  "source": "https://vigir.missouri.edu/~gdesouza/Research/Conference_CDs/IEEE_SSCI_2007/CI%20and%20Games%20-%20CIG%202007/data/papers/CIG/S001P018.pdf",
+  "table": "IV",
+  "page": 136,
+  "rows": [
+    {
+      "threshold": 50,
+      "printed": "6.661782e-12",
+      "last_digit": "1e-18",
+      "complement": true,
+      "at_least": 6.663000851807306e-12,
+      "strictly_above": 1.2066710306944825e-11,
+      "matches_at_least": false,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 100,
+      "printed": "0.999998",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.9999858887423241,
+      "strictly_above": 0.9999832473996121,
+      "matches_at_least": false,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 150,
+      "printed": "0.991230",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.9912303864000073,
+      "strictly_above": 0.9903662644769536,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 200,
+      "printed": "0.863584",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.8635836075257862,
+      "strictly_above": 0.855806452459905,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 250,
+      "printed": "0.483683",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.4836831267048995,
+      "strictly_above": 0.4750787428643617,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 300,
+      "printed": "0.143265",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.14326576560460055,
+      "strictly_above": 0.14133088886891038,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 400,
+      "printed": "0.038351",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.03835149965071801,
+      "strictly_above": 0.03751791397548547,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 500,
+      "printed": "0.007192",
+      "last_digit": "1e-6",
+      "complement": false,
+      "at_least": 0.0071921834446269,
+      "strictly_above": 0.0070327122044151515,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 750,
+      "printed": "5.11603e-6",
+      "last_digit": "1e-11",
+      "complement": false,
+      "at_least": 5.116025953727515e-06,
+      "strictly_above": 4.997130070488826e-06,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 1000,
+      "printed": "5.57508e-9",
+      "last_digit": "1e-14",
+      "complement": false,
+      "at_least": 5.575082792291007e-09,
+      "strictly_above": 5.561948950083518e-09,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 1250,
+      "printed": "6.49213e-13",
+      "last_digit": "1e-18",
+      "complement": false,
+      "at_least": 6.492128530316056e-13,
+      "strictly_above": 5.937697857090023e-13,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    },
+    {
+      "threshold": 1500,
+      "printed": "3.93308e-19",
+      "last_digit": "1e-24",
+      "complement": false,
+      "at_least": 3.9330774381183324e-19,
+      "strictly_above": 3.926329178853809e-19,
+      "matches_at_least": true,
+      "matches_strictly_above": false
+    }
+  ]
+}
