@@ -60,9 +60,45 @@ then tightens the bounds and repeats. The route certificate checks every edge
 in exact arithmetic. Once the winning cycle attains its bound, no other cycle
 can do better. Small integer loads are also checked by exhaustive enumeration.
 
-This does not model a trader reinvesting profits. In that problem the budget
-on the next leg depends on earlier sales; the certificate for a fixed cap does
-not apply. Nor does the comparison include travel-time prices or market impact.
+## When should you leave the best loop?
+
+Start at Burnan with two tons of cargo space and 200 credits. You must return
+before a deadline, counting one unit per jump and per landing. Keep prices at
+their archived means and reinvest every sale. Which port should you visit first?
+
+| Return deadline | Best first destination | Final wallet | Repeating Burnan–Lora-Mor |
+|---|---|---:|---:|
+| 4 | Samell | 614 | 613 |
+| 6 | Arch Arai | 1,215 | 613 |
+| 8 | Samell | 2,190 | 2,189 |
+
+At six units, buy one Ore at Burnan for 126 and sell it at Arch Arai for 273.
+You now have 347. Buy one Medicine for 294 and one Food for 44. Sell them at
+Burnan for 1,084 and 122. The wallet is 347 − 338 + 1,206 = 1,215.
+You needed the outbound sale to afford the return load. The short optimal
+loop has time for only one complete circuit by this deadline. At eight units,
+start with Samell, then switch to Lora-Mor once you can afford two Medicine.
+The best initial move changes with the deadline even though prices never change.
+The one-credit advantages at four and eight units depend on these mean prices.
+Price drift can reverse such a small advantage. The six-unit result shows the
+larger effect of having enough time and cash for a different return load.
+
+`uv run python -m ev_nova.mixed_cargo --reinvest` checks every reachable trading
+stop in the full archived galaxy and reproduces [the saved results](reinvest.jsonl),
+including the loads and wallet after each leg.
+At each stop and time, keep only the largest wallet. A richer trader can copy
+every purchase a poorer trader makes, so this removes no possible improvement.
+For a fixed destination, choose the load that gives the most cash on arrival.
+Add the shortest jump distance plus one landing to the elapsed time. Repeat for
+the later arrivals. Tests enumerate every load and wallet on a small galaxy,
+including losing trades. They also replay all three archived routes.
+
+This calculation requires selling the whole load at each chosen stop. It allows
+an empty repositioning leg, stopping early, and any accessible destination.
+All ports are assumed accessible, fuel is unlimited, prices are fixed, and the
+deadline counts jumps and landings. Prices during flight, market impact, standing
+requirements and elapsed seconds remain outside the model. The result establishes
+optimality under these rules. It does not establish the fastest route in a save.
 
 ## Open questions
 

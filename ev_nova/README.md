@@ -34,7 +34,7 @@ EV Nova's data are not in this repository (see Data). These results come from a 
 
 Consider two ports and a two-ton hold. At the first port, A costs 6 credits and B costs 4. At the second, they sell for 13 and 8. With 10 credits, the best single-commodity load is two B: profit 8. One A plus one B costs the same and earns 11. Thus the single-commodity restriction can miss the best load. The [archived Naev comparison](naev-notes.md) solves this mixed-cargo problem with a fixed spending cap.
 
-Now return empty and reinvest. Your 10 credits have become 21, enough to buy two A next time and earn 14. The same leg no longer has the same gain. The cycle certificate proves optimality for fixed leg gains; it does not prove the fastest way to grow a starting wallet. That question needs wealth as part of the state, a target or time horizon, and a model of actual travel time. Here travel is measured in jumps with a fixed charge per landing. Elapsed seconds are not modeled.
+Now return empty and reinvest. Your 10 credits have become 21, enough to buy two A next time and earn 14. The same leg no longer has the same gain. The cycle certificate proves optimality for fixed leg gains. Growing a wallet needs a target or deadline. The [exact Naev calculation](naev-notes.md#when-should-you-leave-the-best-loop) optimizes reinvestment over the full archived galaxy and finds a different first destination when the return deadline changes. At each stop and time, only the richest arrival matters, since it can copy every poorer one's purchases. Travel still counts jumps plus a charge per landing. Elapsed seconds are not modeled.
 
 ## What happens to the New Ireland run?
 
