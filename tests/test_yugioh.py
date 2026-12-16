@@ -45,6 +45,16 @@ def test_hand_probabilities_sum_to_one():
     assert sum(w for _, w in odds.hands(deck.counts(), FIRST)) == comb(40, FIRST)
 
 
+def test_trading_an_extender_for_a_starter_can_hurt_the_combo():
+    before, after = Deck(40, 12, 9, 3), Deck(40, 13, 8, 3)
+    assert odds.p_hand(before, FIRST, odds.starter) < odds.p_hand(after, FIRST, odds.starter)
+    joint = [odds.p_hand(d, FIRST, odds.starter_and_extender) for d in (before, after)]
+    assert joint == [Fraction(44605, 73112), Fraction(14905, 25308)]
+    assert joint[0] > joint[1]
+    for deck, chance in zip((before, after), joint, strict=True):
+        assert chance == odds.p_starter_and_extender(deck, FIRST)
+
+
 def small_decks() -> list[list[Name]]:
     """Small named decks with copies from 1 to 3."""
     return [
@@ -189,8 +199,15 @@ def test_readme_percentages_are_written_by_the_scripts():
     written += (FOLDER / "results" / "second_simulation.md").read_text()
     written += (FOLDER / "results" / "rabbit.md").read_text()
     written += (FOLDER / "results" / "rabbit-ash.md").read_text()
+    # The opening swaps an extender for a starter. Compute both sides of that
+    # decision directly; the dedicated regression checks the exact fractions.
+    opening = {
+        f"{float(odds.p_hand(deck, FIRST, need)):.2%}"
+        for deck in (Deck(40, 12, 9, 3), Deck(40, 13, 8, 3))
+        for need in (odds.starter, odds.starter_and_extender)
+    }
     for p in set(re.findall(r"\d+\.\d+%", readme)):
-        assert p in written or f"| {p[:-1]} |" in written, p  # printed by a calculator
+        assert p in written or f"| {p[:-1]} |" in written or p in opening, p
 
 
 def test_split_rows_for_one_name():

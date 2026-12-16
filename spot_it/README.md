@@ -1,10 +1,12 @@
 # Spot It
 
-Can you reconstruct the two missing cards from a box of Spot It? Count how often each symbol appears on the 55 cards. One appears six times. It belongs on both missing cards. Fourteen others appear seven times. If two of those never appear together, they belong on the same missing card. That gives exactly one way to draw the pair. The proof uses the rules of the deck, and a program checks all 1,596 ways to remove two cards from the full deck.
+Two cards are supposed to have one picture in common. On a [list copied from a real box](results/observed.md#can-the-cards-correct-a-reading-error), five pairs had none and seven had two. Can you [find and fix the error without seeing the cards](../QUESTIONS.md#spot-it)?
 
 ![Two round cards with eight generic symbols each, shapes in colors; exactly one symbol, a gold square, is on both cards and is circled with a dashed line on each.](figures/pair.svg)
 
-*Two cards of the plane of order 7, with generic symbols: one of eight shapes in one of eight colors. Every two cards share exactly one symbol.*
+*Here the match is the gold square. Both its shape and its color have to agree.*
+
+You can even reconstruct the two cards left out of the box. Count how often each symbol appears on the 55 cards. One appears six times. It belongs on both missing cards. Fourteen others appear seven times. If two of those never appear together, they belong on the same missing card. That gives exactly one way to draw the pair. A program checks all 1,596 ways to remove two cards from the full deck.
 
 ## Rules as modeled
 

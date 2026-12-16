@@ -2,6 +2,8 @@
 
 Buy Equipment at Port Kane, jump to Altia and sell it for 247 credits more per ton. Bring Medical Supplies back for another 187. That pays 217 credits per ton per jump. Two other round trips tie it. At the start of EV Nova 1.1.1, no loop with the six standard commodities earns more if you land once per system visit.
 
+A single jump can pay more than 217. Buy Medical Supplies at Joccika for 600 and sell at Vella for 937. The best load back is Industrial, from 350 to 437. That gives (337 + 87) / 2 = 212 per jump. Port Kane and Altia pay better because of the return cargo.
+
 ![A schematic map of EV Nova systems as circles with their trading stops: Sol, Kania, Altair, Tuatha, Dani Fort, Dani, Dani Evera and Ver'ashan. Lines join the stops of the best routes, labeled with jumps per leg.](figures/evnova_routes.svg)
 
 *The EV Nova routes that are best for some cost of a landing, on a schematic map; positions are not the game's, because EV Nova's data are Ambrosia Software's copyright and are not in the repository (see Data). Blue legs are on the wiki's route pages, and the orange one is an equal best round trip that they do not list.*
@@ -36,6 +38,8 @@ Consider two ports and a two-ton hold. At the first port, A costs 6 credits and 
 
 Now return empty and reinvest. Your 10 credits have become 21, enough to buy two A next time and earn 14. The same leg no longer has the same gain. The cycle certificate proves optimality for fixed leg gains. Growing a wallet needs a target or deadline. The [exact Naev calculation](naev-notes.md#when-should-you-leave-the-best-loop) optimizes reinvestment over the full archived galaxy and finds a different first destination when the return deadline changes. At each stop and time, only the richest arrival matters, since it can copy every poorer one's purchases. Travel still counts jumps plus a charge per landing. Elapsed seconds are not modeled.
 
+Hiring a freighter adds another decision. The wiki's [trading guide](https://evnova.miraheze.org/wiki/Nova:Making_Money#Trading) recommends escorts but warns that their wages can exhaust the cash needed to keep them. Its [Jump Time table](https://evnova.miraheze.org/wiki/Nova:Hyperspace#Jump_Time) says the heaviest ship determines the fleet's days per jump. More cargo space can therefore come with higher costs and slower travel. The rates here omit escort wages and do not tell you when hiring one pays off.
+
 ## What happens to the New Ireland run?
 
 On the Wild Geese branch where Michaleen dies, “Free Eiric” sends you to board the prison ship in NGC-1894. That objective sets control bit 850. When you return, New Ireland is still there, but its commodity exchange is gone.
@@ -54,8 +58,6 @@ The EV Nova wiki lists recommended routes on its [Trade Routes](https://evnova.m
 - The wiki's commodity table gives Polaris equipment as 600, 750 and 825, and some Auroran prices that do not follow the 80% and 125% rule. The data have one base price per commodity (STR# 4004). Ranks carry a price modifier (`PriceMod` in the rank resources), which might explain the difference; this was not checked.
 
 ## How the results are checked
-
-A single jump can pay more than 217. Buy Medical Supplies at Joccika for 600 and sell at Vella for 937. The best load back is Industrial, from 350 to 437. That gives (337 + 87) / 2 = 212 per jump. Port Kane and Altia pay better because of the return cargo.
 
 Could a longer loop beat both? The [test on the original export](../tests/test_ev_nova.py) assigns a number to each port. For all 19,740 directed trade legs, the gain is at most 217 times the jump count plus the destination’s number minus the starting port’s number. Those numbers cancel when you come home. Port Kane and Altia reach the bound exactly.
 

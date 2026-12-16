@@ -32,6 +32,8 @@ After all ten go home, the foundation heights in clubs, diamonds, hearts and spa
 
 Run `uv run python -m freecell.home_choice` to reproduce the [record and winning lines](results/home-choice-5319.json). Their lengths are the lines found by these searches, with no claim that they are shortest. The tests replay them and independently check the losing set. Playing only *safe* home moves, as the solvers do, preserves solvability. Playing every available home move does not.
 
+How can you tell when a card is safe to send home? [Keller's autoplay explanation](https://www.solitairelaboratory.com/fcfaq.html) gives this example. Suppose 6♦ is home. If both black fives and 4♥ are home too, send 7♦ home. Any black six that might need to sit on it can go home when uncovered. So can the 5♥ that might need to sit on a black six. The 7♦ no longer provides storage those cards need. In deal 5319 with one free cell, 3♦ still provides storage for 2♣. The [safe-card argument below](#following-up-the-eight-levels-left-open-by-the-survey) extends this test to other ranks.
+
 ## Results
 
 The first 32,000 deals after the follow-up searches. Wins have lines of moves that `rules.replay` checks. Losses come from exhaustive search. Four levels are still open.

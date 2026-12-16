@@ -1,6 +1,8 @@
 # Yu-Gi-Oh! opening hands
 
-The question at the table is how often the opening hand has what the deck needs. In a 40-card deck, at least one starter turns up going first with chance 90.00% when the deck has 14 starters, and 87.73% with 13; going second, 12 starters reach 90.18%. Each card past 40 lowers that chance by about 0.9 points (12 starters: 85.06% in 40 cards, 80.57% in 45, 68.65% in 60). A starter and an extender together are much rarer than a starter: 61.01% going first with 12 and 9 of them. All of these are exact, as fractions. They are checked by brute force over every hand of small decks, by closed forms and by a seeded simulation of 1,000,000 hands. Three of four public calculators agree with every value in their tables; the fourth is off by up to 3.6 points in 10 of 13 values.
+Your 40-card deck has 12 starters and 9 extenders. A starter begins your main play by itself. An extender helps continue it. Replace one extender with a thirteenth starter. Going first, you now open a starter more often, from 85.06% to 87.73%. But the chance of opening both roles falls from 61.01% to 58.89%. Which hand does your combo need?
+
+These exact chances assume separate cards for the two roles and five cards drawn without replacement. Johnny Li's [deckbuilding guide](https://www.tcgplayer.com/content/article/Starters-and-Extenders-How-to-Build-Winning-Yu-Gi-Oh-Decks/25e1ccfc-23ad-40a4-a414-dbdd90020406/), under “Consistency Through Ratios,” describes the tradeoff between starting reliably and making a strong play. The calculations here count access to those plays. They do not measure how much the plays achieve against an opponent.
 
 ![Six hands of five cards dealt from a 40-card deck of 12 starters, 9 extenders, 3 bricks and 16 other cards, each card drawn as a blank rectangle with its role's initial, and for each hand whether it has a starter, a starter and an extender, and no brick](figures/hands.svg)
 
@@ -10,7 +12,7 @@ The question at the table is how often the opening hand has what the deck needs.
 
 - **The deck.** A main deck has 40 to 60 cards and at most 3 copies of a card, fewer for cards on the Forbidden and Limited list ([Official Rulebook, version 10](https://img.yugioh-card.com/en/downloads/rulebook/SD_RuleBook_EN_10.pdf), "Getting Started" and "Forbidden & Limited Cards").
 - **The hand.** Each player draws 5 cards, and the player who goes first does not draw on the first turn (same rulebook, "Let the Duel Begin!" and "Draw Phase"). So the first turn is played with 5 cards going first and 6 going second, before any card effect.
-- **Roles.** Which card is a starter depends on the deck, and the player decides it. The model only counts. A **starter** begins the deck's main play by itself, and a card that searches a starter counts as one. An **extender** adds to a play after a starter but cannot begin one. A **brick** is dead in the opening hand. **Other** is everything else: playable cards that neither start nor extend, such as cards used on the opponent's turn.
+- **Roles.** Which card is a starter depends on the deck. A **starter** begins the deck's main play by itself. Count a searcher as one only when its target remains available and its conditions can be met. An **extender** adds to a play after a starter but cannot begin one. A **brick** is dead in the opening hand. **Other** is everything else, such as cards used on the opponent's turn. Shared roles, the Normal Summon and [lost search targets](#a-searcher-can-lose-its-target) can change which hands are playable.
 - **"A starter and an extender"** is read in two ways. Strictly, the hand needs at least one of each. More loosely, a second starter can take the extender's place ("a starter and another engine card"). Both are reported; the loose reading gives 78.00% for the example deck going first, against 61.01% for the strict one.
 - The hand-trap calculation asks whether you drew an answer in time. The opponent’s plays and the effect of stopping them are outside the model.
 
@@ -81,7 +83,7 @@ Going first in 40 cards, the strict reading needs both kinds:
 | 12 | 26.9% | 46.8% | 61.0% | 70.8% |
 | 15 | 29.7% | 51.4% | 66.8% | 77.2% |
 
-The table is symmetric in its two counts, since the need is. Going second adds 7 to 11 points across these rows ([tables](results/tables.md)).
+The table is symmetric in its two counts, since the need is. Going second adds 7 to 11 points across these rows ([tables](results/tables.md)). The opening swap from 12 starters and 9 extenders to 13 and 8 changes the exact joint chance from 44,605/73,112 to 14,905/25,308. Inclusion and exclusion gives both, and `p_hand` checks them by summing over hands.
 
 Each brick lowers the chance of a clean hand. With 3 bricks in 40 cards, the hand has none 66.24% of the time going first and 60.57% going second. Going second is worse here, because the extra card can be a brick.
 
