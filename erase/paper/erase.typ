@@ -314,7 +314,7 @@ Under that reading the same hand clears completely, in four groups that reuse th
   #grp((5,), ctr: 5, $5 + 5$)
 ])
 
-It can even be cleared in one breath, with a single calculation that uses all seven cards: $(4 + 6) + (5 - 5) times 4 times 8 times 9 = 10$. The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
+One calculation also clears all seven cards: $(4 + 6) + (5 - 5) times 4 times 8 times 9 = 10$. The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
 
 With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from one verified base size.
 
@@ -349,7 +349,7 @@ The answer depends on how generously "more than 2 cards" is read. @tab-readings 
 
 #mnote(inline: true)[Nobody can take your cards. It is you against the deal.]Players never compete for cards. Center cards are reused, and nobody touches anyone else's hand. So each player is effectively playing alone against a random deal of seven cards plus four center cards, and the table is about one such deal.
 
-So the worry from @sec-game, that every deal might clear, is exactly right at the bottom of the table and wrong at the top. With addition only, the most likely intent, Erase is very much a game. With full arithmetic it becomes a different game, in which the answer is almost always "zero" and the challenge is finding it. Taking every pair in your hand and then every match with the center costs almost a quarter of the solvable deals. Which step does the damage? @sec-play separates them.
+Allow division and any number of center cards and every deal clears. With addition alone, most deals leave cards behind even under perfect play. With $+$, $-$ and $times$, almost every deal clears, but a player still has to find the moves. Taking every pair in your hand and then every match with the center costs almost a quarter of the solvable deals. Which step does the damage? @sec-play separates them.
 
 How rare is one deal in #fmt(R.deals.one_in)? If you dealt yourself a hand every minute, day and night, you would wait about twenty weeks, on average, to see a stuck one.
 
@@ -474,7 +474,7 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 
 #epigraph[Looks like we've got another mystery on our hands.][Fred, in _Scooby-Doo_]
 
-In these puzzles every answer combines cards more than once: make a number, then use it again. Use $+$, $-$ and $times$ only, not $div$. The answers are in @app-answers; a computer checked each one.
+These puzzles need more than one arithmetic operation. You can combine two cards, then combine their result with another card. Use $+$, $-$ and $times$ only, not $div$. The answers are in @app-answers; a computer checked each one.
 
 #puzzle[
   *1. Three cards.* Make 10 with all three cards, using each once. No two of them make 10 on their own, so every answer takes two steps.
@@ -744,7 +744,7 @@ The mod 3 and mod 4 shapes will matter again, so they get names.
 
 Taking cards away keeps a multiset in its family, and so does adding a 0. Nonzero cards in both families could only be 3s and 9s, with at most one odd card among them, so two or more nonzero cards are never in both families. No multiset in either family makes 10, by @lem-one: mod 3 every value is 0, and mod 4 every value is 0 or odd, while 10 is 1 mod 3 and 2 mod 4.
 
-*Why one loud card is so weak.* Because each card is used once, an expression is _affine_ in each card, which means that its value has the form $A x + B$, where $A$ and $B$ are built from the other cards. Computer scientists call such expressions #link("https://www.sciencedirect.com/science/article/pii/S0304397517307478")[read-once formulas]. If every other card is silent, then $B equiv 0$, and $A$ is $plus.minus 1$ if nothing multiplied $x$, or congruent to 0 if something did. So the value is congruent to $plus.minus x$ or 0. This argument proves @lem-one in one line.
+*Why one loud card is so weak.* Because each card is used once, an expression is _affine_ in each card, which means that its value has the form $A x + B$, where $A$ and $B$ are built from the other cards. Computer scientists call such expressions #link("https://www.sciencedirect.com/science/article/pii/S0304397517307478")[read-once formulas]. If every other card is silent, then $B equiv 0$, and $A$ is $plus.minus 1$ if nothing multiplied $x$, or congruent to 0 if something did. So the value is congruent to $plus.minus x$ or 0. This gives a second proof of @lem-one.
 
 = A zero is a wastebasket <sec-waste>
 
@@ -839,9 +839,7 @@ The proof for the hand with three 1s and four 0s borrows a classic argument.
 
 #epigraph[Many hands make light work.][proverb]
 
-The structural lemmas so far have hand proofs. One more ingredient finishes the job, and it concerns hands with no 0.
-
-Why should seven nonzero cards make 10 _using every card_? Because ten-makers are everywhere ($a + (10 - a)$, $2 times 5$, $3 times 3 + 1$, …), and leftover cards are easy to dispose of even without a real 0. Two equal cards make a homemade 0, $x - x$, which works as a wastebasket. Two cards that differ by 1 make a homemade 1, which multiplies anything harmlessly. The sheet's example hand clears in one breath, as in @fig-tree:
+Without a zero card, unused cards are harder to absorb. Two equal cards make a homemade 0, $x - x$. Two cards that differ by 1 make a homemade 1, which multiplies an expression without changing it. In the sheet’s example, $5 - 5$ absorbs the three cards left after $4 + 6$:
 
 #eqalt("(4 plus 6) plus (5 minus 5) times 4 times 8 times 9 equals 10.", $ (4 + 6) + (5 - 5) times 4 times 8 times 9 = 10. $)
 
@@ -857,7 +855,7 @@ Even a hand with no repeated card manages.
 
 #tryit[Make 10 from 1, 2, 3, 4, 5, 6 and 7, using every card exactly once, with $+$, $-$ and $times$.]
 
-The two families from @sec-silent can never make 10, and the next theorem says that for big hands they are essentially the only obstacle. A deal uses eleven cards. The induction reaches the entire forty-card nonzero deck.
+At seven cards, the two families and one exceptional hand account for every failure to make 10 with all the cards. The proof checks that size by computer, then reduces every larger hand to it. The induction reaches the entire forty-card nonzero deck.
 
 #idea[certificates][Finding an expression that makes 10 can take a long search, but checking one takes a minute with pencil and paper. A _certificate_ is such a checkable answer, written down. The archive has #fmt(R.certificates.cases) of them, covering seven and eight cards. You can check any one by hand, and a short, separate program checks them all.]
 
@@ -1118,12 +1116,10 @@ Erase is far kinder than these because it gives you seven cards, a free choice o
 #let C = R.countdown
 For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his other figures: #fmt(C.reach_every_target) selections reach every target, and #ms(1, 1, 2, 2, 3, 3) reaches none. His counts of problems whose nearest value is 1 to 4 away (#C.near_range.map(fmt).join(", ", last: " and ")) are reproduced too, once only values from 101 to 999 count as nearest; counting values of any size gives #fmt(C.near_any_1) at distance 1.
 
-Four results from further away bear on Erase.
-
 - *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is of the _weak_ kind: it needs the numbers themselves to be large. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.
 - *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house). The `make_ten`, `twenty_four` and `variants` sections of `report.py` compute these figures.
-- *Different digits help.* Any four different digits from 1 to 9 make 10 with $+$, $-$, $times$ and $div$; the exact search finds solutions for all #R.make_ten.distinct_nonzero sets. @thm-big is the Erase version of that fact. Seven nonzero cards outside the two families make 10, and they do it without division.
+- *Different digits help.* Any four different digits from 1 to 9 make 10 with $+$, $-$, $times$ and $div$; the exact search finds solutions for all #R.make_ten.distinct_nonzero sets. For seven nonzero cards, @thm-big gives a different guarantee. Outside the two families, all seven cards make 10 without division, except for #box[1 6 6 7 7 7 7]. That hand needs to leave one 7 out.
 
 = Open questions <sec-open>
 
@@ -1133,12 +1129,15 @@ Four results from further away bear on Erase.
 
 #epigraph[They call me the Count because I love to count things!][Count von Count, in _Sesame Street_]
 
-Every claim in this note is known in one of four ways: by a proof written out here, by a computer check of every case, by an exhaustive count, or by simulation. @tab-status says which is which, and @fig-map shows which result rests on which. The rest of the section describes the checks.
+@tab-status distinguishes the hand proofs, finite checks, exhaustive counts and simulations. @fig-map shows which results depend on the finite checks.
 
+#[
+#show figure: set block(breakable: phone)
+#set table.cell(breakable: false)
 #figure(
   caption: [How each claim is known, grouped by method. @tab-results lists the main results one by one.],
-  table(
-    columns: (auto, 1fr),
+  [#table(
+    columns: if phone { (0.3fr, 0.7fr) } else { (auto, 1fr) },
     align: (left, left),
     table.hline(stroke: 0.6pt),
     table.header([Method], [Claims]),
@@ -1149,8 +1148,9 @@ Every claim in this note is known in one of four ways: by a proof written out he
     [By simulation], [seeded comparisons with the exact play counts, including the addition-only check in @sec-other],
     [Open], [the questions of @sec-open],
     table.hline(stroke: 0.6pt),
-  ),
+  ) <phone-breaks>],
 ) <tab-status>
+]
 
 #figure(
   alt: "A map of the proof. Silent cards lead to the congruence test, then to the five moduli, and to the two families. Negatives flip and the wastebasket lead to hands with a 0. The two families, hands with a 0 and big hands lead to the single group theorem, and the single group theorem and the two families lead to the classification. Big hands is checked by computer, and the single group theorem and the classification rest on it.",
