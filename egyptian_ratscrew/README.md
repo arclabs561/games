@@ -1,17 +1,17 @@
 # Egyptian Ratscrew
 
-Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Try it with nine cards. Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game. [Pause at that sandwich](nine-cards.md) and you can prove it in two cases. Give each player half the slaps and the gap between slaps can be 35 cards every time or 57 every time. Whether a full deck can get stuck this way is open.
+Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich, and put a captured pile under your hand in the order its cards were played. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game under the rules below. [Pause at that sandwich](nine-cards.md) and check the two choices. Whether a full deck can get stuck this way is open.
 
-Read the illustrated note **Can You Slap Your Way Out?** as a [PDF](egyptian_ratscrew.pdf), [phone PDF](egyptian_ratscrew-phone.pdf) or [web page](egyptian_ratscrew.html). It gives the two-case proof and an exact six-card example where survival halves regularly but next-card ending chances keep cycling.
+[Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf) · [Web page](egyptian_ratscrew.html)
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
 *Piles that can and cannot be slapped, drawn by `figures.py`. Royals are shaded; the matching cards of a pair or sandwich are outlined.*
 
-## How the number of players and their slap speed affect play
+## How the number of players and their share of slaps affect play
 
 - With no slaps, a challenge is answered 29% of the time after a jack and 76% after an ace. Following the whole exchange, the player who laid a jack keeps the pile 81% of the time, and the player who laid an ace half the time. Exact, by recursion on the unseen cards.
-- Two players who slap equally fast take a median of 289 cards per game, and four take 1,051. Look at the two-player games still going after 300, 600, 900 or 1,200 cards. At each of those four marks, 27% to 28% ended within the next 100 cards. Simulated, 10,000 games each.
+- Two players with equal independent chances of winning each slap take a median of 289 cards per game, and four take 1,051. Look at the two-player games still going after 300, 600, 900 or 1,200 cards. At each of those four marks, 27% to 28% ended within the next 100 cards. Simulated, 10,000 games each.
 - Winning 55% of the slaps wins 64% of the games, and winning 70% wins 90%. On the logit scale the win chance is close to a straight line, 5.50 times the difference in shares. Simulated, 20,000 games at each of nine shares.
 - Laying the first card is a small disadvantage. With equal shares the first of two players wins 49.77% of games (95% interval 49.67% to 49.86%, 1,000,000 games). With four players no seat effect is detected (200,000 games). With slaps off, the game is Beggar-my-neighbour, and on random deals the first player wins 49.87% (49.77% to 49.97%, 1,000,000 deals). That is the direction [Andorno et al. (2026)](https://arxiv.org/abs/2602.23406) report for smaller decks. The same deals match [Truman Collins's](http://tkcs-collins.com/truman/byn/byn.shtml) figures from 369.4 billion deals: 2.695% end after 11 tricks against his 2.70150%, and 51.95% after 6 to 28 tricks against his "just over 50%".
 - Misslaps, with a one-card penalty as in the [Bicycle rules](https://bicyclecards.com/how-to-play/egyptian-rat-screw), shift the win curve to the right; its slope on the logit scale falls only from 5.5 to 5.0. A fast player who misslaps after 1% of the cards that cannot be slapped needs 51.2% of the slaps to win half the games against a careful one; at 5% they need 56.1%, and at 10%, 61.7%. If penalties empty every hand while nobody has a claim on the pile, we count a draw separately from a game cut off at the card limit. Simulated, 20,000 games per point; the break-even shares are read off fitted lines.

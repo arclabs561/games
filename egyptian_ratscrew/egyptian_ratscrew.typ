@@ -43,7 +43,7 @@ Give yourself these five cards and your opponent these four, with the top card o
   [Opponent], hand([2], [3], [5], [J]))),
   caption: [A nine-card challenge. Either player may take any slap.])
 
-Perhaps you need to be quicker. Perhaps someone needs to miss a slap. The surprising answer is that *even winning every slap will not finish this deal*, under the rules below. A two-case calculation explains why.
+Even winning every slap will not finish this deal under the rules below. We can check both choices at the first sandwich.
 
 A second experiment asks a different question. Suppose half the games still going disappear every six cards. Does that give each next card roughly the same chance to end the game? Six cards are enough to show why that inference fails.
 

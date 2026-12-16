@@ -1,10 +1,14 @@
 # Maps
 
-How would you arrange books by color? Sorting by hue puts the grays together at the red end of the shelf. On a shelf of 139 CSS colors, the jumps between neighboring books add up to 3.1 times the smallest possible total. The drawing uses twelve books so you can see where the two orders differ.
+Where do the gray books go? Sort by hue and they all land next to red.
 
 ![Twelve books in four orders: by HSV hue, by Oklab hue, along a Hilbert curve through the RGB cube, and the shortest ordering. The number after each label is the total color jump.](figures/shelf.svg)
 
 *Twelve books in four orders, with each order's total color jump. The hue sorts put the four grays in one block at the red end, and light pink beside crimson.*
+
+On a shelf of 139 CSS colors, sorting by hue costs 3.1 times the smallest possible total color change in Oklab. Suppose one jarring jump bothers you more than a lot of small ones. Would you still choose the order with the smallest total?
+
+Look at black. Its nearest neighbor is midnight blue, a distance of 0.322. Every shelf must have at least one jump that large, since black has to stand next to something. The [self-organizing map](figures/css-shelves.svg) puts black at one end, midnight blue next to it, and keeps every other jump at or below 0.322. The order with the smallest total has a jump of 0.407.
 
 ## What else do the maps keep?
 
@@ -17,7 +21,7 @@ How would you arrange books by color? Sorting by hue puts the grays together at 
 
 ## The questions as modeled
 
-- A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. The best ordering is a shortest Hamiltonian path with free ends. The [CIEDE2000 comparison](results/shelf-distance.md) changes the color difference and checks how the conclusion moves.
+- A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. Minimizing it gives a shortest Hamiltonian path with free ends. [Changing the color formula](results/shelf-distance.md) can change which book belongs next to black even on a shelf of three.
 - **Neighbor preservation** is scored by Venna and Kaski's trustworthiness T(k) and continuity C(k), which compare each point's k nearest neighbors in the data and on the map. With distinct distances both are 1 for a map that keeps every k-neighborhood. For ties on the map, we average its best and worst scores. For ties in the original data, we average each endpoint over all orders of the equally distant neighbors. This extension makes the score independent of row order. [The derivation and replay](results/ties.md) explain the convention.
 - **Distortion** of a random map is the smallest ε with (1 − ε)|u − v|² ≤ |f(u) − f(v)|² ≤ (1 + ε)|u − v|² for every pair: squared distances, as in the lemma's statements.
 - **Point sets.** The 139 distinct CSS named colors. The raw base stats of the 721 Pokémon species of Generations 1 to 6, in six dimensions. Some species have the same stats (Charmander and Cyndaquil, for one), so there are 705 distinct points. The 400 Codenames words of `codenames/words.txt` as unit vectors from the wordllama static table, in 256 dimensions.

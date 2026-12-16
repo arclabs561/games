@@ -2,7 +2,11 @@
 
 Dark, Electric, Fighting, Flying, Ground, Ice and Poison. With a move of each type, you can hit all 18 single types for super-effective damage. Drop any one and you lose coverage. There are ten sets of seven that work, and no set of six does. Fighting and Ground appear in all ten. What else hits Normal or Electric for double damage?
 
-On defense, give each attacking type one hit. Steel/Fairy takes the least total damage among typings that exist in the games. One extra Ground hit reverses its comparison with Steel/Flying; the [chart note](results/chart.md#defense-depends-on-the-attacks) shows why this is not a recommendation. For team play, see the [five battle models](results/team-study.md). For what people actually use on the Gen 9 OU ladder, see the [usage study](results/usage-test.md).
+Now face a Water/Ground Pokémon with those seven attacks. Electric cannot hurt it. Ice hits Ground for twice the damage, but Water halves it again. None of the seven is super-effective. Covering each type separately does not cover every combination.
+
+Smogon's [threatlist guide](https://www.smogon.com/smog/issue40/identifying-threats) starts with the type chart, then checks the moves and partners of actual opponents. A Fighting-type carrying Knock Off can punish the Psychic- or Ghost-type meant to answer it. The [team study](#the-best-team-of-six) below asks how far damage models get without most of those choices.
+
+On defense, give each attacking type one hit. Steel/Fairy takes the least total damage among typings that exist in the games. One extra Ground hit makes Steel/Flying better. The [chart note](results/chart.md#defense-depends-on-the-attacks) finds the exact point where they exchange places.
 
 ![The Generation 6 type chart: attacking types down the side, defending types across the top. Colored cells are 2 (red), 1/2 (light blue) and 0 (black); blank cells are 1.](figures/type-chart.svg)
 
@@ -50,7 +54,7 @@ The last column links the note in [`results/`](results/README.md) with the detai
 
 ## The type chart and its typings
 
-`pokemon.ipynb` asks the questions a player would ask of the chart, in order: the smallest cover, typings that take the least, typings whose two types disagree, attack and defense scores of typings, Pokémon and random teams, and the best starter. Fighting is the only type super-effective against Normal, and only Ground hits Electric hard, so both are in every cover of seven. Nine of the ten typings that take the least include Steel. The notebook's scores are sums chosen for simplicity, so its rankings of Pokémon are not facts about the games. Detail: [chart.md](results/chart.md).
+Fighting is the only type super-effective against Normal, and only Ground hits Electric hard, so both are in every cover of seven. Nine of the ten typings that take the least damage include Steel. The [notebook](pokemon.ipynb) combines these attack and defense scores with base stats to rank Pokémon. Its choice of scores can determine the winner.
 
 That scoring choice changes the answer without changing the candidates. Empoleon's base-stat total is 530 and Infernape's is 534. Their stat percentiles differ by 1.26 points among all Generation 7 forms, but 33.33 points among the 21 final starters. Hold the typing scores fixed and this alone makes Infernape first. Removing Megas or counting one base form per species preserves the original order. The [six-reference comparison](results/score-sensitivity.md) shows exactly where it breaks. Equal weights on two percentiles acquire their meaning from the comparison lists.
 
@@ -83,7 +87,9 @@ The same opponent usage gives different winners depending on how opponents choos
 
 ## The best team of six
 
-No single team is best at any level of detail. The pool is the 40 most used Pokémon of `gen9ou`, each with one fixed set of one ability and four damaging moves. Five levels compute a one-on-one matchup from types alone up to the Showdown simulator, and a team scores against another by perfect switching. Each level's team game has a mixed equilibrium, and what it mixes changes as the model gets more detailed. Primarina survives every level; the Pokémon players use most do not appear until full battles. Detail, with every figure: [team-study.md](results/team-study.md) and [teams.md](results/teams.md).
+Give each of the 40 most used Pokémon of `gen9ou` four damaging moves, no item and no Terastallization. The chosen moves overlap the players' four most used moves by only 1.25 on average. Recovery, hazards and setup are absent. These restrictions remove much of what a competitive team is built to do.
+
+Even here, changing the battle rules changes the verdict. Allow each side its best answer to every opponent, with no cost to switching, and the team of the six most used Pokémon ranks 55th to 62nd among 63 teams. Play whole battles where neither side switches voluntarily, and that team gets the second-largest equilibrium weight, 13.7%. Adding damage detail alone does not explain this reversal. The [five-model comparison](results/team-study.md) follows the same fixed sets from the type chart through the Showdown simulator. [Tables](results/teams.md).
 
 The [archived switching study](results/p2.md) tests the same 63 teams with voluntary switching. The published full-battle mixture is easier to exploit by 0.232 payoff units (95% interval 0.101 to 0.349), though five damage-check disagreements remain unresolved. Separately, the fixed challenger that won 77.6% against the simulated-duel mixture wins 75.2% in the archived damage-only replicate and 70.6% with switching. Those latter comparisons are exploratory archival checks.
 

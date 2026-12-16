@@ -46,6 +46,15 @@ def test_multiplier_of_a_pair_is_the_product():
     assert multiplier("fire", ("fire", "water")) == Fraction(1, 4)
 
 
+def test_single_type_cover_can_miss_a_dual_type():
+    attacks = ("dark", "electric", "fighting", "flying", "ground", "ice", "poison")
+    assert hits(attacks, SUPER) == set(TYPES)
+    defender = ("water", "ground")
+    assert multiplier("electric", defender) == 0
+    assert CHART["ice"]["ground"] == 2 and CHART["ice"]["water"] == Fraction(1, 2)
+    assert max(multiplier(a, defender) for a in attacks) == 1
+
+
 def test_hits_unions_over_attackers():
     assert hits(["bug"], SUPER) == {"grass", "psychic", "dark"}
     assert hits(["normal", "fighting"], Fraction(0)) == {"ghost"}
