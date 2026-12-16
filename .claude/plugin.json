@@ -1,0 +1,5 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "game-studies",
+  "description": "Skills for checking game strategies, experiments and explanations in the games repository, from playable examples to notebooks and Typst papers."
+}

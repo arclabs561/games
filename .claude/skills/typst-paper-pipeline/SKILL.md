@@ -1,21 +1,35 @@
 ---
 name: "typst-paper-pipeline"
-description: "Build Typst papers with fletcher, lilaq, codly and cetz when the package registry is blocked, and check every page visually for layout, typography and diagram problems."
+description: "Use when building or reviewing Typst papers, phone PDFs or diagrams. Check what a figure claims, read it at delivery size, and verify reproducible output."
 ---
 
 # Typst paper pipeline
 
 ## Build
 
-- Install the compiler as a Python package: `pip install typst` (0.15 worked).
-- If `packages.typst.org` is unreachable, use `typst_vendor.py`: it sparse-checks out
-  `github.com/typst/packages`, follows each package entrypoint's local imports (not docs or
-  examples), loops `while todo - done`, skips git when already vendored, and compiles with a local
-  package path. Usage: `uv run tools/typst_vendor.py doc.typ [--png] [--all]`. Cache: `~/.cache/typst-vendored`.
-- Pin versions that exist in the registry (fletcher 0.5.8, not the 0.5.9 dev version; lilaq 0.6.0;
-  codly 1.3.0; cetz 0.4.2). WebAssembly plugins (lilaq's komet and suiji, diagraph) work through
-  the Python package.
-- For web pages about Typst (typst.app, Universe), WebFetch may be refused; Firecrawl works.
+- Use `uv run tools/typst_vendor.py <doc>.typ --all`. Its inline dependency metadata and
+  lock file select the compiler. It vendors imported Universe packages when the registry
+  is unreachable. Use `--help` for cache paths and rendering options.
+- For a standalone drawing, use `uv run tools/typst_vendor.py <drawing>.typ --svg`.
+  Keep its source beside the SVG and check the result inside its destination page.
+- Keep existing package versions while revising a paper. Before an upgrade, read the
+  changelog and compile a representative figure. A new version alone is no reason to migrate.
+
+## Choose the picture
+
+1. Name the inference the reader should make from the figure. A board may explain a move,
+   a graph may show a transition, and a plot may expose a pattern needing proof.
+2. Trace that inference against the rules or data. Check all outcomes when arrows imply a
+   complete list. Tenzi can jump from eight matches to ten in one roll. An adjacent-only
+   chain suggests a different process even when its caption mentions the missing jumps.
+3. For a game tree, label who acts and what they can see at each branch. In Hanabi, trace
+   who draws the last card and which player still has a turn to give the clue. A branch
+   chosen using a hidden hand cannot illustrate a playable policy.
+4. Choose a package for that job. Fletcher handles labeled transitions, trees and proof
+   dependencies. CeTZ handles geometric construction. Lilaq plots computed data. Codly
+   formats code. A table or two sentences may explain the result with less work for the reader.
+5. Draw a small complete example before expanding. The three outcomes from eight Tenzi
+   matches show the rule more clearly than a compressed row of nine states.
 
 ## Editions
 
@@ -23,10 +37,15 @@ description: "Build Typst papers with fletcher, lilaq, codly and cetz when the p
   - print (US letter);
   - phone, a narrow page readable at a phone's size (`sys.inputs.edition == "phone"`);
   - HTML, where drawings become inline SVG through `html.frame`.
-- CI builds Erase, Cannonballs, Peggle and Tenzi with `--all`. It compares the print and phone PDFs with the committed PDFs. The HTML is a build output.
+- The `papers` job in `.github/workflows/ci.yml` lists the built papers and compares their
+  print and phone PDFs with the committed files. HTML is a build output.
 - For a new paper, start with the edition switch and width handling in the closest existing paper.
 
-Read the densest table in the rendered phone PDF at page width. Check the actual text size after scaling. If a table falls below the 9 pt used for shared tables, split it into narrow groups with repeated headers or move detail to an appendix.
+Read the densest table and smallest diagram labels at phone page width, without zooming.
+Check their actual size after scaling. Below 9 pt, split tables with repeated headers or
+stack diagram branches and reasons. Erase's elimination funnel needs a vertical phone
+layout to keep each rejected modulus beside its reason. Recheck page flow after the change.
+When delivery is through the mobile app, link the PDF directly. Test HTML separately in a browser.
 
 ## Text shared with the README
 
@@ -57,15 +76,13 @@ Erase, Cannonballs, Peggle and Tenzi each share their results table, rules, chec
 
 ## House style that worked
 
-- New Computer Modern 12 pt, US letter, margins 1.55 in by 1.1 in, justified paragraphs. That
-  gives about 72 characters per line; 11 pt with 1.3 in margins gave 86, too long to read
-  comfortably. Measure it: `pdftotext -layout`, median length of lines longer than 55 characters.
+- Start from the closest paper's fonts and margins. Check line length in the rendered
+  edition before changing them. Long lines and repeated hyphenation make proofs harder to follow.
 - Set math in NCM Math Regular to match the text weight:
   `#show math.equation: set text(font: "New Computer Modern Math", weight: 400)`. Typst's default
   is the Book weight, visibly heavier than NCM text. Check with `pdffonts`.
-- To compare fonts, build the whole document in each candidate and compare one page side by side
-  at 75 dpi, plus the page count and measure. Libertinus 12 pt needed 1.8 in margins to match.
-- Okabe–Ito colors (colorblind-safe): blue #0072B2, green #009E73, red #D55E00, orange #E69F00.
+- Use the paper's restrained ink and blue palette unless a quantity needs more colors.
+  Pair color with labels, line styles or shapes so the meaning survives grayscale.
 - Theorem-like environments as `figure(kind: "thm")` with one shared counter and bold labels.
   Statements upright when young readers are in the audience (long italic passages tire them); proofs end with a filled ∎ pushed right (`#h(1fr)$qed$`).
 - Tables: no vertical rules, three horizontal rules, header on top, caption above. One quantity
@@ -78,20 +95,17 @@ Erase, Cannonballs, Peggle and Tenzi each share their results table, rules, chec
 - `#show math.equation.where(block: false): box` so inline formulas never break across lines.
 - Captions: centered when they fit on one line, otherwise a justified paragraph
   (`layout(size => if measure(it).width <= size.width {...} else {...})`).
-- Side boxes: one quiet style (light tint, colored left rule, small uppercase label); at most two
-  labels ("Idea", "Try it").
+- Keep side boxes quiet and label their purpose consistently.
 
 ## fletcher techniques worth reusing
 
-The local gallery is at `~/.cache/typst-vendored/preview/fletcher/0.5.8/docs/gallery/`.
+Read the gallery shipped with the pinned version in the configured package cache.
 - `node(enclose: (<a>, <b>, ...))` with a dashed stroke and light fill to group a subtree.
 - Edge labels on the line (`label-side: center`) to show values flowing up an expression tree.
-- Colored edges by meaning (proof map: green by hand, purple case-checked, grey for the
-  wastebasket), with the meaning in the caption. Do not reuse a color that already marks a drawn
-  object or a kind of box.
-- Scale diagrams to the text width in every edition, not only on narrow pages:
-  `layout(size => if measure(x).width > size.width { scale(size.width / w * 100%, reflow: true, x) } else { x })`.
-  A wide diagram otherwise overflows both margins by the same amount and is easy to miss.
+- Label the kind of proof on its edges or boxes. Explain any added color meaning in the
+  caption, and avoid reusing a color that already identifies a drawn object.
+- Use the existing `fitw` helper to catch overflow. Inspect the scaled result. If labels
+  become unreadable, change the layout or split the figure before reducing type further.
 - Callout notes as `node(..., stroke: none)` next to the group, with a curved arrow
   (`bend: -25deg`) when there is room. Anchor arrows on real nodes or on columns that have width:
   fractional coordinates between empty columns collapse to a lone arrowhead.
@@ -111,8 +125,8 @@ The local gallery is at `~/.cache/typst-vendored/preview/fletcher/0.5.8/docs/gal
 - Decide the break before appendices by looking: `#pagebreak(weak: true)` is right when the first
   appendix table would otherwise leave a large hole, wrong when it leaves a page with two lines.
   Re-check after every change in length or font size.
-- A figure introduced by a sentence ending in a colon cannot float. If it leaves a big hole,
-  rewrite the sentence as a reference ("@fig-x counts ...") and give the figure `placement: auto`.
+- A figure introduced as the next thing to read must stay with its introduction. If it needs
+  to float, introduce it by reference and use `placement: auto`.
 - Small appendix tables can drop to 10 pt (`show figure.where(kind: table): set text(size: 10pt)`
   after the appendix marker) to keep them on the page they belong to.
 - Numbers with thousands separators inside math need quotes: `$"66,045"$`.
@@ -141,37 +155,46 @@ The local gallery is at `~/.cache/typst-vendored/preview/fletcher/0.5.8/docs/gal
 - The script that computes a document's numbers also writes a CSV next to the `.typ`; plots
   read it with `csv("x.csv", row-type: dictionary)`. A test checks that the committed CSV is
   exactly what the script writes, so a figure cannot drift from the code.
-- Porting from LyX or TeXmacs: rewrite rather than convert, and recompute every claim before
-  keeping it. A ported Bayes integral had lost its $q^k$ and its $dq$; a TeXmacs note stopped
-  mid-derivation and was finished by computing the distribution exactly.
+- When porting from LyX or TeXmacs, preserve the original argument and qualifications.
+  Compare equations term by term and recompute quoted results. A missing differential or
+  exponent can survive conversion and still produce plausible-looking mathematics.
 - In markup `<` starts a label: write `\<0.001%` in a table cell.
 - An ordinal built from a formula breaks badly at a line end; keep it whole with
   `#box[$(k + 1)$th]`.
-- fletcher self-loops: `edge(<a>, <a>, "-|>", bend: 130deg, loop-angle: 90deg)`. A row of nine
-  6.5 mm circles at spacing 5.5 mm fits a 5.4 in column without scaling; at 9.5 mm it was
-  scaled down until the loop labels were unreadable.
-- To keep a short last page from holding a lone bullet, cut words (drop the weakest item),
-  and let a table float (`placement: auto`, introduced by a reference rather than a colon).
+- Fletcher self-loops use `edge(<a>, <a>, "-|>", bend: 130deg, loop-angle: 90deg)`.
+  Check whether loop labels collide or shrink after fitting the whole diagram.
 
-## Visual QA procedure (every version)
+## Visual QA procedure
 
-1. Contact sheets for layout: `pdftoppm -r 45 -png doc.pdf p`, then paste eight pages per image
-   with PIL. Look for holes at page bottoms, figures far from their text, stranded headings or
-   single lines, crowded pages, boxes stacked together.
-2. Crops at symbol level: `pdftoppm -r 100`, crop each figure, deal row and table, and look at
-   alignment, label collisions, arrowheads, baseline of inline elements, line breaks inside
-   formulas.
-3. Text extraction: `pdftotext -layout` and grep for leftover private names, British/American
-   mixes, numbers formatted like "66, 045".
-4. Check color meanings are consistent across figures, and every axis or figure label is defined
-   in the text.
-5. After fixing, rebuild and re-check the pages that moved.
-6. Scan every page by machine as well: `pdftotext -bbox` gives word boxes. Flag any body word
-   past the right text edge (overflow), any page whose last body line sits well above the
-   bottom (a hole), and any margin note whose first line is not level with the nearest text
-   line (compare `yMax`; a constant offset of under a point is the font-size difference).
-   Count boxes per page with `pdftotext -f N -l N | grep -c '^IDEA\|^TRY IT'`.
-7. Diff the extracted text against the previous version (`pdftotext` both, then `diff`): the
-   changed lines should be exactly the ones you meant to change.
-8. Rebuild from the repository copy in an empty folder and compare the extracted text with the
-   built PDF, so the committed source is known to produce the committed file.
+1. Make contact sheets with `pdftoppm -r 45 -png doc.pdf p` and PIL, or an available
+   PDF renderer. Look for empty page bottoms, distant figures, stranded headings and crowded pages.
+2. Open the rendered pages themselves. Read phone pages at roughly 360 px wide, then inspect
+   each changed figure, deal and dense table at full size. Check label collisions, arrowheads,
+   clipping, formula breaks and whether the figure explains the stated inference. Contact
+   sheets show page flow but cannot establish small-label legibility.
+3. Follow the picture without its surrounding paragraph. Check starting state, direction,
+   axes, units and legend. Restore a missing condition in the figure or its caption. Then
+   read the paragraph and picture together for contradictions and unnecessary repetition.
+4. Extract text with `pdftotext` or an available PDF library and compare it with the previous
+   edition. Check lost symbols, changed numbers, broken links and shifted references.
+   Word boxes help detect overflow, but they do not establish that a drawing is understandable.
+5. Rebuild after fixes and inspect every page whose layout moved, including adjacent pages.
+   For HTML, open the rendered page at phone and desktop widths and check math and SVGs.
+6. Rebuild from the source using the repo's pinned compiler, packages and fonts. Compare the
+   resulting PDF bytes with the deliverable, following the existing CI check.
+7. When collecting several PDFs, check destinations as well as appearances. The questions
+   and notebooks both define `boggle` and `contents`. Resolve each local link in its own
+   source before joining the books. Test the destination page after the merge. A perfect
+   visual match can still send the reader to the wrong chapter.
+
+## Constraints and completion
+
+- Preserve existing text and derivations outside the requested change. Drop a diagram only
+  after checking what information its replacement must retain.
+- Do not infer readability from successful compilation, extracted text or a contact sheet.
+  If an edition could not be opened, report its visual review as incomplete.
+- Stop when claims and drawings agree, both PDF sizes are readable, links work and the build
+  reproduces. Fix a named defect on each further pass. Avoid polishing cycles without a finding.
+- `mathematical-exposition` owns the explanation and proof. `results-readme` owns the entry
+  page and shared results. `pytudes-style-analysis` owns notebook calculations. This skill
+  owns typesetting, package choice, output builds and visual inspection.

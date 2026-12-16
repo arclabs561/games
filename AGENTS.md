@@ -46,12 +46,16 @@ Check a result a second way when you can. Try brute force on a small deck, repla
 ## Skills
 
 Edit repo skills in `.claude/skills/`. Codex reads the same directory through `.agents/skills`.
+For clients that use [Agent Plugins](https://agent-plugins.org/specification), `just plugin`
+exports the manifest and skills from the current commit to `dist/game-studies.zip`.
+The extracted `game-studies/` directory is the plugin root. These skills assume a games
+checkout. Use either repository discovery or the plugin to avoid loading them twice.
 
 | Skill | Use it for |
 |---|---|
-| `results-readme` | The shape of a game's README and its table of results |
+| `results-readme` | Picking an opening example and checking the claims in a README or the index |
 | `pytudes-style-analysis` | Programs and notebooks that answer questions about a game |
-| `game-solvability-analysis` | Exact counts, invariants, certificates and solvers, by kind of game |
+| `game-solvability-analysis` | Exact counts, termination, certificates and what a player can know or guarantee |
 | `mathematical-exposition` | Papers, proofs and notes, including ones a parent and child read together |
 | `typst-paper-pipeline` | Building papers, the phone edition, and the page-by-page visual check |
-| `preregistered-experiments` | Paid runs, learned models and language models |
+| `preregistered-experiments` | Planning model runs and checking scores, sampling and claims about players |

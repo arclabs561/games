@@ -38,12 +38,18 @@ reader:
     uv run --group tools python -m tools.read_questions
     uv run --group tools python tools/read_notebooks.py
 
+# Export the committed skills without client settings or local files.
+plugin:
+    mkdir -p dist
+    git archive --format=zip --prefix=game-studies/ --output=dist/game-studies.zip HEAD:.claude plugin.json skills
+
 # Rerun every notebook and save its new outputs.
 execute:
     for nb in $(git ls-files '*.ipynb'); do uv run jupyter execute --inplace "$nb"; done
 
 # Rebuild the Typst PDFs; CI fails if they differ from the committed ones.
 papers:
+    uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg
     uv run tools/typst_vendor.py cannonballs/cannonballs.typ --all
     uv run tools/typst_vendor.py drive_ya_nuts/drive_ya_nuts.typ --all
     uv run tools/typst_vendor.py egyptian_ratscrew/egyptian_ratscrew.typ --all

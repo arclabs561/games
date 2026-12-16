@@ -1,13 +1,13 @@
 ---
 name: "game-solvability-analysis"
-description: "Method for exact answers about games: which states are unsolvable or optimal, with exact counts, invariants, certificates, two independent solvers and machine-checked lemmas, plus techniques for dice, solitaire, hidden-information and symmetry problems."
+description: "Prove or check game counts, optimal moves, hidden-information limits and termination claims. Use for exact solvers, counterexamples, invariants and certificates."
 ---
 
 # Game solvability analysis
 
-Worked out on the card game Erase (make 10 with +, −, ×), and since applied to every game in
-this repository. Sections 1 to 8 are the Erase method; section 9 gives the techniques that
-other kinds of games needed, and section 10 the mistakes made along the way.
+Use the sections that fit the claim. The arithmetic examples come from Erase;
+section 9 covers other game structures. Exact enumeration needs a coverage argument.
+Claims about how people play need observations under `preregistered-experiments`.
 
 ## 1. Pin down the rules
 
@@ -17,9 +17,15 @@ other kinds of games needed, and section 10 the mistakes made along the way.
 - Check the source rules (instruction and teacher pages) for the deck composition and scoring.
   Scrape them and quote what they actually say before writing "the authors suggest" or "the
   intended reading is"; a heading such as "Addition and Subtraction" fact set changes what the
-  likely intent is. Read every listed variation, not only the one you are studying.
+  likely intent is. Check variations that could change the claim, and name the one modeled.
 - Settle each ambiguous rule with a test case that pins the behavior down, the way Wordle's
   reply for a guess with repeated letters is fixed by one example (Norvig's Jotto notebook).
+- Specify the objective and the information available at each decision. Maximizing score,
+  maximizing win probability and guaranteeing an outcome can require different moves. Fix the
+  opponents and tie rule before comparing policies.
+- Trace the last few turns of a proposed tactic. Record whose turn it is, what they can
+  see, which action draws a card and when the game ends. A legal move can arrive too late
+  to convey useful information.
 - Variations that add jokers or wild cards often reduce to the base game: look for a one-line
   rescue (for make-a-target games, a wild card worth target minus the alternating sum of the
   other cards, sorted, always lies in range), then the stuck count is the base count over a
@@ -29,8 +35,8 @@ other kinds of games needed, and section 10 the mistakes made along the way.
 
 - Follow the evidence order in the root guide. An independent evaluator catches invalid witnesses; a coverage check catches omitted cases. Test a deliberately corrupted witness with optimized Python.
 
-- Solve the general problem first (every value a multiset of cards can make, as in Norvig's
-  Countdown notebook), so each specific question becomes a lookup.
+- For related arithmetic questions, compute the values that each multiset can make once
+  and reuse them. Estimate memory before choosing this over target-directed search.
 - Look at a small slice by hand before the full enumeration (a few dozen deals, every k-th
   pattern), and print it.
 - Enumerate value patterns (multisets of values), not ordered deals, and weight each pattern by the
@@ -40,8 +46,9 @@ other kinds of games needed, and section 10 the mistakes made along the way.
 - Use target-directed search (split into a small part A, list A's values, ask whether the rest
   makes the missing value) instead of full value-set enumeration, which runs out of memory around
   seven or eight cards.
-- Keep at least two independently written engines and require agreement. Validate the engine on
-  published counts (24 game: 1,362 of 1,820 hands; Make 10: 552 of 715 four-digit sets).
+- Check with an independent method. A second solver can use a smaller domain; a witness
+  checker verifies feasibility but cannot establish optimality or coverage by itself.
+  Match rules and inclusion criteria before comparing a published count.
 - Label exact numbers and simulated ones (sample size and interval) everywhere.
 - Recheck any floating-point result near the target exactly with `Fraction` before counting it.
 - Define what makes two solutions or deals "different" before counting them, and print that
@@ -97,6 +104,10 @@ other kinds of games needed, and section 10 the mistakes made along the way.
 
 ## 6. Practical play and strategies
 
+- Ask whether the quantity can answer the player's question. A larger count of routes
+  may leave the chance of finding a word unchanged. Extra optional moves cannot worsen
+  an optimum when the rules, opponent and objective are unchanged; a scoring formula
+  that says otherwise needs a counterexample and an explanation.
 - Simulate realistic strategies (greedy pairs first, then arithmetic) and report how often they
   fail on solvable deals; give one concrete trap deal.
 - When the cases can be listed, score a strategy on every case rather than a sample, and
@@ -115,7 +126,6 @@ other kinds of games needed, and section 10 the mistakes made along the way.
 - ruff check and format, pytest smoke tests (a dead deal, a cleared deal with its groups
   re-evaluated, the exception, a slice of freshly generated certificates through the checker).
 - When writing up the result, use `results-readme`. Keep the rules and information assumptions that the solver used.
-- One commit on a feature branch; amend rather than stack while the PR is unpublished.
 - Code a notebook relies on lives in a module that both the notebook and the tests import;
   tests that execute notebook cells break silently when a cell is renamed.
 - A small test for the simulation helpers (a parity deal leaves one card, a deal of pairs
@@ -157,8 +167,14 @@ solver, and compare with the text:
   - Check a second, independently written solver on decks with fewer ranks or suits, where
     brute force decides every deal.
   - A lost deal gets a checkable reason where one exists.
-- **Hidden information, cooperation** (Hanabi): the open-hand optimum on a deal bounds every
-  convention from above, so it is the ceiling to report scores against.
+- **Hidden information, cooperation** (Hanabi): the open-hand optimum bounds the score
+  reachable in that deal. Reaching it may require information no player has.
+  - Distinguish a winning continuation for each deal from one playable policy for all
+    deals. Such a policy must choose the same action distribution after identical
+    observation histories, including clues and previously revealed cards.
+  - For an indistinguishability claim, replay legal histories and compare the deciding
+    player's complete observations. Preserve deck multiplicities and reachable states.
+    State separately any worst-case guarantee and any assumed distribution over worlds.
   - Below the maximum, emit a certificate per deal.
   - Report deals where the solver gave up as undecided, never as lost.
 - **Counting up to symmetry** (Drive Ya Nuts, Spot It):
@@ -172,6 +188,11 @@ solver, and compare with the text:
 - **Termination** (Egyptian Ratscrew, beggar-my-neighbour): detect cycles in the full state.
   Look up current results before claiming an open problem: the beggar-my-neighbour question
   was settled by Casella et al. in 2024.
+  - A cycle proves that one continuation repeats. To prove a position is trapped, check
+    that every permitted random outcome stays in a closed set with no terminal state.
+  - Separate a geometric tail rate from the chance of ending on the next turn. Check
+    periodic classes and compute conditional hazards across a full period before
+    claiming they converge. A rate averaged over six cards can hide alternating hazards.
 - **What can appear at all** (Boggle):
   - A word is possible exactly when its faces can be matched to distinct cubes.
   - Build a witness board for each possible word, and run the solver on it.
@@ -184,7 +205,17 @@ solver, and compare with the text:
 - Task briefs carried errors: a wrong co-author, a wrong parameter value, and "every state
   ends", which is false for Ratscrew. Check a brief's factual claims against primary sources,
   as against any other source.
-- Simulations meant as independent checks shared their seeds, which made them one check. See
-  the `preregistered-experiments` skill.
+- Simulations presented as independent checks shared their seeds. They were dependent
+  checks; see `preregistered-experiments` for paired designs and replication.
 - A guess on Math StackExchange about which symmetries fix a set was wrong, and the exact
   count showed it. A published or posted claim is evidence, not proof.
+
+## Scope and completion
+
+Keep the rules, domain, objective and evidence beside the result. Stop when the claim
+has a proof or checked finite coverage, or when the remaining gap is stated precisely.
+A time limit is a search limit; it supplies no impossibility result.
+
+Use `pytudes-style-analysis` for the exploratory notebook, `mathematical-exposition`
+for presenting the proof, and `results-readme` for the game's entry page. Use
+`preregistered-experiments` when estimating behavior or comparing learned policies.
