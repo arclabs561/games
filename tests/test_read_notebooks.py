@@ -54,11 +54,18 @@ def test_offline_reading_and_return_links(edition):
         ("three-players", "1/7,560"),
         ("shelf-distance", "data:image/svg+xml;base64,"),
         ("sne-ties", "the tenth and eleventh neighbors"),
-        ("som-ties", "the tenth and eleventh neighbors"),
         ("pokemon-usage", "Electric/Flying"),
     ):
         aside = edition.split(f'<aside id="{note}-note">')[1].split("</aside>")[0]
         assert example in aside and f'href="#{note}-reference"' in aside
+    assert 'id="som-ties-reference" href="#sne-ties-note"' in edition
+    shared = edition.split('<aside id="sne-ties-note">')[1].split("</aside>")[0]
+    assert 'href="#som-ties-reference"' in shared
+    assert edition.count("<h2>Equal neighbors should survive a change of row order</h2>") == 1
+    related = edition.split('<section class="related-notes"')[1]
+    assert '<aside id="boggle-note">' in related and '<aside id="pokemon-note">' in related
+    pokemon = edition.split('<article id="pokemon">')[1].split("</article>")[0]
+    assert '<aside id="pokemon-note">' not in pokemon
 
 
 def test_only_table_values_survive_a_rich_output():

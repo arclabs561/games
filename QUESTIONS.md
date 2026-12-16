@@ -104,7 +104,7 @@ Which card is in every broken pair? Find one picture whose removal repairs both 
 
 Card 50 is in all four broken pairs. Only the lightbulb appears in both double matches. Remove it. Now one picture must give card 50 a match with both 51 and 52. The only picture they share is the snowman.
 
-That single change repairs twelve pairs across all 55 cards. Seven had matched twice and five had lost a match. Zoom in on the scan and you can see the carrot nose.
+Checking all 55 transcribed cards shows that this change repairs twelve pairs. Seven had matched twice and five had lost a match. Zoom in on the scan and you can see the carrot nose.
 
 [How many mistakes can the cards correct?](spot_it/results/observed.md#how-many-errors-can-the-deck-correct)
 
@@ -372,7 +372,7 @@ A fair die averages 3½. Each keep gives you a shot at another Yahtzee, but the 
 
 Keep the ones for both. You average 4 + 3½ on the dice, plus a one-in-six chance of 100 extra points. That gives **254.17** in all. Keeping the six gives 6 + 4 × 3½ on average, but you need four more sixes for the bonus. Your average is **250.08**. Only the bonus can get you to 300.
 
-Now suppose you can’t see your opponents’ scores. They play independently for the highest average. Against one, keeping the six wins outright 51.50% of the time, compared with 47.57% for the ones. A miss with the ones leaves you on 236 to 240.
+Now suppose you can’t see your opponents’ scores. Each plays independently to maximize their average score. Using the exact score distribution for that strategy, against one opponent, keeping the six wins outright 51.50% of the time, compared with 47.57% for the ones. A miss with the ones leaves you on 236 to 240.
 
 Against nine opponents a modest score rarely beats everyone. The ones win 7.97% of the time. The six wins just 0.33%.
 

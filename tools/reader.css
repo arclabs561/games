@@ -63,6 +63,8 @@ pre, .scroll, .math.block { max-width: 100%; overflow-x: auto; margin: .65em 0 1
 pre { font-size: .84rem; line-height: 1.52; padding: .9em; background: #f6f7fa; tab-size: 4; }
 pre code { font-size: inherit; }
 .output { border-left: 2px solid #b7c4da; }
+.print-only { display: none; }
+.related-notes { max-width: 40rem; margin: 0 auto 4rem; }
 .math.block { padding: .42em 0; }
 .math.inline { display: inline-block; vertical-align: middle; max-width: 100%; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font: .9rem/1.42 var(--sans); font-variant-numeric: tabular-nums; }
@@ -97,7 +99,9 @@ th { background: #f4f6fa; }
   margin: .62in .64in .64in;
 }
 @media print {
-  .notebooks { page: notebooks; font-size: 10.6pt; line-height: 1.42; }
+  .notebooks { page: notebooks; font-size: 10.6pt; line-height: 1.45; }
+  .notebooks .screen-only { display: none; }
+  .notebooks .print-only { display: block; }
   .notebooks header { padding: 0; }
   .notebooks .mast { padding-bottom: 9pt; }
   .notebooks .mast strong { font-size: 18pt; }
@@ -113,15 +117,17 @@ th { background: #f4f6fa; }
   .notebooks h3 { font-size: 12pt; margin: 14pt 0 7pt; }
   .notebooks p { orphans: 3; widows: 3; }
   .notebooks a { color: inherit; text-decoration-thickness: .4pt; }
-  .notebooks .index { columns: 2; column-gap: 24pt; margin: 0 0 16pt; }
-  .notebooks .index a { font-size: 7.5pt; padding: 2pt 0; break-inside: avoid; }
-  .notebooks details[open] { display: block; margin: 10pt 0 0; break-inside: auto; }
-  .notebooks details[open] > summary { display: block; list-style: none; font: 600 7pt var(--sans); color: #545969; padding: 0 0 4pt; break-after: avoid; }
+  .notebooks .index { columns: 2; column-gap: 24pt; margin: 0 0 14pt; }
+  .notebooks .index a { font-size: 8.5pt; padding: 2pt 0; break-inside: avoid; }
+  .notebooks details[open] { display: block; margin: 7pt 0 0; break-inside: auto; }
+  .notebooks details[open] > summary { display: none; }
   .notebooks details.index > summary { column-span: all; font-size: 8pt; margin-bottom: 4pt; }
-  .notebooks pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; font-size: 7.3pt; line-height: 1.38; padding: 8pt; margin: 0 0 9pt; break-inside: auto; orphans: 3; widows: 3; }
-  .notebooks .output { margin-top: 5pt; background: #fafafa; border-color: #999; }
+  .notebooks pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; font-size: 8pt; line-height: 1.38; padding: 4pt 0; margin: 0 0 7pt; break-inside: auto; orphans: 3; widows: 3; background: none; }
+  .notebooks .output { margin-top: 4pt; padding-left: 8pt; background: none; border-color: #a9a9ad; }
+  .notebooks p:has(+ details), .notebooks p:has(+ .math.block) { break-after: avoid; }
+  .notebooks h1, .notebooks h2, .notebooks h3 { break-inside: avoid; break-after: avoid; }
   .notebooks .scroll { overflow: visible; margin: 8pt 0 12pt; }
-  .notebooks table { font-size: 7.5pt; line-height: 1.3; }
+  .notebooks table { font-size: 8pt; line-height: 1.3; }
   .notebooks th, .notebooks td { padding: 4pt 5pt; white-space: normal; }
   .notebooks thead { display: table-header-group; }
   .notebooks figure { margin: 12pt auto; max-width: 100%; }
@@ -130,4 +136,6 @@ th { background: #f4f6fa; }
   .notebooks .math.inline { overflow: visible; }
   .notebooks aside { margin: 16pt 0; padding: 10pt 0; font-size: 10pt; line-height: 1.4; }
   .notebooks .label { break-after: avoid; }
+  .notebooks .related-notes { break-before: page; max-width: none; margin: 0; }
+  .notebooks .related-notes > h1 { font-size: 25pt; }
 }

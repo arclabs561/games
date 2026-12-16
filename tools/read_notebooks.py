@@ -201,6 +201,9 @@ NOTES = {
     ),
 }
 
+# Cross-game passages belong after the notebooks, away from each chapter's conclusions.
+RELATED_NOTES = {("boggle", "boggle"), ("pokemon", "pokemon")}
+
 
 def equation(content, options):
     return Converter(display="block" if options["display_mode"] else "inline").convert(content)
@@ -310,10 +313,15 @@ def companion(chapter: str, slug: str) -> str:
     if slug == "pokemon":
         body += "\n" + src[src.index("## Data") : src.index("## Sources")]
     content = excerpt(body, path, slug)
+    back = f'<a class="return" href="#{slug}-reference">↑ Return to the passage</a>'
+    if slug == "sne-ties":
+        back = (
+            '<a class="return" href="#sne-ties-reference">Return to t-SNE</a> '
+            '<a class="return" href="#som-ties-reference">Return to the self-organizing map</a>'
+        )
     return (
         f'<aside id="{slug}-note"><div class="label">From {name}</div>'
-        f"<h2>{escape(title)}</h2>{content}"
-        f'<a class="return" href="#{slug}-reference">↑ Return to the passage</a></aside>'
+        f"<h2>{escape(title)}</h2>{content}{back}</aside>"
     )
 
 
@@ -351,8 +359,11 @@ def chapter(study: Study, number: int) -> str:
         link = f'href="{NOTES[slug, note][0]}"'
         if body.count(link) != 1:
             raise ValueError(f"Expected one {link} in {study.path}")
-        body = body.replace(link, f'id="{note}-reference" href="#{note}-note"')
-        body += companion(slug, note)
+        # Both Maps notebooks point to the same passage and it links back to each.
+        target = "sne-ties" if note == "som-ties" else note
+        body = body.replace(link, f'id="{note}-reference" href="#{target}-note"')
+        if target == note and (slug, note) not in RELATED_NOTES:
+            body += companion(slug, note)
     links = "".join(f'<a href="#{anchor}">{escape(title)}</a>' for anchor, title in sections[1:])
     return (
         f'<article id="{slug}"><nav><a href="#contents">↑ Contents</a>'
@@ -380,16 +391,21 @@ def build() -> str:
         for n, s in enumerate(STUDIES, 1)
     )
     articles = "\n".join(chapter(s, n) for n, s in enumerate(STUDIES, 1))
+    related = "".join(companion(*key) for key in NOTES if key in RELATED_NOTES)
     board = svg(ROOT / "boggle/figures/random-board.svg")
     body = f"""<div class="notebooks"><header id="contents">
-<div class="mast"><strong>Games</strong><span>Notebooks</span></div>
+<div class="mast"><strong>Games</strong><span>Notebook reference</span></div>
 <div class="intro"><div><h1>Inside the calculations</h1>
-<p>Choose a game to follow the reasoning from the start, or jump to a particular example. Open a code cell to see how a result was calculated.</p></div>
+<p>Seven notebooks with their complete code, saved results and figures.</p>
+<p class="screen-only">Choose a chapter or jump to an example. Open a code cell to inspect the calculation.</p>
+<p class="print-only">This reference follows the original cell order. Code and saved output appear together. Linked source passages follow the relevant notebook or appear in Related studies.</p></div>
 <a href="#boggle" aria-label="Read Boggle"><img src="{board}" alt="A path spells traveler on a Boggle board."></a></div>
 <nav aria-label="Notebooks" class="list">{rows}</nav>
-<p class="fine">All seven notebooks, their figures and saved results work offline.
+<p class="fine">The calculations, figures and linked study passages are included.
 External references need a connection. Code is for reading only.</p></header>
 {articles}
+<section class="related-notes" id="related-studies"><h1>Related studies</h1>
+<p>Two comparisons linked from the notebooks.</p>{related}</section>
 </div>
 """
     return document("Games · Seven notebooks", body)
