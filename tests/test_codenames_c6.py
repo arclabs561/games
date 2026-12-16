@@ -3,6 +3,7 @@ vectors and a stub in place of the router."""
 
 import json
 import random
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -213,3 +214,24 @@ def test_summary_of_hand_made_boards():
     assert m["is_first"] == 0.5 and m["rank_mean"] == 4 and m["distinct_clues"] == 2
     assert s["oracle_gap"]["strangers"]["mean"] == pytest.approx(1.0)
     assert s["arms"]["uniform"]["strangers"]["mean"] == pytest.approx(0.05)
+
+
+def test_archived_fallbacks_contribute_no_paired_loss():
+    root = Path(__file__).resolve().parents[1] / "codenames/results"
+    result = json.loads((root / "c6.json").read_text())
+    rows = json.loads((root / "c6-boards.json").read_text())["6004"]
+    model = "qwen3.8-27b"
+    fallback = np.array([model in r["fallback"] for r in rows])
+    same_action = np.array([r["actions"][model] == r["actions"]["first"] for r in rows])
+    assert np.all(same_action[fallback])
+    assert fallback.sum() == 114 and same_action.sum() == 116
+    arm = result["seeds"]["6004"]["summary"]["arms"][model]
+    for k, measure in enumerate(c6score.MEASURES):
+        differences = c6score.column(rows, model, k) - c6score.column(rows, "first", k)
+        assert np.all(differences[fallback] == 0)
+        valid_difference = differences[~fallback].mean()
+        assert differences.mean() == pytest.approx((~fallback).mean() * valid_difference)
+        assert round(float(differences.mean()), 4) == arm[f"{measure}_minus_first"]["mean"]
+        assert (
+            round(float(valid_difference), 4) == arm[f"{measure}_minus_first_own_choices"]["mean"]
+        )
