@@ -1,8 +1,8 @@
 # Drive Ya Nuts
 
-The original seven nuts have one solution. But uniqueness is common among solvable sets, and the set with the most solutions has a piece that can never go in the center. Those are different questions, with different explanations.
+Arrange seven numbered hexagons with one in the center and six around it. Turn the pieces until every touching pair of sides has the same number. The original set has one solution. Another set has twenty, yet its piece numbered 1, 2, 3, 4, 5, 6 in order can never be the center. Two neighboring edges explain why.
 
-Read **[Twenty Ways, One Forbidden Center](drive_ya_nuts.pdf)** ([phone edition](drive_ya_nuts-phone.pdf)) for a three-nut challenge, its hand proof, and the counting assumptions behind the results below.
+[Paper](drive_ya_nuts.pdf) · [Phone edition](drive_ya_nuts-phone.pdf)
 
 ![Seven hexagons, one in the center and six around it, each with the numbers 1 to 6 on its sides; every pair of touching sides shows the same number, drawn in the same color.](figures/puzzle.svg)
 

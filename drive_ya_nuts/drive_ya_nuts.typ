@@ -32,7 +32,7 @@
 } else {
   align(center, text(18pt, weight: "bold")[Twenty Ways, One Forbidden Center])
 }
-#align(center, emph[What a seven-piece puzzle lets us count, and what it does not.])
+#align(center, emph[Drive Ya Nuts])
 
 = Seven nuts
 
@@ -191,7 +191,7 @@ Why can't a puzzle have twenty-one solutions? The two forbidden corners restrict
 
 = Sources and provenance
 
-The first solver commit in November 2016 already asks for the distribution and includes the seven-hexagon sketch. The complete distinct-piece enumeration arrived in November 2026. Asking the question, finding a method and finishing its calculation are separate accomplishments.
+The first solver commit in November 2016 already asks for the distribution and includes the seven-hexagon sketch. The complete distinct-piece enumeration arrived in November 2026.
 
 - Stan Isaacs, #link("http://www.math.rwth-aachen.de/~Martin.Schoenert/Cube-Lovers/Stan_Isaacs__drive_ya_nuts.html")[Drive Ya Nuts], Cube Lovers. Source of the original piece orders.
 - Jaap Scherphuis, #link("http://www.jaapsch.net/puzzles/circus.htm")[Circus Seven / Drive Ya Nuts]. The physical puzzle and relatives.

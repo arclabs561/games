@@ -145,7 +145,7 @@
 
 #shared(readme, "summary")
 
-*How to read this.* Sections #ref(<sec-game>, supplement: none) to #ref(<sec-bayes>, supplement: none) set up the game and give the coin-flip answer, and need only arithmetic, as do the match formats and ratings of Sections #ref(<sec-formats>, supplement: none) and #ref(<sec-elo>, supplement: none). Sections #ref(<sec-billiard>, supplement: none) to #ref(<sec-wald>, supplement: none) prove why the answers hold and what happens when the friends stop whenever they like. @sec-model asks what the model leaves out, and Sections #ref(<sec-relatives>, supplement: none) to #ref(<sec-open>, supplement: none) give relatives, checks and open questions. Boxes marked #tag("IDEA", orange) explain a tool the first time it is used. Boxes marked #tag("TRY IT", slate) are puzzles to try before reading on, with answers and the source of each puzzle in @app-answers. Each puzzle is rated on the scale of Knuth's _Art of Computer Programming_ @knuth: 00 is immediate, 10 takes a minute, 20 about a quarter of an hour and 30 a few hours, and $triangle.filled.r$ marks the one most worth doing. It is fine to skip any proof, or to stop anywhere. Words and symbols, with how to read them aloud, are listed in @app-words. In every figure, blue marks the uniform prior and its 95% rule, green the Bayes factor rule, red a rule of the form "play until someone leads by $c$", purple a skeptical prior and black dashes the Jeffreys prior; grey is neutral.
+Start with six wins in ten games. We will calculate what that record says, then see what changes when the players choose when to stop. The exercises have answers in @app-answers.
 
 Every number is exact, computed with fractions or whole numbers, unless it is marked as floating point or simulated.
 
@@ -153,7 +153,7 @@ Every number is exact, computed with fractions or whole numbers, unless it is ma
 
 In Peggle a ball is shot from the top of a board of pegs, and the aim is to clear the orange ones. In the duel mode of Peggle Deluxe @readme, "two players take turns shooting the ball" on the same board. Each starts with six balls. A shot that hits no orange peg costs the shooter 25% of their score, and a ball caught in the Free Ball Bucket earns points instead of a free ball. The duel ends when someone clears the last orange peg, which sets off a bonus round called Extreme Fever, or when both players run out of balls. "The player with the most points at the end of the game wins." Hitting a green peg gives the shooter's Peggle Master a special power; in a duel only one green peg is on the board at a time @wiki. Peggle 2 lets the host choose the number of rounds and green pegs @windowscentral. The rules sheet does not say who shoots first, or what happens if the scores are equal; this note ignores ties.
 
-So a duel always has a winner, as do chess without draws and most racket sports. The model for the rest of the note is the simplest one.
+We model each duel as one win or one loss.
 
 *The model.* The other player wins a game with chance $1 - p$, so the first player is better when $p > 1 - p$. These are the rules as modeled:
 
@@ -292,7 +292,7 @@ The coin-flip identity looks like an accident of algebra. It is not. Bayes @baye
   caption: [Eleven random points on $[0, 1]$. The blue one is $p$; the other ten are games, won when they fall left of $p$. Six wins put $p$ seventh from the left, so $p > 1 slash 2$ exactly when at most six of all eleven points fall left of the dashed line.],
 ) <fig-billiard>
 
-The proof is a bijection in disguise: the same eleven points are read once as a prior and a record, and once as eleven coin flips. Nothing was computed. The integral of @sec-bayes is the probability of one event, and the coin flips are the same event seen from the dashed line.
+The same eleven points describe the unknown win rate and the ten-game record. Count how many fall left of the dashed line, and they give the fair-coin calculation. That is why the integral in @sec-bayes equals a binomial probability.
 
 #tryit("10")[Use the identity to find the chance of being the better player after two wins in two games, and after one win in two games.]
 
@@ -790,7 +790,7 @@ Every claim in this note is known in one of four ways (@tab-status).
 #shared(readme, "open")
 
 // ---------- appendices ----------
-#pagebreak(weak: true)
+
 #show figure.where(kind: table): set text(size: 10pt)
 #counter(heading).update(0)
 #set heading(hanging-indent: 0pt)
@@ -808,7 +808,7 @@ Each answer gives the puzzle's rating and its source; "new" marks a puzzle made 
 
 *A 200-point gap (@sec-elo), rated 05.* $1 slash (1 + 0.316) approx #fix(R.elo.rows.at(2).at(1), 3)$. _Source:_ new, on Elo's formula @elo.
 
-*Who shoots first (@sec-model), rated 15.* More streaky. With an edge $e$ above one half for the first shooter, each duel repeats the last winner with chance $e$, while fair coin flips repeat with chance one half. Longer streaks make one player look better than they are, which is why the "winner" rows of @tab-shooter are so high. _Source:_ new.
+*Who shoots first (@sec-model), rated 15.* More streaky. If the first shooter wins with chance $e > 1/2$, each duel repeats the last winner with chance $e$. For $e = 0.7$, the last winner wins the next three games with chance $0.7^3 = 0.343$, compared with $0.5^3 = 0.125$ for fair independent games. Longer streaks make one player look better than they are, which is why the "winner" rows of @tab-shooter are so high. _Source:_ new.
 
 = Words and symbols <app-words>
 

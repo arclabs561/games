@@ -2,6 +2,8 @@
 
 <!-- shared:summary -->
 
+I won more rounds than I lost against a friend and jokingly claimed that I was clearly better. How long would we need to play to justify the claim?
+
 You beat a friend at Peggle six games out of ten. What are the chances you’re the better player? Suppose each duel is independent and your chance of winning stays the same. If you start out treating every win rate from 0% to 100% as equally plausible, those six wins give you about a 72.6% chance of being better. The exact answer under that uniform prior is 743/1024.
 
 What if you keep playing until one of you is 95% sure? Between two evenly matched players, the chance that either player reaches that threshold within 100 games is 52.8%.
@@ -12,7 +14,7 @@ What if you keep playing until one of you is 95% sure? Between two evenly matche
 
 *Six wins in ten games, and what they say about the winner's chance p of winning a game. The shaded area is the chance that the winner is the better player.*
 
-The analysis is written up in [`peggle.pdf`](peggle.pdf), with a narrow edition for phones in [`peggle-phone.pdf`](peggle-phone.pdf). It has a reading guide, puzzles and a glossary. Its sections "The Bayesian answer" and "Why coin flips: Bayes's billiard table" give and prove the coin-flip answer, and "Which prior?" compares the three priors. "Playing until someone is sure", "A verdict that is safe for equal players" and "Wald's test" cover stopping rules; "Match formats", "Ratings" and "When the chances are not constant" cover best-of-n matches, Elo gaps, the first shooter's edge and players who improve.
+[Paper](peggle.pdf) · [Phone edition](peggle-phone.pdf)
 
 ## What would a skill claim need?
 

@@ -336,7 +336,7 @@ def test_note_quotes_the_results():
     assert n.count("[1; 3; 8; 20; 34][1; 10; 120; 1,540; 7,140]") == 1
     assert c["tetrahedral48"] == 19600 and c["oblong_ridge"] == [1, 6, 49]
     assert n.count("$196 = 14^2$") == 1 and n.count('$"99,225" = 315^2$') == 1
-    assert f'$10^"{report.FULL["digits"]:,}"$' in n and "7 in 12" in n and "$10^18$" in n
+    assert f'$10^"{report.FULL["digits"]:,}"$' in n and "$7 slash 12$" in n and "$10^18$" in n
     assert c["oblong_100"] == [[1, 100], [4, 11], [5, 8]] and "five rows of 8" in n
     assert c["contacts"]["3"][0] == 36 and "= 36$ touching pairs" in n
     assert c["runs_of_25"] == [0]

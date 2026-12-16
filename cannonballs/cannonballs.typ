@@ -225,9 +225,9 @@
 
 Cannonballs used to be stored in piles. A *square pile* has one ball on top, four under it, then nine, and so on: each layer is a square, one ball wider than the layer above. A pile of 24 layers holds 4,900 balls, and 4,900 balls can also be laid out flat as a square, 70 by 70. No other square pile can do this, except the pile of one ball. This was guessed in 1875 and proved in 1918.
 
-This note counts the balls in piles of every common shape and explains why each count has the formula it has. It then asks which piles hold a square number of balls, and how many pairs of balls touch. Most of the answers are classical, and the note says where each comes from. It writes out a short proof, from a theorem of Euler, that the single ball is also the only square pile that holds a cube number of balls. It proves an elementary rule for which widths of an oblong pile allow a square number of balls: 7 in 12 of them in the long run, and never 2 or 3. We did not find that rule in the sources we read. For oblong piles of a fixed shape it lists the squares exactly, with a computer algebra system, for the bases $a$ by $a + c$ with $c$ up to 20. The counts of touching pairs turn out to be sequences already in the OEIS, the online encyclopedia of integer sequences. A computer search below #ialt("10 to the power 10,000", $10^"10,000"$) layers finds no square pile other than those of 1 and 24 layers that holds a square number of balls. It adds nothing to Watson's proof; it is there to check the code and the method.
+A square pile four layers high holds $1 + 4 + 9 + 16 = 30$ balls. It cannot make a flat square. The pile with 24 layers can. We will count the smaller piles first, then see why the search for another square leads to equations with infinitely many candidates. The last step of Watson's proof is cited in @sec-why-24. For oblong piles, @sec-oblong-sq gives a complete test for which widths permit a square.
 
-*How to read this.* Sections #ref(<sec-flat>, supplement: none) to #ref(<sec-puzzles>, supplement: none) tell the story with pictures and arithmetic, and a parent and child can read them together. Sections #ref(<sec-proofs>, supplement: none) to #ref(<sec-touch>, supplement: none) prove the claims. Sections #ref(<sec-relatives>, supplement: none) to #ref(<sec-check>, supplement: none) set the piles beside their relatives, list open questions and say how everything was checked. Boxes marked #text(size: 8.5pt, weight: "bold", fill: orange.darken(35%), tracking: 0.04em)[IDEA] explain a tool the first time it is used. Boxes marked #text(size: 8.5pt, weight: "bold", fill: slate.darken(35%), tracking: 0.04em)[TRY IT] are puzzles to try before reading on, with answers in @app-answers. It is fine to skip a proof, or to stop anywhere.
+Try the puzzles as they appear. Their answers are in @app-answers.
 
 #figure(
   {
@@ -584,7 +584,7 @@ Write $T(n)$, $"Te"(n)$ and $P(n)$ for the balls in a triangle of side $n$, a te
   Layer $h$ from the bottom ($h = 0, dots, a - 1$) has $(a - h)(b - h)$ balls. Raising $b$ by one adds $a - h$ balls to layer $h$, in all $a + (a - 1) + dots.c + 1 = T(a)$. Since $B(a, a) = P(a)$, we get $B(a, b) = P(a) + (b - a) T(a)$, which simplifies to the formula.
 ]
 
-= Why only 1 and 24 <sec-why-24>
+= Reducing the cannonball problem <sec-why-24>
 
 This section explains how the proofs of @thm-watson go, proves the first steps, and describes the search. The last step, that two particular sequences of numbers never meet again, is where the real difficulty lies. That step is taken from the published proofs and not reproduced.
 

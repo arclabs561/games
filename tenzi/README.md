@@ -2,7 +2,7 @@
 
 <!-- shared:summary -->
 
-You keep four sixes. On the next roll, five of the other dice come up twos. Switch to twos. In ten-die Tenzi, switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. For any number of fair dice with the same number of faces, keeping the largest group gives the best chance of finishing by every deadline under the one-face rule.
+Roll ten dice until they all match. You keep four sixes, then roll five twos among the other six dice. Switching to twos leaves five matches. If inspecting and moving dice takes no extra time, switch. In ten-die Tenzi, switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. For any number of fair dice with the same number of faces, keeping the largest group gives the best chance of finishing by every deadline under the one-face rule.
 
 <!-- /shared -->
 
@@ -10,13 +10,13 @@ You keep four sixes. On the next roll, five of the other dice come up twos. Swit
 
 *The first two turns of a seeded game. Shaded dice show the kept face and stay put; the rest are rolled again.*
 
-The analysis is written up in [`tenzi.pdf`](tenzi.pdf), with a narrow edition for phones in [`tenzi-phone.pdf`](tenzi-phone.pdf). Its section "A formula good to ten decimals" explains why H₁₀ / ln(6/5) + 1/2 is so close to the mean with the face named first, and compares the distribution with the MathFest slides of Bacinski and Pennings. "The race" has the race of 2 to 30 players against the slides, "The best strategy" the decision process, and "Is switching also best in a race?" the proofs for every deadline.
+[Paper](tenzi.pdf) · [Phone edition](tenzi-phone.pdf)
 
 ## Does switching save time?
 
 The roll count assumes that inspecting and moving dice take no extra time. Let F be the fixed-face mean and S the switching mean in `results.json`. If a roll takes t seconds either way and switching adds a total of h seconds per game, switching is faster on average only when h < (F − S)t. If instead every roll takes a factor 1 + d longer while watching for switches, the condition is d < F/S − 1. The stored means give F − S ≈ 0.054 rolls and F/S − 1 ≈ 0.00354: about 0.35% extra time per roll cancels the gain. These compare mean completion times, not the chance of winning a race.
 
-Time both strategies for the same player, alternate their order, and record scanning and moving separately. Until that comparison is measured, the smaller roll count supports a conditional time saving. The [manufacturer's rules](https://ilovetenzi.com/rules/) start everyone together only on the first roll; the lockstep race below is a different timing model.
+We have not timed how long a player takes to notice and make a switch. The [manufacturer's rules](https://ilovetenzi.com/rules/) start everyone together only on the first roll; the lockstep race below is a different timing model.
 
 ## Can a tiny speed gain win extra games?
 

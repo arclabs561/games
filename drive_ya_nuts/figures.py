@@ -207,15 +207,17 @@ def distribution() -> str:
     return svg.render()
 
 
-def center_obstruction() -> str:
-    """Two center matches force a mismatch between their neighboring outer nuts."""
+def center_obstruction(*, question: bool = False) -> str:
+    """Draw the corner as a puzzle or show one failed placement."""
     from drive_ya_nuts.twenty import NUTS
 
     svg = Svg(
         420,
         280,
-        "A forbidden center",
-        "A faces B at 3 and C at 4. B and C meet at 2 and 5, which do not match.",
+        "A corner to fill" if question else "A forbidden center",
+        "The spaces touching 3 and 4 must also match each other."
+        if question
+        else "A faces B at 3 and C at 4. B and C meet at 2 and 5, which do not match.",
     )
     radius, cx, cy = 62, 250, 140
     placed = [("A", NUTS[0], 0, cx, cy, {2, 3}, set())]
@@ -235,14 +237,18 @@ def center_obstruction() -> str:
             for i in range(6)
         )
         svg.add("polygon", points=points, fill="#ffffff", stroke=GRID, stroke_width=2)
-        svg.text(x, y + 5, name, 17, text_anchor="middle", font_weight="bold")
+        blank = question and name != "A"
+        if not blank:
+            svg.text(x, y + 5, name, 17, text_anchor="middle", font_weight="bold")
         for side in range(6):
+            if blank and side not in matched | failed:
+                continue
             angle = math.radians(30 + 60 * side)
             color = ORANGE if side in failed else BLUE if side in matched else MUTED
             svg.text(
                 x + 41 * math.cos(angle),
                 y - 41 * math.sin(angle) + 5,
-                str(edge(order, turn, side)),
+                "?" if blank and side in failed else str(edge(order, turn, side)),
                 18,
                 text_anchor="middle",
                 fill=color,
@@ -257,13 +263,20 @@ def center_obstruction() -> str:
         stroke_width=3,
         stroke_dasharray="4 3",
     )
+    if question:
+        return svg.render()
     svg.text(20, 137, "2 ≠ 5", 17, fill=ORANGE)
     svg.add("line", x1=72, y1=133, x2=116, y2=139, stroke=ORANGE, stroke_width=1)
     svg.text(210, 257, "The center matches; its neighbors cannot.", 14, text_anchor="middle")
     return svg.render()
 
 
-FIGURES = {"puzzle": puzzle, "distribution": distribution, "center-obstruction": center_obstruction}
+FIGURES = {
+    "puzzle": puzzle,
+    "distribution": distribution,
+    "corner": lambda: center_obstruction(question=True),
+    "center-obstruction": center_obstruction,
+}
 
 
 def main() -> None:

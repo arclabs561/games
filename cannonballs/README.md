@@ -2,7 +2,7 @@
 
 <!-- shared:summary -->
 
-Spread out a square pile of 24 layers and the 4,900 cannonballs make a flat square, 70 on a side. Watson proved in 1918 that the only other square pile you can lay out this way is a single ball. A search below 10<sup>10,000</sup> layers recovers both.
+Spread out a square pile of 24 layers and the 4,900 cannonballs make a flat square, 70 on a side. Watson proved in 1918 that the only other square pile you can lay out this way is a single ball.
 
 <!-- /shared -->
 
@@ -10,7 +10,9 @@ Spread out a square pile of 24 layers and the 4,900 cannonballs make a flat squa
 
 The same 4,900 balls, stacked as a square pile of 24 layers and laid flat as a square of 70 by 70.
 
-The write-up is [`cannonballs.pdf`](cannonballs.pdf), with a narrow edition for phones in [`cannonballs-phone.pdf`](cannonballs-phone.pdf). It is meant for a parent and a young child to read together. Its first six sections use only pictures and arithmetic, and the rest proves each claim. Lucas's problem asks which square piles hold a square number of balls. The section "Why only 1 and 24" proves the first steps of its solution, with its six cases and the walk along two Pell equations. The section "Oblong piles that are squares" proves the rule for oblong piles.
+[Paper](cannonballs.pdf) · [Phone edition](cannonballs-phone.pdf)
+
+The pictures explain the counting formulas. The paper reduces Lucas's problem to two Pell equations and cites the published proofs for the final step. Its test for which oblong widths permit a square is proved in full.
 
 ## Piles as modeled
 

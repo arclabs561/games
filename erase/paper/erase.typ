@@ -293,7 +293,7 @@
 
 = The game <sec-game>
 
-Your score in Erase is the number of cards you have left. Could everyone always score zero? Try the deal on the classroom sheet, Game 9 in _Math Fact Fluency_ by Jennifer Bay-Williams and Gina Kling.
+Your score in Erase is the number of cards you have left. Could everyone always score zero? Try the deal in the companion instructions for Game 9 of _Math Fact Fluency_ by Jennifer Bay-Williams and Gina Kling. Those instructions add shared center cards and score the number left. The original teacher page uses seven dice or cards without a center and scores the sum left.
 
 You hold the seven white cards. The four blue center cards can be used again.
 
@@ -444,7 +444,7 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 *If your table plays differently.* House rules vary, and the sheet leaves several points open. @tab-house collects what each choice changes.
 
 
-*Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The loss on the last center match shows how actual scores can differ. The authors' teacher page says that scoring is de-emphasized and that thinking strategies come first. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
+*Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The loss on the last center match shows how actual scores can differ. The authors' teacher materials emphasize explaining combinations of ten and missing addends, and de-emphasize scoring. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
 
 #figure(
   // on a phone a float landed inside the first sentence of the next section
@@ -645,12 +645,30 @@ Which moduli need trying? Five suffice, and each of the five is needed.
 
 #figure(
   alt: "A funnel from every modulus of at least 2 down to the five moduli 3, 4, 6, 7 and 9. Step one removes 2, 5 and 10, which divide 10. Step two removes 11 and above, where only 0 is silent. Step three removes 8, because 4 catches whatever 8 catches.",
-  diagram(
+  if phone { diagram(
+    spacing: (0mm, 3mm), edge-stroke: 0.8pt, mark-scale: 70%,
+    blob((0, 0), [every modulus $m >= 2$], width: 66mm, name: <p0>),
+    blob((0, 2), [$3, 4, 6, 7, 8, 9, 11, 12, dots$], width: 66mm, name: <p1>),
+    blob((0, 4), [$3, 4, 6, 7, 8, 9$], width: 66mm, name: <p2>),
+    blob((0, 6), [*$3, 4, 6, 7, 9$* \ each one needed], tint: blue, width: 66mm, name: <p3>),
+    ..range(3).map(k => (
+      node((0, 2 * k + 1), box(width: 76mm, align(center, {
+        set par(justify: false, leading: 0.35em)
+        text(10pt, hyphenate: false, (
+          [Remove *2, 5, 10*. They divide 10, so the target remainder 0 is always reachable.],
+          [Remove *11 and above*. Only 0 is silent, so a seven-card hand has too many loud cards.],
+          [Remove *8*. Every deal it catches is already caught by 4.],
+        ).at(k))
+      })), stroke: none, name: label("reason" + str(k))),
+      edge(label("p" + str(k)), label("reason" + str(k)), "-"),
+      edge(label("reason" + str(k)), label("p" + str(k + 1)), "-|>"),
+    )).flatten(),
+  ) } else { diagram(
     spacing: (10mm, 9mm), edge-stroke: 0.8pt, mark-scale: 70%,
     blob((0, 0), [every modulus $m >= 2$], width: 46mm, name: <s0>),
     blob((0, 1), [$3, 4, 6, 7, 8, 9, 11, 12, dots$], width: 46mm, name: <s1>),
     blob((0, 2), [$3, 4, 6, 7, 8, 9$], width: 46mm, name: <s2>),
-    blob((0, 3), [*$3, 4, 6, 7, 9$* \ #text(8pt)[each one needed]], tint: green, width: 46mm, name: <s3>),
+    blob((0, 3), [*$3, 4, 6, 7, 9$* \ #text(8pt)[each one needed]], tint: blue, width: 46mm, name: <s3>),
     edge(<s0>, <s1>, "-|>"), edge(<s1>, <s2>, "-|>"), edge(<s2>, <s3>, "-|>"),
     ..range(3).map(k => (
       blob((1.6, k + 0.5), ([$2, 5, 10$], [$11, 12, dots$], [$8$]).at(k), width: 20mm),
@@ -660,8 +678,9 @@ Which moduli need trying? Five suffice, and each of the five is needed.
         [whatever it catches, 4 already catches]).at(k)) })), stroke: none),
       edge((0, k + 0.5), (1.6, k + 0.5), "-|>", stroke: luma(55%)),
     )).flatten(),
-  ),
-  caption: [The proof of @thm-five. Read down the left column: each box on the right removes some moduli, for the reason beside it, until five are left.],
+  ) },
+  caption: if phone { [The proof of @thm-five. Read down the page. Each step removes some moduli until five are left.] }
+    else { [The proof of @thm-five. Read down the left column: each box on the right removes some moduli, for the reason beside it, until five are left.] },
 ) <fig-funnel>
 
 #proof[
@@ -816,7 +835,7 @@ The proof for the hand with three 1s and four 0s borrows a classic argument.
   The center card $c$ is not a 10, so by @thm-zero it is enough to show that no part of ${1, 1, 1, c}$ makes 10. Take an expression over such a part and replace $c$ by $1 + dots.c + 1$, with $c$ ones. The value is unchanged, and the expression now uses at most six 1s. By @lem-size, the absolute value of its value is at most what the same expression gives with every $-$ replaced by $+$, which leaves only $+$ and $times$. So it is enough to know that six 1s, combined with $+$ and $times$, reach at most $(1+1+1) times (1+1+1) = 9$. This bound is a small case of a result of Selfridge, reported by Guy (1986): with $+$ and $times$, $k$ ones make at most $3^(k\/3)$.
 ]
 
-= Big hands always make 10 <sec-big>
+= Reducing large hands to seven cards <sec-big>
 
 #epigraph[Many hands make light work.][proverb]
 
@@ -847,6 +866,8 @@ The two families from @sec-silent can never make 10, and the next theorem says t
 ] <thm-big>
 
 #proof(title: [Seven-card base and induction])[For seven cards the independent checker covers #fmt(R.certificates.by_size.at("7")) eligible multisets. All but the displayed exception have whole-hand witnesses. The next argument proves its impossibility by hand. The archive retains the eight-card witnesses as a separate check, but the induction no longer needs them.
+
+For example, start with $1,2,3,4,5,6,7,8$. Reserve 1 and 2. Replace the free 3 and 4 by $4-3=1$, leaving $1,1,2,5,6,7,8$. Any expression for these seven cards expands to one for the original eight when we put $4-3$ back. The reservations keep the smaller hand out of the two forbidden families.
 
 Take eight or more cards. Reserve one not divisible by 3. Also reserve one of 2, 6 or 10 if present, otherwise two odd cards. At most three cards are reserved. Keeping them protects us from both modular families.
 
@@ -1133,7 +1154,22 @@ Every claim in this note is known in one of four ways: by a proof written out he
 
 #figure(
   alt: "A map of the proof. Silent cards lead to the congruence test, then to the five moduli, and to the two families. Negatives flip and the wastebasket lead to hands with a 0. The two families, hands with a 0 and big hands lead to the single group theorem, and the single group theorem and the two families lead to the classification. Big hands is checked by computer, and the single group theorem and the classification rest on it.",
-  diagram(
+  kind: image,
+  if phone { text(10.5pt, {
+    set par(leading: 0.35em)
+    grid(
+      columns: (0.42fr, 0.58fr),
+      align: left, inset: (x: 5pt, y: 6pt),
+      stroke: (bottom: 0.4pt + luma(75%)),
+      [*Result*], [*Uses*],
+      [Congruence test \ @thm-test], [Silent cards \ @lem-one, @lem-two],
+      [Two families \ @def-families], [Silent cards \ @lem-one, @lem-two],
+      [Five moduli \ @thm-five], [Congruence test \ @thm-test],
+      [Hands with a 0 \ @thm-zero], [Negatives flip (@lem-flip) and the wastebasket (@lem-waste)],
+      [*Single group* \ @thm-single], [Two families, hands with a 0, and *big hands* (@thm-big)],
+      [*Classification* \ @thm-class], [Two families and the single-group theorem],
+    )
+  }) } else { diagram(
     spacing: (5mm, 8.5mm), edge-stroke: 0.9pt, mark-scale: 70%, edge-corner-radius: 8pt,
     blob((0, 0), [silent cards \ #text(8pt)[@lem-one, @lem-two]], tint: green, name: <sil>),
     blob((1.5, 0), [negatives flip \ #text(8pt)[@lem-flip]], tint: green, name: <flip>),
@@ -1158,8 +1194,9 @@ Every claim in this note is known in one of four ways: by a proof written out he
       carry(<big>, <single>, purple)
       carry(<single>, <class>, purple)
     },
-  ),
-  caption: [The map of the proof. Green boxes with solid borders are proved by hand; purple boxes with dashed borders use the case-checked @thm-big. Arrows carry silent cards and the families (green), the wastebasket (grey) or big hands (purple). @thm-any, for groups that may use any number of center cards, rests on the families, the wastebasket and @thm-big.],
+  ) },
+  caption: if phone { [The dependencies of the proof. The first four rows are proved by hand. The last two use the computer-checked big-hands result (@thm-big). @thm-any, for groups that may use any number of center cards, also uses the families, the wastebasket and @thm-big.] }
+    else { [The map of the proof. Green boxes with solid borders are proved by hand; purple boxes with dashed borders use the case-checked @thm-big. Arrows carry silent cards and the families (green), the wastebasket (grey) or big hands (purple). @thm-any, for groups that may use any number of center cards, rests on the families, the wastebasket and @thm-big.] },
 ) <fig-map>
 
 *Certificates for @thm-big.* The search emits one expression per eligible hand at sizes seven and eight. The checker enumerates the cases independently and parses expressions with Python’s own parser. It accepts only card values and the three operations. @lst-check shows the actual check on the value and leaves. The checker also rejects missing cases and duplicate records.

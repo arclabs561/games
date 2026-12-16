@@ -91,7 +91,7 @@ In *Tenzi* each player has ten dice. Everyone rolls at once; then each player ke
 
 = Two strategies
 
-The obvious plan is to keep whichever face came up most often. Call the number of dice showing the chosen face the *matched* count, $m$. The note compares the following ways to play.
+Keep whichever face came up most often. Call the number of dice showing the chosen face the *matched* count, $m$. The note compares the following ways to play.
 
 #shared(readme, "rules")
 
@@ -117,30 +117,35 @@ Finishing on the first roll needs all ten dice to agree. For one face that happe
 With $m$ dice matched, a turn rerolls the other $10 - m$, and each of them shows the chosen face with chance $1 slash 6$. So the count goes up by a binomial number, $"Bin"(10 - m, 1 slash 6)$, and nothing else about the past matters. The chance that a turn adds nothing is $(5 slash 6)^(10 - m)$, which grows as the game goes on: with nine dice matched, five turns in six are wasted.
 
 #figure(
+  alt: "With eight dice matched before the roll, the next count is eight with probability 25/36, nine with probability 10/36, or ten with probability 1/36.",
   visb(fitw(fletcher.diagram(
-    spacing: if phone { (2.2mm, 5mm) } else { (5.5mm, 5mm) },
+    spacing: (25mm, 10mm),
     node-stroke: 0.6pt,
-    for m in range(2, 11) {
-      node((m - 2, 0), [#m], shape: circle, width: 6.5mm, name: label("m" + str(m)))
+    node((0, 1), [8], shape: circle, width: 9mm, name: <before>),
+    for (k, probability) in ([$25 slash 36$], [$10 slash 36$], [$1 slash 36$]).enumerate() {
+      node((1, k), [#(8 + k)], shape: circle, width: 9mm, name: label("after" + str(k)))
+      edge(<before>, label("after" + str(k)), "-|>", label: probability,
+        label-side: center, label-pos: 60%, label-fill: white)
     },
-    for m in range(2, 10) {
-      edge(label("m" + str(m)), label("m" + str(m + 1)), "-|>")
-      edge(label("m" + str(m)), label("m" + str(m)), "-|>", bend: 130deg, loop-angle: 90deg,
-        label: text(7.5pt)[#calc.round(calc.pow(5 / 6, 10 - m) * 100)%], label-side: center)
-    },
-    for m in range(2, 11) {
-      let left = R.turns_left_fixed.at(str(m))
-      node((m - 2, 0.6), text(9pt, if m == 10 { "0" } else { fix(left, 1) }), stroke: none)
-    },
-    node((-1.25, 0), text(9pt)[matched], stroke: none),
-    node((-1.25, 0.6), text(9pt)[turns left], stroke: none),
+    node((0, -0.7), text(10pt)[before the roll], stroke: none),
+    node((1, -0.7), text(10pt)[after the roll], stroke: none),
   ))),
-  caption: [The fixed-face strategy as a chain on the matched count. Each loop is the chance that a turn adds no match, $(5 slash 6)^(10 - m)$. The arrows to the right stand for any gain, since one turn can add several matches. Below each count, the expected number of turns still to come. Exact.],
+  caption: [With eight dice already matched, reroll the other two. Either, both or neither can match.],
 ) <fig-chain>
 
+From eight matches, exactly one of the two dice matches with chance
+$ (1 slash 6)(5 slash 6) + (5 slash 6)(1 slash 6) = 10 slash 36. $
+Either die can be the one that matches. Both match with chance $1 slash 36$, so a turn can skip straight from eight to ten.
+
+#block(breakable: false)[
 The expected turns still to come, $E_m$, satisfy $E_10 = 0$ and
 $ E_m = 1 + sum_(m' > m) P(m -> m') E_(m') + P(m -> m) E_m, $
-which can be solved from $m = 9$ downward. At $m = 9$ only one die is rerolled, and it matches with chance $1 slash 6$, so $E_9 = 6$: on average *the last die alone takes six turns*, about two fifths of the whole game.
+which can be solved from $m = 9$ downward.
+]
+
+At $m = 9$ only one die is rerolled, and it matches with chance $1 slash 6$, so $E_9 = 6$. On average *the last die alone takes six turns*, about two fifths of the whole game.
+
+With eight matches, the recurrence gives $E_8 = (36 + 10 E_9) slash 11 = 96 slash 11$, about #fix(R.turns_left_fixed.at("8"), 2) further turns. Finishing two dice takes less than twice as long as finishing one, because both are rolled together.
 
 = How long a game takes
 
@@ -309,7 +314,7 @@ This works for every target $r$, hence for every increasing payoff on the larges
 
 Allowing mixed keeps changes the argument. With ten six-sided dice, keeping two triples gives a better chance of reaching four on the next roll than keeping one triple. Finishing requires ten, though, and the following smaller class of payoffs suffices.
 
-For $j = 0, dots, 9$ let $h_j(m) = max(m-j, 0)$, where $m$ is the largest group. Every increasing convex payoff on $0, dots, 10$ is a constant plus a nonnegative combination of these functions. The first coefficient is the first increase in the payoff, and the rest are the changes in successive increases. The payoff with no rolls left is $h_9$.
+For $j = 0, dots, 9$ let $h_j(m) = max(m-j, 0)$, where $m$ is the largest group. For example, $h_2$ gives payoffs 0, 0, 1 and 2 to groups of sizes 1, 2, 3 and 4. Every increasing convex payoff on $0, dots, 10$ is a constant plus a nonnegative combination of these functions. The first coefficient is the first increase in the payoff, and the rest are the changes in successive increases. The payoff with no rolls left is $h_9$.
 
 For each $h_j$, `optimal.py` averages the payoff after the next roll using exact fractions. Call the average $F_j(k)$ when keeping $k$ dice of one face, including $k=0$ for a fresh roll and $k=10$ for a finished game. The check gives two facts.
 
@@ -330,7 +335,7 @@ For a payoff $f$ on largest group sizes, write $(P f)(m)$ for its expected value
 
 With ten eight-sided dice, `optimal.py` checks three facts using exact fractions.
 
-+ Each $P h_j$ is increasing and convex. Hence $P$ preserves the cone of increasing convex payoffs.
++ Each $P h_j$ is increasing and convex. The same holds for every nonnegative weighted sum of these functions.
 + For each keep $a$ whose largest group has size $k$, $Q_((k)) b >= Q_a b$. These are the #R.mixed.eight_sided.certificate.last_roll_checks comparisons for the last roll.
 + For each such keep and each hinge, $Q_((k)) P h_j >= Q_a P h_j$. These are the #R.mixed.eight_sided.certificate.action_checks comparisons for two rolls.
 

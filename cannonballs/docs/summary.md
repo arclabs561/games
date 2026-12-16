@@ -1,1 +1,1 @@
-Spread out a square pile of 24 layers and the {{pile24.balls}} cannonballs make a flat square, {{pile24.root}} on a side. Watson proved in 1918 that the only other square pile you can lay out this way is a single ball. A search below 10<sup>{{bounds.digits}}</sup> layers recovers both.
+Spread out a square pile of 24 layers and the {{pile24.balls}} cannonballs make a flat square, {{pile24.root}} on a side. Watson proved in 1918 that the only other square pile you can lay out this way is a single ball.

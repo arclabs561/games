@@ -2,6 +2,8 @@
 
 <!-- shared:summary -->
 
+Erase is a make-ten card game for classrooms, Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling. The companion instructions add four reusable center cards and score the number of cards left. The original teacher page uses seven dice or cards, no center, and scores the sum left. We analyze the companion version here.
+
 Your score in Erase is the number of cards you have left. Could everyone always score zero? Under the printed rules you erase pairs that add to 10. Even with perfect play, 96.02% of deals leave cards behind. Let a player add as many cards as they like and the share drops to 71.10%.
 
 Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. Every other deal can be cleared in one group.
@@ -12,12 +14,10 @@ Now allow subtraction and multiplication too. A zero can take any spare cards wi
 
 *Two deals and what `erase.py` finds for them. The center cards (shaded) can be used again; the hand cards are erased.*
 
-Erase is a make-ten card game for classrooms. It is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling.
-
 [Should I take the obvious pair?](classroom.md) gives the printed-rule strategy,
 a five-round comparison, and the rule change that lets a zero absorb spare cards.
 
-Start with the classroom deal in the [print paper](paper/erase.pdf) or the [phone edition](paper/erase-phone.pdf). “Playing it for real” shows a solvable deal that defeats pairs-first play. “Big hands always make 10” proves the classification from the seven-card base. “Is 10 special?” follows the target experiment to all forty cards. The [shared page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
+[Paper](paper/erase.pdf) · [Phone edition](paper/erase-phone.pdf) · [Earlier editions and changelog](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU)
 
 ## Rules as modeled
 
@@ -84,7 +84,7 @@ The code uses no data files, and no third-party data is committed. The published
 
 ## Sources
 
-- J. Bay-Williams and G. Kling, *Math Fact Fluency* (ASCD, 2019): the game, Game 9.
+- J. Bay-Williams and G. Kling, *Math Fact Fluency* (ASCD, 2019), Game 9. The [companion instructions](https://kcm.nku.edu/mathfactfluency/docs/Games/en-new/Game9-InstructionPage-Erase.pdf) add center cards and change the score. The [teacher page](https://kcm.nku.edu/mathfactfluency/docs/Games/en/MathFactFluency-Game%209-Erase-teacher.pdf) gives the original version and its teaching aims.
 - J.-M. Alliot, ["The (Final) Countdown"](https://arxiv.org/abs/1502.05450) (2015), Section 4.1.1, Table 2: the Countdown counts reproduced in the paper.
 - [4nums.com](https://www.4nums.com/24_game/facts/), [gottfriedville.net](https://gottfriedville.net/games/24/index.shtml) and [puzzletip.com](https://puzzletip.com/24-game-solver/): the 24-game counts for cards 1 to 13 reproduced in the paper. [boergens.de](http://www.boergens.de/make24/trivia/) and [monkeywrench](https://www.wheels.org/monkeywrench/?p=636): the counts for cards 1 to 9 and 1 to 10.
 - The impossible Make 10 puzzles are listed on the Japanese Wikipedia page [テンパズル](https://ja.wikipedia.org/wiki/%E3%83%86%E3%83%B3%E3%83%91%E3%82%BA%E3%83%AB).
