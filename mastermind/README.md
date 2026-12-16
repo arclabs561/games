@@ -79,6 +79,28 @@ The totals match Table 7 of B. Kooi, "Yet another Mastermind strategy", *ICGA Jo
 
 *Two heuristics and the two optimal trees, over all 1,296 codes. Minimax gives up 102 codes solved in four guesses to avoid the 7 codes that need six. The tree that never needs a sixth guess gives up only 3 codes in four, for one guess more in all.*
 
+## A deduction you can use at the table
+
+Suppose `1111` gets no pegs. Color 1 is absent. Now `1222` gets two black pegs and no white pegs. There must be exactly two twos, both among the last three places. The first place cannot be a two, or it would earn a white peg.
+
+```text
+Position       1   2   3   4
+Color 2        ×   ?   ?   ?    exactly two of these three places
+Color 1        ×   ×   ×   ×
+```
+
+This is the opening deduction in Wayne Goddard's [grid strategy](https://people.cs.clemson.edu/~goddard/papers/computerMastermindGrid.pdf), under “Grids” and “Exploratories.” He chooses simple guesses whose replies are easy to record. Continuing his example gives:
+
+| Guess | Black pegs | White pegs | Possible codes left |
+|---|---:|---:|---:|
+| 1111 | 0 | 0 | 625 |
+| 1222 | 2 | 0 | 48 |
+| 3233 | 2 | 0 | 12 |
+| 4424 | 0 | 1 | 4 |
+| 3555 | 0 | 1 | 1 |
+
+The answer is 6232. Entering it takes a sixth guess. The [check](../tests/test_mastermind_hand_deduction.py) filters every code against these replies and verifies the two-twos deduction. It checks this example only. Goddard's full strategy trades guesses for easier bookkeeping. The optimal trees below count guesses without charging for the work between them.
+
 ## What is the best strategy?
 
 The best totals are 5,625 guesses with any worst case and 5,626 with at most five guesses for every code. K. Koyama and T. W. Lai, "An optimal Mastermind strategy", *J. Recreational Mathematics* 25 (1993), found both by exhaustive search. The second uses fewer guesses on average than every row above. Its worst case ties minimax at five guesses and improves on the other rows. `optimal.py` repeats that search and gets the same two numbers:

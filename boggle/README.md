@@ -1,14 +1,14 @@
 # Common Words in Boggle
 
-Put three cubes in a row: **Qu, I, T**. You can spell *quit* with those three cubes. The 2016 notebook missed it, along with every other Q word. The [new notebook](boggle.ipynb) follows the Qu face as one cube and counts its two letters. It reproduces the counts in [Common on the board, rare in English](https://attobop.net/posts/boggle-words/). A word can be easy to roll, worth few points and rare in English. Those are three different things to measure.
-
-It also reproduces the three board scores in Peter Norvig's pytudes [Boggle notebook](https://github.com/norvig/pytudes/blob/main/ipynb/Boggle.ipynb), among them 10,112 points from 2,290 words for Boyan's 5 by 5 board, and shows that no change of one square and no swap of two improves that board. Searches from random boards do better: the best 5 by 5 board found scores 10,397 points from 2,338 words. It is the board Vanderkam (2025) found for ENABLE2K, and it is the best found, not a proved optimum.
+Which words are worth learning for Boggle? **TOE** appears on about one board in five with the New Boggle cubes, more often than any other word in this dictionary. But a familiar word earns nothing if another player finds it too. The [notebook](boggle.ipynb) follows the question in [Common on the board, rare in English](https://attobop.net/posts/boggle-words/) by comparing board frequency, word scores and English frequency. How often people find or cancel a word still needs to be measured.
 
 ![A 4 by 4 Boggle board, I H R E / T Y V L / R A S E / O M N S, with the word "traveler" traced through eight of its cubes.](figures/random-board.svg)
 
 *One shake of the cubes (seed 0), drawn by `figures.py`. The line traces "traveler", the longest of its 183 words.*
 
 The official rules are in Hasbro's [Boggle instructions (PDF)](https://www.hasbro.com/common/instruct/boggle.pdf). Sixteen cubes are shaken into a 4 by 4 grid. A word is a path through neighboring cubes, at least three letters long, that uses no cube twice; the `Qu` face counts as two letters on one cube.
+
+Put **Qu, I, T** in a row and you can spell *quit* with three cubes. The 2016 notebook missed it, along with every other Q word. The current search handles Qu as one face and counts both letters.
 
 ## Results
 
@@ -24,7 +24,7 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 | `perslatgsineters`, the best board for ENABLE2K (Vanderkam, 2025), scores 3,623 points from 1,044 words with `enable1.txt` and 3,625 from 1,045 with ENABLE2K, as he reports. The extra word is *tenge*. | Exact |
 | A shake of the new cubes shows that board, in some orientation, with chance 8 × 1,054,080 / (16! × 6<sup>16</sup>), about 1 in 7.0 × 10<sup>18</sup>. With the classic cubes it is 8 × 221,616 / (16! × 6<sup>16</sup>), about 1 in 3.3 × 10<sup>19</sup>. | Exact, as a permanent of face counts (Ryser's formula) |
 | Replacing one cube by a blank costs from 28 to 45 points on average. The two largest means cannot be ordered by simultaneous paired intervals; the Qu cube has the lowest mean. | Simulated; all 120 comparisons, Bonferroni-adjusted normal intervals |
-| Norvig's three boards score as he reports: 449 points from 252 words, 245 from 125, and Boyan's 5 by 5 board 10,112 from 2,290. | Exact; agrees with a cited source |
+| [Norvig's three boards](https://github.com/norvig/pytudes/blob/main/ipynb/Boggle.ipynb) score as he reports: 449 points from 252 words, 245 from 125, and Boyan's 5 by 5 board 10,112 from 2,290. | Exact; agrees with a cited source |
 | Each of the 625 boards one square away from Boyan's scores less; the best of them 10,046. So the board is a strict local maximum for one-square changes. | Exact, every case |
 | With Big Boggle's minimum of four letters, Boyan's board scores 9,968 from 2,146 words. | Exact |
 | Hill climbing as Norvig describes it, from the board above with seed 1, reaches 3,102 points after 1,000 changes, against 3,623 for the best board. | One seeded run |
@@ -91,7 +91,25 @@ Run `python -m boggle.cube_values` to regenerate [the paired record](results/cub
 
 NET and TEN tie because a path can be read backward. TEA, ATE and EAT each have expected path count 272/945, but their chances of appearing are 17.671650%, 17.253557% and 16.712668%. Reordering the letters preserves the expectation over the 408 directed three-square paths, not the number of boards with at least one path. The notebook derives this distinction, and the exact fractions are in the result file. The simulated 19.1% for TOE, from 15,000 boards, agrees with the exact count.
 
-**Count boards once.** Fix the squares showing T and O. An E completes TOE if it neighbors an O that itself neighbors a T.
+### What should you check after finding TEA?
+
+Try EAT and ATE. They use the same letters, but they need different paths. A straight line of T–E–A spells TEA alone. Put those three cubes in a triangle and all three words become possible.
+
+In the same 15,000 simulated boards, 2,691 contain TEA. Among those boards:
+
+| Also present | Boards | Share, with 95% Wilson interval |
+|---|---:|---:|
+| EAT | 1,865 | 69.3% (67.5% to 71.0%) |
+| ATE | 1,835 | 68.2% (66.4% to 69.9%) |
+| Both | 1,757 | 65.3% (63.5% to 67.1%) |
+
+The [calculation](anagrams.py) uses the notebook's seed, 20161126. Run `python -m boggle.anagrams` to rebuild [the counts](results/anagrams.json). These are opportunities on boards containing TEA. A player may be more likely to notice TEA on some of those boards than others.
+
+In [his account of practicing Boggle](http://thebogglers.blogspot.com/2008/06/my-boggle-strategy-fwiw.html), Al describes learning chains of anagrams and extensions so that one word prompts the next. [scheibo's trainer](https://scheibo.github.io/boggle/about/) records anagrams, suffixes and subwords a player missed after finding related words. That suggests a more personal practice question. Which words do *you* overlook when a familiar word could remind you? The counts above supply possible words. Timed play and opponents' lists would tell us whether looking for them pays.
+
+### Counting boards once
+
+Fix the squares showing T and O. An E completes TOE if it neighbors an O that itself neighbors a T.
 
 Suppose r squares are unoccupied and c of them complete TOE. Placing e copies of E succeeds in exactly
 
