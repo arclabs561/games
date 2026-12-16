@@ -145,7 +145,7 @@
 
 #shared(readme, "summary")
 
-Start with six wins in ten games. We will calculate what that record says, then see what changes when the players choose when to stop. The exercises have answers in @app-answers.
+For the six wins, see @sec-bayes. For the cost of checking after every game, see @sec-stop. If the winner gets the first shot next time, skip to @sec-model. The exercises have answers in @app-answers.
 
 Every number is exact, computed with fractions or whole numbers, unless it is marked as floating point or simulated.
 
@@ -577,13 +577,36 @@ The lead moves one step up or down after each game until it hits a wall at $+c$ 
   For the length, the lead minus $(2p - 1)$ times the number of games played is a fair game, because each game adds $2p - 1$ to the lead on average. Play stops after a number of games $T$ with a finite average, so at the end the lead averages $(2p - 1)$ times the average of $T$. The lead at the end is $+c$ with chance $h(0)$ and $-c$ otherwise, so the average of $T$ is $c (2 h(0) - 1) slash (2p - 1)$, which is the formula. When $p = 1 slash 2$, $h(0) = 1 slash 2$ by symmetry, and the lead squared minus the number of games is a fair game, since each fair step adds 1 to the square on average; at the end the square is $c^2$.
 ]
 
-At $p = 0.55$, $r = 9 slash 11$, the worse player is declared better with chance $9^15 slash (9^15 + 11^15) = #fix(R.wald.worse, 4)$, after #fix(R.wald.games, 1) games on average. A lead of 14 would err #pct(R.wald.lead_14_worse, 1) of the time, so #R.wald.lead is the smallest lead that errs at most 5%. Because the lead moves one game at a time, it lands exactly on $plus.minus 15$, and Wald's approximations, which ignore overshoot, are exact here. `variations.py` checks @prop-ruin a second way that shares nothing with the formulas: it writes the equations for $h(x)$ and the mean length at every lead from $-14$ to 14 and solves them by elimination in fractions, for several $p$ and $c$. The dynamic program with a cap of 1,000 games agrees too (@tab-rules): play beyond the cap can only add to each column.
+At $p = 0.55$, $r = 9 slash 11$, the worse player is declared better with chance $9^15 slash (9^15 + 11^15) approx #fix(R.wald.worse, 4)$, after #fix(R.wald.games, 1) games on average. A lead of 14 would err #pct(R.wald.lead_14_worse, 1) of the time, so #R.wald.lead is the smallest lead that errs at most 5%. Because the lead moves one game at a time, it lands exactly on $plus.minus 15$, and Wald's approximations, which ignore overshoot, are exact here. `variations.py` checks @prop-ruin a second way that shares nothing with the formulas: it writes the equations for $h(x)$ and the mean length at every lead from $-14$ to 14 and solves them by elimination in fractions, for several $p$ and $c$. The dynamic program with a cap of 1,000 games agrees too (@tab-rules): play beyond the cap can only add to each column.
 
-The test is the best of its kind, in a precise sense.
+How much error does this leave us? The difference between #pct(R.wald.worse, 3) and 5% matters.
 
 #theorem(title: [Wald and Wolfowitz @waldwolfowitz])[
-  Suppose that the games are independent with a common chance $p$, and that $p$ is either 0.45 or 0.55. Consider any rule for stopping and declaring a winner whose mean number of games is finite at both values, which declares the worse player better with chance at most #fix(R.wald.worse, 4) when $p = 0.45$ and at most #fix(R.wald.worse, 4) when $p = 0.55$. Then its mean number of games is at least #fix(R.wald.games, 1) at $p = 0.45$, and at least #fix(R.wald.games, 1) at $p = 0.55$.
+  Suppose the games are independent and $p$ is either 0.45 or 0.55. Write $e = 9^15 slash (9^15 + 11^15)$. Consider a rule that declares a winner, has finite mean duration at both values of $p$ and picks the worse player with probability at most $e$ at each. Its mean duration at each value is at least that of playing to a lead of 15, $150 (1 - 2e)$ games.
 ] <thm-ww>
+
+== Can we finish sooner under a 5% limit?
+
+Yes. Toss two fair coins before playing. On two heads, play to a lead of 14. Otherwise play to 15. Weight the two answers from @prop-ruin by one quarter and three quarters. The error is #pct(R.wald.two_heads, 3) and the mean length falls from #fix(R.wald.games, 1) to #fix(R.wald.two_heads_games, 1) games. The theorem still holds. We spent some of the unused error allowance.
+
+*Can the games themselves replace the coins?* Start with a target lead of 15. Lower it to 14 only if the score is tied after two games and again after four. Compare these two openings, with A and B naming the winner of each game.
+
+#align(center)[
+  #table(columns: 3, align: (left, center, center), inset: (x: 6pt, y: 4pt),
+    table.hline(), table.header([Winners], [After two], [Lead needed]),
+    table.hline(stroke: 0.5pt),
+    [A B B A], [1–1], [14],
+    [A A B B], [2–0], [15],
+    table.hline())
+]
+
+Both scores are 2–2. The wins came in a different order, so the targets differ.
+
+Four openings split both pairs. Each has probability $p^2 (1-p)^2$. Because the lead is back at zero, we can reuse the same calculation as for the coins. Replace the weight $1 slash 4$ by $4 p^2 (1-p)^2$. The first four games cost the same either way.
+
+The error becomes #pct(R.wald.two_splits, 3) and the mean falls to #fix(R.wald.two_splits_games, 1) games. Switch on *every* 2–2 tie and six openings qualify. The error rises to #pct(R.wald.any_tie_at_four, 3), over the limit.
+
+== What if the friends are evenly matched?
 
 The 95% rule with $N = 1000$ also needs about #fix(O.posterior.p55.at("1000").at(3), 0) games at $p = 0.55$, but errs #pct(O.posterior.p55.at("1000").at(1), 1) of the time. @thm-ww says nothing about other values of $p$, and Wald's test is not a test of equality: at $p = 1 slash 2$ it declares someone better after #R.wald.equal_games games on average, as it must, since it only chooses between 0.45 and 0.55. Rules that keep the mean length small at every $p$, and so near $p = 1 slash 2$ too, solve the problem of Kiefer and Weiss @kieferweiss, and Weiss @weiss gives a way to compute them for exactly this binomial case. This note does not compute them.
 
@@ -643,7 +666,7 @@ A *best-of-$n$* match, with $n$ odd, is won by whoever first wins $(n + 1) slash
 
 @tab-formats gives the numbers. Best of seven turns a 55% edge into #pct(F.at("best of 7").at(0), 1), and win by two into #pct(F.at("win by 2").at(0), 1), in fewer games. The last column measures amplification near even players: a best-of-$n$ match has slope $n binom(n - 1, (n - 1) slash 2) slash 2^(n - 1)$, which grows like $sqrt(2n slash pi)$, while win by $c$ has slope exactly $c$ and lasts $c^2$ games on average between equal players. The dynamic program of @sec-stop, run with the rule "stop at $(n + 1) slash 2$ wins", reproduces the first two columns exactly for every best-of-$n$ up to 13.
 
-What this says about tournaments is sobering. A best-of-seven final between a 55% player and a 45% player goes to the weaker one #pct(1 - F.at("best of 7").at(0), 1) of the time. For the better player to win 95% of the time, a fixed format needs best of #F.fewest_best_of, and even stopping as soon as it is decided that takes #fix(F.at("best of fewest").at(1), 1) games on average. Win by 15 does as well in #fix(R.wald.games, 1): a lead rule is a best-of-$n$ match that does not waste games on a lopsided score, and @thm-ww says no rule does better. Short matches are good at entertaining and poor at measuring.
+A best-of-seven final between a 55% player and a 45% player goes to the weaker one #pct(1 - F.at("best of 7").at(0), 1) of the time. For the better player to win 95% of the time, a fixed format needs best of #F.fewest_best_of, and even stopping as soon as it is decided that takes #fix(F.at("best of fewest").at(1), 1) games on average. Playing to a lead of 15 takes #fix(R.wald.games, 1) games on average. It can end in fifteen straight wins or go on past the longest possible best-of-#F.fewest_best_of series.
 
 = Ratings: Elo and Bradley–Terry <sec-elo>
 
@@ -744,10 +767,8 @@ The questions here have a long history in statistics.
 
 = How this was checked <sec-check>
 
-Every claim in this note is known in one of four ways (@tab-status).
-
 #figure(
-  placement: auto,
+  placement: none,
   table(
     columns: (auto, 1fr), align: (left, left),
     table.hline(),
@@ -763,20 +784,18 @@ Every claim in this note is known in one of four ways (@tab-status).
   caption: [How each claim is known.],
 ) <tab-status>
 
-@tab-results lists the main results and how each is known. The checks behind them are these.
+#if not phone [@tab-results collects the results and their sources.]
 
 #shared(readme, "checks")
 
-#[
-// on a phone the table may break across pages, and stays where it is introduced
-#show figure: set block(breakable: phone)
+#if not phone [
 #figure(
-  placement: if phone { none } else { auto },
+  placement: auto,
   kind: table,
   caption: [The main results and how each is known. Exact unless marked.],
   [
     #set table.cell(breakable: false)
-    #text(size: if phone { 9pt } else { 10pt }, shared(readme, "results", columns: (1.1fr, 1fr, 1fr)))
+    #text(size: 10pt, shared(readme, "results", columns: (1.1fr, 1fr, 1fr)))
   ],
 ) <tab-results>
 ]

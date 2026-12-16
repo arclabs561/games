@@ -3,6 +3,7 @@
 import json
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
+from itertools import product
 from pathlib import Path
 
 from peggle import peggle
@@ -50,6 +51,34 @@ def test_posterior_slope_beats_the_fitted_one():
 
 FOLDER = Path(peggle.__file__).parent
 COMMITTED = json.loads((FOLDER / "results.json").read_text())
+
+
+def test_shorter_lead_after_two_splits_stays_under_five_percent():
+    """Condition on each four-game opening, starting the walk at the actual lead."""
+    p = Fraction(11, 20)
+    q = 1 - p
+    r = q / p
+    saved = COMMITTED["wald"]
+    for rule in ("two_splits", "any_tie_at_four"):
+        error, games = Fraction(0), Fraction(4)
+        for first, second, third, fourth in product((-1, 1), repeat=4):
+            lead = first + second + third + fourth
+            wins = (4 + lead) // 2
+            weight = p**wins * q ** (4 - wins)
+            shorten = lead == 0 and (rule == "any_tie_at_four" or first != second)
+            target = 14 if shorten else 15
+            # Ruin from this lead. Mean displacement is mean duration times the drift.
+            lose = (r ** (lead + target) - r ** (2 * target)) / (1 - r ** (2 * target))
+            error += weight * lose
+            games += weight * (target * (1 - 2 * lose) - lead) / (p - q)
+        assert float(error) == saved[rule]
+        if rule == "two_splits":
+            assert float(games) == saved["two_splits_games"] < saved["games"]
+            assert error < Fraction(1, 20)
+        else:
+            assert error > Fraction(1, 20)
+    assert saved["worse"] < saved["two_heads"] < 0.05
+    assert saved["two_heads_games"] < saved["games"]
 
 
 def test_results_file_is_current():

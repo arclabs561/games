@@ -246,6 +246,10 @@ def results(quick: bool = False) -> dict:
     bf = stopping.bayes_factor_rule
     lead = stopping.wald_lead()
     worse, games = stopping.lead_exact(P55, lead)
+    short_error, short_games = stopping.lead_exact(P55, lead - 1)
+    # Each opening that returns to a tie after four games has this probability.
+    # Only the remaining games change when we lower the target at a tie.
+    tied_order = (P55 * (1 - P55)) ** 2
     armitage = stopping.armitage_comparison()
     agree = sum(f"{c:.5f}" == f"{p:.5f}" for _, _, p, c in armitage)
     rules = {"posterior": stopping.verdict, "bayes factor": bf}
@@ -299,7 +303,12 @@ def results(quick: bool = False) -> dict:
             "lead": lead,
             "worse": float(worse),
             "games": float(games),
-            "lead_14_worse": float(stopping.lead_exact(P55, lead - 1)[0]),
+            "lead_14_worse": float(short_error),
+            "two_heads": float(worse + (short_error - worse) / 4),
+            "two_heads_games": float(games + (short_games - games) / 4),
+            "two_splits": float(worse + 4 * tied_order * (short_error - worse)),
+            "two_splits_games": float(games + 4 * tied_order * (short_games - games)),
+            "any_tie_at_four": float(worse + 6 * tied_order * (short_error - worse)),
             "equal_games": int(stopping.lead_exact(HALF, lead)[1]),
         },
         "formats": formats(),
