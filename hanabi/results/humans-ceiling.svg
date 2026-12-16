@@ -166,6 +166,6 @@
 <rect x="710" y="89" width="25" height="25" fill="none" stroke="#222" stroke-width="1.6"/>
 <rect x="685" y="114" width="25" height="25" fill="none" stroke="#222" stroke-width="1.6"/>
 <rect x="660" y="139" width="25" height="25" fill="none" stroke="#222" stroke-width="1.6"/>
-<text x="14" y="114.0" text-anchor="middle" transform="rotate(-90 14 114.0)">ceiling of the deal</text>
-<text x="70" y="44" fill="#444">Games counted by ceiling and score. Outlined cells: the team reached the ceiling. Gray: above the ceiling, impossible.</text>
+<text x="14" y="114.0" text-anchor="middle" transform="rotate(-90 14 114.0)">maximum score</text>
+<text x="70" y="44" fill="#444">The solver sees all hands and the draw pile. Outlined cells show teams that reached its maximum. Gray cells are impossible.</text>
 </svg>

@@ -569,11 +569,11 @@ def figure(rows: list[dict]) -> str:
         ]
     out.append(
         f'<text x="14" y="{top + len(ceils) * cell / 2}" text-anchor="middle" '
-        f'transform="rotate(-90 14 {top + len(ceils) * cell / 2})">ceiling of the deal</text>'
+        f'transform="rotate(-90 14 {top + len(ceils) * cell / 2})">maximum score</text>'
     )
     out.append(
-        f'<text x="{left}" y="44" fill="#444">Games counted by ceiling and score. Outlined '
-        "cells: the team reached the ceiling. Gray: above the ceiling, impossible.</text>"
+        f'<text x="{left}" y="44" fill="#444">The solver sees all hands and the draw pile. '
+        "Outlined cells show teams that reached its maximum. Gray cells are impossible.</text>"
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"

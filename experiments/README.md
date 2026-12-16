@@ -36,7 +36,7 @@ Costs are recorded per run. A number from a run that did not happen is never rep
 | C10 | When a hosted language model guesses on each of an embedding giver's legal clues and the giver picks the clue worth most to it, do unseen guessers find more words than with the embedding giver's first choice? | Inference Providers, about $0.50 to $1; cap $1.50 | [C10](plans/C10.md) | done: null; the listener's pick trails the first choice by 0.15 (−0.20 to −0.10) with strangers, and adds −0.02 (−0.03 to 0.001) to a population of six; $0.37 |
 | C11 | Does C10's population pick, which beats the embedding giver's first choice by 0.24 words per turn with embedding strangers, still beat it with language-model guessers of two other families, and with people in a small pilot? | Inference Providers, about $0.25 to $0.50; cap $1; the human pilot is unpaid | [C11](plans/C11.md) | [Replay](../codenames/results/c11.md) on 998 paired boards. P − F was −0.020 (−0.096 to 0.055) under the two language models and 0.242 (0.160 to 0.324) smaller than under potion. Model calls cost $0.21. P − F was −0.200 on the 40 pilot boards. People have yet to play. |
 | H1 | How many Hanabi deals reach 25 with every card visible? Decide the undecided deals and check with a second solver. | CPU (GitHub Actions) | [H1](plans/H1.md) | done (PR #45): 98.6% of two-player deals winnable with every card in view; two solvers agree on 79,396 deals |
-| H2 | How far below the open-game ceiling do hosted language models play, and, at three players, below the hat strategy? | Inference Providers, about $2 to $5 | [H2](plans/H2.md) | done (PR #44): both models far below the ceiling; deduction help shows no effect; three-player part not run |
+| H2 | How far below the open-game ceiling do hosted language models play, and, at three players, below the hat strategy? | Inference Providers, about $2 to $5 | [H2](plans/H2.md) | done (PR #44): both models far below the ceiling. [Deduction help](../hanabi/results/h2.md) changed the gpt-oss-120b score by −0.79 points on 24 paired deals (95% interval −3.71 to +2.25). DeepSeek scored zero either way. Three-player part not run |
 | H3 | In a two-color game, does Qwen3.5-2B trained by self-play score more with partners from other seeds and with a rule-based player? | L40S, about $10.40; cap $13.50 | [H3](plans/H3.md) | proposed, needs approval |
 | H4 | In a two-color game, does an entropy bonus of 0.05 instead of 0.01 make independent PPO policies from different seeds compatible? | L4, about $4.60; cap $6.40 | [H4](plans/H4.md) | done (PR #59): yes, cross-play rises by 1.12 of 10 (0.83 to 1.41), but self-play still leads cross-play by 0.34; $2.21 on an A10G |
 | P1 | Does the type-chart equilibrium predict which types people play? | CPU (GitHub Actions) | [P1](plans/P1.md) | done (PR #47): null; the number of Pokémon per typing predicts use better (Δρ = −0.32, interval −0.56 to −0.08) |
@@ -52,6 +52,10 @@ Costs are recorded per run. A number from a run that did not happen is never rep
 | R2 | Do Maia3-23M and Maia3-79M estimate a rating from one game better than Maia3-5M? | T4, about $2.80; cap $5.00 | [R2](plans/R2.md) | proposed, needs approval |
 
 Costs are estimates from the plans. Each plan has a hard cap, and the paid ones are approved one at a time.
+
+## Planning history
+
+The notes below record the proposed order and amendments before the runs. Use the [plans table](#plans) for current status.
 
 **2026-11-20, proposed plans and amendments.** C12 to C15, H5, H6, M1, P2, R1 and R2 are new plans; R is the prefix for `chess_ratings/` and M for `mastermind/`. Three merged plans gain dated amendments:
 
@@ -93,7 +97,7 @@ All six together are expected to cost about $29 to $32, with caps adding up to $
 - C9 is deferred. C4 and C6 give no sign that a small trained model will pass gpt-oss-120b, and C9's main test needs a top-1 of about 0.69 to pass it by a resolved margin.
 - H3 is deferred until H4 reports. In H2, the open models scored 0 to 6.4 points of 25 in two-player games with deduction help. Language models start from weak play here, and H4 gives the two-color game a baseline that H3 needs first.
 
-The paid plans now run in this order: C10, C8, C7, H4, then H3 and C9 if the earlier results call for them.
+The proposed order on November 19 was C10, C8, C7, H4, then H3 and C9 if the earlier results call for them.
 
 **Candidates from the request, and what became of them.**
 

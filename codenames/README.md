@@ -10,30 +10,15 @@ Would you want that model giving the clues? Guessing the same wrong word as a pe
 
 ## What the experiments found
 
-**Guessing, scored against people's picks** (Cultural Codes, 551 test turns in 68 games):
+Train a clue giver with six partners and try it with a seventh. Against a new word-vector guesser it gained 0.31 points per turn over training with a copy of itself. In an exploratory check, an untrained rule took the clue most likely to lead to a team word on the first pick and [asked for just one word](results/c3.md#a-cautious-rule-with-no-training). That recovered 97% of the gain (95% interval 89% to 105%). We couldn't tell the two approaches apart on these boards.
 
-- **Two untrained embedding models have no detectable difference.** potion picks the person's word in 54.4% of turns and EmbeddingGemma 2 in 54.8%. The difference has the interval −3.8 to 4.6 points. Training on human turns helps more than a bigger model: a linear map on potion adds 8.8 points (6.3 to 11.4). LoRA lifts Qwen3-Embedding-0.6B from 43.4% to 62.6%, with no detectable difference from the potion map, for one untuned configuration.
-- **Which guesser matched more human picks?** gpt-oss-120b, untrained, picks the person's word in 65.0% of turns, 10.2 points (7.1 to 13.5) above EmbeddingGemma 2. Its labels on about 19,000 more turns raise the LoRA encoder by 3.3 points (0.9 to 5.9).
-- **How far these hold.** Every test game shares a player with the training games. Players also link the 68 test games into 20 groups. Resampling those groups widens the interval for gpt-oss-120b's agreement from 60.8–69.3% to 58.7–71.9%. Its paired gain remains positive, 7.8–12.2 points ([dependency check](results/c4.md#what-does-a-new-game-mean)). C1, C2, C4 and C8 scored this one test set in turn, and C8's teacher was chosen from C4's score ([METHOD.md](../experiments/METHOD.md) lists the uses). Cultural Codes is public on GitHub, so gpt-oss-120b may have seen these turns; that was not measured.
+Change who guesses and the result can reverse. On the same 375 boards in a [follow-up](results/archived-followups.md#c13-who-is-guessing), training with several partners gained 0.289 points per turn with word-vector guessers and lost 0.170 with GPT and Llama. That test covered two of the original fourteen tasks. Only 269 boards passed the stricter clue check for every choice. On those boards the interval for the loss includes zero.
 
-**Would the same clue work with another partner?** Here a model gives the clue and another model guesses. These experiments have yet to measure how people play the clues.
-
-- **What a clue loses with a stranger.** A giver expects 1.8 to 2.1 of its words per clue from a guesser on its own model. A guesser on another model finds 57% to 73% of that, and one that follows human association counts finds 37% to 53%.
-- **Population training, and what it amounts to.** Trained by policy gradient against six other embedding models, a giver gains 0.31 points per turn with a seventh, in all 70 runs, at a cost of 0.50 with its own model. Three checks qualify the gain:
-  - A rule that always asks for one word gets 97% (89% to 105%) of the gain, and no difference between it and the trained policy is detectable (−0.016 to 0.034, 14 tasks; exploratory).
-  - The trained potion giver's clues are a form of a board word, or share a compound part with one, on 16.6% of boards, against 3.5% for self-play. The rulebook forbids both. C3 filtered only by substrings.
-  - On the AI competition's single-team score, it takes 1.24 turns (0.48 to 2.00) more than self-play when the framework's own guessers play (exploratory).
-
-- **Who is guessing matters.** On the same 375 boards, training against several partners beat self-play by 0.289 points per turn with the embedding guessers and lost by 0.170 with GPT and Llama. On the 269 boards where every choice passed the stricter clue check, the interval for that loss includes zero. [C13](results/archived-followups.md#c13-who-is-guessing) tested two of C3's 14 tasks. People have yet to play these clues.
-- **What did not help.**
-  - Language models as givers lose 0.29 to 0.89 points per turn, with a fixed prompt, little or no reasoning and no retry.
-  - Choosing among 120 actions that pass the substring filter, Qwen3.8-27B scores 0.059 points per turn below the embedding giver's first choice. Its 114 invalid replies use that first choice and contribute no loss. The loss comes from its 86 valid choices. A larger reply budget has not been tested.
-  - As a listener inside the giver, gpt-oss-120b costs 0.151 points per turn.
-- **A training setup that collapsed.** GRPO on Qwen3.5-2B learned to name the first listed clue for one word, which needs nothing from the board, as the pilot had already shown. C7 is a record of that configuration, not a test of GRPO.
+What about new people? Every test game in the human prediction study shares a player with the training games. The 68 games form [20 groups linked by players](results/c4.md#what-does-a-new-game-mean). Resampling groups widens the interval for the opening 65% from 60.8–69.3% to 58.7–71.9%. The lead over EmbeddingGemma 2 remains positive (7.8–12.2 percentage points).
 
 ![Two dot plots of differences with 95% intervals. Top, predicting human guesses: C1, C4 and C8 lie above zero and C2 includes zero. Bottom, clues for guessers never trained with: only C3 lies above zero, C10's population comparison includes zero, and C6, C7, C10's listener and C4 lie below zero.](figures/findings.svg)
 
-*Of the comparisons shown, three of four guessing intervals and one of six giving intervals lie above zero. Every giving comparison uses model guessers. C7's training collapsed. The table below adds the C13 replay.*
+*Differences from each experiment's baseline, with 95% intervals. Every giving comparison uses model guessers. C7's training collapsed. The table below adds the C13 replay.*
 
 ## Rules as modeled
 
@@ -88,6 +73,8 @@ Guessing results are shares of turns where the guess is the person's word. Givin
 
 ## How the results are checked
 
+C1, C2, C4 and C8 used the same human test turns in sequence. The C4 result helped choose the teacher for C8 ([record of test uses](../experiments/METHOD.md)). Cultural Codes is public on GitHub. We don't know whether gpt-oss-120b saw it during training.
+
 - The tests check the exact turn odds of `luce.py` against a sum over every ordered sequence of picks and against 100,000 simulated turns. They check the bootstrap over games against an exact enumeration of every resample of three and four games (`stats.py`, and `c7.interval` for C7).
 - `python -m codenames.split --check` rebuilds the split by game from the download and compares it with `splits.json`.
 - One C3 run, repeated off the runner, chose the same actions on every board, with values within 1.4e-5 of the runner's. Vectors computed from an empty cache reproduce every best-template number of [guessers.md](results/guessers.md) and every number of C1. `calibrate.json` and `senses.json` were regenerated from such vectors on 2026-11-20, after five cells off the best templates had moved by 0.3 to 2.3 points. A test checks that `cautious.py` writes the committed `c3-cautious.json`.
@@ -118,7 +105,7 @@ On each of 200 random boards, each giver picks the clue and count with the highe
 
 ## Does training on human guesses help?
 
-It improves agreement with human picks; better play has not been established. A better giver has not been detected. LoRA shows no detectable difference from the potion map (plan C2), for one configuration: a learning rate at the top of its grid, one epoch, and 7 negatives per item against the map's 24. The teacher's labels raise the LoRA student by 3.3 points, to no detectable difference from the teacher (plan C8). As a giver, the tuned Qwen3 differs from the untrained one by −0.035 to 0.043 words per clue, every interval including 0. Detail: [c2.md](results/c2.md), [c8.md](results/c8.md).
+Training improves agreement with human picks. The giving test below found no improvement in clue value. LoRA shows no detectable difference from the potion map (plan C2), for one configuration: a learning rate at the top of its grid, one epoch, and 7 negatives per item against the map's 24. The teacher's labels raise the LoRA student by 3.3 points, to no detectable difference from the teacher (plan C8). As a giver, the tuned Qwen3 differs from the untrained one by −0.035 to 0.043 words per clue, every interval including 0. Detail: [c2.md](results/c2.md), [c8.md](results/c8.md).
 
 | Arm | Training rows | Same word as the person (95% interval) |
 |---|---|---|

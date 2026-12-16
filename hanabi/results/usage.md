@@ -1,6 +1,6 @@
 # Usage
 
-Every command, with times. Moved unchanged from the [Hanabi README](../README.md), which keeps the short answers.
+Every command, with times. See the [Hanabi README](../README.md) for the main results.
 
 
 Everything except `solver_cp.py` and `hosted.py` uses only the standard library; `solver_cp.py` needs OR-Tools (`uv run --with ortools ...`), and `hosted.py` needs the `hanabi` dependency group (`huggingface_hub`). Times are from one run on a shared two-core machine.

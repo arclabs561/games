@@ -19,12 +19,12 @@ Detail behind the [Codenames README](../README.md): one note per question, then 
 | [c11.md](c11.md) | The population pick with language-model guessers, including the 40 pilot boards | `experiments/plans/C11.md`, parts A and B (model scores only) |
 | [bench.md](bench.md) | The AI competition framework's word-vector bots, replayed and played against this folder's givers | exploratory |
 | [llm-providers.md](llm-providers.md) | Which provider served each hosted call, and how to pin one | exploratory |
-| [mathematics.md](mathematics.md) | Exact turn odds, the best count, and the single-peak observation | |
+| [mathematics.md](mathematics.md) | Exact turn odds and the best count; the [single-peak proof](single-peak.md) | |
 | [diagnostics/](diagnostics/) | Clues that are forms of a board word ([legality.md](diagnostics/legality.md)), slices, disagreements and case files | exploratory |
 
 ## How a guesser is modeled
 
-A guesser that ranks words by similarity is deterministic. People are not, so each guesser also gets a **Luce guesser**: it picks a word with probability proportional to exp(similarity / τ) among the words still unpicked. The temperature τ is fitted to the human guesses in the Cultural Codes train split, and the template (below) to the val split. For the association-count guesser the weight of a word is its count plus ε, with ε = 0.1 fitted the same way. That guesser answers only clues that are EAT cues; for other clues it picks at random.
+A fixed similarity ranking always picks the same word for a given board and clue. To model variation in human guesses, a **Luce guesser** instead picks a word with probability proportional to exp(similarity / τ) among the words still unpicked. The temperature τ is fitted to the human guesses in the Cultural Codes train split, and the template (below) to the val split. For the association-count guesser the weight of a word is its count plus ε, with ε = 0.1 fitted the same way. That guesser answers only clues that are EAT cues; for other clues it picks at random.
 
 ## What was computed where
 

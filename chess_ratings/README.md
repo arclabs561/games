@@ -4,7 +4,7 @@ You and your opponent are both rated 1500. Winning a blitz game moves your ratin
 
 Under the study's fixed opponent assumptions, a new rating loses its question mark after ten games. Getting close to the player's fixed strength takes longer. Simulating 20,000 players at each of four strengths takes 35 to 48 games to put nine in ten within 100 points. Among 960 newcomers with long enough records and an inferred cutoff crossing, the median crossing was at game 11. That estimate assumes opponent rating deviation 60. The records do not directly report the deviation.
 
-A second study asks how much a player's moves reveal. Maia-3 estimates rating from one game with mean absolute error 199 points, against 451 for guessing the sample mean. Its intervals are too narrow. A calibration raises coverage from 89% to 97% on a separate sample, while widening the median interval from about 730 to 1,030 points and increasing absolute error. Being more honest about uncertainty still leaves a broad range of plausible ratings. All Maia-3 results here are exploratory.
+A second study asks how much a player's moves reveal. Maia-3 estimates rating from one game with mean absolute error 199 points, against 451 for guessing the sample mean. Its intervals are too narrow. A calibration raises coverage from 89% to 97% on a separate sample, while widening the median interval from about 730 to 1,030 points and increasing absolute error. All Maia-3 results here are exploratory.
 
 ![Two chess boards drawn with letters for pieces, the position after 1. e4 e5 2. Qh5 Nc6 3. Bc4 with Black to move. Arrows show Maia-3's likeliest replies: for players rated 1100, g6 71%, Nh6 9% and Nf6 6%; for players rated 1900, g6 58%, Qf6 21% and Qe7 15%. Nf6, which allows mate on f7, falls from 6.1% to 3.2%.](figures/board.svg)
 
@@ -79,7 +79,7 @@ gap. Changing strength, selection and model assumptions remain possible causes.
 Only 5.27% of apparent newcomers have 30 consecutive games; only 1.77% have
 more than 60. These are retention rates in the available files, not rates of
 returning to Lichess. Varying the minimum record length requires the original
-rows. `trajectories.summarize` now accepts `minimum_games` and `opponent_rd` for
+rows. `trajectories.summarize` accepts `minimum_games` and `opponent_rd` for
 that comparison; the historical aggregates remain unchanged.
 
 Opponent uncertainty can change the verdict on the very same result. A win
@@ -111,7 +111,7 @@ specified records under the matching model, without a prediction of real play.
 
 ## What would a 1500 play here?
 
-`whatwould.py` prints Maia-3's move probabilities for each rating. The run below is from the Hugging Face job, since this repository's shell cannot download the model.
+`whatwould.py` prints Maia-3's move probabilities for each rating. The output below comes from the saved Hugging Face job.
 
 ```
 $ uv run python -m chess_ratings.whatwould --checkpoint maia3-5m.pt --moves e2e4 e7e5 d1h5 b8c6 f1c4
@@ -126,11 +126,11 @@ Nh6       10.8%   8.8%   3.5%   0.9%   0.2%
 other      6.0%   2.3%   1.6%   1.4%   1.1%
 ```
 
-A 1500 defends f7 with g6 61% of the time and plays Nf6, which loses to Qxf7 mate, 5.2% of the time; at 800 that is 11.8%, at 2300 1.1%. In the Two Knights after 4. Ng5, d5 rises from 47% at 800 to 81% at 2300. After Nf6, Maia-3 gives Qxf7 mate 80% to 94%, and it is not highest at the lowest rating: at 1100 and 1500, 13% of the mass goes to the retreat Qf3. The other two runs are in `results/whatwould.txt`. Given a FEN instead of moves, the model sees no earlier positions, as the authors' UCI engine does by default.
+For a player rated 1500, Maia-3 assigns g6, defending f7, a probability of 61%, and Nf6, which loses to Qxf7 mate, 5.2%; at 800 it assigns Nf6 11.8%, at 2300 1.1%. In the Two Knights after 4. Ng5, its probability for d5 rises from 47% at 800 to 81% at 2300. After Nf6, Maia-3 gives Qxf7 mate 80% to 94%, and it is not highest at the lowest rating: at 1100 and 1500, the model assigns 13% to the retreat Qf3. The other two runs are in `results/whatwould.txt`. Given a FEN instead of moves, the model sees no earlier positions, as the authors' UCI engine does by default.
 
 ## Rating from one game
 
-An estimate from one game is off by 199 points on average (183 to 215), against 451 for guessing the sample's mean rating. Its 95% intervals hold the true rating 86% of the time, and below 1400 Maia-3 rates players about 200 points above their ratings. This is exploratory: the plan was not merged before the run.
+An estimate from one game is off by 199 points on average (183 to 215), against 451 for guessing the sample's mean rating. Its 95% intervals hold the recorded rating 86% of the time, and below 1400 Maia-3 rates players about 200 points above their ratings. This is exploratory: the plan was not merged before the run.
 
 ![Left: the mean absolute error of the estimate falls from 331 points with a player's first 5 moves to 263 with 10, 215 with 20, 193 with 30 and 174 with 40, against 451 for guessing the mean rating. Right: the mean error by rating band, +206, +199, +82, -5 and -31 from the lowest band to the highest.](figures/estimate.svg)
 
@@ -155,18 +155,18 @@ The bias below 1400 is the largest error. Maia-3 finds weaker players' moves lik
 
 ## Why the estimate is biased and overconfident, and a repair
 
-On August 2025 games, which neither Maia-3 nor any choice here had seen, a rating map halves the bias below 1400, and a tempered likelihood brings the 95% intervals to 97% coverage. Neither removes the error. The plan, written before the test games were read, is [`results/calibration-plan.md`](results/calibration-plan.md). It was committed on a branch, not merged, so under `experiments/METHOD.md` the result is exploratory. The diagnosis is in [`results/calibration.md`](results/calibration.md).
+On August 2025 games held out from both Maia-3's training and the calibration fit, a rating map halves the bias below 1400, and a tempered likelihood brings the 95% intervals to 97% coverage. Neither removes the error. The plan, written before the test games were read, is [`results/calibration-plan.md`](results/calibration-plan.md). It was committed on a branch, not merged, so under `experiments/METHOD.md` the result is exploratory. The diagnosis is in [`results/calibration.md`](results/calibration.md).
 
 ![Two panels of bars by rating band, for the old method, the tempered likelihood and the rating map with tempering. Left, mean error: +174, +158, +43, -1 and -31 for the old method; +202, +182, +53, +19 and +30 tempered; +81, +95, -4, -24 and -2 with the rating map. Right, coverage of the 95% intervals: 85%, 84%, 92%, 89% and 96% for the old method; 96%, 94%, 98%, 97% and 100% tempered; 99%, 96%, 96%, 95% and 100% with the rating map.](figures/calibration.svg)
 
-*Left: the rating map removes about half of the bias below 1400 and none of it is left above. Right: the tempered intervals, fitted for 95% on pilot games, hold the rating 97% of the time on new ones.*
+*Left: the rating map removes about half of the bias below 1400. Above 1400, mean errors remain at −4, −24 and −2 points. Right: the tempered intervals, fitted for 95% on pilot games, hold the rating 97% of the time on new ones.*
 
 **The diagnosis**, on 998 player-games from September 2025 (files 32 to 39), each scored at ratings 400 to 3000:
 
-- **The likelihood is shifted, not the prior.** The likelihood's maximum, with no prior, keeps 85% to 92% of the bias. Players rated 650 to 950 make moves that Maia-3 finds likeliest at a rating 120 to 170 points higher.
+- **Removing the prior leaves most of the bias.** The likelihood's maximum, with no prior, keeps 85% to 92% of the bias. Players rated 650 to 950 make moves that Maia-3 finds likeliest at a rating 120 to 170 points higher.
 - **Bins and clipping are not the cause.** Maia-3 takes a rating as a continuous input, and it tells low ratings apart more sharply than middle ones, not less.
-- **Longer games show more of it.** Below 1400, the old method is off by +120 at 3 minutes and +260 at 5 minutes plus 3 seconds a move. Maia-3 does not see the clock, and players with more time play like stronger ones.
-- **Not opening moves, and not improving players.** The shift appears in every phase of the game, and players whose rating later rose are biased only a little more than the rest.
+- **Longer games show more of it.** Below 1400, the old method is off by +120 at 3 minutes and +260 at 5 minutes plus 3 seconds a move. Maia-3 does not see the clock. It assigns higher ratings to moves from these slower games; this comparison does not isolate the effect of thinking time.
+- **The shift extends beyond opening moves and improving players.** The shift appears in every phase of the game, and players whose rating later rose are biased only a little more than the rest.
 - **Dependence is a plausible contributor to the narrow intervals.** Godambe's ratio of information to score variance is 0.58, close to the power 0.56 fitted for 95% coverage. The bias costs only about 2 points of coverage.
 
 **The repairs.** Eight were fitted on the pilot games and compared by twofold cross-validation. The plan's rule picked the tempered likelihood (F2): the likelihood raised to the power 0.56. A dated amendment, written before the test, scored the bias question with the rating map (F7), the arm with the best cross-validated log score. It queries Maia-3 at h(R) instead of R, where h is fitted on the pilot by isotonic regression, and then tempers by 0.68. A correction applied after the fact removed the mean bias on the pilot but had the worst log score, so it was not used.
@@ -187,11 +187,9 @@ On August 2025 games, which neither Maia-3 nor any choice here had seen, a ratin
 - **Accuracy:** the mean absolute error is 189 (179 to 200) for the old method, 195 (185 to 205) with the rating map and 205 (194 to 216) tempered. The repairs cost 5.5 (1 to 10) and 16 (12 to 19) points. The old grid stops at 600 and 2600, which keeps estimates for players near its ends close to them. Guessing the mean rating is off by 451.
 - **Population prior.** On 600 player-games drawn without regard to rating, the tempered likelihood with Lichess's rating distribution for the time control has a mean error of 163, against 189 for the old method, with 97.2% coverage. It pulls the ends toward the middle: players in games above 2200 by −259 and below 1000 by +274, 28 and 26 player-games. It helps for a random player and hurts at the ends, the fault being fixed here.
 
-**What the calibration buys.** Coverage and precision answer different
-questions. Raising coverage from 88.9% to 96.7% expands median width from about
+**What the calibration buys.** Raising coverage from 88.9% to 96.7% expands median width from about
 728 to 1,033 rating points on the same test sample. The tempered estimate also
-has greater absolute error. Use that tradeoff when deciding whether an interval
-is useful; coverage alone cannot justify a rating judgment from one game.
+has greater absolute error. Even after calibration, a single game leaves a wide range of ratings to distinguish.
 
 The average-rating guess above is a point baseline, not a test of a prior-only
 95% interval. The frozen population prior does permit a narrower check without
@@ -207,7 +205,7 @@ These are distributions before seeing moves, not measured coverage. A constant
 estimate can be perfectly accurate for a player at its mean while its interval
 is unhelpfully wide. The historical summaries lack the rating-by-clock pairs
 needed to score these priors on the same people. `calibration.prior_comparison`
-now evaluates the frozen arm against its own prior without moves, by rating band
+evaluates the frozen arm against its own prior without moves, by rating band
 and exact clock. It reports error, width and coverage, and resamples whole games
 for the paired gain in absolute error. This evaluator is tested but has not been
 run on the original records; the published study has not been rescored.
