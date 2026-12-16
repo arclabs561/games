@@ -4,38 +4,36 @@ Questions about games and puzzles, answered with code.
 
 ## Try a puzzle
 
-You have a 1 and a 9. Another 9 sits in the middle, where anyone can use it as often as they like. Which 9 should you spend? [Play the deal in Erase](QUESTIONS.md#erase).
-
-Four more puzzles come with a hint and a way to check your answer.
+In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used from your hand. Cards on the table stay put. You hold a 1 and a 9, and there’s another 9 on the table. Which 9 should you use?
 
 - [Boggle](QUESTIONS.md#boggle) · The dice can spell CUP and CAKE. Can they spell CUPCAKE?
-- [FreeCell](QUESTIONS.md#freecell) · The 3♦ can go home. What would you lose by sending it?
+- [Spot It](QUESTIONS.md#spot-it) · Someone copied one picture wrong. Can you fix the card without seeing it?
 - [Mastermind](QUESTIONS.md#mastermind) · Which of two guesses guarantees a win against six possible passwords?
 - [Egyptian Ratscrew](QUESTIONS.md#egyptian-ratscrew) · Deal nine cards to three players. Who wins?
 
 ## Studies
 
-Each folder starts with a result and shows how to check it. The [worked examples](QUESTIONS.md#worked-examples) explore what changes when you vary a rule or an assumption.
+Try the [worked examples](QUESTIONS.md#worked-examples) or go straight to a game.
 
 | Game | One result | Folder |
 |---|---|---|
-| **Boggle** | With the New Boggle dice rolled and placed uniformly, “toe” appears on 19.0966% of boards. No other word in the ENABLE list is as likely. | [`boggle/`](boggle) |
+| **Boggle** | See TEA? In a simulation with the New Boggle dice, about two thirds of the boards with TEA also had both EAT and ATE. | [`boggle/`](boggle) |
 | **Cannonballs** | Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball. | [`cannonballs/`](cannonballs) |
-| **Chess** | When does a new blitz rating lose its question mark? Of 963 Lichess newcomers followed for at least 30 games, 960 crossed the estimated cutoff. Among those 960 the median was 11 games. | [`chess_ratings/`](chess_ratings) |
-| **Codenames** | Can you guess what someone else picked? Given the clue and the words left on the board, gpt-oss-120b matched the player on 358 of 551 single-pick turns in 68 held-out games. | [`codenames/`](codenames) |
-| **Drive Ya Nuts** | The seven original nuts fit together in exactly one way. Among all solvable sets of seven distinct nuts, about 79% also have a unique solution. The search counts every arrangement. | [`drive_ya_nuts/`](drive_ya_nuts) |
+| **Chess** | A Lichess rating can lose its question mark at breakfast and get it back by dinner without another game. The rating stays put while its uncertainty grows. | [`chess_ratings/`](chess_ratings) |
+| **Codenames** | Which clues work with a new partner? On 375 boards, training with several partners helped with the word-vector guessers and hurt with GPT and Llama. | [`codenames/`](codenames) |
+| **Drive Ya Nuts** | The original puzzle has one solution up to rotation. Another set has twenty, yet one of its seven pieces never sits in the middle. | [`drive_ya_nuts/`](drive_ya_nuts) |
 | **Egyptian Ratscrew** | Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
-| **Erase** | Can every deal make ten? Even allowing addition, subtraction and multiplication, an exact count leaves 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. | [`erase/`](erase) |
+| **Erase** | Taking pairs from your own hand first always works as well as possible in the pairs game. Allow larger groups and the only available pair can cost you the game. | [`erase/`](erase) |
 | **EV Nova** | Buy Equipment at Port Kane and sell it at Altia. Bring Medical Supplies back. The round trip pays 217 credits per ton per jump. Two routes tie it at the start of EV Nova 1.1.1, counting jumps with one landing per system visit. | [`ev_nova/`](ev_nova) |
 | **FreeCell** | Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses. | [`freecell/`](freecell) |
-| **Hanabi** | With one turn left, only the blue five can make 25. In [one legal game](hanabi/results/forced-choice.md), every ordering of your five hidden cards fits everything you have seen. A perfect memory still leaves five possible plays. | [`hanabi/`](hanabi) |
-| **Maps** | Sorting books by hue puts the grays at the red end. For 139 CSS colors, the jumps between neighbors add up to 3.1 times the smallest possible total in Oklab. | [`maps/`](maps) |
+| **Hanabi** | In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards. | [`hanabi/`](hanabi) |
+| **Maps** | On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do. | [`maps/`](maps) |
 | **Mastermind** | Play each of the 1,296 possible codes once. The best strategy takes 5,625 guesses in total. Guaranteeing a win within five guesses raises that total to 5,626. | [`mastermind/`](mastermind) |
-| **Peggle** | Win six games out of ten. If each game has the same independent win probability and all win rates started equally plausible, the chance that yours exceeds one half is 743/1024, about 73%. | [`peggle/`](peggle) |
-| **Pokémon** | How many attacking types cover all 18 defending types for super-effective damage? Counting every set gives ten ways with seven types and none with six. | [`pokemon/`](pokemon) |
-| **Spot It** | Mistaking a snowman for a lightbulb broke twelve matches in a scan of 55 cards. With the card numbers and picture names fixed, you can [correct any three misread symbols](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave a tie. | [`spot_it/`](spot_it) |
+| **Peggle** | Two evenly matched friends check after every duel. Under a uniform prior, the chance that one of them becomes 95% sure they’re better within 100 duels is about 53%. | [`peggle/`](peggle) |
+| **Pokémon** | Seven attack types can hit every single type for super-effective damage. The first set in the study covers both Water and Ground but misses Water/Ground. | [`pokemon/`](pokemon) |
+| **Spot It** | With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs. | [`spot_it/`](spot_it) |
 | **Tenzi** | Keeping the largest group gives the best chance of finishing by any roll with ten six-sided dice. [With ten-sided dice and permission to keep two pairs](tenzi/README.md#when-two-faces-help), one extra roll can reverse the choice. | [`tenzi/`](tenzi) |
-| **Yahtzee** | Give each player their own dice and scorecard. A player aiming for the highest average score beats the eight-rule cheat sheet in 57.03% of games. Counting both score distributions includes ties. | [`yahtzee/`](yahtzee) |
+| **Yahtzee** | Only Chance is open. You roll four ones and a six. In one endgame, you should keep the six against one opponent and the ones against three. | [`yahtzee/`](yahtzee) |
 | **Yu-Gi-Oh!** | Going second in a 40-card deck with 12 starters and 12 separate hand traps, you have a trap for the opponent’s first turn and a starter by your own first draw 75.69% of the time. | [`yugioh/`](yugioh) |
 
 Each folder's README gives the rest of its results, its files and how to run them. [`OPEN.md`](OPEN.md) collects the open questions of every folder's README in one list, with a rough status for each. Run `python3 tools/open_questions.py` to rebuild it.

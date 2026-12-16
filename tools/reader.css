@@ -90,3 +90,44 @@ th { background: #f4f6fa; }
   pre, table { font-size: 8pt; }
   img, figure, tr { break-inside: avoid; }
 }
+
+/* The notebook PDF includes expanded code and saved outputs. */
+@page notebooks {
+  size: Letter;
+  margin: .62in .64in .64in;
+}
+@media print {
+  .notebooks { page: notebooks; font-size: 10.6pt; line-height: 1.42; }
+  .notebooks header { padding: 0; }
+  .notebooks .mast { padding-bottom: 9pt; }
+  .notebooks .mast strong { font-size: 18pt; }
+  .notebooks .intro { grid-template-columns: 1fr 100pt; padding: 22pt 0; gap: 20pt; }
+  .notebooks header h1 { font-size: 30pt; }
+  .notebooks .intro p { font-size: 11pt; }
+  .notebooks .fine { font-size: 8pt; }
+  .notebooks .list div { grid-template-columns: 18pt 100pt 1fr; padding: 9pt 0; gap: 6pt; }
+  .notebooks .list a, .notebooks .list a:first-of-type { font-size: 9pt; }
+  .notebooks article { margin: 0; overflow-wrap: normal; }
+  .notebooks article > h1 { margin: 12pt 0; font-size: 25pt; }
+  .notebooks h2 { font-size: 16pt; margin: 18pt 0 8pt; }
+  .notebooks h3 { font-size: 12pt; margin: 14pt 0 7pt; }
+  .notebooks p { orphans: 3; widows: 3; }
+  .notebooks a { color: inherit; text-decoration-thickness: .4pt; }
+  .notebooks .index { columns: 2; column-gap: 24pt; margin: 0 0 16pt; }
+  .notebooks .index a { font-size: 7.5pt; padding: 2pt 0; break-inside: avoid; }
+  .notebooks details[open] { display: block; margin: 10pt 0 0; break-inside: auto; }
+  .notebooks details[open] > summary { display: block; list-style: none; font: 600 7pt var(--sans); color: #545969; padding: 0 0 4pt; break-after: avoid; }
+  .notebooks details.index > summary { column-span: all; font-size: 8pt; margin-bottom: 4pt; }
+  .notebooks pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; font-size: 7.3pt; line-height: 1.38; padding: 8pt; margin: 0 0 9pt; break-inside: auto; orphans: 3; widows: 3; }
+  .notebooks .output { margin-top: 5pt; background: #fafafa; border-color: #999; }
+  .notebooks .scroll { overflow: visible; margin: 8pt 0 12pt; }
+  .notebooks table { font-size: 7.5pt; line-height: 1.3; }
+  .notebooks th, .notebooks td { padding: 4pt 5pt; white-space: normal; }
+  .notebooks thead { display: table-header-group; }
+  .notebooks figure { margin: 12pt auto; max-width: 100%; }
+  .notebooks img { max-height: 6.6in; object-fit: contain; }
+  .notebooks .math.block { overflow: visible; margin: 9pt 0; }
+  .notebooks .math.inline { overflow: visible; }
+  .notebooks aside { margin: 16pt 0; padding: 10pt 0; font-size: 10pt; line-height: 1.4; }
+  .notebooks .label { break-after: avoid; }
+}

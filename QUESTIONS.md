@@ -1,6 +1,6 @@
 # Five puzzles to try
 
-Pick a move before opening the hint. Each puzzle gives you the rules and the position. The answer leads into the study.
+Everything you need is on the page. Try each puzzle before looking at the hint.
 
 ## Erase
 
@@ -66,7 +66,7 @@ Both Cs are forced. They use ACHOPS and CIMOTU. That leaves just AFFKPS for both
 
 Counting a letter at a time misses the shortage. Even **any three** of C, C, P and K fit. Only when you ask for all four do you run out of dice.
 
-Hall’s marriage theorem says that if every group of letter positions has at least as many available dice as positions, you can always give each position its own die. Then lay them in a snake across the board.
+This is Hall’s marriage theorem in miniature. You can give each letter its own die exactly when every group of letters has enough dice between them. Count a repeated letter twice. Once you have the dice, lay them in a snake across the board.
 
 The classic dice can spell CUPCAKE. Read the bold faces on these seven different dice.
 
@@ -76,39 +76,37 @@ AA**C**IOT · GILR**U**W · EHIN**P**S · A**C**DEMP · **A**BILTY · D**K**NOTU
 
 </details>
 
-## FreeCell
+## Spot It
 
-### Should the 3♦ go home?
+### Can the cards correct a mistake?
 
-Play FreeCell with one spare cell. Build columns downward in alternating colors and send cards home by suit, starting at the ace. A card sent home cannot return. In this position from deal 5319, nine cards have gone home. The free cell is empty. The last card in each column is exposed.
+Every Spot It card has eight pictures. Any two cards share exactly one. Someone misread one picture while transcribing [55 scanned cards](https://www.kaggle.com/datasets/grouby/dobble-card-images). Here are five comparisons from that first reading.
 
-```text
- J♣  J♥  5♣  4♦  4♣  J♦  Q♠  A♣
- 6♠  8♣  K♥ 10♣ 10♥  8♦  7♠  Q♥
- 6♥  9♣  8♠  9♠  4♠  8♥  7♣  9♥
- 5♦ 10♦  7♥  J♠  6♦  3♦  K♠  K♦
- 5♥  9♦  Q♦  2♣  3♣   ·  K♣  7♦
- Q♣  6♣   ·   ·   ·   · 10♠   ·
-  ·  5♠   ·   ·   ·   ·   ·   ·
-```
+| Cards | Pictures they share |
+|---|---|
+| 6 and 50 | One-way sign and lightbulb |
+| 11 and 50 | Lightbulb and target |
+| 50 and 51 | None |
+| 50 and 52 | None |
+| 51 and 52 | Snowman |
 
-The 3♦ can go home on the 2♦. Would you send it, or move the 2♣ onto it?
+Which card needs fixing? What picture should replace what?
 
 <details>
 <summary>Hint</summary>
 
-Sending a card home also removes a place where another card could stand.
+Which card is in every broken pair? Find one picture whose removal repairs both double matches.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Keep the 3♦ and put the 2♣ on it. You can still win. Sending the 3♦ home loses the game. An exhaustive search reaches only twenty positions from there. In all twenty, the ace of clubs stays buried at the top of the diagram. No club can go home.
+Card 50 is in all four broken pairs. Only the lightbulb appears in both double matches. Remove it. Now one picture must give card 50 a match with both 51 and 52. The only picture they share is the snowman.
 
-The red three has two jobs. It is a card you eventually need to clear, and a temporary support for a black two. The single spare cell cannot replace every support you remove. In the winning line, that temporary parking spot frees the jack of spades to move onto the queen of diamonds. [Keller’s FAQ](https://www.solitairelaboratory.com/fcfaq.html) records the deal.
+That single change repairs twelve pairs across all 55 cards. Seven had matched twice and five had lost a match. Zoom in on the scan and you can see the carrot nose.
 
-[The deal and its checked continuations](freecell/README.md#can-sending-a-card-home-lose-the-game)
+[How many mistakes can the cards correct?](spot_it/results/observed.md#how-many-errors-can-the-deck-correct)
 
 </details>
 
@@ -139,7 +137,7 @@ Start with **MARE**. A 4 wins. A 2 leaves CARD and TAPE, so you can try both. A 
 
 After **CARD** gets a 1, the three survivors are NAIL, WALK and TAPE. Any two agree only on the A. Try one and a miss leaves two words for your last guess. None of the other three guesses can separate NAIL from WALK. You cannot guarantee a win.
 
-Three possibilities can be as good as solved or already too many. On a simulated twenty-word Fallout 3 screen with four guesses, the same trap costs one password. WEEP gives four possible replies and can solve fifteen passwords. AGAS gives three and can solve sixteen.
+The two groups of three are the same size. Only one has a guess that splits it three ways.
 
 [What happens on larger screens](mastermind/results/first-guess.md#four-guesses-on-simulated-screens)
 
@@ -187,11 +185,11 @@ Changing the names of ordinary ranks preserves every match and challenge. The ne
 
 # Worked examples
 
-Try reconstructing a missing piece of information in Spot It, changing the deadline in Hanabi or putting a price on a landing in EV Nova.
+Find a home for the black two, buy one more turn in Hanabi or put a price on a landing in EV Nova.
 
 ## Drive Ya Nuts
 
-### Which piece can never go in the middle?
+### Can you fill this corner?
 
 Fit six hexagons around a seventh so that touching edges show equal numbers. You may rotate a piece but cannot turn it over. Read each piece counterclockwise, starting at 1.
 
@@ -205,71 +203,63 @@ F   1 4 5 6 2 3
 G   1 6 4 5 2 3
 ```
 
-This set has twenty solutions, counting rotations of the whole puzzle as the same. Can the tidy piece A be the center of even one?
+Put A in the middle. Pick two different pieces for the spaces on its left. Can you match all three touching edges?
+
+![Two empty hexagons face the 3 and 4 on A. The two edges marked with question marks must match.](drive_ya_nuts/figures/corner.svg)
 
 <details>
 <summary>Hint</summary>
 
-Put A in the middle. The neighbors facing its 3 and 4 have to touch each other, too. Which edges meet?
+Read around the upper piece to the number just before 3. On the lower piece, look just after 4.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-A can never be the center. On the piece facing 3, the edge touching the next neighbor carries the number immediately **before 3**. On the piece facing 4, the corresponding edge carries the number immediately **after 4**.
+Try B above and C below. Their common edge reads 2 on one side and 5 on the other. Changing pieces won’t help. On every piece from B to G the number before 3 is even, and the number after 4 is odd. On B, wrap around from 4 to 1.
 
-![The two neighbors of A at its 3 and 4 corner would have to match an even edge with an odd edge.](drive_ya_nuts/figures/center-obstruction.svg)
-
-Check pieces B through G. The number before 3 is always even. The number after 4 is always odd, including the 1 that follows 4 on piece B. The two edges can never match.
-
-An exhaustive search gives three solutions each with B, C, D or F in the middle and four each with E or G. A single corner explains why A gets none.
+So A cannot sit in the middle. Yet the set has twenty solutions up to rotation. Each other piece works in the middle at least three times.
 
 [The twenty arrangements and a second forbidden corner](drive_ya_nuts/README.md#twenty-solutions-yet-one-nut-cannot-be-the-center)
 
 </details>
 
-## Spot It
+## FreeCell
 
-### Can the cards correct a mistake?
+### Should the 3♦ go home?
 
-Every Spot It card has eight pictures. Any two cards share exactly one. Someone misread one picture while transcribing [55 scanned cards](https://www.kaggle.com/datasets/grouby/dobble-card-images). Here are five comparisons from that first reading.
+In this version of FreeCell you have one empty cell for a spare card. Move the bottom card of a column onto the next higher card of the opposite color, into an empty column, or into the free cell. You may also send cards home by suit, starting with the ace. They can’t come back.
 
-| Cards | Pictures they share |
-|---|---|
-| 6 and 50 | One-way sign and lightbulb |
-| 11 and 50 | Lightbulb and target |
-| 50 and 51 | None |
-| 50 and 52 | None |
-| 51 and 52 | Snowman |
+In deal 5319 the diamonds are home through the 2, hearts through the 4 and spades through the 3. No clubs are home.
 
-Which card needs fixing? What picture should replace what?
+```text
+ J♣  J♥  5♣  4♦  4♣  J♦  Q♠  A♣
+ 6♠  8♣  K♥ 10♣ 10♥  8♦  7♠  Q♥
+ 6♥  9♣  8♠  9♠  4♠  8♥  7♣  9♥
+ 5♦ 10♦  7♥  J♠  6♦  3♦  K♠  K♦
+ 5♥  9♦  Q♦  2♣  3♣   ·  K♣  7♦
+ Q♣  6♣   ·   ·   ·   · 10♠   ·
+  ·  5♠   ·   ·   ·   ·   ·   ·
+```
+
+The 3♦ can go home. Before you send it, can you free the J♠ and move it onto the Q♦ in two moves, leaving the cell empty throughout?
 
 <details>
 <summary>Hint</summary>
 
-Which card is in every broken pair? Find one picture whose removal repairs both double matches.
+The 2♣ covers the jack. Where can a black two go?
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Card 50 is in all four broken pairs. Only the lightbulb appears in both double matches. Remove it. Now one picture must give card 50 a match with both 51 and 52. The only picture they share is the snowman.
+Put the 2♣ on the 3♦. Move the J♠ onto the Q♦. The free cell is still available and the deal can still be won.
 
-That single change repairs twelve pairs across all 55 cards. Seven had matched twice and five had lost a match. Zoom in on the scan and you can see the carrot nose.
+Sending the 3♦ home first loses the whole game. That takes more work to prove. An exhaustive search reaches twenty positions from there. In all twenty the A♣ stays buried at the top right, so no club can ever go home. [Keller’s FAQ](https://www.solitairelaboratory.com/fcfaq.html) records the deal.
 
-**Can you fix three mistakes?** Two cards are missing from a set of 57. Each of 57 pictures appears eight times in the set. Each pair of pictures occurs together once.
-
-Keep the card numbers and picture names fixed. Two repairs costing at most three substitutions each would share at least 49 intact cards. Those force all 57.
-
-Pick a missing card. At most seven others are missing. Each meets it in just one picture, so some picture X still appears seven times. Find X by counting. Its seven cards show 49 different companions. The remaining seven must go with X. Repeat.
-
-In that set, switching one card for another costs seven changes. The repairs have only six between them. The answer is unique.
-
-**Four can tie.** Keep 54 cards. Take two unused cards A and B. Copy their common picture, three more from each and one on neither. Either repair costs four. A closer repair would keep 51 or more intact cards, forcing the same set. A third card could keep at most one picture from A, one from B and the outsider.
-
-[What if you lose a card as well?](spot_it/results/observed.md#what-if-a-card-is-missing-too)
+[The deal and its checked continuations](freecell/README.md#can-sending-a-card-home-lose-the-game)
 
 </details>
 
@@ -306,53 +296,57 @@ Add the totals. You get $85+25d$, ten more than a multiple of 25. Widening both 
 
 ## Hanabi
 
-### Can you finish a game with only three cards?
+### Can a clue buy you a turn?
 
-Try a tiny solo version of Hanabi. There is one color and three cards, numbered 1, 2 and 3. Play them in that order. Your hand holds two cards. Each time you play, draw a replacement if one remains. Drawing the final card leaves you one last turn.
+You and a partner are playing Hanabi. You can see each other’s cards but not your own. Only two cards still score a point, the white five and the blue five. Both are ready to play. Your partner holds the white five. The blue five is either in your hand or the last card in the deck.
 
-The deck starts **2, 1, 3**. Your opening hand is 2 and 1. You know exactly what is coming. Can all three cards reach the table?
+You alternate turns. Playing or discarding a card means drawing a replacement if there is one. Once someone draws the last card, you each get one more turn, starting with the other player.
+
+You can spend a turn pointing out **all the fives** in your partner’s hand. There are no other fives left. No draw follows a clue. You have enough clues left. It’s your turn. How can you be sure of scoring both points?
 
 <details>
 <summary>Hint</summary>
 
-Count the turns left after playing the 1.
+Tell your partner where their five is. What can they see that you can’t?
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Playing 1 draws 3 and starts your last turn. You can play 2, then the game ends with 3 still in hand. Discarding or wasting a turn cannot help.
+Point out the white five. Your partner can now decide who should draw the last card.
 
-Remove the deadline and the same order works. Hold 2 aside, play 1, release 2, then play 3. This is the trap in applying a [published solitaire result](https://arxiv.org/html/1603.01911v3) to the game at the table. Its player can store the 2 and play directly from the deck with no final countdown. Even with every card visible, a deadline changes which deals can be finished.
+![If your partner sees the blue five, they point it out. You play it and draw the last card, then they play white. Otherwise they play white and draw blue. You point it out and they play it.](hanabi/figures/last-draw.svg)
 
-Now bring back a partner. You have 24 points and one turn. You need the blue five. Can a perfect memory of the game tell you where it is? In one legal example, all 120 orders of your last five cards fit everything you saw. Each slot wins in 24 of them. Picking a slot uniformly guarantees one chance in five. Earlier hints could have changed that predicament.
+In the recorded game, a discard drew the last card too soon. After your partner played the white five, any of your five cards could be the blue five. The one person who could see it had no turn left to tell you.
 
-[One turn too late to ask](hanabi/results/forced-choice.md)
+[The two possible hands and the last guess](hanabi/results/forced-choice.md)
 
 </details>
 
 ## Tenzi
 
-### How much thinking can a better dice strategy afford?
+### How fast do you have to switch?
 
-Roll ten dice until they all match. You keep four sixes. On the next roll, five of the other dice show twos. Switch to twos and you have five matches. Keeping the largest group minimizes the average number of rolls. The alternative here is to choose the most common face on roll one and stick with it.
+Roll ten dice until they all match. You’ve set aside four sixes when five of the other dice come up twos. Do you switch?
 
-Now suppose watching for a switch makes each roll take 1% longer. Does that small delay undo the advantage over keeping your first chosen face?
+With fair six-sided dice, sticking with the most common number from your first roll averages 15.348 rolls per game. Switch whenever another number has more matches and the average falls to 15.294.
+
+Suppose a roll usually takes one second. How much extra time per game can you spend looking for switches before the saving disappears?
 
 <details>
 <summary>Hint</summary>
 
-Switching averages 15.294 rolls and sticking averages 15.348 rolls. Compare their finishing times.
+Compare the time for a whole game first. The two averages already include games in which you never switch.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Yes. At one second per ordinary roll, the switching strategy would take about 15.45 seconds. Keeping the first face takes about 15.35 seconds. Roughly 0.35% extra time per roll already cancels the saving.
+About **54 milliseconds per game**. That’s 15.348 seconds minus 15.294. Spread over the rolls, the allowance is about 3½ milliseconds each.
 
-The rare switch is mathematically worth taking when it is free. Whether noticing and making it improves your play depends on your hands and eyes. This comparison concerns average finishing time. Winning a particular race also depends on the opponent's finish.
+A 1% slowdown brings the switching time to about 15.45 seconds. Sticking with the first number now wins on average time. Nobody timed the players here.
 
 [When keeping two pairs can help](tenzi/README.md#when-two-faces-help)
 
@@ -360,27 +354,29 @@ The rare switch is mathematically worth taking when it is free. Whether noticing
 
 ## Yahtzee
 
-### Does a fair game give you a 50% chance to win?
+### Keep the six or keep four ones?
 
-Give two players independent dice and the same strategy. Neither has an advantage. Must each win exactly half the games?
+You have 230 points in Yahtzee and one reroll left. Only Chance is open. You’ll add the sum of all five dice. You already scored 50 for a Yahtzee, so five of a kind earns another 100 points.
 
-Then try a numerical version. Your opponent has finished on 250. With the strategy that maximizes your average score, the chance of reaching at least 250 is 48.3683%. The chance of finishing on exactly 250 is 0.8604%. What is your chance of winning outright?
+You roll **1 1 1 1 6**. Keep the six and reroll the other four dice, or keep the ones and reroll just the six? Which choice gives a higher average score? Which would you take if you knew you needed 300 to win?
 
 <details>
 <summary>Hint</summary>
 
-A tie takes one game away from both players’ win counts.
+A fair die averages 3½. Each keep gives you a shot at another Yahtzee, but the odds differ.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-Your chance of beating 250 is 47.5079%. Subtract the games that finish on 250. In the identical-player contest, the players share the remaining wins equally. Each wins half of one minus the tie probability.
+Keep the ones for both. You average 4 + 3½ on the dice, plus a one-in-six chance of 100 extra points. That gives **254.17** in all. Keeping the six gives 6 + 4 × 3½ on average, but you need four more sixes for the bonus. Your average is **250.08**. Only the bonus can get you to 300.
 
-Awarding half a point for a tie restores an average of one half for each identical player. Counting outright wins gives a smaller number. The distinction changes how to read a published result. [Glenn’s Table IV](https://vigir.missouri.edu/~gdesouza/Research/Conference_CDs/IEEE_SSCI_2007/CI%20and%20Games%20-%20CIG%202007/data/papers/CIG/S001P018.pdf) labels its figures as strictly above the target. Ten of its twelve rows fit the calculation that includes ties. The other two remain unexplained.
+Now suppose you can’t see your opponents’ scores. They play independently for the highest average. Against one, keeping the six wins outright 51.50% of the time, compared with 47.57% for the ones. A miss with the ones leaves you on 236 to 240.
 
-[The score distribution and the published comparison](yahtzee/results/optimal.md#does-beating-a-score-include-a-tie)
+Against nine opponents a modest score rarely beats everyone. The ones win 7.97% of the time. The six wins just 0.33%.
+
+[The calculation for one, three and nine opponents](yahtzee/README.md#does-a-larger-field-change-the-move)
 
 </details>
 
@@ -512,18 +508,16 @@ Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhel
 
 ## Codenames
 
-### Can three guesses be better when two are worse?
+### Would you ask for a third guess?
 
-Give one clue for three team words. In this miniature version, the fourth word is the assassin. Each team word earns one point. Picking the assassin costs three and ends the turn. You choose the maximum number of guesses before you know who will play.
+In this small game of Codenames, one clue points to three team words. The fourth word is the assassin. A team word earns one point. The assassin costs three points and ends the turn.
 
-Here are the average scores for two imaginary partners.
+You decide how many guesses to allow before you know who will play.
 
-| Partner | Ask for one | Ask for two | Ask for three |
-|---|---:|---:|---:|
-| Recognizes one connection | 0.960 | −2.002 | −2.008 |
-| Recognizes all three | 0.987 | 1.964 | 2.916 |
+- One partner will find a team word and then pick the assassin.
+- The other will find all three team words.
 
-You get the first partner one time in three. Should you ask for one, two or three?
+You get the first partner one time in three. Two guesses score worse on average than one. Is there any reason to try three?
 
 <details>
 <summary>Hint</summary>
@@ -535,39 +529,45 @@ Who is still guessing when the third pick arrives?
 <details>
 <summary>Answer</summary>
 
-Ask for three. Count the second row twice and divide the sum by three. For one guess that gives (0.960 + 2 × 0.987) / 3 = 0.978. With two guesses it falls to about 0.642. With three it climbs to 1.275.
+The first partner scores 1, −2 or −2 as you raise the limit. The second scores 1, 2 or 3. Count the second partner twice.
 
-The first partner usually hits the assassin on pick two. That cost has already been paid. The extra pick mostly reaches the partner who recognizes all three connections.
+| Maximum guesses | Average score |
+|---|---:|
+| One | 1 |
+| Two | (−2 + 2 + 2) / 3 = ⅔ |
+| Three | (−2 + 3 + 3) / 3 = 1⅓ |
 
-If you always played with either partner alone, you could stop testing higher counts as soon as the score fell. With a mixture you would miss the best choice. The third guess is made by a different mix of people than the second.
+Only the second partner ever gets a third guess. You collect the extra point two times in three and take no extra risk.
 
-[The example and the limits of the stopping rule](codenames/results/single-peak.md)
+The same dip and recovery can occur when both partners have some chance of picking every word.
+
+[When it’s safe to stop testing higher counts](codenames/results/single-peak.md)
 
 </details>
 
 ## Chess ratings
 
-### Can your question mark return without another game?
+### How long can a rating stay settled?
 
-Lichess puts a question mark beside a rating when its uncertainty is too large. Imagine a new account playing once a day. Every opponent has your current rating and a rating deviation of 60. Play White first, then alternate colors. A rating deviation measures uncertainty in rating points. A new account starts at 500 points of uncertainty, and the question mark disappears below 110.
+Lichess gives a new rating a question mark. It disappears when the rating deviation, a measure of uncertainty, drops below 110. The deviation can grow again between games.
 
-After game ten, the question mark disappears. You close the site. Could it return before tomorrow’s game, although you have neither won nor lost anything?
+You’ve played one game a day and drawn all ten. At 9 a.m. the tenth game ends and the question mark disappears. Your squared deviation is now about 12,082.33. While you’re away it rises by about 2.174 per hour. When should you expect the question mark back?
 
 <details>
 <summary>Hint</summary>
 
-What does a game played yesterday tell us about a player today?
+How much farther does 12,082.33 have to climb to reach the square of 110?
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-It returns roughly eight hours later. Across every possible sequence of ten wins, draws and losses under these assumptions, the crossing occurs between 7.94 and 8.13 hours after game ten.
+About **5:08 p.m.** The threshold is 110 × 110 = 12,100. The gap of 17.67 takes just over eight hours to close. Your rating hasn’t moved a point.
 
-The tenth result barely pushes uncertainty below the cutoff. Lichess lets uncertainty grow during inactivity, allowing for a player’s strength to change. The displayed rating itself stays put. You can lose the question mark at breakfast and get it back by dinner without losing a single point.
+How much did the ten draws matter? Start a new account, alternate colors from White and always face an opponent at the same rating with deviation 60. In all 59,049 possible ten-game records the mark vanishes after game ten and returns 7.94 to 8.13 hours later.
 
-[The rating calculation and its assumptions](chess_ratings/results/calendar.md)
+[How Lichess updates uncertainty between games](chess_ratings/results/calendar.md#what-grows-while-you-are-away)
 
 </details>
 

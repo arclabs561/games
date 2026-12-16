@@ -283,7 +283,17 @@ def svg(path: Path) -> str:
 def excerpt(body: str, path: str, slug: str) -> str:
     """Embed figures and retain public references in an offline study passage."""
     body = re.sub(r"<!--.*?-->", "", body, flags=re.S)
-    body = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", body)
+    # Omit a paper's download bar when those files aren't in the offline edition.
+    body = re.sub(r"(?m)^\[Paper\]\([^)]+\.pdf\) · \[Phone edition\]\([^)]+\.pdf\)$", "", body)
+
+    # The excerpt leaves the rest of its source page behind, including its anchors.
+    def local_link(match: re.Match[str]) -> str:
+        label, target = match.groups()
+        if slug == "boggle" and target == "../boggle/README.md#can-cup-and-cake-share-their-dice":
+            return f"[{label}](#boggle-can-cup-and-cake-share-their-dice)"
+        return label
+
+    body = re.sub(r"(?<!!)\[([^\]]+)\]\(((?!https?://)[^)]+)\)", local_link, body)
     return re.sub(
         r'src="((?:\.\./)?figures/[\w.-]+\.svg)"',
         lambda m: f'src="{svg((ROOT / path).parent / m[1])}"',
@@ -299,11 +309,6 @@ def companion(chapter: str, slug: str) -> str:
     title = title.lstrip("# ")
     if slug == "pokemon":
         body += "\n" + src[src.index("## Data") : src.index("## Sources")]
-    # Drop ancillary file links in these excerpts. Keep the Boggle return trip.
-    body = body.replace(
-        "../boggle/README.md#can-cup-and-cake-share-their-dice",
-        "#boggle-can-cup-and-cake-share-their-dice",
-    )
     content = excerpt(body, path, slug)
     return (
         f'<aside id="{slug}-note"><div class="label">From {name}</div>'
@@ -376,7 +381,7 @@ def build() -> str:
     )
     articles = "\n".join(chapter(s, n) for n, s in enumerate(STUDIES, 1))
     board = svg(ROOT / "boggle/figures/random-board.svg")
-    body = f"""<header id="contents">
+    body = f"""<div class="notebooks"><header id="contents">
 <div class="mast"><strong>Games</strong><span>Notebooks</span></div>
 <div class="intro"><div><h1>Inside the calculations</h1>
 <p>Choose a game to follow the reasoning from the start, or jump to a particular example. Open a code cell to see how a result was calculated.</p></div>
@@ -385,6 +390,7 @@ def build() -> str:
 <p class="fine">All seven notebooks, their figures and saved results work offline.
 External references need a connection. Code is for reading only.</p></header>
 {articles}
+</div>
 """
     return document("Games · Seven notebooks", body)
 
