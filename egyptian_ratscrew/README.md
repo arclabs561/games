@@ -2,7 +2,7 @@
 
 Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich, and put a captured pile under your hand in the order its cards were played. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game under the rules below. [Pause at that sandwich](nine-cards.md) and check the two choices. Whether a full deck can get stuck this way is open.
 
-[Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf) · [Web page](egyptian_ratscrew.html)
+[Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf)
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
@@ -16,6 +16,14 @@ Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the
 - Laying the first card is a small disadvantage. With equal shares the first of two players wins 49.77% of games (95% interval 49.67% to 49.86%, 1,000,000 games). With four players no seat effect is detected (200,000 games). With slaps off, the game is Beggar-my-neighbour, and on random deals the first player wins 49.87% (49.77% to 49.97%, 1,000,000 deals). That is the direction [Andorno et al. (2026)](https://arxiv.org/abs/2602.23406) report for smaller decks. The same deals match [Truman Collins's](http://tkcs-collins.com/truman/byn/byn.shtml) figures from 369.4 billion deals: 2.695% end after 11 tricks against his 2.70150%, and 51.95% after 6 to 28 tricks against his "just over 50%".
 - Misslaps, with a one-card penalty as in the [Bicycle rules](https://bicyclecards.com/how-to-play/egyptian-rat-screw), shift the win curve to the right; its slope on the logit scale falls only from 5.5 to 5.0. A fast player who misslaps after 1% of the cards that cannot be slapped needs 51.2% of the slaps to win half the games against a careful one; at 5% they need 56.1%, and at 10%, 61.7%. If penalties empty every hand while nobody has a claim on the pile, we count a draw separately from a game cut off at the card limit. Simulated, 20,000 games per point; the break-even shares are read off fitted lines.
 - For three and four players, give each player the strength exp(2.75 n s), where s is their slap share and n the number of players, and a player's chance of winning is their share of the total strength. The constant comes from the two-player games alone. It predicts win chances on 120 random share vectors with a root mean square error of 0.017 (three players) and 0.022 (four), against 0.005 from sampling alone. A power law refitted for each number of players does better (0.010 and 0.009). The entropy and the sum of squares of the shares rank the favorite's chances poorly. Simulated, 4,000 games per vector.
+
+### How far off can one prediction be?
+
+Suppose you win 32.6% of the slaps, a friend wins 62.6%, and the other two players split the remaining 4.8% into 3% and 1.8%. The formula gives you a **3.54%** chance to win the game. You won 451 of 4,000 simulated games (11.28%). That was the largest miss among the 240 four-player predictions in [the saved runs](runs.json).
+
+Choosing the worst case can also pick out a run of good luck. Would the gap hold up? In 20,000 fresh games you won 2,158 (10.79%). Now play just your friend, keeping the same ratio of slap chances. The two-player formula predicts 15.01% and you won 14.92%. The model made the extra players much more costly to you than they were in the simulation.
+
+Run [`study.prediction_check()`](study.py) to repeat both batches with seats rotating. The seeds and win counts are under `prediction_check` in [runs.json](runs.json).
 
 ## Results
 
@@ -94,7 +102,7 @@ For small decks the whole chain can be built: start from every order of the deck
 
 With three players, 2 2 3 3 J J again has 16 trapped orders of 720 (84 trapped positions of 2,246). With three players there is no trapped position in the other three decks checked: 2 2 3 3 J Q, 2 2 3 3 4 4 J J and 2 2 3 3 4 4 J Q. The rates ρ for those three are 0.8327, 0.9327 and 0.8882.
 
-Three things hold in every deck and number of players checked. They are computed, not proved for decks in general.
+The computations for the decks tabulated above also show the following. These findings are not proofs for decks in general.
 
 - The trapped positions are exactly those of Theorem 2: positions whose play never offers a slap and loops. This holds for every deck of up to eight cards, and fails for one deck of nine (see [Every small deck](#every-small-deck)).
 - From every position that can finish, some single player winning every slap finishes the game. A run of slaps won by one player is enough, and no mixing of winners is needed.

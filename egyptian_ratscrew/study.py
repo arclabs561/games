@@ -269,15 +269,22 @@ MISSLAP_RATES = (0.0, 0.01, 0.02, 0.05, 0.1)
 VECTORS, VECTOR_GAMES = 60, 4_000
 
 
-def vector_wins(args: tuple) -> dict:
-    """Wins by player in VECTOR_GAMES seeded games with rotated seats."""
+def vector_wins(args: tuple, n: int = VECTOR_GAMES) -> dict:
+    """Wins by player in n seeded games with rotated seats."""
     shares, seed = args
-    results = games(shares, VECTOR_GAMES, seed, rotate=True)
+    results = games(shares, n, seed, rotate=True)
     return {
         "shares": shares,
         "seed": seed,
         "wins": [sum(g.winner == i for g in results) for i in range(len(shares))],
     }
+
+
+def prediction_check() -> list[dict]:
+    """Repeat the largest four-player miss with fresh deals, then keep the two fastest players."""
+    shares = [0.03, 0.626, 0.326, 0.018]  # selected from vectors_4, seed 4007
+    pair = normalized(shares[1:3])
+    return [vector_wins((shares, 14007), 20_000), vector_wins((pair, 24007), 20_000)]
 
 
 def share_vectors(players: int, seed: int) -> list[list[float]]:
@@ -310,6 +317,7 @@ def large_runs(pool) -> dict[str, Callable[[], object]]:
         ],
         "vectors_3": lambda: vectors(3),
         "vectors_4": lambda: vectors(4),
+        "prediction_check": prediction_check,
     }
 
 

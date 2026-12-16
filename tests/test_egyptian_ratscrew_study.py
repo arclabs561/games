@@ -102,6 +102,35 @@ def test_recorded_vector_replays(runs):
     assert vector_wins((record["shares"], record["seed"])) == record
 
 
+def test_largest_four_player_prediction_error(runs):
+    """The worst miss in the README uses only the two-player fit to predict the larger game."""
+    pairs = [(r["shares"], r["wins"]) for r in runs["two_player_curve"]]
+    slope = fit(softmax, pairs, 0.1, 30)
+    predict = softmax(2 * slope)
+    errors = [
+        (abs(p - wins / sum(r["wins"])), p, wins, share, r["seed"])
+        for r in runs["vectors_4"]
+        for p, wins, share in zip(predict(r["shares"]), r["wins"], r["shares"], strict=True)
+    ]
+    assert len(errors) == 240
+    _, chance, wins, share, seed = max(errors)
+    assert (seed, share, wins) == (4007, 0.326, 451)
+    assert 100 * chance == pytest.approx(3.54, abs=0.005)
+
+    four, pair = runs["prediction_check"]
+    assert four["shares"] == next(r["shares"] for r in runs["vectors_4"] if r["seed"] == seed)
+    assert four["seed"] != seed
+    assert pair["shares"] == pytest.approx([0.626 / 0.952, 0.326 / 0.952])
+    assert (four["wins"][2], pair["wins"][1]) == (2158, 2984)
+    assert sum(four["wins"]) == sum(pair["wins"]) == 20_000
+    two = softmax(slope)
+    assert 100 * two(pair["shares"])[1] == pytest.approx(15.01, abs=0.005)
+
+
+def test_prediction_check_replays(runs):
+    assert study.prediction_check() == runs["prediction_check"]
+
+
 def test_recorded_runs_are_consistent(runs):
     for name in ("first_player_2", "first_player_4", "beggar_my_neighbour"):
         run = runs[name]

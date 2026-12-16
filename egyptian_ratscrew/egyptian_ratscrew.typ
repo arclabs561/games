@@ -92,7 +92,7 @@ Again you have the same shape.
 
 Why is renaming legitimate? These ranks never issue challenges. Their only role in a slap is to match another rank, and $a,b,c,d$ are distinct from one another, from 2 and from 4. Renaming preserves every comparison the rules make.
 
-This gives an induction. At every slap the position has this shape. Either choice leads, without an ending, to another slap with this shape. The players may alternate winners, toss coins, or give every pile to the same person. None of those schedules escapes. The finite premise is the two rows of the table. The conclusion covers infinitely many choices.
+This gives an induction. At every slap the position has this shape. Either choice leads, without an ending, to another slap with this shape. The players may alternate winners, toss coins, or give every pile to the same person. None of those schedules escapes.
 
 == Try checking a row
 
@@ -131,7 +131,7 @@ This is a limit of the usual model of slap skill. A fixed winning share can desc
 
 Also allow slaps on four ascending or descending consecutive ranks. The opening now offers a slap at card 6, on `2 3 4 5`. If the original leader wins this slap and the next one, on a pair of jacks at card 12, the opponent is empty after card 14.
 
-The new rule distinguishes the numbers' order. Our arbitrary renaming of $a,b,c,d$ no longer preserves the rules. This is a concrete escape from the trap, and a reason to attach the house rules to the theorem. Under a convention that requires taking every card, one further card makes a sandwich and collects the last pile at card 15.
+The new rule distinguishes the numbers' order. Our arbitrary renaming of $a,b,c,d$ no longer preserves the rules. Under a convention that requires taking every card, one further card makes a sandwich and collects the last pile at card 15.
 
 = A fair three-player game with infinite mean
 
@@ -145,11 +145,13 @@ The first slappable pile appears at card #B.loop.decisions.first().card. Give it
 
 Give the first slap to player 2 instead. The next slap, at card #B.finish.decisions.last().card, decides the game. Even if a third slap comes up, its winner can change only the length of the game. Try to take the game away from the second winner.
 
+#block(breakable: false)[
 #table(columns: (auto, auto, auto), inset: (x: 4pt, y: 4pt),
   table.hline(), table.header([Second slap], [Third slap], [Last card]), table.hline(),
   [Player 1], [1, 2 or 3], [35, 46 or 46],
   [Player 2], [None], [#B.finish.cards.len()],
   [Player 3], [1, 2 or 3], [49, 49 or 36], table.hline())
+]
 
 Player 1 taking the first slap leaves both possibilities open. Choose each slap winner independently and uniformly. The chances of infinite play given the three possible first winners, in order, are
 $ #ratio(F.given_first_winner.first()), quad 0, quad 1. $
@@ -207,7 +209,7 @@ A deck type specifies each royal count and the multiplicities of the ordinary ra
     [Can reach a trap], [#C.at("10").two.with_traps], [#C.at("10").three.with_traps], table.hline())
 ]
 
-The gap of #(C.at("10").three.with_traps - C.at("10").three.with_trapped_deals) deck types is easy to miss. Each initial deal admits a route to a finish. One bad slap can still put a finish out of reach.
+For #(C.at("10").three.with_traps - C.at("10").three.with_trapped_deals) of the three-player deck types, every initial deal has a route to a finish, yet one bad slap can put finishing out of reach.
 
 From the finished positions work backward to mark every position with a route to a finish. The rest are traps. Now work backward from the traps. The first count uses deals inside traps. The second includes deals leading to them.
 
@@ -245,7 +247,7 @@ Exact enumeration finds #R.reachable_positions reachable positions from the #R.l
 Write $q_t$ for the vector of *unconditional* masses in unfinished positions after $t$ cards. The key finite check is stronger than a pair of matching survival totals. At card 19 only #R.live_positions_at_19 positions have positive mass, and the calculation verifies, position by position,
 $ q_25=frac(1,2)q_19. $
 
-Each later card applies the same linear transition rule. Applying that rule repeatedly proves $q_(t+6)=q_t/2$ for every $t>=19$. Summing the vector proves the survival relation. Dividing adjacent totals proves the repeating next-card risks. The exact enumeration is the computer-checked premise. The extension to arbitrarily late times is this short argument.
+Each later card applies the same linear transition rule. Applying that rule repeatedly proves $q_(t+6)=q_t/2$ for every $t>=19$. Summing the vector proves the survival relation. Dividing adjacent totals proves the repeating next-card risks.
 
 = A full deck that must offer a slap
 
