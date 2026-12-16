@@ -122,7 +122,18 @@ def test_sampled_ties_follow_the_exact_counts_index_order():
 
 
 def test_centering_preserves_distances_but_changes_cosine_picks():
-    _, x = data.codenames_words()
+    words, x = data.codenames_words()
     centered = x - x.mean(axis=0)
     np.testing.assert_allclose(jl.pair_sq_distances(centered), jl.pair_sq_distances(x))
     assert np.isclose(guesses.change_rate(x, centered), 0.0702934292864903)
+    clue = words.index("border")
+    assert clue >= 25
+    for vectors, winner, scores in (
+        (x, "area", [0.136, 0.131]),
+        (centered, "agent", [0.103, 0.126]),
+    ):
+        board = guesses.cosines(vectors)[clue, :25]
+        assert words[board.argmax()] == winner
+        assert board[[words.index("area"), words.index("agent")]] == pytest.approx(
+            scores, abs=0.0005
+        )

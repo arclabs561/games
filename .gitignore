@@ -24,6 +24,7 @@ build/
 erase/certificates.jsonl.gz
 erase/paper/erase.html
 cannonballs/cannonballs.html
+docs/notebooks.html
 drive_ya_nuts/drive_ya_nuts.html
 egyptian_ratscrew/egyptian_ratscrew.html
 peggle/peggle.html

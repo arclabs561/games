@@ -2,6 +2,10 @@
 
 Questions about games and puzzles, answered with code.
 
+**One word, two ways** · [Phone PDF](docs/notebooks-phone.pdf) · [Print PDF](docs/notebooks.pdf)
+
+Six problems from the notebooks. Start with four squares of Boggle. EAT and TEA have the same average number of paths. Why does TEA score twice as often?
+
 ## Try a puzzle
 
 In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used from your hand. Cards on the table stay put. You hold a 1 and a 9, and there’s another 9 on the table. Which 9 should you use?
@@ -70,7 +74,7 @@ uv sync --all-groups --no-group codenames-gpu --no-group hanabi-jax   # every ga
 uv run pytest
 uv run ruff check
 TY_UV=scripts uv run ty check    # also checks each Erase script in its own environment
-just ci                          # the checks CI runs, if `just` is installed
+just ci                          # lint, formatting, types, tests and notebook replay
 ```
 
 ### Replay the original records
@@ -106,11 +110,7 @@ To build just the notebook collection without Jupyter, run `uv run --group tools
 uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb
 ```
 
-The committed outputs are checked: CI reruns every notebook with [nbval](https://github.com/computationalmodelling/nbval) and fails if any text output differs, after replacing memory addresses (`tests/nbval_sanitize.cfg`). The plugin `tests/nbval_figures.py` also compares each figure with the committed PNG in the same run. Two figures match if their bytes are equal, or if the root mean square difference of their pixels is at most 0.05 on the 0-255 scale. The bytes seldom match on the CI runners, even when every pixel does, so the pixel comparison is the one that counts. Drawing the same points in another order gives a difference of about 0.004, and removing one small marker from a scatter plot gives about 0.3. On a mismatch it writes both PNGs and their difference to a temporary folder and names it. A cell tagged `nbval-ignore-output`, such as the one that prints the Python version, is run but not compared. To save new outputs after a change, run `uv run jupyter execute --inplace` on the notebook, or `just execute` for all of them.
-
-```bash
-uv run pytest -p tests.nbval_figures --nbval --nbval-current-env --nbval-sanitize-with tests/nbval_sanitize.cfg boggle/boggle.ipynb
-```
+Run `just notebooks` to replay the saved text and figures. CI uses [nbval](https://github.com/computationalmodelling/nbval) with a [pixel comparison](tests/nbval_figures.py) for plots. To refresh one notebook, run `uv run jupyter execute --inplace` on its file. Use `just execute` for all seven.
 
 ## License
 

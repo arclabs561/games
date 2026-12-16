@@ -19,6 +19,7 @@ def test_saved_som_minimizes_largest_css_shelf_jump():
     others[black] = np.inf
     assert others.argmin() == blue
     lower_bound = others.min()
+    assert np.count_nonzero(others == lower_bound) == 1
     assert lower_bound == pytest.approx(0.3219330440971997, abs=1e-14)
     # Every Hamiltonian path has an edge incident to black. No such edge is
     # shorter than this bound. No edge of the saved permutation exceeds it.
@@ -52,6 +53,19 @@ def test_pokemon_nearest_on_map_is_not_always_nearest_in_stats():
     assert names[chosen[cranidos]] == "Lampent"
     assert rank[cranidos] == 501
 
+    # Clauncher has two equally good answers. The map chooses neither.
+    c = names.index("Clauncher")
+    squared = ((stats - stats[c]) ** 2).sum(axis=1)
+    assert {names[i] for i in np.flatnonzero((squared > 0) & (squared <= 136))} == {
+        "Squirtle",
+        "Chikorita",
+    }
+    assert original[c].min() ** 2 == pytest.approx(136)
+    assert names[chosen[c]] == "Swirlix"
+    assert squared[chosen[c]] == 247
+    nearest = np.argsort(mapped[c])
+    assert [names[nearest[i]] for i in (2, 4)] == ["Chikorita", "Squirtle"]
+
 
 def test_recorded_paired_seed_ranking_changes_with_neighborhood_size():
     saved = json.loads((RESULTS / "maps.json").read_text())
@@ -69,6 +83,12 @@ def test_som_shared_positions_make_the_comparison_ambiguous():
     positions = som.positions(model, stats)
     names, _, _ = data.pokemon()
     assert np.array_equal(positions[names.index("Chansey")], positions[names.index("Blissey")])
+    here = positions[names.index("Clauncher")]
+    same = np.flatnonzero((positions == here).all(axis=1))
+    assert {names[i] for i in same} == {"Clauncher", "Swirlix", "Eevee"}
+    adjacent = positions[names.index("Squirtle")]
+    assert np.array_equal(adjacent, positions[names.index("Chikorita")])
+    assert np.linalg.norm(here - adjacent) == 1
     _, counts = np.unique(positions, axis=0, return_counts=True)
     assert len(counts) == 240
     assert np.count_nonzero(counts > 1) == 205
