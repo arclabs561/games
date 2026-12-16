@@ -131,7 +131,7 @@ Split the chance of lasting past card 19 into 38 equal parts. Here’s how many 
       box(width: n * 4pt, height: 9pt, fill: if i in (2,3) { rust } else { blue }),
       text(size: 11pt, weight: "bold", str(n)),
     )).flatten()))
-Card 20 takes 8 of 38, about 21%. Cards 21 and 22 can’t end the game. Card 23 takes 6 of 30, or one in five.
+Card 20 ends the game with probability 8/38, about 21%. Cards 21 and 22 can’t end it. Of the 30 parts left, 6 disappear on card 23. That’s one in five.
 
 Why does this repeat? Counting all deals and slap outcomes shows that after card 25, *each* of the #R.live_positions_at_19 surviving positions has exactly half its weight at 19. Play from that same mix and the pattern repeats.
 
@@ -223,9 +223,9 @@ The scores below are cosines. A larger number means a smaller angle with BORDER.
   [Mean of the deck], [0.103], strong[0.126], rule))
 Across all choices of clue and board, shifting the origin changes *7.03%* of first picks. We can count them without dealing the boards.
 
-Choose one of 400 clues, then deal 25 of the other 399 words. Both views pick AREA exactly when it’s on the board and every word that beats it in *either* ranking is absent.
+For each of the 400 clues, deal 25 of the other 399 words. When do both rankings pick the same word? Suppose the clue is BORDER. Put AREA on the board and exclude every word ranked above AREA in *either* list.
 
-If that rules out $m$ words, choose the other 24 from the remaining $398 - m$. Repeat for every possible winner. No board counts twice.
+BORDER and AREA leave 398 words. If the lists rule out $m$ of them, choose 24 from the remaining $398 - m$. Repeat for each possible winner. No board counts twice.
 
 Subtract the agreements from all possible deals. This gives equal weight to every clue and board, even ones a human would never play.
 

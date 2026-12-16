@@ -4,7 +4,7 @@ Questions about games and puzzles, answered with code.
 
 **One word, two ways** · [Phone PDF](docs/notebooks-phone.pdf) · [Print PDF](docs/notebooks.pdf)
 
-Six problems from the notebooks. Start with four squares of Boggle. EAT and TEA have the same average number of paths. Why does TEA score twice as often?
+Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 by 3 Boggle board. EAT and TEA average the same number of paths. Why does TEA score twice as often?
 
 ## Try a puzzle
 
@@ -23,7 +23,7 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or go straight to a game
 |---|---|---|
 | **Boggle** | See TEA? In a simulation with the New Boggle dice, about two thirds of the boards with TEA also had both EAT and ATE. | [`boggle/`](boggle) |
 | **Cannonballs** | Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball. | [`cannonballs/`](cannonballs) |
-| **Chess** | A Lichess rating can lose its question mark at breakfast and get it back by dinner without another game. The rating stays put while its uncertainty grows. | [`chess_ratings/`](chess_ratings) |
+| **Chess** | In the Lichess rating model, a player can lose the question mark at breakfast and get it back by dinner without another game. The rating stays put while its uncertainty grows. | [`chess_ratings/`](chess_ratings) |
 | **Codenames** | Which clues work with a new partner? On 375 boards, training with several partners helped with the word-vector guessers and hurt with GPT and Llama. | [`codenames/`](codenames) |
 | **Drive Ya Nuts** | The original puzzle has one solution up to rotation. Another set has twenty, yet one of its seven pieces never sits in the middle. | [`drive_ya_nuts/`](drive_ya_nuts) |
 | **Egyptian Ratscrew** | Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
@@ -33,14 +33,14 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or go straight to a game
 | **Hanabi** | In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards. | [`hanabi/`](hanabi) |
 | **Maps** | On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do. | [`maps/`](maps) |
 | **Mastermind** | Play each of the 1,296 possible codes once. The best strategy takes 5,625 guesses in total. Guaranteeing a win within five guesses raises that total to 5,626. | [`mastermind/`](mastermind) |
-| **Peggle** | Two evenly matched friends check after every duel. Under a uniform prior, the chance that one of them becomes 95% sure they’re better within 100 duels is about 53%. | [`peggle/`](peggle) |
+| **Peggle** | Two evenly matched friends start by treating every win rate as equally likely. If they check after every duel, there’s a 53% chance that within 100 duels one of them will be at least 95% sure they’re better. | [`peggle/`](peggle) |
 | **Pokémon** | Seven attack types can hit every single type for super-effective damage. The first set in the study covers both Water and Ground but misses Water/Ground. | [`pokemon/`](pokemon) |
 | **Spot It** | With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs. | [`spot_it/`](spot_it) |
 | **Tenzi** | Keeping the largest group gives the best chance of finishing by any roll with ten six-sided dice. [With ten-sided dice and permission to keep two pairs](tenzi/README.md#when-two-faces-help), one extra roll can reverse the choice. | [`tenzi/`](tenzi) |
-| **Yahtzee** | Only Chance is open. You roll four ones and a six. In one endgame, you should keep the six against one opponent and the ones against three. | [`yahtzee/`](yahtzee) |
+| **Yahtzee** | You have 230 points, a Yahtzee bonus available and one reroll in Chance. With four ones and a six, keep the six against one opponent and the ones against three if they play for average score and you need an outright win. | [`yahtzee/`](yahtzee) |
 | **Yu-Gi-Oh!** | Going second in a 40-card deck with 12 starters and 12 separate hand traps, you have a trap for the opponent’s first turn and a starter by your own first draw 75.69% of the time. | [`yugioh/`](yugioh) |
 
-Each folder's README gives the rest of its results, its files and how to run them. [`OPEN.md`](OPEN.md) collects the open questions of every folder's README in one list, with a rough status for each. Run `python3 tools/open_questions.py` to rebuild it.
+[Open questions](OPEN.md) collects the unsolved problems and unfinished experiments from the game folders.
 
 ## Read without running code
 

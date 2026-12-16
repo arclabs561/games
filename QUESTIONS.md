@@ -1,6 +1,6 @@
 # Five puzzles to try
 
-Everything you need is on the page. Try each puzzle before looking at the hint.
+Try a puzzle before opening the hint or answer.
 
 ## Erase
 
@@ -64,7 +64,7 @@ Start with the two Cs. Where will the P and the K go?
 
 Both Cs are forced. They use ACHOPS and CIMOTU. That leaves just AFFKPS for both P and K. You can have either letter, never both.
 
-Counting a letter at a time misses the shortage. Even **any three** of C, C, P and K fit. Only when you ask for all four do you run out of dice.
+Any three of C, C, P and K fit. Drop one C and you can use CIMOTU for C, ACHOPS for P and AFFKPS for K. Drop P or K and both Cs fit again.
 
 This is Hall’s marriage theorem in miniature. You can give each letter its own die exactly when every group of letters has enough dice between them. Count a repeated letter twice. Once you have the dice, lay them in a snake across the board.
 
@@ -257,7 +257,7 @@ The 2♣ covers the jack. Where can a black two go?
 
 Put the 2♣ on the 3♦. Move the J♠ onto the Q♦. The free cell is still available and the deal can still be won.
 
-Sending the 3♦ home first loses the whole game. That takes more work to prove. An exhaustive search reaches twenty positions from there. In all twenty the A♣ stays buried at the top right, so no club can ever go home. [Keller’s FAQ](https://www.solitairelaboratory.com/fcfaq.html) records the deal.
+Sending the 3♦ home first loses the whole game. An exhaustive search reaches twenty positions from there. In all twenty the A♣ stays buried at the top right, so no club can ever go home. [Keller’s FAQ](https://www.solitairelaboratory.com/fcfaq.html) records the deal.
 
 [The deal and its checked continuations](freecell/README.md#can-sending-a-card-home-lose-the-game)
 
@@ -328,7 +328,7 @@ In the recorded game, a discard drew the last card too soon. After your partner 
 
 ### How fast do you have to switch?
 
-Roll ten dice until they all match. You’ve set aside four sixes when five of the other dice come up twos. Do you switch?
+Roll ten dice until they all match. You’ve set aside four sixes when five of the other dice come up twos. Switching gives you one fewer die to roll. Is it worth checking for a switch on every roll?
 
 With fair six-sided dice, sticking with the most common number from your first roll averages 15.348 rolls per game. Switch whenever another number has more matches and the average falls to 15.294.
 
@@ -372,7 +372,7 @@ A fair die averages 3½. Each keep gives you a shot at another Yahtzee, but the 
 
 Keep the ones for both. You average 4 + 3½ on the dice, plus a one-in-six chance of 100 extra points. That gives **254.17** in all. Keeping the six gives 6 + 4 × 3½ on average, but you need four more sixes for the bonus. Your average is **250.08**. Only the bonus can get you to 300.
 
-Now suppose you can’t see your opponents’ scores. Each plays independently to maximize their average score. Using the exact score distribution for that strategy, against one opponent, keeping the six wins outright 51.50% of the time, compared with 47.57% for the ones. A miss with the ones leaves you on 236 to 240.
+Now hide the other scores. Each opponent plays independently for the highest average. Against one such player, the six wins outright 51.50% of the time and the ones win 47.57%. Miss the bonus with the ones and you finish on just 236 to 240.
 
 Against nine opponents a modest score rarely beats everyone. The ones win 7.97% of the time. The six wins just 0.33%.
 
@@ -402,7 +402,7 @@ Repeat the local circuit ten times and you earn 3,340 credits per ton. Add a tri
 
 Give each landing the cost of one jump. The local circuit now costs two units and earns 167 credits per ton per unit.
 
-The original trip now earns 434 / 4 = 108.5 per unit, so the local trip wins. Make a landing cost four jumps and the original earns 434 / 10 = 43.4 against 334 / 8 = 41.75. The better of these two routes depends on how long it takes to land.
+The original trip now earns 434 / 4 = 108.5 per unit, so the local trip wins. Make a landing cost four jumps and the original earns 434 / 10 = 43.4 against 334 / 8 = 41.75. The routes tie when one landing takes as long as 3.34 jumps.
 
 [Routes and the cost of landing](ev_nova/README.md#ev-nova-what-is-the-best-route)
 
