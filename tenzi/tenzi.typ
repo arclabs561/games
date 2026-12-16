@@ -83,7 +83,10 @@
 #context if target() == "html" {
   html.elem("h1")[How Many Turns Does Tenzi Take?]
 } else [
-  #align(center, text(17pt, weight: "bold")[How Many Turns Does Tenzi Take?])
+  #align(center)[
+    #set par(justify: false)
+    #text(17pt, weight: "bold")[How Many Turns Does Tenzi Take?]
+  ]
   #v(0.8em)
 ]
 
@@ -91,11 +94,14 @@ In *Tenzi* each player has ten dice. Everyone rolls at once; then each player ke
 
 = Two strategies
 
-Keep whichever face came up most often. Call the number of dice showing the chosen face the *matched* count, $m$. The note compares the following ways to play.
+Both strategies start by keeping whichever face came up most often:
 
-#shared(readme, "rules")
+- *Fixed face:* keep collecting that face until all ten dice match.
+- *Switching:* after each roll, change faces if another face has more dice showing.
 
-The first two are the *fixed-face* and the *switching* strategy. The number of turns is random; we want its distribution.
+Switching takes #fix(S.switching.mean, 3) rolls on average; fixing the face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Winning the race also depends on the clock (@sec-switch).
+
+Call the number of dice showing the chosen face the *matched* count, $m$. To understand the small saving, we need the distribution of the number of turns.
 
 = The first roll
 
@@ -359,6 +365,8 @@ To win a lockstep race outright, you have to finish before the first opponent do
 
 = Checks
 
+#shared(readme, "rules")
+
 `tenzi.py` and `optimal.py` compute everything above with exact fractions, and `tenzi.py` also plays #fmt(R.simulated.games) seeded games with each strategy (@tab-checks).
 
 #figure(
@@ -377,17 +385,15 @@ To win a lockstep race outright, you have to finish before the first opponent do
   caption: [Exact means and simulated ones; each exact mean lies inside its simulated interval. Each simulation draws its games from its own generator, seeded with #("target first", "fixed face", "switching").map(n => str(R.simulated.seeds.at(n))).join(", ", last: " and "), so the three share no random numbers and are independent checks.],
 ) <tab-checks>
 
-@tab-results lists each result and how it is known. The checks behind it are these.
+#if not phone [@tab-results collects the results and their sources.]
 
 #shared(readme, "checks")
 
 The tests also check that each distribution sums to 1 within $10^(-12)$, and the Fourier identity of @sec-harmonic to 30 digits for 10, 20 and 50 dice.
 
-#[
-// on a phone the table may break across pages, and stays where it is introduced
-#show figure: set block(breakable: phone)
+#if not phone [
 #figure(
-  placement: if phone { none } else { auto },
+  placement: auto,
   kind: table,
   caption: [The results and how each is known. Exact unless marked.],
   [
@@ -395,7 +401,7 @@ The tests also check that each distribution sums to 1 within $10^(-12)$, and the
     #show table: set par(justify: false)
     #set table.cell(breakable: false)
     #set table(inset: (x: 5pt, y: 3.5pt))
-    #text(size: if phone { 9pt } else { 10pt }, shared(readme, "results", columns: (1fr, 1.1fr, 1.2fr)))
+    #text(size: 10pt, shared(readme, "results", columns: (1fr, 1.1fr, 1.2fr)))
   ],
 ) <tab-results>
 ]

@@ -6,7 +6,8 @@
 // is checked against them by tests/test_cannonballs.py. The tables read results.json directly.
 // The rules, the table of results, the checks and the open questions are the README's shared
 // sections (from docs/, filled by tools/sync_docs.py), so the note and the README say the same.
-#import "/tools/shared_docs.typ": shared, fmt
+#import "/tools/shared_docs.typ": shared, fmt, section
+#import "@preview/cmarker:0.1.10"
 #let R = json("results.json")
 #let readme = read("README.md")
 
@@ -538,7 +539,9 @@ Answers are in @app-answers.
 
 = The formulas, proved <sec-proofs>
 
-From here on the note proves its claims, about the piles described below.
+The counting examples end here. For their proofs, continue below; for the puzzles’ answers, go to @app-answers. The later sections ask which piles are squares and how many balls touch.
+
+The proofs use the piles described below.
 
 #sh("rules")
 
@@ -929,7 +932,23 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
   placement: none,
   kind: table,
   caption: [The results and how each is known. Exact unless marked.],
-  text(size: if phone { 9pt } else { 10pt }, sh("results", columns: (1fr, 1.15fr, 1.15fr))),
+  if phone {
+    set align(left)
+    let rows = section(readme, "results").split("\n").filter(line => line.starts-with("|")).slice(2)
+    for row in rows {
+      let cells = row.split("|").slice(1, -1).map(cell => cmarker.render(
+        cell.trim(), heading-labels: none, set-document-title: false, math: md-math,
+      ))
+      assert(cells.len() == 3, message: "each result needs a question, answer and evidence")
+      block(breakable: false, above: 1em, below: 1em)[
+        *#cells.at(0)*
+
+        #cells.at(1)
+
+        *How it is known.* #cells.at(2)
+      ]
+    }
+  } else { text(size: 10pt, sh("results", columns: (1fr, 1.15fr, 1.15fr))) },
 ) <tab-results>
 ]
 
@@ -1005,6 +1024,7 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
 #block(breakable: phone)[
 #heading(numbering: none, level: 1)[Sources]
 #set text(size: 9pt)
+#set par(leading: if phone { 0.4em } else { 0.6em })
 - É. Lucas, #link("https://www.numdam.org/item?id=NAM_1875_2_14__336_0")[Question 1180], _Nouvelles Annales de Mathématiques_ (2) 14 (1875), 336. Moret-Blanc, solution, ibid. 15 (1876), 46--48; É. Lucas, solution, ibid. 16 (1877), 429--432.
 - G. N. Watson, The problem of the square pyramid, _Messenger of Mathematics_ 48 (1918), 1--22.
 - W. Ljunggren, New solution of a problem proposed by E. Lucas, _Norsk Matematisk Tidsskrift_ 34 (1952), 65--72.
