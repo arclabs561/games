@@ -7,7 +7,7 @@ Each game starts with a question a player might ask. Use an exact answer when on
 - Look for the opening farther down the page. If a worked example already answers the player's question, move it up and keep the author's wording.
 - Give the reader something to try or compare. In [Egyptian Ratscrew](egyptian_ratscrew/README.md), deal nine cards. Either player can win the first slap, yet neither can win the game. In [Mastermind](mastermind/README.md), two totals tell the story. Across all 1,296 codes, guaranteeing a win in five guesses costs one extra guess.
 - Keep the condition that changes the answer beside the claim. In [Hanabi](hanabi/README.md), a solver can see both hands and the draw pile. A player deciding what to discard cannot. In the root index, pick one finding per game and link to the details.
-- Use the words players use. Introduce a technical term where it lets the reader say something more precisely. Write in American English and keep the tone dry. Cut sales pitches and words like “obviously,” “clearly” and “just.”
+- Use the words players use. Introduce a technical term where it lets the reader say something more precisely. Write in American English and keep the tone dry. Cut sales pitches. Where “obviously” or “clearly” stands in for an argument, give the missing step. Keep a joke that sets up the question.
 - Give a null result the same care as a positive one. Say what was compared and how large an effect the evidence allows.
 
 ## Setup and checks

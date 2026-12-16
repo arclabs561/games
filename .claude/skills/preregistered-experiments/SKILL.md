@@ -41,7 +41,9 @@ A deterministic enumeration belongs to `game-solvability-analysis`. Use a partic
 
 ## 5. Check uncertainty and dependence
 
-- Common random numbers are right for comparing arms: the same boards, deals and seeds give a paired difference with a smaller interval.
+- Pair arms on the same boards, deals or seeds when comparing like cases. Estimate uncertainty
+  from the paired differences. Positive covariance reduces their variance relative to independent
+  draws. Negative covariance increases it.
 - Independent replication needs separate random streams. Reusing seeds can help isolate a paired difference, but supplies no independent replication.
 - Never choose a seed by its result. Use fixed seeds (0, or 1 to 5) and print them.
 - Resample the units that were independently collected or trained. Report dependence between games with shared players and the spread across training seeds. An interval containing zero does not establish equivalence; use the plan's margin or state the differences still allowed.

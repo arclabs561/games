@@ -22,9 +22,8 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
 4. **Concrete before abstract.** Work one legal example through to its consequence. A constructed
    example is useful when labeled and checked. Then vary the assumption that makes it work.
    CUP and CAKE each fit the Boggle dice, yet CUPCAKE exhausts their shared supply.
-5. **Say what kind of argument is coming** before it starts ("by induction on the expression
-   tree", "we find a property every calculation keeps"). Chatty before a proof, lean inside it,
-   chatty after.
+5. **Give the reader a way into a long proof.** Point out what stays fixed or which smaller
+   case will settle the next step. A short proof may need only the step itself.
 6. **Choose the shortest clear argument.** Try a direct proof when nested contradictions obscure
    the reason. Keep a contradiction when it exposes the obstruction.
 7. **Factor long proofs.** State the crucial subgoal, prove it, then finish.
@@ -54,8 +53,8 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
   ("the card 7"). Use words for counts and numerals for values ("two or three solutions; the
   solutions are 2 and 3").
 - "that" for defining clauses, "which" after a comma. Watch misplaced "only".
-- Never "obviously", "clearly", "easily", "trivially", "just". They humiliate the reader who
-  struggles.
+- Read a claim with "clearly" covered up. If a step is missing, supply it. Keep the boast in
+  Peggle about being "clearly better". The rest of the paper tests that claim.
 - Give "this" a clear referent. Name the calculation or argument when several are in scope.
 - Keep subject and verb close; put the subject first; shorter sentences; periods over semicolons.
 - Avoid noise phrases ("the fact that", "it is clear that", "The reason for X is that").
@@ -222,7 +221,8 @@ Use these ideas for a paper meant to be read with a child. Choose the aids the r
     grep -n -o '\. \$' body.typ            # sentences starting with a symbol
     grep -n -i '<names of private people>' body.typ
 
-- Read each theorem statement alone: is it self-contained?
+- Read each theorem alone. Then check every shorter version of it against the hardest exception.
+  In Erase the hand 1 6 6 7 7 7 7 defeats a claim about using all seven cards, even though six suffice.
 - Read the text with the formulas replaced by "blah": does it still flow?
 - Does every term on a figure or axis appear defined in the text?
 - Does each Idea box sit where the idea is first used, and each puzzle before its answer?

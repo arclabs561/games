@@ -5,7 +5,7 @@ description: "Use when writing or editing a game README, choosing a worked examp
 
 # Results README
 
-Start with a question someone could ask while playing. Look for a move or comparison already on the page that answers it. In Spot It, counting the symbol seen six times tells you what the two missing cards share. Keep the rule, opponent or information that makes the answer true.
+Open with a move, question or result a player can check. If the game supplies a good example, use it. In Spot It, counting the symbol seen six times tells you what the two missing cards share. Keep the rule, opponent or information that makes the answer true.
 
 ## Review the opening
 
@@ -54,6 +54,8 @@ Draw a board, route or hand when its arrangement explains the result. Put it bes
   - About 800 px wide or less.
   - A white background, so the image stays readable in GitHub's dark mode.
   - Alt text that says what the picture shows.
+  - Read the chart without the surrounding prose. In Hanabi the solver sees the draw pile.
+    Without that detail a reader might count the gap to its score as player mistakes.
 - **Reproducible:**
   - Each image is written by a script in the game's folder, with fixed seeds.
   - Matplotlib SVGs set `svg.hashsalt` and drop the date metadata, so the bytes are stable.
@@ -63,8 +65,10 @@ Draw a board, route or hand when its arrangement explains the result. Put it bes
 
 ## Length
 
-- Aim under about 2,500 words. Past that, the opening summary is mandatory. Move experiment detail, long tables and derivations into `results/` notes or a paper, and link them.
-- One heading per question; a README with one heading over 3,000 words is a lab notebook, not a write-up.
+- If the opening repeats a results table, keep one example and link to the table. Keep the
+  assumptions that change the answer with the example.
+- Give a long derivation or experiment log its own place in `results/` or the paper. Link to
+  the passage that supports the claim.
 
 ## Wording
 

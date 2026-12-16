@@ -15,9 +15,9 @@ and figures together. The number of cells or findings does not establish the stu
    (Boggle, then Inverse Boggle; one Countdown answer, then how many answers).
 2. **Introduce the vocabulary where it is needed.** Explain guesses, replies and consistent
    targets before partitioning them. Add a type alias or class only when the program benefits.
-3. **Choose the representation and say why.** A Boggle board is a dict from coordinates to
-   letters with neighbors precomputed; a Can't Stop roll is the set of pairs it can make, and a
-   `Counter` of rolls folds the 24 orderings of four dice into one weighted entry.
+3. **Choose the representation and say why.** The Boggle solver stores rows of faces. A single
+   cell can hold `qu`, so a path may spell more letters than it visits squares. The same eight
+   offsets give the candidate neighbors of every square.
 4. **Plan in steps, then walk the plan through the concrete instance before the code.** Boggle
    traces the path and prefix for the top-left square; Countdown traces one split of (3, 2, 1).
 5. **Write short functions** with a one-line docstring and a return type. Precompute shared
