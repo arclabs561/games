@@ -211,8 +211,13 @@ def added_text() -> str:
     """The README's two sections on head-to-head play and targets, and their rows of the results table."""
     text = README.read_text()
     rows = [line for line in text.splitlines() if any(a in line for a in ANCHORS)]
-    start = text.index("## How often does optimal play beat the cheat sheet?")
-    return "\n".join(rows) + "\n" + text[start : text.index("## Data", start)]
+    # The intervening Chance example has a separate distribution and row-by-row check.
+    for heading in (
+        "How often does optimal play beat the cheat sheet?",
+        "What is the best chance of reaching a score?",
+    ):
+        rows.append(text.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0])
+    return "\n".join(rows)
 
 
 def pct(p: float) -> str:

@@ -161,7 +161,24 @@ Each piece was taken from a strategy page, forum or rule booklet and made precis
 
 In 57.03% of games, with 0.62% ties and 42.35% losses. The rules give the game to the higher total. Here two players keep separate score cards and do not react to each other: one plays for the highest mean, the other follows the cheat sheet. The 11.41-point gap in means is small beside the spread of one game. The margin has median 12 points and quartiles −34 and 57, and the sheet wins by 50 points or more in 18.98% of games. All exact, from the two exact score distributions (`versus.py`, [`results/versus.json`](results/versus.json)). In 20,000 seeded games of each (seeds 3 and 4), optimal play won 57.32% (95% interval 56.63% to 58.00%).
 
-Playing to win, knowing the opponent's strategy but not the opponent's dice, changes little. Against the sheet, the best such play wins 57.35% of games. Against optimal play for the mean, it wins 50.02%, while optimal play against itself wins 49.66% and ties 0.68%. Counting a tie as half a win, the best play against optimal scores 0.5036. Glenn's CIG 2007 paper reports about 0.503 under an equation that counts only strict wins. That disagrees with the 0.500195 here. His tail table mostly matches inclusive thresholds despite its strict label. [The source comparison](results/optimal.md#does-beating-a-score-include-a-tie) keeps those issues separate. Each local value comes from a solve using the opponent's final-score distribution, on GitHub Actions (branches `compute/yahtzee-target-44788982543` and `compute/yahtzee-target-sheet-44791753155`).
+What if you play to win outright? You know the other player’s strategy but can’t see their score. Against the sheet, the best such play wins 57.35% of games. Against optimal play for the mean, it wins 50.02%, while optimal play against itself wins 49.66% and ties 0.68%. Counting a tie as half a win, the best play against optimal scores 0.5036. Glenn's CIG 2007 paper reports about 0.503 under an equation that counts only strict wins. That disagrees with the 0.500195 here. His tail table mostly matches inclusive thresholds despite its strict label. [The source comparison](results/optimal.md#does-beating-a-score-include-a-tie) keeps those issues separate. Each local value comes from a solve using the opponent's final-score distribution, on GitHub Actions (branches `compute/yahtzee-target-44788982543` and `compute/yahtzee-target-sheet-44791753155`).
+
+## Does a larger field change the move?
+
+Only Chance is open. You have 230 points, including 50 in Yahtzee, and roll **1 1 1 1 6** with one reroll left. Your opponents play independently for the highest mean. You know their strategy but cannot see their scores. A tie does not count as winning outright.
+
+| Keep | Beat one opponent | Beat three | Beat nine |
+|---|---:|---:|---:|
+| The six | 51.50% | 13.83% | 0.33% |
+| The four ones | 47.57% | 17.86% | 7.97% |
+
+Keeping the six is best against one opponent. Keeping the ones is best against three or nine. The calculation checks every possible keep, including standing pat.
+
+The four ones give a one-in-six chance of another Yahtzee and a final score of 335. Otherwise you finish on 236 to 240. Keeping the six guarantees at least 240. The likely modest score helps against one opponent. Against nine, the chance of 335 matters more. The four ones also give the higher mean, 254.17 against 250.08, so maximizing the mean would make the wrong choice against one opponent here.
+
+If a score of $s$ beats one opponent with probability $q$, it beats $m$ independent opponents playing the same way with probability $q^m$. Average that value over the possible rerolls. Run `uv run python -m yahtzee.field` for [all keeps](results/field.json). The tests also enumerate ordered dice and construct a legal 230-point card.
+
+Perkins uses this change of objective in [*Optimal Risk in Multiagent Blind Tournaments*](https://ala2019.vub.ac.be/papers/ALA2019_paper_19.pdf), §§3 and 8. His Yahtzee variant awards 50 points per extra Yahtzee. This example uses the repository's 100-point bonus and saved opponent distribution.
 
 ## What is the best chance of reaching a score?
 
