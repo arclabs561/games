@@ -59,11 +59,42 @@ score for this experiment is 24.2, compared with 25 if the player sees
 their own hand. Any policy that always plays a card attains that average,
 though a fixed slot has no guarantee in the worst world.
 
-The fixed prefix is part of the experiment. We do not claim that any
-chosen team strategy would produce it, or that these histories have equal
-probability under ordinary play. Player 0 sees different cards across the
-worlds and could use an earlier hint to distinguish them. An endgame
-information limit does not imply that earlier communication was optimal.
+The fixed prefix is part of the experiment. We have not shown that a
+particular team strategy would produce it, or that these histories have
+equal probability under ordinary play.
+
+## A clue before the last draw
+
+After the first 57 actions, the score is 23. White and blue each need
+their five, and one card remains in the deck. Player 0 holds the white
+five. In 96 of the 120 worlds, player 1 already holds the blue five.
+In the other 24, it is the last card in the deck.
+
+Player 1 can give a rank-five clue instead of the recorded discard.
+It marks player 0's white five without drawing the last card. Player 0
+then looks at the partner's hand.
+
+- If it contains the blue five, player 0 gives a five clue back. Player 1
+  plays the marked five and draws the final card. Player 0 plays the
+  marked white five on the next turn.
+- Otherwise, player 0 plays the marked white five and draws the final
+  card. Player 1 now sees the blue five and marks it with a five clue.
+  Player 0 plays it on the last turn.
+
+Both lines finish on turn 61 with 25 points. Neither requires a player
+to inspect their own hand or the draw pile. The checker uses visible
+partner cards to choose the branch and the current player's candidate
+lists to identify a safely playable five. It also checks that identical
+observations never produce different choices across the 120 worlds.
+
+The timing matters. After the recorded discard draws the last card, there
+are two points left and two turns left. A clue consumes one of those turns
+without scoring. Every continuation after that clue ends on at most 24.
+
+[H-Group's endgame guide](https://hanabi.github.io/level-8#burning-end-game-stalling)
+advises spending a clue to delay a draw when drawing would end the game
+too soon. Here the first clue also identifies a card worth playing.
+The recorded discard costs the team the chance to win all 120 deals.
 
 ## What the checker establishes
 

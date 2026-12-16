@@ -12,8 +12,19 @@ from collections import Counter
 from itertools import permutations
 from pathlib import Path
 
-from hanabi.llm import move_text, observation, parse_action
-from hanabi.rules import Rules, card_name, full_deck, legal_actions, new_game, step
+from hanabi.llm import move_text, observation, parse_action, possible_values
+from hanabi.rules import (
+    Action,
+    Rules,
+    card_name,
+    color_of,
+    full_deck,
+    hint,
+    legal_actions,
+    new_game,
+    rank_of,
+    step,
+)
 from hanabi.solver import copy_state
 
 WITNESS = Path(__file__).with_name("results") / "forced-choice.json"
@@ -147,6 +158,85 @@ def check_family(document: dict) -> dict:
     }
 
 
+def check_rescue(document: dict) -> dict:
+    """Delay the final draw and finish all 120 worlds using only each player's view."""
+    rules = Rules(players=2)
+    positions = document["hidden_positions_zero_based"]
+    original = document["deck"]
+    choices = {}
+    branches = Counter()
+    endings = []
+    for cards in permutations(original[i] for i in positions):
+        deck = original[:]
+        for i, card in zip(positions, cards, strict=True):
+            deck[i] = card
+        state = new_game(rules, deck)
+        history = []
+        for text in document["actions"][:57]:
+            action = parse_action(text, state)
+            if action is None:
+                raise ValueError("The rescue prefix is illegal.")
+            history.append(step(state, action))
+        if state.score != 23 or state.deck_left != 1 or state.current != 1:
+            raise ValueError("The rescue must start before the last draw at score 23.")
+
+        def play_known_five(state=state):
+            candidates = possible_values(state, state.current)
+            slots = [
+                i
+                for i, values in enumerate(candidates)
+                if values
+                and all(
+                    rank_of(c, rules) == 5 and state.board[color_of(c, rules)] == 4 for c in values
+                )
+            ]
+            if len(slots) != 1:
+                raise ValueError("The player cannot identify one safely playable five.")
+            return Action("play", slots[0])
+
+        def act(action, state=state, history=history):
+            view = observation(state, state.current, history, deduction=True, last=len(history))
+            if view in choices and choices[view] != action:
+                raise ValueError("The rescue chooses differently with the same information.")
+            choices[view] = action
+            if action not in legal_actions(state):
+                raise ValueError("The rescue action is illegal.")
+            history.append(step(state, action))
+
+        act(hint(0, "rank", 5))
+        # Player 0 can see whether player 1 already holds a five. The only
+        # such card in this family is B5. No access to their own hand is used.
+        if any(rank_of(c, rules) == 5 for c in state.hands[1]):
+            branches["blue_five_already_held"] += 1
+            act(hint(1, "rank", 5))
+            act(play_known_five())
+            act(play_known_five())
+        else:
+            branches["blue_five_drawn_last"] += 1
+            act(play_known_five())
+            act(hint(0, "rank", 5))
+            act(play_known_five())
+        if not state.over or state.score != 25:
+            raise ValueError("The rescue did not finish with a perfect score.")
+        endings.append(state.turn)
+    return {
+        "common_prefix_turns": 57,
+        "orderings": len(endings),
+        "branches": dict(branches),
+        "final_turns": sorted(set(endings)),
+        "score": 25,
+    }
+
+
 if __name__ == "__main__":
     witness = json.loads(WITNESS.read_text())
-    print(json.dumps({"pair": check(witness), "family": check_family(witness)}, indent=2))
+    print(
+        json.dumps(
+            {
+                "pair": check(witness),
+                "family": check_family(witness),
+                "rescue": check_rescue(witness),
+            },
+            indent=2,
+        )
+    )

@@ -13,6 +13,7 @@ so the exact files the registry serves can be fetched with git instead:
     uv run tools/typst_vendor.py erase/paper/erase.typ          # vendor every @preview import, then compile the PDF
     uv run tools/typst_vendor.py erase/paper/erase.typ --png    # also render one PNG per page
     uv run tools/typst_vendor.py erase/paper/erase.typ --all    # also the phone PDF and the HTML page
+    uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg  # a standalone diagram
 
 Every paper in the repository is built with it. The compiler's root is the repository, so a
 paper can read shared files such as /tools/shared_docs.typ and its game's README. Fonts come only from Typst's own set and
@@ -113,23 +114,27 @@ def main():
     ap.add_argument("--cache", type=pathlib.Path, default=cache / "typst-packages-git")
     ap.add_argument("--png", action="store_true")
     ap.add_argument("--all", action="store_true", help="also build the phone PDF and the HTML page")
+    ap.add_argument("--svg", action="store_true", help="render a single-page diagram as SVG only")
     a = ap.parse_args()
+    if a.svg and (a.png or a.all):
+        ap.error("--svg cannot be combined with --png or --all")
     a.packages.mkdir(parents=True, exist_ok=True)
     vendor(a.doc, a.cache, a.packages)
     # Only Typst's own fonts and any in a fonts/ folder beside the document, never the
     # system's, so that a PDF comes out byte for byte the same on every machine.
     fonts = [str(f) for f in [a.doc.parent / "fonts"] if f.is_dir()]
     pkgs = str(a.packages)
-    pdf = a.doc.with_suffix(".pdf")
+    output = a.doc.with_suffix(".svg" if a.svg else ".pdf")
     typst.compile(
         str(a.doc),
-        output=str(pdf),
+        output=str(output),
+        format="svg" if a.svg else "pdf",
         package_path=pkgs,
         font_paths=fonts,
         ignore_system_fonts=True,
         root=str(ROOT),
     )
-    print(f"wrote {pdf}")
+    print(f"wrote {output}")
     if a.png:
         pattern = str(a.doc.with_name(a.doc.stem + "-{p}.png"))
         typst.compile(

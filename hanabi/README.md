@@ -28,12 +28,14 @@ losing the only green 5 also proves by hand why 25 becomes impossible.
 uv run python -m hanabi.hidden_fork
 ```
 
-The test checks equality of the actual player observations, including the
-candidate lists, and all four ceilings. This is a constructed example, not a
-frequency estimate or advice to discard. A convention could attach meaning to
-the hint; these two legal histories alone do not say which deal that convention
-would produce. A ceiling drop identifies a lost possibility with all cards
-visible. It does not establish that the player could recognize or avoid it.
+Both histories give the player the same hints, visible cards and deductions.
+An agreed way of playing could distinguish them. In [H-Group's save
+conventions](https://hanabi.github.io/level-1#save-clues), a partner would
+normally save a critical card before letting it be discarded. Leaving the
+oldest card untouched can therefore carry information. We have checked that
+both histories obey the rules. We have not shown that a team following those
+conventions would produce both. The example measures no frequency of human
+mistakes.
 
 There is a safe alternative in both deals. Give your partner a red hint and
 a perfect continuation still exists in each. Those continuations may differ.
@@ -56,25 +58,32 @@ and leaves the score at 24. A hint spends your last turn. All eight hint
 tokens are available, so discarding is illegal. The partner who can see
 your cards has no turn left to help.
 
-All 120 orderings come from the standard deck and the same 59 legal actions.
-The [saved witness](results/forced-choice.json) starts from seed 5 and
-permutes draw positions 36, 38, 42, 44 and 49, counting from zero. All five
-cards go into your hand and stay there. Your partner holds the same cards
-and takes the same actions throughout. The checker compares your full
-observations at all 30 decision points, including card counting. It then
-plays every legal final move in each world. Each move ends the game, so
-no search cutoff enters the result.
+All 120 orderings fit the [same 59 moves](results/forced-choice.json).
+At each of your thirty turns, the cards you saw and the hints you heard
+were identical. Remembering the whole game still leaves all five slots in play.
 
 Whatever rule you use, one of the five slots has at most a one-in-five
 chance of being chosen. The blue five could be in that slot. Choosing
 uniformly among all five slots guarantees one chance in five in every
-world, and no rule can guarantee more. For this final move, the uncertainty
-is as bad as it can be among five slots.
+deal, and no rule can guarantee more.
 
-If an experiment chooses the 120 histories equally, the best success rate
-is also 20%. This is conditional on the constructed history. Earlier hints
-or an agreed convention could prevent the predicament. It does not measure
-how often people face unavoidable guesses.
+This example says nothing about how often people face such a guess.
+
+**Two turns earlier, the team can still save every deal.** With one card
+left to draw, the score is 23. Blue and white both need their fives. Give
+your partner a five clue instead of discarding. Their white five is now
+marked, and the draw pile stays untouched. If they see the blue five in
+your hand, they clue it back. If they don't, they play their white five
+and draw the last card, which must be the blue five. You can then clue it.
+In either case, both fives get played in time. The checker finishes all
+120 orders using only each player's view.
+
+This is why experienced teams sometimes spend a clue to delay a draw.
+[H-Group's endgame guide](https://hanabi.github.io/level-8#burning-end-game-stalling)
+describes deliberately repeating information to preserve turns. Here the
+five clue identifies a useful card as well. Wait until after the last
+draw and there are two points to score in two turns. Spending either turn
+on a clue then makes 25 impossible.
 
 Read the [proof and reproduction details](results/forced-choice.md).
 The command below replays and checks the witness.

@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from hanabi.forced_choice import WITNESS, check, check_family
+from hanabi.forced_choice import WITNESS, check, check_family, check_rescue
 from hanabi.humans import reachable
 from hanabi.llm import possible_values
 from hanabi.rules import Action, Rules, hint, legal_actions, new_game, seeded_deck, step
@@ -92,6 +92,41 @@ def test_family_rejects_a_permutation_of_visible_cards():
     document["hidden_positions_zero_based"][-1] = 43
     with pytest.raises(ValueError, match="visible hand"):
         check_family(document)
+
+
+def test_delaying_the_final_draw_rescues_every_ordering():
+    document = json.loads(WITNESS.read_text())
+    result = check_rescue(document)
+    assert result["orderings"] == 120
+    assert result["branches"] == {"blue_five_drawn_last": 24, "blue_five_already_held": 96}
+    assert result["common_prefix_turns"] == 57
+    assert result["final_turns"] == [61]
+    assert result["score"] == 25
+    document["actions"] = document["actions"][:56]
+    with pytest.raises(ValueError, match="rescue must start"):
+        check_rescue(document)
+
+
+def test_waiting_until_after_the_last_draw_leaves_no_time_for_a_hint():
+    from hanabi.llm import parse_action
+
+    document = json.loads(WITNESS.read_text())
+    state = new_game(Rules(), document["deck"])
+    for text in document["actions"][:58]:
+        action = parse_action(text, state)
+        assert action is not None
+        step(state, action)
+    assert state.score == 23 and state.turns_left == 2
+    hints = [a for a in legal_actions(state) if a.kind == "hint"]
+    assert hints
+    for action in hints:
+        after = copy_state(state)
+        step(after, action)
+        assert after.score == 23 and after.turns_left == 1
+        for final in legal_actions(after):
+            end = copy_state(after)
+            step(end, final)
+            assert end.over and end.score <= 24
 
 
 @pytest.mark.parametrize("corruption", ["visible", "prefix", "deck", "same"])
