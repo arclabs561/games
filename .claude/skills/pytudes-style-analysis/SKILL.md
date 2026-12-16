@@ -109,8 +109,12 @@ Before choosing a sample size, estimate the exact search. Seven labeled hand car
   this repository never chooses a seed by its result.
 - A selected extreme may illustrate a result when its selection rule is stated. Keep it out
   of estimates that assume a random sample.
-- **Reading copy.** Run `just reader` from saved outputs. If the reader needs a phone PDF,
-  keep the full code available separately. Check the rendered pages against the notebook.
+- **Reading copy.** `just reader` builds the complete reference from saved outputs.
+  For a short selection, follow `docs/notebooks.typ` and the `typst-paper-pipeline` skill.
+  Keep the question, example, evidence and limit together. Check what remains when you hide
+  the code. If Boggle shows a list of coordinates, four rows of letters and the same board
+  drawn again, keep the board. Link both notebooks to a shared appendix once.
+  Check the rendered pages against the notebook.
   Can you tell which Boggle word owns both ends of its confidence interval? If a row wraps,
   typeset the columns and repeat the headings. Split wide tables into panels that repeat
   the row identifier. Never let a long line of code set the scale for an entire page.

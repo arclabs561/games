@@ -40,6 +40,9 @@ description: "Use when building or reviewing Typst papers, phone PDFs or diagram
 - The `papers` job in `.github/workflows/ci.yml` lists the built papers and compares their
   print and phone PDFs with the committed files. HTML is a build output.
 - For a new paper, start with the edition switch and width handling in the closest existing paper.
+  Register it in both `just papers` and the CI job. For a notebook selection, check the
+  examples against the saved results with `pytudes-style-analysis`. Label the selection
+  separately from the complete reference.
 
 Read the densest table and smallest diagram labels at phone page width, without zooming.
 Check their actual size after scaling. Below 9 pt, split tables with repeated headers or
@@ -72,7 +75,8 @@ Erase, Cannonballs, Peggle and Tenzi each share their results table, rules, chec
   on the phone edition (`show figure: set block(breakable: phone)`, `placement: none`), and the
   phone rule that scales wide tables skips tables whose columns are all `1fr`.
 - When moving text out of a README, check that no number was lost:
-  `uv run tools/numbers_kept.py <game> origin/main --paper <doc>.html` after building `--all`.
+  `uv run tools/numbers_kept.py <game> <before> --paper <doc>.html` after building `--all`.
+  Use the commit immediately before the move. The remote branch may be many studies behind.
 
 ## House style that worked
 

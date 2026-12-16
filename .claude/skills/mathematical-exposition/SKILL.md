@@ -30,6 +30,9 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
 7. **Factor long proofs.** State the crucial subgoal, prove it, then finish.
 8. **Keep the decisive condition.** Simplify surrounding prose. Keep information available to
    the player, the scoring rule and the quantified cases beside the claim.
+   For an optimality claim, compare the theorem’s exact limit with the player’s allowance.
+   Try mixing two neighboring choices. In Peggle, playing to a lead of 15 is fastest at
+   its own error rate. A 5% allowance leaves room to play some matches to 14.
 9. **Test a definition on a case.** Pick an example where the boundary matters. Skip the paraphrase if it only repeats the definition.
 10. **Cut what adds no understanding.** Remove repeated conclusions, praise for the result and
     transitions that announce the next paragraph. Keep the example or explanation they replaced.
