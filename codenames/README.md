@@ -186,7 +186,7 @@ On the 998 boards where both models answered both clues, the population pick P s
 
 ## The best count
 
-If the assassin's cost rises, the largest best count does not rise; the proof is the simplest case of Topkis's monotonicity theorem. For one fixed clue and Luce guesser with fixed weights and costs, you can [stop raising the count at the first decrease](results/single-peak.md). Averaging two guessers can make the value rise again. See [the turn calculation](results/mathematics.md).
+As the assassin’s cost rises, the largest optimal count can only stay put or fall. This is the simplest case of Topkis’s monotonicity theorem. For one fixed clue and Luce guesser with fixed weights and costs, you can [stop raising the count at the first decrease](results/single-peak.md). Averaging two guessers can make the value rise again. See [the turn calculation](results/mathematics.md).
 
 ## Data
 
@@ -215,15 +215,20 @@ Only Cultural Codes and EAT are used in the numbers above. Prompts, replies, ada
 
 - Why does a better model of human guesses not make a better giver? The linear maps gave fewer words per clue on 100 boards, without intervals, and the LoRA encoder shows no detectable difference.
 - With people guessing and only legal clues available, which policy wins more complete games, self-play, population training or the one-word rule?
-- Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers.
+- Did gpt-oss-120b see Cultural Codes in training? C15 swapped distractors on training turns. Would the result hold on test turns, and how could we detect memory of the clue and human pick that C15 kept fixed?
 - Would five epochs on the human turns alone give part of the teacher's gain, and does the gain grow with more teacher turns?
 - Would language-model givers do better with a prompt that states the whole clue rule and the cost of the assassin, or with a retry after an illegal clue?
 - Do language-model clues fare better with people than with embedding guessers?
-- Would a chooser with room to reason, or with a cap that cuts off fewer than 5% of replies, choose better than the first choice?
-- Would GRPO with the list shuffled for each sample, more replies per board, or an entropy bonus keep exploring past the first listed clue?
-- Why does gpt-oss-120b return empty replies on many test calls and almost no validation calls?
+- Could C6’s models beat the first choice with room to reason, a cap that cuts off fewer than 5% of replies or a prompt tuned by GEPA?
+- Would GRPO explore past the first clue if we shuffled each list, trained on the reply format first, sampled more replies, rewarded variety or took several gradient steps per batch?
+- Why did gpt-oss-120b return so many empty replies in testing? Before retries, C10 saw 850 in 3,000 test calls and one in 2,000 validation calls. C6 saw the same pattern.
+- Would the models rank differently on the Small World of Words associations?
+- Does the potion map still help if we score every pick in a turn, as White et al. do?
+- Could LoRA beat the potion map with a higher learning rate, more epochs or harrier-oss-v1-0.6b?
+- Would the reversal between embedding and language-model guessers in C13 hold across all 14 training tasks?
+- Would C10’s listener predict the human pick better if it knew the count or used several temperatures to model the ranks?
 
-[results/README.md](results/README.md) lists these and the other open questions in full.
+The [experiment index](results/README.md) links to the runs. The [archived follow-ups](results/archived-followups.md) describe which tasks C13 used and which words C15 kept fixed.
 
 ## Usage
 

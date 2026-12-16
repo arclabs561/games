@@ -80,20 +80,7 @@ GloVe and fastText could not be downloaded on that machine, so the static baseli
 
 ## Open questions
 
-- Does the single-peak property of R(n) hold for every weighting?
-- Would the order of models change with SWOW, which is larger and recent?
-- Does the potion map's gain hold when every pick of a multi-pick turn is used, as White et al. do?
-- Why does a better model of human guesses not make a better giver? (The linear maps of [guessers.md](guessers.md) gave fewer words per clue on 100 boards, without intervals; the LoRA encoder of [c2.md](c2.md) shows no detectable difference.)
-- Would LoRA beat the potion map with other settings (a larger learning rate, more epochs, harrier-oss-v1-0.6b)? Would five epochs on the human turns alone give part of the teacher's gain? Does the gain grow with more teacher turns?
-- Would language-model givers do better with a prompt that states the whole clue rule (no word contained in a board word) and the cost of the assassin, or with a retry after an illegal clue?
-- Do language-model clues fare better with people than with embedding guessers?
-- Would C13's ordering hold over all 14 tasks? If givers select from legal clues and people guess, which policy wins more complete games?
-- Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers.
-- Would C6's choosers do better with a cap that cuts off fewer than 5% of replies?
-- Would GRPO with the list shuffled for each sample, more replies per board, a format warm start, an entropy bonus, or several gradient steps per batch keep exploring past the first listed clue (C7)?
-- Why does gpt-oss-120b return an empty reply on a fifth of C6's test boards and none of its validation boards? In C10, 850 of 3,000 test calls came back empty at first, against 1 of 2,000 validation calls a few hours earlier.
-- Would a listener told the real count, or modeled with more than one temperature over ranks, do better than C10's? Its log-likelihood of the person's word was worse than EmbeddingGemma 2's although its first word matched the person more often.
-- Would the language models choose better than the embedding giver's first choice with a prompt found by GEPA, or with room to reason before the answer? C6's prompt evolution was not run.
+See the [current questions](../README.md#open-questions). One earlier question has an answer. Once raising the count hurts, can raising it again help? [For a fixed Luce guesser it cannot. Averaging two guessers can reverse the answer.](single-peak.md)
 
 ## Every command
 

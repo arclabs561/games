@@ -1,15 +1,15 @@
 # Open questions
 
-72 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
+77 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
 
 Each status comes from the question's wording, by the rules in the script's docstring. It guides the choice of what to work on next and is not itself a finding.
 
 | Status | Questions |
 |---|---:|
-| blocked on data | 8 |
+| blocked on data | 7 |
 | blocked on compute | 3 |
 | partly answered | 6 |
-| open | 55 |
+| open | 61 |
 
 | Game | Question | Status |
 |---|---|---|
@@ -29,13 +29,18 @@ Each status comes from the question's wording, by the rules in the script's docs
 | [Chess: what a rating says, and what a player at a rating plays](chess_ratings/README.md) | With real gaps and opponent deviations, how often does the question mark return after its first disappearance? The [calendar model](chess_ratings/results/calendar.md) shows that it can return before the next daily game. Public PGN records omit the deviations and volatility needed to replay the same calculation for a person. | open |
 | [Codenames](codenames/README.md) | Why does a better model of human guesses not make a better giver? The linear maps gave fewer words per clue on 100 boards, without intervals, and the LoRA encoder shows no detectable difference. | open |
 | [Codenames](codenames/README.md) | With people guessing and only legal clues available, which policy wins more complete games, self-play, population training or the one-word rule? | blocked on data |
-| [Codenames](codenames/README.md) | Did gpt-oss-120b see Cultural Codes in training? Its agreement with people could be rechecked on the test turns with the other board words swapped for words of the same frequency, against the same change for the embedding guessers. | blocked on data |
+| [Codenames](codenames/README.md) | Did gpt-oss-120b see Cultural Codes in training? C15 swapped distractors on training turns. Would the result hold on test turns, and how could we detect memory of the clue and human pick that C15 kept fixed? | open |
 | [Codenames](codenames/README.md) | Would five epochs on the human turns alone give part of the teacher's gain, and does the gain grow with more teacher turns? | open |
 | [Codenames](codenames/README.md) | Would language-model givers do better with a prompt that states the whole clue rule and the cost of the assassin, or with a retry after an illegal clue? | open |
 | [Codenames](codenames/README.md) | Do language-model clues fare better with people than with embedding guessers? | blocked on data |
-| [Codenames](codenames/README.md) | Would a chooser with room to reason, or with a cap that cuts off fewer than 5% of replies, choose better than the first choice? | open |
-| [Codenames](codenames/README.md) | Would GRPO with the list shuffled for each sample, more replies per board, or an entropy bonus keep exploring past the first listed clue? | open |
-| [Codenames](codenames/README.md) | Why does gpt-oss-120b return empty replies on many test calls and almost no validation calls? | open |
+| [Codenames](codenames/README.md) | Could C6’s models beat the first choice with room to reason, a cap that cuts off fewer than 5% of replies or a prompt tuned by GEPA? | open |
+| [Codenames](codenames/README.md) | Would GRPO explore past the first clue if we shuffled each list, trained on the reply format first, sampled more replies, rewarded variety or took several gradient steps per batch? | open |
+| [Codenames](codenames/README.md) | Why did gpt-oss-120b return so many empty replies in testing? Before retries, C10 saw 850 in 3,000 test calls and one in 2,000 validation calls. C6 saw the same pattern. | open |
+| [Codenames](codenames/README.md) | Would the models rank differently on the Small World of Words associations? | open |
+| [Codenames](codenames/README.md) | Does the potion map still help if we score every pick in a turn, as White et al. do? | open |
+| [Codenames](codenames/README.md) | Could LoRA beat the potion map with a higher learning rate, more epochs or harrier-oss-v1-0.6b? | open |
+| [Codenames](codenames/README.md) | Would the reversal between embedding and language-model guessers in C13 hold across all 14 training tasks? | open |
+| [Codenames](codenames/README.md) | Would C10’s listener predict the human pick better if it knew the count or used several temperatures to model the ranks? | open |
 | [Drive Ya Nuts](drive_ya_nuts/README.md) | What prevents a twenty-first solution, even when pieces repeat? The enumeration settles the maximum. The two forbidden corners explain one puzzle, without giving a general bound. | open |
 | [Drive Ya Nuts](drive_ya_nuts/README.md) | How were the original nuts chosen? A designer who kept drawing until a set had one solution would find one after about 18.7 draws on average. | open |
 | [Egyptian Ratscrew](egyptian_ratscrew/README.md) | Can a deal of the full deck reach a trapped position? A trap with slaps in it, as in the nine-card deck, would not show up as a slap-free loop of Beggar-my-neighbour, so searching those loops is not enough. | open |
