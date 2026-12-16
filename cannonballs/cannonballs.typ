@@ -226,7 +226,7 @@
 
 Cannonballs used to be stored in piles. A *square pile* has one ball on top, four under it, then nine, and so on: each layer is a square, one ball wider than the layer above. A pile of 24 layers holds 4,900 balls, and 4,900 balls can also be laid out flat as a square, 70 by 70. No other square pile can do this, except the pile of one ball. This was guessed in 1875 and proved in 1918.
 
-A square pile four layers high holds $1 + 4 + 9 + 16 = 30$ balls. It cannot make a flat square. The pile with 24 layers can. We will count the smaller piles first, then see why the search for another square leads to equations with infinitely many candidates. The last step of Watson's proof is cited in @sec-why-24. For oblong piles, @sec-oblong-sq gives a complete test for which widths permit a square.
+Four layers give $1 + 4 + 9 + 16 = 30$ balls, between the squares 25 and 36. Finding the exact hits will lead to equations with infinitely many candidates. The last step of Watson's proof is cited in @sec-why-24. For oblong piles, @sec-oblong-sq gives a complete test for which widths permit a square.
 
 Try the puzzles as they appear. Their answers are in @app-answers.
 
@@ -495,7 +495,7 @@ The French mathematician Édouard Lucas posed this in 1875 as question 1180 of t
   A square pile of $n$ layers holds a square number of balls only when $n = 1$ or $n = 24$.
 ] <thm-watson>
 
-The theorem is about every $n$, and no computer can try every $n$. What a computer can do is try a great many. @fig-gaps shows how close each square pile up to 60 layers comes to a square. Only two land on one.
+@fig-gaps shows the distance to the nearest square for piles up to 60 layers. Some misses are close. Two layers hold 5 balls, one too many for a square of side 2. The piles of 47 and 48 layers each fall one ball short.
 
 #let gap-rows = csv("gaps.csv", row-type: dictionary)
 #let near = gap-rows.filter(r => int(r.distance) == 1)
@@ -525,7 +525,7 @@ The theorem is about every $n$, and no computer can try every $n$. What a comput
 
 #idea[a search is not a proof][A computer that tries every pile up to some size can say what happens up to that size, and nothing beyond it. The pattern "no square after 24" could break at a size nobody has tried. A _proof_ is an argument that covers every size at once. So a search tells us what to believe, and a proof tells us why it must be so.]
 
-Going further takes a better idea than trying every pile one by one. @sec-why-24 sorts every possible solution into one of six kinds, rules four out with remainders, and turns each of the other two into a Pell equation, an equation whose whole-number solutions come in a chain, each one giving the next. That makes a fast search possible: it rules out every square pile other than 1 and 24 below #ialt("10 to the power 10,000", $10^"10,000"$) layers, a 1 followed by ten thousand zeros, after checking #fmt(R.pell_walked.at("611") + R.pell_walked.at("123")) candidates. The search proves nothing new, since Watson's proof covers every size; it checks that the program and the method agree with the theorem.
+To search beyond those 60 piles, we can skip most values of $n$. @sec-why-24 sorts every possible solution into one of six kinds, rules four out with remainders, and turns each of the other two into a Pell equation, an equation whose whole-number solutions come in a chain, each one giving the next. That makes a fast search possible: it rules out every square pile other than 1 and 24 below #ialt("10 to the power 10,000", $10^"10,000"$) layers, a 1 followed by ten thousand zeros, after checking #fmt(R.pell_walked.at("611") + R.pell_walked.at("123")) candidates. The search proves nothing new, since Watson's proof covers every size; it checks that the program and the method agree with the theorem.
 
 = More puzzles <sec-puzzles>
 
@@ -589,7 +589,7 @@ Write $T(n)$, $"Te"(n)$ and $P(n)$ for the balls in a triangle of side $n$, a te
 
 = Reducing the cannonball problem <sec-why-24>
 
-This section explains how the proofs of @thm-watson go, proves the first steps, and describes the search. The last step, that two particular sequences of numbers never meet again, is where the real difficulty lies. That step is taken from the published proofs and not reproduced.
+Factor the count, rule out four cases by their remainders, then solve two Pell equations. These steps leave two infinite sequences of candidates. Proving that neither sequence gives another square requires the published proofs cited below.
 
 *Step 1: three numbers that share nothing.* Suppose a square pile of $n$ layers holds $m^2$ balls. Then $n(n+1)(2n+1) = 6 m^2$.
 
@@ -922,7 +922,7 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
 
 = How this was checked <sec-check>
 
-@tab-results lists each result and how it is known: proved here by hand, computed exactly, or cited. The facts quoted in @sec-relatives are cited, and the questions of @sec-open are open. The checks behind @tab-results are listed after it.
+@tab-results distinguishes the hand proofs, exact computations and cited results. The computational checks follow the table.
 
 #[
 // the table is longer than a page on a phone, and nearly a page in print, so it may break

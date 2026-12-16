@@ -191,7 +191,7 @@ with standard deviation #fix(S.at("target first").sd, 3). The chain started from
 
 Bacinski and Pennings @slides play this way and report a mean of 15.565 with standard deviation 6.834. Their mean is the exact one less one: their table of finishing times puts, beside each roll $k$, the exact chance of finishing on roll $k + 1$, to within 0.0006. Their state vectors do count the first roll: $S_4$ gives #fix(R.target_first_shifted.done_by_4, 4) for ten matched dice, which is $P(T <= 4)$, and $S_20 - S_19 = #fix(R.target_first_shifted.on_20, 4) = P(T = 20)$. A shift changes the mean but not the spread, so their standard deviation is exact.
 
-= A formula good to ten decimals <sec-harmonic>
+= Why the harmonic formula comes so close <sec-harmonic>
 
 The alternating sum hides a much simpler answer. Let $H_n$ be the $n$th harmonic number, $1 + 1 slash 2 + dots.c + 1 slash n$, and let $lambda = ln(6 slash 5) approx #fix(H.rate, 4)$. Then
 $ H_10 / lambda + 1 / 2 = #spaced(H.approx_10), $
@@ -201,7 +201,7 @@ while the exact mean is #spaced(H.exact_10). The two differ by #sci(H.gap_10, 2)
 
 *The largest time averages $H_n slash lambda$.* Of $n$ independent exponential times, the first ends after an exponential time with rate $n lambda$. The other $n - 1$ forget how long they have run, so the next gap is exponential with rate $(n - 1) lambda$, and so on down to rate $lambda$ (Rényi's representation). The gaps are independent, and their means add up to $E[M] = H_n slash lambda$.
 
-*Rounding up adds about a half.* Rounding up adds $1 - {M}$, where ${M} = M - floor(M)$ is the fractional part of $M$. If ${M}$ were spread evenly over $[0, 1)$, rounding would add exactly $1 slash 2$ on average. The remainder is therefore $1 slash 2 - E[{M}]$, which measures how far the fractional part of $M$ is from even.
+*Rounding up adds about a half.* Rounding up adds $1 - {M}$, where ${M} = M - floor(M)$ is the fractional part of $M$. If ${M}$ were spread evenly over $[0, 1)$, rounding would add exactly $1 slash 2$ on average. The remainder is therefore $1 slash 2 - E[{M}]$, which depends only on the mean of the fractional part. A small remainder alone does not establish that the fractional part is nearly uniform.
 
 For a real number $s$, write $phi(s) = E[e^(i s M)]$ for the characteristic function of $M$. Fourier series turn the unevenness of ${M}$ into values of $phi$.
 
@@ -214,7 +214,7 @@ _Proof._ A single exponential gap with rate $j lambda$ has characteristic functi
 
 The terms for $k$ and $-k$ are complex conjugates. Together they have size at most
 $ 2 / (lambda y_k) product_(j = 1)^n (1 + y_k^2 / j^2)^(-1 slash 2), quad y_k = (2 pi k) / lambda approx #fix(H.y, 2) k. $
-Each die multiplies the bound by $j slash sqrt(j^2 + y_k^2)$, which is at most #fix(H.largest_factor, 2) when $j <= 10$. Each exponential gap smooths the distribution of $M$, and ten of them leave a fractional part that is even to ten decimals. For ten dice the terms with $k = plus.minus 1$ come to #sci(H.size_k1, 3), nearly all of the remainder, and those with $k = plus.minus 2$ come to #sci(H.size_k2, 1). `maximum.py` adds the first 200 pairs in 60-digit arithmetic. For 10, 20 and 50 dice the sum agrees with the exact remainder to 30 digits or more (@tab-harmonic).
+Each die multiplies the bound by $j slash sqrt(j^2 + y_k^2)$, which is at most #fix(H.largest_factor, 2) when $j <= 10$. Summing these bounds controls the error in using one half for the expected rounding correction. For ten dice the terms with $k = plus.minus 1$ come to #sci(H.size_k1, 3), nearly all of the remainder, and those with $k = plus.minus 2$ come to #sci(H.size_k2, 1). `maximum.py` adds the first 200 pairs in 60-digit arithmetic. For 10, 20 and 50 dice the sum agrees with the exact remainder to 30 digits or more (@tab-harmonic).
 
 #figure(
   text(10.5pt, table(
@@ -367,7 +367,7 @@ To win a lockstep race outright, you have to finish before the first opponent do
 
 #shared(readme, "rules")
 
-`tenzi.py` and `optimal.py` compute everything above with exact fractions, and `tenzi.py` also plays #fmt(R.simulated.games) seeded games with each strategy (@tab-checks).
+`tenzi.py` and `optimal.py` compute the roll distributions and optimal keeps with exact fractions, and `tenzi.py` also plays #fmt(R.simulated.games) seeded games with each strategy (@tab-checks).
 
 #figure(
   placement: auto,

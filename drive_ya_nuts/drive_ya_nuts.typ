@@ -43,9 +43,7 @@ In *Drive Ya Nuts*, arrange seven hexagons with one in the middle and six around
 
 This original set has exactly one solution once turns of the whole board count as the same solution. A different set has twenty solutions, yet its most orderly-looking piece can never be the center. The obstruction fits on two neighboring edges.
 
-The next section gives that puzzle and a proof using odd and even numbers. Later sections ask what uniqueness says about a designer's luck, and why a computer's search count leaves human difficulty unresolved.
-
-= Try the obvious center <sec-center>
+= Can A go in the center? <sec-center>
 
 Here are seven different pieces, named A through G. Read each row counterclockwise around its piece, starting at 1. The row can wrap from its last number back to its first. Rotating a piece changes where the row starts but keeps the circular order.
 
@@ -68,7 +66,7 @@ Fix A's rotation. A piece facing its 3 must turn its own 3 inward. That determin
     (str.from-unicode(66 + i), str(row.at(calc.rem(k + 5, 6))), str(row.at(calc.rem(j + 1, 6))))
   }).flatten(), table.hline())
 
-Every entry in the second column is even. Every entry in the third is odd. The joining values can never agree, whatever two pieces you choose. Therefore A cannot be the center. The argument rules out the center before searching for a complete ring.
+Every entry in the second column is even. Every entry in the third is odd. The joining values can never agree, whatever two pieces you choose. Therefore A cannot be the center.
 
 The odd and even labels simply name two disjoint sets. Swap 1 and 2 everywhere. The parity pattern disappears, yet the mismatches survive.
 
@@ -108,9 +106,9 @@ A piece's six numbers have $6!$ orders. Its six rotations describe the same piec
 
 In the third row, draw a completed arrangement and take it apart. A set with ten solutions can be drawn ten ways. A set with one solution can be drawn one way. This experiment gives extra weight to sets with many solutions.
 
-Here is the whole distinction in miniature. Three boxes A, B and C have zero, one and two solutions. Draw a box uniformly and the chance of one solution is 1/3. Reject unsolvable boxes and it becomes 1/2. Draw an arrangement and the available tickets are B, C, C. It returns to 1/3.
+Suppose three boxes A, B and C have zero, one and two solutions. Draw a box uniformly and the chance of one solution is 1/3. Reject unsolvable boxes and it becomes 1/2. Draw an arrangement and the available tickets are B, C, C. It returns to 1/3.
 
-For the actual pieces, the last denominator is #fmt(S.solved_arrangements) arrangements. The three percentages share the same numerator. Changing the denominator changes the question. None establishes how the manufacturer chose the original pieces.
+For the actual pieces, the last denominator is #fmt(S.solved_arrangements) arrangements. The three percentages share the same numerator. We do not know which drawing rule, if any, the manufacturer used.
 
 #figure(image("figures/distribution.svg", width: 100%),
   caption: [The exact distribution over sets of seven different pieces. The vertical axis is logarithmic. Most sets cannot be solved. Conditional on being solvable, one solution is the usual case.])
@@ -160,7 +158,7 @@ A human may stop after the first solution, use the local obstruction above, noti
 
 = What can be checked quickly
 
-The original solution and the twenty-solution set need small searches. The global distribution takes a larger enumeration. The tests keep those levels separate.
+The original set and the twenty-solution example can be checked quickly. CI checks the global enumeration through smaller puzzles, saved totals and samples.
 
 - `twenty.py` lists all #T.rings.len() solutions and checks all 720 label renamings. The parity table can be read directly from the seven pieces.
 - `figures.py` and `solver.py` independently solve the original set. The tests require exactly one solution and regenerate the drawings.
@@ -198,4 +196,4 @@ The first solver commit in November 2016 already asks for the distribution and i
 - Peter Taylor, #link("https://gist.github.com/pjt33/54c97c5fca7e872cfb2dcd003f9b1728")[enumeration of solvable classes with repeated pieces], 2019.
 - #link("https://math.stackexchange.com/questions/3306917/how-many-essentially-different-drive-ya-nuts-puzzles-exist")[How many essentially different Drive Ya Nuts puzzles exist?], Mathematics Stack Exchange, 2019. The distinct-piece question that motivates the class count.
 
-Computed figures in this note read the repository's `sampling.json`, `twenty.json`, `difficulty.json` and the SVGs generated from the exact tables. The number twenty is certified for the explicit seven-piece example. Its extremality uses the exhaustive count.
+Computed figures in this note read `sampling.json`, `twenty.json`, `difficulty.json` and the SVGs generated from the exact tables.

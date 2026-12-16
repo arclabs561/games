@@ -179,10 +179,10 @@ so $n >= (delta + 2) / delta^2 log(2 / gamma)$ games make $hat(p)$ fall within $
     [$delta = 0.05$], [#fmt(R.coins.bounds.d05.at(0)) games], [#fmt(R.coins.bounds.d05.at(1)) games],
     table.hline(),
   ),
-  caption: [Games needed for $hat(p)$ to be within $delta$ of $p$ with probability at least 95%.],
+  caption: [Sufficient numbers of games for $hat(p)$ to be within $delta$ of $p$ with probability at least 95%.],
 ) <tab-bounds>
 
-Either way, a close match between nearly equal players takes hundreds of games to measure. But the question was not how big $p$ is, only whether it exceeds one half, and that has a direct answer.
+These bounds guarantee the stated accuracy after hundreds of games; they do not show that so many are necessary. Our original question asks only whether $p$ exceeds one half. We can calculate that probability once we specify a prior.
 
 
 = The Bayesian answer <sec-bayes>
@@ -194,7 +194,7 @@ $ f(p | k, n) = (binom(n, k) p^k (1 - p)^(n - k)) / (integral_0^1 binom(n, k) q^
 the Beta$(k + 1, n - k + 1)$ density. The chance of being the better player is its mass above one half:
 $ P(p > 1/2 | k, n) = 1 / B(k + 1, n - k + 1) integral_(1 slash 2)^1 q^k (1 - q)^(n - k) dif q. $
 
-#idea[the Beta distribution][A _Beta$(a, b)$ distribution_ is a way of spreading belief over the chances between 0 and 1, with density proportional to $p^(a - 1) (1 - p)^(b - 1)$. Its mean is $a slash (a + b)$, and it gets narrower as $a + b$ grows. Beta(1, 1) is flat: the uniform prior. After $k$ wins and $n - k$ losses the uniform prior becomes Beta$(k + 1, n - k + 1)$, so the numbers in the brackets count wins and losses, each plus one. The number $B(a, b)$ in the formula above, the _beta function_, only rescales the density so that its total is 1.]
+#idea[the Beta distribution][A _Beta$(a, b)$ distribution_ is a way of spreading belief over the chances between 0 and 1, with density proportional to $p^(a - 1) (1 - p)^(b - 1)$. Its mean is $a slash (a + b)$, and, with that mean held fixed, its variance decreases as $a + b$ grows. Beta(1, 1) is flat: the uniform prior. After $k$ wins and $n - k$ losses the uniform prior becomes Beta$(k + 1, n - k + 1)$, so the numbers in the brackets count wins and losses, each plus one. The number $B(a, b)$ in the formula above, the _beta function_, only rescales the density so that its total is 1.]
 
 #block(breakable: false)[
 That integral has a plain-language value, proved in @sec-billiard.
@@ -232,7 +232,7 @@ The share of wins needed falls toward one half, roughly like $1 slash 2 + 0.82 s
 
 *A one-line approximation.* The curves in @fig-better look like normal distribution functions. Near $k = n slash 2$ the posterior has mean $(k + 1) slash (n + 2)$ and standard deviation $1 slash (2 sqrt(n + 3))$, so $P(p > 1 slash 2)$ is close to the normal distribution function $Phi(z)$ (read "phi of z") at $z = 2 (k - n slash 2) sqrt(n + 3) slash (n + 2)$. The logistic curve $1 slash (1 + e^(-1.702 z))$ stays within 0.01 of $Phi(z)$, which gives
 $ P(p > 1 slash 2 | k, n) approx 1 / (1 + e^(-a(n) (k - n slash 2))), #if phone { linebreak() } else { $quad$ } a(n) = (3.404 sqrt(n + 3)) / (n + 2) approx 3.4 / sqrt(n). $
-An earlier version of this note used the fitted slope $3 n^(-0.48)$. Over every $k$ and every $n <= 300$, the largest difference from the exact chance is #fix(R.coins.logistic_error.posterior.at(0), 3) with $a(n)$ and #fix(R.coins.logistic_error.fitted.at(0), 3) with the fitted slope; for $30 <= n <= 300$ it is #fix(R.coins.logistic_error.posterior.at(1), 3) and #fix(R.coins.logistic_error.fitted.at(1), 3). `peggle.py` computes all four exactly.
+An earlier version of this note used the fitted slope $3 n^(-0.48)$. Over every $k$ and every $n <= 300$, the largest difference from the exact chance is #fix(R.coins.logistic_error.posterior.at(0), 3) with $a(n)$ and #fix(R.coins.logistic_error.fitted.at(0), 3) with the fitted slope; for $30 <= n <= 300$ it is #fix(R.coins.logistic_error.posterior.at(1), 3) and #fix(R.coins.logistic_error.fitted.at(1), 3). `peggle.py` checks every such record; the approximation and its errors use floating point.
 
 #figure(
   {
@@ -263,7 +263,7 @@ An earlier version of this note used the fitted slope $3 n^(-0.48)$. Over every 
 
 = Why coin flips: Bayes's billiard table <sec-billiard>
 
-The coin-flip identity looks like an accident of algebra. It is not. Bayes @bayes imagined balls rolled across a level table, and Stigler @stigler shows how that picture carries his argument. Here is the argument in the form we need, as a proof by counting points.
+Bayes @bayes imagined balls rolled across a level table, and Stigler @stigler shows how that picture carries his argument. Here is the argument in the form we need, as a proof by counting points.
 
 #proposition(title: [coin flips])[
   Give $p$ the uniform prior, and suppose the first player has won $k$ of $n$ games. Then the chance that $p > 1 slash 2$ equals the chance of at most $k$ heads in $n + 1$ flips of a fair coin.
@@ -312,7 +312,7 @@ In words, a Beta$(a, a)$ prior is a record that starts at $a - 1$ to $a - 1$ ins
 
 = Which prior? <sec-prior>
 
-The uniform prior treats a 90% player as being as likely as a 50% one. Friends who play each other a lot are usually close, so it is fair to ask how much the verdict depends on this choice. Three priors, each symmetric about one half, are compared here.
+The uniform prior treats a 90% player as being as likely as a 50% one. If you expect the friends to be closely matched, you may want more prior weight near one half. How much would that change the verdict? Three priors, each symmetric about one half, are compared here.
 
 - The *uniform prior*, Beta(1, 1).
 - The *Jeffreys prior*, Beta(1/2, 1/2), which piles a little more belief near 0 and 1 @jeffreys. Its answers do not depend on whether the chance is measured as $p$ or on another scale, such as the log-odds of @sec-elo.
@@ -417,7 +417,7 @@ Edwards, Lindman and Savage put it as "the rules governing when data collection 
 
 The two numbers, #pct(R.equal_verdict.posterior.at("100"), 0) and #pct(R.uniform_prior.at("100").at(2), 1), answer different questions. The error rate asks about one pair of players replaying the same match; for an equal pair, every verdict is wrong. The posterior asks about all the pairs a uniform prior could produce, and almost none of them is exactly equal. The 5% is an average over the prior, not a promise for each $p$; at $p = 0.55$ the worse player is declared better #pct(O.posterior.p55.at("1000").at(1), 0) of the time.
 
-Laplace's rule of succession is the same calculation read one game at a time: after $k$ wins in $n$ games the next is won with chance $(k + 1) slash (n + 2)$, the posterior mean. Multiplying these along a sequence gives $k! (n - k)! slash (n + 1)!$, the prior average of $p^k (1 - p)^(n - k)$ and the weight the Bayesian check gives each sequence. Under these chances the posterior is a martingale: when play stops, by any rule, its average is still 1/2.
+Laplace's rule of succession is the same calculation read one game at a time: after $k$ wins in $n$ games the next is won with chance $(k + 1) slash (n + 2)$, the posterior mean. Multiplying these along a sequence gives $k! (n - k)! slash (n + 1)!$, the prior average of $p^k (1 - p)^(n - k)$ and the weight the Bayesian check gives each sequence. Under these chances the posterior probability of $p > 1 slash 2$ is a bounded martingale: when play stops, its average is still 1/2.
 
 *The prior matters more when you stop early.* Each prior of @sec-prior gives its own 95% rule. @tab-stop-priors runs all three with the same dynamic program. The Jeffreys rule can stop after three straight wins and declares equal players unequal more often; the skeptical rule waits longer and errs less at $p = 0.55$.
 
@@ -447,7 +447,7 @@ Laplace's rule of succession is the same calculation read one game at a time: af
   caption: [Play until the posterior under each prior is 95% sure for either player, or $N$ games. Exact.],
 ) <tab-stop-priors>
 
-Which prior is right is a question about the friends, not about the games. If the friends' $p$ really comes from the skeptical prior, the uniform 95% rule is overconfident: #pct(PR.wrong_if_skeptical.uniform.at("100"), 1) of its verdicts are wrong with $N = 100$ and #pct(PR.wrong_if_skeptical.uniform.at("1000"), 1) with $N = 1000$, exactly, while the skeptic's own rule is wrong #pct(PR.wrong_if_skeptical.skeptical.at("100"), 1) and #pct(PR.wrong_if_skeptical.skeptical.at("1000"), 1) of the time. @prop-honest protects the prior you use, not one you do not believe.
+If the friends' $p$ really comes from the skeptical prior, the uniform 95% rule is overconfident: #pct(PR.wrong_if_skeptical.uniform.at("100"), 1) of its verdicts are wrong with $N = 100$ and #pct(PR.wrong_if_skeptical.uniform.at("1000"), 1) with $N = 1000$, exactly, while the skeptic's own rule is wrong #pct(PR.wrong_if_skeptical.skeptical.at("100"), 1) and #pct(PR.wrong_if_skeptical.skeptical.at("1000"), 1) of the time. @prop-honest leaves the posterior unchanged by stopping. Calibration still depends on the prior matching the distribution of player pairs.
 
 = A verdict that is safe for equal players <sec-bayes-factor>
 
@@ -459,11 +459,11 @@ The 95% rule keeps its promise on average over the prior, and the uniform prior 
 ]
 Six wins in ten games give $B_10 = #R.bayes_factor.six_of_ten_fraction.at(0) slash #R.bayes_factor.six_of_ten_fraction.at(1) approx #fix(R.bayes_factor.six_of_ten, 2)$: that record is more likely between equal players. The *Bayes factor rule* plays until $B_n >= 20$, or until $N$ games, and then declares better whoever has won more games. It takes #R.bayes_factor.wins_needed.at("100") wins in 100 games, or #R.bayes_factor.wins_needed.at("1000") in 1,000, against #R.coins.wins_needed.at("100").at(0) and #R.coins.wins_needed.at("1000").at(0) for the 95% rule.
 
-#idea[fair games][A _fair game_, or _martingale_, is a running total whose average after the next step equals its value now, whatever has happened so far. A gambler's fortune at even odds on fair coin flips is one. The key fact about fair games is that no rule for when to quit can make one favorable on average.]
+#idea[fair games][A _fair game_, or _martingale_, is a running total whose average after the next step equals its value now, whatever has happened so far. A gambler's fortune at even odds on fair coin flips is one. If play must stop by a fixed cap, choosing when to quit leaves the expected total unchanged.]
 
 *The Bayes factor is a fair bet against equal players.* Suppose $p = 1 slash 2$. The next game is won or lost with chance one half each, and the average of the two new factors is the old one:
 $ 1/2 B_(n + 1)(k + 1) + 1/2 B_(n + 1)(k) = B_n (k). $
-(Both sides equal the prior average of $(2p)^k (2 - 2p)^(n - k)$, and the next game multiplies that by $2p$ or $2 - 2p$, which average to 1.) So $B_n$ is a *test martingale*: a nonnegative fair game that starts at 1. It is the wealth of a gambler who starts with one unit and bets at even odds, spreading the stake over every $p$ by the uniform prior @shafer2011 @savi. A fair game cannot be made favorable by choosing when to stop. Stopped at a verdict or at $N$ games, $B$ still averages exactly 1; `stopping.py` checks this with exact fractions for several caps up to 200.
+(Both sides equal the prior average of $(2p)^k (2 - 2p)^(n - k)$, and the next game multiplies that by $2p$ or $2 - 2p$, which average to 1.) So $B_n$ is a *test martingale*: a nonnegative fair game that starts at 1. It is the wealth of a gambler who starts with one unit and bets at even odds, spreading the stake over every $p$ by the uniform prior @shafer2011 @savi. Stopped at a verdict or at $N$ games, $B$ still averages exactly 1; `stopping.py` checks this with exact fractions for several caps up to 200.
 
 #proposition(title: [Ville's inequality, here])[
   Suppose $p = 1 slash 2$. However long the friends play, the Bayes factor rule declares someone better with chance at most $1 slash 20$.
