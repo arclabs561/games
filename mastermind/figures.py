@@ -132,7 +132,7 @@ def optimal_counts() -> list[tuple[str, Counter]]:
     codes = Game.codes_of(record["colors"], record["holes"])
     out = []
     for row in record["trees"]:
-        name = "best" if row["limit"] >= 12 else f"best within {row['limit']}"
+        name = "lowest mean" if row["limit"] >= 12 else f"lowest mean within {row['limit']}"
         out.append((name, Counter(play(tree_from_json(row["tree"], codes), codes))))
     return out
 
@@ -146,7 +146,7 @@ def guesses() -> str:
         (name, c, color)
         for (name, c), color in zip(optimal_counts(), ("#1baf7a", "#7b5cc4"), strict=True)
     ]
-    left, top, width, height, top_value = 60, 70, 640, 240, 700
+    left, top, width, height, top_value = 60, 84, 640, 240, 700
     group = width / 6
     bw = (group - 12) / len(arms)
 
@@ -156,11 +156,11 @@ def guesses() -> str:
     svg = Svg(
         left + width + 20,
         top + height + 56,
-        "Codes solved in each number of guesses, for two heuristics and two optimal strategies",
-        "Grouped bars over 1 to 6 guesses for the 1,296 codes. Most parts solves 635 codes in "
-        "four guesses but needs six for 7 codes; minimax never needs a sixth guess. The optimal "
-        "tree solves 663 in four and needs six for 2 codes; the optimal tree within five "
-        "guesses solves 660 in four and none in six.",
+        "Guesses per code for two heuristics and two strategies minimizing the mean",
+        "Each of the 1,296 codes counts once. Most parts solves 635 codes in "
+        "four guesses but needs six for 7 codes. Minimax never needs a sixth guess. "
+        "The lowest mean requires six guesses for 2 codes and four for 663. "
+        "With a five-guess limit the best mean comes from a tree that solves 660 in four.",
     )
     for v in range(0, top_value + 1, 100):
         svg.add("line", x1=left, y1=sy(v), x2=left + width, y2=sy(v), stroke=GRID)

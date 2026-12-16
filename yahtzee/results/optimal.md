@@ -1,6 +1,6 @@
 # Optimal play
 
-The expected score and its check against published values, the distribution of the score, and how often optimal play makes a Yahtzee. Moved unchanged from the [Yahtzee README](../README.md), which keeps the short answers. "Exact" means computed by the dynamic program in double precision.
+The expected score and its check against published values, the distribution of the score, and how often optimal play makes a Yahtzee. See the [Yahtzee README](../README.md) for the main results. "Exact" means computed by the dynamic program in double precision.
 
 ## The expected score
 

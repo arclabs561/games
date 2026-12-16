@@ -11,13 +11,13 @@ Fix n ≥ 2 and v = n² + n + 1 symbols. Take a family of m cards, each with n +
 
 *Proof.* Counting pairs of a card and one of its symbols gives Σ c(s) = m(n + 1), which is the first sum. Counting ordered pairs of distinct cards by their one shared symbol gives Σ c(s)(c(s) − 1) = m(m − 1). Expanding (n + 1 − c)(n − c) and using n(n + 1) = v − 1, the second sum becomes v(v − 1) − 2m(v − 1) + m(m − 1), which is (v − m)(v − m − 1). For a card A, each of the other m − 1 cards shares one symbol with A, so Σ over s in A of (c(s) − 1) is m − 1. Then the deficits on A add up to (n + 1)² − (m − 1) − (n + 1), which is v − m.
 
-The same count, with v replaced by any number V of symbols, gives the bound on the number of symbols above. Each term t(t − 1) is at least 0 for a whole number t, so 56V − 14 · 440 + 55 · 54 ≥ 0 for 55 cards of order 7, and V ≥ 57.
+The same count, with v replaced by any number V of symbols, gives a lower bound on the number of symbols. Each term t(t − 1) is at least 0 for a whole number t, so 56V − 14 · 440 + 55 · 54 ≥ 0 for 55 cards of order 7, and V ≥ 57.
 
 **Lemma 3 (forced card).** Suppose symbol x has deficit 1, so it is on n cards. Let N(x) be the symbols that never appear on a card with x. Then N(x) has n symbols, and {x} together with N(x) shares exactly one symbol with every card. It is the only card containing x that can be added.
 
 *Proof.* The n cards through x share only x, so they show 1 + n² symbols, and N(x) holds the other n. A card B without x shares one symbol with each card through x. These n symbols differ, since the cards through x share nothing but x. So B has n symbols that appear beside x, and its last symbol lies in N(x). A card through x contains no symbol of N(x). A new card containing x can hold no symbol that appears beside x, or it would share two symbols with the card showing both. So it lies inside {x} ∪ N(x), and with n + 1 symbols it is all of it.
 
-For the 55-card deck, d = 2 and the deficits δ(δ − 1) add up to 2. So exactly one symbol has deficit 2 and every other deficit is 0 or 1. The deficits add up to 16, so fourteen symbols have deficit 1. Each of the two missing cards is the forced card of any of its symbols of deficit 1, which is the method used to find the missing cards above.
+For the 55-card deck, d = 2 and the deficits δ(δ − 1) add up to 2. So exactly one symbol has deficit 2 and every other deficit is 0 or 1. The deficits add up to 16, so fourteen symbols have deficit 1. Each of the two missing cards is the forced card of any of its symbols of deficit 1, which is the method used to [find the two missing cards](../README.md#which-two-cards-are-missing).
 
 **Theorem 4.** If d ≤ n + 1, or d = n + 2 and n is odd, the family extends to a projective plane of order n on the same v symbols, and in exactly one way.
 

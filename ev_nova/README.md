@@ -59,7 +59,7 @@ The EV Nova wiki lists recommended routes on its [Trade Routes](https://evnova.m
 
 ## How the results are checked
 
-Could a longer loop beat both? The [test on the original export](../tests/test_ev_nova.py) assigns a number to each port. For all 19,740 directed trade legs, the gain is at most 217 times the jump count plus the destination’s number minus the starting port’s number. Those numbers cancel when you come home. Port Kane and Altia reach the bound exactly.
+Could a longer loop earn more per ton per jump? The [test on the original export](../tests/test_ev_nova.py) assigns a number to each port. For all 19,740 directed trade legs, the gain is at most 217 times the jump count plus the destination’s number minus the starting port’s number. Those numbers cancel when you come home. Port Kane and Altia reach the bound exactly.
 
 - Howard's method is compared with brute force, which lists every simple cycle, on 400 random galaxies, each at four landing costs. The best route is always a simple cycle: a cycle that visits a stop twice splits into two shorter cycles, and its rate lies between theirs.
 - Karp's algorithm (1978) finds a maximum-mean cycle in a graph where every edge costs one unit. It runs on a second model of the same problem, with one node for each system and cargo held. Its answer matches Howard's on the random galaxies, and on EV Nova when counting jumps only and when a landing costs one jump. Karp's method is also compared with brute force on 300 random graphs.

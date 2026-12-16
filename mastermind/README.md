@@ -131,11 +131,11 @@ Follow the five-guess tree through guesses 1123, 1415 and 1256. Suppose each rep
 
 Every reply is different. Guess four cannot win, but it identifies the secret, so guess five wins. There are 58 guesses with this property among all 1,296 codes. None of the six surviving candidates has it. A candidate guess can win immediately on one secret, but on another reply it leaves at least two secrets for the last turn. At this position, preserving the five-guess guarantee requires a guess already ruled out.
 
-This is a finite experiment that the reader can check. Score each candidate against the other five and look for repeated replies. [`curiosities.py`](curiosities.py) checks all 1,296 guesses, follows the stored tree to this position and writes [`results/curiosities.json`](results/curiosities.json). The tests replay that calculation.
+Score each candidate against the other five and look for repeated replies. [`curiosities.py`](curiosities.py) checks all 1,296 guesses, follows the stored tree to this position and writes [`results/curiosities.json`](results/curiosities.json). The tests replay that calculation.
 
 ## Who pays the extra guess?
 
-The totals differ by one guess, but 27 secrets take different numbers of guesses in the two stored trees. The five-guess guarantee saves two guesses for one secret and one for twelve. It costs one extra guess for thirteen secrets and two for one. The other 1,269 secrets take the same number of guesses. Thus one extra guess in total is a redistribution of effort across secrets.
+The totals differ by one guess, but 27 secrets take different numbers of guesses in the two stored trees. The five-guess guarantee saves two guesses for one secret and one for twelve. It costs one extra guess for thirteen secrets and two for one. The other 1,269 secrets take the same number of guesses.
 
 That comparison assumes every secret is equally likely. Secret 5343 takes six guesses in the best-average tree and four in the five-guess tree. Give that secret twice the probability of each other secret, keeping the two trees fixed. Their weighted totals become 5,631 and 5,630 over 1,297 units of probability. The tree with the guarantee now also has the better average. This does not solve the optimization problem for the changed probabilities. It shows why an average-optimal strategy must name its distribution of secrets.
 
@@ -196,7 +196,7 @@ The archived [M1 experiment](../experiments/plans/M1.md) compared 5,000 simulate
 | ENABLE | 92.85% | 0.18 points |
 | Common words, Zipf ≥ 3.0 | 93.94% | 0.16 points |
 
-The difference is 1.09 percentage points, with a 95% bootstrap interval of 0.85 to 1.33 points over screens. This establishes sensitivity to the word pool. It does not establish performance on actual Fallout screens. At frequency cuts 2.5 and 3.5, the gains were 0.93 and 1.90 points, so the choice of cut also matters.
+The difference is 1.09 percentage points, with a 95% bootstrap interval of 0.85 to 1.33 points over screens. Common words made these simulated screens easier. The game’s own word pool remains unknown. At frequency cuts 2.5 and 3.5, the gains were 0.93 and 1.90 points, so the choice of cut also matters.
 
 The evidence comes from commit `3e973068afe0a4853ec3cb5266e37985d7055aa6`, preserved on `github/runs/m1`. [`results/m1-primary-evidence.json`](results/m1-primary-evidence.json) keeps the four primary histograms, settings and source hashes. [`m1_check.py`](m1_check.py) recomputes their means and intervals without loading wordfreq or drawing new screens. It writes [`results/m1-primary.json`](results/m1-primary.json). The new bootstrap upper endpoint is 1.333 points versus the archived 1.331, agreeing at the precision above. A test also replays the archived ten-word screen FLAG PILL CHEF BORA SECS RUDD DRUG GREY ECHO HASH and confirms that optimal play cracks only six passwords.
 

@@ -1,6 +1,6 @@
 # Notes on Yahtzee
 
-Detail behind the [Yahtzee README](../README.md), moved here from it. The JSON and JSONL files here are written by the scripts named in the README's list of files.
+Detail behind the [Yahtzee README](../README.md). The JSON and JSONL files here are written by the scripts named in the README's list of files.
 
 | Note | Question |
 |---|---|

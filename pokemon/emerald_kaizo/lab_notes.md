@@ -11,30 +11,20 @@ The analysis uses the documented Gen III IV model. It reads no ROM file, and
 it assumes no Kaizo-specific behavior beyond what the hack's published listing
 and its creator describe.
 
-## Better Questions
+## What the model leaves open
 
-These questions are more decision-relevant than "how many catches for IVs above
-the 90th percentile?":
+A target needs a species, location, acceptable natures, ability and relevant
+stats. The worked Sandshrew case below supplies these, but does not establish
+which stat thresholds change a battle outcome. Hidden Power would need a
+separate rule based on IV bit patterns.
 
-- What is the unit being counted: target-species catches, all grass encounters,
-  successful ball throws, or minutes of play?
-- Is this an ordinary playthrough, an IV-optimization run, a Nuzlocke, or an
-  RNG-manipulation workflow?
-- What species and encounter location are being analyzed?
-- Which natures are acceptable for the intended role?
-- Is one ability required, or are both abilities usable?
-- Which stats actually matter for the role: one attacking stat, Speed, bulk,
-  or several of them?
-- Is the objective a battle outcome such as surviving a hit or securing an
-  OHKO, rather than a raw stat threshold?
-- Does Hidden Power matter? If so, total IV sum is the wrong objective because
-  Hidden Power depends on IV bit patterns.
-- Is Synchronize available as the lead ability?
-- Should capture failures, low catch rates, encounter-slot odds, and time spent
-  walking be included?
-- What does confidence mean here: probability of finding one by a stopping
-  point, or uncertainty in an estimated probability?
-- Is the ROM the published v2.1 build, the later 1.1 patch, or another repack?
+The cost also depends on what the player counts. Successfully caught Sandshrew,
+grass encounters, ball throws and walking steps have different probabilities.
+None gives minutes of play without a timing model. A Nuzlocke or an
+RNG-manipulation run would need different assumptions about allowed catches.
+
+The ROM version remains unverified. Sources may describe the published v2.1
+build, the later 1.1 patch or another repack.
 
 ## Current Decision Model
 
@@ -115,69 +105,24 @@ query lives in `role_query.py`, and the generated report is
 - Known 95% geometric catch count for `p = 1/64` is 191.
 - Clopper-Pearson beta inversion passes edge-case tests.
 - Seeded simulation is reproducible.
-- Eleven focused pytest tests pass after adding the Gen III stat checks.
-- Thirteen focused pytest tests pass after adding encounter-step validation.
 - One million-candidate simulation produces a two-sided 95% exact interval for
   each displayed estimate.
 - A separate 1,000-replicate coverage check for `p = 1/64` covered the true
   probability in 964 intervals, or 96.4%.
 
-## Lab Events
+## Worked calculations
 
-### Baseline IV model
-
-Question: Is catching several copies useful if the only target is high IVs?
-
-Action: Enumerate the six-IV sum distribution and derive geometric waiting
-counts.
-
-Result: Exact marginal probabilities are easy to compute, but all-six and total
-sum criteria are poor proxies for a battle role.
-
-### Nature and role review
-
-Question: Should nature and ability be part of the acceptance criterion?
-
-Action: Add illustrative filters for acceptable nature sets, relevant IVs, and
-one preferred ability.
-
-Result: Yes. Two relevant IVs plus two acceptable natures has probability 2%;
-adding one preferred ability of two reduces it to 1%.
-
-### Concentration-bound review
-
-Question: Can a tighter generic bound replace the simulation?
-
-Action: Compare Hoeffding with exact geometric arithmetic and
-Clopper-Pearson intervals.
-
-Result: Exact combinatorics is the right method for the marginal model.
-Clopper-Pearson is the conservative finite-sample interval for Monte Carlo.
-Hoeffding is too loose for rare targets.
-
-### Parameterized role query
-
-Question: Can the analysis answer a real acceptance rule without pretending
-that all six IVs matter equally?
-
-Action: Add `role_query.py` with explicit inputs for acceptable
-natures, relevant IV count and threshold, ability requirement, target-species
-encounter share, encounter-check probability, capture probability, Synchronize,
-and confidence.
-
-Result: The default example of two acceptable natures, two relevant IVs at
-least 16, and one preferred ability of two returns probability 1%, expected
-100 attempts, and 299 attempts for 95% confidence.
+`role_query.py` accepts nature sets, relevant IV counts and thresholds, ability
+requirements, species share, encounter-check and capture probabilities,
+Synchronize, and a desired probability of finding a match. Its default example
+requires two acceptable natures, two IVs at least 16 and one of two abilities.
+That gives a 1% acceptance probability, 100 attempts on average and 299 attempts
+for a 95% chance of success.
 
 ### Early-level stat sanity
 
-Question: Does a high IV produce a meaningful stat difference at the level
-where the Pokemon is caught?
-
-Action: Add `gen3_stats.py` with the zero-EV Generation III stat
-formulas and test Sandshrew's Attack and Defense at levels 6 and 22.
-
-Result for Kaizo Sandshrew's base Attack 75 and Defense 85:
+`gen3_stats.py` uses the zero-EV Generation III stat formulas. For Kaizo
+Sandshrew's base Attack 75 and Defense 85, it gives:
 
 | Stat scenario | IV 0 | IV 31 | Difference |
 |---|---:|---:|---:|
@@ -186,16 +131,13 @@ Result for Kaizo Sandshrew's base Attack 75 and Defense 85:
 | Attack, level 22, boosted nature | 41 | 48 | 7 |
 | Defense, level 22, boosted nature | 46 | 53 | 7 |
 
-This is why early normal-play IV fishing is usually a poor trade. The
-statistical difference exists, but the immediate level-6 payoff is tiny; a
-useful nature, ability, moveset, and species role matter more.
+The level-6 differences are one or two stat points. Whether those points
+justify more catches depends on a battle threshold, such as surviving an
+extra hit. This calculation does not test those thresholds.
 
 ### Capture-adjusted Sandshrew case
 
-Question: How much does the actual capture process change the grass-encounter
-estimate?
-
-Action: Add `capture.py` using the Gen III source routine's
+`capture.py` uses the Gen III source routine's
 integer rounding, ball bonuses, status multipliers, and four shake checks.
 
 Scenario: Sandshrew with catch rate 255, maximum HP 22, an ordinary Poké Ball,
@@ -208,8 +150,9 @@ and the quality rule above.
 | 1 HP, no status | 247 | 99.9939% | 1.00 |
 | 1 HP, paralysis | 370, automatic | 100% | 1.00 |
 
-Combining the full-HP per-ball probability with the 2% quality rule and 20%
-Route 102 species share gives:
+Suppose the player throws one ball per Sandshrew encounter and abandons any
+failed catch. Combining the full-HP per-ball probability with the 2% quality
+rule and 20% Route 102 species share gives:
 
 - Acceptance probability per grass encounter: `0.1347787%`.
 - Expected grass encounters: `741.96`.
@@ -230,7 +173,8 @@ value. A base Route 102 encounter rate of 20 therefore gives `20 * 16 / 2880 =
 1/9` per eligible step before bike, repel, flute, ability, and metatile effects.
 The Kaizo map rate is not verified by the documented inputs used here.
 
-Using that base-mechanics scenario with the full-HP Poké Ball probability:
+Using that base-mechanics scenario with the full-HP Poké Ball probability
+and the same one-ball-then-leave policy:
 
 - Acceptance probability per eligible step: `0.0149754%`.
 - Expected eligible steps: `6,677.61`.
@@ -246,7 +190,8 @@ Question: What does a sensible normal-play target look like in the early game?
 
 Evidence: RomHackDex lists Sandshrew in Route 102 grass at 20%, level 6, with
 one ability, Sand Veil, and Kaizo base stats of 75 Attack and 85 Defense. It
-also lists a 255 catch rate, but this case does not yet model ball failure.
+also lists a 255 catch rate. This calculation assumes every encountered
+Sandshrew is caught; the capture-adjusted case above uses a different policy.
 
 The Route 102 grass table has 12 slots: Meowth 20%, Sandshrew 20%, Nidoran
 male 10%, Electrike 10%, Hoothoot 10%, Gulpin 10%, Spinarak 5%, Spoink 5%,
@@ -264,32 +209,28 @@ Result among successfully obtained Sandshrew:
 - Sandshrew catches for 95% confidence: 149.
 
 Result among all Route 102 grass encounters, using the listed 20% species
-share:
+share and assuming capture succeeds:
 
 - Acceptance probability: `20% * 2% = 0.4%`.
 - Expected grass encounters: 250.
 - Grass encounters for 95% confidence: 748.
 
-This is a useful sanity check, not a recommendation to hunt until 95%
-confidence. In a normal playthrough, spending hundreds of encounters before
-Roxanne is irrational. The sensible policy is likely to keep the first
-serviceable Sandshrew, or filter only for a non-harmful nature and accept its
-role-relevant IVs opportunistically.
+The 95% target is a stopping probability, not a recommendation to spend 748
+encounters. Choosing a stopping point needs the value of the improved
+Sandshrew in particular battles and the time each attempt costs. Neither is
+measured here.
 
 ## Next Experiments
 
 - Identify which published Kaizo version each source describes before combining
   encounter tables and map-specific slot weights.
-- Add a target configuration for species, location, encounter method, nature
-  set, ability, relevant IV thresholds, and capture policy.
-- Implement Gen III stat formulas with zero EVs and compare candidates against
-  battle thresholds rather than generic percentiles.
+- Compare the computed stats against battle thresholds rather than generic
+  percentiles.
 - Add Hidden Power predicates when a role depends on that move.
-- Model target-species slot odds and encounter rates when counting grass steps.
-- Use documented encounter data to verify the target species' actual route,
-  method, rate, and level before applying an encounter-share multiplier.
-- Add catch-rate and ball/status calculations when counting throws rather than
-  successfully obtained candidates.
+- Verify Kaizo's route slots and encounter rates before interpreting the
+  base-Emerald step calculation as a Kaizo result.
+- Compare capture policies, including repeated throws, with their time and
+  battle risks.
 - Add a deterministic Emerald LCG sequence model only after the ROM build and
   encounter timing are identified.
 

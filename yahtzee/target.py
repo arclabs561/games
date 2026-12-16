@@ -487,7 +487,10 @@ def main(argv: list[str]) -> None:
     if argv[0] == "reach":
         f = reach(OFFICIAL, OFFICIAL_WIDTH, verbose=True, workers=workers)
         data = {"reach": f.tolist()}
-        print(f"mean of the distribution of best chances: {f[1:].sum():.6f}", flush=True)
+        print(
+            f"sum of best chances over targets (upper bound on the mean): {f[1:].sum():.6f}",
+            flush=True,
+        )
     elif argv[0] in RESPOND:
         who, tie = RESPOND[argv[0]]
         opponent = optimal_distribution() if who == "optimal" else sheet_distribution()

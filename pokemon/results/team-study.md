@@ -1,9 +1,8 @@
 # The best team of six
 
-The pool, the sets, the five levels, the team game, full battles and the comparison with ladder use. [teams.md](teams.md), written by `teams.py`, has every table of the study. Moved unchanged from the [Pokémon README](../README.md), which keeps the short answers.
+[teams.md](teams.md), written by `teams.py`, has every table of the study.
 
-
-No single team is best at any level of detail. Each model's team game has a mixed equilibrium, and what it mixes changes as the model gets more detailed. Primarina survives every level; the Pokémon players use most do not appear until the last.
+No single team is best at any level of detail. Each model's team game has a mixed equilibrium, and what it mixes changes as the model gets more detailed. Primarina appears in the equilibrium at every level. The six most-used Pokémon form a team that receives equilibrium weight only in the full-battle model.
 
 ![Six cards, one per Pokémon of a team: Raging Bolt, Iron Treads, Ting-Lu, Zapdos, Moltres and Primarina, each colored by its types, with its ability and four moves colored by move type.](../figures/teams-cards.svg)
 

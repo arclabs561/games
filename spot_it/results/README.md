@@ -1,6 +1,6 @@
 # Notes on Spot It
 
-Detail behind the [Spot It README](../README.md), moved here from it.
+Detail behind the [Spot It README](../README.md).
 
 | Note | Question |
 |---|---|

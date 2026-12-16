@@ -1,6 +1,6 @@
 # Rule variants and greedy play
 
-What each bonus rule is worth, and Glenn's greedy strategy against optimal play. Moved unchanged from the [Yahtzee README](../README.md), which keeps the short answers. "Exact" means computed by the dynamic program in double precision.
+What each bonus rule is worth, and Glenn's greedy strategy against optimal play. See the [Yahtzee README](../README.md) for the main results. "Exact" means computed by the dynamic program in double precision.
 
 ## What each rule is worth
 
