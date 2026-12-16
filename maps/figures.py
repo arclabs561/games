@@ -241,7 +241,7 @@ def guesses_plot() -> Figure:
         color=MUTED,
         lw=1.3,
         ms=3.5,
-        label="PCA (exact; none change at 256)",
+        label="Uncentered SVD (0% at 256)",
     )
     top.axhline(0.05, color=MUTED, lw=0.8, ls=":")
     top.set_yscale("log")

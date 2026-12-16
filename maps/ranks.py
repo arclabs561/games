@@ -10,12 +10,12 @@ i's k nearest on the map but not in the data, and V_k(i) the reverse,
     T(k) = 1 - 2 / (N k (2N - 3k - 1)) * sum_i sum_{j in U_k(i)} (r(i, j) - k),
     C(k) = the same with V_k(i) and the ranks on the map.
 
-Both are 1 for a map that keeps every k-neighborhood. A map with ties (a shelf, where a
-book has a neighbor on each side, or a self-organizing map, where several items share a
-cell) is scored as Venna and Kaski did: the best and worst orders of the tied points are
-both computed and averaged. When distances in the original data tie too, we average
-each endpoint over all orders within each original tie. This extension prevents row
-labels from deciding which equally near points count as neighbors.
+With distinct distances, both scores are 1 if the map keeps every k-neighborhood.
+A shelf puts the books on either side of a book at equal distances from it. For
+ties like these, we average the best and worst scores over all orders of the tied
+points, following Venna and Kaski. If the original distances also tie, we average
+each endpoint over the possible original orders. This keeps the scores independent
+of row order. Even an exact copy can then score below 1 if a tie crosses rank k.
 
 Venna et al. ("Information retrieval perspective to nonlinear dimensionality reduction
 for data visualization", JMLR 11, 2010) read the same two kinds of error as precision

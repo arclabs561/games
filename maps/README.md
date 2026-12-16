@@ -14,8 +14,8 @@ Look at black. Its nearest neighbor is midnight blue, a distance of 0.322. Every
 
 - **Random projections.** Random maps of 400 word vectors need about 1,000 dimensions to keep every squared distance within 20%. The worst distortion runs about a third below the exact union bound.
 - **Who ends up next to whom?** Pick a Pokémon and find its nearest neighbor on the t-SNE map. In 98% of cases that neighbor is among its 20 closest in the original stats. With SNE the share is under half. If you search farther out on the map, SNE recovers more of the original neighbors. The two tests ask different questions.
-- **Self-organizing maps** keep the Pokémon's neighbors about as trustworthily as t-SNE but lose more of them, as Venna and Kaski (2001) found on other data.
-- **t-SNE from neighbor ranks alone** (kNN affinities, k = 15) matches Gaussian t-SNE's T(10) and C(10) on the Pokémon: over 20 paired seeds, both 95% intervals for the difference lie within ±0.0014. Its layouts match too, as Böhm, Berens and Kobak (2022) found on MNIST. It keeps fewer 5-neighborhoods, and on the word vectors it does better than Gaussian t-SNE.
+- **Self-organizing maps.** In the seed-0 comparison, the SOM and t-SNE have similar trustworthiness, but the SOM loses more original neighbors. These scores use the midpoint of the best and worst tied orders, a convention explained below.
+- **t-SNE from neighbor ranks alone** (kNN affinities, k = 15) comes close to Gaussian t-SNE's T(10) and C(10) on the Pokémon: over 20 paired seeds, both 95% intervals for the difference lie within ±0.0014. The overall layouts are close, but the maps share only 58.5% of local neighbors, compared with 82.0% for two Gaussian runs. It keeps fewer 5-neighborhoods, and on the word vectors it does better than Gaussian t-SNE.
 - **A random projection changes the guesser's pick** for 53% of Codenames boards and clues at k = 256 and 32% at k = 1,024, where the worst distortion is already about 0.2. Of the k tried, only 65,536 changes fewer than 5%.
 - **Five bits per coordinate keep the original pick on 96% of boards.** RaBitQ, from the qntz library (arclabs561/qntz), changes 8.2% of picks at 4 bits per dimension and 4.0% at 5 bits. Rounding each dimension changes 10.7% and 5.4%, and a random rotation before rounding does not help it.
 
@@ -46,7 +46,7 @@ Look at black. Its nearest neighbor is midnight blue, a distance of 0.322. Every
 | Same, words | T(10) +0.053 (0.048 to 0.057), C(10) +0.033 (0.028 to 0.038) | simulated, 20 paired seeds |
 | Layout match, kNN against Gaussian, PCA start: distance correlation | Pokémon 0.980, colors 0.987, words 0.384 | computed (deterministic runs) |
 | Guesser's pick changed by a random map, 400 words, 25-word boards | k = 256: 52.9%; k = 1,024: 31.7%; k = 65,536: 4.5% (Gaussian) | exact over all clue-board pairs for each map; mean of 20 maps, interval under ±0.3 points |
-| Same, PCA to k dimensions | k = 64: 34.1%; k = 128: 14.7%; k = 256: 0 | exact |
+| Same, uncentered SVD to k dimensions | k = 64: 34.1%; k = 128: 14.7%; k = 256: 0 | exact |
 | Same, word vectors stored in 4 bits per dimension | RaBitQ (qntz) 8.17% (8.13% to 8.20%); rounding 10.72%; rounding after a rotation 10.55% (10.40% to 10.69%) | exact for each quantizer; RaBitQ and rotation over seeds 0 to 9, t interval; rounding has no seed |
 | Words, T(10) / C(10) | t-SNE 0.766 / 0.744, SNE 0.677 / 0.787, PCA 0.630 / 0.680 | computed |
 | SOM on random colors, 20 × 20 | quantization error 0.083, topographic error 0.091 | computed (seeds 0 and 1) |
@@ -120,9 +120,9 @@ A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three P
 
 *Each circle is one random start; each diamond is the PCA start. On the Pokémon the two clouds overlap. On the words the kNN maps sit up and to the right.*
 
-**Question.** t-SNE can be read as matching each point's ranking of its neighbors in the data with its ranking on the map. Does it need more than the ranks? The Gaussian affinities of perplexity 30 weight a point's near neighbors by distance. The **kNN affinities** of Böhm, Berens and Kobak (2022) give weight 1 to a pair when either point is among the other's 15 nearest, and 0 otherwise. Only ranks enter, so any increasing change of the distances gives the same map. Both go through the same optimizer, from 20 random starts (seeds 0 to 19, the same start for both) and from the **PCA start**: the first two principal components, scaled so the first has the spread of the random start (Kobak and Berens 2019). The PCA start leaves nothing to chance, so it is one run.
+How much do the neighbor distances matter to t-SNE? The Gaussian affinities of perplexity 30 weight a point's near neighbors by distance. The **kNN affinities** of Böhm, Berens and Kobak (2022) give weight 1 to a pair when either point is among the other's 15 nearest, and 0 otherwise. Only ranks enter, so any increasing change of the distances gives the same map. Both go through the same optimizer, from 20 random starts (seeds 0 to 19, the same start for both) and from the **PCA start**: the first two principal components, scaled so the first has the spread of the random start (Kobak and Berens 2019). The PCA start leaves nothing to chance, so it is one run.
 
-**Answer.** On the Pokémon, ranks alone are enough at k = 10 and 20:
+On the Pokémon, the rank-only maps score lower at k = 5, about the same at k = 10, and higher at k = 20:
 
 | Pokémon, 20 seeds | Gaussian | kNN, k = 15 | kNN minus Gaussian |
 |---|---|---|---|
@@ -150,7 +150,7 @@ A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three P
 | Share of 10 nearest on the map in common, kNN against Gaussian, PCA start | 0.585 | 0.755 | 0.239 |
 | Same, Gaussian against Gaussian from the next seed (mean of 19) | 0.820 | 0.871 | 0.445 |
 
-On the Pokémon and the colors the two affinities give the same overall layout, about as close as two random starts of one method. Up close they differ more than a change of seed does: the two maps from the PCA start share 58.5% of each Pokémon's 10 nearest neighbors, against 82.0% for two seeds of Gaussian t-SNE. On the words the layout changes from seed to seed even within one method (distance correlation about 0.5), so there is no stable layout to match. These data are small (139 to 705 points against MNIST's 70,000), and the optimizer is the 2008 paper's, not openTSNE's, so the comparison is in kind only.
+On the Pokémon and the colors the two affinities give similar overall layouts by distance correlation, about as close as two random starts of one method. Up close they differ more than a change of seed does: the two maps from the PCA start share 58.5% of each Pokémon's 10 nearest neighbors, against 82.0% for two seeds of Gaussian t-SNE. On the words the layout changes from seed to seed even within one method (distance correlation about 0.5), so there is no stable layout to match. These data are small (139 to 705 points against MNIST's 70,000), and the optimizer is the 2008 paper's, not openTSNE's, so the comparison is in kind only.
 
 ![The PCA-start maps of the Pokémon, the CSS colors and the words, with Gaussian affinities above and kNN affinities below.](figures/ranktsne-maps.svg)
 
@@ -158,35 +158,39 @@ On the Pokémon and the colors the two affinities give the same overall layout, 
 
 **Seeds and starts.** The seed-0 t-SNE map in the results table, T(10) = 0.966, is the lowest of the 20 seeds; the range is 0.966 to 0.972. The SOM's 0.967 lies inside it. The PCA start falls inside the random starts' range on the Pokémon: it beats 60% of them on T(10). On the colors it gives Gaussian t-SNE a C(5) of 0.986, above all 20 random starts.
 
-**Why the cost has this shape.** Take a point that gives its nearest neighbor p = 0.1 of its probability. If the map shows that neighbor far away, at q = 0.001, the term p log(p/q) adds 0.1 × ln 100 = 0.46 to the cost. Now take a far point with p = 0.001, shown nearby at q = 0.1. Its term is 0.001 × ln 0.01 = −0.005, about nothing. The mistake costs only through the other q's, which must shrink to make room, since the q's sum to 1. In general KL(P‖Q) = Σ p log(p/q) is an average over pairs drawn from P. Pairs that P calls likely are checked, and a small q for one of them costs up to log(1/q), without bound. Pairs that P calls unlikely are rarely drawn, so placing them close is cheap. Venna et al. (2010) read this as recall: KL(P‖Q) punishes true neighbors that the map misses, and the reverse divergence KL(Q‖P) punishes false neighbors, the precision side. With kNN affinities the asymmetry is total. A pair outside both neighbor lists has p = 0 and no term at all. Such pairs are kept apart only by Q's normalization, which acts as a repulsion between all points (Böhm et al., equation 1). So rank-only t-SNE fixes who is near whom and says only "apart" about the rest.
+**Why the cost has this shape.** Take a point that gives its nearest neighbor p = 0.1 of its probability. If the map shows that neighbor far away, at q = 0.001, the term p log(p/q) adds 0.1 × ln 100 = 0.46 to the cost. Now take a far point with p = 0.001, shown nearby at q = 0.1. Its term is 0.001 × ln 0.01 = −0.005, much smaller in magnitude. The mistake costs only through the other q's, which must shrink to make room, since the q's sum to 1.
+
+In general KL(P‖Q) = Σ p log(p/q) is an average over pairs drawn from P. Pairs that P calls likely are checked, and a small q for one of them costs up to log(1/q), without bound. Pairs that P calls unlikely are rarely drawn, so placing them close is cheap. Venna et al. (2010) read this as recall: KL(P‖Q) punishes true neighbors that the map misses, and the reverse divergence KL(Q‖P) punishes false neighbors, the precision side.
+
+With kNN affinities the asymmetry is total. A pair outside both neighbor lists has p = 0 and no term at all. Such pairs are kept apart only by Q's normalization, which acts as a repulsion between all points (Böhm et al., equation 1). The affinity matrix records which pairs are neighbors, but does not prescribe distances for the other pairs.
 
 ## Random projections and the guesser's pick
 
 Try **bay** as the clue on a board made from the first 25 words in this deck. The word vectors put **ball** just ahead of **bag** (cosines 0.151 and 0.142). Map those same vectors to 256 dimensions with the seed-0 Gaussian projection. Now **bag** edges ahead, 0.226 to 0.225. That counts as one changed pick.
 
-![Share of clue-board pairs whose pick changes, and the worst distortion, against k from 4 to 65,536, for three kinds of random map and for PCA.](figures/guesses.svg)
+![Share of clue-board pairs whose pick changes, and the worst distortion, against k from 4 to 65,536, for three kinds of random map and for uncentered SVD.](figures/guesses.svg)
 
 *Above, the share of picks changed; below, the median worst distortion of the same 20 maps. The range over 20 maps is narrower than the lines. The dotted lines mark 5% and ε = 0.2.*
 
-**Question.** The embedding guesser of the Codenames folder ranks a board's 25 words by cosine with the clue and picks the top one. Here a clue is one of the 400 deck words and a board is any 25 of the other 399. After a random map to k dimensions, how often does the pick change? The distortion study bounds distances; this asks about the decision.
+The embedding guesser of the Codenames folder ranks a board's 25 words by cosine with the clue and picks the top one. Here a clue is one of the 400 deck words and a board is any 25 of the other 399. After a random map to k dimensions, how often does the pick change? The distortion study bounds distances; this asks about the decision.
 
-**Method.** For one map, [`guesses.py`](guesses.py) counts the share exactly over all 400 clues and all C(399, 25) boards for each. Fix a clue and a word w. Both guessers pick w exactly when w is on the board and none of the m_w words that beat w in either ranking is. That is C(398 − m_w, 24) of the C(399, 25) boards. We use the same maps as in the distortion study, with seeds 0 to 19 for each kind and k.
+For one map, [`guesses.py`](guesses.py) counts the share exactly over all 400 clues and all C(399, 25) boards for each. Fix a clue and a word w. Both guessers pick w exactly when w is on the board and none of the m_w words that beat w in either ranking is. That is C(398 − m_w, 24) of the C(399, 25) boards. We use the same maps as in the distortion study, with seeds 0 to 19 for each kind and k.
 
-**Answer.** Random maps change most picks long after the distances look fine:
+At 1,024 dimensions, every squared distance stays within 19% in the median run, yet 31.7% of picks change:
 
 | k | 64 | 256 | 1,024 | 4,096 | 16,384 | 65,536 |
 |---|---|---|---|---|---|---|
 | Picks changed, Gaussian projection (mean of 20) | 74.1% | 52.9% | 31.7% | 17.25% | 8.9% | 4.5% |
 | Median worst distortion ε | 0.98 | 0.41 | 0.19 | 0.098 | 0.048 | 0.025 |
-| Picks changed, PCA | 34.1% | 0 | | | | |
+| Picks changed, uncentered SVD | 34.1% | 0 | | | | |
 
 *Exact for each map. The ±1 and sparse projections give the Gaussian share within 0.3 points at every k. Each mean's 95% t interval over the 20 maps is under ±0.3 points.*
 
 - **Distortion is a weak guide.** At k = 1,024 the median Gaussian projection keeps every squared distance within 19%, and a third of the picks change. Of the k tried, only 65,536 changes fewer than 5% of picks: 256 times the vectors' own dimension. A random map to 256 dimensions is not a rotation, and it changes 53% of picks.
 - **Why.** The pick's lead over the runner-up is small. Over all clues and boards, its median is 0.033 in cosine, and 5% of them have a lead under 0.0024 (exact). A random map moves each cosine by noise that shrinks like 1/√k. The share changed then falls like 1/√k: from k = 4,096 on, each fourfold k halves the share.
-- **PCA** keeps more picks at every k: 14.7% change at k = 128, against 64.1% for a random map. At k = 256 it is a rotation and changes none.
+- **Uncentered SVD** keeps more picks at every k: 14.7% change at k = 128, against 64.1% for a random map. At k = 256 it is a rotation and changes none.
 
-Here “PCA” means **uncentered SVD**, retaining the original origin. Ordinary PCA centers first: subtracting the mean of these vectors preserves every pairwise distance, yet changes **7.03%** of picks under the same uniform draws of clues and boards. Cosines depend on the origin. A distance guarantee alone therefore cannot certify these decisions; norms relative to the origin and the winning margins matter too.
+Uncentered SVD retains the original origin. Ordinary PCA centers first: subtracting the mean of these vectors preserves every pairwise distance, yet changes **7.03%** of picks under the same uniform draws of clues and boards. Cosines depend on the origin. A distance guarantee alone therefore cannot certify these decisions; norms relative to the origin and the winning margins matter too.
 
 ## Bits per dimension and the guesser's pick ([`quantize.py`](quantize.py))
 
@@ -194,14 +198,12 @@ Here “PCA” means **uncentered SVD**, retaining the original origin. Ordinary
 
 *The x-axis counts coordinate bits. Each projection uses k 32-bit coordinates. Each quantizer uses 256 codes of b bits. The dotted line marks 256 float16 coordinates per word.*
 
-**Question.** The word table could be stored in fewer bits instead of fewer dimensions. How many bits per dimension keep the pick? Here the guesser keeps the clue's own vector and ranks the other words by their approximate squared distance to it. For unit vectors that ranking is the cosine ranking. The clues and boards are those above, and the share is again exact for each quantizer.
+The word table could be stored in fewer bits instead of fewer dimensions. How many bits per dimension keep the pick? Here the guesser keeps the clue's own vector and ranks the other words by their approximate squared distance to it. For unit vectors that ranking is the cosine ranking. The clues and boards are those above, and the share is again exact for each quantizer.
 
 **Quantizers.**
 - **RaBitQ** (Gao and Long 2024 give the 1-bit version), as implemented in qntz, the Rust library with a Python binding at arclabs561/qntz (version 0.1.3 from PyPI). It applies a seeded random rotation, then codes each dimension in b bits. A few correction factors per word let it estimate the distance from an uncoded query.
 - **Rounding** splits each dimension into 2^b equal cells between its smallest and largest value over the 400 words, and stores each value as the midpoint of its cell.
 - **Rounding after a rotation** applies a seeded random rotation first, to test whether RaBitQ's rotation explains its lead.
-
-**Answer.**
 
 | Bits per dimension | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
 |---|---|---|---|---|---|---|---|

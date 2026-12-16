@@ -162,7 +162,7 @@ SAMPLED_PAIRS, SAMPLED_SEED, SAMPLED_K = 20_000, 1, 16
 
 
 def section() -> dict:
-    """Change rate and worst distortion for 20 maps of each kind at each k; PCA at each k."""
+    """Compare 20 random maps per kind and dimension with the uncentered SVD."""
     _, x = data.codenames_words()
     d = x.shape[1]
     r = clue_ranks(cosines(x))
