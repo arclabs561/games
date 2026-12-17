@@ -8,12 +8,13 @@ import pytest
 from printed_scores import exhaustive_best
 
 from boggle.board import CLASSIC_CUBES, CUBES
-from chess_ratings import calendar
+from chess_ratings import calendar, trajectories
 from egyptian_ratscrew.census import THREE_JACKS
 from freecell import home_choice
 from freecell.deals import ms_deal, name, parse_card
 from freecell.rules import apply, replay, start
 from mastermind import fallout3
+from tenzi import speed
 from tools.read_questions import ROOT, build, study_passage
 
 
@@ -61,7 +62,8 @@ def test_featured_puzzles_and_worked_examples_have_separate_routes(book):
 
 def test_linked_studies_travel_with_the_answers(book):
     assert "Multiplying that zero" in book
-    assert "15.294" in book and "3.662416%" in book
+    tenzi_study = book.split('id="tenzi"', 1)[1].split('class="study"', 1)[1].split("</article>")[0]
+    assert "3.662416%" in tenzi_study
     assert "Only the blue five can raise the score" in book
     assert "Paper · Phone edition" not in book
     assert "data:image/svg+xml;base64," in book.split('id="boggle"', 1)[1].split("</article>")[0]
@@ -119,14 +121,32 @@ def test_word_game_has_one_winning_opener(book):
         assert [table[words.index("NAIL")][i] for i in three] == replies
 
 
+def test_tenzi_conditional_roll_and_costs(book):
+    chapter = book.split('id="tenzi"', 1)[1].split("</article>", 1)[0]
+    better = sum(p for n, p in speed.after_inspection(4).items() if n > 4)
+    assert better.numerator == 1 and f"One chance in {better.denominator}" in chapter
+    rules = speed.inspection_means()
+    assert f"{float(rules[2, 3, 4][0]):.3f} rolls" in chapter
+    costs = {rule: r + s / 10 for rule, (r, s) in rules.items()}
+    assert min(costs, key=costs.__getitem__) == (2, 3)
+    for rule in [(2, 3), (), (2, 3, 4)]:
+        assert f"{float(costs[rule]):.3f}" in chapter
+
+
+def test_identical_blitz_gains_with_both_colors(book):
+    chapter = book.split('id="chess_ratings"', 1)[1].split("</article>", 1)[0]
+    for white in (True, False):
+        for rd in (60, 200):
+            after = trajectories.implied_deviation(30, 1500, 1500, 1, white, rd)
+            assert after is not None and f"{after:.1f}" in chapter
+            assert (after >= 110) == (white and rd == 200)
+
+
 def test_clock_after_ten_draws(book):
     player = calendar.NEW
     for game in range(10):
         player = calendar.play(player, 0.5, game, 1)
-    prompt = problem(book, "chess_ratings")
-    assert f"{player.deviation**2:,.2f}" in prompt
-    hourly = calendar.PERIODS_PER_DAY * (player.volatility * calendar.SCALE) ** 2 / 24
-    assert f"{hourly:.3f}" in prompt
+    assert not player.provisional
     minutes = round(calendar.days_until_provisional(player) * 24 * 60)
     assert divmod(9 * 60 + minutes, 60) == (17, 8)
     assert "5:08 p.m." in book.split('id="chess_ratings"', 1)[1].split("</article>", 1)[0]

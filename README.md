@@ -35,7 +35,7 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers
 
 **[EV Nova](ev_nova/)** · A round trip between Port Kane and Altia pays 217 credits per ton per jump. Trading between two stations in the same system earns 334 per ton without a jump. How much time does a landing cost?
 
-**[FreeCell](freecell/)** · Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses.
+**[FreeCell](freecell/)** · On deal 5319 with one free cell, ten cards can go home in succession. Send all ten and you lose. Keep the 3♦ back and you can win.
 
 **[Hanabi](hanabi/)** · In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards.
 
@@ -49,7 +49,7 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers
 
 **[Spot It](spot_it/)** · With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs.
 
-**[Tenzi](tenzi/)** · Keeping the largest group gives the best chance of finishing by any roll with ten six-sided dice. [With ten-sided dice and permission to keep two pairs](tenzi/README.md#when-two-faces-help), one extra roll can reverse the choice.
+**[Tenzi](tenzi/)** · You have four sixes. The six dice you rerolled all missed. If you’re allowed to change numbers, what’s the [chance of finding a bigger group](QUESTIONS.md#tenzi)?
 
 **[Yahtzee](yahtzee/)** · With four ones and a six, keeping the ones gives the higher average in [one endgame](yahtzee/README.md#does-a-larger-field-change-the-move). To win outright against one opponent playing for average score, keep the six.
 

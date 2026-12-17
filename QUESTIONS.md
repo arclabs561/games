@@ -326,29 +326,31 @@ In the recorded game, a discard drew the last card too soon. After your partner 
 
 ## Tenzi
 
-### How fast do you have to switch?
+### When can you stop looking?
 
-Roll ten dice until they all match. You’ve set aside four sixes when five of the other dice come up twos. Switching gives you one fewer die to roll. Is it worth checking for a switch on every roll?
+Roll ten fair six-sided dice until they all match. You may change which number you’re collecting. You’ve kept four sixes and rerolled the other six dice. None of them came up six.
 
-With fair six-sided dice, sticking with the most common number from your first roll averages 15.348 rolls per game. Switch whenever another number has more matches and the average falls to 15.294.
-
-Suppose a roll usually takes one second. How much extra time per game can you spend looking for switches before the saving disappears?
+A friend looks at those dice for you. What’s the chance they can offer you a bigger group? What if you’d already collected five sixes?
 
 <details>
 <summary>Hint</summary>
 
-Compare the time for a whole game first. The two averages already include games in which you never switch.
+You already know the six dice missed. How many faces can each one show? Count five alike and six alike separately.
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-About **54 milliseconds per game**. That’s 15.348 seconds minus 15.294. Spread over the rolls, the allowance is about 3½ milliseconds each.
+**One chance in 125.** Each die can show five faces. That gives 5⁶ = 15,625 equally likely rolls.
 
-A 1% slowdown brings the switching time to about 15.45 seconds. Sticking with the first number now wins on average time. Nobody timed the players here.
+Pick the number that beats your four sixes. For five alike, choose the odd die and one of its four other faces. For six alike there’s just one roll per number. That makes 5 × (6 × 4 + 1) = 125 rolls.
 
-[When keeping two pairs can help](tenzi/README.md#when-two-faces-help)
+Once five dice match, the rest can only tie.
+
+Checking whenever you can gain a die takes 15.294 rolls on average. Is it fastest? Suppose rolling and collecting matches takes one second. Checking the misses costs a tenth of a second. Check only at two or three matches and you average 15.324 seconds. Never checking takes 15.348. Checking at four as well takes 15.382. These are model times. Nobody timed the players.
+
+[What if you can keep two pairs?](tenzi/README.md#when-two-faces-help)
 
 </details>
 
@@ -553,27 +555,31 @@ The same dip and recovery can occur when both partners have some chance of picki
 
 ## Chess ratings
 
-### How long can a rating stay settled?
+### Same win, same rating, same question mark?
 
-Lichess gives a new rating a question mark. It disappears when the rating deviation, a measure of uncertainty, drops below 110. The deviation can grow again between games.
+Two players start separate Lichess blitz games rated 1500. Both play White, beat a 1500 opponent and gain exactly 30 points.
 
-You’ve played one game a day and drawn all ten. At 9 a.m. the tenth game ends and the question mark disappears. Your squared deviation is now about 12,082.33. While you’re away it rises by about 2.174 per hour. When should you expect the question mark back?
+Lichess puts a question mark after a rating when its uncertainty, called the rating deviation, is at least 110. One opponent has a deviation of 60. The other has a deviation of 200.
+
+Could one winner now see **1530** and the other **1530?** Which winner would get the question mark?
 
 <details>
 <summary>Hint</summary>
 
-How much farther does 12,082.33 have to climb to reach the square of 110?
+Beating an opponent whose strength is uncertain tells Lichess less. For both wins to count for 30 points, what else has to differ?
 
 </details>
 
 <details>
 <summary>Answer</summary>
 
-About **5:08 p.m.** The threshold is 110 × 110 = 12,100. The gap of 17.67 takes just over eight hours to close. Your rating hasn’t moved a point.
+**The winner who faced the opponent with deviation 200 gets the question mark.** Beating that opponent carries less weight. For the win to move the rating by the same 30 points, the system must have been less sure about the winner too.
 
-How much did the ten draws matter? Start a new account, alternate colors from White and always face an opponent at the same rating with deviation 60. In all 59,049 possible ten-game records the mark vanishes after game ten and returns 7.94 to 8.13 hours later.
+Treating the rating changes as exact, the Lichess formula gives the two winners deviations of **104.5** and **112.5**. Change both winners to Black and the answers become **101.1** and **109.3**. Neither has a question mark. Winning as Black is a little less expected, so the same gain needs less uncertainty.
 
-[How Lichess updates uncertainty between games](chess_ratings/results/calendar.md#what-grows-while-you-are-away)
+Even a settled rating can change status without a game. Start a new account and draw daily against equally rated opponents with deviation 60, alternating colors from White. If the tenth draw ends at 9 a.m., the mark disappears and returns around **5:08 p.m.** The rating stays put.
+
+[What grows between games](chess_ratings/results/calendar.md#what-grows-while-you-are-away)
 
 </details>
 
