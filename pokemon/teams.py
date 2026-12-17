@@ -102,7 +102,7 @@ def score(m: Matrix, w: Sequence, c: Sequence, t: Team):
 
 
 def best_team_milp(mf: np.ndarray, w: np.ndarray, c: np.ndarray) -> Team:
-    """The team with the highest score against (w, c), by integer programming.
+    """A candidate for the highest score against (w, c), by integer programming.
 
     Variables: x_t (t is on the team) and y_tu (t answers u), for the u with w_u > 0.
     Maximize Σ w_u M(t, u) y_tu - Σ c_t x_t, with Σ_t y_tu = 1, y_tu <= x_t and Σ x_t = 6.
@@ -169,15 +169,20 @@ def brute_scores(mf: np.ndarray, w: np.ndarray, c: np.ndarray, teams: np.ndarray
 
 
 def contenders(
-    m: Matrix, w: Sequence[Fraction], c: Sequence[Fraction], teams: np.ndarray
+    m: Matrix,
+    w: Sequence[Fraction],
+    c: Sequence[Fraction],
+    teams: np.ndarray,
+    minimum: Fraction = Fraction(0),
 ) -> dict[Team, Fraction]:
-    """Exact scores of all possible ties or wins, plus any close losses.
+    """Exact scores of all teams at or above minimum, plus some just below.
 
-    Round each weighted gain up and each cost down before taking maxima or
-    adding. A negative upper bound rules out a team even if it loses by very
-    little. The scale affects the number of fraction checks only.
+    Round each gain up and each cost down before adding. A team's integer
+    upper bound can reach its true scaled total only if it is at least the
+    ceiling of that total. The scale affects the number of fraction checks.
     """
     scale = 10**12
+    cutoff = math.ceil(TEAM * scale * minimum)
     active = [u for u, weight in enumerate(w) if weight]
     gains = [[math.ceil(scale * w[u] * row[u]) for u in active] for row in m]
     costs = [math.floor(scale * cost) for cost in c]
@@ -190,7 +195,7 @@ def contenders(
     for start in range(0, len(teams), 50_000):
         chunk = teams[start : start + 50_000]
         upper = credit[chunk].max(axis=1).sum(axis=1) - cost[chunk].sum(axis=1)
-        for row in chunk[upper >= 0]:
+        for row in chunk[upper >= cutoff]:
             team = tuple(int(i) for i in row)
             exact[team] = score(m, w, c, team)
     return exact
@@ -278,14 +283,25 @@ def ladder_field(usage: Sequence[float], k: int = FIELD_TEAMS, seed: int = FIELD
     return out
 
 
-def best_against(
-    m: Matrix, teams: Sequence[Team], sigma: Sequence[Fraction]
+def best_response(
+    m: Matrix, w: Sequence[Fraction], c: Sequence[Fraction], pool: np.ndarray
 ) -> tuple[Team, Fraction]:
-    """The best team against a mix, by integer program, with its exact score."""
-    mf = np.array(m, dtype=float)
-    w, c = field(m, teams, sigma)
-    t = best_team_milp(mf, np.array(w, dtype=float), np.array(c, dtype=float))
-    return t, score(m, w, c, t)
+    """Use the integer program to set a lower bound. Check every possible improvement."""
+    candidate = best_team_milp(*(np.array(x, dtype=float) for x in (m, w, c)))
+    best = score(m, w, c, candidate)
+    for team, value in contenders(m, w, c, pool, minimum=best).items():
+        if value > best:
+            candidate, best = team, value
+    return candidate, best
+
+
+def best_against(
+    m: Matrix, teams: Sequence[Team], sigma: Sequence[Fraction], pool: np.ndarray | None = None
+) -> tuple[Team, Fraction]:
+    """The best team against a given mix, with its exact score."""
+    if pool is None:
+        pool = all_teams(len(m))
+    return best_response(m, *field(m, teams, sigma), pool)
 
 
 def counts(teams: Sequence[Team]) -> tuple[list[Team], list[Fraction]]:
@@ -324,17 +340,28 @@ def summarize(paths: Sequence[Path]) -> dict:
     """
     pairs: dict[str, dict] = {}
     meta: dict = {}
+    seen: set[tuple[int, int, int]] = set()
     checks: Counter = Counter()
     problems: set[str] = set()
     errors = 0
     for path in sorted(paths):
         d = json.loads(path.read_text())
-        meta = {k: d[k] for k in ("pool", "teams", "games", "seed", "format", "showdown_commit")}
+        config = {k: d[k] for k in ("pool", "teams", "games", "seed", "format", "showdown_commit")}
+        if meta and config != meta:
+            raise ValueError(f"Inconsistent tournament settings in {path}")
+        meta = config
         for b in d["battles"]:
-            _, i, j, g = b["key"].split("-")
+            seed, i, j, g = map(int, b["key"].rsplit("-", 3))
+            if not (
+                seed == meta["seed"] and 0 <= i < j < len(meta["teams"]) and 0 <= g < meta["games"]
+            ):
+                raise ValueError(f"Unscheduled battle {b['key']}")
+            if (i, j, g) in seen:
+                raise ValueError(f"Duplicate battle {b['key']}")
+            seen.add((i, j, g))
             row = pairs.setdefault(f"{i}-{j}", {"games": 0, "wins": 0, "losses": 0, "ties": 0,
                                                 "hp": "0", "turns": 0})  # fmt: skip
-            i_side = "p1" if int(g) % 2 == 0 else "p2"
+            i_side = "p1" if g % 2 == 0 else "p2"
             row["games"] += 1
             row["turns"] += b["turns"]
             hp = Fraction(0)
@@ -344,8 +371,10 @@ def summarize(paths: Sequence[Path]) -> dict:
             elif b["winner"] in ("p1", "p2"):
                 row["losses"] += 1
                 hp = -Fraction(*b["hp"])
-            else:
+            elif b["winner"] in ("tie", "limit"):
                 row["ties"] += 1
+            else:
+                raise ValueError(f"Missing or unknown result for battle {b['key']}")
             row["hp"] = str(Fraction(row["hp"]) + hp)
             if len(meta["teams"][0]) == 1:  # one-on-one: keep each battle, for the bootstrap
                 row.setdefault("each", []).append(round(float(hp), 4))
@@ -353,6 +382,8 @@ def summarize(paths: Sequence[Path]) -> dict:
             checks.update({k: v for k, v in b["checks"].items() if k.startswith("differ:")})
             problems |= set(b["stat_problems"])
             errors += b["errors"]
+    if not seen or len(seen) != math.comb(len(meta["teams"]), 2) * meta["games"]:
+        raise ValueError("Incomplete tournament. Supply all battle slices together.")
     return {**meta, "pairs": dict(sorted(pairs.items())), "damage_checks": dict(sorted(checks.items())),
             "stat_problems": sorted(problems), "choice_errors": errors}  # fmt: skip
 
@@ -360,9 +391,23 @@ def summarize(paths: Sequence[Path]) -> dict:
 def pair_matrix(summary: dict, k: int, kind: str) -> Matrix:
     """An antisymmetric matrix from a summary: mean signed HP share ('hp') or wins minus
     losses over games ('wins')."""
+    if kind not in ("hp", "wins"):
+        raise ValueError(f"Unknown matchup measure {kind!r}")
+    pairs = summary["pairs"]
+    if len(pairs) != math.comb(k, 2):
+        raise ValueError("Expected one result per unordered pair of teams")
     g = [[Fraction(0)] * k for _ in range(k)]
-    for key, r in summary["pairs"].items():
-        i, j = map(int, key.split("-"))
+    for i, j in itertools.combinations(range(k), 2):
+        key = f"{i}-{j}"
+        if key not in pairs:
+            raise ValueError(f"Missing battle results for pair {key}")
+        r = pairs[key]
+        if (
+            r["games"] != summary["games"]
+            or r["games"] <= 0
+            or (r["wins"] + r["losses"] + r["ties"] != r["games"])
+        ):
+            raise ValueError(f"Inconsistent battle counts for pair {key}")
         v = Fraction(r["hp"]) if kind == "hp" else Fraction(r["wins"] - r["losses"])
         g[i][j] = v / r["games"]
         g[j][i] = -g[i][j]
@@ -425,15 +470,15 @@ def team_level(m: Matrix, ladder: tuple[list[Team], list[Fraction]], teams: np.n
     n = len(m)
     w_u = [Fraction(TEAM, n)] * n
     c_u = [uniform_best_answer(m, t, n) for t in range(n)]
-    bu = best_team_milp(*(np.array(x, dtype=float) for x in (m, w_u, c_u)))
-    bl, sl = best_against(m, *ladder)
+    bu, su = best_response(m, w_u, c_u, teams)
+    bl, sl = best_against(m, *ladder, pool=teams)
     sol = solve(m, [tuple(range(TEAM)), bl, bu], teams)
     return {
         **sol,
         "best_vs_ladder": bl,
         "best_vs_ladder_score": sl,
         "best_vs_random": bu,
-        "best_vs_random_score": score(m, w_u, c_u, bu),
+        "best_vs_random_score": su,
     }
 
 
@@ -597,7 +642,7 @@ def note(res: dict) -> str:
             "P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six "
             "of U's best answer. The equilibrium is of the whole game over all "
             f"{res['levels']['1']['teams_checked']:,} teams, found by double oracle and checked "
-            "against every team using integer bounds and fractions. The ladder is "
+            "against every team using integer bounds and fractions. We also check every team against the reported best scores in the two columns below. The ladder is "
             f"{res['field']['teams']:,} teams drawn by use (seed {res['field']['seed']}).", "",
             "| level | teams in the equilibrium | heaviest team (weight) | best against the ladder (score) | best against random teams (score) | six most used, against the equilibrium |",
             "|---|---:|---|---|---|---:|"]  # fmt: skip

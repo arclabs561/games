@@ -74,7 +74,7 @@ Kendall's τ between the rankings of two levels:
 
 ## The team game at each level
 
-P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six of U's best answer. The equilibrium is of the whole game over all 3,838,380 teams, found by double oracle and checked against every team using integer bounds and fractions. The ladder is 20,000 teams drawn by use (seed 0).
+P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six of U's best answer. The equilibrium is of the whole game over all 3,838,380 teams, found by double oracle and checked against every team using integer bounds and fractions. We also check every team against the reported best scores in the two columns below. The ladder is 20,000 teams drawn by use (seed 0).
 
 | level | teams in the equilibrium | heaviest team (weight) | best against the ladder (score) | best against random teams (score) | six most used, against the equilibrium |
 |---|---:|---|---|---|---:|

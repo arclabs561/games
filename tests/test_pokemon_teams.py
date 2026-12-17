@@ -173,6 +173,17 @@ def test_uniform_best_answer_by_brute_force():
         assert teams.uniform_best_answer(m, t, 9) == brute
 
 
+def test_best_response_recovers_a_win_below_the_solver_tolerance(monkeypatch):
+    m = [[F(i - j, 10**8) for j in range(8)] for i in range(8)]
+    opponent = tuple(range(6))
+    candidate = (0, 2, 3, 5, 6, 7)
+    monkeypatch.setattr(teams, "best_team_milp", lambda *args: candidate)
+    brute = max((teams.payoff(m, t, opponent), t) for t in itertools.combinations(range(8), 6))
+    assert teams.payoff(m, candidate, opponent) == F(1, 30_000_000)
+    best, value = teams.best_against(m, [opponent], [F(1)])
+    assert (value, best) == brute == (F(1, 25_000_000), (2, 3, 4, 5, 6, 7))
+
+
 def test_milp_finds_the_best_team():
     rng = np.random.default_rng(0)
     m = np.array(small(10, 1), dtype=float)
@@ -275,6 +286,29 @@ def test_summary_counts_sides(tmp_path):
         "each": [0.5, -0.25],
     }
     assert teams.pair_matrix(s, 2, "hp")[0][1] == F(1, 8)
+
+    # The same two matches can arrive in separate slices, in either order.
+    other = tmp_path / "battles-2.json"
+    path.write_text(json.dumps(dict(d, battles=d["battles"][:1])))
+    other.write_text(json.dumps(dict(d, battles=d["battles"][1:])))
+    assert teams.summarize([other, path]) == s
+    with pytest.raises(ValueError, match="Duplicate"):
+        teams.summarize([path, path])
+    with pytest.raises(ValueError, match="Incomplete"):
+        teams.summarize([path])
+    other.write_text(json.dumps(dict(d, seed=1)))
+    with pytest.raises(ValueError, match="Inconsistent tournament"):
+        teams.summarize([path, other])
+
+
+def test_missing_games_cannot_turn_into_draws():
+    with pytest.raises(ValueError, match="unordered pair"):
+        teams.pair_matrix({"pairs": {}}, 2, "wins")
+    pair = {"wins": 1, "losses": 0, "ties": 0, "games": 1}
+    with pytest.raises(ValueError, match="counts"):
+        teams.pair_matrix({"games": 2, "pairs": {"0-1": pair}}, 2, "wins")
+    with pytest.raises(ValueError, match="Missing"):
+        teams.pair_matrix({"games": 1, "pairs": {"1-0": pair}}, 2, "wins")
 
 
 # The committed results.
