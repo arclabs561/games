@@ -19,12 +19,12 @@ team's score against a mix σ is
 with w_u = the chance that u is on σ's team and c_t = σ's expected best answer to t. The first
 sum is a facility-location problem, solved as an integer program (scipy's HiGHS). At the
 end, the restricted game is solved again in exact rationals (``equilibrium.exact_equilibrium``),
-and every one of the C(n, 6) teams is scored against the exact mix by brute force, the best
-ones again in rationals, so that no team beats it is checked exactly, not taken from the
-integer program.
+and we bound each team's score from above using integer arithmetic. Every team that
+might tie or win is checked with fractions. This verifies the mix independently of
+the floating-point search.
 
     uv run --group pokemon python -m pokemon.teams              # all levels, pool of 40
-    uv run --group pokemon python -m pokemon.teams --pool 20    # a smaller pool, in seconds
+    uv run --group pokemon python -m pokemon.teams --out /tmp/team-search  # separate output
 """
 
 from __future__ import annotations
@@ -168,12 +168,55 @@ def brute_scores(mf: np.ndarray, w: np.ndarray, c: np.ndarray, teams: np.ndarray
     return out
 
 
+def contenders(
+    m: Matrix, w: Sequence[Fraction], c: Sequence[Fraction], teams: np.ndarray
+) -> dict[Team, Fraction]:
+    """Exact scores of all possible ties or wins, plus any close losses.
+
+    Round each weighted gain up and each cost down before taking maxima or
+    adding. A negative upper bound rules out a team even if it loses by very
+    little. The scale affects the number of fraction checks only.
+    """
+    scale = 10**12
+    active = [u for u, weight in enumerate(w) if weight]
+    gains = [[math.ceil(scale * w[u] * row[u]) for u in active] for row in m]
+    costs = [math.floor(scale * cost) for cost in c]
+    bound = len(active) * max(abs(v) for row in gains for v in row) + TEAM * max(map(abs, costs))
+    if bound > np.iinfo(np.int64).max:
+        raise OverflowError("Team score bound exceeds int64")
+    credit = np.array(gains, dtype=np.int64)
+    cost = np.array(costs, dtype=np.int64)
+    exact = {}
+    for start in range(0, len(teams), 50_000):
+        chunk = teams[start : start + 50_000]
+        upper = credit[chunk].max(axis=1).sum(axis=1) - cost[chunk].sum(axis=1)
+        for row in chunk[upper >= 0]:
+            team = tuple(int(i) for i in row)
+            exact[team] = score(m, w, c, team)
+    return exact
+
+
+def unbeaten_teams(
+    m: Matrix, teams: np.ndarray, ties: Sequence[Team], support: Sequence[Team]
+) -> tuple[int, list[Team]]:
+    """Count teams drawing every support team and find all pure equilibria."""
+    # An unbeaten team must draw with every team played with positive probability.
+    # Check the survivors against the entire pool, including teams outside the mix.
+    draws = [t for t in ties if all(payoff(m, t, u) == 0 for u in support)]
+    unbeaten = []
+    for t in draws:
+        weights, costs = field(m, [t], [Fraction(1)])
+        if max(contenders(m, weights, costs, teams).values()) == 0:
+            unbeaten.append(t)
+    return len(draws), unbeaten
+
+
 def solve(m: Matrix, start: Sequence[Team], teams: np.ndarray | None = None) -> dict:
     """An exact equilibrium of the full team game, by double oracle, checked by brute force.
 
     Returns the restricted teams, the exact mix, the best score any team gets against it
-    (exactly 0 when the mix is an equilibrium), the number of teams within 1e-9 of that
-    best, and whether the restricted game's equilibrium is unique.
+    (exactly 0 when the mix is an equilibrium), all teams tying it,
+    and whether the restricted game's equilibrium is unique.
     """
     mf = np.array(m, dtype=float)
     pool = list(dict.fromkeys(tuple(sorted(t)) for t in start))
@@ -195,9 +238,7 @@ def solve(m: Matrix, start: Sequence[Team], teams: np.ndarray | None = None) -> 
         w, c = field(m, pool, xs)
         if teams is None:
             teams = all_teams(len(m))
-        scores = brute_scores(mf, np.array(w, dtype=float), np.array(c, dtype=float), teams)
-        near = np.flatnonzero(scores > scores.max() - 1e-9)
-        exact = {tuple(int(i) for i in teams[k]): score(m, w, c, tuple(teams[k])) for k in near}
+        exact = contenders(m, w, c, teams)
         best = max(exact.values())
         if best <= 0:
             break
@@ -205,12 +246,15 @@ def solve(m: Matrix, start: Sequence[Team], teams: np.ndarray | None = None) -> 
     support = [(pool[i], p) for i, p in enumerate(xs) if p]
     support.sort(key=lambda tp: -tp[1])
     ties = sorted(t for t, s in exact.items() if s == 0)
+    draws, unbeaten = unbeaten_teams(m, teams, ties, [t for t, _ in support])
     return {
         "rounds": rounds,
         "restricted": len(pool),
         "support": support,
         "best_score": best,
         "best_responses": ties,
+        "draws_against_support": draws,
+        "unbeaten": unbeaten,
         "restricted_unique": has_unique_certificate(gx, xs, ys, v),
         "w": w,
         "c": c,
@@ -517,7 +561,7 @@ def note(res: dict) -> str:
     out = ["# Teams of six at five levels of detail", "",
            "Written by `uv run --group pokemon python -m pokemon.teams` from the models in "
            "`teams_model.py` and the simulator runs summarized in `teams-duels.json` and "
-           "`teams-battles.json`. Exact unless marked. The README's section on teams explains "
+           "`teams-battles.json`. The equilibrium checks use exact arithmetic on the recorded matchups. The README's section on teams explains "
            "the models.", ""]  # fmt: skip
     out += ["## The pool and its sets", "",
             "The 40 most used Pokémon of `gen9ou` (rating 1500, 2025-11 to 2026-10) that can be "
@@ -553,7 +597,7 @@ def note(res: dict) -> str:
             "P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six "
             "of U's best answer. The equilibrium is of the whole game over all "
             f"{res['levels']['1']['teams_checked']:,} teams, found by double oracle and checked "
-            "exactly against every team. The ladder is "
+            "against every team using integer bounds and fractions. The ladder is "
             f"{res['field']['teams']:,} teams drawn by use (seed {res['field']['seed']}).", "",
             "| level | teams in the equilibrium | heaviest team (weight) | best against the ladder (score) | best against random teams (score) | six most used, against the equilibrium |",
             "|---|---:|---|---|---|---:|"]  # fmt: skip
@@ -576,6 +620,26 @@ def note(res: dict) -> str:
     for lv, r in res["levels"].items():
         out.append(f"| {lv} | {r['team_rounds']} | {r['team_restricted']} | "
                    f"{'yes' if r['team_restricted_unique'] else 'no'} | {r['team_best_responses']} |")  # fmt: skip
+    out += [
+        "",
+        "### Can a single team avoid every loss?",
+        "",
+        "A team that never loses must draw against each team in the equilibrium mix. "
+        "Test those draws against the entire pool. A team that ties the mix on average "
+        "can still lose to one of its members.",
+        "",
+        "| Level | Tie the mix | Draw with every member | Unbeaten against all teams |",
+        "|---|---:|---:|---:|",
+    ]
+    for lv, r in res["levels"].items():
+        out.append(
+            f"| {lv} | {r['team_best_responses']} | {r['team_draws_against_support']} "
+            f"| {len(r['team_unbeaten'])} |"
+        )
+    for lv, r in res["levels"].items():
+        if r["team_unbeaten"]:
+            out += ["", f"Unbeaten at level {lv}:", ""]
+            out.extend(f"- {short(t)}" for t in r["team_unbeaten"])
     c = res["common"]
     out += ["", "## One tournament across the levels", "",
             f"{len(c['teams'])} teams: the six most used Pokémon (team 0), each level's "
@@ -708,6 +772,8 @@ def jsonable(out: dict, ss: Sequence[teams_model.Set]) -> dict:
             "team_restricted_unique": t["restricted_unique"],
             "team_best_score": fr(t["best_score"]),
             "team_best_responses": len(t["best_responses"]),
+            "team_draws_against_support": t["draws_against_support"],
+            "team_unbeaten": [team(x) for x in t["unbeaten"]],
             "teams_checked": t["teams_checked"],
             "best_vs_ladder": team(t["best_vs_ladder"]),
             "best_vs_ladder_score": fr(t["best_vs_ladder_score"]),
@@ -795,6 +861,15 @@ def main() -> None:
         print(f"{args.out}: {len(paths)} files")
         return
     out = run(args.pool)
+    if (
+        args.out.resolve() == RESULTS.resolve()
+        and BATTLES_JSON.exists()
+        and "battles" not in out["common"]
+    ):
+        parser.error(
+            "The new pool differs from the archived tournament. Use --out with a separate "
+            "directory to keep its battle results intact."
+        )
     ss = teams_model.sets(args.pool)
     res = jsonable(out, ss)
     args.out.mkdir(parents=True, exist_ok=True)

@@ -1,6 +1,6 @@
 # Teams of six at five levels of detail
 
-Written by `uv run --group pokemon python -m pokemon.teams` from the models in `teams_model.py` and the simulator runs summarized in `teams-duels.json` and `teams-battles.json`. Exact unless marked. The README's section on teams explains the models.
+Written by `uv run --group pokemon python -m pokemon.teams` from the models in `teams_model.py` and the simulator runs summarized in `teams-duels.json` and `teams-battles.json`. The equilibrium checks use exact arithmetic on the recorded matchups. The README's section on teams explains the models.
 
 ## The pool and its sets
 
@@ -74,7 +74,7 @@ Kendall's τ between the rankings of two levels:
 
 ## The team game at each level
 
-P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six of U's best answer. The equilibrium is of the whole game over all 3,838,380 teams, found by double oracle and checked exactly against every team. The ladder is 20,000 teams drawn by use (seed 0).
+P(T, U) is the mean over U's six of T's best answer, minus the mean over T's six of U's best answer. The equilibrium is of the whole game over all 3,838,380 teams, found by double oracle and checked against every team using integer bounds and fractions. The ladder is 20,000 teams drawn by use (seed 0).
 
 | level | teams in the equilibrium | heaviest team (weight) | best against the ladder (score) | best against random teams (score) | six most used, against the equilibrium |
 |---|---:|---|---|---|---:|
@@ -103,6 +103,24 @@ Solver details: rounds of double oracle, teams in the restricted game, whether i
 | 3 | 33 | 35 | no | 23 |
 | 4 | 42 | 44 | no | 100 |
 | 5 | 33 | 35 | no | 20 |
+
+### Can a single team avoid every loss?
+
+A team that never loses must draw against each team in the equilibrium mix. Test those draws against the entire pool. A team that ties the mix on average can still lose to one of its members.
+
+| Level | Tie the mix | Draw with every member | Unbeaten against all teams |
+|---|---:|---:|---:|
+| 1 | 76 | 9 | 3 |
+| 2 | 18 | 0 | 0 |
+| 3 | 23 | 0 | 0 |
+| 4 | 100 | 0 | 0 |
+| 5 | 20 | 0 | 0 |
+
+Unbeaten at level 1:
+
+- kingambit, dragonite, raging-bolt, iron-treads, zapdos, primarina
+- kingambit, raging-bolt, iron-treads, ting-lu, zapdos, primarina
+- dragonite, raging-bolt, iron-treads, ting-lu, zapdos, primarina
 
 ## One tournament across the levels
 

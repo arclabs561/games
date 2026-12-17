@@ -5212,6 +5212,7 @@
    "best_vs_random_score": "15628237/52640640",
    "team_best_responses": 76,
    "team_best_score": "0",
+   "team_draws_against_support": 9,
    "team_marginals": {
     "dragonite": "1/2",
     "iron-treads": "1",
@@ -5260,6 +5261,32 @@
       "primarina"
      ],
      "1/4"
+    ]
+   ],
+   "team_unbeaten": [
+    [
+     "kingambit",
+     "dragonite",
+     "raging-bolt",
+     "iron-treads",
+     "zapdos",
+     "primarina"
+    ],
+    [
+     "kingambit",
+     "raging-bolt",
+     "iron-treads",
+     "ting-lu",
+     "zapdos",
+     "primarina"
+    ],
+    [
+     "dragonite",
+     "raging-bolt",
+     "iron-treads",
+     "ting-lu",
+     "zapdos",
+     "primarina"
     ]
    ],
    "teams_checked": 3838380,
@@ -5384,6 +5411,7 @@
    "best_vs_random_score": "7876605214841647/29243333665728000",
    "team_best_responses": 18,
    "team_best_score": "0",
+   "team_draws_against_support": 0,
    "team_marginals": {
     "alomomola": "4351480433912671448123/63859842999513736732220",
     "cinderace": "290465451316138136031/6385984299951373673222",
@@ -5528,6 +5556,7 @@
      "52677899639956467118/15964960749878434183055"
     ]
    ],
+   "team_unbeaten": [],
    "teams_checked": 3838380,
    "unit_equilibrium": {
     "ceruledge": "426126281019686410/8063757044636677031",
@@ -5652,6 +5681,7 @@
    "best_vs_random_score": "363118830700547/1392539698368000",
    "team_best_responses": 23,
    "team_best_score": "0",
+   "team_draws_against_support": 0,
    "team_marginals": {
     "alomomola": "5324868840047834441/20228952001974369525",
     "deoxys-speed": "1",
@@ -5795,6 +5825,7 @@
      "147071052646978259/94401776009213724450"
     ]
    ],
+   "team_unbeaten": [],
    "teams_checked": 3838380,
    "unit_equilibrium": {
     "ceruledge": "9154256903712555705/111967677926730961243",
@@ -5919,6 +5950,7 @@
    "best_vs_random_score": "77009257996816603764790004981398149601583/202217069461764600977385558086108248320000",
    "team_best_responses": 100,
    "team_best_score": "0",
+   "team_draws_against_support": 0,
    "team_marginals": {
     "clefable": "30813753177885487666472276955773290126722326959976714650067/160805796420982557837378118637126205929251783845955034333271",
     "darkrai": "10584225764498257105994333916844298500662631411359219198424/160805796420982557837378118637126205929251783845955034333271",
@@ -6109,6 +6141,7 @@
      "1817073088060736700574233650468618532843557415239379205327/1424077735081308680518035044036156169120436589614893318352950"
     ]
    ],
+   "team_unbeaten": [],
    "teams_checked": 3838380,
    "unit_equilibrium": {
     "darkrai": "18898962249060201375561525344107629/1393465952090946698952893257031453413",
@@ -6233,6 +6266,7 @@
    "best_vs_random_score": "376741158053386044344381567919364388239/979352149179000637850433303501444168000",
    "team_best_responses": 20,
    "team_best_score": "0",
+   "team_draws_against_support": 0,
    "team_marginals": {
     "deoxys-speed": "1",
     "dragonite": "1571241226967926886663821716780986917999533460/54525297004025473018797100718802727125014151261",
@@ -6374,6 +6408,7 @@
      "705721755731034938685274253997229739253764569786/79007155358832910404236998941545151604145505177189"
     ]
    ],
+   "team_unbeaten": [],
    "teams_checked": 3838380,
    "unit_equilibrium": {
     "dragonite": "445167578172391840065165451781818/13783610924309859036060859696314643",

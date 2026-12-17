@@ -89,6 +89,8 @@ The same opponent usage gives different winners depending on how opponents choos
 
 Give each of the 40 most used Pokémon of `gen9ou` four damaging moves, no item and no Terastallization. The chosen moves overlap the players' four most used moves by only 1.25 on average. Recovery, hazards and setup are absent. These restrictions remove much of what a competitive team is built to do.
 
+Choose your team first and let the opponent see it. In the type-only game with free switching, **three teams can never lose**. Start with Raging Bolt, Iron Treads, Zapdos and Primarina. Pick any two of Kingambit, Dragonite and Ting-Lu. Give each Pokémon four fixed moves and every team can lose. [How we checked all 3,838,380 teams](results/team-study.md#can-a-fixed-team-go-unbeaten).
+
 Even here, changing the battle rules changes the verdict. Allow each side its best answer to every opponent, with no cost to switching, and the team of the six most used Pokémon ranks 55th to 62nd among 63 teams. Play whole battles where neither side switches voluntarily, and that team gets the second-largest equilibrium weight, 13.7%. Adding damage detail alone does not explain this reversal. The [five-model comparison](results/team-study.md) follows the same fixed sets from the type chart through the Showdown simulator. [Tables](results/teams.md).
 
 The [archived switching study](results/p2.md) tests the same 63 teams with voluntary switching. The published full-battle mixture is easier to exploit by 0.232 payoff units (95% interval 0.101 to 0.349), though five damage-check disagreements remain unresolved. Separately, the fixed challenger that won 77.6% against the simulated-duel mixture wins 75.2% in the archived damage-only replicate and 70.6% with switching. Those latter comparisons are exploratory archival checks.
@@ -153,9 +155,12 @@ uv run --group pokemon python -m pokemon.teams_usage    # Smogon's files to resu
 uv run --group pokemon python -m pokemon.teams_data     # PokeAPI and Showdown to teams_moves.csv and teams_pokemon.csv
 uv run --group pokemon python -m pokemon.teams_showdown play --duels 40 --games 50 --showdown /tmp/sd --out runs/
 uv run --group pokemon python -m pokemon.teams summarize runs/ --out pokemon/results/teams-duels.json
-uv run --group pokemon python -m pokemon.teams          # levels 1 to 5 and the tournament, in about 2 minutes
+uv run pytest tests/test_pokemon_teams.py -k committed_team_equilibria  # check the saved mixes
+uv run --group pokemon python -m pokemon.teams --out /tmp/team-search   # a fresh search
 uv run --group pokemon python -m pokemon.teams_figures  # the three teams-*.svg
 ```
+
+A fresh search may find a different equilibrium. Only the original 63 teams have archived battle results. The script includes those results only for a matching pool.
 
 The one-on-one battles (39,000) took 132 seconds on one core, and the 39,060 full battles 981 seconds; on GitHub Actions, in eight slices of four processes, the full battles took 35 to 71 seconds per slice. The full battles take `--teams pokemon/results/teams-pool.json --games 20` in place of `--duels 40 --games 50`, with their summary in `teams-battles.json`. A run on GitHub Actions splits them with `--slice` and `--slices`.
 

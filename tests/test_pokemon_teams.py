@@ -3,6 +3,7 @@
 import itertools
 import json
 import math
+import sys
 from fractions import Fraction
 
 import numpy as np
@@ -189,8 +190,9 @@ def test_double_oracle_against_the_full_game():
     m = small(10, 2)
     ts = [tuple(int(x) for x in t) for t in teams.all_teams(10)]
     sol = teams.solve(m, [ts[0]])
-    assert sol["best_score"] <= 0
+    assert sol["best_score"] == 0
     g = teams.game(m, ts)
+    assert sol["unbeaten"] == [t for t, row in zip(ts, g, strict=True) if min(row) >= 0]
     sigma = [F(0)] * len(ts)
     for t, p in sol["support"]:
         sigma[ts.index(t)] = p
@@ -295,13 +297,41 @@ def test_committed_unit_results_recompute():
 
 
 def test_committed_team_equilibria_hold():
-    # Each level's committed mix: no team in the committed restricted support beats it, and
-    # the brute-force check over every team found a best score of exactly 0.
+    """Check the published mixes without relying on which optimum the search finds today."""
     r = results()
-    for lv in r["levels"].values():
-        assert lv["team_best_score"] == "0"
-        assert lv["teams_checked"] == math.comb(teams.POOL, 6)
-        assert sum(F(p) for _, p in lv["team_support"]) == 1
+    names = r["pool"]
+    assert names == [s.name for s in SETS]
+    pool = teams.all_teams(len(names))
+    assert len(pool) == math.comb(teams.POOL, 6)
+    for lv, row in r["levels"].items():
+        if lv == "5":
+            duels = json.loads(teams.DUELS_JSON.read_text())
+            m = teams.pair_matrix(duels, len(names), "hp")
+        else:
+            m = teams_model.matrix(SETS, int(lv))
+        support = [tuple(names.index(name) for name in team) for team, _ in row["team_support"]]
+        weights = [F(p) for _, p in row["team_support"]]
+        assert all(len(set(t)) == len(t) == teams.TEAM for t in support)
+        assert min(weights) > 0 and sum(weights) == 1
+        w, c = teams.field(m, support, weights)
+        exact = teams.contenders(m, w, c, pool)
+        assert row["teams_checked"] == len(pool)
+        assert max(exact.values()) == F(row["team_best_score"]) == 0
+        ties = [t for t, value in exact.items() if value == 0]
+        assert len(ties) == row["team_best_responses"]
+        draws, pure = teams.unbeaten_teams(m, pool, ties, support)
+        assert draws == row["team_draws_against_support"]
+        assert [[names[i] for i in t] for t in pure] == row["team_unbeaten"]
+
+
+def test_screen_keeps_every_possible_win_including_tiny_margins():
+    m = [[x / 10**17 for x in row] for row in small()]
+    pool = teams.all_teams(len(m))
+    w, c = teams.field(m, [tuple(range(6))], [F(1)])
+    exact = teams.contenders(m, w, c, pool)
+    scores = {t: teams.score(m, w, c, t) for t in itertools.combinations(range(len(m)), 6)}
+    assert min(scores.values()) < 0 < max(scores.values()) < F(1, 10**15)
+    assert {t: v for t, v in exact.items() if v >= 0} == {t: v for t, v in scores.items() if v >= 0}
 
 
 def test_simulator_checks_passed():
@@ -309,6 +339,21 @@ def test_simulator_checks_passed():
     for part in (r["duels"], r["common"]["battles"]):
         assert part["stat_problems"] == [] and part["choice_errors"] == 0
         assert part["damage_checks"].get("differ", 0) == 0 and part["damage_checks"]["agree"] > 1000
+
+
+def test_new_pool_cannot_overwrite_archived_battles(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(teams, "RESULTS", tmp_path)
+    archive = tmp_path / "teams-battles.json"
+    archive.write_text("archived results")
+    monkeypatch.setattr(teams, "BATTLES_JSON", archive)
+    monkeypatch.setattr(teams, "run", lambda pool: {"common": {"teams": []}})
+    monkeypatch.setattr(sys, "argv", ["pokemon.teams"])
+    with pytest.raises(SystemExit) as error:
+        teams.main()
+    assert error.value.code == 2
+    assert "Use --out" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [archive]
+    assert archive.read_text() == "archived results"
 
 
 def test_note_is_what_the_script_writes():
