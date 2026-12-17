@@ -5,13 +5,14 @@
 Each of the 57 symbols of the plane of order 7 is drawn as a generic glyph: one of eight
 shapes in one of eight colors. `pair` draws two cards of the plane and their one shared
 symbol. `missing` removes two cards at random (seed 0), counts the symbols of the 55 left,
-and draws the two cards that the counts give back. A test compares both with the
-committed files.
+and draws the two cards that the counts give back. `triplet` shows how four cards without
+a triplet become points with no three on a line. Tests compare the committed files.
 """
 
 import math
 import random
 from html import escape
+from itertools import combinations
 from pathlib import Path
 
 from spot_it.missing import missing_by_counting
@@ -226,7 +227,67 @@ def missing(seed: int = 0) -> str:
     return svg.render()
 
 
-FIGURES = {"pair": pair, "missing": missing}
+TRIPLET_CARDS = {"A": 0, "B": 4, "C": 8, "D": 11, "E": 5}
+
+
+def triplet() -> str:
+    """An order-3 example, with the actual pairwise matches drawn as labeled lines."""
+    deck = projective_plane(3)
+    svg = Svg(
+        340,
+        544,
+        "Four cards have six different matches. A fifth creates two triplets.",
+        "Five cards from a 13-card deck, with numbers standing for pictures. A has 1, 4, 7, 10; "
+        "B has 0, 1, 2, 3; C has 3, 6, 8, 10; D has 2, 6, 7, 11; E has 1, 6, 9, 12. "
+        "Below, dots represent cards and each line is labeled with the shared picture. "
+        "Adding E puts three dots on the line for 1 and three on the line for 6.",
+    )
+    svg.text(14, 24, "A small deck with four pictures per card", 16, font_weight="bold")
+    svg.text(14, 47, "Numbers stand for pictures.", 15, fill=MUTED)
+    for row, (name, idx) in enumerate(TRIPLET_CARDS.items()):
+        y = 75 + row * 31
+        svg.text(28, y, name, 18, font_weight="bold")
+        for col, symbol in enumerate(sorted(deck[idx])):
+            color = BLUE if symbol == 1 else ORANGE if symbol == 6 else INK
+            svg.text(95 + col * 56, y, str(symbol), 18, fill=color, text_anchor="middle")
+        svg.add("line", x1=14, y1=y + 9, x2=326, y2=y + 9, stroke=GRID)
+
+    svg.text(14, 244, "A dot is a card. A line is a shared picture.", 15)
+    places = {"A": (65, 302), "B": (275, 462), "C": (275, 302), "D": (65, 462)}
+    labels = {
+        ("A", "B"): (119, 343),
+        ("A", "C"): (170, 302),
+        ("A", "D"): (65, 382),
+        ("B", "C"): (275, 382),
+        ("B", "D"): (170, 462),
+        ("C", "D"): (221, 343),
+    }
+    for a, b in combinations(places, 2):
+        (symbol,) = deck[TRIPLET_CARDS[a]] & deck[TRIPLET_CARDS[b]]
+        color = BLUE if symbol == 1 else ORANGE if symbol == 6 else MUTED
+        x, y = places[a]
+        xx, yy = places[b]
+        svg.add("line", x1=x, y1=y, x2=xx, y2=yy, stroke=color, stroke_width=2)
+        lx, ly = labels[a, b]
+        svg.add("rect", x=lx - 13, y=ly - 11, width=26, height=24, fill="white")
+        svg.text(lx, ly + 6, str(symbol), 18, fill=color, text_anchor="middle")
+    places["E"] = (170, 382)
+    for name, (x, y) in places.items():
+        svg.add("circle", cx=x, cy=y, r=15, fill="white", stroke=INK, stroke_width=1.5)
+        svg.text(x, y + 6, name, 18, font_weight="bold", text_anchor="middle")
+    svg.text(170, 509, "1 joins A, B and E. 6 joins C, D and E.", 16, text_anchor="middle")
+    svg.text(
+        170,
+        532,
+        "Only the matches among these cards are drawn.",
+        14,
+        fill=MUTED,
+        text_anchor="middle",
+    )
+    return svg.render()
+
+
+FIGURES = {"pair": pair, "missing": missing, "triplet": triplet}
 
 
 def main() -> None:

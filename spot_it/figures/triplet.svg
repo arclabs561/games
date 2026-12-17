@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="544" viewBox="0 0 340 544" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Four cards have six different matches. A fifth creates two triplets.</title>
+<desc>Five cards from a 13-card deck, with numbers standing for pictures. A has 1, 4, 7, 10; B has 0, 1, 2, 3; C has 3, 6, 8, 10; D has 2, 6, 7, 11; E has 1, 6, 9, 12. Below, dots represent cards and each line is labeled with the shared picture. Adding E puts three dots on the line for 1 and three on the line for 6.</desc>
+<rect width="340" height="544" fill="#ffffff"/>
+<text x="14" y="24" font-size="16" font-weight="bold" fill="#0b0b0b">A small deck with four pictures per card</text>
+<text x="14" y="47" font-size="15" fill="#52514e">Numbers stand for pictures.</text>
+<text x="28" y="75" font-size="18" font-weight="bold" fill="#0b0b0b">A</text>
+<text x="95" y="75" font-size="18" fill="#2a78d6" text-anchor="middle">1</text>
+<text x="151" y="75" font-size="18" fill="#0b0b0b" text-anchor="middle">4</text>
+<text x="207" y="75" font-size="18" fill="#0b0b0b" text-anchor="middle">7</text>
+<text x="263" y="75" font-size="18" fill="#0b0b0b" text-anchor="middle">10</text>
+<line x1="14" y1="84" x2="326" y2="84" stroke="#d9d8d4"/>
+<text x="28" y="106" font-size="18" font-weight="bold" fill="#0b0b0b">B</text>
+<text x="95" y="106" font-size="18" fill="#0b0b0b" text-anchor="middle">0</text>
+<text x="151" y="106" font-size="18" fill="#2a78d6" text-anchor="middle">1</text>
+<text x="207" y="106" font-size="18" fill="#0b0b0b" text-anchor="middle">2</text>
+<text x="263" y="106" font-size="18" fill="#0b0b0b" text-anchor="middle">3</text>
+<line x1="14" y1="115" x2="326" y2="115" stroke="#d9d8d4"/>
+<text x="28" y="137" font-size="18" font-weight="bold" fill="#0b0b0b">C</text>
+<text x="95" y="137" font-size="18" fill="#0b0b0b" text-anchor="middle">3</text>
+<text x="151" y="137" font-size="18" fill="#d95926" text-anchor="middle">6</text>
+<text x="207" y="137" font-size="18" fill="#0b0b0b" text-anchor="middle">8</text>
+<text x="263" y="137" font-size="18" fill="#0b0b0b" text-anchor="middle">10</text>
+<line x1="14" y1="146" x2="326" y2="146" stroke="#d9d8d4"/>
+<text x="28" y="168" font-size="18" font-weight="bold" fill="#0b0b0b">D</text>
+<text x="95" y="168" font-size="18" fill="#0b0b0b" text-anchor="middle">2</text>
+<text x="151" y="168" font-size="18" fill="#d95926" text-anchor="middle">6</text>
+<text x="207" y="168" font-size="18" fill="#0b0b0b" text-anchor="middle">7</text>
+<text x="263" y="168" font-size="18" fill="#0b0b0b" text-anchor="middle">11</text>
+<line x1="14" y1="177" x2="326" y2="177" stroke="#d9d8d4"/>
+<text x="28" y="199" font-size="18" font-weight="bold" fill="#0b0b0b">E</text>
+<text x="95" y="199" font-size="18" fill="#2a78d6" text-anchor="middle">1</text>
+<text x="151" y="199" font-size="18" fill="#d95926" text-anchor="middle">6</text>
+<text x="207" y="199" font-size="18" fill="#0b0b0b" text-anchor="middle">9</text>
+<text x="263" y="199" font-size="18" fill="#0b0b0b" text-anchor="middle">12</text>
+<line x1="14" y1="208" x2="326" y2="208" stroke="#d9d8d4"/>
+<text x="14" y="244" font-size="15" fill="#0b0b0b">A dot is a card. A line is a shared picture.</text>
+<line x1="65" y1="302" x2="275" y2="462" stroke="#2a78d6" stroke-width="2"/>
+<rect x="106" y="332" width="26" height="24" fill="white"/>
+<text x="119" y="349" font-size="18" fill="#2a78d6" text-anchor="middle">1</text>
+<line x1="65" y1="302" x2="275" y2="302" stroke="#52514e" stroke-width="2"/>
+<rect x="157" y="291" width="26" height="24" fill="white"/>
+<text x="170" y="308" font-size="18" fill="#52514e" text-anchor="middle">10</text>
+<line x1="65" y1="302" x2="65" y2="462" stroke="#52514e" stroke-width="2"/>
+<rect x="52" y="371" width="26" height="24" fill="white"/>
+<text x="65" y="388" font-size="18" fill="#52514e" text-anchor="middle">7</text>
+<line x1="275" y1="462" x2="275" y2="302" stroke="#52514e" stroke-width="2"/>
+<rect x="262" y="371" width="26" height="24" fill="white"/>
+<text x="275" y="388" font-size="18" fill="#52514e" text-anchor="middle">3</text>
+<line x1="275" y1="462" x2="65" y2="462" stroke="#52514e" stroke-width="2"/>
+<rect x="157" y="451" width="26" height="24" fill="white"/>
+<text x="170" y="468" font-size="18" fill="#52514e" text-anchor="middle">2</text>
+<line x1="275" y1="302" x2="65" y2="462" stroke="#d95926" stroke-width="2"/>
+<rect x="208" y="332" width="26" height="24" fill="white"/>
+<text x="221" y="349" font-size="18" fill="#d95926" text-anchor="middle">6</text>
+<circle cx="65" cy="302" r="15" fill="white" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="65" y="308" font-size="18" font-weight="bold" text-anchor="middle" fill="#0b0b0b">A</text>
+<circle cx="275" cy="462" r="15" fill="white" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="275" y="468" font-size="18" font-weight="bold" text-anchor="middle" fill="#0b0b0b">B</text>
+<circle cx="275" cy="302" r="15" fill="white" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="275" y="308" font-size="18" font-weight="bold" text-anchor="middle" fill="#0b0b0b">C</text>
+<circle cx="65" cy="462" r="15" fill="white" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="65" y="468" font-size="18" font-weight="bold" text-anchor="middle" fill="#0b0b0b">D</text>
+<circle cx="170" cy="382" r="15" fill="white" stroke="#0b0b0b" stroke-width="1.5"/>
+<text x="170" y="388" font-size="18" font-weight="bold" text-anchor="middle" fill="#0b0b0b">E</text>
+<text x="170" y="509" font-size="16" text-anchor="middle" fill="#0b0b0b">1 joins A, B and E. 6 joins C, D and E.</text>
+<text x="170" y="532" font-size="14" fill="#52514e" text-anchor="middle">Only the matches among these cards are drawn.</text>
+</svg>

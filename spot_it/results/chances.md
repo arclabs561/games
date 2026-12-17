@@ -2,8 +2,7 @@
 
 Exact chances for draws from the 57-card and 55-card decks, and the Triplet counts. The [Spot It README](../README.md) gives the short answers. Lemmas 1 to 3 and Theorem 4 are in [proofs.md](proofs.md); the cited works are listed under Sources in the README.
 
-
-All of these are exact, from counting cards of the plane of order 7 (`chance.py`).
+The counts below use the plane of order 7 (`chance.py`).
 
 | Question | 57 cards | 55 cards |
 |---|---:|---:|
@@ -17,14 +16,36 @@ All of these are exact, from counting cards of the plane of order 7 (`chance.py`
 
 - **A symbol's count.** If the two missing cards were chosen at random from the 57, a given symbol would be left on 8 cards with chance 14/19, on 7 with chance 14/57 and on 6 with chance 1/57. These are the shares 42, 14 and 1 out of 57.
 - **Three cards.** Removing up to two cards leaves the three-card chance at exactly 6/55. In the full deck, given two cards, the third must show their common symbol, and 6 of the other 55 cards do. By inclusion and exclusion, the triples that avoid two removed cards number 3,192 − 2 · 168 + 6 = 2,862 out of 29,260 − 2 · 1,540 + 55 = 26,235. The ratios 3,192/29,260, 168/1,540 and 6/55 are all equal, so the result is 6/55 too. Removing three cards changes it slightly: 2,705/24,804 if the three share a symbol, 451/4,134 if not. Hummert and Krause (2024) give 6/55 for the chance that the symbol called at one card is called again at the next, computed for a full deck; the box gives the same value.
-- **Triplet.** In this mini-game nine cards lie face up and players look for three cards with a common symbol. Nine cards always contain such a set, so the table never stalls while nine cards are out. Suppose nine cards had no symbol on three of them. A card shares a symbol with each of the other eight, and these eight symbols differ, since a symbol shared with two of them would be on three. So every symbol on one of the nine is on exactly two of them. That makes 36 symbols, and 21 of the 57 are on none of the nine. Take a card D through one of those 21. Each of the nine cards shares one symbol with D, and that symbol is on exactly two of the nine, so D's symbols split the nine cards into pairs. Nine is odd, so this cannot happen. The argument is the dual of Bose's 1947 bound on arcs, and the exhaustive count agrees: no such set of nine. Sets of eight exist. Read as points, the 16,758 sets of eight that the search finds are exactly the zero sets of the nondegenerate quadratic forms, the conics, as Segre's theorem says they must be.
+## From cards to points
+
+In the [small example](../README.md#what-are-the-chances-in-the-game), A and B share picture 1. Draw them as two points on the line named 1. Card E also shows 1, so its point lies on the same line. Repeat for every picture. Three points on one line mean three cards sharing that picture.
+
+This exchanges the two roles in the plane construction. A card becomes a point, and a picture becomes the line containing all cards that show it. This exchange is called **duality**. A set of points with no three on a line is an **arc**. Choosing a hand without a triplet is therefore exactly the problem of choosing an arc.
+
+For a coordinate check, take the construction of order 3. Cards A, B, C and D have vectors (0, 0, 1), (1, 0, 0), (1, 1, 1) and (1, 2, 1). Each satisfies xz = y² modulo 3. These are all the points on that conic. Card E has vector (1, 0, 1), which fails the equation. Tests enumerate every set of four and five cards in this 13-card deck. The fours without a triplet are exactly the conics. No five avoid a triplet.
+
+## Why nine cards force a triplet
+
+In the ordinary mini-game, nine cards lie face up. Suppose none of their pictures appeared on three cards. Each card matches the other eight in eight different pictures, using all its pictures. Each used picture therefore appears exactly twice among the nine. There are 9 × 8 / 2 = 36 used pictures and 57 − 36 = 21 unused ones.
+
+Choose an unused picture and take a card D containing it from the full 57-card plane. Card D cannot be one of the nine. It matches each of the nine once. Each picture on D either matches exactly two of the nine or none of them, because every used picture appears twice. Those pairs would have to cover nine cards. Nine is odd, so the supposed hand cannot exist. Card D need not be in the printed box. The completed plane supplies it.
+
+This is the dual of Bose's 1947 parity argument. It bounds an arc by eight points. Eight-card hands without a triplet do exist. Segre's theorem identifies all of them in this plane as **conics**, the zero sets of nondegenerate quadratic forms over the field with seven elements. The program separately enumerates the hands and the quadratic zero sets and checks that they agree. The count is 16,758.
 
 The counts of k-card sets with no symbol on three cards, for k = 0 to 9, by exhaustive search:
 
-| Deck | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 57 cards | 1 | 57 | 1,596 | 26,068 | 234,612 | 938,448 | 1,094,856 | 134,064 | 16,758 | 0 |
-| 55 cards | 1 | 55 | 1,485 | 23,373 | 202,566 | 779,688 | 874,650 | 102,900 | 12,348 | 0 |
+| Cards drawn | Hands from 57 cards | Hands from 55 cards |
+|---:|---:|---:|
+| 0 | 1 | 1 |
+| 1 | 57 | 55 |
+| 2 | 1,596 | 1,485 |
+| 3 | 26,068 | 23,373 |
+| 4 | 234,612 | 202,566 |
+| 5 | 938,448 | 779,688 |
+| 6 | 1,094,856 | 874,650 |
+| 7 | 134,064 | 102,900 |
+| 8 | 16,758 | 12,348 |
+| 9 | 0 | 0 |
 
 For up to five cards the 57-card counts match a count by hand (57 · 56 · 49 · 36 · 20 / 5! for five). The 8-card count equals q⁵ − q², the number of conics of the plane of order q = 7. The 7-card count is eight times it: two conics share at most four points, so the seven-card subsets of the 16,758 sets of eight are all different, and the code confirms that they are all 134,064 sets of seven. The 55-card counts were computed for two different pairs of removed cards and agree. The symmetries of the plane take any pair of cards to any other, a standard fact, so every pair gives the same counts.
 

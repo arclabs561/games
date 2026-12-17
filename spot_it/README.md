@@ -91,7 +91,13 @@ Lose one card and those three substitutions can still be corrected among the 54 
 
 Deal seven cards with no symbol on three of them. In the full deck you can always choose an eighth that keeps it that way. In the box, one such hand in 25 leaves you stuck. Draw the eighth at random and your chance is exactly 1/50 either way. [Why do the odds agree?](results/chances.md#can-you-tell-two-cards-are-missing)
 
-All of these are exact, from counting cards of the plane of order 7 (`chance.py`). Removing up to two cards leaves the three-card chance at exactly 6/55. Nine cards always contain a triplet, by the dual of Bose's 1947 parity argument, so the table of the mini-game Triplet never stalls while nine cards are out. The 16,758 sets of eight with no triplet are exactly the conics, as Segre's theorem says they must be. The full table, the counts for every number of cards and the arguments are in [chances.md](results/chances.md).
+The mini-game Triplet asks for three cards with a common picture. Every pair matches, but that does not guarantee a triplet. Try cards A, B, C and D below, drawn from a complete 13-card deck with four pictures per card. Their six pairwise matches all differ. Add E and two triplets appear. Can you find both?
+
+![Five cards from a 13-card deck, each with four numbered pictures. Below them, dots A to E represent cards. Lines labeled 1 and 6 pass through E and join A to B and C to D respectively. The other four pairwise matches lie on separate lines.](figures/triplet.svg)
+
+*E puts picture 1 on A, B and E, and picture 6 on C, D and E. Each dot represents a card. Each line joins cards that show its picture. A triplet is three dots on one line.*
+
+In this small deck, every fifth card creates a triplet. In the ordinary box, nine cards guarantee one, so Triplet cannot stall while nine cards are out. The [pairing proof](results/chances.md#why-nine-cards-force-a-triplet) explains the bound. Geometry also describes the largest hands without a triplet and gives their exact count. The [counts and their derivation](results/chances.md) include the 6/55 chance for three random cards, unchanged when two cards are removed.
 
 Hummert and Krause heard 66 repeats in ten games. Does allowing for the dependence between overlapping windows explain the excess? The corrected standard deviation changes only from 6.60 to 6.48. A bigger issue is that one game supplies 15 of the repeats. [The ten-game comparison](results/observed.md#does-correcting-the-dependence-explain-the-extra-repeats) shows what survives the correction and why the study cannot identify a psychological advantage.
 
