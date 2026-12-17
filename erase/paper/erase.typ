@@ -1,7 +1,8 @@
 #import "@preview/fletcher:0.5.8" as fletcher: node, edge
 #import "@preview/lilaq:0.6.0" as lq
 #import "@preview/codly:1.3.0": codly, codly-init
-#import "/tools/shared_docs.typ": shared, fmt, million
+#import "/tools/shared_docs.typ": shared, fmt, million, section
+#import "@preview/cmarker:0.1.10"
 
 // Numbers that the README also quotes come from results.json, which erase/report.py writes.
 // The rules, the table of results, the checks and the open questions are the README's shared
@@ -937,7 +938,30 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
 
 #figure(
   alt: "Of the " + fmt(R.deals.stuck) + " stuck deals, " + fmt(variants.zero_hand) + " have a zero in the hand. The congruence test catches " + fmt(variants.caught_zero) + " of these. The other " + fmt(missed) + " have too little material. All " + fmt(no-zero-hand) + " stuck deals without a zero in the hand are caught at modulus 3 or 4.",
-  diagram(
+  if phone {
+    set align(left)
+    set text(size: 11.5pt)
+    set par(leading: 0.5em, spacing: 0.5em)
+    block(width: 100%, inset: 7pt, stroke: 0.7pt + slate, radius: 3pt)[
+      *#fmt(R.deals.stuck) stuck deals*
+    ]
+    block(width: 100%, above: 7pt, inset: 7pt, stroke: 0.7pt + blue, radius: 3pt)[
+      *Hand has a 0* \ #fmt(variants.zero_hand) deals (#pct(variants.zero_hand, R.deals.stuck))
+
+      Hand proof in @thm-zero.
+
+      #block(inset: (left: 10pt), stroke: (left: 1pt + blue))[
+        *#fmt(variants.caught_zero)* caught by the congruence test.
+
+        *#fmt(missed)* missed by the test. Small Make 10 checks find too little material.
+      ]
+    ]
+    block(width: 100%, above: 7pt, inset: 7pt, stroke: (paint: purple, thickness: 0.7pt, dash: "dashed"), radius: 3pt)[
+      *No 0 in hand* \ #fmt(no-zero-hand) deals (#pct(no-zero-hand, R.deals.stuck))
+
+      Caught at modulus 3 or 4. Uses @thm-big and its computer-checked base.
+    ]
+  } else { diagram(
     spacing: (5mm, 10mm), edge-stroke: 0.8pt, mark-scale: 70%,
     blob((1, 0), [*#fmt(R.deals.stuck)* stuck deals], name: <all>),
     blob((0.5, 1), [hand has a 0: *#fmt(variants.zero_hand)* (#pct(variants.zero_hand, R.deals.stuck)) \ #text(8.5pt)[exactly characterized by @thm-zero]], tint: green, width: 54mm, name: <z>),
@@ -946,8 +970,8 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
     blob((1, 2), [too little material: *#fmt(missed)* \ #text(8.5pt)[small Make 10 checks]], tint: green, width: 40mm, name: <zl>),
     edge(<all>, <z>, "-|>", stroke: green), edge(<all>, <nz>, "-|>", stroke: purple),
     edge(<z>, <zt>, "-|>", stroke: green), edge(<z>, <zl>, "-|>", stroke: green),
-  ),
-  caption: [Where the stuck deals live. Green boxes with solid borders are proved by hand; the purple box with a dashed border also uses @thm-big.],
+  ) },
+  caption: if phone { [Where the stuck deals live. The indented counts split the hands with a 0. The dashed box also relies on the computer-checked base.] } else { [Where the stuck deals live. Green boxes with solid borders are proved by hand; the purple box with a dashed border also uses @thm-big.] },
 ) <fig-status>
 
 *Cards 1 to 10.* The sheet asks for a 0 to 10 deck, but some classrooms play with cards 1 to 10, four of each: 40 cards, or playing cards without the queens. How much of the argument needs a 0? Only @sec-waste, where a real 0 throws cards away. The silent cards of @sec-silent and the big hands of @sec-big do not: @thm-big is about nonzero cards, and most of its expressions make their own 0s and 1s from pairs such as $7 - 7$ and $9 - 8$. So with no 0 in the deck the wastebasket section drops out, every deal that is not stuck still clears in a single group (@thm-single), and only the two families can block a deal.
@@ -1237,7 +1261,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 *Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. @tab-results lists each result with how it is known, as the README does, and these are the checks behind it:
 
 #[
-// Start the print table with its caption. The phone edition repeats the header.
+// Keep the print table. On phones, each result travels with its value and evidence.
 #context if not phone and target() != "html" { pagebreak(weak: true) }
 #set table(inset: (x: 4pt, y: 2pt))
 #set table.cell(breakable: false)
@@ -1245,7 +1269,25 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 #figure(
   kind: table,
   caption: [The main results and how each is known. @tab-status groups claims by method.],
-  text(size: if phone { 9pt } else { 9.5pt }, shared(readme, "results", columns: (1fr, 1.2fr, 1.2fr))),
+  if phone {
+    set align(left)
+    set text(size: 11.5pt)
+    set par(leading: 0.5em, spacing: 0.5em)
+    let rows = section(readme, "results").split("\n").filter(line => line.starts-with("|")).slice(2)
+    for row in rows {
+      let cells = row.split("|").slice(1, -1).map(cell => cmarker.render(
+        cell.trim(), heading-labels: none, set-document-title: false,
+      ))
+      assert(cells.len() == 3, message: "each result needs a value and its evidence")
+      block(breakable: false, above: 0.8em, below: 0.8em)[
+        *#cells.at(0)*
+
+        #cells.at(1)
+
+        #cells.at(2)
+      ]
+    }
+  } else { text(size: 9.5pt, shared(readme, "results", columns: (1fr, 1.2fr, 1.2fr))) },
 ) <tab-results>
 ]
 

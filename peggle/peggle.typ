@@ -624,7 +624,7 @@ A *best-of-$n$* match, with $n$ odd, is won by whoever first wins $(n + 1) slash
     let xs = rows.map(r => float(r.p))
     let col(c) = rows.map(r => float(r.at(c)))
     visb(fitw(lq.diagram(
-      width: 10cm, height: 4.4cm,
+      width: 10cm, height: if phone { 6.2cm } else { 4.4cm },
       xlabel: [chance $p$ of winning one game], ylabel: [chance of winning the match],
       xlim: (0.5, 0.75), ylim: (0.5, 1),
       legend: (position: right + bottom),
@@ -636,14 +636,22 @@ A *best-of-$n$* match, with $n$ odd, is won by whoever first wins $(n + 1) slash
       lq.vlines(0.55, stroke: (paint: luma(50%), thickness: 0.5pt, dash: "dotted")),
     )))
   },
-  caption: [How match formats amplify an edge in single games. Read up from the dotted line at $p = 0.55$: best of seven gives #fix(F.at("best of 7").at(0), 3), win by two #fix(F.at("win by 2").at(0), 3), win by 15 #fix(F.at("win by 15").at(0), 3). Exact formulas, plotted in floating point.],
+  caption: if phone { [The dotted line marks $p = 0.55$. Win by 15 reaches #pct(F.at("win by 15").at(0), 1) here. Exact formulas plotted in floating point.] } else { [How match formats amplify an edge in single games. Read up from the dotted line at $p = 0.55$: best of seven gives #fix(F.at("best of 7").at(0), 3), win by two #fix(F.at("win by 2").at(0), 3), win by 15 #fix(F.at("win by 15").at(0), 3). Exact formulas, plotted in floating point.] },
 ) <fig-formats>
 
 #figure(
-  table(
-    columns: 4, align: (left, right, right, right),
+  kind: table,
+  context {
+    set text(size: if phone { 10.5pt } else { 12pt })
+    [#table(
+    columns: if phone { (1fr, auto, auto, auto) } else { 4 },
+    align: (left, right, right, right),
+    inset: (x: if phone { 4pt } else { 6pt }, y: 3.5pt),
     table.hline(),
-    [format], [better player wins], [mean games], [slope at $p = 1 slash 2$],
+    [format],
+    if phone { hd[win][chance] } else { [better player wins] },
+    if phone { hd[mean][games] } else { [mean games] },
+    if phone { hd[slope at][$p = 1 slash 2$] } else { [slope at $p = 1 slash 2$] },
     table.hline(stroke: 0.5pt),
     ..{
       let slope((a, b)) = if b == 1 { str(a) } else { str(a) + "/" + str(b) }
@@ -660,8 +668,9 @@ A *best-of-$n$* match, with $n$ odd, is won by whoever first wins $(n + 1) slash
       )
     },
     table.hline(),
-  ),
-  caption: [Match formats at $p = 0.55$: the chance that the better player wins, the mean number of games when play stops as soon as the match is decided, and how steeply the first column rises near even players. Exact; the last slope is rounded.],
+    ) <phone-breaks>]
+  },
+  caption: if phone { [Match formats when one player wins each game with chance 0.55. Stop when the match is decided. Exact, with the final slope rounded.] } else { [Match formats at $p = 0.55$: the chance that the better player wins, the mean number of games when play stops as soon as the match is decided, and how steeply the first column rises near even players. Exact; the last slope is rounded.] },
 ) <tab-formats>
 
 @tab-formats gives the numbers. Best of seven turns a 55% edge into #pct(F.at("best of 7").at(0), 1), and win by two into #pct(F.at("win by 2").at(0), 1), in fewer games. The last column measures amplification near even players: a best-of-$n$ match has slope $n binom(n - 1, (n - 1) slash 2) slash 2^(n - 1)$, which grows like $sqrt(2n slash pi)$, while win by $c$ has slope exactly $c$ and lasts $c^2$ games on average between equal players. The dynamic program of @sec-stop, run with the rule "stop at $(n + 1) slash 2$ wins", reproduces the first two columns exactly for every best-of-$n$ up to 13.
@@ -682,8 +691,13 @@ The lead needed is inversely proportional to the rating gap (@tab-elo). Two play
 the weaker one takes the match with chance $#G4.worse.at(0) slash #G4.worse.at(1)$, after $#G4.games.at(0) slash #G4.games.at(1) approx #fix(G4.games_value, 2)$ games on average.
 
 #figure(
-  table(
-    columns: 6, align: (right, right, right, right, right, right),
+  kind: table,
+  context {
+    set text(size: if phone { 9.5pt } else { 12pt })
+    [#table(
+    columns: if phone { (1fr, 1fr, 1fr, 1fr, 1fr, 1fr) } else { 6 },
+    inset: (x: if phone { 3pt } else { 6pt }, y: 3.5pt),
+    align: (right, right, right, right, right, right),
     table.hline(),
     hd[rating][gap], [$p$], hd[lead][needed], hd[its][error], hd[mean][games], hd[best][of],
     table.hline(stroke: 0.5pt),
@@ -692,7 +706,8 @@ the weaker one takes the match with chance $#G4.worse.at(0) slash #G4.worse.at(1
       [#fix(worse, 3)], [#fix(games, 1)], [#best],
     )).flatten(),
     table.hline(),
-  ),
+    ) <phone-breaks>]
+  },
   caption: [Rating gaps on the Elo scale: the chance $p$ of the stronger player, the smallest lead that errs at most 5%, its error, the mean number of games, and the shortest best-of-$n$ match that the stronger player wins with chance at least 95%. Floating point, except the rows for 0.55 and 10/11, which are exact.],
 ) <tab-elo>
 

@@ -110,8 +110,30 @@ Suppose three boxes A, B and C have zero, one and two solutions. Draw a box unif
 
 For the actual pieces, the last denominator is #fmt(S.solved_arrangements) arrangements. The three percentages share the same numerator. We do not know which drawing rule, if any, the manufacturer used.
 
-#figure(image("figures/distribution.svg", width: 100%),
-  caption: [The exact distribution over sets of seven different pieces. The vertical axis is logarithmic. Most sets cannot be solved. Conditional on being solvable, one solution is the usual case.])
+#if phone {
+  let rows = csv("exact_counts.csv", row-type: dictionary)
+  let counts = (:)
+  for r in rows { counts.insert(r.solutions, int(r.sets)) }
+  figure({
+    set text(size: 10.5pt)
+    set par(justify: false)
+    table(columns: (48pt, 1fr, 83pt), inset: (x: 3pt, y: 1pt),
+      align: (right, left, right),
+      table.header([Solutions], [Number of sets], []),
+      table.hline(stroke: 0.5pt),
+      ..range(21).map(k => {
+        let n = counts.at(str(k), default: 0)
+        let color = if k == 1 { rgb("#b44825") } else { rgb("#245796") }
+        (text(weight: if k in (0, 1, 20) { "bold" } else { "regular" }, str(k)),
+          if n == 0 { text(fill: rgb("#666666"))[none] }
+          else { block(width: calc.log(n, base: 10) / 11 * 100%, height: 7pt, fill: color) },
+          if n == 0 { [0] } else { text(weight: if k in (0, 1, 20) { "bold" } else { "regular" }, fmt(n)) })
+      }).flatten(), table.hline(stroke: 0.5pt))
+  }, caption: [Every set of seven different pieces, grouped by its number of solutions. Bar lengths show the base-ten logarithm of each positive count. No set has 17, 18 or 19 solutions, but 360 have twenty.])
+} else {
+  figure(image("figures/distribution.svg", width: 100%),
+    caption: [The exact distribution over sets of seven different pieces. The vertical axis is logarithmic. Most sets cannot be solved. Conditional on being solvable, one solution is the usual case.])
+}
 
 = What the enumeration promises
 
