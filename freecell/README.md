@@ -36,22 +36,22 @@ How can you tell when a card is safe to send home? [Keller's autoplay explanatio
 
 ## Results
 
-The first 32,000 deals after the follow-up searches. Wins have lines of moves that `rules.replay` checks. Losses come from exhaustive search. Four levels are still open.
+The first 32,000 deals after the follow-up searches. Wins have lines of moves that `rules.replay` checks. Losses are exhaustive-search verdicts. The survey did not retain the sets of positions needed to check every loss independently. Of its original 64,457 losses, 71 were decided by Solver B alone. All 199 three-cell losses were decided by both solvers. [The evidence for each group](#why-a-deal-is-lost) is below. Four levels are still open.
 
-| Free cells | Lost here | Won here | Undecided | Published lost | Source of the published count |
-|---:|---:|---:|---:|---:|---|
-| 4 | 1 | 31,999 | 0 | 1 | FreeCell FAQ (Keller) |
-| 3 | 199 | 31,801 | 0 | 199 | FreeCell FAQ |
-| 2 | 6,618 | 25,381 | 1 | 6,619 | Fish (2012) |
-| 1 | 25,710 | 6,287 | 3 | 25,711 | Pringle's list (2016); the FAQ gives at least 6,289 won |
-| 0 | 31,931 | 69 | 0 | 31,931 | FreeCell FAQ: 69 deals won |
+| Free cells | Lost here | Won here | Open |
+|---:|---:|---:|---:|
+| 4 | 1 | 31,999 | 0 |
+| 3 | 199 | 31,801 | 0 |
+| 2 | 6,618 | 25,381 | 1 |
+| 1 | 25,710 | 6,287 | 3 |
+| 0 | 31,931 | 69 | 0 |
 
 ![Bar chart of the first 32,000 deals by the least number of free cells that wins them: 69 need none, 6,218 need one, 19,091 need two, 6,419 need three, 198 need four, one needs five or more, and four remain undecided.](results/least-cells.svg)
 
 *The least winning number of free cells, combining both solvers and the four follow-up decisions. All 32,000 deals are counted, including the four still undecided. Most deals need two.*
 
 - **Agreement.** Solver A and Solver B decide the least number of free cells for 31,768 deals together, and they agree on every one. They also list the same cards that never move, on each of the 64,386 lost levels that both decide.
-- **The published list.** Theodore Pringle's list gives the least winning number of free cells for each of the 32,000 deals. Solver B's number for each of its 31,986 decided deals equals it. The 69 deals won with no free cell are the FAQ's 69. The deals below 1000 that need all four are the FAQ's eleven.
+- **The published counts.** Keller’s FreeCell FAQ agrees on the 1, 199 and 31,931 losses with four, three and zero cells. With two cells, Fish (2012) reports 6,619 losses. With one, Pringle’s 2016 list gives 25,711 losses, while the FAQ reports at least 6,289 wins. The gaps in our counts are the four undecided levels. Solver B’s least winning number of cells agrees with Pringle’s for all 31,986 deals it decides. The deals below 1000 that need all four are the FAQ’s eleven.
 - **Undecided.** Eight deals are left undecided at one level by both solvers, within the budgets given under Usage. With one free cell: 9499, 13167 and 13599, which the published list says are won, and 20410, 24966 and 27708, which it says are lost. With two: 982, which Fish (2012) reports lost, and 17760, which the list says is won. Each of the eight is won with one more free cell than its undecided level, by a line that replays. The next section decides four of them.
 
 ## Following up the eight levels left open by the survey
@@ -107,28 +107,18 @@ deal 11982, 5 cells: won in 111 moves
 
 ## Why a deal is lost
 
-A win is easy to check: replay its moves. A loss needs a **certificate**, a reason that a program that did not do the search can check. This folder uses three kinds.
+A win has a short check. Replay its moves. To check a loss independently, we need a **certificate** that rules out every winning line. This folder can build three kinds.
 
 - **Blocked at the start.** With no free cell, no card can move: no ace is on top, and no top card fits on another. With a free cell this cannot happen.
 - **Stuck cards** (no free cell). Build a set of cards from below. Add a card once every card dealt above it is in the set and it has somewhere to go. Its foundation counts if it is an ace or the card below it in its suit is in the set. A card one rank higher of the other color counts if that card is in the set or has every card above it in the set. Another column counts if all its cards are in the set. Every card that ever moves gets into the set, by induction on the time of its first move: everything it needed moved earlier. A card left out never moves, so it never reaches a foundation. `certificates.static_stuck` computes the set in a few milliseconds per deal.
 - **A fence.** A fence is a set of positions that holds the deal and holds no won position. Every move from one of its positions must stay inside. Every reachable position is then in the fence, so the deal is lost. An exhausted losing search can supply a fence; a search stopped by a limit cannot establish closure. `fence.py` checks closure with its own move generator. For searches with safe automatic moves, it checks positions after those moves; the loss proof also depends on those moves preserving solvability. Sells (2026) checks a fence of deal 11982 in Lean in the same way. The fence's size measures how long the certificate is.
 
-How many lost deals each kind explains. Fence sizes are Solver B's positions with no automatic moves, except for the 7 losses decided in a rerun with safe cards played home (6 with one free cell, 1 with two):
-
-| Free cells | Lost | Blocked | Stuck cards | Fence ≤ 100 | Fence ≤ 10,000 | Fence ≤ 1,000,000 | Largest fence |
-|---:|---:|---:|---:|---:|---:|---:|---|
-| 0 | 31,931 | 1,325 | 18,656 | 27,690 | 31,858 | 31,924 | 32,780,527 (deal 27962) |
-| 1 | 25,708 | 0 | 0 | 4,920 | 22,998 | 25,527 | 235,709,696 (deal 25887) |
-| 2 | 6,618 | 0 | 0 | 9 | 4,486 | 6,504 | 167,286,798 (deal 11266) |
-| 3 | 199 | 0 | 0 | 0 | 83 | 193 | 2,813,435 (deal 13584) |
-| 4 | 1 | 0 | 0 | 0 | 0 | 1 | 83,239 (deal 11982) |
-
 - **Blocked deals.** The FAQ reports 1,325 deals blocked at the start with no free cell, the first being 1, 23, 25, 28, 46 and 51; 1,325 are found here too. Every blocked deal also has stuck cards, so the stuck-card set explains 18,656 deals. In 88 of them no ace is stuck, but some other card is.
 - **Soundness.** No stuck card is ever moved by Solver B, in any of the 18,656 deals. On small decks the stuck cards are never more than the cards that never move (table below).
 - **No frozen card.** In a fence, the cards that no position ever moves give a short summary of where a deal is stuck. For most lost deals at least one card never moves. It is not so for 14 deals lost with one free cell, 12 with two and one (8927) with three. Every card of such a deal moves in some line, and still no line finishes.
-- **What is left to trust.** The survey's fences were not stored. Its 64,457 lost deal and cell-count pairs include 64,386 with explicit losses from both solvers and matching frozen-card lists. The remaining 71 have explicit losses from Solver B only. The two later losses, 20410 and 27708 with one cell, have matching counts by layer from Solvers C and B. `fence.py` checks both solvers' fences on sample deals in the tests.
+**Which losses can a reader check?** The original survey stored search verdicts, counts and frozen-card lists. It did not retain its fences. The counts below show which verdicts have a second solver’s support. These verdicts still depend on both searches being correct. Saved fences would let a separate checker verify closure.
 
-| Free cells | Original losses | Explicit losses from both | Solver B only |
+| Free cells | Original losses | Both solvers | B alone |
 |---:|---:|---:|---:|
 | 0 | 31,931 | 31,929 | 2 |
 | 1 | 25,708 | 25,659 | 49 |
@@ -136,16 +126,33 @@ How many lost deals each kind explains. Fence sizes are Solver B's positions wit
 | 3 | 199 | 199 | 0 |
 | 4 | 1 | 1 | 0 |
 
-The [71 individual pairs and their records](results/loss-coverage.json) were recovered from the three compute commits listed under Data. Solver A explicitly returned unknown on every one; none is an absent run or a disagreement. The two zero-cell pairs are deals 11747 and 27962. The recovery matches the original per-deal minima and every original survey count before taking the difference. The later decisions on 20410 and 27708 are a separate cohort.
+The 64,386 shared losses have matching frozen-card lists. For [the other 71 pairs](results/loss-coverage.json), Solver A explicitly returned unknown. None is an absent run or a disagreement. The two zero-cell pairs are deals 11747 and 27962. The later losses, 20410 and 27708 with one cell, have matching counts by layer from Solvers C and B and are outside this table.
 
-Run `uv run python -m freecell.coverage --repo .` in a clone containing those compute commits to reproduce the record comparison. The command reads local Git objects and the small committed reruns; it neither runs a solver nor changes Git state. The result pins the three source commits. It establishes which losses lack a second recorded verdict, without supplying that missing verdict.
+The twenty-position certificate for deal 5319 is stored and checked independently. The tests also regenerate and check both solvers’ fences on sample deals, including 11982. For the other survey losses, a reader has to trust the recorded searches or rerun them.
+
+Run `uv run python -m freecell.coverage --repo .` in a clone containing the three compute commits listed under Data. It recovers the 71 pairs, verifies the original survey counts and per-deal minima, and records the source commits. It does not supply a second verdict for those pairs.
+
+<details>
+<summary>How large were the losing searches?</summary>
+
+These are counts of positions visited by Solver B. A completed losing search could supply a fence of that size, but the survey did not save the positions. Counts use no automatic moves except for seven reruns with safe cards played home (six with one cell and one with two).
+
+At each level, the three counts give losses with at most 100, 10,000 and 1,000,000 visited positions. The thresholds are cumulative.
+
+- **No free cells.** 27,690 / 31,858 / 31,924. The largest search visited 32,780,527 positions, on deal 27962.
+- **One free cell.** 4,920 / 22,998 / 25,527. The largest visited 235,709,696 positions, on deal 25887.
+- **Two free cells.** 9 / 4,486 / 6,504. The largest visited 167,286,798 positions, on deal 11266.
+- **Three free cells.** 0 / 83 / 193. The largest visited 2,813,435 positions, on deal 13584.
+- **Four free cells.** 0 / 0 / 1. Deal 11982 visited 83,239 positions.
+
+</details>
 
 ## How the results are checked
 
 - **Two solvers.** Solver A (`solver.py`, Python) searches best first and plays safe cards home at once. It stores positions with columns and free cells sorted, and it moves runs of cards as well as single cards. Solver B (`solver_b.c`, C) searches depth first over single-card moves. It has its own deal generator and stores a position as what lies beneath each card. The two share no code; each has its own copy of the rules. Run with its own copy of the safe-card rule, Solver B reaches the same 61,643 positions of deal 11982 as Solver A.
 - **Brute force on small decks.** `brute.py` lists every reachable position with columns in fixed places and nothing pruned. `small.py` runs it and both solvers on every deal of five small games and on 3,000 seeded deals of two more. The three agree on every deal (table below).
 - **Every win is replayed** by `rules.replay`, move by move, with the free cells of its level and with four. None of the survey's lines failed.
-- **Fences** of both solvers pass `fence.py`, and a fence with one position removed fails.
+- **Sample fences** from both solvers pass `fence.py`, and a fence with one position removed fails. The survey’s full collection was not retained.
 - **Safe moves home.** A card goes home at once when it can and when every card that could sit on it is home or is an ace. (The cards that could sit on it are one rank lower, of the other color.) Moving it home never turns a won position into a lost one. In any winning line, delete the card's later moves, and send any ace placed on it home instead; every other move stays legal. Solver A uses the rule and Solver B, in the survey, does not, so their agreement also tests it.
 - **Monotone in free cells.** A line that wins with k free cells wins with more, and every position reachable with fewer free cells is reachable with k. So for each deal it is enough to find the least winning level; each level below it is lost.
 - **In CI.** The tests check the deal generator against published deals, both solvers and the brute force on 2,606 small deals, 11982 with both solvers and the brute force, the fences, the blocked count and the transcript above. The survey itself runs on GitHub Actions; CI checks the committed summary files against each other.

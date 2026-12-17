@@ -8,11 +8,24 @@ Spread out a square pile of 24 layers and the 4,900 cannonballs make a flat squa
 
 ![4,900 balls as a square pile of 24 layers and as a flat square of 70 by 70](pile.svg)
 
-The same 4,900 balls, stacked as a square pile of 24 layers and laid flat as a square of 70 by 70.
-
 [Paper](cannonballs.pdf) · [Phone edition](cannonballs-phone.pdf)
 
 The pictures explain the counting formulas. The paper reduces Lucas's problem to two Pell equations and cites the published proofs for the final step. Its test for which oblong widths permit a square is proved in full.
+
+## Two piles of 100
+
+On a 4 by 11 base the layers hold 44, 30, 18 and 8 balls. On a 5 by 8 base they hold 40, 28, 18, 10 and 4. Both spread out to the same 10 by 10 square. Could two piles with four and five layers each give a square if the bases had the **same difference** between their sides?
+
+Call that difference c. One more column on the base adds one column to each layer. Four layers gain 4 + 3 + 2 + 1 = 10 balls. Five gain 15. Start at c = 0 and the two totals are therefore 30 + 10c and 55 + 15c.
+
+- A square divisible by 10 has a side divisible by both 2 and 5. Write its side as 10s. Four layers work exactly when c = 10s² − 3 for a positive integer s.
+- For five layers the side must be 5t. Solving gives c = (5t² − 11)/3. This is a nonnegative integer exactly when t is at least 2 and is not divisible by 3, since squares leave remainder 0 or 1 modulo 3.
+
+The first choices, s = 1 and t = 2, give the two piles of 100. But **no gap works for both**. Equating the formulas gives 30s² + 2 = 5t². The left side leaves remainder 2 on division by 5, the right side 0.
+
+There is a shortcut if you only want to rule out a common gap. Both totals are multiples of five. A square divisible by five is divisible by 25, since its side must be divisible by five. But the two totals add to 85 + 25c, ten more than a multiple of 25.
+
+A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. Allowing *any* length makes 7/12 of all short sides work in the long run. Fixing the gap asks a different question.
 
 ## Piles as modeled
 
@@ -31,39 +44,38 @@ Exact unless marked.
 
 <!-- shared:results -->
 
-| Question | Answer | How it is known |
-|---|---|---|
-| Balls in a square pile of $n$ layers | $n(n + 1)(2n + 1)/6$; 4,900 for 24 layers | Proved<!--raw-typst  (@prop-pyramid)-->; checked by building piles of up to 12 layers ball by ball |
-| Balls in a tetrahedral pile | $n(n + 1)(n + 2)/6$, the number of ways to choose 3 things from $n + 2$ | Proved<!--raw-typst  (@prop-tetra)-->; checked the same way |
-| Balls in an oblong pile | $a(a + 1)(3b - a + 1)/6$ | Proved<!--raw-typst  (@prop-oblong)-->; checked the same way |
-| Square piles that are squares | 1 and 24 layers | Cited: Watson (1918)<!--raw-typst  (@thm-watson)-->. As checks, Sage's list of the whole-number points of the elliptic curve gives the same two (`curves.py`), a walk along two Pell equations finds no other below 10<sup>10,000</sup> layers, and a plain search agrees up to 10,000,000 |
-| Square piles that are cubes | Only the single ball | Proved<!--raw-typst  (@prop-cubes)-->, using Euler's theorem that $x^3 + y^3 = 2z^3$ only when $x = y$ or $x = -y$; Bennett (2001) gives it too. A search agrees up to 10<sup>18</sup> layers |
-| Oblong piles that are squares | Some length works for short side $a$ exactly when $a$ leaves remainder 1 on division by 3, or the multiple of 3 among $a$ and $a + 1$, divided by 3, is $9^k(3j + 2)$. The rule holds for 7/12 of all short sides in the long run | Proved<!--raw-typst  (@thm-oblong, @cor-share)-->; checked against two other methods for every $a$ up to 300 |
-| Oblong piles on an $a$ by $a + c$ base, of two or more layers, that are squares, for $c$ from 1 to 20 | Some exist for $c$ = 2, 3, 5, 7, 10, 13, 15, 16 and 17, and none for the other $c$; for $c = 2$ they have 7, 14 and 168 layers (all lists are in `results.json`) | Computed exactly as the whole-number points of one elliptic curve for each $c$, with Sage (`curves.py`)<!--raw-typst  (@tab-shapes)-->; a search of every $a$ up to 100,000 agrees |
-| Oblong piles on an $a$ by $2a - 1$ base that are squares | 1, 6 and 49 layers | Cited: an answer to Puzzling Stack Exchange question 99084; recomputed the same way with Sage, and a search up to 100,000 layers agrees |
-| Square piles that are triangles | 1, 5, 6 and 85 layers | Cited: Finkelstein and London (1972)<!--raw-typst  (@tab-other)-->, OEIS A053611; reproduced by search up to 1,000,000 layers |
-| Tetrahedral piles that are squares | 1, 2 and 48 layers | Cited: Meyl (1878); reproduced by search up to 1,000,000 layers |
-| Tetrahedral piles that are triangles | 1, 3, 8, 20 and 34 layers | Cited: Avanesov (1967), OEIS A224421; reproduced by search up to 1,000,000 layers |
-| Piles with the top cut off (runs of squares) that are squares | Possible for 1, 2, 11, 23, 24 and 26 layers, and no other number up to 30 | Search, with a remainder test that rules out each other case; matches OEIS A001032<!--raw-typst  (@tab-truncated)-->. For 25 layers the only run is $0^2 + 1^2 + ... + 24^2$, proved<!--raw-typst  (@prop-25)--> |
-| Touching pairs | $2n^2(n - 1)$ in a square pile, 26,496 for 24 layers; $(n - 1)n(n + 1)$ in a tetrahedral pile | Proved<!--raw-typst  (@prop-touch)-->; checked by counting pairs two ways. The same numbers are OEIS A035006 (rook moves on an $n$ by $n$ board) and A007531, whose comment of 2013 counts the contacts in a tetrahedral pile |
-| Balls that touch twelve others | A square pile of $n - 3$ layers inside the square pile (3,311 of the 4,900); a tetrahedral pile of $n - 4$ layers inside the tetrahedral pile | Proved<!--raw-typst  (@prop-twelve)-->; checked by counting |
+The paper proves the three counting formulas.
+
+| Pile | Number of balls |
+|---|---|
+| Square, $n$ layers | $n(n + 1)(2n + 1)/6$ |
+| Tetrahedral, $n$ layers | $n(n + 1)(n + 2)/6$ |
+| Oblong, base $a$ by $b$ | $a(a + 1)(3b - a + 1)/6$ |
+
+Which layer counts give a flat square or triangle? These are the published complete lists.
+
+| Pile → flat shape | Layers |
+|---|---|
+| Square → square | 1 and 24 |
+| Square → triangle | 1, 5, 6 and 85 |
+| Tetrahedral → square | 1, 2 and 48 |
+| Tetrahedral → triangle | 1, 3, 8, 20 and 34 |
+
+The square-pile lists are due to Watson (1918) for squares and Finkelstein and London (1972) for triangles. The tetrahedral lists are due to Meyl (1878) for squares and Avanesov (1967) for triangles.
+
+Only the single-ball square pile is a cube. The paper proves this using Euler's theorem.
+
+For a base $a$ by $a + c$, some pile of at least two layers is a square for $c$ = 2, 3, 5, 7, 10, 13, 15, 16 and 17, and no other $c$ up to 20. At $c = 2$ the complete list is 7, 14 and 168 layers. For a base $a$ by $2a - 1$, it is 1, 6 and 49. Sage computes these integer points in `curves.py`, reproducing Puzzling 99084 for the last shape.
+
+Cutting off the top leaves a run of consecutive squares. A positive run can add to a square for 1, 2, 11, 23, 24 and 26 layers, and no other number up to 30. These exclusions use remainders (OEIS A001032). For 25 layers the only nonnegative start is zero, proved in the paper.
+
+**Contacts.** A square pile has $2n^2(n - 1)$ touching pairs, 26,496 at 24 layers. A tetrahedral pile has $(n - 1)n(n + 1)$. Inside them, the balls that touch twelve others form a square pile of $n - 3$ layers for $n \ge 4$ (3,311 of the 4,900), or a tetrahedral pile of $n - 4$ layers for $n \ge 5$. The paper proves these counts. Smaller piles have no ball with twelve neighbors.
+
+For an oblong pile of short side $a$, some length works exactly when $a$ leaves remainder 1 on division by 3, or the multiple of 3 among $a$ and $a + 1$, divided by 3, is $9^k(3j + 2)$ for nonnegative integers $j$ and $k$. It holds for 7/12 of all short sides in the long run.
+
+The Pell walk finds no further square piles below 10<sup>10,000</sup> layers. The [checks below](#how-the-results-are-checked) give the independent searches and their bounds.
 
 <!-- /shared -->
-
-## Two piles of 100
-
-On a 4 by 11 base the layers hold 44, 30, 18 and 8 balls. On a 5 by 8 base they hold 40, 28, 18, 10 and 4. Both spread out to the same 10 by 10 square. Could two piles with four and five layers each give a square if the bases had the **same difference** between their sides?
-
-Call that difference c. One more column on the base adds one column to each layer. Four layers gain 4 + 3 + 2 + 1 = 10 balls. Five gain 15. Start at c = 0 and the two totals are therefore 30 + 10c and 55 + 15c.
-
-- A square divisible by 10 has a side divisible by both 2 and 5. Write its side as 10s. Four layers work exactly when c = 10s² − 3 for a positive integer s.
-- For five layers the side must be 5t. Solving gives c = (5t² − 11)/3. This is a nonnegative integer exactly when t is at least 2 and is not divisible by 3, since squares leave remainder 0 or 1 modulo 3.
-
-The first choices, s = 1 and t = 2, give the two piles of 100. But **no gap works for both**. Equating the formulas gives 30s² + 2 = 5t². The left side leaves remainder 2 on division by 5, the right side 0.
-
-There is a shortcut if you only want to rule out a common gap. Both totals are multiples of five. A square divisible by five is divisible by 25, since its side must be divisible by five. But the two totals add to 85 + 25c, ten more than a multiple of 25.
-
-A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. The 7/12 result above counts short sides for which *some* length works. Fixing the gap asks a different question.
 
 ## Where the count lands
 

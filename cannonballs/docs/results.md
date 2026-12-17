@@ -1,16 +1,30 @@
-| Question | Answer | How it is known |
-|---|---|---|
-| Balls in a square pile of $n$ layers | $n(n + 1)(2n + 1)/6$; {{pile24.balls}} for 24 layers | Proved<!--raw-typst  (@prop-pyramid)-->; checked by building piles of up to 12 layers ball by ball |
-| Balls in a tetrahedral pile | $n(n + 1)(n + 2)/6$, the number of ways to choose 3 things from $n + 2$ | Proved<!--raw-typst  (@prop-tetra)-->; checked the same way |
-| Balls in an oblong pile | $a(a + 1)(3b - a + 1)/6$ | Proved<!--raw-typst  (@prop-oblong)-->; checked the same way |
-| Square piles that are squares | {{lucas_brute:and}} layers | Cited: Watson (1918)<!--raw-typst  (@thm-watson)-->. As checks, Sage's list of the whole-number points of the elliptic curve gives the same two (`curves.py`), a walk along two Pell equations finds no other below 10<sup>{{bounds.digits}}</sup> layers, and a plain search agrees up to {{bounds.brute}} |
-| Square piles that are cubes | Only the single ball | Proved<!--raw-typst  (@prop-cubes)-->, using Euler's theorem that $x^3 + y^3 = 2z^3$ only when $x = y$ or $x = -y$; Bennett (2001) gives it too. A search agrees up to 10<sup>18</sup> layers |
-| Oblong piles that are squares | Some length works for short side $a$ exactly when $a$ leaves remainder 1 on division by 3, or the multiple of 3 among $a$ and $a + 1$, divided by 3, is $9^k(3j + 2)$. The rule holds for 7/12 of all short sides in the long run | Proved<!--raw-typst  (@thm-oblong, @cor-share)-->; checked against two other methods for every $a$ up to {{bounds.oblong_residues}} |
-| Oblong piles on an $a$ by $a + c$ base, of two or more layers, that are squares, for $c$ from 1 to 20 | Some exist for $c$ = {{oblong_shapes_with_square:and}}, and none for the other $c$; for $c = 2$ they have {{oblong_shapes.2:and}} layers (all lists are in `results.json`) | Computed exactly as the whole-number points of one elliptic curve for each $c$, with Sage (`curves.py`)<!--raw-typst  (@tab-shapes)-->; a search of every $a$ up to {{bounds.shapes}} agrees |
-| Oblong piles on an $a$ by $2a - 1$ base that are squares | {{oblong_ridge:and}} layers | Cited: an answer to Puzzling Stack Exchange question 99084; recomputed the same way with Sage, and a search up to {{bounds.shapes}} layers agrees |
-| Square piles that are triangles | {{coincidences.square pile / triangle:and}} layers | Cited: Finkelstein and London (1972)<!--raw-typst  (@tab-other)-->, OEIS A053611; reproduced by search up to {{bounds.coincide}} layers |
-| Tetrahedral piles that are squares | {{coincidences.tetrahedral / square:and}} layers | Cited: Meyl (1878); reproduced by search up to {{bounds.coincide}} layers |
-| Tetrahedral piles that are triangles | {{coincidences.tetrahedral / triangle:and}} layers | Cited: Avanesov (1967), OEIS A224421; reproduced by search up to {{bounds.coincide}} layers |
-| Piles with the top cut off (runs of squares) that are squares | Possible for {{truncated_found:and}} layers, and no other number up to 30 | Search, with a remainder test that rules out each other case; matches OEIS A001032<!--raw-typst  (@tab-truncated)-->. For 25 layers the only run is $0^2 + 1^2 + ... + 24^2$, proved<!--raw-typst  (@prop-25)--> |
-| Touching pairs | $2n^2(n - 1)$ in a square pile, {{pile24.touching_pairs}} for 24 layers; $(n - 1)n(n + 1)$ in a tetrahedral pile | Proved<!--raw-typst  (@prop-touch)-->; checked by counting pairs two ways. The same numbers are OEIS A035006 (rook moves on an $n$ by $n$ board) and A007531, whose comment of 2013 counts the contacts in a tetrahedral pile |
-| Balls that touch twelve others | A square pile of $n - 3$ layers inside the square pile ({{pile24.balls_by_neighbors.12}} of the {{pile24.balls}}); a tetrahedral pile of $n - 4$ layers inside the tetrahedral pile | Proved<!--raw-typst  (@prop-twelve)-->; checked by counting |
+The paper proves the three counting formulas.
+
+| Pile | Number of balls |
+|---|---|
+| Square, $n$ layers | $n(n + 1)(2n + 1)/6$ |
+| Tetrahedral, $n$ layers | $n(n + 1)(n + 2)/6$ |
+| Oblong, base $a$ by $b$ | $a(a + 1)(3b - a + 1)/6$ |
+
+Which layer counts give a flat square or triangle? These are the published complete lists.
+
+| Pile → flat shape | Layers |
+|---|---|
+| Square → square | {{lucas_brute:and}} |
+| Square → triangle | {{coincidences.square pile / triangle:and}} |
+| Tetrahedral → square | {{coincidences.tetrahedral / square:and}} |
+| Tetrahedral → triangle | {{coincidences.tetrahedral / triangle:and}} |
+
+The square-pile lists are due to Watson (1918) for squares and Finkelstein and London (1972) for triangles. The tetrahedral lists are due to Meyl (1878) for squares and Avanesov (1967) for triangles.
+
+Only the single-ball square pile is a cube. The paper proves this using Euler's theorem.
+
+For a base $a$ by $a + c$, some pile of at least two layers is a square for $c$ = {{oblong_shapes_with_square:and}}, and no other $c$ up to 20. At $c = 2$ the complete list is {{oblong_shapes.2:and}} layers. For a base $a$ by $2a - 1$, it is {{oblong_ridge:and}}. Sage computes these integer points in `curves.py`, reproducing Puzzling 99084 for the last shape.
+
+Cutting off the top leaves a run of consecutive squares. A positive run can add to a square for {{truncated_found:and}} layers, and no other number up to 30. These exclusions use remainders (OEIS A001032). For 25 layers the only nonnegative start is zero, proved in the paper.
+
+**Contacts.** A square pile has $2n^2(n - 1)$ touching pairs, {{pile24.touching_pairs}} at 24 layers. A tetrahedral pile has $(n - 1)n(n + 1)$. Inside them, the balls that touch twelve others form a square pile of $n - 3$ layers for $n \ge 4$ ({{pile24.balls_by_neighbors.12}} of the {{pile24.balls}}), or a tetrahedral pile of $n - 4$ layers for $n \ge 5$. The paper proves these counts. Smaller piles have no ball with twelve neighbors.
+
+For an oblong pile of short side $a$, some length works exactly when $a$ leaves remainder 1 on division by 3, or the multiple of 3 among $a$ and $a + 1$, divided by 3, is $9^k(3j + 2)$ for nonnegative integers $j$ and $k$. It holds for 7/12 of all short sides in the long run.
+
+The Pell walk finds no further square piles below 10<sup>{{bounds.digits}}</sup> layers. The [checks below](#how-the-results-are-checked) give the independent searches and their bounds.
