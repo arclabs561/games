@@ -151,24 +151,53 @@ What the sources say about the screens:
 
 Word lists from the game are not available. The study therefore draws each screen from the ENABLE list in `boggle/enable1.txt`, with a seeded generator, at a length chosen uniformly from the level's lengths. The password is uniform over the screen. On each screen, every strategy is played against every password, so each screen's numbers are exact. Across screens they are simulated: 1,000 screens per row, seed 3, with a normal 95% interval. "Best possible" is the most passwords that any strategy can crack within four attempts, found by exhaustive search on each screen. "Random" guesses a candidate uniformly at random; its chance is computed exactly, not simulated. "Common" is the hand rule of guessing the candidate with the most letters in place, summed over the other candidates (the "closest word" of Math Goes Pop).
 
-Percent of passwords cracked within four attempts, at the fewest and most words:
+On Very Easy screens with five words, even a random guesser wins 99.3% of the time. Give it twenty words and its chance drops to 67.8%. Can a better strategy win back those games?
 
-| Level | Words | Most parts | Expected size | Entropy | Minimax | Common | Random | Best possible |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Very Easy | 5 | 99.7 ± 0.1 | 99.7 ± 0.1 | 99.7 ± 0.1 | 99.7 ± 0.1 | 99.6 ± 0.2 | 99.3 ± 0.1 | 99.7 ± 0.1 |
-| Very Easy | 20 | 79.5 ± 0.6 | 88.1 ± 0.5 | 86.9 ± 0.5 | 87.6 ± 0.5 | 85.1 ± 0.5 | 67.8 ± 0.4 | 92.5 ± 0.4 |
-| Easy | 20 | 93.7 ± 0.4 | 98.1 ± 0.2 | 97.7 ± 0.2 | 98.4 ± 0.2 | 93.5 ± 0.3 | 82.9 ± 0.3 | 99.78 ± 0.07 |
-| Average | 20 | 98.5 ± 0.2 | 99.95 | 99.85 | 99.95 | 96.8 ± 0.2 | 91.2 ± 0.2 | 100 |
-| Hard | 20 | 99.64 | 99.99 | 99.98 | 100.00 | 97.9 ± 0.2 | 94.7 ± 0.1 | 100 |
-| Very Hard | 13 | 100 | 100 | 100 | 100 | 99.6 ± 0.1 | 99.13 | 100 |
+**Very Easy** · Percentage solved within four attempts
+
+| Strategy | 5 words | 20 words |
+| --- | ---: | ---: |
+| Most parts | 99.7 ± 0.1 | 79.5 ± 0.6 |
+| Expected size | 99.7 ± 0.1 | 88.1 ± 0.5 |
+| Entropy | 99.7 ± 0.1 | 86.9 ± 0.5 |
+| Minimax | 99.7 ± 0.1 | 87.6 ± 0.5 |
+| Common | 99.6 ± 0.2 | 85.1 ± 0.5 |
+| Random | 99.3 ± 0.1 | 67.8 ± 0.4 |
+| Best possible | 99.7 ± 0.1 | 92.5 ± 0.4 |
+
+<details>
+<summary>Easy through Very Hard</summary>
+
+Percentage solved within four attempts. Easy, Average and Hard have 20 words each. Very Hard has 13.
+
+| Strategy | Easy | Average |
+| --- | ---: | ---: |
+| Most parts | 93.7 ± 0.4 | 98.5 ± 0.2 |
+| Expected size | 98.1 ± 0.2 | 99.95 |
+| Entropy | 97.7 ± 0.2 | 99.85 |
+| Minimax | 98.4 ± 0.2 | 99.95 |
+| Common | 93.5 ± 0.3 | 96.8 ± 0.2 |
+| Random | 82.9 ± 0.3 | 91.2 ± 0.2 |
+| Best possible | 99.78 ± 0.07 | 100 |
+
+| Strategy | Hard | Very Hard |
+| --- | ---: | ---: |
+| Most parts | 99.64 | 100 |
+| Expected size | 99.99 | 100 |
+| Entropy | 99.98 | 100 |
+| Minimax | 100.00 | 100 |
+| Common | 97.9 ± 0.2 | 99.6 ± 0.1 |
+| Random | 94.7 ± 0.1 | 99.13 |
+| Best possible | 100 | 100 |
+
+</details>
 
 Intervals under 0.1 points are left out. "100" means every password on every sampled screen was cracked; "100.00" is a rounded figure. `--study` also prints the rows for 10 and 15 words, and for 12 words at Very Hard. Their figures fall between the ones shown.
 
 - Short words make the game hard. On 20-word Very Easy screens, no strategy can always win on 72% of the screens. The hardest screen found was PUSH WHIT YUPS FRAG MEWL BOTS AMPS JAUK GONE KILN. Forty of its 45 pairs have likeness 0, and the best play cracks 7 of its 10 passwords. Even five words can defeat every strategy, as on 1.3% of five-word Very Easy screens. One way is for every pair to have the same likeness, so that each guess rules out only itself.
-- From Average up, minimax and expected size come within 0.05 points of the best possible. They miss some password on at most 1.1% of the sampled screens, and the best possible misses none. On 20-word Very Easy screens they fall 5.0 and 4.4 points short.
-- Minimax is ahead of expected size by up to 0.6 points on most rows, and behind by 0.6 on 20-word Very Easy screens. Most parts, the best of the four for Mastermind, is the worst of the four here. It cracks 8.6 points fewer passwords than expected size on 20-word Very Easy screens.
+- From Average up, minimax and expected size come within 0.05 points of the best possible. They miss some password on at most 1.1% of the sampled screens, and the best possible misses none. On 20-word Very Easy screens they fall about five and four points short, respectively.
+- Of the five heuristics above, most parts takes the fewest guesses on average in Mastermind. On a 20-word Very Easy screen it comes last among the four partition strategies. Expected size solves 8.6 percentage points more passwords. Even the best possible play solves only 92.5%.
 - With no attempt limit, minimax and expected size never needed more than 7 guesses on any sampled screen. Most parts needed up to 9.
-- Random guessing among the candidates does far worse on large screens. It cracks 67.8% on 20-word Very Easy screens, against 88.1% for expected size.
 
 **The first guess matters less than the later ones.** Take a player who uses a rule for the first guess and then makes the best guess every time. On the screens with the most words at each level (5,000 screens), the minimax rule keeps 99.41% ± 0.05 of the best possible chance on average, and its first guess is an optimal one on 90.5% of screens. Expected size keeps 99.31% and common keeps 99.11%. A uniformly random first word keeps 96.91%.
 
