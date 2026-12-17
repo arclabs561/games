@@ -5,6 +5,7 @@ import re
 import subprocess
 from html import escape
 
+import numpy as np
 import pytest
 
 from tools.read_notebooks import ROOT, STUDIES, build, output_html
@@ -13,6 +14,35 @@ from tools.read_notebooks import ROOT, STUDIES, build, output_html
 @pytest.fixture(scope="module")
 def edition():
     return build()
+
+
+def test_clauncher_diagram_matches_the_saved_maps():
+    from maps import data, som, study
+
+    text = (ROOT / "docs/notebooks.typ").read_text()
+    diagram = text.split("#let neighbors = (")[1].split("\n)")[0]
+    rows = re.findall(r'\("([A-Za-z]+)", ([-.\d]+), ([-.\d]+), (\d+)\)', diagram)
+    names, stats, _ = data.pokemon()
+    i = names.index("Clauncher")
+    distances = ((stats - stats[i]) ** 2).sum(axis=1)
+    assert len(names) == 705
+    assert {names[j] for j in np.flatnonzero((distances > 0) & (distances <= 136))} == {
+        "Squirtle",
+        "Chikorita",
+    }
+    points = study.stored_maps()["pokemon/t-SNE"]
+    delta = points - points[i]
+    order = np.argsort((delta**2).sum(axis=1))[1:6]
+    assert rows == [
+        (names[j], f"{delta[j, 0]:.3f}", f"{delta[j, 1]:.3f}", str(int(distances[j])))
+        for j in order
+    ]
+
+    model, x = study.pokemon_map()
+    squares = som.positions(model, x)
+    assert np.array_equal(squares[i], squares[names.index("Swirlix")])
+    for name in ("Squirtle", "Chikorita"):
+        assert np.linalg.norm(squares[i] - squares[names.index(name)]) == 1
 
 
 def test_every_tracked_notebook_and_its_saved_figures(edition):

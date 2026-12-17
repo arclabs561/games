@@ -248,17 +248,39 @@ Among 705 distinct sets of stats in the first six generations, no other set is t
 
 *Which neighbor should a map put closest if it preserves these stat differences?*
 
-#next(5, "What the maps missed")
-Look at the maps in the two notebooks. On the t-SNE map, Clauncher’s closest neighbor is *Swirlix*. Chikorita comes third, Squirtle fifth.
+#next(5, "How good is a perfect copy?")
+*Either.* Flip a coin to pick Squirtle or Chikorita. Now copy all six stats exactly and flip again. How often do the names agree?
 
-The self-organizing map lets Pokémon share a square. Here are five on adjacent squares.
-#diagram("Squirtle and Chikorita are in the next square. Swirlix and Eevee are on Clauncher’s own square.",
-  grid(columns: 2, gutter: 2pt, align: center+horizon,
-    block(width: 109pt, height: 79pt, fill: tint, align(center+horizon)[Squirtle \ Chikorita]),
-    block(width: 109pt, height: 79pt, fill: blue,
-      align(center+horizon, text(fill: white)[*Clauncher* \ Swirlix \ Eevee]))))
-Swirlix scores 247 by the same sum of squares. Both maps put it ahead of two better candidates.
+*Half the time.* The notebook’s precision score breaks ties independently. Ask instead whether each pick is a nearest neighbor and both copies score *100%*.
 
-Now copy the original stats exactly. Break the tie with a fresh coin toss in each copy. The copies agree on the nearest neighbor only half the time.
+#let neighbors = (
+  ("Swirlix", -1.670, -0.079, 247),
+  ("Skrelp", -0.019, -2.016, 262),
+  ("Chikorita", 0.392, 2.597, 136),
+  ("Exeggcute", -2.462, 1.154, 937),
+  ("Squirtle", -0.393, 2.938, 136),
+)
+#let detail = box(width: 102pt,height: 125pt,{
+  let point(id, x, y, shade) = {
+    place(top+left, dx: 62pt + 21pt*x, dy: 63pt - 21pt*y,
+      circle(radius: 7.5pt, fill: shade, inset: 0pt,
+        align(center+horizon,text(size: 10.5pt, weight: "bold",fill:white,id))))
+  }
+  point("C",0,0,ink)
+  for (i, row) in neighbors.enumerate() {
+    point(str(i+1), row.at(1), row.at(2), if row.last()==136 {blue} else {rust})
+  }
+})
+#diagram("The five closest points to Clauncher in the saved t-SNE map. The two closest in stats rank third and fifth.",
+  grid(columns: (auto, auto), column-gutter: 4pt,align: center+horizon,detail,{
+    set text(size: 11.5pt)
+    table(columns: (auto,auto,auto), align: (right,left,right), inset:(x:3pt,y:3pt),
+      table.header([Map], [Name], [Stats]), rule,
+      ..neighbors.enumerate().map(((i, row)) => {
+        let shade = if row.last()==136 { blue } else { rust }
+        (text(fill:shade, weight:"bold",str(i+1)), row.first(), str(row.last()))
+      }).flatten(),rule)
+  }))
+#text(size: 11pt,style:"italic")[The five nearest dots to Clauncher (C) on the t-SNE map, in order. The last column gives the sum of squared stat differences. Smaller is closer.]
 
-Give credit for either tied winner. Both copies pass every time. Both maps still miss.
+The map puts Swirlix first. Neither rule gives it credit. The two right answers come third and fifth. On the self-organizing map, Swirlix shares Clauncher’s square. Both right answers sit one square away.
