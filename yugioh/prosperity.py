@@ -1,7 +1,6 @@
-"""One real search card, modeled exactly with its costs: Pot of Prosperity.
+"""Pot of Prosperity and the chance of finding the required cards.
 
-The card's text, as Yugipedia gives it from Konami's card database (entry 15756), read
-2026-11-20 and paraphrased here:
+The opening-hand calculation uses these parts of the card text (Konami, entry 15756).
 
 - As a cost, banish 3 or 6 cards of your choice from your Extra Deck, face-down.
 - Then reveal ("excavate") that many cards from the top of the deck, add 1 of them to the
@@ -9,7 +8,10 @@ The card's text, as Yugipedia gives it from Konami's card database (entry 15756)
 - Only 1 can be activated per turn, and the player cannot draw cards by card effects for the
   whole turn in which it is activated. It is Limited: a deck holds at most 1 copy.
 
-What `draws.py` leaves out, and this module keeps:
+After resolution, damage to the opponent is halved for the rest of the turn. That
+can prevent a win but has no effect on the cards found. This model ends at the hand.
+
+Two differences from `draws.py` matter here.
 
 - **The Extra Deck cost.** Revealing 6 costs 6 of the 15 Extra Deck cards for the rest of the
   duel, so a deck that needs its Extra Deck may reveal only 3. Both are computed.
@@ -252,7 +254,10 @@ def report() -> str:
     lines = [
         "# Pot of Prosperity in the example deck",
         "",
-        "Written by `uv run python -m yugioh.prosperity --write`. Exact. The deck has 40 cards:",
+        "These are exact chances of finding cards. Once Pot resolves, your opponent takes",
+        "half damage for the rest of the turn. The calculation stops before damage.",
+        "",
+        "Run `uv run python -m yugioh.prosperity --write` to reproduce the table. The deck has 40 cards.",
         "12 starters, 9 extenders and 3 bricks; added cards replace other cards. Worth in",
         "starters: how many starters in place of other cards give the same chance of a starter",
         "going first, by linear interpolation.",

@@ -184,15 +184,13 @@ On this deck the opponent's best reply is always to stop Pot. The chance of maki
 
 ## Pot of Prosperity
 
-The generic looker above is an upper bound. One real card of that kind, Pot of Prosperity, gives 87.57% for a starter going first in the example deck, 2.51 points above the deck without it and 3.93 points below the three generic lookers. Most of that gap is the card's limit of one copy. Its other costs take less: revealing 3 cards instead of 6 costs 0.56 points, and the rule against drawing costs 0.25 points in a deck that also holds three draw-2 cards. All exact ([`results/prosperity.md`](results/prosperity.md), simulation in [`results/prosperity_simulation.md`](results/prosperity_simulation.md)).
+Pot of Prosperity raises the chance of opening with a starter from 85.06% to **87.57%** going first. Would you use it going second if you already had enough damage to win?
 
-The card's text, as Yugipedia gives it from Konami's card database (entry 15756), read 2026-11-20, paraphrased:
+Under [Konami’s rules](https://www.db.yugioh-card.com/yugiohdb/card_search.action?keyword=Pot+of+Prosperity&ope=1&request_locale=en&rp=10&sess=1), once Pot resolves, your opponent takes half damage for the rest of that turn. An attack that would deal 8,000 now deals 4,000. The table counts hands that find the cards you need. It gives no credit for winning before your opponent gets another turn.
 
-- **Cost.** Banish 3 or 6 cards of the player's choice from the Extra Deck, face-down.
-- **Effect.** Reveal that many cards from the top of the deck, add 1 of them to the hand, and put the rest on the bottom.
-- **Limits.** Only 1 can be activated per turn, and the player cannot draw cards by card effects in the turn it is activated. It is Limited, so a deck holds one copy.
+The card is Limited to one copy in this example. Banish three or six cards of your choice from the Extra Deck face down. Look at that many cards from the top of your deck, take one, then put the others on the bottom in any order. You can activate Pot only once per turn.
 
-`prosperity.py` keeps each of these:
+Revealing six leaves the starter chance 3.93 percentage points below the three generic search cards. Revealing three instead of six costs another 0.56 points. In the deck with three draw-2 cards, the rule against drawing by card effect costs 0.25 points. See the [exact counts](results/prosperity.md) and [simulation](results/prosperity_simulation.md).
 
 - Revealing 6 costs 6 of the 15 Extra Deck cards for the rest of the duel, so both 3 and 6 are computed. Which is better depends on how much the deck needs its Extra Deck, which the model does not see.
 - A hand with the card and a draw-2 card must choose one before seeing the deck. Playing the draw-2 first makes the card unusable, and playing the card first stops the draw. The player takes the choice with the higher chance; the table also gives each fixed choice.

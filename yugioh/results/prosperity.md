@@ -1,6 +1,9 @@
 # Pot of Prosperity in the example deck
 
-Written by `uv run python -m yugioh.prosperity --write`. Exact. The deck has 40 cards:
+These are exact chances of finding cards. Once Pot resolves, your opponent takes
+half damage for the rest of the turn. The calculation stops before damage.
+
+Run `uv run python -m yugioh.prosperity --write` to reproduce the table. The deck has 40 cards.
 12 starters, 9 extenders and 3 bricks; added cards replace other cards. Worth in
 starters: how many starters in place of other cards give the same chance of a starter
 going first, by linear interpolation.
