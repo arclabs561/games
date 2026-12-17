@@ -30,7 +30,21 @@ How much time could you afford to spend looking? With one-second rolls, the limi
 
 Nobody timed players. If checking slows **every roll** by the same fraction, a slowdown of just 0.35% wipes out the saving from always switching.
 
-The [manufacturer](https://ilovetenzi.com/rules/) says to choose a number after the first roll and keep collecting it. The rules leave switching unspecified. Only the first roll is simultaneous. The race below keeps players in step on every roll.
+## Does the fastest rule win the most races?
+
+Suppose you both need twelve rolls. You check once. Your opponent never checks. On a one-second clock you finish in 12.1 seconds and lose a race that would have been a tie.
+
+Now give each roll an independent coin flip. Heads takes 0.9 seconds, tails 1.1. A roll still averages one second. Each check still costs 0.1 seconds. Both players pick a largest group on the first roll. Your opponent sticks to it. Give each player half a win for a tie.
+
+| Check at | One second per roll | Coin flip per roll |
+|---|---:|---:|
+| Never | 50.000% | 50.000% |
+| Two matches | **50.027%** | 50.057% |
+| Two or three | 49.778% | **50.114%** |
+
+The fastest rule on average, checking at two or three matches, loses ground on the first clock and wins the most on the second. It saves exactly the same mean time on both. If you both roll twelve times but you get one more fast roll, you finish 0.2 seconds ahead before paying for the check. You still win by 0.1. [All eight rules](results.json) were checked through 110 rolls per player. Fewer than four races in a hundred million fall outside that count.
+
+The [manufacturer](https://ilovetenzi.com/rules/) says to choose a number after the first roll and keep collecting it. The rules leave switching unspecified. Only the first roll is simultaneous. Neither clock models measured playing times.
 
 ## Can a tiny speed gain win extra games?
 
@@ -110,12 +124,11 @@ With ten eight-sided dice, switching still gives the best chance of finishing by
 <!-- shared:checks -->
 
 - The 95% simulation intervals cover the exact means (100,000 games per strategy) and the four-player result (20,000 races)<!--raw-typst  (@tab-checks)-->. The simulations use separate generators with seeds 1 to 5 in `tenzi.SEEDS`.
-- The decision process agrees with value iteration over every ordered roll and every subset of dice to keep, on small games up to four dice on three faces. The deadline programs agree with brute force on small games. For ten six-sided dice they check both rules through turn 163. A separate check in `optimal.py` covers all deadlines by testing 90 possible keeps against 10 functions of the largest group.
+- For up to four dice and three faces, tests compare every keep with value iteration and every deadline studied with brute force. For ten six-sided dice, both rules are checked through turn 163. The proof for all deadlines in `optimal.py` tests 90 keeps against 10 functions of the largest group.
 - The distributions sum to 1 within 10⁻¹². With 60-digit arithmetic, `maximum.py` checks the Fourier formula to 30 digits for 10, 20 and 50 dice.
-- For ten eight-sided dice, `optimal.py` checks the last roll and 960 inequalities after one further roll. `mixed.py` finds the first reversals for nine and ten sides. Tests build all of these transition rows independently by rolling fresh dice one at a time, compare the reversals with the full optimizer, and reject a deliberately false transition.
-- `speed.py` counts rolls and checks separately. Tests compare all eight rules at each break-even price. For races they enumerate pairs of finish times, swap players and check that the jump at each tested speed ratio equals the chance of a tie. The sums stop at 200 rolls with a bound on the omitted outcomes.
+- For ten eight-sided dice, `optimal.py` checks the last roll and 960 inequalities one roll earlier. For nine and ten sides, tests reproduce the first reversals with the full optimizer. They build transition rows one die at a time and reject a false transition.
+- For paid checks, tests compare all eight rules at each cutoff. For speed ratios, tests swap the players and compare the jump with the chance of a tie. Both sums bound the missing tail, after 110 and 200 rolls respectively.
 - Bacinski and Pennings report the same distribution with the first roll left out<!--raw-typst  (@sec-named)-->.
-- Tests recompute the exact and simulated results in `results.json`, then check the shared text and figures against `tools/sync_docs.py` and `figures.py`.
 
 <!-- /shared -->
 

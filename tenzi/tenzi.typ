@@ -98,7 +98,7 @@ In *Tenzi* the first player to get ten dice alike wins. How many turns does that
 
 #shared(readme, "rules")
 
-Switching takes #fix(S.switching.mean, 3) rolls on average. Keeping the first face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Winning the race also depends on the clock (@sec-switch).
+Switching takes #fix(S.switching.mean, 3) rolls on average. Keeping the first face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Can you finish sooner on average and score worse in a race? See @sec-checkrace.
 
 Call the number of dice showing the chosen face the *matched* count, $m$. To understand the small saving, we need the distribution of the number of turns.
 
@@ -207,7 +207,26 @@ That saves *#fix(prices.at("4"), 2) ms* on average. At three matches the saving 
 
 Each rule gives a straight line in the price. The tests compare all eight at zero and at each exact cutoff. A line that loses at both ends cannot win between them. Beyond the last cutoff, only “never” has zero slope.
 
-These clocks are hypothetical. If watching for switches slows every roll by the same fraction instead, the break-even slowdown is the ratio of the two mean roll counts minus one, just #pct(S.at("fixed face").mean / S.switching.mean - 1, 2). Neither comparison measures the chance of beating another player.
+#together[
+== Does the fastest rule win? <sec-checkrace>
+
+Suppose you both need twelve rolls. You check once. Your opponent never checks. With one-second rolls, the check turns a tie into a loss, 12.1 seconds to 12.
+
+Now flip a fair coin for each roll, independently for both players. Heads takes 0.9 seconds and tails takes 1.1. The mean time for every rule stays the same. Does the winner change?
+
+#let pair = R.speed.inspection_races
+#figure(table(columns: 3, align: (left,right,right), inset: (x: 5pt, y: 4pt),
+  table.hline(),table.header([Look at], [Fixed], [Coin flip]), table.hline(stroke: .5pt),
+  ..(("never", "Never"), ("2", "2"), ("23", "2, 3")).map(((k, name)) => {
+    let a = pct(pair.fixed.at(k).score, 3)
+    let b = pct(pair.varying.at(k).score, 3)
+    (name, if k == "2" {strong(a)} else {a}, if k == "23" {strong(b)} else {b})
+  }).flatten(), table.hline()), caption: [Wins against a player who never checks. A tie counts as half. Both players start with a largest group.])
+
+*Look at two* on the fixed clock. *Look at two or three* on the coin clock. Checking at two or three is fastest on average on both. But now suppose you both roll twelve times and you get one more fast roll. You gain 0.2 seconds. Even after paying for a check, you win by 0.1.
+
+Count paths by matches and tenths of a second elapsed. Each roll adds 10 ticks, or 9 or 11 on the coin clock. A check adds one. Pair the two finish times independently. Through #pair.turns rolls per player, at most four races in a hundred million fall outside the count for any rule.
+]
 
 = Naming the face first <sec-named>
 
@@ -416,10 +435,7 @@ To win a lockstep race outright, you have to finish before the first opponent do
 
 = Checks
 
-`tenzi.py` and `optimal.py` compute the roll distributions and optimal keeps with exact fractions, and `tenzi.py` also plays #fmt(R.simulated.games) seeded games with each strategy (@tab-checks).
-
 #figure(
-  placement: auto,
   table(
     columns: 3, align: (left, right, right), stroke: none,
     table.hline(),
@@ -450,11 +466,10 @@ To win a lockstep race outright, you have to finish before the first opponent do
 ) <tab-results>
 ]
 
-#together[
+#if phone { pagebreak(weak: true) }
 = Questions left open
 
 #shared(readme, "open")
-]
 
 #if phone {
   set text(size: 10.5pt)

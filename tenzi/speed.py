@@ -1,4 +1,4 @@
-"""Time spent looking for a switch, and races between constant-speed players."""
+"""Time spent looking for a switch and races on fixed and variable clocks."""
 
 from collections import defaultdict
 from fractions import Fraction
@@ -62,6 +62,46 @@ def inspection_means() -> dict[tuple[int, ...], tuple[Fraction, Fraction]]:
     return out
 
 
+def inspection_finishes(rule: tuple[int, ...], turns: int, *, varying: bool) -> tenzi.Dist:
+    """Finish times in tenths of a second, through the given number of rolls.
+
+    Count complete sequences of rolls with equal weight. Fill in unused dice,
+    and pad an early finish with all possible remaining rolls. On the variable
+    clock each roll also gets an independent fair coin, even the first.
+    """
+    if turns < 1:
+        return {}
+    ticks = (9, 11) if varying else (10,)
+    sides = tenzi.FACES**tenzi.DICE
+    base = sides * len(ticks)
+    first = tenzi.first_roll()
+    transitions: defaultdict[int, list[tuple[int, int, int]]] = defaultdict(list)
+    for m in range(min(first), tenzi.DICE):
+        for k, p in tenzi.reroll(m).items():
+            choices = after_inspection(k) if k in rule else {k: Fraction(1)}
+            for j, q in choices.items():
+                count = p * q * sides
+                assert count.denominator == 1
+                for t in ticks:
+                    transitions[m].append((j, t + int(k in rule), count.numerator))
+
+    live = {(m, t): int(p * sides) for t in ticks for m, p in first.items()}
+    done: defaultdict[int, int] = defaultdict(int)
+    pad = base ** (turns - 1)
+    for n in range(1, turns + 1):
+        following: defaultdict[tuple[int, int], int] = defaultdict(int)
+        for (m, t), paths in live.items():
+            if m == tenzi.DICE:
+                done[t] += paths * pad
+            elif n < turns:
+                for j, delay, count in transitions[m]:
+                    following[j, t + delay] += paths * count
+        live = following
+        pad //= base
+    total = base**turns
+    return {t: Fraction(n, total) for t, n in done.items()}
+
+
 def race(first: dict[int, Fraction], second: dict[int, Fraction], rate: Fraction) -> dict:
     """Outcome masses in the supplied distributions, without renormalizing their tails."""
     if rate <= 0:
@@ -84,6 +124,23 @@ def race(first: dict[int, Fraction], second: dict[int, Fraction], rate: Fraction
         "half_credit": win + tie / 2,
         "omitted": 1 - retained,
     }
+
+
+def inspection_races(turns: int = 110) -> dict:
+    """Race each rule against an independent player who never checks the misses."""
+    scores = {}
+    for clock, varying in (("fixed", False), ("varying", True)):
+        opponent = inspection_finishes((), turns, varying=varying)
+        rows = {}
+        for rule in inspection_means():
+            mine = inspection_finishes(rule, turns, varying=varying) if rule else opponent
+            result = race(mine, opponent, Fraction(1))
+            rows["".join(map(str, rule)) or "never"] = {
+                "score": float(result["half_credit"]),
+                "omitted": float(result["omitted"]),
+            }
+        scores[clock] = rows
+    return {"turns": turns, **scores}
 
 
 def results(turns: int = 200) -> dict:
@@ -113,5 +170,6 @@ def results(turns: int = 200) -> dict:
         "turns": turns,
         "strategies": out,
         "inspections": inspections,
+        "inspection_races": inspection_races(),
         "break_even_ms": {str(k): float(1000 * v) for k, v in inspection_values().items()},
     }

@@ -1,8 +1,9 @@
 """Compare constant-clock races with explicit pairs of finish times."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import product
+from math import comb
 
 import pytest
 
@@ -61,6 +62,63 @@ def test_speed_matches_pairs_with_missing_tail(rate):
     assert sum(expected.values()) + got["omitted"] == 1
     reverse = speed.race(second, first, 1 / rate)
     assert got["win"] == reverse["loss"] and got["tie"] == reverse["tie"]
+
+
+def test_without_checks_variable_clock_is_a_binomial_mixture():
+    # First roll included. Condition on the number of rolls, then count slow rolls.
+    turns = tenzi.turn_distribution(8)
+    by_tick: defaultdict[int, Fraction] = defaultdict(Fraction)
+    for n, p in turns.items():
+        for slow in range(n + 1):
+            by_tick[9 * n + 2 * slow] += p * Fraction(comb(n, slow), 2**n)
+    assert speed.inspection_finishes((), 8, varying=True) == by_tick
+    assert speed.inspection_finishes((), 8, varying=False) == {10 * n: p for n, p in turns.items()}
+
+
+def test_checks_cost_a_tick_even_when_the_face_does_not_change():
+    fixed = speed.inspection_finishes((2, 3), 3, varying=False)
+    # Finishing on roll three after one paid look means the second roll left two
+    # or three matches. Count the other dice by face rather than by time.
+    p = Fraction()
+    first = tenzi.first_roll()
+    for m in (2, 3):
+        for counts in tenzi.compositions(10 - m, 6):
+            if m + counts[0] > 3:
+                continue
+            ways = 1
+            remaining = 10 - m
+            for count in counts:
+                ways *= comb(remaining, count)
+                remaining -= count
+            kept = max(m + counts[0], *counts[1:])
+            p += first[m] * Fraction(ways, 6 ** (20 - m - kept))
+    assert fixed[31] == p
+    assert set(fixed) == {10, 20, 30, 31}
+    for varying in (False, True):
+        actual = speed.inspection_finishes((2, 3, 4), 8, varying=varying)
+        assert sum(actual.values()) == sum(
+            tenzi.turn_distribution(8, tenzi.reroll_switching).values()
+        )
+
+
+def test_best_racing_rule_depends_on_the_clock():
+    import json
+    from pathlib import Path
+
+    record = json.loads(Path(speed.__file__).with_name("results.json").read_text())
+    race = record["speed"]["inspection_races"]
+    for clock, best in (("fixed", "2"), ("varying", "23")):
+        rows = race[clock]
+        assert len(rows) == 8
+        for rule, row in rows.items():
+            low = row["score"]
+            high = low + row["omitted"]
+            assert 0 <= row["omitted"] < 4e-8
+            assert f"{100 * low:.3f}" == f"{100 * high:.3f}"
+            if rule != best:
+                assert high < rows[best]["score"]
+    assert race["fixed"]["23"]["score"] + race["fixed"]["23"]["omitted"] < 0.5
+    assert race["varying"]["23"]["score"] > 0.5
 
 
 def test_full_jump_and_half_credit_at_a_rational_speed():
