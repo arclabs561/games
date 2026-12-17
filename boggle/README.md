@@ -1,6 +1,8 @@
 # Common Words in Boggle
 
-Which words are worth learning for Boggle? **TOE** appears on about one board in five with the New Boggle cubes, more often than any other word in this dictionary. But a familiar word earns nothing if another player finds it too. The [notebook](boggle.ipynb) follows the question in [Common on the board, rare in English](https://attobop.net/posts/boggle-words/) by comparing board frequency, word scores and English frequency. How often people find or cancel a word still needs to be measured.
+Found **TEA**? Check whether its T and A cubes touch, including diagonally. If they do, the same three cubes spell **EAT** and **ATE**. If they do not, both rearrangements fail on those cubes. Other copies of the letters may still supply them elsewhere.
+
+The [notebook](boggle.ipynb) follows [Common on the board, rare in English](https://attobop.net/posts/boggle-words/). It compares word frequencies and explains which paths the cubes permit. Turning those counts into words worth memorizing needs measurements of what players find and opponents cancel.
 
 ![A 4 by 4 Boggle board, I H R E / T Y V L / R A S E / O M N S, with the word "traveler" traced through eight of its cubes.](figures/random-board.svg)
 
@@ -93,7 +95,18 @@ NET and TEN tie because a path can be read backward. TEA, ATE and EAT each have 
 
 ### What should you check after finding TEA?
 
-Try EAT and ATE. They use the same letters, but they need different paths. A straight line of T–E–A spells TEA alone. Put those three cubes in a triangle and all three words become possible.
+TEA already gives you the T–E and E–A links. EAT and ATE each need the remaining A–T link, so either both work on those cubes or neither does. A bend alone is not enough. In a T–E–A path running from top left through the center to bottom left of a 3 by 3 square, T and A are still too far apart.
+
+A board can contain all three words without any triangle of T, E and A. Try this legal shake of the New Boggle cubes:
+
+```text
+W M O E
+O E F V
+A S T M
+T A R N
+```
+
+TEA uses the A in the third row. ATE uses the bottom-row A. EAT ends on the bottom-left T. No single trio can spell all three. Repeated letters therefore matter when we count whole boards.
 
 In the same 15,000 simulated boards, 2,691 contain TEA. Among those boards:
 
