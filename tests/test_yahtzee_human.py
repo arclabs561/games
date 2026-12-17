@@ -105,6 +105,15 @@ def test_printed_sheet_breaks_ties_like_the_scored_policy(t):
     assert run_keep((1, 2, 4, 4, 5)) == (4, 5)
 
 
+def test_readme_bonus_changes_the_choice(t):
+    data = json.loads((HERE / "results" / "cards.json").read_text())
+    sheet = from_json(data["cheat"]["card"])
+    mask = ((1 << len(BOX)) - 1) ^ t.bit["sixes"] ^ t.bit["three_kind"]
+    states = np.array([t.index(mask, total, 0) for total in (45, 63)])
+    boxes, _ = sheet.box_choice(t, states)
+    assert boxes[:, t.rolls.index((2, 5, 6, 6, 6))].tolist() == [BOX["sixes"], BOX["three_kind"]]
+
+
 def test_cheat_sheet_in_readme():
     data = json.loads((HERE / "results" / "cards.json").read_text())
     text = (HERE / "README.md").read_text()

@@ -1,6 +1,6 @@
 # Yahtzee
 
-How often can you beat the [eight-rule cheat sheet](#the-cheat-sheet)? Give each player their own dice and scorecard. If you always play for the highest average score and your opponent follows the sheet, you win 57.03% of games, tie 0.62%, and lose 42.35%. Those chances come from counting the two score distributions.
+How often can you beat the [cheat sheet](#the-cheat-sheet)? Give each player their own dice and scorecard. If you always play for the highest average score and your opponent follows the sheet, you win 57.03% of games, tie 0.62%, and lose 42.35%. Those chances come from counting the two score distributions.
 
 Over many games the sheet averages 243.18 points, about 11.41 below optimal play. The scorecard shows where those points go.
 
@@ -54,7 +54,7 @@ The full-game values use double precision. A [rounding-error bound](results/meth
 
 ## The cheat sheet
 
-This is the best card found with at most 8 rules. Print this section to play from it. Read each list from the top and follow the first rule that applies.
+The search counted eight conditions for keeping dice. You also need a fallback keep, the thirteen par scores below and a multiplier for the upper bonus. The simulation measures the score, not how quickly a person can follow the sheet.
 
 Before each reroll, keep the dice of the first rule that applies.
 
@@ -68,12 +68,12 @@ Before each reroll, keep the dice of the first rule that applies.
 8. If the most common face is 5 or more, Three of a Kind is open and the roll has a pair or more: keep every die of the most common face.
 9. Otherwise keep every die of the most common face among those whose upper box is open (the most common face if none is).
 
-After the last roll, score in the box of the first rule that applies.
-
-1. Otherwise the open box whose points minus par are largest.
+After the last roll, subtract par from the points in each legal box. Choose the largest adjusted margin.
 
 Par: Aces 4, Twos 6, Threes 9, Fours 11, Fives 14, Sixes 17, Three of a Kind 23, Four of a Kind 15, Full House 15, Small Straight 29, Large Straight 15, Yahtzee 11, Chance 27.
 Until the bonus is made, count an upper box's points minus par 2.75 times.
+
+Roll **6 6 6 5 2** with only Sixes and Three of a Kind open. Sixes beats par by 1 (18 − 17). Three of a Kind beats par by 2 (25 − 23). With 45 in the upper section, the multiplier turns that 1 into 2.75. Take Sixes and earn the bonus. With 63 already in the upper section, take Three of a Kind.
 
 The most common face is the face on the most dice, the higher one on a tie.
 For equally long runs, keep the higher run. For equal box margins, take the first box in the par list.
@@ -125,11 +125,7 @@ Within about 9 points of optimal, and no closer in this search. A **card** is tw
 
 <img src="frontier.svg" width="760" alt="Expected score against the number of rules on the card. The frontier rises from 194 with no rules to 243.2 with 8 rules and levels off near 245 from 20 rules on, about 9 points below the optimal 254.59. Glenn's 25-rule list sits at 226.">
 
-*Gray dots are the cards along each search and each pruning; the blue line is the best found for each size. Past 8 rules each rule adds little, and the gains stop near 245.*
-
-| Rules | 0 | 1 | 2 | 4 | 8 | 12 | 16 | 20 | 26 | 40 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Best score found | 194.21 | 225.02 | 231.16 | 239.30 | 243.18 | 243.95 | 244.62 | 245.05 | 245.31 | 245.37 |
+*Each dot is a card. The blue line follows the best score found at each size.* Going from four rules to eight buys 3.88 points per game (239.30 to 243.18). Going from eight to forty buys about 2.2 more. [Scores by rule count](results/card-search.md).
 
 The [same-length comparison](results/card-search.md#would-a-stronger-bonus-preference-or-earlier-straight-chase-help) tests two edits to the saved eight-rule sheet. Raising its upper-box multiplier to 3.5 loses 2.006 points per game; chasing three-long runs for Large Straight loses 10.249. Both are exact full-game replays, checked by forward and backward calculations. Neither replaces the saved sheet.
 

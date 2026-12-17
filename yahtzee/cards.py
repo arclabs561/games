@@ -100,12 +100,20 @@ def sheet_lines(card: Strategy) -> list[str]:
     for i, r in enumerate(card.keep_rules, 1):
         lines.append(f"{i}. If {words(r.tests)}: keep {SHEET_KEEPS[r.keep]}.")
     lines.append(f"{len(card.keep_rules) + 1}. Otherwise keep {SHEET_KEEPS[card.default]}.")
-    lines += ["", "After the last roll, score in the box of the first rule that applies.", ""]
+    lines.append("")
+    if card.box_rules:
+        lines += ["After the last roll, score in the box of the first rule that applies.", ""]
     for i, r in enumerate(card.box_rules, 1):
         where = "the upper box of that face" if r.box == "face" else NAMES[r.box]
         lines.append(f"{i}. If {words(r.tests)}: {where}.")
-    n = len(card.box_rules) + 1
-    lines.append(f"{n}. Otherwise the open box whose points minus par are largest.")
+    if card.box_rules:
+        n = len(card.box_rules) + 1
+        lines.append(f"{n}. Otherwise choose the open box with the largest adjusted margin.")
+    else:
+        lines.append(
+            "After the last roll, subtract par from the points in each legal box. "
+            "Choose the largest adjusted margin."
+        )
     par = dict(card.par)
     lines += ["", "Par: " + ", ".join(f"{NAMES[c]} {par[c]:g}" for c in CATEGORIES) + "."]
     if card.weight != 1:
