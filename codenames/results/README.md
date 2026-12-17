@@ -1,68 +1,96 @@
 # Notes on the Codenames experiments
 
-Detail behind the [Codenames README](../README.md): one note per question, then the models and data, every command, and related work in full. Every result about giving clues here is scored with model guessers, which METHOD.md counts as a proxy for people.
+The [study](../README.md) asks two different questions. For the first, we have guesses from people. For the second, we score clues with computer partners. [METHOD.md](../../experiments/METHOD.md) explains the limits of that comparison.
 
-| Note | Question | Plan |
-|---|---|---|
-| [guessers.md](guessers.md) | Which models predict human guesses, on the published split; training linear maps on human data | exploratory |
-| [c1.md](c1.md) | The same on a split by game, and what the published split leaks | `experiments/plans/C1.md` |
-| [guesser-calibration.md](guesser-calibration.md) | How well the guessers' probabilities are calibrated, and how often two people agree | exploratory |
-| [c2.md](c2.md) | LoRA fine-tuning on human guesses | `experiments/plans/C2.md` |
-| [c4.md](c4.md) | Hosted language models as guessers and givers | `experiments/plans/C4.md` |
-| [c8.md](c8.md) | Adding a language model's labels to the human turns | `experiments/plans/C8.md` |
-| [crossplay.md](crossplay.md) | What a clue is worth to a guesser on another model, and whole games against Kim et al. | exploratory |
-| [c3.md](c3.md) | A giver trained against a population of other models, and a cautious rule with no training | `experiments/plans/C3.md`; the rule is exploratory |
-| [c6.md](c6.md) | Language models choosing among 120 legal actions | `experiments/plans/C6.md` |
-| [c7.md](c7.md) | GRPO training of a small language model to choose | `experiments/plans/C7.md` |
-| [c10.md](c10.md) | A language model as the listener inside the giver | `experiments/plans/C10.md` |
-| [archived-followups.md](archived-followups.md) | C13's replay with two language-model guessers and C15's board-perturbation probe | archived plans C13, C15 |
-| [c11.md](c11.md) | The population pick with language-model guessers, including the 40 pilot boards | `experiments/plans/C11.md`, parts A and B (model scores only) |
-| [bench.md](bench.md) | The AI competition framework's word-vector bots, replayed and played against this folder's givers | exploratory |
-| [llm-providers.md](llm-providers.md) | Which provider served each hosted call, and how to pin one | exploratory |
-| [mathematics.md](mathematics.md) | Exact turn odds and the best count; the [single-peak proof](single-peak.md) | |
-| [diagnostics/](diagnostics/) | Clues that are forms of a board word ([legality.md](diagnostics/legality.md)), slices, disagreements and case files | exploratory |
+## Can we predict a person's guess?
+
+- [Word vectors and linear maps on the published split](guessers.md) (exploratory)
+- [What leaks across the split and what changes when we hold out whole games](c1.md) · [Plan C1](../../experiments/plans/C1.md)
+- [Probability calibration and agreement between two people](guesser-calibration.md) (exploratory)
+- [LoRA fine-tuning on human guesses](c2.md) · [Plan C2](../../experiments/plans/C2.md)
+- [Hosted language models as guessers and clue givers](c4.md) · [Plan C4](../../experiments/plans/C4.md)
+- [Adding a model's labels to human turns](c8.md) · [Plan C8](../../experiments/plans/C8.md)
+
+## Will a clue work with a different partner?
+
+- [Swapping partners and playing whole games against the bots of Kim et al.](crossplay.md) (exploratory)
+- [Training with several partners](c3.md) · [Plan C3](../../experiments/plans/C3.md). The cautious rule in this note was an exploratory check.
+- [Choosing among 120 legal actions](c6.md) · [Plan C6](../../experiments/plans/C6.md)
+- [Training a small language model with GRPO](c7.md) · [Plan C7](../../experiments/plans/C7.md)
+- [Using a language model to anticipate the guesses](c10.md) · [Plan C10](../../experiments/plans/C10.md)
+- [Testing the population pick with language models](c11.md), including the 40 pilot boards · [Plan C11](../../experiments/plans/C11.md), parts A and B (model scores only)
+- [Replay with two new guessers and changes to individual boards](archived-followups.md) · Archived plans C13 and C15
+- [Playing against the AI competition's word-vector bots](bench.md) (exploratory)
+
+## How to check a turn
+
+- [Exact odds and the best count](mathematics.md) · [Single-peak proof](single-peak.md)
+- [Case files and disagreements](diagnostics/) · [Clues derived from board words](diagnostics/legality.md) (exploratory)
+- [Which provider served a call and how to pin one](llm-providers.md) (exploratory)
 
 ## How a guesser is modeled
 
 A fixed similarity ranking always picks the same word for a given board and clue. To model variation in human guesses, a **Luce guesser** instead picks a word with probability proportional to exp(similarity / τ) among the words still unpicked. The temperature τ is fitted to the human guesses in the Cultural Codes train split, and the template (below) to the val split. For the association-count guesser the weight of a word is its count plus ε, with ε = 0.1 fitted the same way. That guesser answers only clues that are EAT cues; for other clues it picks at random.
 
+## Reproduction checks
+
+- The tests check the exact turn odds of `luce.py` against a sum over every ordered sequence of picks and against 100,000 simulated turns. They check the bootstrap over games against an exact enumeration of every resample of three and four games (`stats.py`, and `c7.interval` for C7).
+- `python -m codenames.split --check` rebuilds the split by game from the download and compares it with `splits.json`.
+- One C3 run, repeated off the runner, chose the same actions on every board, with values within 1.4e-5 of the runner's. Vectors computed from an empty cache reproduce every best-template number of [guessers.md](guessers.md) and every number of C1. `calibrate.json` and `senses.json` were regenerated from such vectors on 2026-11-20, after five cells off the best templates had moved by 0.3 to 2.3 points. A test checks that `cautious.py` writes the committed `c3-cautious.json`.
+- Summaries copied from the private run store are checked against SHA-256 digests. Experiments C1 to C11 follow plans in `experiments/plans/`, merged before their runs.
+CI runs the tests. Runs that need models, GPUs or paid calls do not run in CI.
+
 ## What was computed where
 
-| Result | Where |
-|---|---|
-| Vectors for potion, wordllama, granite, bge; every table in the README and these notes; training and policy gradient, except plan C3 | a machine with 2 CPUs shared with other jobs |
-| Plan C3's 70 policy-gradient runs (`c3.py`) | GitHub-hosted runners (CPU), workflow on `compute/codenames-c3`; analyzed on the 2-CPU machine |
-| Vectors for Qwen3-Embedding-0.6B, harrier-oss-v1-270m, harrier-oss-v1-0.6b, EmbeddingGemma 2 | GitHub-hosted runner (CPU); vectors on the branch `outputs/codenames-embed` |
-| LoRA fine-tuning (`lora.py`) | Hugging Face Jobs, `a10g-small`, through `experiments/hfrun.py` |
-| The teacher's labels for C8 (`distill.py`) | Hugging Face Jobs, `cpu-basic`, through `experiments/hfrun.py`, calling Inference Providers; analyzed on the 2-CPU machine (`c8.py`) |
-| C7: tables, the feature policy and the scoring (`c7.py`) | the 2-CPU machine |
-| C7: GRPO of Qwen3.5-2B (`rlvr.py`) | Hugging Face Jobs, `l40sx1`, through `experiments/hfrun.py` |
-| Language-model players (`llm.py`, `hosted.py`, `c4.py`) | Hugging Face Jobs, `cpu-basic`, through `experiments/hfrun.py`, calling Inference Providers; scored on the 2-CPU machine (`c4score.py`) |
-| Language models choosing among legal clues (`rerank.py`) | Hugging Face Jobs, `cpu-basic`, calling Inference Providers; action lists and scoring on the 2-CPU machine (`actions.py`, `c6score.py`) |
-| A language model as the listener (`listen.py`) | Hugging Face Jobs, `cpu-basic`, calling Inference Providers; lists, the fit of T and scoring on the 2-CPU machine (`c10score.py`) |
-| Vectors for the 15 clue words of the language models that had none | GitHub-hosted runner (vectors on `outputs/codenames-embed`) for the four Hugging Face models; the 2-CPU machine for the other four |
+- **Vectors for potion, wordllama, granite, bge; every table in the README and these notes; training and policy gradient, except plan C3** — a machine with 2 CPUs shared with other jobs.
+
+- **Plan C3's 70 policy-gradient runs (`c3.py`)** — GitHub-hosted runners (CPU), workflow on `compute/codenames-c3`; analyzed on the 2-CPU machine.
+
+- **Vectors for Qwen3-Embedding-0.6B, harrier-oss-v1-270m, harrier-oss-v1-0.6b, EmbeddingGemma 2** — GitHub-hosted runner (CPU); vectors on the branch `outputs/codenames-embed`.
+
+- **LoRA fine-tuning (`lora.py`)** — Hugging Face Jobs, `a10g-small`, through `experiments/hfrun.py`.
+
+- **The teacher's labels for C8 (`distill.py`)** — Hugging Face Jobs, `cpu-basic`, through `experiments/hfrun.py`, calling Inference Providers; analyzed on the 2-CPU machine (`c8.py`).
+
+- **C7: tables, the feature policy and the scoring (`c7.py`)** — the 2-CPU machine.
+
+- **C7: GRPO of Qwen3.5-2B (`rlvr.py`)** — Hugging Face Jobs, `l40sx1`, through `experiments/hfrun.py`.
+
+- **Language-model players (`llm.py`, `hosted.py`, `c4.py`)** — Hugging Face Jobs, `cpu-basic`, through `experiments/hfrun.py`, calling Inference Providers; scored on the 2-CPU machine (`c4score.py`).
+
+- **Language models choosing among legal clues (`rerank.py`)** — Hugging Face Jobs, `cpu-basic`, calling Inference Providers; action lists and scoring on the 2-CPU machine (`actions.py`, `c6score.py`).
+
+- **A language model as the listener (`listen.py`)** — Hugging Face Jobs, `cpu-basic`, calling Inference Providers; lists, the fit of T and scoring on the 2-CPU machine (`c10score.py`).
+
+- **Vectors for the 15 clue words of the language models that had none** — GitHub-hosted runner (vectors on `outputs/codenames-embed`) for the four Hugging Face models; the 2-CPU machine for the other four.
 
 ## Models
 
-| Model | Kind | Dims | License | Vectors computed |
-|---|---|---|---|---|
-| potion-base-8M | static table distilled from bge-base-en-v1.5 | 256 | MIT | locally, by `embed.py` |
-| wordllama l2_supercat | static table trained from LLM token embeddings | 256 | MIT | locally, by `embed.py` |
-| granite-embedding-small-english-r2 | ModernBERT encoder, 48M parameters, int8 | 384 | Apache 2.0 | locally, by `embed.py` |
-| bge-small-en-v1.5 | BERT encoder, 33M parameters, int8 | 384 | MIT | locally, by `embed.py` |
-| Qwen3-Embedding-0.6B | decoder | 1024 | Apache 2.0 | GitHub-hosted runner |
-| harrier-oss-v1-270m | decoder, last-token pooling | 640 | MIT | GitHub-hosted runner |
-| harrier-oss-v1-0.6b | decoder, last-token pooling | 1024 | MIT | GitHub-hosted runner |
-| EmbeddingGemma 2 | multimodal embedding model, 744M parameters in all | 768 | Apache 2.0 | GitHub-hosted runner |
+- **potion-base-8M** has 256 dimensions. Static table distilled from bge-base-en-v1.5. MIT. Vectors computed locally, by `embed.py`.
+
+- **wordllama l2_supercat** has 256 dimensions. Static table trained from LLM token embeddings. MIT. Vectors computed locally, by `embed.py`.
+
+- **granite-embedding-small-english-r2** has 384 dimensions. ModernBERT encoder, 48M parameters, int8. Apache 2.0. Vectors computed locally, by `embed.py`.
+
+- **bge-small-en-v1.5** has 384 dimensions. BERT encoder, 33M parameters, int8. MIT. Vectors computed locally, by `embed.py`.
+
+- **Qwen3-Embedding-0.6B** has 1024 dimensions. Decoder. Apache 2.0. Vectors computed GitHub-hosted runner.
+
+- **harrier-oss-v1-270m** has 640 dimensions. Decoder, last-token pooling. MIT. Vectors computed GitHub-hosted runner.
+
+- **harrier-oss-v1-0.6b** has 1024 dimensions. Decoder, last-token pooling. MIT. Vectors computed GitHub-hosted runner.
+
+- **EmbeddingGemma 2** has 768 dimensions. Multimodal embedding model, 744M parameters in all. Apache 2.0. Vectors computed GitHub-hosted runner.
 
 ## Human data
 
-| Data | What | License | Committed |
-|---|---|---|---|
-| Cultural Codes (Shaikh et al. 2023) | 6,088 Codenames Duet guesses with clue and board (the rows that parse); train, val and test splits as published | none in the repository; the paper says CC BY-SA 4.0 is planned | no; `fetch.py` downloads it |
-| Edinburgh Associative Thesaurus | about 100 people's first responses to each of 8,400 cues, collected 1968–1971 | UK Open Government Licence, as stated by the JSON port used; the original site is gone, so this was not checked at the source | no; downloaded |
-| Small World of Words, SWOW-EN18 | 3 million responses to 12,000 cues | CC BY-NC-ND 3.0 | no; manual download, loader only |
-| USF free association norms | 72,000 cue-response pairs | copyright of the authors, no license stated | no; manual download |
+- **Cultural Codes (Shaikh et al. 2023)** — 6,088 Codenames Duet guesses with clue and board (the rows that parse); train, val and test splits as published. None in the repository; the paper says CC BY-SA 4.0 is planned. Committed data — no; `fetch.py` downloads it.
+
+- **Edinburgh Associative Thesaurus** — about 100 people's first responses to each of 8,400 cues, collected 1968–1971. UK Open Government Licence, as stated by the JSON port used; the original site is gone, so this was not checked at the source. Committed data — no; downloaded.
+
+- **Small World of Words, SWOW-EN18** — 3 million responses to 12,000 cues. CC BY-NC-ND 3.0. Committed data — no; manual download, loader only.
+
+- **USF free association norms** — 72,000 cue-response pairs. Copyright of the authors, no license stated. Committed data — no; manual download.
 
 Only the first two are used in the numbers above. The Cultural Codes files carry no game or player ids. [c1.md](c1.md) rebuilds both and finds that the published split puts the turns of 165 of its 794 games in more than one file. [guessers.md](guessers.md) and [crossplay.md](crossplay.md) use the files as published; [c1.md](c1.md) repeats the guessing results on a split by game. A fixed fifth of EAT cues, chosen by hash (`norms.held_out`), is never used for training.
 
@@ -81,6 +109,11 @@ GloVe and fastText could not be downloaded on that machine, so the static baseli
 ## Open questions
 
 See the [current questions](../README.md#open-questions). One earlier question has an answer. Once raising the count hurts, can raising it again help? [For a fixed Luce guesser it cannot. Averaging two guessers can reverse the answer.](single-peak.md)
+
+## Cache checks
+
+Every `fetch` checks cached bytes before returning them. Raw files must match their pinned SHA-256 hashes. For ZIP and tar sources, it retains the download as `.source.zip` or `.source.tgz`, checks its pinned hash and compares each extracted file with the archive. This adds the compressed downloads to the cache. An older cache containing only extracted files downloads its source once for this check. Valid caches then work offline. A mismatch stops with the affected path and leaves the existing files in place.
+
 
 ## Every command
 
@@ -184,3 +217,9 @@ uv run python -m codenames.listen score --out codenames/results/c10.json   # 1 m
 | `distill.py`, `c8.py` | experiment C8: the teacher's labels on resampled boards, and the analysis |
 | `results/*.json` | every number above, with seeds and settings |
 | `compute/codenames-embed.yml` | a copy of the workflow that computed the Hugging Face vectors |
+| `legality.py` | forms and compounds checked against the printed clue rule |
+| `calibration.py` | probabilities of human picks and agreement between people |
+| `c11.py`, `human_pilot.py` | C11 lists and guesses, and the page for the pilot with people |
+| `bench.py`, `bench_data.py`, `bench_play.py` | replaying and playing the competition framework's bots |
+| `diagnose.py`, `diagnose_c3.py`, `diagnose_records.py` | per-board records, cases and legality checks |
+| `figures.py`, `figures/` | figures and their reproducible producers |

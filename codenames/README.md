@@ -1,12 +1,23 @@
 # Codenames
 
-Can you predict which word a partner will pick? On the [first test turn](#usage), 23 words were still on the board. The model missed. Across 551 turns where a person picked one word, gpt-oss-120b matched them 358 times (65%). The turns came from 68 held-out games of Codenames Duet.
+Your partner says **planetary, three**. Pick three words. A team word lets you continue. Any other word ends your turn. Pick the assassin and you lose the game.
 
-Would you want that model giving the clues? Guessing the same wrong word as a person earns full credit in the [prediction test](results/c4.md). Give a clue that leads your partner to that word and you lose points. So far only other models have played these clues.
+![The 25 words in order. wall, hall, speaker, earth, structure, coffee, store, room, spot, moon, stone, owner, pool, stuff, turkey, bench, camera, knife, rose, champion, bone, shop, coat, ball, killer.](figures/board.svg)
 
-![A 5 by 5 board of 25 generic nouns: 9 blue team words, 8 orange opponent words, 7 beige neutral words and one dark assassin, each cell labeled with its kind.](figures/board.svg)
+<details>
+<summary>Reveal the team and compare the clues</summary>
 
-*An example board dealt by `game.deal` from this folder's 400 WordNet nouns (seed 0). The giver sees the colors; the guesser sees only the words.*
+Your words are EARTH, STRUCTURE, SPOT, MOON, STUFF, TURKEY, CAMERA, ROSE and BALL. COFFEE is the assassin.
+
+What did you pick after EARTH and MOON? Try changing just the number. With the model called potion, **planetary, two** finds 1.87 team words on average. Asking for three finds 2.25, but the chance of hitting COFFEE rises from 1.0% to 5.5%. That extra risk alone costs about 0.41 points under the study's nine-point penalty. It eats up the whole gain.
+
+What about **sphere, three**? Potion still prefers planetary at three (1.370 points against 1.195). Llama and DeepSeek each scored three with sphere and one with planetary. That's one reply per clue from each model on [one selected board](results/diagnostics/cases/c10-015.md).
+
+</details>
+
+How much does a change of partner cost? Does it help to train with several partners? Every test of giving clues here used model guessers. We don't yet know how people would play those clues.
+
+Predicting a person's next pick is a separate test. On the [first test turn](#usage), 23 words remained. The model missed. Across 551 turns where a person picked one word, gpt-oss-120b matched them 358 times (65%). Those turns came from 68 games of Codenames Duet. Predicting the person's mistake earns full credit too.
 
 ## What the experiments found
 
@@ -15,10 +26,6 @@ Train a clue giver with six partners and try it with a seventh. Against a new wo
 Change who guesses and the result can reverse. On the same 375 boards in a [follow-up](results/archived-followups.md#c13-who-is-guessing), training with several partners gained 0.289 points per turn with word-vector guessers and lost 0.170 with GPT and Llama. That test covered two of the original fourteen tasks. Only 269 boards passed the stricter clue check for every choice. On those boards the interval for the loss includes zero.
 
 What about new people? Every test game in the human prediction study shares a player with the training games. The 68 games form [20 groups linked by players](results/c4.md#what-does-a-new-game-mean). Resampling groups widens the interval for the opening 65% from 60.8–69.3% to 58.7–71.9%. The lead over EmbeddingGemma 2 remains positive (7.8–12.2 percentage points).
-
-![Two dot plots of differences with 95% intervals. Top, predicting human guesses: C1, C4 and C8 lie above zero and C2 includes zero. Bottom, clues for guessers never trained with: only C3 lies above zero, C10's population comparison includes zero, and C6, C7, C10's listener and C4 lie below zero.](figures/findings.svg)
-
-*Differences from each experiment's baseline, with 95% intervals. Every giving comparison uses model guessers. C7's training collapsed. The table below adds the C13 replay.*
 
 ## Rules as modeled
 
@@ -48,128 +55,52 @@ The same risky clue improves your chance of winning in the first position and re
 
 ## Results
 
-Guessing results are shares of turns where the guess is the person's word. Giving results are points per turn under the reward and penalties above. Differences are paired by turn or board. "Exact" means computed exactly for the modeled guessers, with no sampling of their picks.
+The [experiment index](results/README.md) leads to each run, its plan and the full comparisons. Four results set the limits of the opening story.
 
-| Question | Result (95% interval) | How it is known | Detail |
-|---|---|---|---|
-| Best untrained predictor of human guesses | EmbeddingGemma 2 0.548, potion 0.544; no detectable difference, 0.004 (−0.038 to 0.046) | computed exactly on 551 test turns in 68 games, 10,000 resamples of games; plan C1, use 1 of these turns | [c1](results/c1.md) |
-| Linear map on potion's clue vectors | +0.088 (0.063 to 0.114), to 0.632 | same; five training seeds; plan C1 | [c1](results/c1.md) |
-| LoRA on Qwen3-Embedding-0.6B, minus the potion map | −0.007 (−0.041 to 0.028), no detectable difference | same; three seeds; plan C2, use 2 | [c2](results/c2.md) |
-| gpt-oss-120b as guesser, minus EmbeddingGemma 2 | +0.102 (0.071 to 0.135) | same; one reply per prompt; plan C4, use 3 | [c4](results/c4.md) |
-| Teacher's labels added to the human turns | +0.033 (0.009 to 0.059), to 0.659; 0.005 to 0.062 with seeds resampled | same; three seeds per arm; plan C8, use 4 | [c8](results/c8.md) |
-| Clue value kept with another model's guesser | 57% to 73% | exact, 200 boards, eight models; exploratory, no interval | [crossplay](results/crossplay.md) |
-| Population training minus self-play, held-out embedding guesser | +0.31 (0.26 to 0.36) | exact, 200 boards, 70 runs; stratified bootstrap; plan C3 | [c3](results/c3.md) |
-| Population training minus the count-1 rule | +0.009 (−0.016 to 0.034), no detectable difference | same boards and bootstrap, 14 tasks; exploratory | [c3](results/c3.md) |
-| Population training with GPT and Llama guessing | −0.170 (−0.275 to −0.059) against self-play, +0.116 (0.066 to 0.170) against count-1 | 375 complete boards, two tasks, five training seeds each, Holm over two tests | [C13 replay](results/archived-followups.md#c13-who-is-guessing) |
-| Population giver's clues that break the printed rule | potion 16.6% (11.6% to 21.9%), self-play 3.5% (1.0% to 6.0%) | checked by `legality.py`, intervals over boards; exploratory | [legality](results/diagnostics/legality.md) |
-| Population minus self-play, competition score (turns, lower is better) | +1.24 (0.48 to 2.00) | simulated, 200 boards, one training seed; exploratory | [bench](results/bench.md) |
-| Language-model giver minus the embedding giver | −0.304 (−0.460 to −0.166) | exact under seven unseen embedding guessers, 200 boards; plan C4 | [c4](results/c4.md) |
-| Language model choosing among 120 listed actions, minus first choice | −0.059 (−0.116 to −0.005); fallback on 57% of boards | same, 200 boards; plan C6 | [c6](results/c6.md) |
-| gpt-oss-120b as listener, minus first choice | −0.151 (−0.204 to −0.099) | exact, 300 boards; Holm over four tests; plan C10 | [c10](results/c10.md) |
-| Population pick minus first choice, two language-model guessers | −0.020 (−0.096 to 0.055), no detectable difference | played out once per clue, 998 boards; Holm over two tests; plan C11 | [c11](results/c11.md) |
-| GRPO-trained Qwen3.5-2B minus the feature policy | −0.107 (−0.162 to −0.057); a collapsed run | exact, 200 boards, three seed pairs; plan C7 | [c7](results/c7.md) |
-| A higher assassin cost never raises the largest best count | holds | proved | [mathematics](results/mathematics.md) |
-| Can asking for more words help after the value drops? | No for a fixed clue and one Luce guesser with fixed weights and costs | proof and a counterexample for two guessers averaged together | [single peak](results/single-peak.md) |
+- **Training against several word-vector partners beats self-play by 0.31 points per turn** (95% interval 0.26 to 0.36). [C3](results/c3.md) used 200 boards and 70 runs.
+- **It beats the one-word rule by just 0.009** (−0.016 to 0.034). This exploratory check used the same boards across 14 tasks.
+- **With GPT and Llama guessing, it loses 0.170** (−0.275 to −0.059). The [C13 replay](results/archived-followups.md#c13-who-is-guessing) covers 375 boards and two tasks.
+- **Against the competition bots, it takes 1.24 more turns to finish** (0.48 to 2.00). The [competition check](results/bench.md) used 200 boards and one training seed, also exploratory.
+
+Differences are paired by board. The first two use exact expected scores for the modeled guessers. The last two play the clues out. None measures how much training would help a human partner.
 
 ## How the results are checked
 
 C1, C2, C4 and C8 used the same human test turns in sequence. The C4 result helped choose the teacher for C8 ([record of test uses](../experiments/METHOD.md)). Cultural Codes is public on GitHub. We don't know whether gpt-oss-120b saw it during training.
 
-- The tests check the exact turn odds of `luce.py` against a sum over every ordered sequence of picks and against 100,000 simulated turns. They check the bootstrap over games against an exact enumeration of every resample of three and four games (`stats.py`, and `c7.interval` for C7).
-- `python -m codenames.split --check` rebuilds the split by game from the download and compares it with `splits.json`.
-- One C3 run, repeated off the runner, chose the same actions on every board, with values within 1.4e-5 of the runner's. Vectors computed from an empty cache reproduce every best-template number of [guessers.md](results/guessers.md) and every number of C1. `calibrate.json` and `senses.json` were regenerated from such vectors on 2026-11-20, after five cells off the best templates had moved by 0.3 to 2.3 points. A test checks that `cautious.py` writes the committed `c3-cautious.json`.
-- Summaries copied from the private run store are checked against SHA-256 digests. Experiments C1 to C11 follow plans in `experiments/plans/`, merged before their runs.
-- Kim et al. (2019) found that a giver always wins with its own guesser and often loses with another. Here the first holds by construction of the threshold giver, so only the drop for mixed pairs is a comparison with their result, and it is reproduced with current models.
-
-CI runs the tests; runs that need models, GPUs or paid calls do not run in CI.
+Tests compare the exact turn odds with enumeration and simulation, and the bootstrap with every resample of small datasets. [Reproduction checks](results/README.md#reproduction-checks) record what was rerun and how closely it agreed. Paid calls and model training are outside CI.
 
 ## Which models predict human guesses?
 
-The test turns come from Cultural Codes, split so that no game has turns on both sides (plan C1). The published split puts turns of 165 games in more than one file. The map's gain holds at the same size on the new split. Instruction prefixes help the instruction-trained models a little and ruin the others. The published-split column has no intervals here; [guessers.md](results/guessers.md) gives them. Detail: [c1.md](results/c1.md).
-
-| Model | Split by game: same word (95% interval) | Published split |
-|---|---|---|
-| EmbeddingGemma 2 | 0.548 (0.501 to 0.595) | 0.607 |
-| potion-base-8M | 0.544 (0.498 to 0.593) | 0.580 |
-| Qwen3-Embedding-0.6B | 0.434 (0.391 to 0.475) | 0.495 |
-| EAT counts | 0.309 (0.273 to 0.345) | 0.305 |
-| potion + map | 0.632 (0.589 to 0.675) | 0.662 (one seed) |
+A linear map trained on potion's vectors raises agreement from 54.4% to 63.2%. Its gain is 8.8 percentage points (95% interval 6.3 to 11.4), across five training seeds. [C1](results/c1.md) separates the games into training and test sets. The published split scattered 165 games across files. Players still overlap in our split, as described above. [All models and instruction prefixes](results/guessers.md) use the published split.
 
 ## What is a clue worth to a guesser on another model?
 
-On each of 200 random boards, each giver picks the clue and count with the highest expected value under its own guesser. With another model as guesser, every giver loses 0.5 to 0.9 words per clue. EmbeddingGemma 2 loses least, keeping 73%. In whole games, mixed pairs win 10 to 42 of 50. Detail: [crossplay.md](results/crossplay.md).
-
-![A heat map of expected team words per clue, givers in rows and guessers in columns. The diagonal cells, 1.79 to 2.13, are the darkest; off-diagonal cells run from 0.95 to 1.58, and the EAT-counts column from 0.78 to 0.96.](figures/crossplay.svg)
-
-*Expected team words found per clue. Along a row, the outlined cell is what the giver expects and the rest is what it gets.*
+On 200 random boards, changing to another word-vector guesser costs every giver 0.5 to 0.9 team words per clue. EmbeddingGemma 2 loses least, keeping 73%. In whole games, mixed pairs win 10 to 42 of 50. The [cross-play report](results/crossplay.md) compares every pair and explains why winning with a copy of yourself holds by construction for the threshold giver.
 
 ## Does training on human guesses help?
 
-Training improves agreement with human picks. The giving test below found no improvement in clue value. LoRA shows no detectable difference from the potion map (plan C2), for one configuration: a learning rate at the top of its grid, one epoch, and 7 negatives per item against the map's 24. The teacher's labels raise the LoRA student by 3.3 points, to no detectable difference from the teacher (plan C8). As a giver, the tuned Qwen3 differs from the untrained one by −0.035 to 0.043 words per clue, every interval including 0. Detail: [c2.md](results/c2.md), [c8.md](results/c8.md).
-
-| Arm | Training rows | Same word as the person (95% interval) |
-|---|---|---|
-| Qwen3 0.6B + LoRA, human only | 4,820 | 0.626 (0.585 to 0.666) |
-| human plus teacher | 23,496 | 0.659 (0.615 to 0.702) |
-| teacher only | 18,676 | 0.622 (0.578 to 0.665) |
-| gpt-oss-120b, the teacher (C4) | | 0.650 (0.608 to 0.693) |
+Training raises agreement with people's picks. It has not shown the same gain in giving clues. The tuned Qwen3 giver differs from its untrained version by −0.035 to 0.043 words per clue across comparisons, with every interval including zero. [C2](results/c2.md) compares LoRA with the potion map in one untuned configuration. [C8](results/c8.md) adds a teacher's labels and tests whether the student improves.
 
 ## Do language models guess or give better than embeddings?
 
-Two of the four models match human picks more often than the untrained embedding model; the other two show no detectable difference (plan C4). All four score lower as givers against the embedding guessers. Four open-weight models were asked once per board at temperature 0. The prompt states the clue rule only in part and gives no retry; Qwen3-32B runs with thinking off and gpt-oss-120b at low reasoning effort. About half of two models' clues broke the substring rule and fell back to the embedding giver's one-word clue; where their clue passed that filter, they trail by more. Language-model guessers, too, do best with the embedding giver's clues. Detail: [c4.md](results/c4.md).
-
-| Giver | Turn value (95% interval) | Minus the embedding giver |
-|---|---|---|
-| EmbeddingGemma 2, expected value | 0.706 (0.636 to 0.774) | |
-| DeepSeek-V3.2 (selected) | 0.402 (0.263 to 0.515) | −0.304 (−0.460 to −0.166) |
-| gpt-oss-120b | 0.198 (0.102 to 0.287) | −0.508 (−0.616 to −0.401) |
+In [C4](results/c4.md), two of four language models predict human picks more often than the untrained embedding model. All four score lower when giving clues to embedding guessers. Each got a fixed prompt, one reply per board and no retry. The prompt stated only part of the clue rule. About half of two models' clues failed the substring check and fell back to a one-word clue. Those conditions limit the comparison.
 
 ## Does a giver trained against a population do better with strangers?
 
-With embedding strangers it does, and a count of one accounts for nearly all of it (plan C3). `rl.py` trains a policy over 30 shortlisted clues times counts 1 to 4, with seven features from the giver's own model. Each of two givers, potion and Qwen3, was trained seven times, each time holding out another model, with five seeds: 70 runs. Population play weights most the margin between team and other words and asks for fewer words. A rule with no training that always asks for one word, added after a review, scores within 0.034 of the trained policy. [c3.md](results/c3.md) has the checks against the printed clue rule and the competition score.
-
-![For each of 14 tasks, a hollow dot for self-play and a filled dot for population training on a scale of expected turn value from 0 to 1; the filled dot is to the right in every row.](figures/population.svg)
-
-*Held-out guesser's value per task, mean of five seeds and 200 boards. Every filled dot is right of its hollow one.*
-
-| Measure | Value (95% interval) |
-|---|---|
-| Held-out guesser, population minus self-play | 0.31 (0.26 to 0.36) |
-| Held-out guesser, count-1 rule minus self-play (exploratory) | 0.30 (0.24 to 0.36) |
-| EAT guesser, population minus self-play | 0.39 (0.31 to 0.46) |
-| Own model, population minus self-play | −0.50 (−0.53 to −0.46) |
+The gain in the opening comes from two givers, seven held-out word-vector partners and five training seeds, or 70 runs. But potion's trained giver broke the printed clue rule on 16.6% of boards, against 3.5% for self-play. [C3](results/c3.md) includes the one-word rule, the [legality check](results/diagnostics/legality.md) and the cost of finding fewer words with its own partner. The stricter filter and the competition score both change what the gain means.
 
 ## Can a language model choose well among shortlisted clues?
 
-No tested model has a higher mean score in these runs (plans C6 and C7). The EmbeddingGemma 2 giver proposes 30 clues passing the substring filter, with counts 1 to 4, and six hosted models choose one of the 120 actions. The best action in each list is worth 0.444 more than the giver's first choice, yet no model scored above the first choice. With thinking off and a 64-token cap, the selected model gave 114 invalid replies on 200 boards, including 84 cut short. Those replies fall back to the baseline. The remaining 86 choices lose 0.136 points per turn on average, accounting for the whole loss. The cap limits what this run tests, but its effect on an uncapped chooser is unknown. Detail in [c6.md](results/c6.md).
-
-| C6 chooser, scored by seven unseen embedding guessers | Turn value | Minus the first choice |
-|---|---|---|
-| Qwen3.8-27B (selected) | 0.640 (0.566 to 0.712) | −0.059 (−0.116 to −0.005) |
-
-C7 trained Qwen3.5-2B by GRPO to choose. Within about 20 steps it settled on the first listed clue with count 1, the answer that the pilot had already shown, and from then on most steps had a gradient of 0. Detail: [c7.md](results/c7.md).
-
-| C7 giver, scored by three guessers it did not train with | Turn value | Minus the feature policy |
-|---|---|---|
-| Qwen3.5-2B after GRPO | 0.837 | −0.107 (−0.162 to −0.057) |
+The shortlist contains 120 actions. In [C6](results/c6.md), Qwen3.8-27B loses 0.059 points per turn against the first choice (95% interval −0.116 to −0.005). Its 114 invalid replies on 200 boards fall back to that first choice. All the loss comes from its 86 valid choices. A larger reply budget remains untested. [C7](results/c7.md) records a training run that collapsed to selecting the first clue for one word.
 
 ## Does a language model help as the listener inside the giver?
 
-In plan C10, adding gpt-oss-120b lowers the score against the embedding guessers. It guesses on each of the giver's 10 best clues, and the giver gives the action worth most under those guesses. Mixed into a population of six embedding guessers, it adds no detectable value. Detail: [c10.md](results/c10.md).
-
-| Hypothesis | Difference (95% interval) | Holm |
-|---|---|---|
-| Listener minus first choice, strangers | −0.151 (−0.204 to −0.099) | rejects 0 |
-| Listener and population minus population, strangers | −0.017 (−0.034 to 0.001) | does not reject |
+In [C10](results/c10.md), gpt-oss-120b guesses on the giver's ten best clues and the giver chooses using those replies. Against embedding guessers the change loses 0.151 points per turn (95% interval −0.204 to −0.099). Adding it to six embedding listeners changes their score by −0.017 (−0.034 to 0.001).
 
 ## Does the population pick's lead hold with language-model guessers?
 
-On the 998 boards where both models answered both clues, the population pick P scored 0.020 below the giver’s first choice F. The interval allows a small lead either way. The held-out embedding guesser, potion, scored 0.222 higher with P on those same boards. Potion’s willingness to guess was fitted to human first picks. The two language models each answered once per clue. On the 40 pilot boards chosen because the clues differ, P scored 0.200 below F with those models (interval −0.425 to +0.025). People have yet to play the pilot. [Scores and replay](results/c11.md).
-
-| Hypothesis (Holm over both) | Difference (95% interval) | Holm |
-|---|---|---|
-| H-A1: P − F, mean of the two language models | −0.020 (−0.096 to 0.055) | does not reject |
-| H-A2: H-A1's difference minus P − F under potion | −0.242 (−0.324 to −0.160) | rejects 0 |
+In [C11](results/c11.md), an untrained giver averages several models' preferences. On 998 boards, its clues score 0.020 below the original giver's first choice with two language models (95% interval −0.096 to 0.055). The embedding guesser prefers those same clues by 0.222 points. The 40 boards selected for a human pilot still await human guesses. This averages models' preferences directly, whereas C3 trained a policy against them.
 
 ## The best count
 
@@ -179,24 +110,22 @@ As the assassin’s cost rises, the largest optimal count can only stay put or f
 
 The official word lists belong to Czech Games Edition and are not committed. `bench_data.py` downloads the AI competition framework's copy to rebuild that framework's published boards ([bench.md](results/bench.md)); no file here records those words, and no other result uses them. `words.txt` holds 400 WordNet nouns chosen by `make_words.py`, and clues come from the 12,000 most frequent words in wordfreq 3.1.1 ([results/README.md](results/README.md)).
 
-| Source | What | License | Committed |
-|---|---|---|---|
-| Princeton WordNet 3.0 | board words, clue filter | Princeton license, in [WORDNET-LICENSE](WORDNET-LICENSE) | `words.txt` and the notice |
-| wordfreq 3.1.1 | word frequencies | code Apache 2.0, data CC BY-SA 4.0 | no; a package |
-| Cultural Codes (Shaikh et al. 2023) | 6,088 Codenames Duet guesses with clue and board | none in the repository; the paper says CC BY-SA 4.0 is planned | no |
-| Edinburgh Associative Thesaurus | first responses to 8,400 cues, 1968 to 1971 | UK Open Government Licence, as stated by the JSON port; not checked at the source | no |
-| SWOW-EN18, USF norms | word associations | CC BY-NC-ND 3.0; no license stated | no; loaders only |
-| Eight embedding models | potion, wordllama, granite, bge, Qwen3, two harrier, EmbeddingGemma 2 | MIT or Apache 2.0 | no |
+- **WordNet 3.0** supplies board words and the clue filter. Its Princeton license is in [WORDNET-LICENSE](WORDNET-LICENSE). Only `words.txt` and the notice are committed.
+- **wordfreq 3.1.1** supplies word frequencies as a package. Its code is Apache 2.0 and its data CC BY-SA 4.0.
+- **Cultural Codes** supplies 6,088 Duet guesses with clue and board. The repository has no license. Shaikh et al. (2023) say CC BY-SA 4.0 is planned. The data stay outside Git.
+- **Edinburgh Associative Thesaurus** supplies first responses to 8,400 cues, collected from 1968 to 1971. The JSON port states the UK Open Government Licence. That was not checked at the source. The data stay outside Git.
+- **SWOW-EN18 and USF norms** have loaders only. SWOW is CC BY-NC-ND 3.0. USF states no license. Neither dataset is committed.
+- **The eight embedding models** are potion, wordllama, granite, bge, Qwen3, two harrier models and EmbeddingGemma 2. Their weights have MIT or Apache 2.0 licenses and stay outside Git.
 
 Only Cultural Codes and EAT are used in the numbers above. Prompts, replies, adapters and the teacher's labels are kept privately.
 
 ## Related work
 
-- Summerville et al. (2019) set up the Codenames AI competition. Kim et al. (2019) compared word2vec and GloVe codemasters with word2vec, GloVe and WordNet guessers in it, and found that twin pairs always win; they left WordNet codemasters out of the tournament. Jaramillo et al. (2020) found the same drop for mixed pairs.
-- Koyyalagunta et al. (2021) generate clues from BabelNet and several embeddings and evaluate them with people. Archibald and Brosnahan (2024) build a giver that adapts to its teammate. Bills, Archibald and Blaylock (AAAI 2025) infer the partner's embedding by Bayesian updating; the ensemble giver here is the version without updating.
-- Shaikh et al. (2023) collected Cultural Codes. White, Pandey and Pan (2024) trained a linear map on GloVe from it. They write that the players differ between training and test data; the published files do not have that property, though they do keep each clue giver in one split, as Shaikh et al. describe.
-- Stephenson, Sidji and Ronval (2024) and Hakimov, Pfennigschmidt and Schlangen (2025) use Codenames to benchmark language models. Stephenson et al. report that language-model agents work with a wider range of teammates than agents built on word vectors; their teammates were other language models, not embedding guessers as in C4. Deshpande et al. (2026) train Qwen3 on Codenames with verifiable rewards, in a game with no neutral words or assassin; their clue reward, carried over to this game, scores no better than the untrained start with held-out guessers.
-- Hu et al. (2020) show that agents trained only with themselves form conventions that strangers do not share. Strouse et al. (2021, Fictitious Co-Play) train against a population and test with held-out partners, the design of C3. Agarwal et al. (2021) recommend the stratified bootstrap that plan C3 uses.
+[The bibliography](results/README.md#related-work-in-full) traces the competition, studies with human partners and adaptation to a teammate. Three comparisons need care.
+
+- Kim et al. (2019) found mixed pairs weaker than matched pairs. Here a threshold giver always wins with its own guesser by construction. Only the drop with a different partner tests their finding.
+- White, Pandey and Pan (2024) describe players separated between training and test data. The published files separate clue givers, but some guessers appear in both. The [split check](results/c1.md) follows the players through the files.
+- Stephenson et al. (2024) pair language models with other language models. Our C4 givers play with embedding guessers. Deshpande et al. (2026) omit neutral words and the assassin. Transferring their reward to this game changes the risks.
 
 ## Open questions
 
@@ -244,29 +173,8 @@ uv run python -m codenames.figures                # the figures in figures/
 
 `git restore --worktree` writes the vector files without adding them to the index, and git ignores `codenames/vectors/`.
 
-Every `fetch` checks cached bytes before returning them. Raw files must match their pinned SHA-256 hashes. For ZIP and tar sources, it retains the download as `.source.zip` or `.source.tgz`, checks its pinned hash and compares each extracted file with the archive. This adds the compressed downloads to the cache. An older cache containing only extracted files downloads its source once for this check. Valid caches then work offline. A mismatch stops with the affected path and leaves the existing files in place.
+Downloads verify their pinned hashes and extracted contents. [Cache checks](results/README.md#cache-checks) explain offline use and failures.
 
 ## Files
 
-Many modules are named after the plan they serve, because the plans in `experiments/plans/` name them and are not edited after their runs. This index says what each does.
-
-| Modules | What | Plan or note |
-|---|---|---|
-| `game.py`, `luce.py`, `players.py` | rules and game loop; exact turn odds; givers and guessers | |
-| `words.py`, `make_words.py`, `words.txt`, `legality.py` | board words, clue words, the substring clue rule; the stricter check of forms and compounds | |
-| `embed.py`, `fetch.py`, `norms.py` | models and vectors; downloads pinned by SHA-256; human data | |
-| `evaluate.py`, `senses.py`, `study.py`, `train.py` | guessers on the published split, cross-play, whole games, linear maps | [guessers](results/guessers.md), [crossplay](results/crossplay.md) |
-| `split.py`, `splits.json`, `stats.py`, `c1.py`, `heldout.py` | splits by game and player; the bootstrap over games | C1 |
-| `calibration.py` | calibration of the guessers and agreement between people | [guesser-calibration](results/guesser-calibration.md) |
-| `lora.py`, `c2.py` | LoRA fine-tuning, its GPU job and its analysis | C2 |
-| `rl.py`, `c3.py`, `cautious.py` | the policy-gradient giver; plan C3's runs and analysis; the count-1 rule | C3 |
-| `llm.py`, `hosted.py`, `providers.py`, `c4.py`, `c4score.py` | language-model prompts and parsing; calls with a cost meter; provider pinning; C4's jobs and scoring | C4 |
-| `actions.py`, `rerank.py`, `c6score.py` | the 120 legal actions; language models choosing among them; scoring | C6 |
-| `rlvr.py`, `c7.py` | the GRPO job; its tables, the feature policy and the analysis | C7 |
-| `distill.py`, `c8.py` | the teacher's labels on resampled boards; the analysis | C8 |
-| `listen.py`, `c10score.py` | the listener inside the giver; scoring | C10 |
-| `c11.py`, `human_pilot.py` | C11's lists, guesses and tests; the page for the pilot with people | C11 |
-| `bench.py`, `bench_data.py`, `bench_play.py` | the AI competition framework's bots, replayed and played | [bench](results/bench.md) |
-| `diagnose.py`, `diagnose_c3.py`, `diagnose_records.py` | per-board records, case files, slices and the legality check of every arm | [diagnostics](results/diagnostics/) |
-| `figures.py`, `figures/` | this README's figures; a test checks they are current | |
-| `results/` | every number in JSON, and the notes behind each section | [index](results/README.md) |
+Start with [game.py](game.py) for the rules and [luce.py](luce.py) for exact turn odds. [The module index](results/README.md#files-in-detail) maps each experiment to its implementation. Plans in [experiments/plans](../experiments/plans/) keep the original module names so the recorded commands remain usable.

@@ -13,7 +13,6 @@ from html import escape
 from pathlib import Path
 
 from codenames.game import deal
-from codenames.luce import ASSASSIN, NEUTRAL, OPPONENT, TEAM
 from codenames.words import board_words
 
 HERE = Path(__file__).parent
@@ -70,37 +69,28 @@ def load(name: str) -> dict:
 
 # The board
 
-KIND_STYLE = {  # fill, text color, label
-    TEAM: (BLUE, "#ffffff", "team"),
-    OPPONENT: (ORANGE, "#ffffff", "opponent"),
-    NEUTRAL: ("#ebe7dc", INK, "neutral"),
-    ASSASSIN: ("#2b2b2b", "#ffffff", "assassin"),
-}
 
-
-def board(seed: int = 0) -> str:
-    b = deal(board_words(), random.Random(seed))
-    w, h, gap, left, top = 148, 58, 6, 10, 10
-    svg = Svg(
-        5 * (w + gap) + 2 * left - gap,
-        5 * (h + gap) + top + 44,
-        "A Codenames board dealt from this folder's word list",
-        f"25 WordNet nouns from words.txt dealt by game.deal with seed {seed}: 9 team words, "
-        "8 opponent words, 7 neutral words and the assassin, each cell labeled with its kind.",
-    )
-    for i, (word, kind) in enumerate(zip(b.words, b.kinds, strict=True)):
-        fill, color, label = KIND_STYLE[kind]
-        x, y = left + (i % 5) * (w + gap), top + (i // 5) * (h + gap)
-        svg.add("rect", x=x, y=y, width=w, height=h, rx=4, fill=fill)
-        svg.text(x + w / 2, y + 33, word, 16, fill=color, text_anchor="middle", font_weight="bold")
-        svg.text(x + w - 6, y + h - 6, label, 9, fill=color, text_anchor="end")
-    y = top + 5 * (h + gap) + 18
-    x = left
-    for kind, n in ((TEAM, 9), (OPPONENT, 8), (NEUTRAL, 7), (ASSASSIN, 1)):
-        fill, _, label = KIND_STYLE[kind]
-        svg.add("rect", x=x, y=y - 11, width=14, height=14, rx=2, fill=fill, stroke=MUTED)
-        svg.text(x + 20, y, f"{label} ({n})", 13, fill=MUTED)
-        x += 150
+def board(seed: int = 9004) -> str:
+    """The guesser's view of the sixteenth board in the C10 replay."""
+    rng = random.Random(seed)
+    words = board_words()
+    for _ in range(16):
+        b = deal(words, rng)
+    width, height = 104, 55
+    svg = Svg(5 * width, 5 * height, "Codenames, planetary for three", ", ".join(b.words))
+    for i, word in enumerate(b.words):
+        x, y = (i % 5) * width, (i // 5) * height
+        svg.add(
+            "rect",
+            x=x + 2,
+            y=y + 2,
+            width=width - 4,
+            height=height - 4,
+            rx=4,
+            fill="#f8f6f1",
+            stroke="#c7c1b5",
+        )
+        svg.text(x + width / 2, y + 7 + height / 2, word, 20, text_anchor="middle")
     return svg.render()
 
 

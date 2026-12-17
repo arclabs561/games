@@ -265,9 +265,10 @@ def test_readme_example_matches_the_named_guessers_test_hits():
         if model == "gpt-oss-120b" and split == "test"
     ]
     assert hits[0] == "0" and hits.count("1") == 358 and len(hits) == 551
-    opening = (folder / "README.md").read_text().split("![", 1)[0]
-    assert "The model missed." in opening
+    opening = (folder / "README.md").read_text().split("\n## ", 1)[0]
+    example = next(p for p in opening.split("\n\n") if "[first test turn]" in p)
+    assert "The model missed." in example
     assert (
         f"Across {len(hits)} turns where a person picked one word, gpt-oss-120b matched them {hits.count('1')} times"
-        in opening
+        in example
     )
