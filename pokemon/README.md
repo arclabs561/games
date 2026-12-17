@@ -68,7 +68,7 @@ That scoring choice changes the answer without changing the candidates. Empoleon
 
 ## Does the equilibrium predict what people play?
 
-On Smogon's Gen 9 OU ladder, counting the available Pokémon and forms of each typing ranks usage better. Plan P1 compared two rankings separately over the same 147 typings, pooling twelve months. The equilibrium assigns weight 0 to 126 typings, including Fighting/Ground, the most used. Whether its weights add information to the count would take a joint model. [Study](results/usage-test.md) and [full results](results/p1.md).
+On Smogon's Gen 9 OU ladder, counting the available Pokémon and forms of each typing ranks usage better. Plan P1 compared two rankings separately over the same 147 typings, pooling twelve months. The equilibrium assigns weight 0 to 126 typings, including Fighting/Ground, the most used. The other 21 typings account for 11.0% of available Pokémon and forms but 20.3% of usage. The model picks out a group used disproportionately often while ranking individual typings poorly. This secondary comparison leaves open whether the weights add information beyond the count. [Study](results/usage-test.md) and [full results](results/p1.md).
 
 | Correlation with usage share, over 147 typings | ρ | 95% interval |
 |---|---|---|

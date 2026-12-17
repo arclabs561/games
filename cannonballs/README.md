@@ -18,12 +18,14 @@ On a 4 by 11 base the layers hold 44, 30, 18 and 8 balls. On a 5 by 8 base they 
 
 Call that difference c. One more column on the base adds one column to each layer. Four layers gain 4 + 3 + 2 + 1 = 10 balls. Five gain 15. Start at c = 0 and the two totals are therefore 30 + 10c and 55 + 15c.
 
+**No single gap works for both.** Both totals are multiples of five. A square divisible by five is divisible by 25, since its side must be divisible by five. But the two totals add to 85 + 25c, ten more than a multiple of 25.
+
+Which gaps work for just one pile?
+
 - A square divisible by 10 has a side divisible by both 2 and 5. Write its side as 10s. Four layers work exactly when c = 10s² − 3 for a positive integer s.
 - For five layers the side must be 5t. Solving gives c = (5t² − 11)/3. This is a nonnegative integer exactly when t is at least 2 and is not divisible by 3, since squares leave remainder 0 or 1 modulo 3.
 
-The first choices, s = 1 and t = 2, give the two piles of 100. But **no gap works for both**. Equating the formulas gives 30s² + 2 = 5t². The left side leaves remainder 2 on division by 5, the right side 0.
-
-There is a shortcut if you only want to rule out a common gap. Both totals are multiples of five. A square divisible by five is divisible by 25, since its side must be divisible by five. But the two totals add to 85 + 25c, ten more than a multiple of 25.
+The first choices, s = 1 and t = 2, give the two piles of 100.
 
 A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. Allowing *any* length makes 7/12 of all short sides work in the long run. Fixing the gap asks a different question.
 

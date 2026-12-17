@@ -2,6 +2,8 @@
 
 Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the pile? Give yourself `J 2 4 6 7` and your opponent `2 3 5 J`, top card first. You lead. Slap every pair or sandwich, and put a captured pile under your hand in the order its cards were played. The first sandwich is `2 4 2`. Either of you can take it. Neither of you can ever win the game under the rules below. [Pause at that sandwich](nine-cards.md) and check the two choices. Whether a full deck can get stuck this way is open.
 
+Who wins the slaps still matters. Give every slap to the player with fewer cards in hand and the next one comes 35 cards later. Give it to the player with more and the gap is 57. The players exchange roles each time, so **each wins half the slaps either way**. Their win shares alone cannot tell you the pace of this game.
+
 [Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf)
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)

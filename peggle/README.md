@@ -20,7 +20,9 @@ What if you keep playing until one of you is 95% sure? Between two evenly matche
 
 The two opening percentages answer different questions. The first is a posterior probability after a fixed record, under a chosen prior. The second fixes equal players and asks how often repeated checking produces a confident verdict. It is not the probability that a particular player's verdict is wrong.
 
-The Bayes factor guarantee also depends on how the next game is arranged. If the winner starts next and the starter wins with chance 0.6, its false-verdict rate by 100 games exceeds one in ten, even between equal players. Choose the board and characters, then toss a fresh fair coin for who starts. If the starting advantage applies equally to either player, each has a half chance conditional on all past results. That restores the guarantee even when the advantage changes from duel to duel. The paper proves the cancellation and gives the exact counts below. Actual Peggle advantages still need recorded duels.
+**Who starts the next duel?** Choose the board and characters, then toss a fresh fair coin. Even if the starter wins 60% of the time, each equally skilled player now has half of 60% plus half of 40%, or 50%. The cancellation works after any history of results, even when the advantage varies by board, provided it applies equally to both players.
+
+Let the winner start next instead. With that same 60% advantage, a winning streak makes another win more likely. The paper’s Bayes factor test now gives a false verdict by game 100 more than one time in ten. The 60% is hypothetical. Measuring a starting advantage would take recorded duels.
 
 ## Rules as modeled
 
