@@ -58,9 +58,9 @@
   align(center + horizon, text(weight: "bold", size: side * 0.64, fill: if live { white } else { blue }, c)))
 
 #heading(outlined: false, text(size: if phone { 33pt } else { 38pt })[One word, #if phone { linebreak() }two ways]) <contents>
-#text(size: 15pt, style: "italic")[Six problems from seven notebooks]
+#text(size: 15pt, style: "italic")[What changes when you count it differently?]
 #v(if phone { 9pt } else { 16pt })
-#diagram("The same three dice spell TEA and EAT.", grid(columns: 7, column-gutter: 4pt, align: horizon,
+#diagram("TEA and EAT use the same letters in a different order.", grid(columns: 7, column-gutter: 4pt, align: horizon,
   die("T"), die("E"), die("A"), box(width: 22pt, align(center)[→]), die("E", live: false),
   die("A", live: false), die("T", live: false)))
 #v(if phone { 12pt } else { 22pt })
@@ -167,9 +167,17 @@ That settles all #P.typings typings for this test. To pick a team, you’d still
 
 #start(3)
 #let S = json("/maps/results/shelf-distance.json")
-Three books have black, midnight blue and dark slate gray spines. Put them in a row so the two changes of color add up to as little as possible.
+Arrange black, midnight blue and dark slate gray books to minimize the sum of the two color changes. *Which book goes in the middle?*
 
-There are three pairs of books. Only two pairs will touch. Find the pair with the biggest difference and *put those two at the ends*.
+Here are the distances on two color scales. Try each column separately.
+#let distances = S.three_books.distances
+#figure(table(columns: 3, inset: (x: 3pt, y: 3pt),
+  table.header([Pair], [Oklab], [CIEDE2000]), rule,
+  ..((0,1,"Black, blue"),(0,2,"Black, gray"),(1,2,"Blue, gray")).map(((a, b, label)) =>
+    (label, rounded(distances.Oklab.at(a).at(b), n: 3),
+     rounded(distances.CIEDE2000.at(a).at(b), n: 2))).flatten(), rule))
+
+Only two of the three pairs touch. To leave out the largest distance, put that pair at the ends.
 
 #let spine(c) = box(width: 24pt, height: 58pt, radius: 1.7pt,
   fill: ("black": black, "midnightblue": rgb("#191970"), "darkslategray": rgb("#2f4f4f")).at(c),
@@ -178,9 +186,7 @@ There are three pairs of books. Only two pairs will touch. Find the pair with th
 #diagram("Oklab puts midnight blue between black and gray. CIEDE2000 puts gray in the middle.",
   grid(columns: 2, column-gutter: 34pt, row-gutter: 8pt, align: center,
     shelf("Oklab"), shelf("CIEDE2000"), [Oklab], [CIEDE2000]))
-Two ways of measuring color disagree. In Oklab, gray is farther from black than blue is. In CIEDE2000, black and blue are the most distant pair.
-
-So even with three books, you need to know what counts as a big change.
+Oklab puts blue in the middle. On the other scale, black and blue are just far enough apart to put gray between them.
 
 #next(3, "One bad neighbor")
 Now use all #S.colors distinct named CSS colors and stick to Oklab. Would the row with the smallest total change also have the smallest worst jump?
@@ -191,9 +197,9 @@ Now use all #S.colors distinct named CSS colors and stick to Oklab. Would the ro
   [Shortest route], strong(rounded(best.total, n: 3)), rounded(best.largest, n: 3),
   [Self-organizing map], rounded(som.total, n: 3), strong(rounded(som.largest, n: 3)), rule))
 
-The second shelf comes from a self-organizing map, a line of points trained to follow the colors. It travels farther overall. Yet nobody can beat its worst jump.
+The second shelf comes from a self-organizing map, a line of points trained to follow the colors. Its worst jump is the smallest possible. *Can you prove that by looking at one book?*
 
-Find the black book. Even at an end, it needs one neighbor. Its unique closest neighbor is midnight blue, #rounded(S.three_books.distances.Oklab.first().at(1), n: 3) away. The second row never jumps farther than that.
+Black needs a neighbor even if you put it at an end. Its unique closest neighbor is midnight blue, #rounded(S.three_books.distances.Oklab.first().at(1), n: 3) away. The second row never jumps farther than that.
 
 *Black must go at an end* in every order that achieves this bound. Give it two neighbors and one has to be worse.
 
@@ -217,17 +223,15 @@ The three words stay put. From the upper dot the lower gap looks narrower. From 
 Why move? A common step before principal component analysis is to center the data. Here that puts the origin at the average position of all 400 words.
 
 #next(4, "How often does it matter?")
-The scores below are cosines. A larger number means a smaller angle with BORDER.
+A larger cosine means a smaller angle with BORDER.
 #figure(table(columns: 3, table.header([Viewpoint], [AREA], [AGENT]), rule,
   [Original origin], strong[0.136], [0.131],
   [Mean of the deck], [0.103], strong[0.126], rule))
-Across all choices of clue and board, shifting the origin changes *7.03%* of first picks. We can count them without dealing the boards.
+Moving the origin changes *7.03%* of first picks. We count all 400 clues and all boards of 25 other words equally, even if nobody would play them.
 
-For each of the 400 clues, deal 25 of the other 399 words. When do both rankings pick the same word? Suppose the clue is BORDER. Put AREA on the board and exclude every word ranked above AREA in *either* list.
+How often do both lists pick AREA for BORDER? Include AREA. Of the 398 other candidates, exclude the $m$ words that beat AREA in either list. Choose 24 of the remaining $398 - m$. Sum over possible winners to count each agreement once.
 
-BORDER and AREA leave 398 words. If the lists rule out $m$ of them, choose 24 from the remaining $398 - m$. Repeat for each possible winner. No board counts twice.
-
-Subtract the agreements from all possible deals. This gives equal weight to every clue and board, even ones a human would never play.
+*Can two different lists always agree?* Shuffle the last 24 words. Every board has at least one better word. Now swap places 375 and 376 in the original list. Exactly one board changes its answer. It holds the bottom 25 words.
 
 #start(5)
 Clauncher is a Water type. Which is closer to it in base stats, Squirtle or Chikorita? Squirtle is also Water. Chikorita is Grass.

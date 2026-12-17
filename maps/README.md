@@ -213,7 +213,7 @@ Uncentered SVD retains the original origin. Ordinary PCA centers first: subtract
 
 *The x-axis counts coordinate bits. Each projection uses k 32-bit coordinates. Each quantizer uses 256 codes of b bits. The dotted line marks 256 float16 coordinates per word.*
 
-The word table could be stored in fewer bits instead of fewer dimensions. How many bits per dimension keep the pick? Here the guesser keeps the clue's own vector and ranks the other words by their approximate squared distance to it. For unit vectors that ranking is the cosine ranking. The clues and boards are those above, and the share is again exact for each quantizer.
+How much does rounding the vectors change the pick? The guesser keeps the clue's own vector and ranks the other words by their approximate squared distance to it. For unit vectors that ranking is the cosine ranking. The clues and boards are those above, and the share is again exact for each quantizer. Keeping every exact clue vector would already retain the original word table, so the plot alone does not establish a storage saving.
 
 **Quantizers.**
 - **RaBitQ** (Gao and Long 2024 give the 1-bit version), as implemented in qntz, the Rust library with a Python binding at arclabs561/qntz (version 0.1.3 from PyPI). It applies a seeded random rotation, then codes each dimension in b bits. A few correction factors per word let it estimate the distance from an uncoded query.
@@ -237,6 +237,16 @@ Share of picks changed at each bit depth. The last column rounds after rotation.
 - **RaBitQ leads at every bit count**, by 2.5 to 11.5 points from 1 to 4 bits. Rotation alone does not account for it: rounding after a rotation matches plain rounding within 0.3 points. What remains is RaBitQ's per-word correction and its estimator. Which of the two matters was not tested.
 - **What is counted.** At five bits, the 256 codes take 1,280 bits per word and 4% of picks change. A working RaBitQ index also needs correction factors for each word, shared quantizer settings and an uncoded vector for the clue. The plot leaves those out.
 - **Not the same guesser.** The quantized guesser keeps the clue's own vector; the projected guesser has only projected vectors on both sides.
+
+**Would this save space for these 400 clues?** The original float16 coordinates occupy 400 × 256 × 2 = **204,800 bytes**. Five-bit codes occupy **64,000 bytes**. Keeping both takes **268,800 bytes** before adding correction factors and shared settings. Generating one clue vector when needed could avoid storing the full table, but the cost of the model or service that supplies it also belongs in that comparison. These counts describe uncompressed numeric payloads, excluding the word strings and working memory.
+
+**How much of each ranking can we forget?** Shuffle the last 24 words any way you like. Every board has 25 words, so at least one outranks all 24. Now swap the words in places 375 and 376. Exactly one board changes its answer, the board made of the bottom 25 words.
+
+In fact two rankings give the same answer on every board exactly when they agree through place 375. If they first differ there or earlier, at least 25 words remain after the common prefix. Deal both contenders and any 23 others from those remaining words. Each ranking picks its own contender.
+
+For each clue, store the first 375 word IDs in order, breaking ties by index. Scan until you find a word on the board. At nine bits per ID the table takes 400 × 375 × 9 / 8 = **168,750 bytes** packed, or **300,000 bytes** with ordinary 16-bit integers. The [test](../tests/test_maps_quantize.py) packs and recovers the lists. A scan may take 375 tries.
+
+That lookup table works only for the fixed vocabulary and ranking rule. It cannot score a new clue or recover a distance. The quantization experiment measures how approximate distances disturb choices. A claim about an efficient game implementation still needs a comparison of total storage and query time against this simpler option.
 
 ## Data
 
