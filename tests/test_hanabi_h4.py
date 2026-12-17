@@ -132,3 +132,39 @@ def test_committed_summary_agrees_with_its_matrices():
         assert diff == pytest.approx(means["0.05"] - means["0.01"], abs=1e-3)
         assert summary[mode]["replayed_in_rules_py"] == 16 * 16 * 2000
     assert summary["primary"]["cross 0.05 minus 0.01"]["interval"][0] > 0
+
+
+def test_partner_pool_changes_which_arm_scores_more():
+    summary = json.loads((h4.RESULTS / "h4.json").read_text())
+    result = h4.partner_comparison(summary)
+    ll, mixed, hh = (result[k] for k in ("low_with_low", "mixed", "high_with_high"))
+    assert mixed < ll < hh
+    q = result["high_partner_share_at_tie"]
+    assert 0.25 < q < 0.26
+    assert (1 - q) * ll + q * mixed == pytest.approx((1 - q) * mixed + q * hh)
+    # Every entry was rounded to three decimals. Even the extreme independent
+    # rounding errors keep the crossing between 25% and 26%.
+    from itertools import product
+
+    for dl, dm, dh in product((-0.0005, 0.0005), repeat=3):
+        low, other, high = ll + dl, mixed + dm, hh + dh
+        assert 0.25 < (low - other) / (low + high - 2 * other) < 0.26
+
+
+def test_partner_comparison_excludes_shared_seeds_and_balances_seats():
+    # Cross-arm indices have different order. Equal training seeds must still
+    # be excluded, including the deliberately high scores at those pairings.
+    matrix = np.full((4, 4), 100.0)
+    for i, j, a, b in ((0, 1, 4, 6), (2, 3, 8, 10), (0, 2, 0, 2), (1, 3, 2, 4)):
+        matrix[i, j], matrix[j, i] = a, b
+    summary = {
+        "arms": {"0.01": [0, 1], "0.05": [2, 3]},
+        "policies": [{"seed": s} for s in (1, 2, 2, 1)],
+        "greedy": {"matrix": matrix.tolist()},
+    }
+    assert h4.partner_comparison(summary) == {
+        "low_with_low": 5,
+        "mixed": 2,
+        "high_with_high": 9,
+        "high_partner_share_at_tie": 0.3,
+    }

@@ -2,6 +2,7 @@
 
     uv run python -m hanabi.h4 ceilings          # the open-game ceiling of each test deal
     uv run python -m hanabi.h4 check FILE SHA256 # a copied summary matches the job's digest
+    uv run python -m hanabi.h4 partners         # change the pool of possible partners
 
 `hanabi.ippo evaluate` calls `write_summary` at the end of its job. It replays every game
 in `rules.py`, which checks the score JaxMARL gave and gives the events (cards touched by
@@ -154,6 +155,38 @@ def point(x: np.ndarray) -> dict:
     return {
         "self": float(np.diag(per_pair).mean()),
         "cross": float(per_pair[cross_mask(n)].mean()),
+    }
+
+
+def partner_comparison(summary: dict, mode: str = "greedy") -> dict:
+    """Average both seats, excluding equal training seeds within and across arms.
+
+    These are descriptive averages of the saved, rounded matrix. The crossover
+    varies the probability of a partner from the high-entropy arm, choosing
+    uniformly among its seven eligible seeds. It is not a confidence interval.
+    """
+    matrix = np.asarray(summary[mode]["matrix"])
+    policies = summary["policies"]
+    low, high = (summary["arms"][a] for a in ("0.01", "0.05"))
+
+    def mean(first, second):
+        return float(
+            np.mean(
+                [
+                    (matrix[i, j] + matrix[j, i]) / 2
+                    for i in first
+                    for j in second
+                    if policies[i]["seed"] != policies[j]["seed"]
+                ]
+            )
+        )
+
+    ll, mixed, hh = mean(low, low), mean(low, high), mean(high, high)
+    return {
+        "low_with_low": ll,
+        "mixed": mixed,
+        "high_with_high": hh,
+        "high_partner_share_at_tie": (ll - mixed) / (ll + hh - 2 * mixed),
     }
 
 
@@ -402,6 +435,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ceilings")
+    sub.add_parser("partners")
     c = sub.add_parser("check")
     c.add_argument("file", type=Path)
     c.add_argument("sha256")
@@ -410,6 +444,9 @@ def main():
         result = compute_ceilings()
         CEILINGS.write_text(json.dumps(result, indent=1) + "\n")
         print({k: v for k, v in result.items() if k not in ("ceiling", "lost")})
+    elif args.cmd == "partners":
+        summary = json.loads((RESULTS / "h4.json").read_text())
+        print(json.dumps(partner_comparison(summary), indent=2))
     else:
         digest = hashlib.sha256(args.file.read_bytes()).hexdigest()
         print("match" if digest == args.sha256 else f"MISMATCH: {digest}")

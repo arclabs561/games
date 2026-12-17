@@ -1,6 +1,8 @@
 # Hanabi
 
-We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the whole deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game. At the table you see your partner’s hand. Your own hand and the draw pile stay hidden. The records tell us what the cards allowed. They leave open how much a team could have known when it chose a move.
+We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game.
+
+At the table, your partner can see your cards and you can see theirs. Neither of you sees the next draw. In [one endgame](results/forced-choice.md), a discard leaves you guessing which of five cards to play. A clue instead changes who draws last. Both players can then finish perfectly on every one of the 120 deals.
 
 ![The start of a two-player game: two hands of five cards, five empty piles, eight hint tokens, three lives, and the 40 cards of the deck in draw order.](figures/deal.svg)
 
@@ -264,6 +266,16 @@ Plan H4 ([plan](../experiments/plans/H4.md), with two dated amendments) asks whe
 | Cross-play: seeds of one arm, paired with each other | 7.74 (7.52 to 7.96) | 8.86 (8.66 to 9.06) | **1.12 (0.83 to 1.41)** |
 | Self-play: each seed with itself | 8.43 (8.22 to 8.62) | 9.20 (9.07 to 9.33) | 0.77 (0.53 to 1.01) |
 | Self-play minus cross-play | 0.69 (0.48 to 0.95) | 0.34 (0.22 to 0.45) | |
+
+Would you replace one partner with a policy from the stronger group? With
+one policy from each group, the mean falls to **7.15**, below even the
+low-bonus group's 7.74. These averages exclude matching training seeds and
+give both seats equal weight. If partners are drawn uniformly from the
+eligible seeds within either group, choosing the high-bonus group helps
+only when about **26% or more** of partners also come from it. The
+[calculation](results/h4.md#which-partners) uses the saved matrix. It shows
+compatibility within a training setup and leaves compatibility with
+unfamiliar training setups or people unresolved.
 
 ## Data
 
