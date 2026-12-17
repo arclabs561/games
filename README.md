@@ -1,10 +1,8 @@
 # Games
 
-Questions about games and puzzles, answered with code.
-
 Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 by 3 Boggle board. EAT and TEA average the same number of paths. Why does TEA score twice as often?
 
-[*One word, two ways*](docs/notebooks-phone.pdf) opens with this board and follows five more questions from the notebooks. [Print edition](docs/notebooks.pdf).
+[*One word, two ways*](docs/notebooks-phone.pdf) starts here. In each of the six problems, try changing what you count. In Boggle, a second path to a word earns you nothing. [Print edition](docs/notebooks.pdf).
 
 ## Try a puzzle
 
@@ -17,9 +15,9 @@ In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used
 
 ## Studies
 
-Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers and notebooks](#read-without-running-code) are below.
+For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examples). For the proofs, see [papers and notebooks](#read-without-running-code).
 
-**[Boggle](boggle/)** · See TEA? In a simulation with the New Boggle dice, about two thirds of the boards with TEA also had both EAT and ATE.
+**[Boggle](boggle/)** · When you see TEA, check whether T touches A. If it does, the same cubes spell EAT and ATE. Can a board have all three words without a single such triangle?
 
 **[Cannonballs](cannonballs/)** · Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball.
 
@@ -29,19 +27,19 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers
 
 **[Drive Ya Nuts](drive_ya_nuts/)** · The original puzzle has one solution up to rotation. Another set has twenty, yet one of its seven pieces never sits in the middle.
 
-**[Egyptian Ratscrew](egyptian_ratscrew/)** · Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever.
+**[Egyptian Ratscrew](egyptian_ratscrew/)** · Give the next slap to whoever holds fewer cards. Now try giving it to whoever holds more. In [one nine-card deal](egyptian_ratscrew/nine-cards.md), each player gets half the slaps either way. The gap between slaps changes from 35 cards to 57.
 
-**[Erase](erase/)** · To make ten with pairs, take pairs from your hand first. Allow larger groups and the only available pair can cost you the game.
+**[Erase](erase/)** · Play the same five deals twice against someone who takes hand pairs first. Switching from center matches to hand pairs first turns [15.29% of matches](erase/classroom.md#which-matches-does-the-rule-change) from a loss into a win.
 
 **[EV Nova](ev_nova/)** · A round trip between Port Kane and Altia pays 217 credits per ton per jump. Trading between two stations in the same system earns 334 per ton without a jump. How much time does a landing cost?
 
-**[FreeCell](freecell/)** · On deal 5319 with one free cell, ten cards can go home in succession. Send all ten and you lose. Keep the 3♦ back and you can win.
+**[FreeCell](freecell/)** · On deal 27708 with one free cell, you can send the 4♣ home. You can also send the 6♠ home. Why can’t you [do both](freecell/README.md#where-the-black-cards-stop)?
 
 **[Hanabi](hanabi/)** · In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards.
 
 **[Maps](maps/)** · On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do.
 
-**[Mastermind](mastermind/)** · Across all 1,296 codes, the minimum total is 5,625 guesses. Insist on winning every game in five guesses or fewer and the total goes up by just one.
+**[Mastermind](mastermind/)** · Over all 1,296 codes, a five-guess guarantee costs one extra guess in total. Give just one secret twice the weight and [the same two strategies swap places](mastermind/README.md#who-pays-the-extra-guess).
 
 **[Peggle](peggle/)** · Two evenly matched friends start by treating every win rate as equally likely. If they check after every duel, there’s a 53% chance that within 100 duels one of them will be at least 95% sure they’re better.
 
@@ -49,7 +47,7 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers
 
 **[Spot It](spot_it/)** · With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs.
 
-**[Tenzi](tenzi/)** · You have four sixes. The six dice you rerolled all missed. If you’re allowed to change numbers, what’s the [chance of finding a bigger group](QUESTIONS.md#tenzi)?
+**[Tenzi](tenzi/)** · Against someone who never looks for a better group, the fastest strategy on average can lose more than it wins. Give the rolls a [different rhythm](tenzi/README.md#does-the-fastest-rule-win-the-most-races) but keep the same average and the result flips.
 
 **[Yahtzee](yahtzee/)** · With four ones and a six, keeping the ones gives the higher average in [one endgame](yahtzee/README.md#does-a-larger-field-change-the-move). To win outright against one opponent playing for average score, keep the six.
 

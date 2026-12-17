@@ -131,6 +131,8 @@ def test_tenzi_conditional_roll_and_costs(book):
     assert min(costs, key=costs.__getitem__) == (2, 3)
     for rule in [(2, 3), (), (2, 3, 4)]:
         assert f"{float(costs[rule]):.3f}" in chapter
+    record = json.loads((ROOT / "tenzi/results.json").read_text())["speed"]["inspection_races"]
+    assert f"{record['fixed']['23']['score']:.2%}" in chapter
 
 
 def test_identical_blitz_gains_with_both_colors(book):

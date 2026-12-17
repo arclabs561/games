@@ -1,6 +1,6 @@
 # Five puzzles to try
 
-Try a puzzle before opening the hint or answer.
+Make a move before you open the hint or answer. Each puzzle gives you everything you need.
 
 ## Erase
 
@@ -27,7 +27,7 @@ Look at the 9 in your hand. What else could erase it?
 
 Use your own 9. Take 2 and 8, then 3 and 7. The center 6 takes care of your 4. You finish with nothing left.
 
-Use the center 9 instead and you strand your own 9. It needed the only 1 on the table.
+Use the center 9 instead and you strand your own 9. It needed your only 1, and there’s no 1 in the center.
 
 That gives a rule for every deal. Take pairs from your hand first. If a center card could have erased one member of a pair, it can still erase any spare copies afterward. No other number needs that partner. The argument works separately for each pair that makes ten.
 
@@ -348,7 +348,7 @@ Pick the number that beats your four sixes. For five alike, choose the odd die a
 
 Once five dice match, the rest can only tie.
 
-Checking whenever you can gain a die takes 15.294 rolls on average. Is it fastest? Suppose rolling and collecting matches takes one second. Checking the misses costs a tenth of a second. Check only at two or three matches and you average 15.324 seconds. Never checking takes 15.348. Checking at four as well takes 15.382. These are model times. Nobody timed the players.
+Checking whenever you can gain a die takes 15.294 rolls on average. Is it fastest? Suppose rolling and collecting matches takes one second. Checking the misses costs a tenth of a second. Check only at two or three matches and you average 15.324 seconds. Never checking takes 15.348. Checking at four as well takes 15.382. Against a player who never checks, the fastest rule on this clock scores just 49.78%, counting a tie as half. If you both need twelve rolls and only you check once, you lose 12.1 seconds to 12. Nobody timed the players.
 
 [What if you can keep two pairs?](tenzi/README.md#when-two-faces-help)
 
