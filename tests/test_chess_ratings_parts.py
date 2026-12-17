@@ -10,7 +10,7 @@ import pytest
 
 from chess_ratings import blunders, estimate, games, trajectories
 from chess_ratings.blunders import Eval, is_blunder, winning_chances
-from chess_ratings.glicko import NEW, Glicko, lichess_game
+from chess_ratings.glicko import NEW, Glicko, lichess_game, shown
 from chess_ratings.whatwould import table
 
 SCHOLAR = (
@@ -72,7 +72,7 @@ def row(i, white, black, we, be, wd, bd, result, event="Rated Blitz game"):
 
 def test_sample_sql_stratifies_and_filters(tmp_path):
     rows = [row(i, "a", "b", 700 + 20 * i, 700 + 20 * i, 5, -5, "1-0") for i in range(80)]
-    rows.append(row(99, "a", "b", 1500, 1500, 40, -40, "1-0"))  # a provisional player
+    rows.append(row(99, "a", "b", 1500, 1500, 40, -40, "1-0"))  # a large rating change
     rows.append(row(98, "a", "b", 1500, 1500, 5, -5, "1-0", event="Rated Rapid game"))
     f = synthetic_parquet(tmp_path, rows)
     got = duckdb.connect().execute(games.blitz_sample_sql([f], 3, "s", estimate.BANDS)).fetchall()
@@ -80,6 +80,17 @@ def test_sample_sql_stratifies_and_filters(tmp_path):
     assert sorted(set(bands)) == ["1000-1400", "1400-1800", "1800-2200", "2200-2700", "600-1000"]
     assert all(bands.count(b) == 3 for b in set(bands))
     assert "site99" not in {g[0] for g in got} and "site98" not in {g[0] for g in got}
+
+
+def test_small_rating_changes_can_admit_a_provisional_player(tmp_path):
+    white, black = Glicko(2000, 500, 0.09), Glicko(1200, 60, 0.09)
+    after_white, after_black = lichess_game(white, black, 1)
+    wd, bd = shown(after_white) - shown(white), shown(after_black) - shown(black)
+    assert (wd, bd) == (13, -1)
+    assert after_white.deviation > 480
+    f = synthetic_parquet(tmp_path, [row(1, "a", "b", 2000, 1200, wd, bd, "1-0")])
+    got = duckdb.connect().execute(games.blitz_sample_sql([f], 3, "s", estimate.BANDS)).fetchall()
+    assert [g[0] for g in got] == ["site1"]
 
 
 def test_trajectories_follow_new_players(tmp_path):

@@ -78,10 +78,10 @@ def opening(movetext: str, plies: int) -> list[str]:
 
 
 def blitz_sample_sql(files: list[str], per_band: int, salt: str, bands: tuple) -> str:
-    """SQL for a stratified sample of established players' rated blitz games.
+    """SQL for rated blitz games with small recorded rating changes.
 
     A game qualifies if it is rated blitz, ended normally or on time, and moved neither rating
-    by more than 15 points, which keeps players whose deviation is small. It falls in the band
+    by more than 15 points. This filter does not bound either player's deviation. It falls in the band
     of the mean of the two ratings; within a band, games are ordered by md5(salt || Site), so the
     sample is fixed by the salt and the files. The moves are fetched afterwards, by
     `movetext_sql`, for the chosen games only.

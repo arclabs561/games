@@ -220,101 +220,69 @@ def blunders() -> str:
 
 
 def estimate() -> str:
-    """Error of the one-game rating estimate by the moves used, and its bias by band."""
+    """Compare each prefix with the same players' full games, then show rating bias."""
     e = load("estimate.json")
-    pw, ph, top = 300, 200, 50
     svg = Svg(
-        2 * pw + 170,
-        ph + top + 80,
-        "How well Maia-3 guesses a rating from one game",
-        "Left: the mean absolute error of the estimate, in rating points, using a player's first "
-        "5, 10, 20, 30 or 40 moves of a game: 331, 263, 215, 193 and 174. Right: by rating band, "
-        "the mean error (estimate minus rating), from about +200 below 1400 to about -30 above "
-        "2200; Maia-3 rates weaker players' moves as stronger than their ratings.",
+        520,
+        635,
+        "Rating estimates with fewer moves and all moves from the same players",
+        "Each row compares the same player-games. The first 5 and 10 moves use all 500 "
+        "player-games, but 40 moves uses only 151. The full-game error also falls as the "
+        "sample changes. Below: mean error by rating band, using all 500 player-games.",
     )
-    left = 70
-    ks = ["5", "10", "20", "30", "40"]
-
-    def lx(i: int) -> float:
-        return left + i / (len(ks) - 1) * pw
-
-    def ly(v: float) -> float:
-        return top + ph - v / 500 * ph
-
-    svg.text(left, 28, "Mean absolute error by moves used", 14, font_weight="bold")
-    for v in (0, 100, 200, 300, 400, 500):
-        svg.add("line", x1=left, y1=ly(v), x2=left + pw, y2=ly(v), stroke=GRID)
-        svg.text(left - 8, ly(v) + 4, str(v), 11, fill=MUTED, text_anchor="end")
-    pts = []
-    for i, k in enumerate(ks):
+    svg.text(20, 28, "How much do later moves help?", 21, font_weight="bold")
+    svg.text(20, 54, "Mean absolute error in rating points", 17, fill=MUTED)
+    columns = (
+        (20, "Moves"),
+        (206, "Player-games"),
+        (350, "Error so far"),
+        (500, "Full-game error"),
+    )
+    for x, label in columns:
+        svg.text(x, 88, label, 17, text_anchor="start" if x == 20 else "end")
+    for i, k in enumerate(("5", "10", "20", "30", "40")):
         row = e["by_moves"][k]
-        x, y = lx(i), ly(row["posterior_mae"])
-        pts.append(f"{num(x)},{num(y)}")
-        svg.add("circle", cx=x, cy=y, r=3.5, fill=BLUE)
-        svg.text(x, y - 9, f"{row['posterior_mae']:.0f}", 11, fill=BLUE, text_anchor="middle")
-        svg.text(x, top + ph + 16, k, 11, fill=MUTED, text_anchor="middle")
-        svg.text(x, top + ph + 30, f"n={row['n']}", 10, fill=MUTED, text_anchor="middle")
-    svg.add("polyline", points=" ".join(pts), fill="none", stroke=BLUE, stroke_width=2)
-    base = e["baseline_mean_rating_mae"]
-    svg.add(
-        "line",
-        x1=left,
-        y1=ly(base),
-        x2=left + pw,
-        y2=ly(base),
-        stroke=ORANGE,
-        stroke_dasharray="5 4",
-    )
-    svg.text(
-        left + pw,
-        ly(base) + 14,
-        f"guessing the mean: {base:.0f}",
-        11,
-        fill=ORANGE,
-        text_anchor="end",
-    )
-    svg.text(
-        left + pw / 2,
-        top + ph + 48,
-        "moves used (the player's own)",
-        12,
-        fill=MUTED,
-        text_anchor="middle",
-    )
+        y = 121 + i * 37
+        svg.add("line", x1=20, x2=500, y1=y + 12, y2=y + 12, stroke=GRID)
+        for x, value in (
+            (20, k),
+            (206, str(row["n"])),
+            (350, f"{row['posterior_mae']:.0f}"),
+            (500, f"{row['posterior_mae_all_moves_same_players']:.0f}"),
+        ):
+            svg.text(
+                x, y, value, 19, text_anchor="start" if x == 20 else "end", id=f"prefix-{k}-{x}"
+            )
+    svg.text(20, 314, "Read across each row. Only longer games reach 40 moves.", 17)
 
-    left2 = left + pw + 90
+    left, pw, top, ph = 80, 420, 375, 185
+    svg.text(20, 353, "How far above or below the recorded rating?", 21, font_weight="bold")
     bands = list(BANDS)
     slot = pw / len(bands)
 
     def by(v: float) -> float:
-        return top + ph / 2 - v / 300 * (ph / 2)
+        return top + ph * 0.8 - v / 300 * ph * 0.8
 
-    svg.text(left2, 28, "Mean error by rating band", 14, font_weight="bold")
-    for v in (-300, -150, 0, 150, 300):
-        svg.add("line", x1=left2, y1=by(v), x2=left2 + pw, y2=by(v), stroke=GRID)
-        svg.text(left2 - 8, by(v) + 4, f"{v:+d}" if v else "0", 11, fill=MUTED, text_anchor="end")
-    for i, b in enumerate(bands):
-        v = e["by_band"][b]["posterior_mean_error"]
-        x = left2 + i * slot + slot * 0.2
+    for v in (-75, 0, 100, 200, 300):
+        svg.add("line", x1=left, y1=by(v), x2=left + pw, y2=by(v), stroke=GRID)
+        svg.text(left - 10, by(v) + 6, f"{v:+d}" if v else "0", 17, fill=MUTED, text_anchor="end")
+    for i, band in enumerate(bands):
+        v = e["by_band"][band]["posterior_mean_error"]
+        x = left + i * slot + slot * 0.2
         y0, y1 = sorted((by(0), by(v)))
         svg.add("rect", x=x, y=y0, width=slot * 0.6, height=y1 - y0, fill=BLUE)
         svg.text(
             x + slot * 0.3,
-            by(v) + (-6 if v > 0 else 15),
+            by(v) + (-8 if v > 0 else 20),
             f"{v:+.0f}",
-            11,
+            17,
             fill=BLUE,
             text_anchor="middle",
         )
-        svg.text(left2 + (i + 0.5) * slot, top + ph + 16, b, 10, fill=MUTED, text_anchor="middle")
-    svg.text(
-        left2 + pw / 2,
-        top + ph + 48,
-        "estimate minus rating, 100 players a band",
-        12,
-        fill=MUTED,
-        text_anchor="middle",
-    )
+        lo, hi = band.split("-")
+        for y, label in ((584, lo), (606, "to " + hi)):
+            svg.text(left + (i + 0.5) * slot, y, label, 16, fill=MUTED, text_anchor="middle")
+    svg.text(20, 630, "Rating band · 100 player-games in each", 17, fill=MUTED)
     return svg.render()
 
 

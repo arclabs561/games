@@ -82,10 +82,13 @@ returning to Lichess. Varying the minimum record length requires the original
 rows. `trajectories.summarize` accepts `minimum_games` and `opponent_rd` for
 that comparison; the historical aggregates remain unchanged.
 
-Opponent uncertainty can change the verdict on the very same result. A win
-worth +30 from 1500 against 1500 implies deviation 104.5 if the opponent's
-deviation is 60, but 112.5 if it is 200. One is below the provisional cutoff;
-the other is above it. In the model with evenly matched ratings, deviations
+Opponent uncertainty can change the verdict on the same result. Take a blitz
+win as White at 1500 against 1500. An exact gain of 30 implies a new deviation
+of 104.5 if the opponent’s deviation is 60, but 112.5 if it is 200. Only the
+second rating is provisional. With Black, the same gain implies 101.1 and
+109.3. Both fall below the cutoff. The model expects a little more from White.
+
+In the model with evenly matched ratings, deviations
 60, 200 and 500 require 10, 14 and 34 games respectively. These are assumptions
 to check, not alternative estimates from the human records.
 
@@ -132,11 +135,15 @@ For a player rated 1500, Maia-3 assigns g6, defending f7, a probability of 61%, 
 
 An estimate from one game is off by 199 points on average (183 to 215), against 451 for guessing the sample's mean rating. Its 95% intervals hold the recorded rating 86% of the time, and below 1400 Maia-3 rates players about 200 points above their ratings. This is exploratory: the plan was not merged before the run.
 
-![Left: the mean absolute error of the estimate falls from 331 points with a player's first 5 moves to 263 with 10, 215 with 20, 193 with 30 and 174 with 40, against 451 for guessing the mean rating. Right: the mean error by rating band, +206, +199, +82, -5 and -31 from the lowest band to the highest.](figures/estimate.svg)
+![For each prefix length, the error using that prefix and all moves from the same player-games. Five moves: 331 versus 199 over 500 player-games. Ten: 263 versus 199 over 500. Twenty: 215 versus 196 over 493. Thirty: 193 versus 185 over 319. Forty: 174 versus 172 over 151. Below, mean error by rating band, using all 500 player-games.](figures/estimate.svg)
 
-*Left: more moves help, with diminishing returns. Right: weaker players are rated too high.*
+*Compare each prefix with the full game on the same row. At 40 moves, only 151 player-games remain. Their full-game estimates are already more accurate than those of the original 500.*
 
-The **estimate** is the mean of the posterior over ratings 600 to 2600, under a flat prior. For a rating R, the likelihood is the product of Maia-3's probabilities for the player's moves, with both players given R. Moves made after the player first had under 30 seconds are left out, as Maia-3's training left them out. The test sample is 250 rated blitz games from file 40 of September 2025, 50 in each of five bands of the mean rating. Both ratings moved by at most 15 points, so the players were established, and each game had at least 40 half-moves. That gives 500 player-games with a median of 32 moves each. The pilot games (files 30 and 31) chose the model's history of earlier positions and the posterior mean over the likelihood's maximum; the test games were scored once.
+The sample contains 250 rated blitz games from file 40 of September 2025, 50 in each of five bands of the players’ mean rating. Each game supplies two estimates, one per player. The median is 32 usable moves per player.
+
+Each game lasted at least 40 half-moves. Neither rating changed by more than 15 points. Does that exclude provisional players? Suppose White (2000, deviation 500) beats Black (1200, deviation 60). White gains 13 displayed points and Black loses one. The game qualifies even though White’s deviation stays above 480. The records do not give deviations, so we cannot count how often this happened.
+
+For each candidate rating R, give both players that rating and multiply Maia-3’s probabilities for the player’s moves. As in training, stop when the player first has less than 30 seconds left. The **estimate** is the posterior mean with a flat prior from 600 to 2600. The pilot games (files 30 and 31) determined how many earlier positions to use and favored the posterior mean over the maximum likelihood estimate. The test games were scored once.
 
 | Band (mean rating) | Players | Mean absolute error | Mean error | 95% interval holds the rating |
 |---|---:|---:|---:|---:|
@@ -149,7 +156,7 @@ The **estimate** is the mean of the posterior over ratings 600 to 2600, under a 
 
 Bootstrap intervals, 10,000 resamples of player-games, seeds 7 to 10. The maximum of the likelihood does a little worse than the posterior mean (210, interval 193 to 227), and its intervals hold the rating 84% of the time.
 
-How many moves it needs: with a player's first 5 moves the error is 331, with 10 it is 263, with 20 215, with 30 193 (319 players with 30 or more) and with 40 174 (151 players). Longer games are easier: the same 151 players' estimates from all their moves are off by 172. The likelihood treats a player's moves as independent given the positions. Dependence and model misspecification can both make its intervals too narrow. Their median width is 720 points.
+Stopping at five moves instead of ten raises the mean error from 263 to 331 on the same 500 player-games. Beyond ten moves the groups shrink, so a falling curve mixes extra evidence with different players and games. Among the 151 player-games that reach 40 usable moves, using the rest lowers the mean error by only 1.9 points. That does not establish a 40-move rule for new players. The likelihood treats a player's moves as independent given the positions. Dependence and model misspecification can both make its intervals too narrow. Their median width is 720 points.
 
 The bias below 1400 is the largest error. Maia-3 finds weaker players' moves likelier for stronger players than for players at their own rating. The next section tests why, and repairs part of it. As a check on the model itself, its top move matched the move played in 8,541 of 15,186 positions (56.2%) at the players' own ratings, on Maia-3's protocol. That is 51.6% in the lowest band and 59.2% in the 1800 to 2200 band. The paper reports 55.4% for this model on 2022 games.
 

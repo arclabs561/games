@@ -40,6 +40,27 @@ def test_committed_figure_is_current(name):
     assert figures.FIGURES[name]().encode("utf-8") == committed
 
 
+def test_prefix_comparison_keeps_each_groups_full_game_error():
+    from xml.etree import ElementTree as ET
+
+    data = load("estimate.json")["by_moves"]
+    root = ET.fromstring(figures.estimate())
+    for k, row in data.items():
+        labels = [root.findtext(f".//*[@id='prefix-{k}-{x}']") for x in (20, 206, 350, 500)]
+        assert labels == [
+            k,
+            str(row["n"]),
+            f"{row['posterior_mae']:.0f}",
+            f"{row['posterior_mae_all_moves_same_players']:.0f}",
+        ]
+    # A common full-game baseline would confound the smaller groups with extra moves.
+    assert data["40"]["n"] < data["5"]["n"]
+    assert (
+        data["40"]["posterior_mae_all_moves_same_players"]
+        < data["5"]["posterior_mae_all_moves_same_players"]
+    )
+
+
 def test_puzzle_plot_uses_the_full_archived_curve():
     from xml.etree import ElementTree as ET
 
