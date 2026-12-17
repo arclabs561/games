@@ -2,7 +2,7 @@
 
 <!-- shared:summary -->
 
-Roll ten dice until they all match. You keep four sixes, then roll five twos among the other six dice. Switching to twos leaves five matches. If inspecting and moving dice takes no extra time, switch. In ten-die Tenzi, switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. For any number of fair dice with the same number of faces, keeping the largest group gives the best chance of finishing by every deadline under the one-face rule.
+Roll ten dice until they all match. You keep four sixes, then roll **2 2 2 2 2 3** with the other six dice. If switching is allowed and takes no extra time, keep the five twos. Switching whenever a bigger group turns up takes 15.29 rolls on average, the best possible mean. Sticking with the first face takes 15.35. For any number of fair dice with the same number of faces, keeping the largest group gives the best chance of finishing by every deadline under the one-face rule.
 
 <!-- /shared -->
 
@@ -14,9 +14,23 @@ Roll ten dice until they all match. You keep four sixes, then roll five twos amo
 
 ## Does switching save time?
 
-The roll count assumes that inspecting and moving dice take no extra time. Let F be the fixed-face mean and S the switching mean in `results.json`. If a roll takes t seconds either way and switching adds a total of h seconds per game, switching is faster on average only when h < (F − S)t. If instead every roll takes a factor 1 + d longer while watching for switches, the condition is d < F/S − 1. The stored means give F − S ≈ 0.054 rolls and F/S − 1 ≈ 0.00354: about 0.35% extra time per roll cancels the gain. These compare mean completion times, not the chance of winning a race.
+Suppose each roll takes one second. You collect matches as usual. Looking through the remaining dice for a bigger group costs an extra tenth of a second, even when you find nothing. Picking the first face is free. Should you ever look?
 
-We have not timed how long a player takes to notice and make a switch. The [manufacturer's rules](https://ilovetenzi.com/rules/) start everyone together only on the first roll; the lockstep race below is a different timing model.
+**Look when you have two or three matches. Stop looking at four.** Of the eight rules that decide by match count alone, this one has the shortest mean time on that clock.
+
+| Look after collecting | Checks per game | Seconds per game |
+|---|---:|---:|
+| No checks | 0 | 15.348 |
+| Two or three matches | 0.246 | 15.324 |
+| Two, three or four | 0.875 | 15.382 |
+
+Why stop at four? The six dice left over have missed your number. Each can show any of five other faces. To beat four, you need five alike or all six alike. Only 125 of the 15,625 equally likely rolls work. Once you have five matches, the rest can at best tie.
+
+How much time could you afford to spend looking? With one-second rolls, the limit is **849 milliseconds** at two matches, **154** at three and only **7.66** at four. The [paper](tenzi-phone.pdf) shows why the value of a single look gives the cutoff even if you can look again. [`speed.py`](speed.py) counts rolls and checks separately.
+
+Nobody timed players. If checking slows **every roll** by the same fraction, a slowdown of just 0.35% wipes out the saving from always switching.
+
+The [manufacturer](https://ilovetenzi.com/rules/) says to choose a number after the first roll and keep collecting it. The rules leave switching unspecified. Only the first roll is simultaneous. The race below keeps players in step on every roll.
 
 ## Can a tiny speed gain win extra games?
 
@@ -32,13 +46,14 @@ More generally, at a reduced speed ratio a/b, ties occur when the two roll count
 
 <!-- shared:rules -->
 
-- Each player rolls ten dice, keeps the dice that show one face, and rerolls the rest until all ten match. A **turn** is one roll, and every turn count includes the first roll.
-- **Fixed face:** keep the face that is most common after the first roll, and never change it. If two faces tie, either will do.
-- **Switching:** switch faces whenever the rerolled dice show more of another face than are kept.
-- **Face named first:** name the face before the first roll, as some players do.
-- **A race:** players roll together and play independently, and the game ends on the first turn on which someone finishes. Two or more players tie on that turn unless exactly one finishes.
+Roll ten dice. Choose a largest group of matching dice, breaking ties as you like. Keep that group and reroll the rest. Count each roll as a **turn**, including the first.
+
+- **Fixed face.** Keep collecting that face until all ten dice match.
+- **Switching.** Count new matches together with the dice you kept. Change faces if a larger group appears.
 
 <!-- /shared -->
+
+In the **face named first** variant, choose the number before rolling. In a **race** on a common clock, players roll independently. If several finish on the same turn, they tie.
 
 ## Results
 
@@ -68,7 +83,7 @@ All results are exact unless marked.
 
 <!-- shared:mixed -->
 
-Suppose you may keep several faces. Ten dice show **1, 1, 2, 2, 3, 4, 5, 6, 7, 8**. Keep the ones and you could finish on the next roll. Keep both pairs and you give up that chance, but either pair could grow into a large group. The usual one-face rule forbids the second choice.
+Suppose you may keep several faces. Ten dice show **1, 1, 2, 2, 3, 4, 5, 6, 7, 8**. Keep the ones and you could finish on the next roll. Keep both pairs and you give up that chance, but either pair could grow into a large group. The one-face model forbids the second choice.
 
 With ten ten-sided dice, the better choice depends on how many rerolls remain. After the next throw, keep a largest group each time.
 
@@ -94,13 +109,13 @@ With ten eight-sided dice, switching still gives the best chance of finishing by
 
 <!-- shared:checks -->
 
-- Each exact mean lies inside the 95% interval of a seeded simulation of 100,000 games, and the race of four players inside that of 20,000 simulated races<!--raw-typst  (@tab-checks)-->. Each simulation draws its games from its own generator, with seeds 1 to 5 in `tenzi.SEEDS`, so the simulations share no random numbers and are independent checks.
+- The 95% simulation intervals cover the exact means (100,000 games per strategy) and the four-player result (20,000 races)<!--raw-typst  (@tab-checks)-->. The simulations use separate generators with seeds 1 to 5 in `tenzi.SEEDS`.
 - The decision process agrees with value iteration over every ordered roll and every subset of dice to keep, on small games up to four dice on three faces. The deadline programs agree with brute force on small games. For ten six-sided dice they check both rules through turn 163. A separate check in `optimal.py` covers all deadlines by testing 90 possible keeps against 10 functions of the largest group.
-- `maximum.py` checks the harmonic-number formula and its Fourier remainder in 60-digit arithmetic.
+- The distributions sum to 1 within 10⁻¹². With 60-digit arithmetic, `maximum.py` checks the Fourier formula to 30 digits for 10, 20 and 50 dice.
 - For ten eight-sided dice, `optimal.py` checks the last roll and 960 inequalities after one further roll. `mixed.py` finds the first reversals for nine and ten sides. Tests build all of these transition rows independently by rolling fresh dice one at a time, compare the reversals with the full optimizer, and reject a deliberately false transition.
-- `speed.py` compares finish times at rational speed ratios with exact fractions. Tests independently enumerate pairs of finish times, check reversal of the players, and verify that the jump at a rational ratio equals its tie mass. Published sums stop at 200 rolls and retain a bound on the omitted outcomes.
+- `speed.py` counts rolls and checks separately. Tests compare all eight rules at each break-even price. For races they enumerate pairs of finish times, swap players and check that the jump at each tested speed ratio equals the chance of a tie. The sums stop at 200 rolls with a bound on the omitted outcomes.
 - Bacinski and Pennings report the same distribution with the first roll left out<!--raw-typst  (@sec-named)-->.
-- `report.py` writes every number quoted in the README and the paper to `results.json`. The tests recompute its exact parts and its simulations, and check that the README's shared sections are what `tools/sync_docs.py` writes from `docs/` and `results.json`, and that the committed figures are what `figures.py` draws. CI runs them.
+- Tests recompute the exact and simulated results in `results.json`, then check the shared text and figures against `tools/sync_docs.py` and `figures.py`.
 
 <!-- /shared -->
 
@@ -113,8 +128,8 @@ With ten eight-sided dice, switching still gives the best chance of finishing by
 
 <!-- shared:open -->
 
-- **Timing.** How variable are actual roll times, and does inspecting a possible switch change their distribution? The constant-clock model explains the slides' speed discontinuity, but its jump disappears when completion times have independent continuous noise. The roll counts alone cannot estimate the benefit of moving faster in seconds.
-- **Players who react.** What is the best strategy in a race against players who watch our dice and react to them? The race proof assumes that the other players make their choices independently of our dice.
+- **Timing.** How long does checking for a switch take? With measured roll times, which checks save time and how often do they win the race?
+- **Players who react.** The race proof assumes opponents ignore our dice. Can watching and reacting to each other change the best strategy?
 - **Where mixed keeps help.** Two pairs beat one at 10 rerolls with ten ten-sided dice, and at 15 with ten nine-sided dice. For ten eight-sided dice, switching remains best at every deadline. Which combinations of dice and faces allow a strict improvement, and what is the first deadline for each?
 
 <!-- /shared -->

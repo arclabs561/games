@@ -1,12 +1,65 @@
-"""Two independent players rolling at constant rates from the same starting time.
+"""Time spent looking for a switch, and races between constant-speed players."""
 
-At rate a/b relative to the opponent, t rolls take bt/a time units.
-Finish times include the first roll. Comparisons use integers, including ties.
-"""
-
+from collections import defaultdict
 from fractions import Fraction
+from itertools import combinations
+from math import factorial, prod
 
 from tenzi import tenzi
+
+
+def after_inspection(k: int) -> tenzi.Dist:
+    """Largest group after counting k matches. The other dice each have five possible faces."""
+    n, faces = tenzi.DICE - k, tenzi.FACES - 1
+    dist: defaultdict[int, Fraction] = defaultdict(Fraction)
+    for counts in tenzi.compositions(n, faces):
+        ways = factorial(n) // prod(factorial(x) for x in counts)
+        dist[max(k, *counts)] += Fraction(ways, faces**n)
+    return dict(dist)
+
+
+def inspection_values() -> dict[int, Fraction]:
+    """Rolls saved by looking once at k matches, then sticking with the chosen face."""
+    left = tenzi.turns_left()
+    return {
+        k: sum((p * (left[k] - left[j]) for j, p in after_inspection(k).items()), Fraction(0))
+        for k in range(min(tenzi.first_roll()), (tenzi.DICE + 1) // 2)
+    }
+
+
+def inspection_means() -> dict[tuple[int, ...], tuple[Fraction, Fraction]]:
+    """Mean rolls and paid inspections for each rule based on the updated match count.
+
+    Picking the first face is free. On each reroll we see the matches for free,
+    then decide whether to pay to look for a larger group among the misses.
+    """
+    first = tenzi.first_roll()
+    possible = range(min(first), (tenzi.DICE + 1) // 2)
+    scanned = {k: after_inspection(k) for k in possible}
+    out = {}
+    for size in range(len(possible) + 1):
+        for rule in combinations(possible, size):
+            rolls = {tenzi.DICE: Fraction(0)}
+            scans = {tenzi.DICE: Fraction(0)}
+            for m in range(tenzi.DICE - 1, min(first) - 1, -1):
+                step: defaultdict[int, Fraction] = defaultdict(Fraction)
+                pay = Fraction(0)
+                for k, p in tenzi.reroll(m).items():
+                    if k in rule:
+                        pay += p
+                        for j, q in scanned[k].items():
+                            step[j] += p * q
+                    else:
+                        step[k] += p
+                # A return to m restarts the same experiment, including its cost.
+                for v, cost in ((rolls, Fraction(1)), (scans, pay)):
+                    later = sum(p * v[j] for j, p in step.items() if j > m)
+                    v[m] = (cost + later) / (1 - step[m])
+            out[rule] = (
+                sum((p * rolls[m] for m, p in first.items()), Fraction(1)),
+                sum((p * scans[m] for m, p in first.items()), Fraction(0)),
+            )
+    return out
 
 
 def race(first: dict[int, Fraction], second: dict[int, Fraction], rate: Fraction) -> dict:
@@ -48,4 +101,17 @@ def results(turns: int = 200) -> dict:
             "right_limit": (1 + tie) / 2,
             "half_jump": tie / 2,
         }
-    return {"turns": turns, "strategies": out}
+    inspections = {
+        "".join(map(str, rule)) or "never": {
+            "rolls": float(rolls),
+            "scans": float(scans),
+            "seconds": float(rolls + scans / 10),
+        }
+        for rule, (rolls, scans) in inspection_means().items()
+    }
+    return {
+        "turns": turns,
+        "strategies": out,
+        "inspections": inspections,
+        "break_even_ms": {str(k): float(1000 * v) for k, v in inspection_values().items()},
+    }

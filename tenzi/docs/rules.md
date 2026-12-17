@@ -1,5 +1,4 @@
-- Each player rolls ten dice, keeps the dice that show one face, and rerolls the rest until all ten match. A **turn** is one roll, and every turn count includes the first roll.
-- **Fixed face:** keep the face that is most common after the first roll, and never change it. If two faces tie, either will do.
-- **Switching:** switch faces whenever the rerolled dice show more of another face than are kept.
-- **Face named first:** name the face before the first roll, as some players do.
-- **A race:** players roll together and play independently, and the game ends on the first turn on which someone finishes. Two or more players tie on that turn unless exactly one finishes.
+Roll ten dice. Choose a largest group of matching dice, breaking ties as you like. Keep that group and reroll the rest. Count each roll as a **turn**, including the first.
+
+- **Fixed face.** Keep collecting that face until all ten dice match.
+- **Switching.** Count new matches together with the dice you kept. Change faces if a larger group appears.

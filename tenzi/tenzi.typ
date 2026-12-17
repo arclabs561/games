@@ -2,8 +2,8 @@
 #import "@preview/lilaq:0.6.0" as lq
 
 // Every number in this note that a script computes is read from results.json, which report.py
-// writes from tenzi.py, optimal.py and maximum.py; the plot reads turns.csv, which tenzi.py
-// writes. The rules, the table of results, the checks and the open questions are the README's
+// writes from the study modules. The plot reads turns.csv, which tenzi.py
+// writes. The rules, print results, checks and open questions use the README's
 // shared sections (from docs/, filled by tools/sync_docs.py), so the note and the README say
 // the same. Numbers typed by hand are inputs, steps of hand arithmetic, or the slides' figures.
 #import "/tools/shared_docs.typ": shared, fmt
@@ -47,7 +47,7 @@
 #set text(font: "New Computer Modern", size: 12pt)
 #show math.equation: set text(font: "New Computer Modern Math", weight: 400)
 #show math.equation.where(block: false): box
-#set par(justify: true, leading: 0.6em, spacing: 1em)
+#set par(justify: not phone, leading: 0.6em, spacing: 1em)
 #set heading(numbering: "1.")
 #show heading: set block(above: 1.4em, below: 0.7em)
 #show heading: set text(hyphenate: false)
@@ -59,7 +59,7 @@
 // of auto columns keep their natural width (up to 7in) and are scaled down whole
 #set table(stroke: none)
 // the shared table of results (tools/shared_docs.typ) fills the width it gets
-#show table: it => if phone and it.at("label", default: none) not in (<shared-table>, <speed-table>) {
+#show table: it => if phone and it.at("label", default: none) not in (<shared-table>, <speed-table>, <race-win-table>, <race-rest-table>) {
   let fr = type(it.columns) == array and it.columns.any(c => type(c) == fraction)
   wide(it, w: if fr { 4.8in } else { 7in })
 } else { it }
@@ -90,16 +90,15 @@
   #v(0.8em)
 ]
 
-In *Tenzi* each player has ten dice. Everyone rolls at once; then each player keeps the dice that show one face and rerolls the rest, again and again, until all ten dice show that face. The first player done wins. How many rolls does that take, and is there a better way to choose the face?
+In *Tenzi* the first player to get ten dice alike wins. How many turns does that take?
 
 = Two strategies
 
-Both strategies start by keeping whichever face came up most often:
+#link("https://ilovetenzi.com/rules/")[The manufacturer’s rules] say to choose a number after the first roll and keep collecting it. They do not say whether that number may change.
 
-- *Fixed face:* keep collecting that face until all ten dice match.
-- *Switching:* after each roll, change faces if another face has more dice showing.
+#shared(readme, "rules")
 
-Switching takes #fix(S.switching.mean, 3) rolls on average; fixing the face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Winning the race also depends on the clock (@sec-switch).
+Switching takes #fix(S.switching.mean, 3) rolls on average. Keeping the first face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Winning the race also depends on the clock (@sec-switch).
 
 Call the number of dice showing the chosen face the *matched* count, $m$. To understand the small saving, we need the distribution of the number of turns.
 
@@ -158,7 +157,6 @@ With eight matches, the recurrence gives $E_8 = (36 + 10 E_9) slash 11 = 96 slas
 Following the chain turn by turn gives the exact distribution of the number of turns (@fig-turns). The mean is #fix(S.at("fixed face").mean, 2) turns, the median #S.at("fixed face").median, and the most likely number #S.at("fixed face").mode. The tail is long: #pct(S.at("fixed face").over_30, 1) of games take more than 30 turns.
 
 #figure(
-  placement: if phone { auto } else { none },
   {
     let rows = csv("turns.csv", row-type: dictionary)
     let xs = rows.map(r => int(r.turns))
@@ -175,11 +173,41 @@ Following the chain turn by turn gives the exact distribution of the number of t
 
 = Does switching help? <sec-switch>
 
-The switching strategy is also a chain on the matched count, with a different step: after a reroll, the new count is the larger of the kept face's count and the largest count of any other face among the rerolled dice. Counting all outcomes of each reroll exactly gives a mean of #fix(S.switching.mean, 2) turns, against #fix(S.at("fixed face").mean, 2) for the fixed face. Switching saves about a twentieth of a turn per game. The median (#S.switching.median) and the most likely number (#S.switching.mode) are the same.
+Keep four sixes and roll five twos and a three. You gain a die by switching. Change the three to a six and the two groups tie.
 
-Switching rarely matters because it needs the rerolled dice to beat the kept ones. With three kept, seven rerolled dice must show four of some other face, and later in the game the kept group is too large to beat.
+*When is a look worth the time?* Suppose each roll takes one second, including collecting matches. Pick a largest group on the first roll. After any later roll, you can pay a tenth of a second to inspect the misses. Change faces if you see a larger group. There is no other cost.
 
-*Does switching save time?* Let $F$ and $S$ be the fixed-face and switching means above. If each roll takes $t$ seconds and checking for switches adds a total of $h$ seconds per game, switching saves time on average only when $h < (F - S)t$. If instead every roll takes a factor $1 + d$ longer, the condition is $d < F/S - 1$. Here $F/S - 1$ is only #pct(S.at("fixed face").mean / S.switching.mean - 1, 2). That much extra time per roll cancels the entire gain. These are comparisons of mean completion times. They do not by themselves give the chance of winning a race, and the roll model does not measure how long players take to inspect or move dice.
+After collecting four matches, each of the six remaining dice independently shows one of five other faces. To beat four you need five alike or all six alike. Choose the face, then choose the odd die and its value, or have no odd die. The chance is
+$ (5(6 times 4 + 1)) / 5^6 = 1/125. $
+
+Five matches can never be beaten. Two is the fewest possible after the first roll. So there are just three counts at which a look might pay, and eight rules that decide by this count alone.
+
+Each rule costs $R + c S$ seconds for $R$ mean rolls, $S$ mean checks and price $c$. To compute $S$, replace the unit cost in the roll recurrence by the chance of checking on that roll.
+
+#let scans = R.speed.inspections
+#figure([
+  #table(columns: (auto,auto,auto), align: (left,right,right), inset: (x: 5pt, y: 3pt),
+    table.hline(), table.header([Look at], [Mean checks], [Seconds]), table.hline(stroke: .5pt),
+    ..("never", "2", "3", "4", "23", "24", "34", "234").map(key => {
+      let row = scans.at(key)
+      let label = if key == "never" { "Never" } else { key.clusters().join(", ") }
+      let cells = (label, fix(row.scans, 3), fix(row.seconds, 3))
+      if key == "23" { cells.map(cell => strong(cell)) } else { cells }
+    }).flatten(), table.hline())
+], caption: [Time per game on the assumed clock. Each rule uses the count after collecting matches.])
+
+#let prices = R.speed.break_even_ms
+#together[
+*How much is one look worth?* Look once, then stick with your choice. At four matches, 120 outcomes gain one die and five gain two. The mean saving in rolls is
+$ (120 (E_4 - E_5) + 5 (E_4 - E_6)) / 5^6. $
+That saves *#fix(prices.at("4"), 2) ms* on average. At three matches the saving is *#fix(prices.at("3"), 0) ms*, at two it is *#fix(prices.at("2"), 0) ms*. If a look costs 100 ms, look at two or three.
+]
+
+*What if you can look again?* At the first cutoff, two rules tie for fastest. Both look at two and three matches. Only one looks at four. As the price rises, drop four, then three, then two.
+
+Each rule gives a straight line in the price. The tests compare all eight at zero and at each exact cutoff. A line that loses at both ends cannot win between them. Beyond the last cutoff, only “never” has zero slope.
+
+These clocks are hypothetical. If watching for switches slows every roll by the same fraction instead, the break-even slowdown is the ratio of the two mean roll counts minus one, just #pct(S.at("fixed face").mean / S.switching.mean - 1, 2). Neither comparison measures the chance of beating another player.
 
 = Naming the face first <sec-named>
 
@@ -235,8 +263,31 @@ The remainder does not shrink forever. As $n$ grows, the product of the factors 
 
 = The race
 
-With $n$ players who roll together, the game ends on the first turn on which someone finishes. If one player is still going after turn $t$ with chance $S(t)$, the first finish comes on turn $t$ with chance $S(t-1)^n - S(t)^n$. Taking away the chance that exactly one player finishes then gives the chance of a tie. The chain also gives the chance of nine matched dice after each turn, and from it the expected number of players left one die short when the game ends (@tab-race).
+The manufacturer starts players together on the first roll, then lets each roll at their own speed. For this calculation, suppose all $n$ players roll together every time. The game ends on the first turn on which someone finishes. If one player is still going after turn $t$ with chance $S(t)$, the first finish comes on turn $t$ with chance $S(t-1)^n - S(t)^n$. Taking away the chance that exactly one player finishes then gives the chance of a tie. The chain also gives the chance of nine matched dice after each turn, and from it the expected number of players left one die short when the game ends (@tab-race).
 
+#let race-rows = ((2, "13.0", "0.53"), (3, "11.4", "0.91"), (4, "10.6", "1.21"), (6, "9.6", "1.71"),
+  (10, "8.5", "2.37"), (20, "7.4", "3.58"), (30, "6.8", "4.36"))
+#if phone {
+  // Keep both comparisons at reading size; each uses the same recorded rows.
+  set par(justify: false)
+  set text(size: 10.5pt)
+  [#figure(
+    [#table(columns: (0.65fr, 1fr, 0.8fr, 1fr), align: right, inset: (x: 3pt, y: 4pt),
+      table.hline(), table.header([Players], [Named first], [Slides], [Switching]), table.hline(stroke: 0.5pt),
+      ..race-rows.map(((n, turn, left)) => {
+        let (win, tie, one) = R.race.at("target first").at(str(n))
+        ([#n], [#fix(win, 2)], [#turn], [#fix(R.race.switching.at(str(n)).at(0), 2)])
+      }).flatten(), table.hline()) <race-win-table>],
+    caption: [Mean winning turn when players roll together every time. The slides @slides count the first roll here and label rows by the number of other players.]) <tab-race>]
+  figure(
+    [#table(columns: (0.65fr, 0.8fr, 1.3fr, 0.7fr), align: right, inset: (x: 3pt, y: 4pt),
+      table.hline(), table.header([Players], [P(tie)], [One die left], [Slides]), table.hline(stroke: 0.5pt),
+      ..race-rows.map(((n, turn, left)) => {
+        let (win, tie, one) = R.race.at("target first").at(str(n))
+        ([#n], [#fix(tie, 3)], [#fix(one, 2)], [#left])
+      }).flatten(), table.hline()) <race-rest-table>],
+    caption: [Named-face races. “One die left” is the mean number of players with nine matches when the race ends. The slides divide their share by all players, including the winner. Both tables sum through #R.race_turns turns. The omitted chance is below $10^(-14)$.])
+} else [
 #figure(
   placement: auto,
   text(10.5pt, table(
@@ -245,8 +296,7 @@ With $n$ players who roll together, the game ends on the first turn on which som
     table.header([players], [winning turn], [slides], [P(tie)], [one die left], [slides], [switching]),
     table.hline(stroke: 0.5pt),
     // the slides' columns are their figures, cited; every other column is from results.json
-    ..((2, "13.0", "0.53"), (3, "11.4", "0.91"), (4, "10.6", "1.21"), (6, "9.6", "1.71"),
-       (10, "8.5", "2.37"), (20, "7.4", "3.58"), (30, "6.8", "4.36")).map(((n, turn, left)) => {
+    ..race-rows.map(((n, turn, left)) => {
       let (win, tie, one) = R.race.at("target first").at(str(n))
       ([#n], [#fix(win, 2)], [#turn], [#fix(tie, 3)], [#fix(one, 2)], [#left], [#fix(R.race.switching.at(str(n)).at(0), 2)])
     }).flatten(),
@@ -254,6 +304,7 @@ With $n$ players who roll together, the game ends on the first turn on which som
   )),
   caption: [A race in which the face is named first, exact, against the slides @slides, and the mean winning turn when every player switches, which comes about one turn sooner. The slides label each row with the number of other players. Their race means count the first roll, unlike their single-player mean, and their share of players with one die left divides by everyone, winner included. The sums stop at #R.race_turns turns, where the chance of a longer game is below $10^(-14)$.],
 ) <tab-race>
+]
 
 #let RS = R.race_simulated.at("target first")
 #let R4 = R.race.at("target first").at("4")
@@ -287,7 +338,7 @@ Suppose both players need $t$ rolls, with independent uniform offsets between 0 
 
 = The best strategy <sec-best>
 
-Is there anything better than switching? After a roll, all that matters is how many dice show each face, such as $(4, 3, 2, 1)$. The player keeps some dice and rerolls the rest, and each roll costs a turn. This is a Markov decision process with #R.optimal.kinds_of_roll kinds of roll, small enough to solve with exact fractions. Policy iteration starts from switching and stops at once: no keep improves on it. That holds when the kept dice must share one face, as the rules require, and also when any dice may be kept. So #fix(R.optimal.mean, 4) turns is the best possible mean.
+Is there anything better than switching? After a roll, all that matters is how many dice show each face, such as $(4, 3, 2, 1)$. The player keeps some dice and rerolls the rest, and each roll costs a turn. This is a Markov decision process with #R.optimal.kinds_of_roll kinds of roll, small enough to solve with exact fractions. Policy iteration starts from switching and stops at once: no keep improves on it. That holds when the kept dice must share one face, with changes of face allowed, and also when any dice may be kept. So #fix(R.optimal.mean, 4) turns is the best possible mean.
 
 #together[
 After keeping $k$ dice of one face, the expected turns still to come are
@@ -302,7 +353,7 @@ These fall as $k$ grows, so keeping more is always better, and every other keep 
 
 = Is switching also best in a race? <sec-deadline>
 
-A race rewards finishing before the others, not finishing in few turns on average. A strategy with a slightly larger mean could still finish by turn 10 more often. So fix a deadline $t$ and ask for the largest chance of being done by turn $t$. *Switching gives the best chance at every deadline.* The proof for the usual rule works for any number of independent fair dice with the same number of faces.
+A race rewards finishing before the others, not finishing in few turns on average. A strategy with a slightly larger mean could still finish by turn 10 more often. So fix a deadline $t$ and ask for the largest chance of being done by turn $t$. *Switching gives the best chance at every deadline.* The proof for the one-face model allows changes of face and works for any number of independent fair dice with the same number of faces.
 
 == One face
 
@@ -365,8 +416,6 @@ To win a lockstep race outright, you have to finish before the first opponent do
 
 = Checks
 
-#shared(readme, "rules")
-
 `tenzi.py` and `optimal.py` compute the roll distributions and optimal keeps with exact fractions, and `tenzi.py` also plays #fmt(R.simulated.games) seeded games with each strategy (@tab-checks).
 
 #figure(
@@ -382,32 +431,33 @@ To win a lockstep race outright, you have to finish before the first opponent do
     }).flatten(),
     table.hline(),
   ),
-  caption: [Exact means and simulated ones; each exact mean lies inside its simulated interval. Each simulation draws its games from its own generator, seeded with #("target first", "fixed face", "switching").map(n => str(R.simulated.seeds.at(n))).join(", ", last: " and "), so the three share no random numbers and are independent checks.],
+  caption: [Mean rolls per game. The simulations use seeds #("target first", "fixed face", "switching").map(n => str(R.simulated.seeds.at(n))).join(", ", last: " and ") respectively.],
 ) <tab-checks>
-
-#if not phone [@tab-results collects the results and their sources.]
 
 #shared(readme, "checks")
 
-The tests also check that each distribution sums to 1 within $10^(-12)$, and the Fourier identity of @sec-harmonic to 30 digits for 10, 20 and 50 dice.
-
 #if not phone [
 #figure(
-  placement: auto,
   kind: table,
   caption: [The results and how each is known. Exact unless marked.],
   [
     #show table.cell.where(y: 0): set text(weight: "semibold")
     #show table: set par(justify: false)
     #set table.cell(breakable: false)
-    #set table(inset: (x: 5pt, y: 3.5pt))
+    #set table(inset: (x: 5pt, y: 2pt))
     #text(size: 10pt, shared(readme, "results", columns: (1fr, 1.1fr, 1.2fr)))
   ],
 ) <tab-results>
 ]
 
+#together[
 = Questions left open
 
 #shared(readme, "open")
+]
 
-#bibliography("tenzi.yml", style: "ieee")
+#if phone {
+  set text(size: 10.5pt)
+  set par(leading: 0.4em, spacing: 0.6em)
+  bibliography("tenzi.yml", style: "ieee")
+} else { bibliography("tenzi.yml", style: "ieee") }

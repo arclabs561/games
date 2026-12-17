@@ -1,4 +1,4 @@
-Suppose you may keep several faces. Ten dice show **1, 1, 2, 2, 3, 4, 5, 6, 7, 8**. Keep the ones and you could finish on the next roll. Keep both pairs and you give up that chance, but either pair could grow into a large group. The usual one-face rule forbids the second choice.
+Suppose you may keep several faces. Ten dice show **1, 1, 2, 2, 3, 4, 5, 6, 7, 8**. Keep the ones and you could finish on the next roll. Keep both pairs and you give up that chance, but either pair could grow into a large group. The one-face model forbids the second choice.
 
 With ten ten-sided dice, the better choice depends on how many rerolls remain. After the next throw, keep a largest group each time.
 
