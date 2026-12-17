@@ -166,12 +166,39 @@ def test_landing_envelope():
         if best_route(trade_graph(g, 1)) is None:
             continue
         envelope = landing_envelope(g, Fraction(1, 10), Fraction(10))
+        for start, _ in envelope[1:]:
+            restricted = landing_envelope(g, start, Fraction(10))
+            for x in (start, (start + 10) / 2, Fraction(10)):
+                route = [r for boundary, r in restricted if boundary <= x][-1]
+                edges = trade_graph(g, x)
+                brute = brute_force_route(edges)
+                assert brute is not None and route_rate(edges, route) == brute[0]
         for _ in range(10):
             x = Fraction(rng.randrange(10, 1001), 100)
             route = [r for start, r in envelope if start <= x][-1]
             edges = trade_graph(g, x)
             brute = brute_force_route(edges)
             assert brute is not None and route_rate(edges, route) == brute[0]
+
+
+def test_landing_sweep_can_start_or_end_at_a_change_of_winner():
+    crossing = Fraction(16, 87)
+    for low, high in ((crossing, Fraction(8)), (Fraction(1, 100), crossing)):
+        envelope = landing_envelope(TOY, low, high)
+        assert len(envelope) == 1
+        for x in (low, (low + high) / 2, high):
+            edges = trade_graph(TOY, x)
+            brute = brute_force_route(edges)
+            assert brute is not None
+            assert route_rate(edges, envelope[0][1]) == brute[0]
+    assert landing_envelope(TOY, crossing, Fraction(8)) == [(crossing, ("a1", "c"))]
+    assert landing_envelope(TOY, crossing, crossing)[0][0] == crossing
+
+
+@pytest.mark.parametrize("low,high", [(0, 8), (-1, 8), (2, 1)])
+def test_landing_sweep_requires_one_positive_cost_model(low, high):
+    with pytest.raises(ValueError, match="0 < low <= high"):
+        landing_envelope(TOY, Fraction(low), Fraction(high))
 
 
 def test_karp_against_brute_force():

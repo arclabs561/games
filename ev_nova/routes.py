@@ -568,7 +568,13 @@ def landing_envelope(
     that is best at both ends of an interval is best on all of it, and two routes best at the
     two ends of an interval, if no third route beats them where they tie, split the interval
     there. Otherwise the third route goes between them and each half is solved the same way.
+
+    Costs must be positive. At zero, trade_graph changes to the one-landing-per-system-visit
+    model, which has different routes and is not the limit of this sweep.
     """
+
+    if not 0 < low <= high:
+        raise ValueError("landing costs must satisfy 0 < low <= high")
 
     table = jump_table(galaxy.links)
 
@@ -587,8 +593,11 @@ def landing_envelope(
         return Fraction(g) / (j + x * s)
 
     def solve(a, ca, b, cb):
-        if ca == cb or rate(ca, b) == rate(cb, b) or rate(ca, a) == rate(cb, a):
+        if ca == cb or rate(ca, b) == rate(cb, b):
             return []
+        if rate(ca, a) == rate(cb, a):
+            # cb is best at both endpoints. ca may lose immediately after the left tie.
+            return [(a, cb)]
         x = tie(ca, cb)
         assert x is not None and a < x < b
         cx = best_at(x)
@@ -597,7 +606,8 @@ def landing_envelope(
         return solve(a, ca, x, cx) + solve(x, cx, b, cb)
 
     first, last = best_at(low), best_at(high)
-    return [(low, first), *solve(low, first, high, last)]
+    changes = solve(low, first, high, last)
+    return changes if changes and changes[0][0] == low else [(low, first), *changes]
 
 
 # Round trips

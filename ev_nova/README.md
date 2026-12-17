@@ -32,6 +32,16 @@ EV Nova's data are not in this repository (see Data). These results come from a 
 - At x = 1 the best route stays within a single system, so it uses no jump fuel. Special commodities leave the optimum at the same rate, if they cost 80% of their base price where sold and fetch 125% where bought (an assumption; see below).
 - A new player has a 10-ton Shuttle and 25,000 credits, which fill the hold; the best rate at x = 1 is 1,670 credits per unit of cost. A 125-ton Terrapin with the same credits can fill only part of its hold. Among single-commodity loads with that fixed spending cap on every leg, the best route is the same, but its rate is 10,004.5, against 20,875 with a 100,000-credit cap. These capped results do not optimize mixed cargo or reinvest earnings.
 
+### When is a longer flight worth it?
+
+The Earth–Port Kane–Europa triangle earns 809 per ton in four jumps and three landings. Earth–New Ireland earns less, 742, and takes six jumps. Why would you ever choose it? You save one landing.
+
+At three jumps per landing, the triangle pays 809/13, about 62.23 per unit of cost. The longer flight pays 742/12, about 61.83. Raise the landing charge to four and the order reverses, 809/16 against 742/14, or 50.56 against 53. They tie when
+
+$$809(6 + 2x) = 742(4 + 3x),\qquad x = \frac{943}{304}.$$
+
+At that exact price, you can alternate the loops in any order without losing rate. Each returns to Earth, and adding equally profitable circuits preserves their rate. The winning route changes abruptly across the boundary, but the best earning rate stays continuous. The conclusion assumes the fixed prices and full loads above.
+
 ### What changes when credits run short?
 
 Consider two ports and a two-ton hold. At the first port, A costs 6 credits and B costs 4. At the second, they sell for 13 and 8. With 10 credits, the best single-commodity load is two B: profit 8. One A plus one B costs the same and earns 11. Thus the single-commodity restriction can miss the best load. The [archived Naev comparison](naev-notes.md) solves this mixed-cargo problem with a fixed spending cap.
@@ -61,10 +71,10 @@ The EV Nova wiki lists recommended routes on its [Trade Routes](https://evnova.m
 
 Could a longer loop earn more per ton per jump? The [test on the original export](../tests/test_ev_nova.py) assigns a number to each port. For all 19,740 directed trade legs, the gain is at most 217 times the jump count plus the destination’s number minus the starting port’s number. Those numbers cancel when you come home. Port Kane and Altia reach the bound exactly.
 
-- Howard's method is compared with brute force, which lists every simple cycle, on 400 random galaxies, each at four landing costs. The best route is always a simple cycle: a cycle that visits a stop twice splits into two shorter cycles, and its rate lies between theirs.
+- Howard's method is compared with brute force, which lists every simple cycle, on 400 random galaxies, each at four landing costs. Some best route is a simple cycle. A cycle that visits a stop twice splits into shorter cycles, and its rate is their average weighted by travel cost. At a tie, repeating stops need not cost anything.
 - Karp's algorithm (1978) finds a maximum-mean cycle in a graph where every edge costs one unit. It runs on a second model of the same problem, with one node for each system and cargo held. Its answer matches Howard's on the random galaxies, and on EV Nova when counting jumps only and when a landing costs one jump. Karp's method is also compared with brute force on 300 random graphs.
 - Every best route on the EV Nova map passes `check_certificate`.
-- The sweep over landing costs rests on one fact: whether one route beats another at a landing cost x is a linear inequality in x. A random test compares its answer with brute force at up to 1,000 costs.
+- The sweep over positive landing costs compares routes by linear inequalities in x. Tests compare it with brute force at up to 1,000 costs, including a sweep starting exactly where the winner changes. At zero the program switches to one landing per system visit, so zero must be computed separately.
 - Betweenness (Brandes, 2001, in exact fractions) and chokepoints are compared with brute force on 200 random graphs each.
 - The EV Nova reader is tested on a small hand-written ConText file. Earth's flags decode to the levels the wiki lists, and the 80% and 125% rule reproduces the wiki's table for the Federation.
 
