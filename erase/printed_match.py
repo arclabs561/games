@@ -104,6 +104,83 @@ def results(p1, p2):
     return rows
 
 
+@cache
+def paired_round(copies=4, hand=7, center=4, pairs=5):
+    """Joint score gaps before and after changing A's policy on one physical deal.
+
+    B always takes hand pairs first. Positive gaps mean A wins. Each value
+    class is allocated to A, B, center and the undealt deck with integer weights.
+    """
+    parts = {
+        (x, u, a): comb(copies, x) * comb(copies - x, u) * comb(copies - x - u, a)
+        for x, u, a in product(range(copies + 1), repeat=3)
+        if x + u + a <= copies
+    }
+    local = Counter()
+    prev = Counter()
+    for (x, u, a), w in parts.items():
+        d = 0 if a else u % 2 - x % 2
+        prev[x, u, a, d, d] += w
+        for (y, v, b), z in parts.items():
+            if x + y > hand or u + v > hand or a + b > center:
+                continue
+            opponent = optimal(u, v, a, b)
+            before = abs((0 if b else x) - (0 if a else y))
+            after = optimal(x, y, a, b)
+            assert after <= before
+            local[x + y, u + v, a + b, opponent - before, opponent - after] += w * z
+    for stage in range(pairs):
+        current = Counter()
+        remaining = 2 * copies * (pairs - stage - 1)
+        for (i, j, k, d, e), n in prev.items():
+            for (u, v, w, g, h), weight in local.items():
+                ni, nj, nk = i + u, j + v, k + w
+                if (
+                    ni <= hand
+                    and nj <= hand
+                    and nk <= center
+                    and ni + remaining >= hand
+                    and nj + remaining >= hand
+                    and nk + remaining >= center
+                ):
+                    current[ni, nj, nk, d + g, e + h] += n * weight
+        prev = current
+    gap = {(d, e): n for (i, j, k, d, e), n in prev.items() if (i, j, k) == (hand, hand, center)}
+    deck = copies * (2 * pairs + 1)
+    total = comb(deck, hand) * comb(deck - hand, hand) * comb(deck - 2 * hand, center)
+    assert sum(gap.values()) == total
+    return gap
+
+
+def policy_change(rounds=5):
+    """Exact paired outcome changes, including ties, over fresh deals each round."""
+    gap = paired_round()
+    states = {(0, 0): 1}
+    for _ in range(rounds):
+        next_states = Counter()
+        for (d, e), n in states.items():
+            for (g, h), weight in gap.items():
+                next_states[d + g, e + h] += n * weight
+        states = next_states
+    labels = {-1: "loss", 0: "tie", 1: "win"}
+    changes = Counter()
+    for (d, e), n in states.items():
+        changes[labels[(d > 0) - (d < 0)] + " to " + labels[(e > 0) - (e < 0)]] += n
+    total = sum(gap.values()) ** rounds
+    assert sum(changes.values()) == total
+    assert not any(changes[k] for k in ("win to loss", "win to tie", "tie to loss"))
+    return {
+        "rounds": rounds,
+        "improved": sum(
+            n for (d, e), n in states.items() if ((e > 0) - (e < 0)) > ((d > 0) - (d < 0))
+        )
+        / total,
+        "total_weight": str(total),
+        "weights": {k: str(v) for k, v in sorted(changes.items())},
+        "probabilities": {k: v / total for k, v in sorted(changes.items())},
+    }
+
+
 if __name__ == "__main__":
     result = {opponent: results("hand", opponent) for opponent in ("hand", "center")}
     path = Path(__file__).with_name("printed_match.json")

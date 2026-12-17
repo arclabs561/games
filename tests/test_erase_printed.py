@@ -72,6 +72,51 @@ def test_saved_match_counts_regenerate():
             )
 
 
+def test_changing_policy_on_the_same_deals_recovers_both_marginals():
+    saved = json.loads((Path(printed_match.__file__).parent / "results.json").read_text())
+    paired = printed_match.policy_change()
+    assert saved["printed_policy_change"] == paired
+    old = json.loads(Path(printed_match.__file__).with_name("printed_match.json").read_text())
+    weights = {k: int(n) for k, n in paired["weights"].items()}
+    assert sum(weights.values()) == int(paired["total_weight"])
+    for outcome, reverse in (("win", "loss"), ("tie", "tie"), ("loss", "win")):
+        before = sum(n for k, n in weights.items() if k.startswith(outcome + " to "))
+        after = sum(n for k, n in weights.items() if k.endswith(" to " + outcome))
+        assert before == int(old["center"][-1][reverse + "_weight"])
+        assert after == int(old["hand"][-1][outcome + "_weight"])
+    passage = (Path(printed_match.__file__).parent / "classroom.md").read_text()
+    for old_name, new_name in (("loss", "win"), ("loss", "tie"), ("tie", "win")):
+        rate = paired["probabilities"][old_name + " to " + new_name]
+        assert f"| {old_name.title()} | {new_name.title()} | {100 * rate:.2f}% |" in passage
+    assert f"| Same result | Same result | {100 * (1 - paired['improved']):.2f}% |" in passage
+    assert set(weights) == {
+        "loss to loss",
+        "loss to tie",
+        "loss to win",
+        "tie to tie",
+        "tie to win",
+        "win to win",
+    }
+
+
+def test_joint_gaps_against_every_small_physical_deal():
+    # Two copies of 0, 4, 5, 6, 10, with two cards in each hand and center.
+    deck = (0, 4, 5, 6, 10) * 2
+    physical = set(range(len(deck)))
+    observed = Counter()
+    for a in combinations(physical, 2):
+        for b in combinations(physical - set(a), 2):
+            for c in combinations(physical - set(a) - set(b), 2):
+                hand, other, center = (tuple(sorted(deck[i] for i in ids)) for ids in (a, b, c))
+                # Play all center matches first, then exhaustively search the remainder.
+                remainder = tuple(card for card in hand if 10 - card not in center)
+                before = search(remainder, center)
+                after = search(hand, center)
+                opponent = search(other, center)
+                observed[opponent - before, opponent - after] += 1
+    assert observed == printed_match.paired_round(copies=2, hand=2, center=2, pairs=2)
+
+
 def test_physical_dealing_agrees_with_exact_match():
     printed_check.check(games=10000)
 

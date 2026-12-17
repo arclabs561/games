@@ -24,6 +24,7 @@ def test_cheap_sections_are_current():
         "certificates",
         "ten_free",
         "pairs",
+        "printed_policy_change",
         "alone",
         "twenty_four",
         "plus_minus",

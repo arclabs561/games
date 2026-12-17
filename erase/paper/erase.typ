@@ -294,7 +294,7 @@
 
 = The game <sec-game>
 
-Your score in Erase is the number of cards you have left. Could everyone always score zero? Try the deal in the companion instructions for Game 9 of _Math Fact Fluency_ by Jennifer Bay-Williams and Gina Kling. Those instructions add shared center cards and score the number left. The original teacher page uses seven dice or cards without a center and scores the sum left.
+Your score in Erase is the number of cards you have left. The lowest total over five rounds wins. Try the deal in the companion instructions for Game 9 of _Math Fact Fluency_ by Jennifer Bay-Williams and Gina Kling. Those instructions add shared center cards. The original teacher page uses seven dice or cards without a center and scores the sum left.
 
 You hold the seven white cards. The four blue center cards can be used again.
 
@@ -316,6 +316,8 @@ Under that reading the same hand clears completely, in four groups that reuse th
 ])
 
 One calculation also clears all seven cards: $(4 + 6) + (5 - 5) times 4 times 8 times 9 = 10$. The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
+
+Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Against an opponent following that rule, changing from center-first play improves the outcome of #dp(100 * R.printed_policy_change.improved, 2)% of five-round matches on the same deals. These counts compare specified policies. They cannot establish which rules teach children more.
 
 With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from one verified base size.
 

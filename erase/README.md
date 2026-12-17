@@ -4,7 +4,9 @@
 
 Erase is a make-ten card game for classrooms, Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling. The companion instructions add four reusable center cards and score the number of cards left. The original teacher page uses seven dice or cards, no center, and scores the sum left. We analyze the companion version here.
 
-Your score in Erase is the number of cards you have left. Could everyone always score zero? Under the printed rules you erase pairs that add to 10. Even with perfect play, 96.02% of deals leave cards behind. Let a player add as many cards as they like and the share drops to 71.10%.
+You win by leaving fewer cards than your opponent. Take pairs from your hand before using the center. On the same five deals against an opponent who takes hand pairs first, replacing center-first play with this rule improves the match outcome in 31.01% of cases. The [paired calculation](classroom.md#which-matches-does-the-rule-change) counts losses turned into ties or wins and ties turned into wins. These are specified policies, with no observations of children.
+
+Clearing every card is a different question. Even with perfect play, 96.02% of deals under the printed rules leave cards behind. Allow any number of cards to be added and that share drops to 71.10%. A lower rate alone cannot tell us which version makes a better classroom game.
 
 Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. Every other deal can be cleared in one group.
 

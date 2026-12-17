@@ -53,6 +53,33 @@ with seed 7321, accepting discrepancies within five binomial standard
 errors. Tests also compare the optimal rule with exhaustive move search
 on small hands and check that regenerated results match the saved file.
 
+## Which matches does the rule change?
+
+Keep both players’ cards and the center identical in each of five rounds.
+Your opponent always takes hand pairs first. Play your own cards once with
+center-first and once with hand-pairs-first. The exact outcome changes are
+
+| Before | After | Share of matches |
+|---|---|---:|
+| Loss | Win | 15.29% |
+| Loss | Tie | 8.68% |
+| Tie | Win | 7.03% |
+| Same result | Same result | 68.99% |
+
+Taking hand pairs first never raises your leftover count on any deal. It
+therefore cannot worsen the match result. The unchanged cases can still
+save cards, just too few to change who wins. Holding the deals fixed shows
+that the rule changes about three matches in ten. Drawing new hands for
+each policy would obscure which particular matches it changes.
+
+Run `python3 erase/report.py printed_policy_change` to regenerate the exact
+integer weights in `results.json`. For each complementary pair of
+values, count the allocations to both hands, center and undealt deck.
+Retain both of your resulting score gaps against the same opponent.
+Combine the six value classes subject to the hand and center
+sizes, then convolve five fresh rounds. Tests recover both earlier match
+marginals and enumerate every deal of a smaller physical deck separately.
+
 ## Now allow more arithmetic
 
 Keep the same hand but replace the center with four fives. Under the printed

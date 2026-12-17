@@ -24,6 +24,7 @@ import countdown
 import deck_study
 import exact_play
 import exact_variants
+import printed_match
 import simulate
 import targets
 import twenty_four
@@ -288,6 +289,7 @@ SECTIONS = {
     "make_ten": lambda data: exact_variants.make_ten(),
     "hand_features": lambda data: hand_features(),
     "whole_deck": whole_deck,
+    "printed_policy_change": lambda data: printed_match.policy_change(),
 }
 ORDER = list(SECTIONS)
 
