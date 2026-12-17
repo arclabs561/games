@@ -2,6 +2,8 @@
 
 How much does it cost to guarantee a win in five guesses? Play once against each of the 1,296 possible codes. The strategy with the best average takes 5,625 guesses in all. The best one that always finishes in five takes 5,626. One extra guess buys the guarantee across the whole set. Koyama and Lai found both totals in 1993. Here an exhaustive search reproduces them, and you can replay both [strategies](#what-is-the-best-strategy) against every code.
 
+That one-guess margin depends on how secrets are chosen. If 5343 is twice as likely as each other code, [the same two trees trade places](#who-pays-the-extra-guess).
+
 For one Fallout 3 terminal screen, allow four word guesses and no reset or bracket bonus. We drew 1,000 screens of 20 short words from the ENABLE dictionary. With each word equally likely to be the password, the best strategy cracks 92.5%. Guessing at random among words that still fit the clues cracks 67.8%. Both chances were computed exactly for each screen.
 
 ![A dark terminal panel lists 18 five-letter words in two columns. A log on the right shows the guesses PLANT, QUEEN and RIVER with likeness 0, 1 and 2, then WATER as the one candidate left and an exact match.](figures/terminal.svg)
@@ -114,8 +116,6 @@ These are exact. Both trees are committed in [`results/optimal.json`](results/op
 
 The search tries every code as a guess, including codes ruled out by the replies so far. Permuting colors and permuting positions keep every reply, so it stores each set of candidates once under its least image, and tries one guess from each class that those maps fix. It skips a guess when a lower bound on its cost already reaches the best found, and it remembers each set's cost. It takes about ten minutes here.
 
-**Larger games.** How the number of guesses grows with the number of pegs n and colors k is a different question, studied with asymptotic bounds. Each reply is one of at most (n + 1)<sup>2</sup> pairs, so any strategy needs at least about n log k / (2 log(n + 1)) guesses. V. Chvátal, "Mastermind", *Combinatorica* 3 (1983), showed that for k up to n<sup>1−ε</sup>, with ε > 0 fixed, random guesses determine the code within a constant factor of that bound, and that n colors need at most of order n log n guesses. B. Doerr, C. Doerr, R. Spöhel and H. Thomas, ["Playing Mastermind with many colors"](https://doi.org/10.1145/2987372), *J. ACM* 63 (2016), lowered that to order n log log n for k = n, using black pegs only. They also showed that any strategy fixed in advance needs order n log n. The known lower bound for k = n is of order n. These bounds hide constants and say nothing about four pegs and six colors; there only the exact search answers. (Chvátal's statements are given here as Doerr et al. summarize them; his paper was not read.)
-
 ## Why guess something already ruled out?
 
 Follow the five-guess tree through guesses 1123, 1415 and 1256. Suppose each reply is one peg right in place and one right in color only. There are then six possible secrets. Try the impossible guess 1161 and compare its replies:
@@ -137,7 +137,7 @@ Score each candidate against the other five and look for repeated replies. [`cur
 
 The totals differ by one guess, but 27 secrets take different numbers of guesses in the two stored trees. The five-guess guarantee saves two guesses for one secret and one for twelve. It costs one extra guess for thirteen secrets and two for one. The other 1,269 secrets take the same number of guesses.
 
-That comparison assumes every secret is equally likely. Secret 5343 takes six guesses in the best-average tree and four in the five-guess tree. Give that secret twice the probability of each other secret, keeping the two trees fixed. Their weighted totals become 5,631 and 5,630 over 1,297 units of probability. The tree with the guarantee now also has the better average. This does not solve the optimization problem for the changed probabilities. It shows why an average-optimal strategy must name its distribution of secrets.
+Secret 5343 takes six guesses in the best-average tree and four in the five-guess tree. Give every other code weight 1. At weight 1½ for 5343 the two trees tie, because half of its two-guess saving pays the entire one-guess cost. Double its weight and the totals become 5,631 and 5,630 over 1,297 units of probability. The five-guess tree now has the better average. A third tree might beat both under this new distribution.
 
 ## How well do these strategies solve one terminal screen?
 
@@ -230,6 +230,10 @@ The difference is 1.09 percentage points, with a 95% bootstrap interval of 0.85 
 The evidence comes from commit `3e973068afe0a4853ec3cb5266e37985d7055aa6`, preserved on `github/runs/m1`. [`results/m1-primary-evidence.json`](results/m1-primary-evidence.json) keeps the four primary histograms, settings and source hashes. [`m1_check.py`](m1_check.py) recomputes their means and intervals without loading wordfreq or drawing new screens. It writes [`results/m1-primary.json`](results/m1-primary.json). The new bootstrap upper endpoint is 1.333 points versus the archived 1.331, agreeing at the precision above. A test also replays the archived ten-word screen FLAG PILL CHEF BORA SECS RUDD DRUG GREY ECHO HASH and confirms that optimal play cracks only six passwords.
 
 There is a qualification to the planned analysis. The archive reports that 17 of 126 ENABLE replication cells fell outside nominal 95% bands, triggering the plan's instruction to check the code before reading common-word results. It also reports exact reproduction of all 42 printed seed-3 cells. The retained histograms verify the primary arithmetic; they do not establish the order in which that gate was handled. Treat this as recovered simulation evidence with that procedural limit. The game's word-selection process and whether duds are chosen to resemble the password remain unknown.
+
+## What changes with more pegs?
+
+With as many colors as positions, adapting each guess to earlier replies saves a factor of order log n. [Doerr and colleagues](https://doi.org/10.1145/2987372) show that fixing the guesses in advance takes order n log n queries. [Martinsson](https://arxiv.org/abs/2203.09496) gives a deterministic adaptive strategy using order n queries even if the only reply is how many colors are in the right places. Those bounds leave the one-guess difference on a four-peg board invisible.
 
 ## Data
 

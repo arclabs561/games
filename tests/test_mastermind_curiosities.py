@@ -23,3 +23,8 @@ def test_wrong_guess_and_changed_prior():
     assert result["guess_changes"] == {"-2": 1, "-1": 12, "0": 1269, "1": 13, "2": 1}
     assert result["totals"] == [5625, 5626]
     assert result["double_5343_totals"] == [5631, 5630]
+    # Weight 1½ is halfway between the uniform and double-weight totals.
+    left, right = (
+        a + b for a, b in zip(result["totals"], result["double_5343_totals"], strict=True)
+    )
+    assert left == right
