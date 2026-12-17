@@ -1,10 +1,14 @@
 # FreeCell
 
-Deal 11982 buries both black aces. With the usual four free cells, neither ace can ever move. Give yourself a fifth cell and you can win in 111 moves. Of the first 32,000 Microsoft deals, this is the only one lost with four cells. With three cells, 199 are lost. Every deal decided here agrees with the published per-deal list.
+Deal 11982 buries both black aces. With the usual four free cells, neither ace can ever move. Give yourself a fifth cell and you can win in 111 moves.
+
+Would a deal be winnable if you could move every card at least once, perhaps in different games? On deal 27708 with one free cell, you can get the 4♣ home. You can also get the 6♠ home. [Try to do both](#where-the-black-cards-stop).
 
 ![Deal 11982 dealt into eight columns, with eight cards shaded: the ace and queen of clubs at the bottom of the fourth column, the ace of spades, three of hearts and six of hearts at the bottom of the second, the four of hearts and queen of spades at the bottom of the third, and the six of spades at the bottom of the sixth.](results/deal-11982.svg)
 
 *Deal 11982, bottom cards at the top of the picture. The shaded cards never move in any position that can be reached with four free cells. Both black aces are among them, so no club or spade reaches its foundation.*
+
+Of the first 32,000 Microsoft deals, 11982 is the only one lost with four free cells. With three cells, 199 are lost. Every deal decided here agrees with the published per-deal list.
 
 ## Rules as modeled
 
@@ -69,7 +73,17 @@ Four of the eight are decided here, and each agrees with the published list. Dea
 | 982 | 2 | undecided | every search ran out of memory | lost; Fish (2012) counts 3,095,862,346 positions with Horne's rule |
 | 17760 | 2 | won | a line of 136 moves that replays; the search visited 85,327,707 positions | won |
 
-Deal 27708 gives a concrete conflict between two necessary moves. You can send 4♣ home, and you can send 6♠ home, but you cannot do both. Foundations never shrink, so doing both at different times would still require a position with both cards home. The [51 recorded foundation layers](results/runs/layers-bl-27708-1.tsv) contain no such position. More generally, the two black foundations never hold more than nine cards together, although clubs alone can reach seven and spades alone six. At most twelve cards of all suits go home. Thus every card being movable somewhere says little about whether those moves fit into one successful game.
+### Where the black cards stop
+
+In deal 27708 with one free cell, how many clubs and spades can you send home together? Here are the best combinations in the [51 recorded foundation layers](results/runs/layers-bl-27708-1.tsv). In each column, the ace of diamonds and the ace and two of hearts can also be home at the same time.
+
+| Clubs | 3 | 4 | 5 | 6 | 7 |
+|---|---:|---:|---:|---:|---:|
+| Spades | 6 | 5 | 4 | 3 | 2 |
+
+The two black foundations can hold nine cards between them. Every split shown works. **The 4♣ and 6♠ together would require ten.** Waiting until later cannot help because cards never leave a foundation.
+
+This table answers any question of the form “can these cards all get home?” Count up to the highest requested rank in each suit. You can get at most one diamond, two hearts, seven clubs and six spades, with at most nine black cards in all. Any request within those limits fits under one of the five columns. The intervening cards may have to go home too.
 
 This obstruction is extracted from the exhaustive search. The layer counts total 277,578,773, matching the separate counts from Solvers C and B. The layer file does not itself prove that no reachable layer was omitted. A short argument from the dealt cards explaining the bound of nine remains open here.
 

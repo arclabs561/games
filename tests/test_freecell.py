@@ -464,6 +464,14 @@ def test_27708_necessary_foundation_moves_conflict():
     assert any(row[3] >= 6 for row in rows)
     assert not any(row[0] >= 4 and row[3] >= 6 for row in rows)
     assert max(sum(row[:4]) for row in rows) == 12
+    # A request is a lower bound in each suit. Test every request up to the
+    # first impossible rank, including combinations absent as exact layers.
+    from itertools import product
+
+    for c, d, h, s in product(range(9), range(3), range(4), range(8)):
+        possible = any(x >= c and y >= d and z >= h and w >= s for x, y, z, w, _ in rows)
+        assert possible == (c <= 7 and d <= 1 and h <= 2 and s <= 6 and c + s <= 9)
+    assert {(c, 1, 2, 9 - c) for c in range(3, 8)} <= {row[:4] for row in rows}
 
 
 def test_recovered_unshared_losses_are_explicit_unknowns():
