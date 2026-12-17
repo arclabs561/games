@@ -4,10 +4,9 @@
 
 // Every number in this note comes from results.json and gaps.csv, which report.py writes, or
 // is checked against them by tests/test_cannonballs.py. The tables read results.json directly.
-// The rules, the table of results, the checks and the open questions are the README's shared
-// sections (from docs/, filled by tools/sync_docs.py), so the note and the README say the same.
-#import "/tools/shared_docs.typ": shared, fmt, section
-#import "@preview/cmarker:0.1.10"
+// The checks and open questions come from the README's shared sections, filled by
+// tools/sync_docs.py from docs/ and results.json.
+#import "/tools/shared_docs.typ": shared, fmt
 #let R = json("results.json")
 #let readme = read("README.md")
 
@@ -96,22 +95,6 @@
 #let lemma = theorem-like([Lemma])
 #let corollary = theorem-like([Corollary])
 #let proof(title: [Proof], body) = block(above: 0.7em, below: 1.2em)[_#title._ #body#h(0.6em)#h(1fr)$qed$]
-
-// a margin note in a child's voice (print); an indented line on a phone or in HTML
-#let mnote(inline: false, body) = context if target() == "html" {
-  html.elem("p", attrs: (class: "mnote"), body)
-} else if phone {
-  block(above: 0.5em, below: 0.7em, inset: (left: 1.2em), text(size: 9.5pt, style: "italic", fill: luma(38%), body))
-} else {
-  let note = block(width: 1.2in, {
-    set align(left)
-    set par(justify: false, leading: 0.45em)
-    set text(size: 8pt, style: "italic", fill: luma(38%))
-    body
-  })
-  if inline { box(place(top + left, dx: 5.56in, dy: -5.5pt, note)) }
-  else { place(right, dx: 1.36in, dy: 2.7pt, note) }
-}
 
 // ---------- boxes for the young reader ----------
 #let sidebox(label, col, title, body) = context if target() == "html" {
@@ -226,9 +209,9 @@
 
 Cannonballs used to be stored in piles. A *square pile* has one ball on top, four under it, then nine, and so on: each layer is a square, one ball wider than the layer above. A pile of 24 layers holds 4,900 balls, and 4,900 balls can also be laid out flat as a square, 70 by 70. No other square pile can do this, except the pile of one ball. This was guessed in 1875 and proved in 1918.
 
-Four layers give $1 + 4 + 9 + 16 = 30$ balls, between the squares 25 and 36. Finding the exact hits will lead to equations with infinitely many candidates. The last step of Watson's proof is cited in @sec-why-24. For oblong piles, @sec-oblong-sq gives a complete test for which widths permit a square.
+Four layers give $1 + 4 + 9 + 16 = 30$ balls, between the squares 25 and 36.
 
-Try the puzzles as they appear. Their answers are in @app-answers.
+The pictures and puzzles lead up to Watson’s question. For the algebra that reduces it to two infinite searches, continue at @sec-why-24. For another question you can answer by counting, try the touching balls in @sec-touch. Puzzle answers are in @app-answers.
 
 #figure(
   {
@@ -255,7 +238,7 @@ Before stacking, lay the balls flat. A *triangle* of side 4 has rows of 1, 2, 3 
 #tryit[How many balls are in a triangle of side 10? Try to find the answer without adding ten numbers one by one.]
 
 #beside(right: 46mm)[
-#mnote(inline: true)[Two triangles make a box. Then halve it!]Here is a quick way. Slide the rows of the triangle to the left, so that it becomes a staircase. Take a second staircase of the same size, turn it upside down and push it against the first. For side 10 the two make a rectangle of 10 rows with 11 balls in each row. So one triangle holds half of $10 times 11$, which is half of 110, or 55.
+Slide the rows of the triangle to the left, so that it becomes a staircase. Take a second staircase of the same size, turn it upside down and push it against the first. For side 10 the two make a rectangle of 10 rows with 11 balls in each row. So one triangle holds half of $10 times 11$, which is half of 110, or 55.
 ][
 #figure(
   {
@@ -331,7 +314,7 @@ Both have the same shape: three numbers multiplied, then divided by 6. @sec-why 
 
 = Why the formulas look like that <sec-why>
 
-#mnote(inline: true)[Three piles fill a box, more or less. So one pile is about a third of the box.]*The square pile is about a third of a box.* Slide each layer of a square pile sideways until one corner of every layer sits above the same corner of the bottom layer. The number of balls does not change, and the pile now looks like a pyramid whose tip is above a corner of its base. A solid pyramid of that shape, as tall as its base is wide, is exactly a third of a cube: three of them fill the cube (@fig-cube). So a square pile of $n$ layers holds roughly $n^3 slash 3$ balls. The formula agrees: $P(n) = n^3 slash 3 + n^2 slash 2 + n slash 6$. The rest of the formula counts the steps on the sides, where balls stick out of the smooth pyramid.
+*The square pile is about a third of a box.* Slide each layer of a square pile sideways until one corner of every layer sits above the same corner of the bottom layer. The number of balls does not change, and the pile now looks like a pyramid whose tip is above a corner of its base. A solid pyramid of that shape, as tall as its base is wide, is exactly a third of a cube: three of them fill the cube (@fig-cube). So a square pile of $n$ layers holds roughly $n^3 slash 3$ balls. The formula agrees: $P(n) = n^3 slash 3 + n^2 slash 2 + n slash 6$. The rest of the formula counts the steps on the sides, where balls stick out of the smooth pyramid.
 
 #let cube-pyramids(apart) = {
   let turn = 35deg
@@ -470,7 +453,7 @@ Piles were also built on a rectangle. Such a pile starts from a rectangle of $a$
   caption: [An oblong pile on a base of 3 rows of 6: layers of 18, 10 and 4 balls, 32 in all. The top is a ridge of four balls.],
 ) <fig-oblong>
 
-#mnote(inline: true)[A longer pile is the same pile plus one more slice.]Making an oblong pile one ball longer adds a slice on its end, and that slice is a triangle of side $a$. A square pile is the oblong pile with $b = a$, so the count is the square pile plus $b - a$ triangles:
+Making an oblong pile one ball longer adds a slice on its end, and that slice is a triangle of side $a$. A square pile is the oblong pile with $b = a$, so the count is the square pile plus $b - a$ triangles:
 #eqalt("a times a plus 1 times 2 a plus 1, over 6, plus b minus a times a times a plus 1 over 2, equals a times a plus 1 times 3 b minus a plus 1, over 6.", $ (a (a+1)(2a+1)) / 6 + (b - a) (a (a+1)) / 2 = (a (a + 1) (3 b - a + 1)) / 6. $)
 
 #tryit[Find an oblong pile with exactly 100 balls. (There are two, apart from a single row of 100.)]
@@ -523,7 +506,7 @@ The French mathematician Édouard Lucas posed this in 1875 as question 1180 of t
   }).join([, ], last: [ and ]). Exact; written by `report.py` to `gaps.csv`.],
 ) <fig-gaps>
 
-#idea[a search is not a proof][A computer that tries every pile up to some size can say what happens up to that size, and nothing beyond it. The pattern "no square after 24" could break at a size nobody has tried. A _proof_ is an argument that covers every size at once. So a search tells us what to believe, and a proof tells us why it must be so.]
+#idea[What happens beyond the search?][The piles of 47 and 48 layers miss a square by one ball. Could a much larger pile hit one exactly? Trying the first million piles leaves that question open. Watson’s theorem covers every size.]
 
 To search beyond those 60 piles, we can skip most values of $n$. @sec-why-24 sorts every possible solution into one of six kinds, rules four out with remainders, and turns each of the other two into a Pell equation, an equation whose whole-number solutions come in a chain, each one giving the next. That makes a fast search possible: it rules out every square pile other than 1 and 24 below #ialt("10 to the power 10,000", $10^"10,000"$) layers, a 1 followed by ten thousand zeros, after checking #fmt(R.pell_walked.at("611") + R.pell_walked.at("123")) candidates. The search proves nothing new, since Watson's proof covers every size; it checks that the program and the method agree with the theorem.
 
@@ -539,13 +522,7 @@ Answers are in @app-answers.
 
 = The formulas, proved <sec-proofs>
 
-The counting examples end here. For their proofs, continue below; for the puzzles’ answers, go to @app-answers. The later sections ask which piles are squares and how many balls touch.
-
-The proofs use the piles described below.
-
-#sh("rules")
-
-Write $T(n)$, $"Te"(n)$ and $P(n)$ for the balls in a triangle of side $n$, a tetrahedral pile of $n$ layers and a square pile of $n$ layers, and $B(a, b)$ for an oblong pile on an $a$ by $b$ base, with $a <= b$. Each statement says how it is known. Every formula was also checked by a program that builds the pile ball by ball, for up to 12 layers.
+Here the pictures become proofs for every size. Write $T(n)$, $"Te"(n)$ and $P(n)$ for the counts in a triangle, a tetrahedral pile and a square pile, and $B(a, b)$ for an oblong pile with $a <= b$. The computer checks in @sec-check count the same piles ball by ball.
 
 #proposition(title: [triangles])[
   For every whole number $n >= 1$, a triangle of side $n$ holds $T(n) = n(n + 1) slash 2$ balls, and $T(n) + T(n - 1) = n^2$.
@@ -750,7 +727,7 @@ The same question can be asked for every pair of shapes: which tetrahedral piles
 
 The row for tetrahedral piles and squares hides Lucas's problem. By @prop-links a tetrahedral pile of $2n$ layers holds $4 P(n)$ balls, which is a square exactly when $P(n)$ is. So the even-layered tetrahedral piles that are squares are the doubles of the square piles that are squares: 2 and 48 layers, with $"19,600" = 4 times "4,900" = 140^2$. Lucas asked about tetrahedral piles in 1876, as question 1194 of the same journal, and Meyl answered it in 1878. The link settles the even numbers of layers once Lucas's problem is solved; odd numbers need an argument of their own.
 
-#mnote(inline: true)[Ten balls make a bowling triangle and a pile of three layers.]The number 10 is both a triangle of side 4 and a tetrahedral pile of three layers, and 120 is both a triangle of side 15 and a tetrahedral pile of eight layers. Avanesov proved that 1,540 and 7,140 are the last two numbers of this kind.
+The number 10 is both a triangle of side 4 and a tetrahedral pile of three layers, and 120 is both a triangle of side 15 and a tetrahedral pile of eight layers. Avanesov proved that 1,540 and 7,140 are the last two numbers of this kind.
 
 *Cubes.* Which square piles hold a cube number of balls? The single ball does, since $1 = 1^3$. A search of every pile up to #ialt("10 to the 18th", $10^18$) layers finds no other, and a short argument shows there is none. It needs one more fact about remainders, this time on division by 7: a cube leaves only 0, 1 or 6, as $0^3, 1^3, dots, 6^3$ leave $0, 1, 1, 6, 1, 6, 6$.
 
@@ -839,7 +816,7 @@ So the only square run of 25 squares is Lucas's pile with an empty layer on top.
 
 = Touching balls <sec-touch>
 
-#mnote(inline: true)[A ball deep inside is hugged by twelve others.]In a big pile, a ball in the middle touches four balls in its own layer, four above and four below: twelve in all (@fig-neighbors). In a tetrahedral pile it is six in its layer, three above and three below, again twelve. That is no coincidence: the two piles are cut from the same arrangement of balls, as @sec-relatives explains.
+In a big pile, a ball in the middle touches four balls in its own layer, four above and four below: twelve in all (@fig-neighbors). In a tetrahedral pile it is six in its layer, three above and three below, again twelve. That is no coincidence: the two piles are cut from the same arrangement of balls, as @sec-relatives explains.
 
 #figure(
   {
@@ -922,41 +899,30 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
 
 = How this was checked <sec-check>
 
-@tab-results distinguishes the hand proofs, exact computations and cited results. The computational checks follow the table.
+The statements above have different kinds of support. This guide points back to the arguments so you can check what each one establishes.
 
 #[
-// the table is longer than a page on a phone, and nearly a page in print, so it may break
-// across pages in both editions (its header repeats)
 #show figure: set block(breakable: true)
 #figure(
   placement: none,
   kind: table,
-  caption: [The results and how each is known. Exact unless marked.],
-  if phone {
-    set align(left)
-    let rows = section(readme, "results").split("\n").filter(line => line.starts-with("|")).slice(2)
-    for row in rows {
-      let cells = row.split("|").slice(1, -1).map(cell => cmarker.render(
-        cell.trim(), heading-labels: none, set-document-title: false, math: md-math,
-      ))
-      assert(cells.len() == 3, message: "each result needs a question, answer and evidence")
-      block(breakable: false, above: 1em, below: 1em)[
-        *#cells.at(0)*
+  caption: [Which conclusions have been proved here?],
+  block(breakable: true)[
+    #set align(left)
+    *Counting formulas and contacts.* The proofs in @sec-proofs and @sec-touch work for every size. Building small piles checks the implementation.
 
-        #cells.at(1)
+    *Only 1 and 24 layers.* The reduction in @sec-why-24 leaves two infinite chains. The program searches finite prefixes. The final exclusion of all later terms comes from Watson and the later proofs cited there.
 
-        *How it is known.* #cells.at(2)
-      ]
-    }
-  } else { text(size: 10pt, sh("results", columns: (1fr, 1.15fr, 1.15fr))) },
+    *Oblong piles.* @sec-oblong-sq proves the test for a fixed short side. When the gap between the sides is fixed instead, the lists in @sec-other come from Sage’s whole-number points on elliptic curves.
+
+    *Other coincidences.* @tab-other gives the published complete lists. Our searches reproduce them only up to their stated bounds. The cube result and the obstruction for 25 consecutive layers have proofs here.
+  ],
 ) <tab-results>
 ]
 
 #sh("checks")
 
 *Code.* The `cannonballs` folder of the code that accompanies this note has `piles.py` (counts, piles and touching pairs), `lucas.py` (the searches), `report.py`, which writes the results file in about half a minute, and `figures.py`. They need only the Python standard library. `curves.py` lists the whole-number points of the elliptic curves for oblong piles with Sage, and writes `curves.json`.
-
-*Typesetting.* Typst, with the packages cetz, lilaq and codly.
 
 // ---------- appendices ----------
 #show figure.where(kind: table): set text(size: 10pt)
@@ -997,10 +963,6 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
     table.hline(stroke: 0.6pt),
     table.header([Word or symbol], [Meaning]),
     table.hline(stroke: 0.4pt),
-    [triangle, square], [A flat layer: rows of $1, 2, dots, n$ balls; or $n$ rows of $n$.],
-    [tetrahedral pile], [Triangles of sides $1, dots, n$ stacked, each ball in a hollow of three.],
-    [square pile], [Squares of sides $1, dots, n$ stacked, each ball in a hollow of four.],
-    [oblong pile], [Layers $a$ by $b$, $a - 1$ by $b - 1$, ..., ending in a ridge.],
     [$T(n)$, $"Te"(n)$, $P(n)$], [Balls in a triangle, a tetrahedral pile, a square pile.],
     [$B(a, b)$], [Balls in an oblong pile on an $a$ by $b$ base.],
     [$binom(n, k)$], [“$n$ choose $k$”: the number of ways to choose $k$ things out of $n$.],
@@ -1013,9 +975,6 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
     [face-centered cubic packing], [The endless arrangement that every pile here is cut from.],
     [kissing number], [The most balls that can touch one ball of the same size: 12.],
     [elliptic curve], [A curve of the form $y^2 = $ a cubic in $x$ with no repeated roots. It has only finitely many whole-number points.],
-    [OEIS], [The On-Line Encyclopedia of Integer Sequences, a public catalog of number sequences.],
-    [lemma, theorem], [A stepping stone; a main result. A proposition is a single fact.],
-    [$qed$], [The end of a proof.],
     table.hline(stroke: 0.6pt),
   ) <phone-breaks>],
 )
