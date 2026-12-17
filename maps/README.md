@@ -4,80 +4,88 @@ Where do the gray books go? Sort by hue and they all land next to red.
 
 ![Twelve books in four orders: by HSV hue, by Oklab hue, along a Hilbert curve through the RGB cube, and the shortest ordering. The number after each label is the total color jump.](figures/shelf.svg)
 
-*Twelve books in four orders, with each order's total color jump. The hue sorts put the four grays in one block at the red end, and light pink beside crimson.*
+*Twelve books in four orders. The top two rows sort by hue, putting the four grays at the red end and light pink beside crimson. The third follows a Hilbert curve. The bottom row has the smallest total color jump.*
 
 On a shelf of 139 CSS colors, sorting by hue costs 3.1 times the smallest possible total color change in Oklab. Suppose one jarring jump bothers you more than a lot of small ones. Would you still choose the order with the smallest total?
 
 Look at black. Its nearest neighbor is midnight blue, a distance of 0.322. Every shelf must have at least one jump that large, since black has to stand next to something. The [self-organizing map](figures/css-shelves.svg) puts black at one end, midnight blue next to it, and keeps every other jump at or below 0.322. The order with the smallest total has a jump of 0.407.
 
+## Ordering books by color ([`shelf.ipynb`](shelf.ipynb))
+
+Grays have no hue, and HSV reports 0°, the hue of red. Browns are dark oranges. Pastels share their hue with strong colors. A useful shelf has to account for lightness too. Here a color is a point in Oklab, and a jump is the straight-line distance between adjacent colors. Add the jumps to score the whole shelf.
+
+![Three book covers labeled midnight blue, black and dark slate gray.](figures/three-covers.svg)
+
+*Which book belongs next to black? Oklab picks midnight blue. CIEDE2000 picks dark slate gray. The distance formula changes the answer.*
+
+[Compare all seven orderings of the 139 colors](figures/css-shelves.svg). In the SOM row, black is at the left end and midnight blue is its neighbor. No jump in that ordering exceeds 0.322.
+
+| Order of the 139 colors | Total jump | Largest jump |
+|---|---|---|
+| Smallest total | 8.133 | 0.407 |
+| Self-organizing map, seed 0 | 8.975 | 0.322 |
+
+The second ordering travels farther overall. The black book proves that its worst jump is as small as possible. No search over other orderings can beat that 0.322 without changing the colors or the distance formula.
+
+**What counts as a color jump changes the answer.** On three books, Oklab prefers black–midnightblue–darkslategray. CIEDE2000 prefers black–darkslategray–midnightblue. On all 139 colors, the old Oklab optimum loses to the old greedy ordering under CIEDE2000. Reoptimizing cuts that new score by about 15%. The CIEDE2000 optimum also minimizes the largest step, so the tradeoff between total change and worst step disappears. [The worked comparison](results/shelf-distance.md) gives the scores, the lower-bound proof and the viewing assumptions. Neither formula establishes which shelf a person would prefer.
+
+The [shelf notebook](shelf.ipynb) compares seven methods and shows the three-point example in which one t-SNE step changes A–B–C to C–A–B. For a quick ordering, greedy + 2-opt comes within 2.6% of the shortest total on the 139 colors. It finds the exact shortest path on 91 of 100 random ten-book shelves. The notebook checks each against exhaustive optimization and examines why the choice of step size matters for t-SNE.
+
 ## What else do the maps keep?
 
-- **Random projections.** Random maps of 400 word vectors need about 1,000 dimensions to keep every squared distance within 20%. The worst distortion runs about a third below the exact union bound.
-- **Who ends up next to whom?** Pick a Pokémon and find its nearest neighbor on the t-SNE map. In 98% of cases that neighbor is among its 20 closest in the original stats. With SNE the share is under half. If you search farther out on the map, SNE recovers more of the original neighbors. The two tests ask different questions.
-- **Self-organizing maps.** In the seed-0 comparison, the SOM and t-SNE have similar trustworthiness, but the SOM loses more original neighbors. These scores use the midpoint of the best and worst tied orders, a convention explained below.
-- **t-SNE from neighbor ranks alone** (kNN affinities, k = 15) comes close to Gaussian t-SNE's T(10) and C(10) on the Pokémon: over 20 paired seeds, both 95% intervals for the difference lie within ±0.0014. The overall layouts are close, but the maps share only 58.5% of local neighbors, compared with 82.0% for two Gaussian runs. It keeps fewer 5-neighborhoods, and on the word vectors it does better than Gaussian t-SNE.
-- **A random projection changes the guesser's pick** for 53% of Codenames boards and clues at k = 256 and 32% at k = 1,024, where the worst distortion is already about 0.2. Of the k tried, only 65,536 changes fewer than 5%.
-- **Five bits per coordinate keep the original pick on 96% of boards.** RaBitQ, from the qntz library (arclabs561/qntz), changes 8.2% of picks at 4 bits per dimension and 4.0% at 5 bits. Rounding each dimension changes 10.7% and 5.4%, and a random rotation before rounding does not help it.
+The other studies ask what survives when a map changes the data. Choose one independently of the shelf problem.
+
+- [Random projections](#random-projections-jlipynb) keep distances within a tolerance. Does that keep a Codenames [guesser's choice](#random-projections-and-the-guessers-pick)?
+- [SNE and t-SNE](#sne-and-t-sne-sneipynb) put similar Pokémon together. Do they also bring together every similar pair?
+- [Self-organizing maps](#self-organizing-maps-somipynb) can put Chansey and Blissey on the same square. How should we score the ties?
+- [Neighbor ranks](#t-sne-from-neighbor-ranks-ranktsnepy) and [fewer bits per coordinate](#bits-per-dimension-and-the-guessers-pick-quantizepy) discard different information. The later sections measure what each loses.
 
 ## The questions as modeled
 
-- A **color** is a point in Oklab (Ottosson 2020), a perceptual color space, and the **jump** between two books standing side by side is the Euclidean distance between their colors. An **ordering's total jump** is the sum of its jumps. Minimizing it gives a shortest Hamiltonian path with free ends. [Changing the color formula](results/shelf-distance.md) can change which book belongs next to black even on a shelf of three.
+- Minimizing the shelf's total jump gives a shortest Hamiltonian path with free ends. The solver adds a dummy book at zero distance from every book and cuts out smaller loops until one loop remains.
 - **Neighbor preservation** is scored by Venna and Kaski's trustworthiness T(k) and continuity C(k), which compare each point's k nearest neighbors in the data and on the map. With distinct distances both are 1 for a map that keeps every k-neighborhood. For ties on the map, we average its best and worst scores. For ties in the original data, we average each endpoint over all orders of the equally distant neighbors. This extension makes the score independent of row order. [The derivation and replay](results/ties.md) explain the convention.
 - **Distortion** of a random map is the smallest ε with (1 − ε)|u − v|² ≤ |f(u) − f(v)|² ≤ (1 + ε)|u − v|² for every pair: squared distances, as in the lemma's statements.
 - **Point sets.** The 139 distinct CSS named colors. The raw base stats of the 721 Pokémon species of Generations 1 to 6, in six dimensions. Some species have the same stats (Charmander and Cyndaquil, for one), so there are 705 distinct points. The 400 Codenames words of `codenames/words.txt` as unit vectors from the wordllama static table, in 256 dimensions.
 
 ## Results
 
+The worked sections give the main comparisons. These additional counts come from [results/maps.json](results/maps.json).
+
+<details>
+<summary>Other measured results</summary>
+
 | Result | Value | How it is known |
 |---|---|---|
 | Shortest total jump, 12-book shelf | 1.710; HSV hue sort 3.674 (2.15 times) | exact (Held-Karp), checked by brute force on 9 of the books |
-| Shortest total jump, 139 CSS colors | 8.133 | exact (integer program with subtour cuts, HiGHS at zero gap) |
-| Same shelf, other methods | greedy + 2-opt 8.342, 1D SOM 8.975, 1D t-SNE 9.262, Hilbert curve 12.51, HSV hue 24.89, Oklab hue 25.65 | computed (seed 0 for the SOM and t-SNE) |
-| Continuity C(5) on that shelf | 1D t-SNE 0.964, 1D SOM 0.948, shortest 0.908, greedy 0.890 | computed |
+| 139 CSS colors, total jump of other methods | greedy + 2-opt 8.342, 1D SOM 8.975, 1D t-SNE 9.262, Hilbert curve 12.51, HSV hue 24.89, Oklab hue 25.65 | computed (seed 0 for the SOM and t-SNE) |
+| Continuity C(5), 139 CSS colors | 1D t-SNE 0.964, 1D SOM 0.948, shortest 0.908, greedy 0.890 | computed |
 | 100 random 10-book shelves, mean excess over shortest | greedy + 2-opt 0.1% (solves 91%), 1D SOM 2.5%, 1D t-SNE 22.5% (17.6% to 22.5% over t-SNE seeds 0 to 9), Hilbert 32.7%, hue 57% | exact optimum per shelf; methods computed; shelf seeds 0 to 99 |
-| Worst distortion, 400 words, k = 256 | 0.409 (Gaussian), 0.410 (±1), 0.412 (sparse) | simulated, median of 20 maps (seeds 0 to 19) |
-| Same, k = 1,024 | 0.193, 0.198, 0.201; exact union bound 0.258; Achlioptas's bound 0.296 | simulated (20 maps); bounds exact |
 | Variance of one pair's ratio, Shuckle and Blissey, k = 16 | ±1 map 0.0764 (formula 0.0768), Gaussian 0.127 (formula 0.125) | simulated, 20,000 maps, standard error 0.0015 or less; formula exact |
-| t-SNE cost on the Pokémon map | 0.932; scikit-learn's exact t-SNE reaches 0.93 | computed (seed 0; scikit-learn random_state 0) |
-| Pokémon, T(10) / C(10) | t-SNE 0.966 / 0.952, SNE 0.886 / 0.968, PCA 0.865 / 0.957, SOM 0.967 / 0.917 | computed (seed 0) |
-| Same, t-SNE over 20 random starts | T(10) 0.969 (0.968 to 0.970), range 0.966 to 0.972; C(10) 0.951 (0.951 to 0.952) | simulated, seeds 0 to 19; mean with 95% t interval |
-| Pokémon, kNN (k = 15) minus Gaussian t-SNE, same start | T(10) −0.0006 (−0.0014 to 0.0002), C(10) −0.0001 (−0.0006 to 0.0004); T(5) −0.011 (−0.011 to −0.010) | simulated, 20 paired seeds; t interval |
-| Same, CSS colors | T(10) −0.009 (−0.012 to −0.007), C(10) −0.003 (−0.005 to −0.001) | simulated, 20 paired seeds |
-| Same, words | T(10) +0.053 (0.048 to 0.057), C(10) +0.033 (0.028 to 0.038) | simulated, 20 paired seeds |
-| Layout match, kNN against Gaussian, PCA start: distance correlation | Pokémon 0.980, colors 0.987, words 0.384 | computed (deterministic runs) |
-| Guesser's pick changed by a random map, 400 words, 25-word boards | k = 256: 52.9%; k = 1,024: 31.7%; k = 65,536: 4.5% (Gaussian) | exact over all clue-board pairs for each map; mean of 20 maps, interval under ±0.3 points |
-| Same, uncentered SVD to k dimensions | k = 64: 34.1%; k = 128: 14.7%; k = 256: 0 | exact |
-| Same, word vectors stored in 4 bits per dimension | RaBitQ (qntz) 8.17% (8.13% to 8.20%); rounding 10.72%; rounding after a rotation 10.55% (10.40% to 10.69%) | exact for each quantizer; RaBitQ and rotation over seeds 0 to 9, t interval; rounding has no seed |
 | Words, T(10) / C(10) | t-SNE 0.766 / 0.744, SNE 0.677 / 0.787, PCA 0.630 / 0.680 | computed |
 | SOM on random colors, 20 × 20 | quantization error 0.083, topographic error 0.091 | computed (seeds 0 and 1) |
 
+</details>
+
 ## How the results are checked
 
-- **Shortest orderings.** Held-Karp agrees with brute force on every shelf of 5 to 9 books in the tests, and the integer program gives the same lengths.
+The notebooks compare their results with the saved numbers. Tests check shortest shelves against brute force, gradients against finite differences, and the count of changed guesses against every board on small examples.
+
+<details>
+<summary>Independent checks and reproducible arithmetic</summary>
+
+- **Shortest orderings.** Held-Karp agrees with brute force on every shelf of 5 to 9 books in the tests, and the integer program gives the same lengths. HiGHS certifies the 139-color minimum with a zero optimality gap.
 - **Oklab** reproduces all four rows of Ottosson's published table of test values.
 - **The Hilbert index** visits every cell once, by unit steps, in the 8 × 8 square and the 4 × 4 × 4 and 8 × 8 × 8 cubes.
 - **Rank scores.** Trustworthiness equals scikit-learn's `trustworthiness` on random data; continuity equals trustworthiness with the two spaces swapped; for a shelf of 8 books, the best and worst tie orders match the extremes found by enumerating every order of the tied books.
 - **SNE and t-SNE.** The perplexity search hits its target to 10⁻⁶. All three gradients (SNE, symmetric SNE, t-SNE) match finite differences. P matches scikit-learn's to 10⁻⁶, and the t-SNE cost and gradient match its `_kl_divergence` to 10⁻¹⁴.
 - **Random projections.** For Gaussian maps one pair's ratio follows χ²ₖ/k exactly; the notebook compares a histogram of 20,000 maps with that density. The variance formula (2 + (m₄ − 3) Σ aᵢ⁴/|a|⁴)/k is checked by hand on a single coordinate and by simulation on two pairs.
-- **kNN affinities** match a loop over their definition, and an increasing change of the distances leaves them unchanged. A Gaussian run given its P directly has the same bits as the folder's t-SNE run, and seed 0 reproduces the t-SNE scores in the table. Distance correlation matches Székely, Rizzo and Bakirov's sums on a small case.
+- **kNN affinities** match a loop over their definition, and an increasing change of the distances leaves them unchanged. A Gaussian run given its P directly has the same bits as the folder's t-SNE run, and seed 0 reproduces the saved t-SNE scores. Distance correlation matches Székely, Rizzo and Bakirov's sums on a small case.
 - **The guesser's pick.** The counting formula matches every clue and every board on four small sets of 8 to 11 points. On the words, 20,000 random clues with random boards (seed 1) give 87.78% changed, with Wilson interval 87.31% to 88.22%, against the exact 87.74% for the same map. The exact margin distribution matches every board on a small set. The worst distortions of these maps equal the distortion study's, since they are the same maps.
 - **Quantizers.** Rounding by hand on one column, and its error stays within half a cell. At 8 bits, RaBitQ's distance estimates are within 0.01 of the exact squared distances. Exact distances in float32 change no picks.
 - **Results file.** `python -m maps.study` writes `results/maps.json` and `results/maps.npz`. A test recomputes the quick sections (12-book shelf, projections, SOMs) and compares them with the file. Each notebook's last cell compares the slow sections it computes. Another test redraws every figure from the results and compares the SVG bytes. CI reruns the notebooks and compares their text and figures.
-- **Reproducible bits.** SNE and t-SNE magnify last-bit differences. numpy picks a different exp and log for each CPU, and the SVD and matrix products of OpenBLAS differ the same way. Before `portable.py`, the 1D t-SNE's mean excess on the 100 shelves came out anywhere from 18.3% to 21.4%, depending on the machine. `portable.py` now computes these functions and the principal axes from IEEE basic operations, which give the same bits on every machine. The SNE, t-SNE and SOM code writes its matrix products as elementwise sums. A test pins the bits of these functions and of short SNE, t-SNE and SOM runs. Every computation behind the table gave the same bits on 20 GitHub runner jobs, which had seven CPU models from AMD, Intel, Apple and Arm, some with AVX-512 and some without. It gave the same bits on a Hugging Face Jobs CPU and on the machine that wrote the results. The random projections still use BLAS; CI reruns them with one BLAS thread.
+- **Reproducible bits.** SNE and t-SNE magnify last-bit differences. numpy picks a different exp and log for each CPU, and the SVD and matrix products of OpenBLAS differ the same way. Before `portable.py`, the 1D t-SNE's mean excess on the 100 shelves came out anywhere from 18.3% to 21.4%, depending on the machine. `portable.py` now computes these functions and the principal axes from IEEE basic operations, which give the same bits on every machine. The SNE, t-SNE and SOM code writes its matrix products as elementwise sums. A test pins the bits of these functions and of short SNE, t-SNE and SOM runs. Every computation behind the saved results gave the same bits on 20 GitHub runner jobs, which had seven CPU models from AMD, Intel, Apple and Arm, some with AVX-512 and some without. It gave the same bits on a Hugging Face Jobs CPU and on the machine that wrote the results. The random projections still use BLAS; CI reruns them with one BLAS thread.
 
-## Ordering books by color ([`shelf.ipynb`](shelf.ipynb))
-
-Hue sorts fail for three reasons, all visible in the picture above. Grays have no hue, and HSV reports 0°, the hue of red. Browns are dark oranges. Pastels share their hue with strong colors. On 139 CSS colors, the shortest ordering has total jump 8.133, found by an integer program. It uses a dummy book at distance 0 from every book and adds subtour cuts until one loop remains (about a minute).
-
-![The 139 CSS colors in seven orders, with total jump: HSV hue, Oklab hue, Hilbert curve, 1D SOM, 1D t-SNE, greedy plus 2-opt, and shortest.](figures/css-shelves.svg)
-
-*The 139 CSS colors in seven orders. The hue sorts scatter grays and whites across the shelf. Find black at the end of the SOM row. Its neighbor midnightblue is the closest available color, so even the smoothest shelf must contain a jump of at least 0.322. No other jump in that SOM ordering is larger.*
-
-The two scores disagree. The shortest shelf has the least total jump and the best T(2) (0.993). But its C(5) is 0.908, against 0.964 for the 1D t-SNE and 0.948 for the 1D SOM. Nearby colors visited at different times can end up far apart on the shelf. Its largest single jump (0.407) is also larger than the SOM's (0.322) and t-SNE's (0.330).
-
-**What counts as a color jump changes the answer.** On three books, Oklab prefers black–midnightblue–darkslategray. CIEDE2000 prefers black–darkslategray–midnightblue. On all 139 colors, the old Oklab optimum loses to the old greedy ordering under CIEDE2000. Reoptimizing cuts that new score by about 15%. The CIEDE2000 optimum also minimizes the largest step, so the tradeoff between total change and worst step disappears. [The worked comparison](results/shelf-distance.md) gives the scores, the lower-bound proof and the viewing assumptions. Neither formula establishes which shelf a person would prefer.
-
-For the 139 colors, greedy + 2-opt comes within 2.6% of the shortest ordering. On 100 random shelves of 10 books it finds the shortest ordering 91 times, and is never more than 4.2% longer. The 1D t-SNE has a larger mean excess on 10 books (22.5%) than on this 139-color shelf (13.9%). Its finite steps can change the order. In the [notebook](shelf.ipynb), three points change from A–B–C to C–A–B in one step. The comparison does not establish why the small shelves fare worse. The 10-book number depends on the random start; over t-SNE seeds 0 to 9 it runs from 17.6% to 22.5%. With the paper's learning rate of 100, ten books fly hundreds of units apart; the package uses 10.
+</details>
 
 ## Random projections ([`jl.ipynb`](jl.ipynb))
 
@@ -85,12 +93,9 @@ For the 139 colors, greedy + 2-opt comes within 2.6% of the shortest ordering. O
 
 *Median worst distortion of 20 maps for each k, on log scales. The three kinds of map overlap. Both bounds hold with probability at least 1 − 1/n and say nothing below about k = 128.*
 
-- The three kinds of random matrix (Gaussian; ±1; Achlioptas's sparse √3 · {+1, 0, −1}, which reads a third of the coordinates) give the same worst distortion on the words at every k.
-- The exact union bound comes from the χ² tail of one pair, times the number of pairs. It sits 31% to 35% above the median worst distortion, and Achlioptas's closed form is another 15% to 35% above that.
-- The lemma's k does not depend on the starting dimension, and it is not small. For ε = 1/2, Dasgupta and Gupta's formula asks for 288 dimensions for 400 points. For the six Pokémon stats it asks for 315, and PCA keeps every distance at k = 6.
-- The ratio's variance is (2 + (m₄ − 3) Σ aᵢ⁴/|a|⁴)/k, where m₄ is the fourth moment of an entry. Sparse entries have m₄ = 3, as Gaussian ones do, so the same variance on every pair. ±1 entries have m₄ = 1 and a smaller variance on lopsided pairs: 39% smaller for Shuckle against Blissey.
+For 400 words, Gaussian maps need about 1,000 dimensions before the median worst squared-distance error falls to 20%. The vectors started with only 256 dimensions. The theorem gives a guarantee independent of the starting dimension, which can be a poor bargain for a small dataset. On the six Pokémon stats, PCA keeps every distance using six dimensions.
 
-The notebook also gives the proof in plain words: a Chernoff bound for one pair, then a union bound over pairs.
+The [projection notebook](jl.ipynb) derives the bound and compares Gaussian, ±1 and sparse matrices. It also asks why ±1 entries distort the Shuckle–Blissey difference less. Their variance depends on how the difference is spread across coordinates. The [Codenames comparison](#random-projections-and-the-guessers-pick) below tests whether keeping distances approximately also keeps a decision.
 
 ## SNE and t-SNE ([`sne.ipynb`](sne.ipynb))
 
@@ -98,7 +103,7 @@ The notebook also gives the proof in plain words: a Chernoff bound for one pair,
 
 *705 Pokémon stat lines, colored by stat total (light is low). SNE fills a disk evenly, the crowding problem; t-SNE leaves gaps between groups.*
 
-The package implements SNE, symmetric SNE and t-SNE with the optimizer of van der Maaten and Hinton (2008, section 3.4). On 11 clusters at the corners of a regular simplex in ten dimensions, the Gaussian maps leave the clusters wide with narrow gaps. t-SNE's separation (distance between cluster centers over the spread within a cluster) is 20, against about 8 for SNE. The Student-t tail stops moderately distant points from attracting each other, which is the crowding problem's fix.
+The [notebook](sne.ipynb) builds SNE, symmetric SNE and t-SNE from their probability models, checks the gradients, and tries them on eleven separated clusters. The Student-t tail weakens the attraction between moderately distant points, letting the gaps widen. A visible gap still leaves the question of which neighbors a map lost.
 
 ![Trustworthiness against continuity at k = 10 for PCA, SNE, symmetric SNE, t-SNE and a SOM of the Pokémon stats.](figures/tradeoff.svg)
 
@@ -116,11 +121,12 @@ A 16 × 16 map of the Pokémon stats uses 240 of its 256 units, so about three P
 
 ## t-SNE from neighbor ranks ([`ranktsne.py`](ranktsne.py))
 
-![Trustworthiness against continuity at k = 10 for 20 random starts and the PCA start, Gaussian and kNN affinities, on the Pokémon, the CSS colors and the words.](figures/ranktsne.svg)
-
-*Each circle is one random start; each diamond is the PCA start. On the Pokémon the two clouds overlap. On the words the kNN maps sit up and to the right.*
+[Open the comparison of 20 starts for each dataset](figures/ranktsne.svg). Each circle is one random start and each diamond is the PCA start. The horizontal axis scores whether neighbors shown together belong together. The vertical axis scores whether original neighbors stay together. The two groups overlap for Pokémon. For words, the kNN maps sit higher and farther right.
 
 How much do the neighbor distances matter to t-SNE? The Gaussian affinities of perplexity 30 weight a point's near neighbors by distance. The **kNN affinities** of Böhm, Berens and Kobak (2022) give weight 1 to a pair when either point is among the other's 15 nearest, and 0 otherwise. Only ranks enter, so any increasing change of the distances gives the same map. Both go through the same optimizer, from 20 random starts (seeds 0 to 19, the same start for both) and from the **PCA start**: the first two principal components, scaled so the first has the spread of the random start (Kobak and Berens 2019). The PCA start leaves nothing to chance, so it is one run.
+
+<details>
+<summary>Scores, neighborhoods and tied distances</summary>
 
 On the Pokémon, the rank-only maps score lower at k = 5, about the same at k = 10, and higher at k = 20:
 
@@ -140,7 +146,9 @@ On the Pokémon, the rank-only maps score lower at k = 5, about the same at k = 
 - **Choice of k.** From the PCA start on the Pokémon, k = 10 gives T(10) 0.9719 and C(10) 0.9515, against 0.9697 and 0.9520 for Gaussian t-SNE. k = 45 gives T(10) 0.940. Böhm et al.'s k = 15 is close to the best of k = 5, 10, 15, 30 and 45 here.
 - **Ties.** Base stats are integers, and 39 of the 705 stat lines have their 15th and 16th neighbors at the same distance. Training's kNN affinities choose among those ties by index. The evaluation averages over tied original neighbors, so shuffling rows of the same data and map cannot alter the score. Changing which neighbors training includes could still change the map.
 
-**Layouts.** Böhm et al. report that kNN affinities give embeddings of MNIST "almost identical" to Gaussian ones (their Figure 4, judged by eye). The same holds here on the Pokémon and the colors, and not on the words:
+</details>
+
+**Layouts.** Böhm et al. describe their MNIST maps as "almost identical" in Figure 4. Here the broad shape can agree while many local neighbors change.
 
 | Similarity of two maps | Pokémon | colors | words |
 |---|---|---|---|
@@ -160,9 +168,14 @@ On the Pokémon and the colors the two affinities give similar overall layouts b
 
 **Why the cost has this shape.** Take a point that gives its nearest neighbor p = 0.1 of its probability. If the map shows that neighbor far away, at q = 0.001, the term p log(p/q) adds 0.1 × ln 100 = 0.46 to the cost. Now take a far point with p = 0.001, shown nearby at q = 0.1. Its term is 0.001 × ln 0.01 = −0.005, much smaller in magnitude. The mistake costs only through the other q's, which must shrink to make room, since the q's sum to 1.
 
+<details>
+<summary>How the two probability distributions weight a mistake</summary>
+
 In general KL(P‖Q) = Σ p log(p/q) is an average over pairs drawn from P. Pairs that P calls likely are checked, and a small q for one of them costs up to log(1/q), without bound. Pairs that P calls unlikely are rarely drawn, so placing them close is cheap. Venna et al. (2010) read this as recall: KL(P‖Q) punishes true neighbors that the map misses, and the reverse divergence KL(Q‖P) punishes false neighbors, the precision side.
 
 With kNN affinities the asymmetry is total. A pair outside both neighbor lists has p = 0 and no term at all. Such pairs are kept apart only by Q's normalization, which acts as a repulsion between all points (Böhm et al., equation 1). The affinity matrix records which pairs are neighbors, but does not prescribe distances for the other pairs.
+
+</details>
 
 ## Random projections and the guesser's pick
 
@@ -178,17 +191,19 @@ For one map, [`guesses.py`](guesses.py) counts the share exactly over all 400 cl
 
 At 1,024 dimensions, every squared distance stays within 19% in the median run, yet 31.7% of picks change:
 
-| k | 64 | 256 | 1,024 | 4,096 | 16,384 | 65,536 |
-|---|---|---|---|---|---|---|
-| Picks changed, Gaussian projection (mean of 20) | 74.1% | 52.9% | 31.7% | 17.25% | 8.9% | 4.5% |
-| Median worst distortion ε | 0.98 | 0.41 | 0.19 | 0.098 | 0.048 | 0.025 |
-| Picks changed, uncentered SVD | 34.1% | 0 | | | | |
+| Dimensions | Picks changed | Distortion ε |
+| --- | ---: | ---: |
+| 64 | 74.1% | 0.98 |
+| 256 | 52.9% | 0.41 |
+| 1,024 | 31.7% | 0.19 |
+| 4,096 | 17.25% | 0.098 |
+| 16,384 | 8.9% | 0.048 |
+| 65,536 | 4.5% | 0.025 |
 
-*Exact for each map. The ±1 and sparse projections give the Gaussian share within 0.3 points at every k. Each mean's 95% t interval over the 20 maps is under ±0.3 points.*
+*For 20 Gaussian projections at each size, the middle column gives the mean share of picks changed and the last gives the median worst distortion. Each map's share is exact. Each mean's 95% t interval is under ±0.3 points. The ±1 and sparse projections come within 0.3 points of the Gaussian mean at every size.*
 
-- **Distortion is a weak guide.** At k = 1,024 the median Gaussian projection keeps every squared distance within 19%, and a third of the picks change. Of the k tried, only 65,536 changes fewer than 5% of picks: 256 times the vectors' own dimension. A random map to 256 dimensions is not a rotation, and it changes 53% of picks.
 - **Why.** The pick's lead over the runner-up is small. Over all clues and boards, its median is 0.033 in cosine, and 5% of them have a lead under 0.0024 (exact). A random map moves each cosine by noise that shrinks like 1/√k. The share changed then falls like 1/√k: from k = 4,096 on, each fourfold k halves the share.
-- **Uncentered SVD** keeps more picks at every k: 14.7% change at k = 128, against 64.1% for a random map. At k = 256 it is a rotation and changes none.
+- **Uncentered SVD** changes 34.1% of picks at k = 64 and 14.7% at k = 128, against 74.1% and 64.1% for a random map. At k = 256 it is a rotation and changes none.
 
 Uncentered SVD retains the original origin. Ordinary PCA centers first: subtracting the mean of these vectors preserves every pairwise distance, yet changes **7.03%** of picks under the same uniform draws of clues and boards. Cosines depend on the origin. A distance guarantee alone therefore cannot certify these decisions; norms relative to the origin and the winning margins matter too.
 
@@ -205,13 +220,19 @@ The word table could be stored in fewer bits instead of fewer dimensions. How ma
 - **Rounding** splits each dimension into 2^b equal cells between its smallest and largest value over the 400 words, and stores each value as the midpoint of its cell.
 - **Rounding after a rotation** applies a seeded random rotation first, to test whether RaBitQ's rotation explains its lead.
 
-| Bits per dimension | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
-|---|---|---|---|---|---|---|---|
-| RaBitQ (qntz), mean of 10 seeds | 44.1% | 25.2% | 13.7% | 8.2% | 4.0% | 2.0% | 0.49% |
-| Rounding | 47.2% | 36.7% | 20.5% | 10.7% | 5.4% | 2.7% | 0.71% |
-| Rounding after a rotation, mean of 10 seeds | 47.4% | 36.6% | 20.2% | 10.55% | 5.4% | 2.7% | 0.68% |
+Share of picks changed at each bit depth. The last column rounds after rotation.
 
-*Exact for each quantizer and seed. Seeds 0 to 9; each mean's 95% t interval is within ±0.3 points.*
+| Bits | RaBitQ | Rounding | Rotated |
+| --- | ---: | ---: | ---: |
+| 1 | 44.1% | 47.2% | 47.4% |
+| 2 | 25.2% | 36.7% | 36.6% |
+| 3 | 13.7% | 20.5% | 20.2% |
+| 4 | 8.2% | 10.7% | 10.55% |
+| 5 | 4.0% | 5.4% | 5.4% |
+| 6 | 2.0% | 2.7% | 2.7% |
+| 8 | 0.49% | 0.71% | 0.68% |
+
+*RaBitQ and rotated rounding report means over seeds 0 to 9. Each seed's share is exact. Each mean's 95% t interval is within ±0.3 points.*
 
 - **RaBitQ leads at every bit count**, by 2.5 to 11.5 points from 1 to 4 bits. Rotation alone does not account for it: rounding after a rotation matches plain rounding within 0.3 points. What remains is RaBitQ's per-word correction and its estimator. Which of the two matters was not tested.
 - **What is counted.** At five bits, the 256 codes take 1,280 bits per word and 4% of picks change. A working RaBitQ index also needs correction factors for each word, shared quantizer settings and an uncoded vector for the clue. The plot leaves those out.
@@ -228,6 +249,9 @@ The word table could be stored in fewer bits instead of fewer dimensions. How ma
 `python -m maps.data` rebuilds the word vectors with `codenames.embed`; it needs the codenames group and network access to PyPI.
 
 ## Sources
+
+<details>
+<summary>Papers and implementations</summary>
 
 - Ottosson, B. (2020). A perceptual color space for image processing. bottosson.github.io/posts/oklab. The Oklab matrices and test values.
 - Held, M., and Karp, R. M. (1962). A dynamic programming approach to sequencing problems. *J. SIAM* 10(1), 196–210.
@@ -248,6 +272,8 @@ The word table could be stored in fewer bits instead of fewer dimensions. How ma
 - Székely, G. J., Rizzo, M. L., and Bakirov, N. K. (2007). Measuring and testing dependence by correlation of distances. *Annals of Statistics* 35(6), 2769–2794. Distance correlation.
 - Kohonen, T. (1982). Self-organized formation of topologically correct feature maps. *Biological Cybernetics* 43, 59–69.
 - Kiviluoto, K. (1996). Topology preservation in self-organizing maps. *Proc. ICNN 1996*, 294–299. Topographic error.
+
+</details>
 
 ## Open questions
 
@@ -277,6 +303,9 @@ Hilbert curve   jump 12.510  max_jump 0.461  T2 0.944  C2 0.885  T5 0.914  C5 0.
 
 ## Files
 
+<details>
+<summary>Modules and saved data</summary>
+
 | File | What it does |
 |---|---|
 | `colors.py` | sRGB to Oklab, HSV hue, the CSS colors, distance matrices |
@@ -295,3 +324,5 @@ Hilbert curve   jump 12.510  max_jump 0.461  T2 0.944  C2 0.885  T5 0.914  C5 0.
 | `study.py`, `results/` | every quoted number, cached for the notebooks; `ranktsne.npz` holds the PCA-start maps |
 | `draw.py`, `figures.py`, `figures/` | shelves of spines and the README's figures |
 | `shelf.ipynb`, `jl.ipynb`, `sne.ipynb`, `som.ipynb` | the four notebooks |
+
+</details>

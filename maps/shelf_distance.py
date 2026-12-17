@@ -72,21 +72,25 @@ def draw_example(record: dict, target: Path = FIGURE) -> None:
         for key, order in record["three_books"]["best"].items()
     }
     hexes = [colors.css_colors()[name] for name in EXAMPLE]
-    widths, _ = draw.spine_sizes(3)
+    names = ("Black", "Blue", "Gray")
     with draw.style():
-        fig = draw.shelves(hexes, orders, width=7)
-        for ax, order in zip(fig.axes, orders.values(), strict=True):
-            position = 0.0
-            for i in order:
+        fig, axes = draw.plt.subplots(1, 2, figsize=(6, 2.45))
+        fig.subplots_adjust(left=0, right=1, top=0.99, bottom=0.22, wspace=0)
+        for ax, (label, order) in zip(axes, orders.items(), strict=True):
+            draw.draw_shelf(ax, hexes, order)
+            # The spines have fixed sizes across both shelves. Label each one in place.
+            for patch, i in zip(ax.patches, order, strict=True):
                 ax.text(
-                    position + widths[i] / 2,
-                    0.4,
-                    EXAMPLE[i],
+                    patch.get_x() + patch.get_width() / 2,
+                    0.35,
+                    names[i],
                     ha="center",
+                    va="center",
+                    rotation=90,
                     color="white",
-                    fontsize=8,
+                    fontsize=18,
                 )
-                position += widths[i]
+            ax.text(0.5, -0.13, label, transform=ax.transAxes, ha="center", fontsize=17)
         draw.save_svg(fig, target)
         # Matplotlib leaves a space before each line break inside SVG paths.
         lines = target.read_text().splitlines()

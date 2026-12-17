@@ -416,7 +416,13 @@ Arrange three books so that the changes in color between neighbors add up to as 
 
 ![Three covers in midnight blue, black and dark slate gray.](maps/figures/three-covers.svg)
 
-A color formula called Oklab gives the three pair differences as 0.322, 0.405 and 0.181. They correspond to black–blue, black–gray and blue–gray. Which pair should never touch?
+Here are the color differences in Oklab. Which pair should never touch?
+
+| Pair | Difference |
+|---|---:|
+| Black and blue | 0.322 |
+| Black and gray | 0.405 |
+| Blue and gray | 0.181 |
 
 <details>
 <summary>Hint</summary>
@@ -430,11 +436,11 @@ Every shelf uses two of the three pairs.
 
 Leave out black–gray, the largest difference. Put midnight blue between the other two books. The sum is then 0.322 + 0.181 = 0.503. Reversing the shelf changes nothing.
 
-Now switch to a formula called CIEDE2000. The same three pairs score 27.325, 24.308 and 27.230. Leave out black–blue and put dark slate gray in the middle.
+Switch to CIEDE2000. Black–blue (27.325) now beats blue–gray (27.230) and black–gray (24.308) for the largest gap. Put dark slate gray in the middle.
 
 ![Two orders of the same books. The formulas disagree about what goes next to black.](maps/figures/shelf-distance.svg)
 
-The choice matters even with 139 books. An order built by picking nearby colors and then reversing sections of the shelf beats the Oklab optimum when both are judged by CIEDE2000. To decide which shelf looks smoother to people, we would have to ask them.
+With 139 books, even a quick approximation for CIEDE2000 beats the best Oklab order when both are scored by CIEDE2000. Which looks smoother to people? We’d have to ask them.
 
 [The two color formulas and the larger shelf](maps/results/shelf-distance.md)
 
