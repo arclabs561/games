@@ -2,9 +2,9 @@
 
 Questions about games and puzzles, answered with code.
 
-**One word, two ways** · [Phone PDF](docs/notebooks-phone.pdf) · [Print PDF](docs/notebooks.pdf)
-
 Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 by 3 Boggle board. EAT and TEA average the same number of paths. Why does TEA score twice as often?
+
+[*One word, two ways*](docs/notebooks-phone.pdf) opens with this board and follows five more questions from the notebooks. [Print edition](docs/notebooks.pdf).
 
 ## Try a puzzle
 
@@ -17,28 +17,43 @@ In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used
 
 ## Studies
 
-Try the [worked examples](QUESTIONS.md#worked-examples) or go straight to a game.
+Try the [worked examples](QUESTIONS.md#worked-examples) or pick a study. [Papers and notebooks](#read-without-running-code) are below.
 
-| Game | One result | Folder |
-|---|---|---|
-| **Boggle** | See TEA? In a simulation with the New Boggle dice, about two thirds of the boards with TEA also had both EAT and ATE. | [`boggle/`](boggle) |
-| **Cannonballs** | Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball. | [`cannonballs/`](cannonballs) |
-| **Chess** | In the Lichess rating model, a player can lose the question mark at breakfast and get it back by dinner without another game. The rating stays put while its uncertainty grows. | [`chess_ratings/`](chess_ratings) |
-| **Codenames** | Which clues work with a new partner? On 375 boards, training with several partners helped with the word-vector guessers and hurt with GPT and Llama. | [`codenames/`](codenames) |
-| **Drive Ya Nuts** | The original puzzle has one solution up to rotation. Another set has twenty, yet one of its seven pieces never sits in the middle. | [`drive_ya_nuts/`](drive_ya_nuts) |
-| **Egyptian Ratscrew** | Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever. | [`egyptian_ratscrew/`](egyptian_ratscrew) |
-| **Erase** | Taking pairs from your own hand first always works as well as possible in the pairs game. Allow larger groups and the only available pair can cost you the game. | [`erase/`](erase) |
-| **EV Nova** | Buy Equipment at Port Kane and sell it at Altia. Bring Medical Supplies back. The round trip pays 217 credits per ton per jump. Two routes tie it at the start of EV Nova 1.1.1, counting jumps with one landing per system visit. | [`ev_nova/`](ev_nova) |
-| **FreeCell** | Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses. | [`freecell/`](freecell) |
-| **Hanabi** | In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards. | [`hanabi/`](hanabi) |
-| **Maps** | On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do. | [`maps/`](maps) |
-| **Mastermind** | Play each of the 1,296 possible codes once. The best strategy takes 5,625 guesses in total. Guaranteeing a win within five guesses raises that total to 5,626. | [`mastermind/`](mastermind) |
-| **Peggle** | Two evenly matched friends start by treating every win rate as equally likely. If they check after every duel, there’s a 53% chance that within 100 duels one of them will be at least 95% sure they’re better. | [`peggle/`](peggle) |
-| **Pokémon** | Seven attack types can hit every single type for super-effective damage. The first set in the study covers both Water and Ground but misses Water/Ground. | [`pokemon/`](pokemon) |
-| **Spot It** | With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs. | [`spot_it/`](spot_it) |
-| **Tenzi** | Keeping the largest group gives the best chance of finishing by any roll with ten six-sided dice. [With ten-sided dice and permission to keep two pairs](tenzi/README.md#when-two-faces-help), one extra roll can reverse the choice. | [`tenzi/`](tenzi) |
-| **Yahtzee** | You have 230 points, a Yahtzee bonus available and one reroll in Chance. With four ones and a six, keep the six against one opponent and the ones against three if they play for average score and you need an outright win. | [`yahtzee/`](yahtzee) |
-| **Yu-Gi-Oh!** | Going second in a 40-card deck with 12 starters and 12 separate hand traps, you have a trap for the opponent’s first turn and a starter by your own first draw 75.69% of the time. | [`yugioh/`](yugioh) |
+**[Boggle](boggle/)** · See TEA? In a simulation with the New Boggle dice, about two thirds of the boards with TEA also had both EAT and ATE.
+
+**[Cannonballs](cannonballs/)** · Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball.
+
+**[Chess](chess_ratings/)** · In the Lichess rating model, a player can lose the question mark at breakfast and get it back by dinner without another game. The rating stays put while its uncertainty grows.
+
+**[Codenames](codenames/)** · Suppose both teams can find two words each turn after this one. A gamble that helps with four words left per team hurts with five. [Play out the two races](codenames/README.md#when-a-better-turn-loses-the-race).
+
+**[Drive Ya Nuts](drive_ya_nuts/)** · The original puzzle has one solution up to rotation. Another set has twenty, yet one of its seven pieces never sits in the middle.
+
+**[Egyptian Ratscrew](egyptian_ratscrew/)** · Shuffle two jacks, two twos and one each of 3 through 7. Deal three cards each to three players. With fair slaps on every pair and sandwich, about 2.52% of games last forever.
+
+**[Erase](erase/)** · To make ten with pairs, take pairs from your hand first. Allow larger groups and the only available pair can cost you the game.
+
+**[EV Nova](ev_nova/)** · A round trip between Port Kane and Altia pays 217 credits per ton per jump. Trading between two stations in the same system earns 334 per ton without a jump. How much time does a landing cost?
+
+**[FreeCell](freecell/)** · Microsoft deal 11982 is the only one of the first 32,000 that cannot be won with four free cells. With three free cells, exhaustive search finds 199 losses.
+
+**[Hanabi](hanabi/)** · In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards.
+
+**[Maps](maps/)** · On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do.
+
+**[Mastermind](mastermind/)** · Across all 1,296 codes, the minimum total is 5,625 guesses. Insist on winning every game in five guesses or fewer and the total goes up by just one.
+
+**[Peggle](peggle/)** · Two evenly matched friends start by treating every win rate as equally likely. If they check after every duel, there’s a 53% chance that within 100 duels one of them will be at least 95% sure they’re better.
+
+**[Pokémon](pokemon/)** · Can one team of six hold its own against all 3,838,380 teams in the study? Three can when only types count. Give each Pokémon four fixed moves and none can.
+
+**[Spot It](spot_it/)** · With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs.
+
+**[Tenzi](tenzi/)** · Keeping the largest group gives the best chance of finishing by any roll with ten six-sided dice. [With ten-sided dice and permission to keep two pairs](tenzi/README.md#when-two-faces-help), one extra roll can reverse the choice.
+
+**[Yahtzee](yahtzee/)** · With four ones and a six, keeping the ones gives the higher average in [one endgame](yahtzee/README.md#does-a-larger-field-change-the-move). To win outright against one opponent playing for average score, keep the six.
+
+**[Yu-Gi-Oh!](yugioh/)** · Swap an extender for a thirteenth starter. In the example deck, more opening hands have a starter but fewer have both cards the combo needs.
 
 [Open questions](OPEN.md) collects the unsolved problems and unfinished experiments from the game folders.
 
@@ -47,8 +62,6 @@ Try the [worked examples](QUESTIONS.md#worked-examples) or go straight to a game
 **Notebooks.** GitHub previews the saved text, figures and code. Start with [Boggle](boggle/boggle.ipynb), [Egyptian Ratscrew](egyptian_ratscrew/egyptian_ratscrew.ipynb) or [Pokémon](pokemon/pokemon.ipynb).
 
 In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
-
-For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
 
 **Papers.** The phone editions use narrower pages. Both sizes come from the same Typst sources.
 
@@ -77,9 +90,13 @@ TY_UV=scripts uv run ty check    # also checks each Erase script in its own envi
 just ci                          # lint, formatting, types, tests and notebook replay
 ```
 
+### Build the offline readers
+
+For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
+
 ### Replay the original records
 
-Two checks need data outside a checkout of main. The ordinary test suite skips them when their inputs are unset. Run `just evidence` to require both. It checks the FreeCell survey against the archived solver records and repeats the Hanabi deductions from the original games.
+The FreeCell and Hanabi checks need records outside a checkout of main. The ordinary test suite skips them when their inputs are unset. Run `just evidence` to require both. It checks the FreeCell survey against the archived solver records and repeats the Hanabi deductions from the original games.
 
 Fetch the [three FreeCell compute commits](freecell/README.md#data) or point `FREECELL_SURVEY_REPO` at a clone that has them. Follow the [Hanabi download instructions](hanabi/results/matched.md#reproduce) or set `AH2AC2` to the folder holding the four files. The defaults are this checkout and `data/ah2ac2`.
 

@@ -200,21 +200,21 @@ Find the black book. Even at an end, it needs one neighbor. Its unique closest n
 #start(4)
 Give the clue *BORDER* to a computer playing Codenames. On the first 25 words in our deck, it picks AREA. Move its entire word map without changing a single distance and it picks AGENT.
 
-The computer chooses the word making the smallest angle with the clue, seen from the origin. Try moving your eye instead of the map.
-#let sight(y) = box(width: 110pt, height: 80pt, {
-  for (i,w) in ("A", "clue", "B").enumerate() {
+The computer picks the word making the smallest angle with the clue, seen from the origin. Move your eye instead of the map. Here’s a sketch.
+#let sight(y) = box(width: 118pt, height: 80pt, {
+  for (i,w) in ("AGENT", "BORDER", "AREA").enumerate() {
     let end = 10pt + 30pt * i
-    place(top+left, line(start: (8pt,y), end: (72pt,end), stroke: if i == 1 { 1.4pt + rust } else { 1pt + blue }))
-    place(top+left, dx: 78pt, dy: end - 4pt, text(size: 11pt, w))
+    place(top+left, line(start: (8pt,y), end: (60pt,end), stroke: if i == 1 { 1.4pt + rust } else if (i == 2) == (y == 10pt) { 1.4pt + blue } else { 0.8pt + hair }))
+    place(top+left, dx: 65pt, dy: end - 4pt, text(size: 10.5pt, fill: if i == 1 { rust } else { ink }, w))
   }
   place(top+left, dx: 5pt, dy: y - 3pt, circle(radius: 3pt, fill: ink))
 })
-#diagram("From the high dot B makes the smaller angle with the clue. From the low dot A does.",
+#diagram("From the high dot AREA makes the smaller angle with BORDER. From the low dot AGENT does.",
   grid(columns: 2, align: center, column-gutter: 14pt, row-gutter: 5pt,
-       sight(10pt), sight(70pt), [B wins], [A wins]))
-The three points on the right stay fixed. From the upper dot the lower gap looks narrower. From the lower dot it’s the upper gap.
+       sight(10pt), sight(70pt), [AREA wins], [AGENT wins]))
+The three words stay put. From the upper dot the lower gap looks narrower. From the lower dot it’s the upper gap.
 
-On the real map the new viewpoint is the average position of all 400 words.
+Why move? A common step before principal component analysis is to center the data. Here that puts the origin at the average position of all 400 words.
 
 #next(4, "How often does it matter?")
 The scores below are cosines. A larger number means a smaller angle with BORDER.
@@ -246,7 +246,7 @@ For Chikorita,
 $ 25 + 16 + 9 + 81 + 4 + 1 = 136. $
 Among 705 distinct sets of stats in the first six generations, no other set is this close.
 
-*Which one should a map put nearest?*
+*Which neighbor should a map put closest if it preserves these stat differences?*
 
 #next(5, "What the maps missed")
 Look at the maps in the two notebooks. On the t-SNE map, Clauncher’s closest neighbor is *Swirlix*. Chikorita comes third, Squirtle fifth.

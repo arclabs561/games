@@ -1,7 +1,6 @@
 """Cannonballs: counts against brute force, searches against each other, and quoted numbers."""
 
 import json
-import re
 from math import comb
 from pathlib import Path
 
@@ -344,7 +343,8 @@ def test_note_quotes_the_results():
         assert "R." + key.split(".")[0] in n, key
 
 
-def test_root_readme_row():
+def test_root_readme_pile():
     root = (FOLDER.parent / "README.md").read_text()
-    assert "[`cannonballs/`](cannonballs)" in root
-    assert re.search(r"\*\*Cannonballs\*\*", root)
+    entry = next(line for line in root.splitlines() if "[Cannonballs](cannonballs/)" in line)
+    assert f"{COMMITTED['pile24']['balls']:,} balls" in entry
+    assert "24 square layers" in entry and "70 by 70" in entry
