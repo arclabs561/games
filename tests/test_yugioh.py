@@ -2,6 +2,7 @@
 
 import re
 from fractions import Fraction
+from itertools import combinations
 from math import comb
 from pathlib import Path
 
@@ -53,6 +54,24 @@ def test_trading_an_extender_for_a_starter_can_hurt_the_combo():
     assert joint[0] > joint[1]
     for deck, chance in zip((before, after), joint, strict=True):
         assert chance == odds.p_starter_and_extender(deck, FIRST)
+    gain, loss = comb(27, 4) - comb(19, 4), comb(31, 4) - comb(19, 4)
+    assert (gain, loss) == (13674, 27589)
+    assert joint[1] - joint[0] == Fraction(gain - loss, comb(40, FIRST))
+
+
+def test_role_swap_counts_match_every_physical_hand():
+    # Last card changes from E to S. Keep each physical hand fixed across the swap.
+    for starters, extenders, others in ((1, 2, 4), (3, 2, 3), (2, 2, 3)):
+        deck = "S" * starters + "E" * (extenders - 1) + "O" * others + "E"
+        new = deck[:-1] + "S"
+        gain = loss = 0
+        for hand in combinations(range(len(deck)), 3):
+            before = {deck[i] for i in hand} >= {"S", "E"}
+            after = {new[i] for i in hand} >= {"S", "E"}
+            gain += after and not before
+            loss += before and not after
+        assert gain == comb(others + extenders - 1, 2) - comb(others, 2)
+        assert loss == comb(others + starters, 2) - comb(others, 2)
 
 
 def small_decks() -> list[list[Name]]:

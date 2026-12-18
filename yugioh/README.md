@@ -85,6 +85,8 @@ Going first in 40 cards, the strict reading needs both kinds:
 
 The table is symmetric in its two counts, since the need is. Going second adds 7 to 11 points across these rows ([tables](results/tables.md)). The opening swap from 12 starters and 9 extenders to 13 and 8 changes the exact joint chance from 44,605/73,112 to 14,905/25,308. Inclusion and exclusion gives both, and `p_hand` checks them by summing over hands.
 
+Keep the same shuffle and turn one extender into a starter. A hand containing that card and another extender, but no starter, gains the pair. A hand containing that card and a starter, but no other extender, loses it. Across all hands, **2.078% improve and 4.193% worsen**. About twice as many hands lose their only extender as gain their first starter. [Count the other four cards](results/tables.md#which-hands-change-when-an-extender-becomes-a-starter) to recover the drop from 61.01% to 58.89%.
+
 Each brick lowers the chance of a clean hand. With 3 bricks in 40 cards, the hand has none 66.24% of the time going first and 60.57% going second. Going second is worse here, because the extra card can be a brick.
 
 ## Going second: hand traps, two roles and the Normal Summon

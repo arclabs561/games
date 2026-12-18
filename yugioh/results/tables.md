@@ -119,6 +119,23 @@ A starter and another engine card (a second starter counts), going first:
 | 12 | 62.0% | 71.7% | 78.0% | 81.7% |
 | 15 | 75.3% | 83.1% | 87.8% | 90.3% |
 
+### Which hands change when an extender becomes a starter?
+
+Keep the same shuffle of 40 physical cards and replace one extender with a starter.
+The old counts are 12 starters and 9 extenders. Only hands containing the replaced
+card can change. The other four cards must contain exactly one of the two roles.
+
+| Other four cards contain | Change | Hands | Share of all hands |
+|---|---:|---:|---:|
+| An extender, no starter | Gain the pair | 13674 | 2.078% |
+| A starter, no extender | Lose the pair | 27589 | 4.193% |
+
+The denominator is all 658,008 five-card hands, not just hands containing the changed card.
+For the gain choose four from the 27 other non-starters, excluding the C(19, 4)
+hands with neither role. For the loss choose four from the 31 remaining non-extenders
+and exclude the same hands. Subtracting the losses from the gains recovers the
+difference between the two joint probabilities.
+
 ## No brick in 40 cards
 
 | Bricks | Going first | Going second |

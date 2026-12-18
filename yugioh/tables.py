@@ -10,6 +10,7 @@ sample size and 95% interval, beside the exact values it estimates.
 import argparse
 from collections.abc import Sequence
 from fractions import Fraction
+from math import comb
 from pathlib import Path
 
 from yugioh.draws import Engine, p_engine, simulate_engine, starter_equivalent
@@ -166,7 +167,33 @@ def two_needs() -> list[str]:
             row.append(pct(p_hand(Deck(40, s, e), FIRST, two_engine), 1))
         rows.append(row)
     out += ["A starter and another engine card (a second starter counts), going first:", ""]
-    return out + table(["Starters", "3", "6", "9", "12"], rows)
+    out += table(["Starters", "3", "6", "9", "12"], rows)
+    total = comb(EXAMPLE.size, FIRST)
+    gain = comb(27, 4) - comb(19, 4)
+    loss = comb(31, 4) - comb(19, 4)
+    out += [
+        "### Which hands change when an extender becomes a starter?",
+        "",
+        "Keep the same shuffle of 40 physical cards and replace one extender with a starter.",
+        "The old counts are 12 starters and 9 extenders. Only hands containing the replaced",
+        "card can change. The other four cards must contain exactly one of the two roles.",
+        "",
+    ]
+    out += table(
+        ["Other four cards contain", "Change", "Hands", "Share of all hands"],
+        [
+            ["An extender, no starter", "Gain the pair", gain, pct(Fraction(gain, total), 3)],
+            ["A starter, no extender", "Lose the pair", loss, pct(Fraction(loss, total), 3)],
+        ],
+    )
+    return out + [
+        f"The denominator is all {total:,} five-card hands, not just hands containing the changed card.",
+        "For the gain choose four from the 27 other non-starters, excluding the C(19, 4)",
+        "hands with neither role. For the loss choose four from the 31 remaining non-extenders",
+        "and exclude the same hands. Subtracting the losses from the gains recovers the",
+        "difference between the two joint probabilities.",
+        "",
+    ]
 
 
 def bricks() -> list[str]:
