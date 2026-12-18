@@ -325,10 +325,9 @@ With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On t
 
 #epigraph[Never tell me the odds!][Han Solo, in _The Empire Strikes Back_]
 
-The answer depends on how generously "more than 2 cards" is read. @tab-readings gives the numbers.
+How often does a deal leave you stuck? @tab-readings compares readings of “more than 2 cards.” Each group can use one center card at most unless the row says “no limit.”
 
 #figure(
-  placement: if phone { auto } else { none },
   caption: [Deals that cannot be cleared with perfect play. Each row is exact for the stated deck and operations. Parity explains most of the $+$ and $-$ row (@prop-parity).],
   table(
     columns: (1fr, auto, auto),
@@ -340,17 +339,17 @@ The answer depends on how generously "more than 2 cards" is read. @tab-readings 
     [Addition only], [#dp(R.addition.zero.percent, 2)%], [#dp(R.addition.no_zero.percent, 2)%],
     [$+$ and $-$], [#share(play.zero.plus_minus, play.zero.total, digits: 3)], [#share(play.no_zero.plus_minus, play.no_zero.total, digits: 3)],
     [*$bold(+)$, $bold(-)$, $bold(times)$*], [*1 in #fmt(R.deals.one_in)*], [*1 in #million(R.no_zero.one_in)*],
-    [$+$, $-$, $times$, with four wild kings], [1 in #fmt(R.wild.one_in)], [1 in #million(R.wild.no_zero_one_in)],
-    [$+$, $-$, $times$, any number of center cards per group], [1 in #fmt(int(calc.round(play.zero.total / hand-facts.any_center.zero)))], [1 in #million(play.no_zero.total / hand-facts.any_center.no_zero)],
+    [$+$, $-$, $times$, 4 wild kings], [1 in #fmt(R.wild.one_in)], [1 in #million(R.wild.no_zero_one_in)],
+    [$+$, $-$, $times$, no limit], [1 in #fmt(int(calc.round(play.zero.total / hand-facts.any_center.zero)))], [1 in #million(play.no_zero.total / hand-facts.any_center.no_zero)],
     [$+$, $-$, $times$, $div$], [1 in #million(play.zero.total / division.fraction.first())], [none],
-    [$+$, $-$, $times$, $div$, any number of center cards per group], [none], [none],
+    [$+$, $-$, $times$, $div$, no limit], [none], [none],
     table.hline(stroke: 0.6pt),
   ),
 ) <tab-readings>
 
 #idea[exact and simulated numbers][An _exact_ number comes from a proof, or from counting every case, such as all #fmt(R.deals.total) possible deals. A _simulated_ number comes from dealing #fmt(S.zero.deals) random deals and counting what happens, the way you might estimate how often a coin lands heads by tossing it many times. The $plus.minus$ after a simulated number, or a range in brackets, says how far luck could plausibly have moved it.]
 
-#mnote(inline: true)[Nobody can take your cards. It is you against the deal.]Players never compete for cards. Center cards are reused, and nobody touches anyone else's hand. So each player is effectively playing alone against a random deal of seven cards plus four center cards, and the table is about one such deal.
+The table counts hands of seven cards with four center cards. Other players can’t change your options. The center cards stay put.
 
 Allow division and any number of center cards and every deal clears. With addition alone, most deals leave cards behind even under perfect play. With $+$, $-$ and $times$, almost every deal clears, but a player still has to find the moves. Taking every pair in your hand and then every match with the center costs almost a quarter of the solvable deals. Which step does the damage? @sec-play separates them.
 

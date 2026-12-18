@@ -10,7 +10,7 @@
 #set text(font: "New Computer Modern", size: 12pt)
 #show math.equation: set text(font: "New Computer Modern Math", weight: 400)
 #show math.equation.where(block: false): box
-#set par(justify: true, leading: 0.5em, spacing: 0.8em)
+#set par(justify: not phone, leading: 0.5em, spacing: 0.8em)
 #set heading(numbering: "1.")
 #show heading: set block(above: 1.4em, below: 0.7em)
 #show heading: set text(hyphenate: false)
@@ -33,7 +33,9 @@
   let parts = s.split("/")
   if parts.len() == 2 { $frac(#parts.at(0), #parts.at(1))$ } else { s }
 }
-#context if target() == "html" { html.elem("h1")[Can You Slap Your Way Out?] } else { align(center, text(18pt, weight: "bold")[Can You Slap Your Way Out?]) }
+#context if target() == "html" { html.elem("h1")[Can You Slap Your Way Out?] } else {
+  align(center, text(18pt, weight: "bold")[Can You Slap#if phone { linebreak() } else { h(0.33em) }Your Way Out?])
+}
 #align(center)[Experiments with six, nine and ten cards]
 
 Give yourself these five cards and your opponent these four, with the top card on the left. You lead. Slap every pair or sandwich and keep playing. Can either of you collect the other player's hand?
@@ -58,15 +60,19 @@ A *pair* means the last two cards have the same rank. A *sandwich* means the las
 
 The winner puts the pile under their hand *in the order the cards were laid*, bottom of pile first. That player leads again. An empty-handed player may still win a slap. The game ends when only one hand remains and no challenge is open. Some cards can still be on the table at that moment. There are no penalties, missed slaps or extra slap patterns in these experiments.
 
-Pile order and slap patterns are part of the mathematics. Change either and the answer may change. The rules used here select pairs and sandwiches from the larger collection of house rules described by #link("https://bicyclecards.com/how-to-play/egyptian-rat-screw")[Bicycle].
+We use just two of #link("https://bicyclecards.com/how-to-play/egyptian-rat-screw")[Bicycle’s slap rules]. The proof depends on those rules and the pile order.
 
 = Pause at the first sandwich
 
-In the nine-card deal, the first fifteen cards laid are
+#block(breakable: false)[
+  The first fifteen plays in the nine-card deal
 
-#align(center)[`J 2 | 2 3 4 5 6 J 7 | 2 J 3 | 2 4 2`.]
+  #align(center)[`J 2 | 2 3 4 5 6 J 7 | 2 J 3 | 2 4 2`]
+]
 
-Each bar marks a pile collected after a failed royal challenge. Pause before anyone takes the final sandwich. One player has `J 3`, the other `5 6 J 7`, and the pile is `2 4 2`.
+Each bar marks a pile collected after a failed royal challenge. Stop at the last 2, before the slap.
+
+The pile is `2 4 2`. One player holds `J 3`, the other `5 6 J 7`.
 
 Call the four distinct ordinary ranks $a,b,c,d$. The position then has this shape.
 
@@ -78,11 +84,11 @@ Call the four distinct ordinary ranks $a,b,c,d$. The position then has this shap
 
 There are only two choices. Follow each until the next slappable pile. Count newly laid cards after taking this sandwich, including the card that makes the next one.
 
-#figure(table(columns: (auto, auto, auto), inset: (x: 5pt, y: 6pt),
-  table.header([Slap winner], [Old short hand], [Old long hand]),
+#figure(table(columns: 4, inset: (x: 4pt, y: 5pt),
+  table.header([Winner], [Gap], [Old short], [Old long]),
   table.hline(),
-  [Short, 35 cards later], [$b c J d$], [$J a$],
-  [Long, 57 cards later], [$a b J c$], [$J d$],
+  [Short], [35 cards], [$b c J d$], [$J a$],
+  [Long], [57 cards], [$a b J c$], [$J d$],
   table.hline()),
   caption: [Both routes return to the pile $2,4,2$. There is no earlier slap or ending along either route.])
 
