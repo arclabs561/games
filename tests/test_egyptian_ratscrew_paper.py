@@ -1,7 +1,7 @@
 """Check the paper's exact record and the symmetry that its hand proof uses."""
 
 import json
-from itertools import permutations
+from itertools import permutations, product
 from pathlib import Path
 
 import pytest
@@ -34,3 +34,52 @@ def test_renamed_returns(ranks, leader: int, winner: int):
     remaining[s.player] = remaining[s.player][1:]
     expected = [(b, c, "J", d), ("J", a)] if winner == 0 else [(a, b, "J", c), ("J", d)]
     assert remaining == expected
+
+
+def test_three_player_proof_uses_the_piles_actually_collected():
+    state = game.start([("J", 4, 5), (2, "J", 6), (3, "J", 7)])
+    piles = []
+    boundaries = []
+    for _ in range(20):
+        pile = state.pile + (state.hands[state.player][0],)
+        ((slapper, state),) = game.moves(state)
+        assert slapper is None
+        if not state.pile:
+            piles.append(pile)
+            boundaries.append(state)
+    assert piles[:4] == [("J", 2), (4, "J", 3), (6, "J", 5), (7, "J", 4)]
+    assert boundaries[3].hands == ((2, 7, "J", 4), ("J", 3), (6, "J", 5))
+    assert boundaries[-1] == boundaries[0]
+    root = Path(__file__).resolve().parents[1]
+    for name in (
+        "QUESTIONS.md",
+        "egyptian_ratscrew/README.md",
+        "egyptian_ratscrew/egyptian_ratscrew.typ",
+    ):
+        text = (root / name).read_text()
+        for pile in piles[1:4]:
+            assert " ".join(map(str, pile)) in text, name
+        assert "7 J 2" not in text, name
+
+
+@pytest.mark.parametrize(("ranks", "expected"), [((2, 3), 0), ((2, 3, 4), 36)])
+def test_repeated_ranks_avoid_slaps_exactly_when_both_triangles_have_three_colors(ranks, expected):
+    survivors = 0
+    for a, b, c, d, e, f in product(ranks, repeat=6):
+        state = game.start([("J", a, b), (c, "J", d), (e, "J", f)])
+        after_opening = None
+        survived = False
+        for laid in range(20):
+            choices = game.moves(state)
+            if len(choices) != 1:
+                break
+            ((slapper, state),) = choices
+            assert slapper is None
+            if laid == 1:
+                after_opening = state
+        else:
+            assert state == after_opening
+            survivors += 1
+            survived = True
+        assert survived == (len({a, e, f}) == len({b, c, d}) == 3)
+    assert survivors == expected

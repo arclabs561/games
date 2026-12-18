@@ -125,7 +125,7 @@ Now give one fixed player every slap. That player alternates between short and l
 $ (35p+57(1-p))+(35(1-p)+57p)=92. $
 The expected average remains 46 cards, even at $p=0$ or $p=1$.
 
-This is a limit of the usual model of slap skill. A fixed winning share can describe speed, but it omits a player's ability to exploit the current position. Here that omission changes the rhythm. Neither version of skill changes the impossibility of finishing.
+How regular are those 92 cards? If the same player wins both slaps, the total is exactly 92. If the winners differ, both gaps are short or both are long. That gives 70 or 114 cards, each with probability $p(1-p)$. Evenly matched players see the most variation.
 
 == One house rule breaks the proof
 
@@ -173,6 +173,7 @@ Starting from every pattern gives #F.states positions to evaluate, counting the 
 
 *Does the last pile matter?* Bicycle requires one player to obtain all the cards. Keep our two slap rules and let the last player continue until the pile is collected. Now #E.collect_all.mixed starting patterns can go either way, up from #F.mixed. A player with an empty hand has time to slap back in. The probabilities of infinite play differ, though both round to 2.52%.
 
+#block(breakable: false)[
 == Can all three players stay in?
 
 Deal #C.three_jacks.hands.map(h => raw(h.map(str).join(" "))).join([, ], last: [ and ]). Check the hands after the opening jack and 2, then three tricks later.
@@ -182,7 +183,21 @@ Deal #C.three_jacks.hands.map(h => raw(h.map(str).join(" "))).join([, ], last: [
   [`J 2`], [`4 5 J 2`], [`J 6`], [`3 J 7`],
   [3 more tricks], [`2 7 J 4`], [`J 3`], [`6 J 5`], table.hline())]
 
-The three tricks are `4 J 3`, `6 J 5` and `7 J 2`. Each player collects once. Player 1 leads again. Exchange 2 with 4, 3 with 6 and 5 with 7 in the first row and you have the second. The next three tricks undo those exchanges. The position repeats every #C.three_jacks.period cards, and all three players still have cards.
+The three tricks are `4 J 3`, `6 J 5` and `7 J 4`. Each player collects once. Player 1 leads again. Exchange 2 with 4, 3 with 6 and 5 with 7 in the first row and you have the second. The next three tricks undo those exchanges. The position repeats every #C.three_jacks.period cards, and all three players still have cards.
+]
+
+*Wouldn't repeated ranks allow a slap?* Try `J 4 4`, `2 J 6` and `2 J 6`. Even the two adjacent fours in the first hand never meet on the pile.
+
+#block(breakable: false)[
+Write the hands as `J a b`, `c J d` and `e J f`, with ordinary ranks in place of the letters. Play past the opening `J c` without slapping.
+
+#align(center)[#table(columns: (auto, auto, auto, auto), inset: (x: 5pt, y: 3pt),
+  table.hline(),
+  [Tricks 1, 3, 5], [`a J e`], [`f J a`], [`e J f`],
+  [Tricks 2, 4, 6], [`d J b`], [`c J d`], [`b J c`], table.hline())]
+
+Each row tests all three pairs of its letters. Avoiding a sandwich takes three different ranks in each row. The two rows can reuse the same three ranks, in any of six orders apiece. That gives $6 times 6 = 36$ deals with these jack positions and three given ordinary ranks. Two ranks cannot work.
+]
 
 = One more card changes the answer
 
@@ -249,9 +264,12 @@ $ q_25=frac(1,2)q_19. $
 
 Each later card applies the same linear transition rule. Applying that rule repeatedly proves $q_(t+6)=q_t/2$ for every $t>=19$. Summing the vector proves the survival relation. Dividing adjacent totals proves the repeating next-card risks.
 
+#block(breakable: false)[
 = A full deck that must offer a slap
 
 #link(L.source)[Christopher D. Long's loop] repeats its ordinary-card pattern after six tricks, of lengths #L.pattern_trick_lengths.map(str).join(", ", last: " and "). It contains no pair or sandwich of royal cards. Could its ordinary cards be assigned ranks so that no slap ever occurs?
+
+]
 
 Read the two hands from left to right. The first hand leads. Each winner appends the pile in played order and leads again. Here `C` stands for an ordinary card.
 
@@ -264,12 +282,12 @@ Replace the Cs with four copies of each rank from 2 through 10. Give each physic
 *Proof, using the checked conflicts.* Each card in the ring conflicts with the next two cards in either direction. Four occurrences of one rank would need four gaps of at least three places, hence twelve places around the ring. Only eleven are available. Each rank can occupy at most three ring cards, so the ring needs at least four ranks.
 
 #figure(visb(image("figures/full-deck.svg", width: if phone { 80% } else { 65% })),
-  placement: if phone { auto } else { none },
+  placement: none,
   caption: [The eleven-card obstruction. A line means that two cards cannot share a rank. Every ring card also conflicts with every ordinary card outside the ring except possibly the three shown below it.])
 
 Each rank used on the ring needs at least one more copy outside it. Every ring card conflicts with all outside ordinary cards except possibly #L.helpers.map(str).join(", ", last: " and "). Those three cards can supply at most three different ranks. The ring needs four. Some ordinary pair or sandwich must occur. #h(1fr)$qed$
 
-The finite premise is the set of conflicts, replayed through two implementations. The short counting argument excludes every assignment of the ordinary ranks to this loop. It does not rule out a different loop or a trap that continues through slaps. The queues are mathematical witness data from Long's pinned source. Its license has not been established.
+Two programs check these conflicts. This proof rules out Long's loop. A different loop might work, even with slaps. The hands come from Long's linked example. Its license is unknown.
 
 = What remains open
 
@@ -277,10 +295,11 @@ Can a full 52-card deck enter an inescapable trap under these slap rules?
 
 The notebook simulates duration and winning chances for larger decks. Failure to observe a trap does not exclude a rare route into one. A stable ending rate pooled over many cards may conceal a periodic pattern like the six-card one.
 
-There is a useful general theorem when all slap shares are fixed and positive. If every reachable unfinished position has some route to an ending, the game ends with probability one. There are finitely many positions. Choose one finishing route from each, let $L$ be their maximum length, and let $epsilon>0$ be the smallest probability of following one. Whatever the current position, the chance of surviving another $L$ cards is at most $1-epsilon$. Thus survival after $k L$ cards is at most $(1-epsilon)^k$.
+Draw each slap winner independently, giving every player a fixed positive chance. If every reachable unfinished position has a route to an ending, play ends with probability one. There are finitely many positions. Choose one finishing route from each, let $L$ be their maximum length, and let $epsilon>0$ be the smallest probability of following one. Whatever the current position, the chance of surviving another $L$ cards is at most $1-epsilon$. Thus survival after $k L$ cards is at most $(1-epsilon)^k$.
 
 This proves a geometric *upper bound*. It supplies neither the true rate nor constant next-card odds. The difficult premise for a full deck is still to rule out positions from which no ending can be reached.
 
+#block(breakable: false)[
 = Reproduce and challenge
 
 The first two commands rebuild the six- and nine-card examples. The third checks Long's full-deck loop and writes its diagram. The census command checks the full nine- and ten-card census against `census.json` and needs a C++17 compiler. Run from the repository root.
@@ -296,3 +315,4 @@ uv run pytest tests/test_egyptian_ratscrew*.py
 The tests replay both slap choices from both seats under all renamings of the four distinct ordinary ranks. They compare play against a second rules engine and group all 90,720 three-player rank orders.
 
 Which extra slap patterns destroy every trap in a deck? The run-of-four escape covers only one deal.
+]

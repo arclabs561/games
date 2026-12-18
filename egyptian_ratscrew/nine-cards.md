@@ -33,7 +33,18 @@ Long wins    5J63J 57J26 472J3 2J654 27J26 J5346 2J75J 32456 J23J2 7435J 62J72 4
 
 ## Does a faster player speed up the game?
 
-The hands exchange roles **every time**, whichever player wins. Win every slap and the gaps alternate 35, 57, 35, 57. With independent fair slaps the gaps fluctuate, yet two gaps still average 92 cards. More generally, if your chance of winning each slap is a fixed p, you have the short hand once and the long hand once in each pair. The chances of a 35-card gap add to p + (1 − p) = 1. The expected spacing is 46 cards per slap over each pair, even if one player never wins.
+The hands exchange roles **every time**, whichever player wins. Suppose you have the short hand at the first sandwich. Who wins the next two races to slap, starting with this one?
+
+| First slap | Second slap | Cards until the third slap |
+|---|---|---:|
+| You | You | 35 + 57 = 92 |
+| You | Opponent | 35 + 35 = 70 |
+| Opponent | You | 57 + 57 = 114 |
+| Opponent | Opponent | 57 + 35 = 92 |
+
+Win every slap and the gaps alternate 35, 57, 35, 57. The third sandwich comes exactly 92 cards after the first. With independent fair slaps, half the time it comes 22 cards early or late.
+
+If your chance of winning each slap is the same p, the chances of a short gap add to p + (1 − p) = 1. Two gaps average 92 cards even when the winners are dependent. With independent winners the two extremes each have probability p(1 − p). So evenly matched players get the most variation, with exactly the same mean as a player who always wins.
 
 The assumption matters. Award every slap to the short hand and each gap is 35. Award it to the long hand and each gap is 57. Both schedules give each player half the slaps.
 

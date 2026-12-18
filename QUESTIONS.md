@@ -55,7 +55,7 @@ EIOSST  ELRTTY  HIMNQuU HLNNRZ
 <details>
 <summary>Hint</summary>
 
-Start with the two Cs. Where will the P and the K go?
+Which letter needs two dice? Set those dice aside.
 
 </details>
 
@@ -126,7 +126,7 @@ You get three guesses and must actually say the password. You can use a word eve
 <details>
 <summary>Hint</summary>
 
-Suppose the reply is 1. In each case, write down the three words that survive. Try NAIL next.
+Suppose the reply is 1. For each opening, which words survive? Can a second guess tell them apart?
 
 </details>
 
@@ -145,7 +145,7 @@ The two groups of three are the same size. Only one has a guess that splits it t
 
 ## Egyptian Ratscrew
 
-### Can all three players stay in forever?
+### How long until the first slap?
 
 Take turns laying cards on one pile, starting with player 1. Read each hand from the left. A jack gives the next player one card to answer with another jack. A reply passes the challenge on. If the reply fails, the last player to lay a jack takes the pile, puts it under their hand in play order and leads again.
 
@@ -155,7 +155,7 @@ Player 2   2  J  6
 Player 3   3  J  7
 ```
 
-A pair or a sandwich (like 5, J, 5) lets anyone slap and take the pile. Can you predict the winner before the first slap?
+Anyone can slap and take the pile when the last two cards match, or when they match with one card between them, as in 5, J, 5. Will anyone get the chance?
 
 <details>
 <summary>Hint</summary>
@@ -175,7 +175,7 @@ Nobody wins. Nobody even gets a chance to slap.
 | 2 | J 6 | J 3 |
 | 3 | 3 J 7 | 6 J 5 |
 
-The three piles were **4 J 3**, **6 J 5** and **7 J 2**. Each player took one. Player 1 leads again. In the first column, exchange 2 with 4, 3 with 6 and 5 with 7. Now the two columns agree.
+The three piles were **4 J 3**, **6 J 5** and **7 J 4**. Each player took one. Player 1 leads again. In the first column, exchange 2 with 4, 3 with 6 and 5 with 7. Now the two columns agree.
 
 Changing the names of ordinary ranks preserves every match and challenge. The next three piles must therefore carry out the same exchanges again. Each exchange undoes itself. The whole position is back. Whether a full deck can trap players forever still needs a proof or an example.
 

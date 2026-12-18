@@ -46,6 +46,26 @@ def test_both_returns(leader, winner):
     assert {who for who, _ in game.moves(s)} == {0, 1}
 
 
+@pytest.mark.parametrize(
+    "winners, gaps",
+    [((0, 0), (35, 57)), ((0, 1), (35, 35)), ((1, 0), (57, 57)), ((1, 1), (57, 35))],
+)
+def test_two_gaps_from_the_first_sandwich(winners, gaps):
+    s = game.start(NEVER_ENDS)
+    for _ in range(14):
+        ((_, s),) = game.moves(s)
+    for winner, expected in zip(winners, gaps, strict=True):
+        s = dict(game.moves(s))[winner]
+        for gap in range(1, expected + 1):
+            assert not game.ended(s)
+            branches = dict(game.moves(s))
+            if gap == expected:
+                assert set(branches) == {0, 1}
+            else:
+                assert set(branches) == {None}
+                s = branches[None]
+
+
 def test_run_of_four_escape(monkeypatch):
     basic = game.slappable
 
