@@ -5,7 +5,7 @@ from collections import Counter
 from itertools import pairwise, permutations
 
 from boggle import anagrams
-from boggle.board import CUBES, get_words, make_trie
+from boggle.board import CUBES, get_words, make_trie, points
 
 
 def test_report_reproduces_the_notebook_boards():
@@ -67,6 +67,11 @@ def test_legal_board_has_all_three_words_without_a_triangle():
     assert sorted(order) == list(range(16))
     assert all(face in CUBES[cube] for cube, face in zip(order, faces, strict=True))
     assert set(get_words(board, make_trie(anagrams.WORDS))) == set(anagrams.WORDS)
+    lists = ({"tea", "eat", "ate"}, {"sea", "set"}, {"tea", "eat"})
+    copies = Counter(w for words in lists for w in words)
+    assert set(get_words(board, make_trie(copies))) == set(copies)
+    assert [sum(map(points, words)) for words in lists] == [3, 2, 2]
+    assert [sum(points(w) for w in words if copies[w] == 1) for words in lists] == [1, 2, 0]
     paths = {"tea": (10, 5, 8), "eat": (5, 8, 12), "ate": (13, 10, 5)}
     for word, path in paths.items():
         assert "".join(faces[i] for i in path) == word

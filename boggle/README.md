@@ -2,7 +2,7 @@
 
 Found **TEA**? Check whether its T and A cubes touch, including diagonally. If they do, the same three cubes spell **EAT** and **ATE**. If they do not, both rearrangements fail on those cubes. Other copies of the letters may still supply them elsewhere.
 
-The [notebook](boggle.ipynb) follows [Common on the board, rare in English](https://attobop.net/posts/boggle-words/). It compares word frequencies and explains which paths the cubes permit. Turning those counts into words worth memorizing needs measurements of what players find and opponents cancel.
+The [notebook](boggle.ipynb) follows [Common on the board, rare in English](https://attobop.net/posts/boggle-words/). It compares word frequencies and explains which paths the cubes permit. Turning those counts into words worth memorizing needs timed measurements of what players find.
 
 ![A 4 by 4 Boggle board, I H R E / T Y V L / R A S E / O M N S, with the word "traveler" traced through eight of its cubes.](figures/random-board.svg)
 
@@ -119,6 +119,14 @@ In the same 15,000 simulated boards, 2,691 contain TEA. Among those boards:
 The [calculation](anagrams.py) uses the notebook's seed, 20161126. Run `python -m boggle.anagrams` to rebuild [the counts](results/anagrams.json). These are opportunities on boards containing TEA. A player may be more likely to notice TEA on some of those boards than others.
 
 In [his account of practicing Boggle](http://thebogglers.blogspot.com/2008/06/my-boggle-strategy-fwiw.html), Al describes learning chains of anagrams and extensions so that one word prompts the next. [scheibo's trainer](https://scheibo.github.io/boggle/about/) records anagrams, suffixes and subwords a player missed after finding related words. That suggests a more personal practice question. Which words do *you* overlook when a familiar word could remind you? The counts above supply possible words. Timed play and opponents' lists would tell us whether looking for them pays.
+
+### Does a common word still help?
+
+In a two-player round, writing TOE helps even if your opponent has it. If they missed it, you gain a point. If they wrote it, you deny them a point. Either way, adding TOE improves your margin by one point, with every other word held fixed.
+
+Under the [1997 rules](<https://www.hasbro.com/common/instruct/Boggle_(1997).pdf>), both players cross off every shared word. You subtract the same total from both scores. You could skip that chore and still know who won the round and by how much. Keep it if you’re racing to a target score.
+
+A third player changes this. Suppose A writes TEA, EAT and ATE, B writes SEA and SET, and C writes TEA and EAT. Each word is worth one point. Before crossing off, A leads with 3 against 2 and 2. Afterward, B wins with 2 against 1 and 0. All five words occur on the board above.
 
 ### Counting boards once
 
