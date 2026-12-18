@@ -57,6 +57,8 @@ def test_trading_an_extender_for_a_starter_can_hurt_the_combo():
     gain, loss = comb(27, 4) - comb(19, 4), comb(31, 4) - comb(19, 4)
     assert (gain, loss) == (13674, 27589)
     assert joint[1] - joint[0] == Fraction(gain - loss, comb(40, FIRST))
+    flexible = [odds.p_hand(d, FIRST, odds.two_engine) for d in (before, after)]
+    assert flexible[1] - flexible[0] == Fraction(gain, comb(40, FIRST))
 
 
 def test_role_swap_counts_match_every_physical_hand():

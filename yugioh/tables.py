@@ -171,6 +171,8 @@ def two_needs() -> list[str]:
     total = comb(EXAMPLE.size, FIRST)
     gain = comb(27, 4) - comb(19, 4)
     loss = comb(31, 4) - comb(19, 4)
+    before = p_hand(EXAMPLE, FIRST, two_engine)
+    after = p_hand(Deck(40, 13, 8, 3), FIRST, two_engine)
     out += [
         "### Which hands change when an extender becomes a starter?",
         "",
@@ -192,6 +194,9 @@ def two_needs() -> list[str]:
         "hands with neither role. For the loss choose four from the 31 remaining non-extenders",
         "and exclude the same hands. Subtracting the losses from the gains recovers the",
         "difference between the two joint probabilities.",
+        "",
+        "If a second starter counts, every lost pair still works. The same",
+        f"{gain:,} hands improve, raising the chance from {pct(before)} to {pct(after)}.",
         "",
     ]
 

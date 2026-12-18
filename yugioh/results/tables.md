@@ -136,6 +136,9 @@ hands with neither role. For the loss choose four from the 31 remaining non-exte
 and exclude the same hands. Subtracting the losses from the gains recovers the
 difference between the two joint probabilities.
 
+If a second starter counts, every lost pair still works. The same
+13,674 hands improve, raising the chance from 78.00% to 80.07%.
+
 ## No brick in 40 cards
 
 | Bricks | Going first | Going second |

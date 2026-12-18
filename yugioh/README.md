@@ -1,6 +1,14 @@
 # Yu-Gi-Oh! opening hands
 
-Your 40-card deck has 12 starters and 9 extenders. A starter begins your main play by itself. An extender helps continue it. Replace one extender with a thirteenth starter. Going first, you now open a starter more often, from 85.06% to 87.73%. But the chance of opening both roles falls from 61.01% to 58.89%. Which hand does your combo need?
+Your 40-card deck has 12 starters and 9 extenders. A starter begins your main play by itself. An extender helps continue it. Should you turn one extender into a thirteenth starter?
+
+| Opening five | Before | After |
+|---|---:|---:|
+| At least one starter | 85.06% | 87.73% |
+| A starter and an extender | 61.01% | 58.89% |
+| A starter plus either role | 78.00% | 80.07% |
+
+Draw a starter, the card you changed and three blanks. You used to have both roles. **Can the second starter do the extender’s job?**
 
 These exact chances assume separate cards for the two roles and five cards drawn without replacement. Johnny Li's [deckbuilding guide](https://www.tcgplayer.com/content/article/Starters-and-Extenders-How-to-Build-Winning-Yu-Gi-Oh-Decks/25e1ccfc-23ad-40a4-a414-dbdd90020406/), under “Consistency Through Ratios,” describes the tradeoff between starting reliably and making a strong play. The calculations here count access to those plays. They do not measure how much the plays achieve against an opponent.
 
@@ -13,7 +21,7 @@ These exact chances assume separate cards for the two roles and five cards drawn
 - **The deck.** A main deck has 40 to 60 cards and at most 3 copies of a card, fewer for cards on the Forbidden and Limited list ([Official Rulebook, version 10](https://img.yugioh-card.com/en/downloads/rulebook/SD_RuleBook_EN_10.pdf), "Getting Started" and "Forbidden & Limited Cards").
 - **The hand.** Each player draws 5 cards, and the player who goes first does not draw on the first turn (same rulebook, "Let the Duel Begin!" and "Draw Phase"). So the first turn is played with 5 cards going first and 6 going second, before any card effect.
 - **Roles.** Which card is a starter depends on the deck. A **starter** begins the deck's main play by itself. Count a searcher as one only when its target remains available and its conditions can be met. An **extender** adds to a play after a starter but cannot begin one. A **brick** is dead in the opening hand. **Other** is everything else, such as cards used on the opponent's turn. Shared roles, the Normal Summon and [lost search targets](#a-searcher-can-lose-its-target) can change which hands are playable.
-- **"A starter and an extender"** is read in two ways. Strictly, the hand needs at least one of each. More loosely, a second starter can take the extender's place ("a starter and another engine card"). Both are reported; the loose reading gives 78.00% for the example deck going first, against 61.01% for the strict one.
+- **"A starter and an extender"** is read in two ways. Strictly, the hand needs at least one of each. More loosely, a second starter can take the extender's place ("a starter and another engine card"). Two cards that both need your one Normal Summon are a reason to doubt the looser reading.
 - The hand-trap calculation asks whether you drew an answer in time. The opponent’s plays and the effect of stopping them are outside the model.
 
 ## Results
@@ -83,9 +91,11 @@ Going first in 40 cards, the strict reading needs both kinds:
 | 12 | 26.9% | 46.8% | 61.0% | 70.8% |
 | 15 | 29.7% | 51.4% | 66.8% | 77.2% |
 
-The table is symmetric in its two counts, since the need is. Going second adds 7 to 11 points across these rows ([tables](results/tables.md)). The opening swap from 12 starters and 9 extenders to 13 and 8 changes the exact joint chance from 44,605/73,112 to 14,905/25,308. Inclusion and exclusion gives both, and `p_hand` checks them by summing over hands.
+Swapping the labels “starter” and “extender” leaves the chance of drawing both unchanged. Going second adds 7 to 11 points across these rows ([tables](results/tables.md)). The opening swap from 12 starters and 9 extenders to 13 and 8 changes the exact joint chance from 44,605/73,112 to 14,905/25,308. Inclusion and exclusion gives both, and `p_hand` checks them by summing over hands.
 
 Keep the same shuffle and turn one extender into a starter. A hand containing that card and another extender, but no starter, gains the pair. A hand containing that card and a starter, but no other extender, loses it. Across all hands, **2.078% improve and 4.193% worsen**. About twice as many hands lose their only extender as gain their first starter. [Count the other four cards](results/tables.md#which-hands-change-when-an-extender-becomes-a-starter) to recover the drop from 61.01% to 58.89%.
+
+Now let two starters count. Every hand that lost its only extender still has two starters. You keep all 13,674 gains and lose no hands. That’s why the chance rises from 78.00% to 80.07%.
 
 Each brick lowers the chance of a clean hand. With 3 bricks in 40 cards, the hand has none 66.24% of the time going first and 60.57% going second. Going second is worse here, because the extra card can be a brick.
 
