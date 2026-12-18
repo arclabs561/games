@@ -104,5 +104,78 @@
       ],
       "n": 458
     }
+  },
+  "response_lookup": {
+    "training_turns": 4820,
+    "slices": {
+      "one": {
+        "turns": 263,
+        "gpt_hits": 196,
+        "embedding_hits": 171,
+        "expected_hits": 231.0
+      },
+      "several": {
+        "turns": 126,
+        "gpt_hits": 77,
+        "embedding_hits": 59,
+        "expected_hits": 90.33333333333333
+      },
+      "none": {
+        "turns": 162,
+        "gpt_hits": 85,
+        "embedding_hits": 72,
+        "expected_hits": 72.0
+      }
+    },
+    "one_reply_lookup_only": 42,
+    "one_reply_gpt_only": 7,
+    "ties_on_covered_turns": 18,
+    "uniform_fallback": 0.5969328623745732,
+    "embedding_fallback": 0.7138535995160314,
+    "minus_gpt_by_game": {
+      "mean": 0.06412583182093164,
+      "ci": [
+        0.023672330179786254,
+        0.10485513614551946
+      ],
+      "n": 551
+    },
+    "minus_gpt_by_group": {
+      "mean": 0.06412583182093164,
+      "ci": [
+        -0.005556136680613668,
+        0.12468481871882509
+      ],
+      "n": 551
+    },
+    "minus_embedding_by_group": {
+      "mean": 0.16575922565033271,
+      "ci": [
+        0.09316727644005786,
+        0.22703561454059387
+      ],
+      "n": 551
+    },
+    "exclude_pair": {
+      "covered": 358,
+      "embedding_fallback": 0.677253478523896,
+      "minus_gpt_by_group": {
+        "mean": 0.027525710828796124,
+        "ci": [
+          -0.03964620027453927,
+          0.08375753675926743
+        ],
+        "n": 551
+      }
+    },
+    "held_out_guessers": {
+      "training_turns": 3738,
+      "turns": 705,
+      "guessers": 21,
+      "covered": 486,
+      "uniform_fallback": 0.5599545018341168,
+      "one_available": 343,
+      "one_available_hits": 296
+    }
   }
 }

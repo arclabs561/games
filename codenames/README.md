@@ -25,7 +25,7 @@ Train a clue giver with six partners and try it with a seventh. Against a new wo
 
 Change who guesses and the result can reverse. On the same 375 boards in a [follow-up](results/archived-followups.md#c13-who-is-guessing), training with several partners gained 0.289 points per turn with word-vector guessers and lost 0.170 with GPT and Llama. That test covered two of the original fourteen tasks. Only 269 boards passed the stricter clue check for every choice. On those boards the interval for the loss includes zero.
 
-What about new people? Every test game in the human prediction study shares a player with the training games. The 68 games form [20 groups linked by players](results/c4.md#what-does-a-new-game-mean). Resampling groups widens the interval for the opening 65% from 60.8–69.3% to 58.7–71.9%. The lead over EmbeddingGemma 2 remains positive (7.8–12.2 percentage points).
+Do familiar players matter? Every test game in the human prediction study shares a player with the training games. The 68 games form [20 groups linked by players](results/c4.md#what-does-a-new-game-mean). Resampling groups widens the interval for the opening 65% from 60.8–69.3% to 58.7–71.9%. The lead over EmbeddingGemma 2 remains positive (7.8–12.2 percentage points).
 
 ## Rules as modeled
 
@@ -71,6 +71,10 @@ C1, C2, C4 and C8 used the same human test turns in sequence. The C4 result help
 Tests compare the exact turn odds with enumeration and simulation, and the bootstrap with every resample of small datasets. [Reproduction checks](results/README.md#reproduction-checks) record what was rerun and how closely it agreed. Paid calls and model training are outside CI.
 
 ## Which models predict human guesses?
+
+On 263 of the 551 test turns, exactly one word left on the board had been picked for that clue in training. People chose it **231 times**. GPT predicted the person's pick on 196 of the same 263 turns. The board words came from a pool of just 100.
+
+[Use the most popular available reply](results/c4.md#what-did-people-pick-last-time) and let EmbeddingGemma guess when none fits. Agreement reaches 71.4%, compared with GPT's 65.0%. With a random guess as backup it falls to 59.7%. This was an exploratory check. The lead over GPT is uncertain when games with shared players are kept together.
 
 A linear map trained on potion's vectors raises agreement from 54.4% to 63.2%. Its gain is 8.8 percentage points (95% interval 6.3 to 11.4), across five training seeds. [C1](results/c1.md) separates the games into training and test sets. The published split scattered 165 games across files. Players still overlap in our split, as described above. [All models and instruction prefixes](results/guessers.md) use the published split.
 

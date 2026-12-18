@@ -64,7 +64,8 @@ A review of the results written under the rules above found three more gaps. Nul
 | | 2 | C2 | LoRA on Qwen3-Embedding-0.6B |
 | | 3 | C4 | hosted language models as guessers |
 | | 4 | C8 | LoRA trained on a language model's labels; its teacher was chosen from use 3 |
-| | exploratory | none | `heldout.py` (held-out players), `calibration.py` (calibration and agreement between people) |
+| | exploratory | none | `heldout.py` (held-out players), `calibration.py` (calibration and agreement between people), [past replies as predictions](../codenames/results/c4.md#what-did-people-pick-last-time) |
+| Cultural Codes, C1's exploratory split by guesser (705 turns) | exploratory | none | C1 maps and the same reply counts with a uniform fallback |
 
 Every test game of this split shares a player with the training games ([c1.md](../codenames/results/c1.md)). A plan that scores human guesses after C8, such as C9, reserves a split by player first.
 
