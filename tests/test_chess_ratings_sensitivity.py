@@ -63,7 +63,14 @@ def test_prior_only_ignores_moves_and_pairing_is_preserved():
 def test_committed_sensitivity_matches_inputs():
     result = sensitivity()
     path = Path(__file__).parents[1] / "chess_ratings/results/sensitivity.json"
-    assert json.loads(path.read_text()) == result
+    saved = json.loads(path.read_text())
+    # Normalizing the priors can change the last few bits of a rating.
+    priors = result.pop("prior_only")
+    expected = saved.pop("prior_only")
+    assert result == saved
+    assert priors.keys() == expected.keys()
+    for clock, values in expected.items():
+        assert priors[clock] == pytest.approx(values, rel=0, abs=1e-10)
     assert result["retention"]["share_at_least_30"] == pytest.approx(963 / 18285)
     for entry in result["equal_rating_opponent_rd"].values():
         assert entry["games"] == entry["without_color_advantage"]

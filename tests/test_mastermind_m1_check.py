@@ -10,10 +10,17 @@ from mastermind.m1_check import HERE, findings
 
 def test_archived_primary():
     result = findings()
-    assert result == json.loads((HERE / "m1-primary.json").read_text())
+    saved = json.loads((HERE / "m1-primary.json").read_text())
+    evidence = json.loads((HERE / "m1-primary-evidence.json").read_text())
+    original = evidence["primary_reported"]["h_common"]
+    # Only the bootstrap resamples. Both runs must recover the published interval.
+    interval = [original["low"], original["high"]]
+    for run in (result, saved):
+        bounds = run.pop("bootstrap_95")
+        assert bounds == pytest.approx(interval, rel=0, abs=0.003)
+        assert [round(x, 2) for x in bounds] == [0.85, 1.33]
+    assert result == saved
     assert result["difference_points"] == pytest.approx(1.089)
-    # The fresh bootstrap differs by 0.002 points at the upper endpoint.
-    assert result["bootstrap_95"] == pytest.approx([0.849, 1.331], abs=0.003)
     assert [a["percent"] for a in result["arms"]] == pytest.approx([92.850, 93.939, 93.783, 94.746])
 
 

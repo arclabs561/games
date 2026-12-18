@@ -45,7 +45,12 @@ def test_printed_field_comparison_matches_each_keep_and_opponent_count():
 
 def test_all_keeps_match_independent_ordered_dice_and_strict_opponent_cdf():
     result = field.comparison()
-    assert result == json.loads(field.OUT.read_text())
+    saved = json.loads(field.OUT.read_text())
+    # Matrix products can round differently. Keep every die and decision exact.
+    for row in saved["keeps"]:
+        row["mean_final_score"] = pytest.approx(row["mean_final_score"], rel=0, abs=1e-11)
+        row["strict_win"] = pytest.approx(row["strict_win"], rel=0, abs=1e-13)
+    assert result == saved
     distribution = optimal_distribution()
     legal = {k for n in range(6) for k in combinations(field.ROLL, n)}
     assert {tuple(row["keep"]) for row in result["keeps"]} == legal
