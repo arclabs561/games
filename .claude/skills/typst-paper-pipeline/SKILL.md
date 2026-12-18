@@ -1,6 +1,7 @@
 ---
 name: "typst-paper-pipeline"
 description: "Use when building or reviewing Typst papers, phone PDFs or diagrams. Check what a figure claims, read it at delivery size, and verify reproducible output."
+compatibility: Building the editions requires an arclabs561/games checkout, uv and the bundled Typst build script.
 ---
 
 # Typst paper pipeline

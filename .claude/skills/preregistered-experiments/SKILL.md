@@ -1,6 +1,7 @@
 ---
 name: "preregistered-experiments"
 description: "Plan, run or audit paid experiments, learned game policies and claims about player behavior. Check sampling, leakage, replies, costs and reproducibility under experiments/METHOD.md."
+compatibility: Use with an arclabs561/games checkout for experiments/METHOD.md and the study records.
 ---
 
 # Preregistered experiments
