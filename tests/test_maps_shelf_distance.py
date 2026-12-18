@@ -35,7 +35,10 @@ def test_grays_have_only_lightness_and_the_middle_lightness_factor_is_one():
     hexes = ["#000000", "#ffffff", "#777777"]
     actual = cd.lab_d65(hexes)
     np.testing.assert_allclose(actual[:2], [[0, 0, 0], [100, 0, 0]], atol=1e-12)
-    np.testing.assert_allclose(actual[:, 1:], 0, atol=1e-12)
+    # Even tiny chroma gives a neutral color a hue in CIEDE2000.
+    ramp = [f"#{i:02x}{i:02x}{i:02x}" for i in range(256)]
+    np.testing.assert_array_equal(cd.lab_d65(ramp)[:, 1:], 0)
+    assert cd.lab_d65(["#777778"])[0, 2] != 0
     for a in range(0, 51, 5):
         assert cd.ciede2000((a, 0, 0), (100 - a, 0, 0)) == 100 - 2 * a
 

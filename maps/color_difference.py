@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from maps import colors
+from maps import colors, portable
 
 
 def lab_d65(hexes: Sequence[str]) -> np.ndarray:
@@ -23,11 +23,17 @@ def lab_d65(hexes: Sequence[str]) -> np.ndarray:
         ]
     )
     white = np.array([0.3127 / 0.329, 1, (1 - 0.3127 - 0.329) / 0.329])
-    xyz = colors.apply(m, colors.srgb_to_linear(colors.hex_to_rgb(hexes))) / white
-    f = np.where(xyz > 216 / 24389, np.cbrt(xyz), (24389 / 27 * xyz + 16) / 116)
-    return np.column_stack(
+    rgb = colors.hex_to_rgb(hexes)
+    xyz = colors.apply(m, colors.srgb_to_linear(rgb)) / white
+    f = np.where(xyz > 216 / 24389, portable.cbrt(xyz), (24389 / 27 * xyz + 16) / 116)
+    lab = np.column_stack(
         [116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])]
     )
+    # Equal sRGB channels lie on the D65 neutral axis. A rounding residue
+    # would give gray a hue and bypass the zero-chroma case in CIEDE2000.
+    gray = (rgb[:, 0] == rgb[:, 1]) & (rgb[:, 1] == rgb[:, 2])
+    lab[gray, 1:] = 0
+    return lab
 
 
 def ciede2000(u: Sequence[float], v: Sequence[float]) -> float:
