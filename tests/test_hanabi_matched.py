@@ -6,7 +6,17 @@ from fractions import Fraction
 
 from hanabi.humans import GAMES_FILE, read_games
 from hanabi.information import InfoTeam, play_info_game
-from hanabi.matched import OUT, LiteralTeam, Record, analyze, h5, run, visible
+from hanabi.matched import (
+    OUT,
+    LiteralTeam,
+    Record,
+    analyze,
+    gap_by_weight,
+    h5,
+    retained,
+    run,
+    visible,
+)
 from hanabi.rules import Rules, card_name, full_deck, hint, new_game, play, seeded_deck, step
 
 
@@ -150,3 +160,37 @@ def test_only_four_orders_gain_the_ticket_that_reverses_the_lead():
         assert difference > 0 if limit <= 29 else difference < 0
     for n, limit, rounded in ((2, 29, "23.368"), (3, 29, "23.370"), (3, 30, "23.365")):
         assert f"{float(averages[n, limit]):.3f}" == rounded
+
+
+def test_gap_weights_average_each_orders_scores_before_taking_the_ratio():
+    a = Record(1, 1, 0, 23, 24, 20, 21, 0, 0, 0, 1)
+    b = a._replace(game=2, deck=2, human=20, ceiling=25)
+    result = gap_by_weight([a] * 5 + [a._replace(human=24)] * 5 + [b])
+    assert result["game"] == {
+        "forced_points": 10.0,
+        "missing_points": 20.0,
+        "forced_share": 0.5,
+    }
+    assert result["order"] == {
+        "forced_points": 1.0,
+        "missing_points": 6.5,
+        "forced_share": 2 / 13,
+    }
+    assert gap_by_weight([a._replace(human=25, ceiling=25)])["order"]["forced_share"] is None
+
+
+def test_recorded_deals_cross_one_percent_when_each_order_counts_once():
+    rows = retained()
+    assert len(rows[2]) == 1858 and len(rows[3]) == 1221
+    assert sum(not r.ended for r in rows[2]) == 341
+    assert sum(not r.ended for r in rows[3]) == 321
+    summary = json.loads((OUT / "matched.json").read_text())
+    for players in (2, 3):
+        assert gap_by_weight(rows[players]) == summary["players"][str(players)]["gap_by_weight"]
+    two = gap_by_weight(rows[2])
+    assert two["game"]["forced_points"] == 24
+    assert two["game"]["missing_points"] == 3032
+    assert two["order"]["forced_points"] == 20
+    assert two["order"]["missing_points"] == float(Fraction(4792152887, 2762760))
+    assert two["game"]["forced_share"] < 0.01 < two["order"]["forced_share"]
+    assert gap_by_weight(rows[3])["order"]["forced_share"] == 0

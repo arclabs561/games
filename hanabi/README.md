@@ -229,7 +229,7 @@ The mean bounds apply to these sampled deals. The ± values estimate sampling er
 
 ## Human games: the deal or the table?
 
-Of the 1,858 two-player games from hanab.live that the AH2AC2 challenge released (Dizdarević et al., 2025), 19 were dealt a deck whose best possible score is below 25; of its 1,221 three-player games, none. Two-player teams averaged 1.63 points below 25. The deal ruled out 0.013 of those points (0.007 to 0.019). The other 1.62 (1.54 to 1.70) were lost to hidden information or to play, and these games cannot say how much to each. In two-player games, 30% of the traced points below the ceiling went on discards of a card whose other copies were gone. Detail, with where in the game the ceiling fell: [humans.md](results/humans.md).
+Of the 1,858 two-player games from hanab.live that the AH2AC2 challenge released (Dizdarević et al., 2025), 19 were dealt a deck whose best possible score is below 25; of its 1,221 three-player games, none. Two-player teams averaged 1.63 points below 25. The deal ruled out 0.013 of those points (0.007 to 0.019). The other 1.62 (1.54 to 1.70) were lost to hidden information or to play, and these games cannot say how much to each. In two-player games, 30% of the traced points below the ceiling went on discards of a card whose other copies were gone. [Which plays cost points?](results/humans.md) · [What changes if each deck counts once?](results/matched.md#does-the-deal-explain-less-than-one-percent)
 
 ![Two grids of games, one per number of players, counted by the deal's best possible score (rows 22 to 25) and the team's score (columns 13 to 25). Nearly all games sit in the top row, ceiling 25, with the largest counts at 25, 24 and 23 points.](results/humans-ceiling.svg)
 

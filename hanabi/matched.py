@@ -11,6 +11,7 @@ import hashlib
 import json
 from collections import defaultdict
 from dataclasses import replace
+from fractions import Fraction
 from functools import cache
 from math import prod
 from pathlib import Path
@@ -173,6 +174,64 @@ def paired(deltas: list[float]) -> dict:
     return {"mean": mean(deltas), "sd": stdev(deltas), "interval": list(bootstrap(deltas))}
 
 
+def gap_by_weight(rows: list[Record]) -> dict:
+    """Count missing points with one vote per recorded game or per distinct order."""
+    groups = defaultdict(list)
+    for row in rows:
+        assert row.human <= row.ceiling <= 25
+        groups[row.deck].append(row)
+    for group in groups.values():
+        assert len({row.ceiling for row in group}) == 1
+    out = {}
+    for unit in ("game", "order"):
+        forced = total = Fraction(0)
+        for group in groups.values():
+            weight = Fraction(1, len(group)) if unit == "order" else Fraction(1)
+            forced += weight * sum(25 - row.ceiling for row in group)
+            total += weight * sum(25 - row.human for row in group)
+        out[unit] = {
+            "forced_points": float(forced),
+            "missing_points": float(total),
+            "forced_share": float(forced / total) if total else None,
+        }
+    return out
+
+
+def retained() -> dict[int, list[Record]]:
+    """Join the committed scores and order IDs without rerunning the game or solver."""
+    human = {(r["players"], r["game_id"]): r for r in read_games(OUT / GAMES_FILE)}
+    saved = json.loads((OUT / "matched-rows.json").read_text())
+    out = {}
+    seen = set()
+    for players, rows in saved.items():
+        n = int(players)
+        out[n] = []
+        for game, deck, val, literal, changes, a, b in rows:
+            key = (n, game)
+            assert key not in seen
+            seen.add(key)
+            r = human[key]
+            assert r["ceiling_low"] == r["ceiling_high"]
+            assert r["ended"] or r["no_points_left"] is False
+            out[n].append(
+                Record(
+                    game,
+                    deck,
+                    val,
+                    r["score"],
+                    r["ceiling_low"],
+                    r["info_score"],
+                    literal,
+                    changes,
+                    a,
+                    b,
+                    int(r["ended"]),
+                )
+            )
+    assert seen == set(human)
+    return out
+
+
 def analyze(rows: list[Record]) -> dict:
     groups = defaultdict(list)
     for r in rows:
@@ -188,6 +247,7 @@ def analyze(rows: list[Record]) -> dict:
     most = max(groups.values(), key=len)
     return {
         "games": len(rows),
+        "gap_by_weight": gap_by_weight(rows),
         "most_replayed": {
             "first_id": most[0].deck,
             "human_mean": mean(g.human for g in most),
@@ -315,6 +375,11 @@ def write(folder: Path, by_players: dict[int, list[Record]]) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("folder", nargs="?", type=Path)
+    source.add_argument("--retained", action="store_true", help="print the saved-record comparison")
     args = parser.parse_args()
-    write(args.folder, {n: collect(args.folder, n) for n in (2, 3)})
+    if args.retained:
+        print(json.dumps({n: analyze(rows) for n, rows in retained().items()}, indent=1))
+    else:
+        write(args.folder, {n: collect(args.folder, n) for n in (2, 3)})

@@ -11,6 +11,18 @@
  "players": {
   "2": {
    "games": 1858,
+   "gap_by_weight": {
+    "game": {
+     "forced_points": 24.0,
+     "missing_points": 3032.0,
+     "forced_share": 0.0079155672823219
+    },
+    "order": {
+     "forced_points": 20.0,
+     "missing_points": 1734.5527251733774,
+     "forced_share": 0.01153034999152355
+    }
+   },
    "most_replayed": {
     "first_id": 78904,
     "human_mean": 22.5,
@@ -67,6 +79,18 @@
   },
   "3": {
    "games": 1221,
+   "gap_by_weight": {
+    "game": {
+     "forced_points": 0.0,
+     "missing_points": 2131.0,
+     "forced_share": 0.0
+    },
+    "order": {
+     "forced_points": 0.0,
+     "missing_points": 492.29612832839825,
+     "forced_share": 0.0
+    }
+   },
    "most_replayed": {
     "first_id": 127094,
     "human_mean": 21.2,

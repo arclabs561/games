@@ -64,6 +64,32 @@ Among uniformly chosen solvable sets, 78.56% have a unique solution.
 Among uniformly chosen completed arrangements, 60.92% do. A puzzle with
 ten solutions gets ten chances to be picked that way.
 
+## Does the deal explain less than one percent?
+
+That depends on which question we ask. Across all 1,858 two-player games,
+the teams missed 3,032 points below 25. The deals themselves ruled out 24,
+so their share is **0.79%**. Those 19 games with a ceiling below 25 came
+from 15 distinct orders.
+
+Now average the human scores within each order and count each of the 1,328
+orders once. The missing points total about 1,735 and the deals rule out 20,
+so their share is **1.15%**. We divide the totals after changing the weights.
+Averaging each game's percentage would answer a third question and would
+leave perfect games with a zero denominator.
+
+Both answers put little of this sample's gap down to an impossible deal.
+The phrase “less than one percent” survives only one choice of weights.
+Neither answer separates hidden information from decisions at the table.
+All the saved ceilings are exact. The 341 two-player and 321 three-player
+records that stop early stay in the calculation because the search proved
+that no further points were reachable. The 67 unfinished searches for the
+turn when points became unreachable do not affect the starting ceilings.
+All 480 three-player orders have a ceiling of 25, so their share is zero
+under either weighting. These are descriptions of the recorded games.
+
+Run `uv run python -m hanabi.matched --retained` to recompute the comparison
+from the committed scores and order IDs. It needs no new games or searches.
+
 ## Can a clue do two jobs?
 
 Suppose your partner holds a red one, yellow one, green three, white four
