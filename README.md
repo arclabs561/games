@@ -6,12 +6,14 @@ Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 
 
 ## Try a puzzle
 
+[Phone booklet](docs/puzzles-phone.pdf) · [Print edition](docs/puzzles.pdf)
+
 In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used from your hand. Cards on the table stay put. You hold a 1 and a 9, and there’s another 9 on the table. Which 9 should you use?
 
 - [Boggle](QUESTIONS.md#boggle) · The dice can spell CUP and CAKE. Can they spell CUPCAKE?
 - [Spot It](QUESTIONS.md#spot-it) · Someone copied one picture wrong. Can you fix the card without seeing it?
 - [Mastermind](QUESTIONS.md#mastermind) · Which of two guesses guarantees a win against six possible passwords?
-- [Egyptian Ratscrew](QUESTIONS.md#egyptian-ratscrew) · Deal nine cards to three players. Who wins?
+- [Egyptian Ratscrew](QUESTIONS.md#egyptian-ratscrew) · Deal nine cards to three players. How long until the first slap?
 
 ## Studies
 
@@ -117,6 +119,8 @@ python3 erase/erase.py 4 4 6 9 5 8 5 --center 7 5 1 8
 uv run erase/smt/z3_lemmas.py
 ```
 
+The five puzzles and their answers come from [QUESTIONS.md](QUESTIONS.md). Run `just papers` to rebuild both booklets.
+
 Each paper above has a Typst source beside its PDFs. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
 
 To build just the notebook collection without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
@@ -126,6 +130,8 @@ uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb
 ```
 
 Run `just notebooks` to replay the saved text and figures. CI uses [nbval](https://github.com/computationalmodelling/nbval) with a [pixel comparison](tests/nbval_figures.py) for plots. To refresh one notebook, run `uv run jupyter execute --inplace` on its file. Use `just execute` for all seven.
+
+The [six study skills](AGENTS.md#skills) cover proofs, experiments, notebooks and writing. Run `just plugin` to package them from the current commit.
 
 ## License
 

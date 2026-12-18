@@ -52,6 +52,7 @@ papers:
     uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg
     uv run tools/typst_vendor.py cannonballs/cannonballs.typ --all
     uv run tools/typst_vendor.py docs/notebooks.typ --all
+    uv run tools/typst_vendor.py docs/puzzles.typ --all
     uv run tools/typst_vendor.py drive_ya_nuts/drive_ya_nuts.typ --all
     uv run tools/typst_vendor.py egyptian_ratscrew/egyptian_ratscrew.typ --all
     uv run tools/typst_vendor.py erase/paper/erase.typ --all

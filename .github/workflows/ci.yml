@@ -34,6 +34,8 @@ jobs:
         run: uv run ruff format --check
       - name: Type check
         run: uv run ty check
+      - name: Fetch the pinned human guesses for the C4 replay
+        run: uv run python -m codenames.fetch cultural
       - name: Tests
         run: uv run pytest
         env:
@@ -62,14 +64,16 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.14"
-      - name: Rebuild the PDFs
+      - name: Rebuild the PDFs and Hanabi diagram
         run: |
+          uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg
           uv run tools/typst_vendor.py cannonballs/cannonballs.typ --all
           uv run tools/typst_vendor.py docs/notebooks.typ --all
+          uv run tools/typst_vendor.py docs/puzzles.typ --all
           uv run tools/typst_vendor.py drive_ya_nuts/drive_ya_nuts.typ --all
           uv run tools/typst_vendor.py egyptian_ratscrew/egyptian_ratscrew.typ --all
           uv run tools/typst_vendor.py erase/paper/erase.typ --all
           uv run tools/typst_vendor.py peggle/peggle.typ --all
           uv run tools/typst_vendor.py tenzi/tenzi.typ --all
-      - name: The committed PDFs are current
-        run: git diff --exit-code --stat -- '*.pdf'
+      - name: The committed PDFs and diagram are current
+        run: git diff --exit-code --stat -- '*.pdf' hanabi/figures/last-draw.svg
