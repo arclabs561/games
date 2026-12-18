@@ -198,7 +198,7 @@ Intervals are 95% intervals. The last column links the note in [`results/`](resu
 - **Published counts.** The one-player rows of the small decks match van den Bergh's Appendix A. Quuxplusone's [CheatBot](https://github.com/Quuxplusone/Hanabi), which sees its own cards but not the deck, wins fewer games than the winnable shares, as it must.
 - **Human games.** Every one of the 3,079 games replays in `rules.py` with every action legal and ends on its recorded score; the mean scores, 23.37 and 23.25, match the challenge paper's Table 1. No game scores above its deal's ceiling.
 - **Two engines for H4.** JaxMARL's two-color game and `rules.py` agree on legal moves, game length and score in 4,000 random games, and on the score of each of the 1,024,000 games of plan H4's evaluation.
-- **The README.** A test checks that the picture is what `figures.py` draws, and that every number of this README before its detail moved to `results/` is still in the README or a note.
+- **The README.** A test checks that the picture is what `figures.py` draws. Another checks the opening counts against the certified scores and ceilings of recorded human games.
 
 CI runs the tests; the runs on GitHub Actions and Hugging Face Jobs do not. Every check is listed in [checks.md](results/checks.md).
 

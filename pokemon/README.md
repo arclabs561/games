@@ -50,7 +50,7 @@ The last column links the note in [`results/`](results/README.md) with the detai
 - **Usage statistics.** `scipy.stats.spearmanr` gives the same Δρ to 15 decimal places. The bootstrap code agrees with an exact enumeration of all 256 resamples on four typings.
 - **Ranking part.** The scores are compared with numpy's least squares, and the absence of a harmonic part is checked exactly, not assumed.
 - **Team study.** The integer program that finds a best team is compared with brute force over all teams, and the double oracle with the full game of 210 teams. In the simulator, 144,594 hits were checked against the 16 damage rolls of level 4, with no disagreement. The 39,060 full battles ran twice, on one machine and in eight slices on GitHub Actions (run 44677805668), and every result was the same.
-- **Notebook and README.** CI reruns `pokemon.ipynb` and compares its text and figures, and checks that the SVGs here are what the figure scripts write. A test checks the numbers this README and the team note quote against `results/teams.json`, and that every number of this README before its detail moved to `results/` is still in the README or a note.
+- **Notebook and README.** CI reruns `pokemon.ipynb` and compares its text and figures, and checks that the SVGs here are what the figure scripts write. A test checks the numbers this README and the team note quote against `results/teams.json`. A separate test finds all ten minimum covers and checks that each includes Fighting and Ground.
 
 ## The type chart and its typings
 
