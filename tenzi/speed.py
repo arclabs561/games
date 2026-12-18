@@ -138,6 +138,7 @@ def inspection_races(turns: int = 110) -> dict:
             rows["".join(map(str, rule)) or "never"] = {
                 "score": float(result["half_credit"]),
                 "omitted": float(result["omitted"]),
+                **{outcome: float(result[outcome]) for outcome in ("win", "tie", "loss")},
             }
         scores[clock] = rows
     return {"turns": turns, **scores}

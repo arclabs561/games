@@ -113,12 +113,18 @@ def test_best_racing_rule_depends_on_the_clock():
         for rule, row in rows.items():
             low = row["score"]
             high = low + row["omitted"]
+            assert row["win"] + row["tie"] / 2 == pytest.approx(low)
+            assert row["win"] + row["tie"] + row["loss"] + row["omitted"] == pytest.approx(1)
             assert 0 <= row["omitted"] < 4e-8
             assert f"{100 * low:.3f}" == f"{100 * high:.3f}"
             if rule != best:
                 assert high < rows[best]["score"]
     assert race["fixed"]["23"]["score"] + race["fixed"]["23"]["omitted"] < 0.5
     assert race["varying"]["23"]["score"] > 0.5
+    fixed = race["fixed"]
+    assert fixed["23"]["win"] > fixed["never"]["win"] + fixed["never"]["omitted"]
+    assert fixed["23"]["loss"] > fixed["never"]["loss"] + fixed["never"]["omitted"]
+    assert fixed["23"]["loss"] > fixed["23"]["win"] + fixed["23"]["omitted"]
 
 
 def test_full_jump_and_half_credit_at_a_rational_speed():

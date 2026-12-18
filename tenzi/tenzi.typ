@@ -221,7 +221,7 @@ Now flip a fair coin for each roll, independently for both players. Heads takes 
     let a = pct(pair.fixed.at(k).score, 3)
     let b = pct(pair.varying.at(k).score, 3)
     (name, if k == "2" {strong(a)} else {a}, if k == "23" {strong(b)} else {b})
-  }).flatten(), table.hline()), caption: [Wins against a player who never checks. A tie counts as half. Both players start with a largest group.])
+  }).flatten(), table.hline()), caption: [Race score against a player who never checks. A tie counts as half. Both players start with a largest group.])
 
 *Look at two* on the fixed clock. *Look at two or three* on the coin clock. Checking at two or three is fastest on average on both. But now suppose you both roll twelve times and you get one more fast roll. You gain 0.2 seconds. Even after paying for a check, you win by 0.1.
 

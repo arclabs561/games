@@ -42,7 +42,16 @@ Now give each roll an independent coin flip. Heads takes 0.9 seconds, tails 1.1.
 | Two matches | **50.027%** | 50.057% |
 | Two or three | 49.778% | **50.114%** |
 
-The fastest rule on average, checking at two or three matches, loses ground on the first clock and wins the most on the second. It saves exactly the same mean time on both. If you both roll twelve times but you get one more fast roll, you finish 0.2 seconds ahead before paying for the check. You still win by 0.1. [All eight rules](results.json) were checked through 110 rolls per player. Fewer than four races in a hundred million fall outside that count.
+Checking at two or three gives the best mean time on both clocks. It scores below 50% on the first and highest among these eight rules on the second. If you both roll twelve times but you get one more fast roll, you finish 0.2 seconds ahead before paying for the check. You still win by 0.1. [All eight rules](results.json) were checked through 110 rolls per player. Fewer than four races in a hundred million fall outside that count.
+
+**More outright wins can still leave you behind.** On the one-second clock, checking at two or three wins more often than never checking. It also loses more often. Both players finish together less often.
+
+| Check at | Win | Tie | Lose |
+|---|---:|---:|---:|
+| Never | 47.56% | 4.89% | 47.56% |
+| Two or three | 47.79% | 3.98% | 48.23% |
+
+The earlier table credits half a win for a tie. Here the extra losses outweigh the extra wins. Maximizing outright wins would be a different objective.
 
 The [manufacturer](https://ilovetenzi.com/rules/) says to choose a number after the first roll and keep collecting it. The rules leave switching unspecified. Only the first roll is simultaneous. Neither clock models measured playing times.
 
