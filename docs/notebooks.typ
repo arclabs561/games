@@ -33,7 +33,7 @@
   ("Pokémon", "One extra Ground attack", <ground>),
   ("Sorting books", "Where does black go?", <shelf>),
   ("Codenames", "Why change the guess?", <clue>),
-  ("Mapping Pokémon", "Who is closest to Clauncher?", <maps>),
+  ("Mapping Pokémon", "Who is closest to Clauncher?", <maps>),
 )
 #let turn() = context if target() != "html" { pagebreak() }
 #let start(i) = {
@@ -236,23 +236,27 @@ How often do both lists pick AREA for BORDER? Include AREA. Of the 398 other can
 #start(5)
 Clauncher is a Water type. Which is closer to it in base stats, Squirtle or Chikorita? Squirtle is also Water. Chikorita is Grass.
 
-#figure(table(columns: (auto, auto, auto, auto, auto, auto, auto),
-  align: (left, right, right, right, right, right, right), inset: (x: 3pt, y: 4pt),
-  table.header([], [HP], [A], [D], [SA], [SD], [S]), rule,
-  [Clauncher], [50], [53], [62], [58], [63], [44],
-  [Squirtle], [44], [48], [65], [50], [64], [43],
-  [Chikorita], [45], [49], [65], [49], [65], [45], rule))
-#text(size: 11pt, style: "italic")[Hit points, attack, defense, special attack, special defense and speed.]
+#figure(table(columns: 4, align: (left, right, right, right),
+  inset: (x: 3pt, y: if phone { 3pt } else { 1.5pt }),
+  table.header([Stat], [Clauncher], [Squirtle], [Chikorita]), rule,
+  [Hit points], [50], [44], [45],
+  [Attack], [53], [48], [49],
+  [Defense], [62], [65], [65],
+  [Sp. attack], [58], [50], [49],
+  [Sp. defense], [63], [64], [65],
+  [Speed], [44], [43], [45], rule))
 
-Square the six differences and add them up. For Squirtle that gives
-$ 36 + 25 + 9 + 64 + 1 + 1 = 136. $
-For Chikorita,
-$ 25 + 16 + 9 + 81 + 4 + 1 = 136. $
-Among 705 distinct sets of stats in the first six generations, no other set is this close.
+Square the six differences and add them up.
 
-*Which neighbor should a map put closest if it preserves these stat differences?*
+#figure(table(columns: 2, align: (left, right), inset: (x: 3pt, y: 2pt),
+  [Squirtle], [$36+25+9+64+1+1=136$],
+  [Chikorita], [$25+16+9+81+4+1=136$]))
 
-#next(5, "How good is a perfect copy?")
+No other set of stats comes this close among the 705 in the first six generations.
+
+*Which one should a map put first?*
+
+#next(5, "How good is a perfect copy?")
 *Either.* Flip a coin to pick Squirtle or Chikorita. Now copy all six stats exactly and flip again. How often do the names agree?
 
 *Half the time.* The notebook’s precision score breaks ties independently. Ask instead whether each pick is a nearest neighbor and both copies score *100%*.
@@ -287,4 +291,4 @@ Among 705 distinct sets of stats in the first six generations, no other set is t
   }))
 #text(size: 11pt,style:"italic")[The five nearest dots to Clauncher (C) on the t-SNE map, in order. The last column gives the sum of squared stat differences. Smaller is closer.]
 
-The map puts Swirlix first. Neither rule gives it credit. The two right answers come third and fifth. On the self-organizing map, Swirlix shares Clauncher’s square. Both right answers sit one square away.
+Swirlix comes first. The tied neighbors rank third and fifth. On the self-organizing map, Swirlix shares Clauncher’s square. Both tied neighbors sit one square away.

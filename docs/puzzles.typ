@@ -24,7 +24,7 @@
 #import "@preview/cmarker:0.1.10"
 #show heading: set text(size: if phone { 21pt } else { 24pt })
 #show heading: set par(leading: 0.25em)
-#show heading: set block(above: 8pt, below: 12pt)
+#show heading: set block(above: 8pt, below: 17pt)
 #show strong: set text(fill: rust)
 #let turn() = context if target() != "html" { pagebreak() }
 
@@ -40,20 +40,24 @@
   })
 #assert.eq(puzzles.len(), 5)
 
+#let cards(hand) = hand.split(regex("\s+")).map(card => {
+  let jack = card == "J"
+  box(width: 1.4em, inset: (y: 3pt), stroke: 0.6pt + hair,
+    fill: if jack { rgb("#e9eff8") }, align(center, if jack { strong(card) } else { card }))
+}).join(h(3pt))
+#let faces(dice, columns: 4) = grid(columns: (1fr,) * columns, gutter: 3pt,
+  ..dice.map(die => if die != none { block(width: 100%, stroke: 0.6pt + hair, inset: (y: 7pt), align(center, die)) } else { [] }))
 #let deal(rows, game) = {
   if game in ("Boggle", "Mastermind") {
     let dice = game == "Boggle"
     let words = rows.join(" ").split(regex("\s+"))
     set text(size: if dice and phone { 11pt } else { 15pt }, weight: 600)
-    grid(columns: (1fr,) * if dice { 4 } else { 3 }, gutter: 3pt,
-      ..words.map(w => block(width: 100%, stroke: 0.6pt + hair, inset: (y: 8pt), align(center, w))))
+    faces(words, columns: if dice { 4 } else { 3 })
   } else {
     grid(columns: (auto, 1fr), gutter: 6pt, align: horizon,
       ..rows.map(row => {
         let (who, hand) = row.split(regex("   +"))
-        (small(who), hand.split(regex("\s+")).map(card =>
-          box(width: 1.4em, inset: (y: 3pt), stroke: 0.6pt + hair, align(center, card))
-        ).join(h(3pt)))
+        (small(who), cards(hand))
       }).flatten())
   }
 }
@@ -61,13 +65,26 @@
   for part in s.split("\n\n") {
     if part.starts-with("```text") {
       visb(deal(part.split("\n").slice(1, -1), game))
+    } else if game == "Boggle" and part.contains(" · ") {
+      // Group the seven classic dice as CUP and CAKE, in reading order.
+      let dice = part.split(" · ").map(die => {
+        let (left, face, right) = die.split("**")
+        [#left#strong(face)#right]
+      })
+      assert.eq(dice.len(), 7)
+      set text(size: if phone { 11pt } else { 15pt })
+      visb(faces(dice.slice(0, 3) + (none,) + dice.slice(3)))
     } else if part.starts-with("|") {
       let rows = part.split("\n").map(row => row.split("|").slice(1,-1).map(cell => cell.trim()))
       let line = table.hline(stroke: 0.6pt + hair)
       set text(size: if phone { 12.5pt } else { 12pt })
       table(columns: if rows.first().len() == 2 { (auto, 1fr) } else { (auto, 1.1fr, 1fr) },
         stroke: none, inset: 4pt, line, table.header(..rows.first().map(strong)),
-        line, ..rows.slice(2).flatten(), line)
+        line, ..rows.slice(2).map(row => {
+          if game == "Egyptian Ratscrew" {
+            (row.first(), ..row.slice(1).map(hand => visb(cards(hand))))
+          } else { row }
+        }).flatten(), line)
     } else {
       cmarker.render(part, set-document-title: false, heading-labels: none)
     }
@@ -93,7 +110,12 @@
 #for p in puzzles {
   turn()
   small(upper(p.game))
-  [#heading(level: 1, p.title)#(p.dest)]
+  let words = p.title.split(" ")
+  let title = if phone {
+    let cut = (Boggle: 4, Mastermind: 3).at(p.game, default: words.len() - 3)
+    words.slice(0, cut).join(" ") + linebreak() + words.slice(cut).join(" ")
+  } else { p.title }
+  [#heading(level: 1, title)#(p.dest)]
   render(p.question, p.game)
   if phone {
     v(13pt)
