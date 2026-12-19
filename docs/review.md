@@ -9,7 +9,8 @@ hint to give and who draws the last card?
 
 Use Python 3.12 or later, uv, just, and Poppler’s `pdfinfo` and `pdftoppm`.
 Run this from the checkout. A dry run renders the pages locally and plans
-the requests. It makes no model calls and leaves history alone.
+the page requests before retries and history checks. It makes no model calls
+and leaves history alone. Use a separate directory to keep your last report.
 
 ```sh
 just review-pages peggle/peggle-phone.pdf peggle/peggle.pdf \
@@ -66,9 +67,19 @@ spread already contains both halves. An unselected page stays out.
 Use `--batch-size 1` to isolate individual pages or a larger fixed count
 to cache whole batches. Changing one pixel invalidates its entire fixed batch.
 
-The `work` entry in `report.json` shows how many calls the reviewers made, how many images they sent and how many assessments they reused. Native requests also report token usage when available.
-Paired votes and reflections have separate usage files. A rebuild can
-require new rasterization even when all model judgments are reusable.
+With `--history`, check `last-run.json` in the history directory for all calls
+and images in this invocation. It separates page reviews, era checks and
+paired votes. If nothing changed or the task is closed, the script can skip
+the review entirely. The previous page report then stays in place.
+
+The `work` entry in `report.json` covers just the page judges. Native requests
+include reported token counts, even for a malformed answer. A reviewer gets
+one retry for invalid output. If the provider fails, `unreported` counts
+attempts whose usage may be missing. A zero in a partial total does not mean
+those calls were free. The CLI adapter has no token meter.
+
+The renderer checks cached PNGs against their recorded hashes. A changed
+PDF can require new renders even if the judges can reuse every assessment.
 
 ## What counts as progress?
 
@@ -79,12 +90,14 @@ require new rasterization even when all model judgments are reusable.
    teacher’s reference table into a beginner’s puzzle, can start a new era.
    The pages must change, the supplied goal or page scope must change, and
    the judge must agree in both orders. Each era keeps its own baseline.
-   A change in pagination alone calls for comparable pages before retrying.
+   If pagination changes while the task stays the same, the tool records
+   `PAUSE`. Restore comparable pages. Each distinct pause uses a turn
+   from the six-change allowance. An identical retry reuses the decision.
 3. Within an era the judge sees each changed page against the retained one
    in both orders. The revision must win both times on every changed
-   page. Judge each pair on the goals that apply to its contents.
+   page. The judge applies only the goals relevant to that pair.
    A tie, disagreement, extra error on a page or a return to an older
-   design stops the comparison. The other pairs can wait.
+   design ends the comparison before the judge sees any remaining pairs.
 4. After an improvement that still needs work, the maximum number of
    changed pages halves in each viewing mode, down to one. This limits
    the scope of the next edit. It cannot measure how much changed inside

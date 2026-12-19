@@ -204,8 +204,11 @@ Read the gallery shipped with the pinned version in the configured package cache
 2. Read the displayed pages yourself. Check a reported contradiction against the
    source. A correction can change which pages face each other. Keep pagination
    comparable or inspect the new flow before continuing.
-3. Rerun after rebuilding. Keep the same history for the same task. Respect a stop
-   even if a reviewer suggests more work. Check the retained PDF before replacing
+3. Rerun after rebuilding. Keep the same history for the same task. Check
+   `last-run.json` for work across all stages. When pagination changes, match up the
+   old and new pages before spending another turn. A repeated `PAUSE` on the same
+   pages gives no new evidence.
+4. Respect a stop even if a reviewer suggests more work. Check the retained PDF before replacing
    anything. If a reviewer is mistaken, record the evidence separately.
 
 ## Constraints and completion

@@ -1,15 +1,20 @@
 """Check provider selection, schema, accounting and request isolation without credentials."""
 
+import asyncio
 import json
 import re
+from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
-from pydantic_ai import BinaryContent, NativeOutput
+from pydantic_ai import Agent, BinaryContent, NativeOutput, StructuredDict
+from pydantic_ai.messages import ModelResponse, TextPart
+from pydantic_ai.models.function import FunctionModel
+from pydantic_ai.usage import RequestUsage
 
 from tests.test_review_pages import agent as agent
 from tests.test_review_pages import invoke as invoke
-from tools import review_model
+from tools import review_model, review_pages
 
 
 @pytest.fixture
@@ -29,7 +34,7 @@ def provider(monkeypatch):
         async def __aexit__(self, *exc):
             return False
 
-        async def run(self, content, *, usage_limits):
+        async def run(self, content, *, usage_limits, usage):
             prompt, *images = content
             assert usage_limits.request_limit == 1
             assert all(isinstance(i, BinaryContent) and i.media_type == "image/png" for i in images)
@@ -40,6 +45,9 @@ def provider(monkeypatch):
             assert match is not None
             pages = json.loads(match[1])
             assert len(pages) == len(images)
+            usage.input_tokens += 128
+            usage.output_tokens += 14
+            usage.requests += 1
             return SimpleNamespace(
                 output={
                     "pages": [
@@ -72,5 +80,91 @@ def test_failed_provider_never_falls_back_or_leaks(provider, invoke, agent):
     model = "openrouter:example/unavailable"
     code, report, summary = invoke("--model", model)
     assert code and not report["complete"]
+    assert report["work"]["usage"]["unreported"] == 3
+    assert "Usage incomplete for 3 calls" in summary
     assert "sensitive request details" not in json.dumps(report) + summary
     assert provider[1] == [model] * 3 and agent[0] == []
+
+
+@pytest.mark.parametrize("recover", [False, True])
+def test_native_invalid_output_retries_and_preserves_usage(tmp_path, recover):
+    calls = []
+
+    def respond(messages, info):
+        calls.append(messages)
+        text = "invalid JSON containing sensitive document content"
+        if recover and len(calls) == 2:
+            text = json.dumps({"pages": [{"page": 1, "assessment": "Clear", "findings": []}]})
+        return ModelResponse(
+            parts=[TextPart(text)], usage=RequestUsage(input_tokens=100, output_tokens=20)
+        )
+
+    native_agent = Agent(
+        FunctionModel(respond),
+        output_type=NativeOutput(StructuredDict(deepcopy(review_pages.SCHEMA))),
+        retries=0,
+    )
+    (tmp_path / "cache").mkdir()
+    options = SimpleNamespace(
+        out=tmp_path, model=review_model.DEFAULT, version="test", batch_size=None, dry_run=False
+    )
+    task = ("math", tmp_path / "paper.pdf", [1], [], {"mode": "desktop"})
+    row = asyncio.run(review_pages.review(task, options, native_agent))
+    assert len(calls) == row["calls"] == 2
+    assert row["status"] == ("reviewed" if recover else "failed")
+    assert row["usage"]["input_tokens"] == 200
+    assert row["usage"]["output_tokens"] == 40
+    assert row["usage"]["requests"] == 2
+    assert row["usage"].get("unreported", 0) == 0
+    assert "sensitive document content" not in json.dumps(row)
+
+
+def test_transport_failure_marks_usage_incomplete():
+    async def unavailable(messages, info):
+        raise ConnectionError("sensitive provider details")
+
+    native_agent = Agent(FunctionModel(unavailable), retries=0)
+    stats = {}
+    with pytest.raises(RuntimeError, match="Visual judge failed") as caught:
+        asyncio.run(review_model.ask(native_agent, "review", [], stats))
+    assert "sensitive provider details" not in str(caught.value)
+    assert stats["unreported"] == 1
+    assert stats["input_tokens"] == stats["output_tokens"] == 0
+
+
+def test_meter_totals_include_era_and_votes_without_counting_cache_hits(
+    invoke, provider, tmp_path, monkeypatch
+):
+    from tests.test_review_batching import write_pages
+
+    def request(prompt, images, schema, model, stats):
+        stats.update(input_tokens=100, output_tokens=12, requests=1)
+        if "verdict" in schema["properties"]:
+            return {"verdict": "tie", "goals_met": False, "evidence": "Unclear."}
+        return {"era": "same", "evidence": "Same task.", "preserve": "Caption."}
+
+    monkeypatch.setattr(review_pages, "request_json", request)
+    history = tmp_path / "test-history"
+    pdf = tmp_path / "example-phone.pdf"
+    options = (
+        "--pages",
+        "1-6",
+        "--model",
+        review_model.DEFAULT,
+        "--goal",
+        "Find a dot",
+        "--history",
+        str(history),
+    )
+    write_pages(pdf)
+    invoke(*options, pdfs=(pdf,))
+    assert json.loads((history / "last-run.json").read_text())["calls"] == 3
+    write_pages(pdf, changed=True)
+    invoke(*options, pdfs=(pdf,))
+    summary = json.loads((history / "last-run.json").read_text())
+    assert summary["calls"] == 6 and summary["images"] == 11
+    assert summary["stages"]["era"]["input_tokens"] == 100
+    assert summary["stages"]["pages"]["input_tokens"] == 384
+    assert summary["stages"]["pairs"]["input_tokens"] == 200
+    invoke(*options, pdfs=(pdf,))
+    assert json.loads((history / "last-run.json").read_text())["calls"] == 0

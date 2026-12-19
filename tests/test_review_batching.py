@@ -185,3 +185,31 @@ def test_failed_batch_retries_count_actual_image_work(invoke, agent, tmp_path):
     assert code == 1 and not report["complete"]
     assert len(calls) == 6
     assert report["work"] == {"mode": "auto", "calls": 6, "images": 36, "reused": 0}
+
+
+def test_stopped_history_blocks_model_calls_on_changed_pages(invoke, agent, tmp_path, monkeypatch):
+    from tools import review_history
+
+    history = tmp_path / "history"
+    pdf = tmp_path / "six-phone.pdf"
+    options = ("--pages", "1-6", "--history", str(history), "--goal", "Track the rectangle")
+    calls, _ = agent
+    write_pages(pdf)
+    invoke(*options, pdfs=(pdf,))
+    baseline = (tmp_path / "report.json").read_bytes()
+    assert len(calls) == 3
+
+    def uncertain(*args):
+        return {
+            "era": "uncertain",
+            "evidence": "No change in purpose established",
+            "preserve": "Spacing",
+        }
+
+    monkeypatch.setattr(review_history, "classify", uncertain)
+    write_pages(pdf, changed=True)
+    invoke(*options, pdfs=(pdf,))
+    assert json.loads((history / "history.json").read_text())["closed"]
+    pdf.write_bytes(pdf.read_bytes().replace(b" 150 100 re", b" 180 100 re"))
+    invoke(*options, pdfs=(pdf,))
+    assert len(calls) == 3 and (tmp_path / "report.json").read_bytes() == baseline

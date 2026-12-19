@@ -262,6 +262,19 @@ def request_json(prompt, images, schema, model, stats):
     return codex_cli(prompt, images, schema, model)
 
 
+def judgment(prompt, images, schema, model, cache, *, stage):
+    """Save metered usage even if the provider rejects the response."""
+    stats = {}
+    try:
+        return request_json(prompt, images, schema, model, stats)
+    finally:
+        review_model.charge(stage, 1, len(images), stats)
+        if stats:
+            atomic_write(
+                cache.with_suffix(".usage.json"), (json.dumps(stats, indent=2) + "\n").encode()
+            )
+
+
 def context_units(numbers, reviewer, mode):
     """A phone argument may span two leaves. A desktop spread is already one image."""
     selected = set(numbers)
@@ -310,7 +323,7 @@ def cached_unit(path, unit, out):
 
 def schedule(document, args):
     numbers, viewer = document["selected_pages"], document["viewer"]
-    images, pdf = document["images"], Path(document["pdf"])
+    images, pdf = {int(k): v for k, v in document["images"].items()}, Path(document["pdf"])
     paths = {n: Path(images[n]["path"]) for n in numbers}
     areas = {}
     for n, path in paths.items():
@@ -497,6 +510,8 @@ def main():
     if args.goal and not args.history:
         parser.error("--goal requires --history")
     if args.history and not args.dry_run:
+        if args.goal and any(not goal.strip() for goal in args.goal):
+            parser.error("give a nonempty review goal")
         if not args.model:
             parser.error("--history needs a pinned --model")
         if not args.goal and not (args.history / "history.json").exists():
@@ -560,7 +575,12 @@ def main():
             if shape["rotation"] in (90, 270):
                 scale_x, scale_y = scale_y, scale_x
             image = prefix.with_suffix(".png")
-            if not valid_png(image):
+            receipt = prefix.with_suffix(".sha256")
+            if not (
+                valid_png(image)
+                and receipt.exists()
+                and receipt.read_bytes() == hashlib.sha256(image.read_bytes()).digest()
+            ):
                 with tempfile.TemporaryDirectory(dir=directory) as folder:
                     temporary = Path(folder) / "page"
                     run(
@@ -583,17 +603,35 @@ def main():
                     rendered = temporary.with_suffix(".png")
                     if not valid_png(rendered):
                         raise ValueError("rasterization produced an invalid PNG")
+                    checksum = hashlib.sha256(rendered.read_bytes()).digest()
                     os.replace(rendered, image)
+                    atomic_write(receipt, checksum)
             images[page] = image
         documents[-1]["images"] = {
-            page: {"path": str(image), "sha256": hashlib.sha256(image.read_bytes()).hexdigest()}
+            str(page): {
+                "path": str(image),
+                "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+            }
             for page, image in images.items()
         }
         scheduled, cached = schedule(documents[-1], args)
         tasks.extend(scheduled)
         hits.extend(cached)
+    if args.history and not args.dry_run:
+        from tools import review_history, review_pass
+
+        draft = {"identity": args.identity, "pages": review_pass.scope(documents)}
+        tracking = argparse.Namespace(
+            out=args.history, report=args.out / "report.json", goal=args.goal
+        )
+        return review_history.tracked(tracking, draft, lambda: assess(args, documents, tasks, hits))
+    return assess(args, documents, tasks, hits)
+
+
+def assess(args, documents, tasks, hits):
+    native = review_model.native(args.model)
     fresh = asyncio.run(collect(tasks, args))
-    images_by_pdf = {d["pdf"]: d["images"] for d in documents}
+    images_by_pdf = {d["pdf"]: {int(k): v for k, v in d["images"].items()} for d in documents}
     for row in fresh:
         if not args.batch_size and row["status"] in ("reviewed", "cached"):
             index_units(args, row, images_by_pdf[row["pdf"]])
@@ -623,6 +661,13 @@ def main():
             field: sum(row.get("usage", {}).get(field, 0) for row in fresh)
             for field in ("input_tokens", "output_tokens", "requests")
         }
+        missing = sum(row.get("usage", {}).get("unreported", 0) for row in fresh)
+        if missing:
+            work["usage"]["unreported"] = missing
+    review_model.charge("pages", work["calls"], work["images"], work.get("usage", {}))
+    if args.dry_run:
+        work["planned_calls"] = len(tasks)
+        work["planned_images"] = sum(len(task[2]) for task in tasks)
     report = {
         "identity": args.identity,
         "work": work,
@@ -638,6 +683,11 @@ def main():
         f"Complete selected coverage: {complete}. Dry run: {args.dry_run}.",
         "",
     ]
+    if args.dry_run:
+        lines += [
+            f"Page review plan before retries or history checks — {work['planned_calls']} requests and {work['planned_images']} images.",
+            "",
+        ]
     for document in documents:
         viewer = document["viewer"]
         lines.append(
@@ -676,18 +726,15 @@ def main():
         ]
     if native:
         usage = work["usage"]
+        if usage.get("unreported"):
+            lines.append(
+                f"Usage incomplete for {usage['unreported']} calls. The totals below cover reported usage only."
+            )
         lines.append(
             f"Reported tokens for page reviews — {usage['input_tokens']} input, {usage['output_tokens']} output."
         )
     atomic_write(args.out / "summary.md", ("\n".join(lines) + "\n").encode())
     print(f"{args.out / 'report.json'}: {len(reviews)} batches; complete={complete}")
-    if complete and args.history:
-        from tools import review_history
-
-        options = [str(args.out / "report.json"), "--out", str(args.history)]
-        for goal in args.goal or []:
-            options.extend(["--goal", goal])
-        return review_history.main(options)
     return 0 if complete or args.dry_run else 1
 
 

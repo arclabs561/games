@@ -192,7 +192,9 @@ def test_same_task_repagination_preserves_active_pass(series):
     classifications.extend(["same", "same"])
     with pytest.raises(ValueError, match="pagination"):
         invoke(path)
-    assert before == history() and not comparisons
+    assert history()["events"][-1]["decision"] == "PAUSE"
+    assert history()["events"][-1]["best"] == before["events"][0]["best"]
+    assert not history()["closed"] and not comparisons
     votes.extend([vote("b"), vote("a")])
     invoke(report(250))
     assert history()["events"][-1]["decision"] == "PROMOTE"
@@ -226,3 +228,37 @@ def test_global_limit_includes_new_baselines(series):
     assert history()["closed"]
     assert len(history()["events"]) == 1 + review_history.MAX_CHANGES
     assert len(calls) == 2 * (review_history.MAX_CHANGES - 1)
+
+
+def test_repagination_cannot_buy_unbounded_assessments(series):
+    report, invoke, history, _, classifications, calls, _, comparisons = series
+    classifications.extend(["same"] * 12)
+    for n in range(review_history.MAX_CHANGES - 1):
+        candidate = report(230 + n)
+        report_data = json.loads(candidate.read_text())
+        report_data["documents"][0]["selected_pages"] = [2]
+        report_data["reviews"] = [r for r in report_data["reviews"] if r["pages"] == [2]]
+        candidate.write_text(json.dumps(report_data))
+        for _ in range(2):
+            with pytest.raises(ValueError, match="pagination"):
+                invoke(candidate)
+        assert len(calls) == n + 1
+    invoke(report(350), "--goal", "Relabel the axes")
+    invoke(report(360), "--goal", "Switch to a workbook")
+    assert len(calls) == review_history.MAX_CHANGES - 1
+    assert history()["closed"] and not comparisons
+
+
+def test_unavailable_provider_records_incomplete_usage_for_pair(tmp_path, monkeypatch):
+    def fail(prompt, images, schema, model, stats):
+        stats["unreported"] = 1
+        raise RuntimeError("offline")
+
+    monkeypatch.setattr(review_history.pages, "request_json", fail)
+    cache = tmp_path / "vote.json"
+    with pytest.raises(RuntimeError, match="offline"):
+        review_history.pages.judgment(
+            "test", [], review_history.review.VOTE_SCHEMA, "offline", cache, stage="pairs"
+        )
+    assert not cache.exists()
+    assert json.loads(cache.with_suffix(".usage.json").read_text()) == {"unreported": 1}

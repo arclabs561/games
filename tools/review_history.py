@@ -6,6 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
+from tools import review_model
 from tools import review_pages as pages
 from tools import review_pass as review
 
@@ -69,16 +70,14 @@ def classify(previous, candidate, old_goals, new_goals, out):
     if cache.exists():
         answer = json.loads(cache.read_text())
     else:
-        stats = {}
-        answer = pages.request_json(
+        answer = pages.judgment(
             prompt,
             [image["path"] for image in images],
             SCHEMA,
             previous["identity"]["model"],
-            stats,
+            cache,
+            stage="era",
         )
-        if stats:
-            review.write(cache.with_suffix(".usage.json"), stats)
     if (
         not isinstance(answer, dict)
         or set(answer) != set(SCHEMA["properties"])
@@ -101,7 +100,8 @@ def read(path):
 def record(out, log, key, decision, reason, reflections):
     folder = episode(out, log["era"])
     state = read(folder / "state.json")
-    log["closed"] = decision in ("ACCEPT", "STOP")
+    if decision != "PAUSE":
+        log["closed"] = decision in ("ACCEPT", "STOP") or len(log["events"]) >= MAX_CHANGES
     log["state_hash"] = review.digest((folder / "state.json").read_bytes())
     log["events"].append(
         {
@@ -177,7 +177,7 @@ def reconcile(out, log, pending):
     return True
 
 
-def advance(args, out):
+def advance(args, out, draft=None, assess=None):
     path = out / "history.json"
     log: dict = read(path) if path.exists() else {"era": 0, "events": [], "closed": False}
     journal = out / "pending.json"
@@ -186,7 +186,7 @@ def advance(args, out):
         if reconcile(out, log, pending):
             print("Recovered a completed decision. Submit any later revision separately.")
             return 0
-    candidate = review.load_report(args.report)
+    candidate = draft if draft is not None else review.load_report(args.report)
     key = review.fingerprint(candidate)
     if pending and pending["index"] == len(log["events"]) and pending["candidate"] != key:
         raise ValueError("retry the interrupted review with the same candidate")
@@ -196,6 +196,9 @@ def advance(args, out):
         return record(out, log, key, decision, reason, reflections)
 
     def run_pass(command):
+        # Classify inexpensive samples before paying for the full page review.
+        if assess is not None and assess():
+            return 1
         review.write(
             journal,
             {
@@ -248,6 +251,9 @@ def advance(args, out):
 
     if roles(previous) != roles(candidate):
         raise ValueError("document paths or viewing modes changed")
+    for entry in log["events"]:
+        if entry["candidate"] == key and entry["decision"] == "PAUSE":
+            raise ValueError(entry["reason"])
     if key == log["events"][-1]["candidate"] or key == state["best"]:
         print("No new reviewed pixels. Retaining last decision.")
         return 0
@@ -270,6 +276,14 @@ def advance(args, out):
         return 0
     if len(log["events"]) == MAX_CHANGES and possible_break:
         return finish("STOP", "No remaining comparison for a fresh baseline.")
+    if not possible_break:
+        by_mode = {}
+        for k, item in candidate["pages"].items():
+            if item["image"]["sha256"] != previous["pages"][k]["image"]["sha256"]:
+                mode = item["viewer"]["mode"]
+                by_mode[mode] = by_mode.get(mode, 0) + 1
+        if any(count > state["budget_by_viewer"][mode] for mode, count in by_mode.items()):
+            return finish("STOP", "The revision exceeds the remaining page allowance.")
     try:
         first = classify(previous, candidate, old_goals, goals, out)
         reflections.append(first)
@@ -281,9 +295,9 @@ def advance(args, out):
     if len(reflections) == 2 and reflections[-1]["era"] == "new":
         return begin(goals)
     if first["era"] == "same" and structural:
-        raise ValueError(
-            "pagination or selection changed, restore comparable coverage before retrying"
-        )
+        reason = "pagination or selection changed, restore comparable coverage before retrying"
+        finish("PAUSE", reason)
+        raise ValueError(reason)
     if first["era"] != "same" or possible_break:
         return finish(
             "STOP", "No agreement on a new reader task. Preserve the prior baseline and goals."
@@ -291,17 +305,29 @@ def advance(args, out):
     return run_pass(["compare", str(args.report), "--out", str(folder)])
 
 
+def tracked(args, draft=None, assess=None):
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with review_model.measure() as costs:
+            try:
+                return advance(args, out, draft, assess)
+            finally:
+                calls = sum(entry["calls"] for entry in costs.values())
+                images = sum(entry["images"] for entry in costs.values())
+                review.write(
+                    out / "last-run.json", {"calls": calls, "images": images, "stages": costs}
+                )
+                print(f"This invocation used {calls} model calls and {images} image inputs.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--goal", action="append")
-    args = parser.parse_args(argv)
-    out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    with (out / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return advance(args, out)
+    return tracked(parser.parse_args(argv))
 
 
 if __name__ == "__main__":

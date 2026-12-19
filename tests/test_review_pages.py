@@ -295,3 +295,16 @@ def test_rotated_pages_fit_viewport_without_distortion(invoke, agent, tmp_path, 
     width, height = struct.unpack(">II", image.read_bytes()[16:24])
     assert width <= 375 and height <= 760
     assert width / height == pytest.approx(792 / 612, abs=0.005)
+
+
+def test_swapped_valid_png_is_rendered_again(invoke, agent, tmp_path):
+    calls, stats = agent
+    _, result, _ = invoke()
+    images = result["documents"][0]["images"]
+    first = Path(images["1"]["path"])
+    original = first.read_bytes()
+    first.write_bytes(Path(images["3"]["path"]).read_bytes())
+    assert original != first.read_bytes() and review_pages.valid_png(first)
+    _, repeated, _ = invoke()
+    assert first.read_bytes() == original and stats["renders"] == "3"
+    assert repeated["work"]["reused"] == 6 and len(calls) == 3

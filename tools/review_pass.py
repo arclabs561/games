@@ -27,19 +27,11 @@ def write(path, value):
     pages.atomic_write(path, (json.dumps(value, indent=2, sort_keys=True) + "\n").encode())
 
 
-def load_report(path):
-    raw = path.read_bytes()
-    report = json.loads(raw)
-    if not report.get("complete") or report.get("dry_run") or not report.get("identity"):
-        raise ValueError("report must have complete live coverage and a pinned identity")
-    if not report["identity"].get("model"):
-        raise ValueError("report needs an explicit model; regenerate with --model")
-    scoped, errors, pdfs = {}, {}, {}
-    for document in report["documents"]:
+def scope(documents):
+    """Identify exactly which rendered pages the judges may inspect."""
+    scoped = {}
+    for document in documents:
         role = document["pdf"]
-        if digest(Path(role).read_bytes()) != document["pdf_sha256"]:
-            raise ValueError("report is stale relative to its PDF")
-        pdfs[role] = {"path": role, "sha256": document["pdf_sha256"]}
         selected = document["selected_pages"]
         if not selected or len(set(selected)) != len(selected):
             raise ValueError("empty or duplicate selected pages")
@@ -63,7 +55,24 @@ def load_report(path):
                 "viewer": document["viewer"],
                 "image": image,
             }
-            errors[key] = 0
+    return scoped
+
+
+def load_report(path):
+    raw = path.read_bytes()
+    report = json.loads(raw)
+    if not report.get("complete") or report.get("dry_run") or not report.get("identity"):
+        raise ValueError("report must have complete live coverage and a pinned identity")
+    if not report["identity"].get("model"):
+        raise ValueError("report needs an explicit model; regenerate with --model")
+    scoped = scope(report["documents"])
+    errors = dict.fromkeys(scoped, 0)
+    pdfs = {}
+    for document in report["documents"]:
+        role = document["pdf"]
+        if digest(Path(role).read_bytes()) != document["pdf_sha256"]:
+            raise ValueError("report is stale relative to its PDF")
+        pdfs[role] = {"path": role, "sha256": document["pdf_sha256"]}
     coverage = set()
     for review in report["reviews"]:
         if (
@@ -181,12 +190,11 @@ def judge(first, second, manifest, out):
     if cache.exists():
         return validate_vote(json.loads(cache.read_text()))
     images = [first["image"]["path"], second["image"]["path"]]
-    stats = {}
     vote = validate_vote(
-        pages.request_json(prompt, images, VOTE_SCHEMA, manifest["identity"]["model"], stats)
+        pages.judgment(
+            prompt, images, VOTE_SCHEMA, manifest["identity"]["model"], cache, stage="pairs"
+        )
     )
-    if stats:
-        write(out / "votes" / (key + ".usage.json"), stats)
     write(cache, vote)
     return vote
 
