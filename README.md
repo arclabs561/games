@@ -37,7 +37,7 @@ For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examp
 
 **[FreeCell](freecell/)** · On deal 27708 with one free cell, you can send the 4♣ home. You can also send the 6♠ home. Why can’t you [do both](freecell/README.md#where-the-black-cards-stop)?
 
-**[Hanabi](hanabi/)** · In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team win all 120 deals. After a discard, even perfect memory can leave you guessing among five cards.
+**[Hanabi](hanabi/)** · In [one endgame](hanabi/results/forced-choice.md), a clue before the last draw lets the team score 25 on all 120 hidden orders. After a discard, even perfect memory can leave you guessing among five cards.
 
 **[Maps](maps/)** · On a shelf of 139 colors, the order with the least total color change has a bigger single jump than necessary. The book next to black tells you how much better you can do.
 
@@ -49,9 +49,9 @@ For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examp
 
 **[Spot It](spot_it/)** · With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs.
 
-**[Tenzi](tenzi/)** · Against someone who never looks for a better group, the fastest strategy on average can lose more than it wins. Give the rolls a [different rhythm](tenzi/README.md#does-the-fastest-rule-win-the-most-races) but keep the same average and the result flips.
+**[Tenzi](tenzi/)** · If switching is allowed, a faster rule can win more races **and** lose more. What happened to the [ties](tenzi/README.md#does-the-fastest-rule-win-the-most-races)?
 
-**[Yahtzee](yahtzee/)** · With four ones and a six, keeping the ones gives the higher average in [one endgame](yahtzee/README.md#does-a-larger-field-change-the-move). To win outright against one opponent playing for average score, keep the six.
+**[Yahtzee](yahtzee/)** · With four ones and a six, [keep the six to beat 252](yahtzee/README.md#what-if-your-opponent-has-finished). To beat 253 with the same scorecard, keep the ones. What changes if a tie counts half?
 
 **[Yu-Gi-Oh!](yugioh/)** · Swap an extender for a thirteenth starter. In the example deck, more opening hands have a starter but fewer have both cards the combo needs.
 
@@ -134,6 +134,8 @@ uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb
 Run `just notebooks` to replay the saved text and figures. CI uses [nbval](https://github.com/computationalmodelling/nbval) with a [pixel comparison](tests/nbval_figures.py) for plots. To refresh one notebook, run `uv run jupyter execute --inplace` on its file. Use `just execute` for all seven.
 
 The [six study skills](AGENTS.md#skills) cover proofs, experiments, notebooks and writing. Run `just plugin` to package them from the current commit.
+
+Before revising a study, [check whether its question fits the game](docs/review.md#would-a-player-ask-this). Run `just review-relevance --out .state/questions` to preview the evidence locally.
 
 ## License
 

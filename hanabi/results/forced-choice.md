@@ -65,7 +65,9 @@ equal probability under ordinary play.
 
 ## A clue before the last draw
 
-After the first 57 actions, the score is 23. White and blue each need
+After the first 57 actions, the score is 23. Seven of the eight hint
+tokens are available, so either a discard or a clue is legal. At eight
+tokens the team couldn't discard. White and blue each need
 their five, and one card remains in the deck. Player 0 holds the white
 five. In 96 of the 120 worlds, player 1 already holds the blue five.
 In the other 24, it is the last card in the deck.

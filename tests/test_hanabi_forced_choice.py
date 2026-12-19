@@ -44,7 +44,14 @@ def test_physical_cards_stay_hidden_and_every_final_branch_is_decided():
         state = new_game(rules, deck)
         positions = [list(range(5)), list(range(5, 10))]
         colors = ("RED", "YELLOW", "GREEN", "BLUE", "WHITE")
-        for text in document["actions"]:
+        for turn, text in enumerate(document["actions"]):
+            if turn == 57:
+                assert (state.score, state.deck_left, state.hints) == (23, 1, 7)
+                assert hint(0, "rank", 5) in legal_actions(state)
+                assert any(a.kind == "discard" for a in legal_actions(state))
+                full = copy_state(state)
+                full.hints = 8
+                assert all(a.kind != "discard" for a in legal_actions(full))
             words = text.split()
             if words[0] == "HINT":
                 value = words[2]

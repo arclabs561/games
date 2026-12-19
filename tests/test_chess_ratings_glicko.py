@@ -122,6 +122,18 @@ def test_lichess_comment_on_the_daily_increase():
     assert after.deviation == pytest.approx(sqrt(60**2 + 0.21436 * 365 * (0.06 * 173.7178) ** 2))
 
 
+@pytest.mark.parametrize(
+    ("before", "opponent", "after", "provisional"),
+    [(109.38340446995139, 60, 104.5, False), (116.900440673274, 200, 112.5, True)],
+)
+def test_equal_gains_leave_the_question_mark_where_it_was(before, opponent, after, provisional):
+    white = Glicko(1500, before, 0.06)
+    winner, _ = lichess_game(white, Glicko(1500, opponent, 0.06), 1.0)
+    assert winner.rating == pytest.approx(1530, abs=1e-8)
+    assert round(winner.deviation, 1) == after
+    assert white.provisional == winner.provisional == provisional
+
+
 def test_lichess_game_caps_and_regulator():
     w, b = lichess_game(NEW, NEW, 1.0)
     plain_w = rate(NEW, [(NEW, 1.0)], advantages=[glicko.WHITE_ADVANTAGE])

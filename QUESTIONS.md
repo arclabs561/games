@@ -302,7 +302,7 @@ You and a partner are playing Hanabi. You can see each other’s cards but not y
 
 You alternate turns. Playing or discarding a card means drawing a replacement if there is one. Once someone draws the last card, you each get one more turn, starting with the other player.
 
-You can spend a turn pointing out **all the fives** in your partner’s hand. There are no other fives left. No draw follows a clue. You have enough clues left. It’s your turn. How can you be sure of scoring both points?
+You can spend a turn pointing out **all the fives** in your partner’s hand. There are no other fives left. No draw follows a clue. Seven of the eight clue tokens are available. It’s your turn. How can you be sure of scoring both points?
 
 <details>
 <summary>Hint</summary>
@@ -318,7 +318,7 @@ Point out the white five. Your partner can now decide who should draw the last c
 
 ![If your partner sees the blue five, they point it out. You play it and draw the last card, then they play white. Otherwise they play white and draw blue. You point it out and they play it.](hanabi/figures/last-draw.svg)
 
-In the recorded game, a discard drew the last card too soon. After your partner played the white five, any of your five cards could be the blue five. The one person who could see it had no turn left to tell you.
+In the constructed example, a discard drew the last card too soon. After your partner played the white five, any of your five cards could be the blue five. The one person who could see it had no turn left to tell you.
 
 [The two possible hands and the last guess](hanabi/results/forced-choice.md)
 
@@ -348,7 +348,7 @@ Pick the number that beats your four sixes. For five alike, choose the odd die a
 
 Once five dice match, the rest can only tie.
 
-Checking whenever you can gain a die takes 15.294 rolls on average. Is it fastest? Suppose rolling and collecting matches takes one second. Checking the misses costs a tenth of a second. Check only at two or three matches and you average 15.324 seconds. Never checking takes 15.348. Checking at four as well takes 15.382. Against a player who never checks, the fastest rule on this clock scores just 49.78%, counting a tie as half. If you both need twelve rolls and only you check once, you lose 12.1 seconds to 12. Nobody timed the players.
+Switching whenever you can gain a die takes 15.294 rolls on average. Does it save time? Suppose rolling and collecting matches takes one second. Checking the misses costs a tenth of a second. Of eight rules that depend only on your match count, the quickest on average is to check at two or three matches. It takes 15.324 seconds. Never checking takes 15.348. Checking at four as well takes 15.382. Against a player who never checks, the fastest rule on this clock scores just 49.78%, counting a tie as half. If you both need twelve rolls and only you check once, you lose 12.1 seconds to 12. Nobody timed the players.
 
 [What if you can keep two pairs?](tenzi/README.md#when-two-faces-help)
 
@@ -373,6 +373,8 @@ A fair die averages 3½. Each keep gives you a shot at another Yahtzee, but the 
 <summary>Answer</summary>
 
 Keep the ones for both. You average 4 + 3½ on the dice, plus a one-in-six chance of 100 extra points. That gives **254.17** in all. Keeping the six gives 6 + 4 × 3½ on average, but you need four more sixes for the bonus. Your average is **250.08**. Only the bonus can get you to 300.
+
+Suppose the other player has finished on **252**. Keep the six and you win outright on 310 of the 1,296 rerolls. Change their score to **253** and 104 of those wins become ties. Now the ones win more often. They still give one chance in six, the equivalent of 216 wins in 1,296 tries.
 
 Now hide the other scores. Each opponent plays independently for the highest average. Against one such player, the six wins outright 51.50% of the time and the ones win 47.57%. Miss the bonus with the ones and you finish on just 236 to 240.
 
@@ -518,9 +520,9 @@ Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhel
 
 ### Would you ask for a third guess?
 
-In this small game of Codenames, one clue points to three team words. The fourth word is the assassin. A team word earns one point. The assassin costs three points and ends the turn.
+In [Codenames](https://filemanager.czechgames.com/storage/files/codenames-2015/rules/codenames-rules-en.pdf), picking the assassin loses the game. Here we’re testing a shortcut for scoring clues in a **one-turn model**. Three words are ours. The fourth is the assassin. We give a point for each team word and subtract three for the assassin, ending the turn.
 
-You decide how many guesses to allow before you know who will play.
+Set a limit of one, two or three guesses before you know who will play. In this model the guesser keeps going until the limit or the assassin.
 
 - One partner will find a team word and then pick the assassin.
 - The other will find all three team words.
@@ -547,7 +549,7 @@ The first partner scores 1, −2 or −2 as you raise the limit. The second scor
 
 Only the second partner ever gets a third guess. You collect the extra point two times in three and take no extra risk.
 
-The same dip and recovery can occur when both partners have some chance of picking every word.
+A search that stops at the first drop would miss the highest score. To decide which clue might actually win, [count the turns left for both teams](https://github.com/arclabs561/games/blob/main/codenames/README.md#when-a-better-turn-loses-the-race).
 
 [When it’s safe to stop testing higher counts](codenames/results/single-peak.md)
 
@@ -575,7 +577,9 @@ Beating an opponent whose strength is uncertain tells Lichess less. For both win
 
 **The winner who faced the opponent with deviation 200 gets the question mark.** Beating that opponent carries less weight. For the win to move the rating by the same 30 points, the system must have been less sure about the winner too.
 
-Treating the rating changes as exact, the Lichess formula gives the two winners deviations of **104.5** and **112.5**. Change both winners to Black and the answers become **101.1** and **109.3**. Neither has a question mark. Winning as Black is a little less expected, so the same gain needs less uncertainty.
+Work backward from an exact gain of 30. The two winners started with deviations of about **109.4** and **116.9**. They finish at **104.5** and **112.5**. Neither crossed 110 during the win. The question mark was already there.
+
+Change both winners to Black and work backward again. The final deviations become **101.1** and **109.3**. Neither has a question mark. Winning as Black is a little less expected, so the same gain needs less uncertainty.
 
 Even a settled rating can change status without a game. Start a new account and draw daily against equally rated opponents with deviation 60, alternating colors from White. If the tenth draw ends at 9 a.m., the mark disappears and returns around **5:08 p.m.** The rating stays put.
 
