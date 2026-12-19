@@ -76,3 +76,8 @@ review-pass +args:
 [positional-arguments]
 review-history +args:
     uv run --locked --group tools python -m tools.review_history "$@"
+
+# Preview source evidence for each game. Add --live for cached relevance judgments.
+[positional-arguments]
+review-relevance +args:
+    uv run --locked --group tools python -m tools.review_relevance "$@"

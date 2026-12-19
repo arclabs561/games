@@ -24,6 +24,14 @@ Open with a move, question or result a player can check. If the game supplies a 
    useful original examples and qualifications. A study can earn a short entry without
    being turned into a puzzle. Link the derivation where a reader would want to check it.
 
+Try replacing the game with a coin toss. If the whole result survives, ask which
+rule or player choice brings the game back. A player who always shoots first in
+Peggle faces a different board from the second shooter. If the question still
+works better as a puzzle or a statistics lesson, label it that way.
+
+For several studies, preview the relevance review in `docs/review.md`.
+Check its objections against an actual deal or rule before changing the opening.
+
 ## What goes on the page
 
 - A single result can fit in a sentence with its evidence. Use a table when readers need to compare several results. Say which numbers were proved, checked case by case, computed exactly, observed, simulated or taken from a source.

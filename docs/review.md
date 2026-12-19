@@ -5,6 +5,29 @@ Both are legal moves. Only one describes the strategy in the text.
 That gives us a useful test of a revision. Can a new player tell which
 hint to give and who draws the last card?
 
+## Would a player ask this?
+
+Before polishing the pages, try changing the rule that matters most.
+In Yahtzee a player may know the score to beat. Would we still keep
+the same dice if that score went up by one?
+
+```sh
+just review-relevance yahtzee hanabi --out .state/questions
+just review-relevance yahtzee hanabi --out .state/questions --live
+```
+
+The first command writes local prompts. Inspect them before the second
+command sends text to the selected Pydantic AI provider. Omit the game names
+for the whole index. Add `--chapters DIR` to both commands to review numbered
+Typst chapters (`c01.typ`, etc.) alongside the index, worked questions and
+study excerpts. The reviewer reads source text only. It cannot see a figure
+or check a move against an external rulebook.
+
+Read `summary.md` for proposed changes and `report.json` for omissions,
+usage and failures. Quotes must match the supplied text. Check the inference
+yourself. Repeating a live run in the same directory reuses valid judgments
+for unchanged inputs. The review never edits a chapter or votes to retain it.
+
 ## Compare both editions
 
 Use Python 3.12 or later, uv, just, and Poppler’s `pdfinfo` and `pdftoppm`.
