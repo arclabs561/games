@@ -71,6 +71,24 @@
 #show table: set par(justify: false)
 #show table.cell.where(y: 0): set text(weight: "semibold")
 
+// Narrow tables retain their type size instead of scaling the whole table.
+#let narrow-table(cols, cells) = [#table(columns: cols,
+  inset: (x: 3pt, y: 3.5pt), table.hline(), ..cells,
+  table.hline()) <phone-breaks>]
+#let outcome-panels(rows) = {
+  set text(size: 10pt)
+  for (start, end, title, headers) in (
+    (2, 4, [Equal players], ([verdict], [games])),
+    (4, 7, [$p = 0.55$], ([better], [worse], [games])),
+  ) {
+    block(above: 6pt)[*#title*]
+    narrow-table((1fr,) + (auto,) * (end - start + 1), (
+      [rule / prior], [$N$], ..headers, table.hline(stroke: 0.5pt),
+      ..rows.chunks(7).map(r => (r.at(0), r.at(1), ..r.slice(start, end))).flatten(),
+    ))
+  }
+}
+
 // One meaning per color, in every figure and table:
 #let blue = rgb("#0072B2")    // the uniform prior, and the 95% rule built on it
 #let green = rgb("#009E73")   // the Bayes factor rule
@@ -209,7 +227,16 @@ For six wins in ten games the formula gives $#(2 * six-num) slash #(2 * six-den)
 @tab-wins shows how many wins it takes to be 95% sure.
 
 #figure(
-  table(
+  if phone {
+    set text(size: 10pt)
+    narrow-table((auto, auto, auto, 1fr), (
+      [games], [wins], [share], [chance of being better], table.hline(stroke: 0.5pt),
+      ..(10, 20, 50, 100, 200, 1000).map(n => {
+        let (k, b) = R.coins.wins_needed.at(str(n))
+        ([#fmt(n)], [#k], [#pct(k / n, 1)], [#fix(b, 3)])
+      }).flatten(),
+    ))
+  } else { table(
     columns: 7, align: (left, ..(right,) * 6),
     table.hline(),
     [games $n$], [10], [20], [50], [100], [200], [1,000],
@@ -224,7 +251,7 @@ For six wins in ten games the formula gives $#(2 * six-num) slash #(2 * six-den)
       )
     },
     table.hline(),
-  ),
+  ) },
   caption: [The fewest wins in $n$ games that make $P(p > 1 slash 2) >= 0.95$, uniform prior. Exact.],
 ) <tab-wins>
 
@@ -344,7 +371,17 @@ The uniform prior treats a 90% player as being as likely as a 50% one. If you ex
 After six wins in ten games the three chances of being better are #fix(PR.six_of_ten.uniform, 3), #fix(PR.six_of_ten.jeffreys, 3) and #fix(PR.six_of_ten.skeptical, 3) (@fig-priors). The Jeffreys value is not a fraction: its density involves square roots, and the chance comes out as $1 slash 2 + #PR.jeffreys_part.at(0) slash (#PR.jeffreys_part.at(1) pi)$, exactly. `variations.py` computes the fraction next to $pi$ by stepping through the beta function's recurrence from Beta(1/2, 1/2), whose mass above one half is exactly 1/2, and checks it against numerical integration to 12 decimal places for all records of up to 14 games.
 
 #figure(
-  table(
+  if phone {
+    set text(size: 10pt)
+    narrow-table((1fr, auto, auto, auto), (
+      [prior], [uniform], [Jeffreys], [skeptical], table.hline(stroke: 0.5pt),
+      [chance: 6 of 10], ..("uniform", "jeffreys", "skeptical").map(k => [#fix(PR.six_of_ten.at(k), 3)]),
+      table.hline(stroke: 0.5pt),
+      ..(10, 20, 50, 100, 200, 1000).enumerate().map(((i, n)) => (
+        [wins: $n = #fmt(n)$], ..("uniform", "jeffreys", "skeptical").map(k => [#PR.fewest.at(k).at(i)]),
+      )).flatten(),
+    ))
+  } else { table(
     columns: 8, align: (left, ..(right,) * 7),
     table.hline(),
     [prior], [6 of 10], [$n = 10$], [20], [50], [100], [200], [1,000],
@@ -353,7 +390,7 @@ After six wins in ten games the three chances of being better are #fix(PR.six_of
       name, [#fix(PR.six_of_ten.at(key), 3)], ..PR.fewest.at(key).map(k => [#k]),
     )).flatten(),
     table.hline(),
-  ),
+  ) },
   caption: [The chance of being better after six wins in ten games, and the fewest wins in $n$ games that make each prior 95% sure. Exact; the Jeffreys chance is $1 slash 2 + #PR.jeffreys_part.at(0) slash (#PR.jeffreys_part.at(1) pi)$.],
 ) <tab-priors>
 
@@ -423,7 +460,15 @@ Laplace's rule of succession is the same calculation read one game at a time: af
 
 #figure(
   placement: auto,
-  table(
+  if phone { outcome-panels((for cap in ("100", "1000") {
+      for (name, rows) in ((text(fill: blue)[uniform], O.posterior), ([Jeffreys], PR.outcomes.jeffreys),
+                           (text(fill: purple)[skeptical], PR.outcomes.skeptical)) {
+        let e = rows.p50.at(cap)
+        let g = rows.p55.at(cap)
+        ((name, [#fmt(int(cap))], [#fix(e.at(0) + e.at(1), 3)], [#fix(e.at(3), 1)],
+          [#fix(g.at(0), 3)], [#fix(g.at(1), 3)], [#fix(g.at(3), 1)]),)
+      }
+    }).flatten()) } else { table(
     columns: 7, align: (left, right, right, right, right, right, right),
     table.hline(),
     table.header(
@@ -443,7 +488,7 @@ Laplace's rule of succession is the same calculation read one game at a time: af
       }
     }).flatten(),
     table.hline(),
-  ),
+  ) },
   caption: [Play until the posterior under each prior is 95% sure for either player, or $N$ games. Exact.],
 ) <tab-stop-priors>
 
@@ -485,8 +530,26 @@ The Bayes factor rule is safe for every cap at once. When the cap is fixed in ad
 The posterior must reach #S1.threshold with $N = 100$ and #S2.threshold with $N = 1000$; a threshold of 0.997037 or 0.9987002, a little lower, lets the chance pass 5%. Equal players are then declared unequal with chance #fix(S1.equal.at(0), 4) for both caps, exactly. These rules need #S1.wins_needed wins in 100 games, or #S2.wins_needed in 1,000. They spend nearly the whole 5% within the cap, so at $p = 0.55$ they declare the better player better with chance #fix(S1.p55.at(0), 3) and #fix(S2.p55.at(0), 3), against #fix(O.at("bayes factor").p55.at("100").at(0), 3) and #fix(O.at("bayes factor").p55.at("1000").at(0), 3) for the Bayes factor rule, after #fix(S1.p55.at(2), 1) and #fix(S2.p55.at(2), 1) games on average (@tab-rules).
 
 #figure(
-  placement: top,
-  text(10pt, table(
+  placement: if phone { none } else { top },
+  if phone { outcome-panels({
+      let row(name, cap, rows) = {
+        let (e1, e2, _, eg) = rows.p50.at(cap)
+        let (g1, g2, _, gg) = rows.p55.at(cap)
+        (name, [#fmt(int(cap))], [#fix(e1 + e2, 3)], [#fix(eg, 1)], [#fix(g1, 3)], [#fix(g2, 3)], [#fix(gg, 1)])
+      }
+      let strict(cap) = {
+        let t = R.strict.at(cap)
+        ([posterior #t.threshold], [#fmt(int(cap))], [#fix(t.equal.at(0), 3)], [#fix(t.equal.at(1), 1)],
+         [#fix(t.p55.at(0), 3)], [#fix(t.p55.at(1), 3)], [#fix(t.p55.at(2), 1)])
+      }
+      (
+        ..row([posterior 95%], "100", O.posterior), ..row([posterior 95%], "1000", O.posterior),
+        ..row([Bayes factor 20], "100", O.at("bayes factor")), ..row([Bayes factor 20], "1000", O.at("bayes factor")),
+        ..strict("100"), ..strict("1000"),
+        ..row([lead of #R.wald.lead], "1000", O.lead),
+        [lead of #R.wald.lead], [none], [1], [#R.wald.equal_games], [#fix(1 - R.wald.worse, 3)], [#fix(R.wald.worse, 3)], [#fix(R.wald.games, 1)],
+      )
+    }) } else { text(10pt, table(
     columns: 7, align: (left, right, right, right, right, right, right),
     inset: (x: 4.5pt, y: 3.5pt),
     table.hline(),
@@ -517,7 +580,7 @@ The posterior must reach #S1.threshold with $N = 100$ and #S2.threshold with $N 
       )
     },
     table.hline(),
-  )),
+  )) },
   caption: [Four stopping rules: the posterior rule at 95% and at the thresholds that keep equal players' chance of a verdict at 5%, the Bayes factor rule and Wald's test. For equal players, the chance that someone is declared better and the mean number of games; for $p = 0.55$, the chances that the better or the worse player is declared better, and the mean number of games. Exact, by the dynamic program; the last row, with no cap, by the gambler's ruin.],
 ) <tab-rules>
 
@@ -568,11 +631,11 @@ Suppose the friends only want to tell $p = 0.45$ from $p = 0.55$, a 55–45 edge
 The lead moves one step up or down after each game until it hits a wall at $+c$ or $-c$: the gambler's ruin. @fig-walk shows five such walks.
 
 #proposition(title: [the gambler's ruin])[
-  Suppose that each game is won by the first player with chance $p$, independently, and the friends play until one of them leads by $c$ games. Let $r = (1 - p) slash p$. If $p != 1 slash 2$, the first player reaches $+c$ first with chance $1 slash (1 + r^c)$, and play lasts $c (1 - r^c) slash ((1 + r^c)(2p - 1))$ games on average. If $p = 1 slash 2$, each player reaches the wall first with chance one half, and play lasts $c^2$ games on average.
+  Suppose that each game is won by the first player with chance $p$, independently, starting from a tie, and the friends play until one of them leads by a positive integer $c$ games. If $p = 0$ or $p = 1$, the corresponding player wins every game and play lasts exactly $c$ games. For $0 < p < 1$, let $r = (1 - p) slash p$. If $p != 1 slash 2$, the first player reaches $+c$ first with chance $1 slash (1 + r^c)$, and play lasts $c (1 - r^c) slash ((1 + r^c)(2p - 1))$ games on average. If $p = 1 slash 2$, each player reaches the wall first with chance one half, and play lasts $c^2$ games on average.
 ] <prop-ruin>
 
 #proof[
-  Let $h(x)$ be the chance of reaching $+c$ before $-c$ when the lead is $x$. The next game moves the lead to $x + 1$ with chance $p$ or to $x - 1$ with chance $q = 1 - p$, so $h(x) = p h(x + 1) + q h(x - 1)$, with $h(c) = 1$ and $h(-c) = 0$. Write the gaps as $d(x) = h(x + 1) - h(x)$. The equation says $p d(x) = q d(x - 1)$, so each gap is $r$ times the one before. The $2c$ gaps from $-c$ to $c$ add up to 1, and the $c$ gaps from $-c$ to 0 add up to $h(0)$, so
+  The endpoint cases are deterministic. Assume $0 < p < 1$. Let $h(x)$ be the chance of reaching $+c$ before $-c$ when the lead is $x$. The next game moves the lead to $x + 1$ with chance $p$ or to $x - 1$ with chance $q = 1 - p$, so $h(x) = p h(x + 1) + q h(x - 1)$, with $h(c) = 1$ and $h(-c) = 0$. Write the gaps as $d(x) = h(x + 1) - h(x)$. The equation says $p d(x) = q d(x - 1)$, so each gap is $r$ times the one before. The $2c$ gaps from $-c$ to $c$ add up to 1, and the $c$ gaps from $-c$ to 0 add up to $h(0)$, so
   $ h(0) = (1 + r + dots.c + r^(c - 1)) / (1 + r + dots.c + r^(2c - 1)) = 1 / (1 + r^c). $
   For the length, the lead minus $(2p - 1)$ times the number of games played is a fair game, because each game adds $2p - 1$ to the lead on average. Play stops after a number of games $T$ with a finite average, so at the end the lead averages $(2p - 1)$ times the average of $T$. The lead at the end is $+c$ with chance $h(0)$ and $-c$ otherwise, so the average of $T$ is $c (2 h(0) - 1) slash (2p - 1)$, which is the formula. When $p = 1 slash 2$, $h(0) = 1 slash 2$ by symmetry, and the lead squared minus the number of games is a fair game, since each fair step adds 1 to the square on average; at the end the square is $c^2$.
 ]
@@ -729,7 +792,7 @@ The model of @sec-game says that every game has the same chance $p$, independent
 A dynamic program over wins, games and the last winner gives exact chances (@tab-shooter); `variations.py` checks it against all sequences of up to ten games.
 
 #figure(
-  placement: auto,
+  placement: if phone { none } else { auto },
   table(
     columns: 5, align: (left, right, right, right, right),
     table.hline(),
@@ -745,11 +808,13 @@ A dynamic program over wins, games and the last winner gives exact chances (@tab
   caption: [Equal players when whoever shoots first wins with chance $e$: the chance that someone is declared better by one look at the uniform posterior after 100 games, and by the 95% rule with a cap of $N$ games. Exact.],
 ) <tab-shooter>
 
+#block(breakable: not phone)[
 Alternating gives fewer false verdicts in these examples. For one look at an equal pair, that is a theorem.
 
 #proposition(title: [Hoeffding @hoeffding, for one look])[
   Suppose that the games are independent and that the first player wins game $i$ with chance $p_i$, where the average of $p_1, dots, p_n$ is 1/2. Then one look at the posterior after $n$ games declares someone better no more often than it does when every $p_i$ is 1/2.
 ] <prop-hoeffding>
+]
 
 #proof(title: [Proof, using Hoeffding's theorem])[
   The look declares no one exactly when the number of wins $S$ lies in an interval of whole numbers $b <= S <= c$ around $n slash 2$, so $b <= n slash 2 <= c$. Hoeffding's Theorem 5 says that, among independent trials whose chances average $1 slash 2$, the chance of $b <= S <= c$ is smallest when every chance is $1 slash 2$. So the chance of a verdict, one minus that, is largest then.

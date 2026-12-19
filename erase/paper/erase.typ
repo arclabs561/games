@@ -315,7 +315,11 @@ Under that reading the same hand clears completely, in four groups that reuse th
   #grp((5,), ctr: 5, $5 + 5$)
 ])
 
-One calculation also clears all seven cards: $(4 + 6) + (5 - 5) times 4 times 8 times 9 = 10$. The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
+#block(breakable: false)[
+One calculation also clears all seven cards:
+$ (4 + 6) + (5 - 5) times 4 times 8 times 9 = 10. $
+]
+The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
 
 Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Against an opponent following that rule, changing from center-first play improves the outcome of #dp(100 * R.printed_policy_change.improved, 2)% of five-round matches on the same deals. These counts compare specified policies. They cannot establish which rules teach children more.
 
@@ -448,25 +452,30 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 
 *Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The loss on the last center match shows how actual scores can differ. The authors' teacher materials emphasize explaining combinations of ten and missing addends, and de-emphasize scoring. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
 
+#let by-deck(zero, one) = [
+  *0–10* #h(2pt) #zero \
+  *1–10* #h(2pt) #one
+]
+
 #figure(
   // on a phone a float landed inside the first sentence of the next section
   placement: if phone { none } else { auto },
-  caption: [House rules and what they change. Each count is exact, with $+$, $-$ and $times$ unless the row says otherwise.],
+  caption: [House rules and what they change. Exact counts, rounded rates. Use $+$, $-$ and $times$ unless the row says otherwise.],
   table(
     columns: (0.62fr, 1fr),
     align: (left, left),
     table.hline(stroke: 0.6pt),
     table.header([If your table...], [...then]),
     table.hline(stroke: 0.4pt),
-    [uses cards 1~to~10], [a stuck deal is 1~in~#million(R.no_zero.one_in), not 1~in~#fmt(R.deals.one_in) (@prop-oneten)],
-    [allows $div$], [cards 0~to~10: 1~in~#million(play.zero.total / division.fraction.first()); cards 1~to~10: every deal clears. Requiring every division to come out whole changes neither figure],
-    [has not met brackets], [running totals lose #fmt(play.zero.brackets_only) solvable deals with cards 0–10 and none with cards 1–10],
-    [keeps to groups of two or three cards], [#share(play.zero.total - play.zero.at_most_3, play.zero.total) clear with cards 0–10 and #share(play.no_zero.total - play.no_zero.at_most_3, play.no_zero.total) with cards 1–10],
-    [never lets a total drop below 0], [nothing changes with cards 0~to~10 (@sec-model)],
-    [lets a 10 be erased by itself], [nothing changes with $+$, $-$, $times$. Under the printed pairs-only rules with cards 1~to~10, #dp(R.pairs.no_zero_lone_ten.percent, 2)% of deals are stuck instead of #dp(R.pairs.no_zero.percent, 2)%],
-    [lets a group use several center cards], [1~in~#fmt(int(calc.round(play.zero.total / hand-facts.any_center.zero))); 1~in~#million(play.no_zero.total / hand-facts.any_center.no_zero) with cards 1~to~10 (@thm-any)],
+    [uses cards 1–10], [a stuck deal is 1~in~#million(R.no_zero.one_in), not 1~in~#fmt(R.deals.one_in) (@prop-oneten)],
+    [allows $div$], [#by-deck[1~in~#million(play.zero.total / division.fraction.first()) stuck][Every deal clears] \ Requiring whole quotients changes neither result.],
+    [has not met brackets], by-deck[Running totals lose #fmt(play.zero.brackets_only) solvable deals][No solvable deals lost],
+    [keeps to groups of two or three cards], by-deck[#share(play.zero.total - play.zero.at_most_3, play.zero.total) clear][#share(play.no_zero.total - play.no_zero.at_most_3, play.no_zero.total) clear],
+    [never lets a total drop below 0], [nothing changes with cards 0–10 (@sec-model)],
+    [lets a 10 be erased by itself], [nothing changes with $+$, $-$, $times$. Under the printed pairs-only rules with cards 1–10, #dp(R.pairs.no_zero_lone_ten.percent, 2)% of deals are stuck instead of #dp(R.pairs.no_zero.percent, 2)%],
+    [lets a group use several center cards], [#by-deck[1~in~#fmt(int(calc.round(play.zero.total / hand-facts.any_center.zero))) stuck][1~in~#million(play.no_zero.total / hand-facts.any_center.no_zero) stuck] \ See @thm-any.],
     [deals fewer than seven cards], [stuck deals become more common, and some are only partly stuck (@tab-sizes)],
-    [adds wild cards], [1~in~#fmt(R.wild.one_in)\; 1~in~#million(R.wild.no_zero_one_in) with cards 1~to~10 (@prop-wild)],
+    [adds wild cards], [#by-deck[1~in~#fmt(R.wild.one_in) stuck][1~in~#million(R.wild.no_zero_one_in) stuck] \ See @prop-wild.],
     [plays the original version: no center cards, and the score is the sum of the cards left], [pairs alone never clear a hand, since seven cards cannot all pair off. With $+$, $-$, $times$, #fmt(R.alone.stuck) of the #fmt(R.alone.total) hands are stuck, about 1~in~#fmt(R.alone.one_in), and the exception of @thm-big leaves one card],
     table.hline(stroke: 0.6pt),
   ),
@@ -1309,11 +1318,11 @@ A few cases of @thm-big and its consequences, each a single expression using eve
 
 #figure(
   caption: [Single expressions that clear a whole hand.],
-  table(
-    columns: (auto, 1fr),
+  [#table(
+    columns: if phone { (1fr,) } else { (auto, 1fr) },
     align: (left, left),
     table.hline(stroke: 0.6pt),
-    table.header([Cards], [Expression]),
+    table.header(..if phone { ([Cards and expression],) } else { ([Cards], [Expression]) }),
     table.hline(stroke: 0.4pt),
     [4 4 5 5 6 8 9 (the sheet's hand)], [$(4 + 6) + (5 - 5) times 4 times 8 times 9$],
     [1 2 3 4 5 6 7], [$(4 + 6) + (1 + 2 - 3) times 5 times 7$],
@@ -1324,7 +1333,7 @@ A few cases of @thm-big and its consequences, each a single expression using eve
     [0 2 3 5 7 8 9], [$(3 + 7) + (2 times 5 times 8 times 9) times 0$],
     [1 6 6 7 7 7 7 with center 2], [$(1 + 2 + 7) + (6 - 6) times 7 times 7 times 7$],
     table.hline(stroke: 0.6pt),
-  ),
+  ) <phone-breaks>],
 )
 
 = The stuck hands, listed <app-lists>
@@ -1333,17 +1342,17 @@ A few cases of @thm-big and its consequences, each a single expression using eve
 
 #figure(
   caption: [Ten-free sets of six nonzero cards.],
-  table(
-    columns: (auto, 1fr),
+  [#table(
+    columns: if phone { (1fr,) } else { (auto, 1fr) },
     align: (left, left),
     table.hline(stroke: 0.6pt),
-    table.header([Cards], [Why]),
+    table.header(..if phone { ([Cards and reason],) } else { ([Cards], [Why]) }),
     table.hline(stroke: 0.4pt),
-    [1 1 7 7 7 7 · 1 6 7 7 7 7 · 1 7 7 7 7 8 \ 6 6 7 7 7 7 · 6 7 7 7 7 8 · 7 7 7 7 8 8], [four silent 7s and two cards worth $plus.minus 1$ mod 7; remainder 3 is out of reach (@lem-two)],
-    [2 2 9 9 9 9 · 2 7 9 9 9 9 · 7 7 9 9 9 9], [four silent 9s and two cards worth $plus.minus 2$ mod 9; remainder 1 is out of reach],
+    [1 1 7 7 7 7 #if phone [\ ] else [·] 1 6 7 7 7 7 #if phone [\ ] else [·] 1 7 7 7 7 8 \ 6 6 7 7 7 7 #if phone [\ ] else [·] 6 7 7 7 7 8 #if phone [\ ] else [·] 7 7 7 7 8 8], [four silent 7s and two cards worth $plus.minus 1$ mod 7; remainder 3 is out of reach (@lem-two)],
+    [2 2 9 9 9 9 #if phone [\ ] else [·] 2 7 9 9 9 9 #if phone [\ ] else [·] 7 7 9 9 9 9], [four silent 9s and two cards worth $plus.minus 2$ mod 9; remainder 1 is out of reach],
     [6 6 6 7 7 7], [no remainder rules it out ($7 - 6 - 6 - 6 equiv 3$ mod 7); checked by z3],
     table.hline(stroke: 0.6pt),
-  ),
+  ) <phone-breaks>],
 )
 
 *The #variants.missed.len() hands the congruence test misses.* Each hand is dead exactly when every center card has one of the values listed beside it. Every one of them has at least two 0s. The last column counts deals.
@@ -1414,12 +1423,12 @@ On fourteen ones a sum reaches at most 109, and a product of magnitude 131 needs
 #figure(
   caption: [Words and symbols used in this note.],
   [#table(inset: (x: 6pt, y: 3pt),
-    columns: (auto, 1fr),
+    columns: if phone { (0.6fr, 1fr) } else { (auto, 1fr) },
     align: (left, left),
     table.hline(stroke: 0.6pt),
     table.header([Word or symbol], [Meaning]),
     table.hline(stroke: 0.4pt),
-    [$a equiv b space (mod m)$], [“$a$ leaves the same remainder as $b$ when divided by $m$,” also read “$a$ is congruent to $b$ mod $m$.” The clock of @fig-clock.],
+    [$a equiv b space (mod m)$], [“$a$ is congruent to $b$ mod $m$.” Both leave the same remainder on division by $m$ (@fig-clock).],
     [$plus.minus$], [“plus or minus”: either sign.],
     [$3 + 2 times 4$], [Multiply before adding or subtracting, unless brackets say otherwise: $3 + 8 = 11$.],
     [$-3$], [A negative number, read “minus 3”: 3 below zero.],
