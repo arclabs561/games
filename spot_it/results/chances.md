@@ -26,9 +26,11 @@ For a coordinate check, take the construction of order 3. Cards A, B, C and D ha
 
 ## Why nine cards force a triplet
 
-In the ordinary mini-game, nine cards lie face up. Suppose none of their pictures appeared on three cards. Each card matches the other eight in eight different pictures, using all its pictures. Each used picture therefore appears exactly twice among the nine. There are 9 × 8 / 2 = 36 used pictures and 57 − 36 = 21 unused ones.
+In the ordinary mini-game, nine cards lie face up. Suppose none of their pictures appeared on three cards. Each card matches the other eight in eight different pictures, using all its pictures. Each used picture therefore appears exactly twice among the nine.
 
-Choose an unused picture and take a card D containing it from the full 57-card plane. Card D cannot be one of the nine. It matches each of the nine once. Each picture on D either matches exactly two of the nine or none of them, because every used picture appears twice. Those pairs would have to cover nine cards. Nine is odd, so the supposed hand cannot exist. Card D need not be in the printed box. The completed plane supplies it.
+Take any tenth card from the box. It matches each of the nine once. Each picture on it accounts for either two matches or none. Those pairs would have to cover nine cards. Nine is odd, so the supposed hand cannot exist.
+
+**Did we need the tenth card?** Make a deck of just nine cards. Give each pair its own picture, printed only on those two cards. That takes 36 pictures. Each card has eight, each pair matches once and there is no triplet. The rule that saves the game comes from a card we never turned over.
 
 This is the dual of Bose's 1947 parity argument. It bounds an arc by eight points. Eight-card hands without a triplet do exist. Segre's theorem identifies all of them in this plane as **conics**, the zero sets of nondegenerate quadratic forms over the field with seven elements. The program separately enumerates the hands and the quadratic zero sets and checks that they agree. The count is 16,758.
 

@@ -114,6 +114,15 @@ def test_complete_graph_family():
         assert maximal == (n % 2 == 1)
 
 
+def test_nine_triplet_free_cards_need_a_tenth_to_rule_them_out():
+    nine = extend.complete_graph_family(7)
+    assert len(nine) == 9 and all(len(card) == 8 for card in nine)
+    assert all(len(a & b) == 1 for a, b in combinations(nine, 2))
+    assert len(set().union(*nine)) == 36
+    assert all(not (a & b & c) for a, b, c in combinations(nine, 3))
+    assert not missing.cards_meeting_once(nine, 57, 8, limit=1)
+
+
 def test_order_two_decks_on_any_symbols():
     assert extend.five_card_decks_of_order_two() == {"7 symbols": 6300, "sunflower": 315}
 
