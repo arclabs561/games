@@ -115,6 +115,20 @@ Why is A excluded? Put it in the center and look only at the outer nuts facing i
 
 All 720 renamings give only 360 different sets. Exactly two renamings preserve this representative, the identity and the simultaneous swaps 1↔4, 2↔5, 3↔6. Thus each set is reached twice. Renaming preserves every matching edge, so these 360 sets all have twenty solutions. They account for the entire twenty-solution row of the exact table. The certificate checks this orbit directly; the claim that there are no further sets still depends on the full enumeration.
 
+### What if we could flip the pieces?
+
+Make paper copies with the numbers showing through. Keep A in the middle. Now B facing 3 and a flipped D facing 4 agree on **2**. Does that fix the puzzle?
+
+Try filling the places around A from 1 through 6. Only three paths reach the fifth place. A lowercase letter means the piece is flipped.
+
+| Facing 1 through 5 | Piece left | Needed on the seam | Neighbors of 6 on the last piece |
+|---|---|---:|---|
+| F C D e b | G | 6 | 1 and 4 |
+| G C D e b | F | 6 | 5 and 2 |
+| G F d B E | C | 2 | 3 and 4 |
+
+In the first two rows the last piece would need a second 6. In the third row we need a 2 next to the 6 and C has neither neighbor right. Every corner can be made to fit on its own. We can't even finish the path, let alone close the ring. The [search](twenty.json) lists every partial path in `reversible_rim`.
+
 ## How hard is the original set?
 
 A solver that tries each nut in the center needs 573 steps for the original, close to the median for sets with one solution. Of the 3,180,020,160 sets with exactly one solution, 42.64% need fewer steps, 0.31% the same number and 57.05% more; the median is 597. Exact, by listing every such set.

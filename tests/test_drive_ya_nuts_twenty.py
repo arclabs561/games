@@ -1,7 +1,7 @@
 """Independent solver checks for the explicit twenty-solution certificate."""
 
 import json
-from itertools import permutations
+from itertools import permutations, product
 from pathlib import Path
 
 from drive_ya_nuts.classes import count_rings, rename
@@ -24,6 +24,26 @@ def test_twenty_certificate():
     assert result["after_4"] == [1, 3, 5]
     assert result["orbit_size"] == 360
     assert result["stabilizer"] == [[1, 2, 3, 4, 5, 6], [4, 5, 6, 1, 2, 3]]
+
+
+def test_flipping_repairs_every_corner_but_cannot_complete_the_path():
+    layers = findings()["reversible_rim"]
+    assert layers[-2:] == [["FCDeb", "GCDeb", "GFdBE"], []]
+    # Use the drawing's edge coordinates, including the seam back to the first nut.
+    fits = set()
+    for rim in permutations(NUTS[1:]):
+        for flips in product((False, True), repeat=6):
+            pieces = [nut[::-1] if f else nut for nut, f in zip(rim, flips, strict=True)]
+            turns = [i + 3 - nut.index(i + 1) for i, nut in enumerate(pieces)]
+            matched = {
+                i
+                for i in range(6)
+                if edge(pieces[i], turns[i], i + 2)
+                == edge(pieces[(i + 1) % 6], turns[(i + 1) % 6], i + 5)
+            }
+            fits.update(matched)
+            assert not set(range(5)) <= matched
+    assert fits == set(range(6))
 
 
 def test_forbidden_center_obstruction_on_physical_edges():

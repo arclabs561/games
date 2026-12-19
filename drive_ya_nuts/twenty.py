@@ -36,6 +36,27 @@ def arrangements() -> list[list[int]]:
     return rings
 
 
+def reversible_rim() -> list[list[str]]:
+    """Allow mirror images on the rim. Keep A fixed and stop at the first empty layer."""
+    paths = [("", frozenset(), None)]
+    layers = []
+    for inward in NUTS[0]:
+        extensions = []
+        for path, used, needed in paths:
+            for name, nut in zip("BCDEFG", NUTS[1:], strict=True):
+                if name in used:
+                    continue
+                for label, row in [(name, nut), (name.lower(), nut[::-1])]:
+                    i = row.index(inward)
+                    if needed is None or row[(i + 1) % 6] == needed:
+                        extensions.append((path + label, used | {name}, row[i - 1]))
+        paths = extensions
+        layers.append([path for path, _, _ in paths])
+        if not paths:
+            break
+    return layers
+
+
 def findings() -> dict:
     """List the rings, center frequencies, renaming orbit and parity obstruction."""
     rings = arrangements()
@@ -51,6 +72,7 @@ def findings() -> dict:
         "stabilizer": stabilizer,
         "before_3": sorted({nut[nut.index(3) - 1] for nut in NUTS[1:]}),
         "after_4": sorted({nut[(nut.index(4) + 1) % 6] for nut in NUTS[1:]}),
+        "reversible_rim": reversible_rim(),
     }
 
 
