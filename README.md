@@ -1,5 +1,9 @@
 # Games
 
+**Read the book** · [Phone](book/Games-Phone.pdf) · [Desktop](book/Games-Desktop.pdf) · [Individual papers](#read-without-running-code)
+
+Each game has a short chapter and a full paper. Try the question first. Follow **Full paper** for the argument or **Check** to see which assumption makes the answer work.
+
 Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 by 3 Boggle board. EAT and TEA average the same number of paths. Why does TEA score twice as often?
 
 [*One word, two ways*](docs/notebooks-phone.pdf) starts here. In each of the six problems, try changing what you count. In Boggle, a second path to a word earns you nothing. [Print edition](docs/notebooks.pdf).
@@ -17,7 +21,7 @@ In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used
 
 ## Studies
 
-For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examples). For the proofs, see [papers and notebooks](#read-without-running-code).
+For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examples). The [book guide](book/README.md) explains how to follow a result back to its source.
 
 **[Boggle](boggle/)** · When you see TEA, check whether T touches A. If it does, the same cubes spell EAT and ATE. Can a board have all three words without a single such triangle?
 
@@ -63,16 +67,28 @@ For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examp
 
 In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
 
-**Papers.** The phone editions use narrower pages. Both sizes come from the same Typst sources.
+**Papers in book order.** Each study links to its code and results. Both PDF sizes use the same source.
 
-| Study | Phone | Print |
-|---|---|---|
-| [Cannonballs](cannonballs/) | [Phone PDF](cannonballs/cannonballs-phone.pdf) | [Print PDF](cannonballs/cannonballs.pdf) |
-| [Drive Ya Nuts](drive_ya_nuts/) | [Phone PDF](drive_ya_nuts/drive_ya_nuts-phone.pdf) | [Print PDF](drive_ya_nuts/drive_ya_nuts.pdf) |
-| [Egyptian Ratscrew](egyptian_ratscrew/) | [Phone PDF](egyptian_ratscrew/egyptian_ratscrew-phone.pdf) | [Print PDF](egyptian_ratscrew/egyptian_ratscrew.pdf) |
-| [Erase](erase/) | [Phone PDF](erase/paper/erase-phone.pdf) | [Print PDF](erase/paper/erase.pdf) |
-| [Peggle](peggle/) | [Phone PDF](peggle/peggle-phone.pdf) | [Print PDF](peggle/peggle.pdf) |
-| [Tenzi](tenzi/) | [Phone PDF](tenzi/tenzi-phone.pdf) | [Print PDF](tenzi/tenzi.pdf) |
+| Chapter | Study | Phone | Print | Source |
+|---|---|---|---|---|
+| 1 | [Boggle](boggle/) | [Phone](boggle/boggle-phone.pdf) | [Print](boggle/boggle.pdf) | [Typst](boggle/boggle.typ) |
+| 2 | [Drive Ya Nuts](drive_ya_nuts/) | [Phone](drive_ya_nuts/drive_ya_nuts-phone.pdf) | [Print](drive_ya_nuts/drive_ya_nuts.pdf) | [Typst](drive_ya_nuts/drive_ya_nuts.typ) |
+| 3 | [Spot It](spot_it/) | [Phone](spot_it/spot_it-phone.pdf) | [Print](spot_it/spot_it.pdf) | [Typst](spot_it/spot_it.typ) |
+| 4 | [FreeCell](freecell/) | [Phone](freecell/freecell-phone.pdf) | [Print](freecell/freecell.pdf) | [Typst](freecell/freecell.typ) |
+| 5 | [Mastermind](mastermind/) | [Phone](mastermind/mastermind-phone.pdf) | [Print](mastermind/mastermind.pdf) | [Typst](mastermind/mastermind.typ) |
+| 6 | [Cannonballs](cannonballs/) | [Phone](cannonballs/cannonballs-phone.pdf) | [Print](cannonballs/cannonballs.pdf) | [Typst](cannonballs/cannonballs.typ) |
+| 7 | [Hanabi](hanabi/) | [Phone](hanabi/hanabi-phone.pdf) | [Print](hanabi/hanabi.pdf) | [Typst](hanabi/hanabi.typ) |
+| 8 | [Codenames](codenames/) | [Phone](codenames/codenames-phone.pdf) | [Print](codenames/codenames.pdf) | [Typst](codenames/codenames.typ) |
+| 9 | [Yu-Gi-Oh!](yugioh/) | [Phone](yugioh/yugioh-phone.pdf) | [Print](yugioh/yugioh.pdf) | [Typst](yugioh/yugioh.typ) |
+| 10 | [Egyptian Ratscrew](egyptian_ratscrew/) | [Phone](egyptian_ratscrew/egyptian_ratscrew-phone.pdf) | [Print](egyptian_ratscrew/egyptian_ratscrew.pdf) | [Typst](egyptian_ratscrew/egyptian_ratscrew.typ) |
+| 11 | [Chess ratings](chess_ratings/) | [Phone](chess_ratings/chess_ratings-phone.pdf) | [Print](chess_ratings/chess_ratings.pdf) | [Typst](chess_ratings/chess_ratings.typ) |
+| 12 | [Peggle](peggle/) | [Phone](peggle/peggle-phone.pdf) | [Print](peggle/peggle.pdf) | [Typst](peggle/peggle.typ) |
+| 13 | [Erase](erase/) | [Phone](erase/paper/erase-phone.pdf) | [Print](erase/paper/erase.pdf) | [Typst](erase/paper/erase.typ) |
+| 14 | [Tenzi](tenzi/) | [Phone](tenzi/tenzi-phone.pdf) | [Print](tenzi/tenzi.pdf) | [Typst](tenzi/tenzi.typ) |
+| 15 | [Yahtzee](yahtzee/) | [Phone](yahtzee/yahtzee-phone.pdf) | [Print](yahtzee/yahtzee.pdf) | [Typst](yahtzee/yahtzee.typ) |
+| 16 | [Escape Velocity Nova](ev_nova/) | [Phone](ev_nova/ev_nova-phone.pdf) | [Print](ev_nova/ev_nova.pdf) | [Typst](ev_nova/ev_nova.typ) |
+| 17 | [Pokémon](pokemon/) | [Phone](pokemon/pokemon-phone.pdf) | [Print](pokemon/pokemon.pdf) | [Typst](pokemon/pokemon.typ) |
+| 18 | [Maps](maps/) | [Phone](maps/maps-phone.pdf) | [Print](maps/maps.pdf) | [Typst](maps/maps.typ) |
 
 The [shared Erase page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
 
@@ -121,7 +137,7 @@ python3 erase/erase.py 4 4 6 9 5 8 5 --center 7 5 1 8
 uv run erase/smt/z3_lemmas.py
 ```
 
-The five puzzles and their answers come from [QUESTIONS.md](QUESTIONS.md). Run `just papers` to rebuild both booklets.
+The five puzzles and their answers come from [QUESTIONS.md](QUESTIONS.md). Run `just papers` to rebuild both booklets and all the papers. Run `just book` to include both bound editions and the independent link checks.
 
 Each paper above has a Typst source beside its PDFs. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
 

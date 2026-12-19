@@ -49,8 +49,11 @@ jobs:
         run: uv run pytest -p tests.nbval_figures --nbval --nbval-current-env --nbval-sanitize-with tests/nbval_sanitize.cfg $(git ls-files '*.ipynb')
       - name: Script lock files are current
         run: for lock in $(git ls-files '*.py.lock'); do uv lock --script "${lock%.lock}" --check; done
-      - name: Check the paper's lemmas (a PEP 723 script)
-        run: uv run erase/smt/z3_lemmas.py
+      - name: Check the book's examples and finite claims
+        run: |
+          uv run --no-project book/catalog.py examples
+          uv run --locked tools/prove_book.py
+          uv run --locked erase/smt/z3_lemmas.py
 
   papers:
     # Rebuild every Typst PDF and fail if any differs from the committed file. The build
@@ -64,16 +67,10 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.14"
-      - name: Rebuild the PDFs and Hanabi diagram
+      - name: Rebuild the papers, booklets and bound editions
         run: |
-          uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg
-          uv run tools/typst_vendor.py cannonballs/cannonballs.typ --all
-          uv run tools/typst_vendor.py docs/notebooks.typ --all
-          uv run tools/typst_vendor.py docs/puzzles.typ --all
-          uv run tools/typst_vendor.py drive_ya_nuts/drive_ya_nuts.typ --all
-          uv run tools/typst_vendor.py egyptian_ratscrew/egyptian_ratscrew.typ --all
-          uv run tools/typst_vendor.py erase/paper/erase.typ --all
-          uv run tools/typst_vendor.py peggle/peggle.typ --all
-          uv run tools/typst_vendor.py tenzi/tenzi.typ --all
-      - name: The committed PDFs and diagram are current
-        run: git diff --exit-code --stat -- '*.pdf' hanabi/figures/last-draw.svg
+          uv run --no-project book/catalog.py papers
+          uv run --locked book/build.py
+          uv run --locked book/verify.py --self-test
+      - name: The published files are current
+        run: git diff --exit-code --stat -- '*.pdf' hanabi/figures/last-draw.svg book/book-index.json

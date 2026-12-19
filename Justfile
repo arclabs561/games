@@ -47,17 +47,21 @@ plugin:
 execute:
     for nb in $(git ls-files '*.ipynb'); do uv run jupyter execute --inplace "$nb"; done
 
-# Rebuild the Typst PDFs; CI fails if they differ from the committed ones.
+# Rebuild the individual print, phone and HTML editions from the catalog.
 papers:
-    uv run tools/typst_vendor.py hanabi/figures/last-draw.typ --svg
-    uv run tools/typst_vendor.py cannonballs/cannonballs.typ --all
-    uv run tools/typst_vendor.py docs/notebooks.typ --all
-    uv run tools/typst_vendor.py docs/puzzles.typ --all
-    uv run tools/typst_vendor.py drive_ya_nuts/drive_ya_nuts.typ --all
-    uv run tools/typst_vendor.py egyptian_ratscrew/egyptian_ratscrew.typ --all
-    uv run tools/typst_vendor.py erase/paper/erase.typ --all
-    uv run tools/typst_vendor.py peggle/peggle.typ --all
-    uv run tools/typst_vendor.py tenzi/tenzi.typ --all
+    uv run --no-project book/catalog.py papers
+
+# Build both books and check their saved pages against the individual papers.
+book: papers
+    uv run --locked book/build.py
+    uv run --locked book/verify.py --self-test
+
+# Replay the checks cited in the book. Verify selected finite claims independently.
+book-check:
+    uv run --no-project book/catalog.py examples
+    uv run --locked tools/prove_book.py
+    uv run --locked erase/smt/z3_lemmas.py
+    uv run --locked book/verify.py --self-test
 
 # Everything CI runs, except the script lock and z3 checks and the PDF rebuild.
 ci: check fmt-check typecheck test notebooks

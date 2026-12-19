@@ -1,0 +1,254 @@
+[
+  {
+    "slug": "boggle",
+    "name": "Boggle",
+    "topic": "Can CUP and CAKE share?",
+    "condition": "Roll the New Boggle cubes fairly and shuffle uniformly. Use each die at most once in a word.",
+    "claim": "TEA and EAT have identical expected path counts. TEA appears on more boards.",
+    "method": "Count each board once, then count it once per path. Compare the two sets of totals.",
+    "test": "tests/test_boggle_word_probability.py::test_anagrams_share_expectation_not_board_probability",
+    "related": "tenzi",
+    "bridge": {
+      "title": "Why count boards?",
+      "body": "Two paths to EAT on one board buy you one word. In Tenzi, two players can finish on the same roll. Before deciding who won, you need to know how the clock treats the tie."
+    }
+  },
+  {
+    "slug": "drive_ya_nuts",
+    "name": "Drive Ya Nuts",
+    "topic": "A corner that won’t close",
+    "condition": "Fix the consecutive nut in the middle of the twenty-solution set.",
+    "claim": "Even paper copies you can flip over will not complete the ring.",
+    "method": "Test all 46,080 orders and flips on the rim. Each corner can work in isolation.",
+    "test": "tests/test_drive_ya_nuts_twenty.py::test_flipping_repairs_every_corner_but_cannot_complete_the_path",
+    "related": "spot_it",
+    "bridge": {
+      "title": "Does a damaged proof mean a different answer?",
+      "body": "Flipping a single nut repairs the corner we used to rule out a center. A full ring still fails. Try making nine Spot It cards with no triplet. Every pair can be right, yet adding a tenth card is impossible."
+    }
+  },
+  {
+    "slug": "spot_it",
+    "name": "Spot It",
+    "topic": "A picture copied wrong",
+    "condition": "Give nine cards eight pictures each and require every pair to match exactly once.",
+    "claim": "A deck of nine can have no triplet. A tenth card rules out that possibility.",
+    "method": "Give each pair its own picture. Try to add a card that meets every old card once.",
+    "test": "tests/test_spot_it.py::test_nine_triplet_free_cards_need_a_tenth_to_rule_them_out",
+    "related": "drive_ya_nuts",
+    "bridge": {
+      "title": "Could every join work?",
+      "body": "A deck made of nine cards can obey every pairwise requirement yet admit no tenth card. Now let the six outside nuts flip over. Even if each corner can be matched separately, do the matches fit together?"
+    }
+  },
+  {
+    "slug": "freecell",
+    "name": "FreeCell",
+    "topic": "Room for the two",
+    "condition": "Play deal 5319 with one free cell and permanent home moves. Send the ten exposed cards home in order.",
+    "claim": "The 20 reachable positions contain no win.",
+    "method": "Generate every successor again using a second set of move routines. Check that none leads outside the set.",
+    "test": "tests/test_freecell_home_choice.py::test_twenty_positions_are_closed_under_the_other_move_engine",
+    "related": "erase",
+    "bridge": {
+      "title": "Should we take every legal pair?",
+      "body": "Sending a card home saves work, until it removes a place for another card. In Erase, one of two apparently interchangeable nines must stay available. Which one?"
+    }
+  },
+  {
+    "slug": "mastermind",
+    "name": "Mastermind",
+    "topic": "A guess that can’t win",
+    "condition": "Use four pegs, six colors and equally likely secrets. Repeats are allowed.",
+    "claim": "Two saved strategies cost 5,625 and 5,626 guesses in total. Only the second always finishes within five.",
+    "method": "Replay both against all 1,296 secrets. This checks what they achieve. Optimality needs a separate argument.",
+    "test": "tests/test_mastermind_optimal.py::test_committed_optimal_trees",
+    "related": "hanabi",
+    "bridge": {
+      "title": "What is the last reply worth?",
+      "body": "A guess that tells you the answer is useless if you have no turn left. In Hanabi, the timing problem is sharper. Your partner can see the very card you need. Can you save them a turn to tell you?"
+    }
+  },
+  {
+    "slug": "cannonballs",
+    "name": "Cannonballs",
+    "topic": "Two piles of a hundred",
+    "condition": "Let the two rectangular bases have the same difference between side lengths.",
+    "claim": "Four and five layers cannot both give square totals.",
+    "method": "Check gaps through 10,000 against the formulas. The remainder proof in the chapter covers every larger gap as well.",
+    "test": "tests/test_cannonballs.py::test_four_and_five_layer_squares_by_gap",
+    "related": "pokemon",
+    "bridge": {
+      "title": "How few examples will do?",
+      "body": "Adding the two totals forbids every common gap. The next argument also sidesteps a long search. Find a few defenders whose lists of weaknesses do not overlap."
+    }
+  },
+  {
+    "slug": "hanabi",
+    "name": "Hanabi",
+    "topic": "Who draws last?",
+    "condition": "After 57 moves in the constructed game, the team has 23 points, seven hint tokens and one card in the deck.",
+    "claim": "A clue now saves every one of the 120 possible orders.",
+    "method": "Replay both branches using only information visible to the active player. The histories tell us nothing about how often this happens.",
+    "test": "tests/test_hanabi_forced_choice.py::test_delaying_the_final_draw_rescues_every_ordering",
+    "related": "mastermind",
+    "bridge": {
+      "title": "What does one more turn buy?",
+      "body": "A clue in Hanabi leaves the last card in the deck. Your partner gets to use what they can see. In Mastermind, a guess you know is wrong can leave you certain of the answer. Would you play it with only one guess left?"
+    }
+  },
+  {
+    "slug": "codenames",
+    "name": "Codenames",
+    "topic": "Can we play it safe?",
+    "condition": "Score one clue against a mixture of two possible partners. Use the stated penalty for the assassin.",
+    "claim": "Raising the guess limit can hurt and then help, even if neither partner alone gives that pattern.",
+    "method": "Evaluate each partner first. Stopping at the first drop in their average can miss the best limit.",
+    "test": "tests/test_codenames.py::test_single_peak_can_tie_and_averaging_can_create_a_valley",
+    "related": "yahtzee",
+    "bridge": {
+      "title": "Does one more point matter?",
+      "body": "When the other team needs an extra turn, a safe clue can become the winning move. In Yahtzee it takes a single point to reverse a decision. Suppose the player who just finished checks the arithmetic on their scorecard."
+    }
+  },
+  {
+    "slug": "yugioh",
+    "name": "Yu-Gi-Oh!",
+    "topic": "Leave it in the deck",
+    "condition": "Begin with a single Normal Summon. Rabbit needs two matching monsters still in the deck.",
+    "claim": "Drawing one of the two targets can spoil the play even if neither was banished.",
+    "method": "Compare the legal moves after a draw and after a banishment. Success means putting two Level 4 monsters on the field.",
+    "test": "tests/test_yugioh_targets.py::test_rabbit_can_lose_a_target_to_the_hand_or_the_banish",
+    "related": "freecell",
+    "bridge": {
+      "title": "Where does the card belong?",
+      "body": "You want two Warwolves available, but putting one in your hand can spoil the play. On a FreeCell board, sending a card to its final destination can be just as costly. Where would a black two sit if its red three had gone home?"
+    }
+  },
+  {
+    "slug": "egyptian_ratscrew",
+    "name": "Egyptian Ratscrew",
+    "topic": "Who wins the slap?",
+    "condition": "Use the nine-card deal, slap every pair and sandwich, and collect in order.",
+    "claim": "Either winner returns us to the same kind of decision, after 35 or 57 plays.",
+    "method": "Trace each route through the next slap and compare the two hands up to a change of names.",
+    "test": "tests/test_egyptian_ratscrew_nine.py::test_both_returns",
+    "related": "peggle",
+    "bridge": {
+      "title": "Does a streak settle it?",
+      "body": "A long winning streak at slaps need not decide the deal. If the winner keeps the first shot in a Peggle duel, a streak might tell you more about the opening shot than about the player."
+    }
+  },
+  {
+    "slug": "chess_ratings",
+    "name": "Chess ratings",
+    "topic": "The question mark",
+    "condition": "Fix a White win and an exact gain of 30 in two modeled blitz games. Vary the opponent’s rating deviation.",
+    "claim": "The question mark remains on one winner’s rating and stays off the other’s.",
+    "method": "Run both updates forward. Check the cutoff before the game as well as after it.",
+    "test": "tests/test_chess_ratings_glicko.py::test_equal_gains_leave_the_question_mark_where_it_was",
+    "related": "peggle",
+    "bridge": {
+      "title": "What have we learned?",
+      "body": "A rating without its question mark can still miss a player’s strength. In a series of Peggle games, what would convince you to declare one friend better, and how often would you say so about two equals?"
+    }
+  },
+  {
+    "slug": "peggle",
+    "name": "Peggle",
+    "topic": "Who shoots first?",
+    "condition": "Let the winner shoot first next time. Suppose the starter wins six duels in ten, whoever starts.",
+    "claim": "A test designed for independent games can wrongly declare a skill difference more than 5% of the time.",
+    "method": "Track the last winner as well as the score. The starting advantage here is hypothetical.",
+    "test": "tests/test_peggle_variations.py::test_winner_starts_breaks_the_bayes_factor_guarantee",
+    "related": "chess_ratings",
+    "bridge": {
+      "title": "Who should play next?",
+      "body": "A win can say more about first shots than about the players. In a rating system, even identical wins can teach us different amounts. How much do we know about the opponent?"
+    }
+  },
+  {
+    "slug": "erase",
+    "name": "Erase",
+    "topic": "Which nine?",
+    "condition": "Only pairs may make ten. Cards in the center can be reused.",
+    "claim": "Taking pairs in your hand first never increases the final count of cards left.",
+    "method": "Compare the rule with exhaustive choices on small deals. The proof uses the fact that each value has a unique partner value.",
+    "test": "tests/test_erase_printed.py::test_pair_rule_against_exhaustive_moves",
+    "related": "freecell",
+    "bridge": {
+      "title": "Where can we put the two?",
+      "body": "Spend the only one on the center nine and the nine in your hand is stranded. FreeCell has its own version. A card you have already sent home can no longer hold up a black two."
+    }
+  },
+  {
+    "slug": "tenzi",
+    "name": "Tenzi",
+    "topic": "The cost of looking",
+    "condition": "Allow switches and charge a tenth of a second per check. Compare eight rules against a player who never checks.",
+    "claim": "Changing the rhythm of rolls while keeping their average duration can change the best rule.",
+    "method": "Separate wins, losses and simultaneous finishes. The calculation gives ties half credit.",
+    "test": "tests/test_tenzi_speed.py::test_best_racing_rule_depends_on_the_clock",
+    "related": "yahtzee",
+    "bridge": {
+      "title": "How much is a tie worth?",
+      "body": "An extra look can turn a tie into a loss. In Yahtzee, rerolling four dice instead of one can make a tie much more likely. What does that do to the choice?"
+    }
+  },
+  {
+    "slug": "yahtzee",
+    "name": "Yahtzee",
+    "topic": "Keep the six?",
+    "condition": "With 230 points, Chance open and a scored Yahtzee, reroll once from four ones and a six.",
+    "claim": "To beat 252 keep the six. To beat 253 keep the ones. Half credit for ties reverses the second choice.",
+    "method": "Count every ordered reroll for all ten keeps. Exactly 104 wins turn into ties.",
+    "test": "tests/test_yahtzee_field.py::test_visible_score_changes_the_unique_best_keep_and_ties_change_it_back",
+    "related": "tenzi",
+    "bridge": {
+      "title": "What are we racing for?",
+      "body": "The dice with the highest expected score may be poor at beating a posted total. In Tenzi the fastest rule on average can lose more races than it wins."
+    }
+  },
+  {
+    "slug": "ev_nova",
+    "name": "Escape Velocity Nova",
+    "topic": "The return trip",
+    "condition": "Assume fixed prices, enough cash to fill the hold and a positive cost per landing.",
+    "claim": "A proof of the best circuit has to bound the profit on every competing cycle.",
+    "method": "Test the route search on small maps by enumerating cycles. The original export is separate and is required to repeat the full galaxy search.",
+    "test": "tests/test_ev_nova.py::test_landing_envelope",
+    "related": "maps",
+    "bridge": {
+      "title": "Which route should we call short?",
+      "body": "On a round trip, paying for a landing can make an extra jump worthwhile. Try arranging a shelf of colored books. Would you accept a slightly longer trip along the shelf to avoid a single startling change of color?"
+    }
+  },
+  {
+    "slug": "pokemon",
+    "name": "Pokémon",
+    "topic": "An extra attack",
+    "condition": "Consider the 18 single types on the Generation 6 chart. Ignore abilities.",
+    "claim": "No six attack types hit every single type super-effectively. Exactly ten sets of seven do.",
+    "method": "Enumerate attack sets and check all defenders. Combining two types changes the problem.",
+    "test": "tests/test_pokemon_scoring.py::test_no_six_types_cover_and_ten_sets_of_seven_do",
+    "related": "boggle",
+    "bridge": {
+      "title": "Which answers compete?",
+      "body": "Seven defenders with disjoint weaknesses force seven different attacks. In Boggle, the word CUPCAKE needs two Cs, a P and a K. Each can be found on the dice. Can all four be supplied at once?"
+    }
+  },
+  {
+    "slug": "maps",
+    "name": "Maps",
+    "topic": "Which gray is brighter?",
+    "condition": "Measure jumps between neighboring books with straight-line distance in Oklab.",
+    "claim": "The saved self-organizing map reaches the smallest possible worst jump on the 139-color shelf.",
+    "method": "Find black’s nearest available neighbor and compare that distance with every jump. Human preferences remain unmeasured.",
+    "test": "tests/test_maps_curiosities.py::test_saved_som_minimizes_largest_css_shelf_jump",
+    "related": "ev_nova",
+    "bridge": {
+      "title": "Would a different cost change the route?",
+      "body": "The smoothest shelf depends on what we charge for a change of color. An interstellar trader has a similar choice. What is a landing worth in jumps?"
+    }
+  }
+]

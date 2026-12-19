@@ -38,10 +38,15 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
   - print (US letter);
   - phone, a narrow page readable at a phone's size (`sys.inputs.edition == "phone"`);
   - HTML, where drawings become inline SVG through `html.frame`.
-- The `papers` job in `.github/workflows/ci.yml` lists the built papers and compares their
-  print and phone PDFs with the committed files. HTML is a build output.
-- For a new paper, start with the edition switch and width handling in the closest existing paper.
-  Register it in both `just papers` and the CI job. For a notebook selection, check the
+- The `papers` job and `just papers` read the same list in `book/catalog.json`.
+  CI compares the rebuilt PDFs and page index with the committed files. HTML is a build output.
+- For a new paper, start with `tools/study.typ` or the closest existing paper. Add a
+  chapter, index entry and worked check to the catalog. Keep the assumption that can
+  change the conclusion beside the claim. Give the check a real, runnable test.
+- Run `just book` and `just book-check`. From each changed chapter, follow the paper,
+  check and reading links in both editions. Verify that a failed proof or missing example
+  stops the checks. A successful build alone cannot establish the printed theorem.
+- For a notebook selection, check the
   examples against the saved results with `pytudes-style-analysis`. Label the selection
   separately from the complete reference.
 

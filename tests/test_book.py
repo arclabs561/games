@@ -1,0 +1,56 @@
+"""A plausible link to another game must fail even when the target exists."""
+
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import replace
+
+import pytest
+
+from book.catalog import ROOT, catalog, check_cases, source, validate
+
+
+def test_every_study_has_two_standalone_editions_and_a_chapter():
+    rows = catalog()
+    assert len(rows) == 18
+    for row in rows:
+        path = source(ROOT, row.slug)
+        readme = (ROOT / row.slug / "README.md").read_text()
+        for ending in [".pdf", "-phone.pdf"]:
+            pdf = path.with_name(row.slug + ending)
+            assert pdf.read_bytes().startswith(b"%PDF-")
+            assert f"({pdf.relative_to(ROOT / row.slug).as_posix()})" in readme
+    credits = (ROOT / "book/voices.typ").read_text()
+    assert re.findall(r'^#note\("([^"]+)"', credits, re.M) == [row.name for row in rows]
+
+
+def test_catalog_rejects_duplicate_and_permuted_studies():
+    first, second, *rest = catalog()
+    with pytest.raises(ValueError, match="exactly once"):
+        validate(ROOT, [second, second, *rest])
+    with pytest.raises(ValueError, match="Chapter 1"):
+        validate(ROOT, [second, first, *rest])
+    with pytest.raises(ValueError, match="Paper index"):
+        validate(ROOT, [replace(first, slug=second.slug), replace(second, slug=first.slug), *rest])
+
+
+def test_wrong_evidence_or_broken_cross_reference():
+    first, second, *rest = catalog()
+    with pytest.raises(ValueError, match="another game"):
+        validate(ROOT, [replace(first, test=second.test), replace(second, test=first.test), *rest])
+    with pytest.raises(ValueError, match="Missing test"):
+        validate(ROOT, [replace(first, test=first.test + "_missing"), second, *rest])
+    for bad in ["unknown", first.slug]:
+        with pytest.raises(ValueError, match="related"):
+            validate(ROOT, [replace(first, related=bad), second, *rest])
+
+
+def test_a_successful_parameter_does_not_mask_a_skipped_check():
+    study = next(row for row in catalog() if row.slug == "egyptian_ratscrew")
+    report = ET.fromstring("""<testsuite>
+    <testcase classname="tests.test_egyptian_ratscrew_nine" name="test_both_returns[0-0]"/>
+    <testcase classname="tests.test_egyptian_ratscrew_nine" name="test_both_returns[0-1]"><skipped/></testcase>
+    </testsuite>""")
+    with pytest.raises(ValueError, match="Unverified"):
+        check_cases(report, [study])
+    with pytest.raises(ValueError, match="Missing result"):
+        check_cases(ET.Element("testsuite"), [study])
