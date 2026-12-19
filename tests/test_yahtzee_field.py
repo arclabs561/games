@@ -28,6 +28,9 @@ def test_the_banked_score_is_reachable_without_an_extra_yahtzee():
         sum(upper.values()) + OFFICIAL.upper_bonus + sum(score(r, c) for c, r in lower.items())
         == field.TOTAL
     )
+    # The other player could have had this same card and finished Chance first.
+    for first, target in [(2, 252), (3, 253)]:
+        assert field.TOTAL + score((first, 4, 5, 5, 6), "chance") == target
 
 
 def test_printed_field_comparison_matches_each_keep_and_opponent_count():
@@ -83,3 +86,41 @@ def test_all_keeps_match_independent_ordered_dice_and_strict_opponent_cdf():
         fsum(distribution[:335]) ** 3 + sum(fsum(distribution[:s]) ** 3 for s in range(236, 241))
     ) / 6
     assert rows[(1, 1, 1, 1)]["strict_win"]["3"] == pytest.approx(expected)
+
+
+def test_visible_score_changes_the_unique_best_keep_and_ties_change_it_back():
+    rows = json.loads(field.OUT.read_text())["keeps"]
+    outcomes = {}
+    for row in rows:
+        held = tuple(row["keep"])
+        # Direct rolls, independent of the multiset weights and the scoring helpers.
+        scores = Counter(
+            230 + sum(held + rest) + 100 * (len(set(held + rest)) == 1)
+            for rest in product(range(1, 7), repeat=5 - len(held))
+        )
+        counts = row["posted_score"]
+        assert counts["outcomes"] == scores.total()
+        assert counts["ties_at_253"] == scores[253]
+        assert counts["wins"] == {
+            str(t): sum(n for s, n in scores.items() if s > t) for t in (252, 253, 335)
+        }
+        outcomes[held] = scores
+    assert len(outcomes) == 10
+    assert outcomes[(6,)][253] == 104
+    readme = (field.OUT.parents[1] / "README.md").read_text()
+    for t, credit, expected in [
+        (252, 0, (6,)),
+        (253, 0, (1,) * 4),
+        (253, 0.5, (6,)),
+        (335, 0, (6,)),
+    ]:
+        values = {
+            keep: (sum(n for s, n in scores.items() if s > t) + credit * scores[t]) / scores.total()
+            for keep, scores in outcomes.items()
+        }
+        assert [k for k, v in values.items() if v == max(values.values())] == [expected]
+        if not credit:
+            wins = round(values[(6,)] * 1296)
+            ones = "1/6" if values[(1,) * 4] else "0"
+            best = "Six" if expected == (6,) else "Four ones"
+            assert f"| {t} | {wins}/1,296 | {ones} | {best} |" in readme

@@ -159,6 +159,24 @@ In 57.03% of games, with 0.62% ties and 42.35% losses. The rules give the game t
 
 What if you play to win outright? You know the other player’s strategy but can’t see their score. Against the sheet, the best such play wins 57.35% of games. Against optimal play for the mean, it wins 50.02%, while optimal play against itself wins 49.66% and ties 0.68%. Counting a tie as half a win, the best play against optimal scores 0.5036. Glenn's CIG 2007 paper reports about 0.503 under an equation that counts only strict wins. That disagrees with the 0.500195 here. His tail table mostly matches inclusive thresholds despite its strict label. [The source comparison](results/optimal.md#does-beating-a-score-include-a-tie) keeps those issues separate. Each local value comes from a solve using the opponent's final-score distribution, on GitHub Actions (branches `compute/yahtzee-target-44788982543` and `compute/yahtzee-target-sheet-44791753155`).
 
+## What if your opponent has finished?
+
+Only Chance is open. You have 230 points, including 50 in Yahtzee. Your dice show **1 1 1 1 6** with one reroll left. Five of a kind adds a 100-point bonus to the sum of the dice. Your opponent has 252. What would you keep?
+
+Now they check their arithmetic. They have **253**. That one point changes the best move if you need to win outright.
+
+| Their score | Keep the six | Keep four ones | Best of all ten keeps |
+|---|---:|---:|---|
+| 252 | 310/1,296 | 1/6 | Six |
+| 253 | 206/1,296 | 1/6 | Four ones |
+| 335 | 1/1,296 | 0 | Six |
+
+Keep the six and your four new dice must total at least 17 to beat 252. Exactly 104 of the 1,296 ordered rolls total 17. All 104 wins become ties against 253. Keep the ones and only a fifth one wins against either score. Its chance is 216/1,296, just ten winning rolls ahead of the six at 253.
+
+Give a tie half credit and the six comes back at 253. Its 206 wins and 104 ties are worth 258 wins out of 1,296. Against 335, a fifth one can only tie. Four fresh sixes get you to 360.
+
+[All ten keeps](results/field.json) include standing pat and rerolling everything. Run `uv run python -m yahtzee.field` to count them.
+
 ## Does a larger field change the move?
 
 Only Chance is open. You have 230 points, including 50 in Yahtzee, and roll **1 1 1 1 6** with one reroll left. Your opponents play independently for the highest mean. You know their strategy but cannot see their scores. A tie does not count as winning outright.
