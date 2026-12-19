@@ -2,6 +2,8 @@
 
 You and your opponent are both rated 1500. Winning a blitz game moves your rating to 1530. Has it lost its question mark? The rating change alone cannot tell you. With an established opponent, that change can imply enough confidence to remove the mark. With a less certain opponent, it can leave you above the cutoff. The [same-result comparison](#how-many-games-until-a-rating-settles) works through both cases.
 
+[Paper](chess_ratings.pdf) · [Phone edition](chess_ratings-phone.pdf)
+
 Under the study's fixed opponent assumptions, a new rating loses its question mark after ten games. Getting close to the player's fixed strength takes longer. Simulating 20,000 players at each of four strengths takes 35 to 48 games to put nine in ten within 100 points. Among 960 newcomers with long enough records and an inferred cutoff crossing, the median crossing was at game 11. That estimate assumes opponent rating deviation 60. The records do not directly report the deviation.
 
 A second study asks how much a player's moves reveal. Maia-3 estimates rating from one game with mean absolute error 199 points, against 451 for guessing the sample mean. Its intervals are too narrow. A calibration raises coverage from 89% to 97% on a separate sample, while widening the median interval from about 730 to 1,030 points and increasing absolute error. All Maia-3 results here are exploratory.

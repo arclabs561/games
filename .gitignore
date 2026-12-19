@@ -31,6 +31,18 @@ drive_ya_nuts/drive_ya_nuts.html
 egyptian_ratscrew/egyptian_ratscrew.html
 peggle/peggle.html
 tenzi/tenzi.html
+boggle/boggle.html
+spot_it/spot_it.html
+freecell/freecell.html
+mastermind/mastermind.html
+hanabi/hanabi.html
+codenames/codenames.html
+yugioh/yugioh.html
+chess_ratings/chess_ratings.html
+yahtzee/yahtzee.html
+ev_nova/ev_nova.html
+pokemon/pokemon.html
+maps/maps.html
 
 # Plots that --plot writes, and the page images from typst_vendor.py --png
 mastermind/mastermind_strategies.png

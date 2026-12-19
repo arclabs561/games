@@ -2,6 +2,8 @@
 
 How often can you beat the [cheat sheet](#the-cheat-sheet)? Give each player their own dice and scorecard. If you always play for the highest average score and your opponent follows the sheet, you win 57.03% of games, tie 0.62%, and lose 42.35%. Those chances come from counting the two score distributions.
 
+[Paper](yahtzee.pdf) · [Phone edition](yahtzee-phone.pdf)
+
 The sheet has eight rules for keeping dice. To use it you also need thirteen target scores, a multiplier for the upper bonus and a fallback keep. It averages 243.18 points, about 11.41 below optimal play. The upper bonus and Large Straight account for nearly eight points of that gap.
 
 <img src="scorecard.svg" width="420" alt="A Yahtzee score card listing the thirteen boxes and the two bonuses, with the cheat sheet's average points in each box beside optimal play's.">

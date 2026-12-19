@@ -2,6 +2,8 @@
 
 Buy Equipment at Port Kane, jump to Altia and sell it for 247 credits more per ton. Bring Medical Supplies back for another 187. That pays 217 credits per ton per jump. Two other round trips tie it. At the start of EV Nova 1.1.1, no loop with the six standard commodities earns more if you land once per system visit.
 
+[Paper](ev_nova.pdf) Â· [Phone edition](ev_nova-phone.pdf)
+
 A single jump can pay more than 217. Buy Medical Supplies at Joccika for 600 and sell at Vella for 937. The best load back is Industrial, from 350 to 437. That gives (337 + 87) / 2 = 212 per jump. Port Kane and Altia pay better because of the return cargo.
 
 ![A schematic map of EV Nova systems as circles with their trading stops: Sol, Kania, Altair, Tuatha, Dani Fort, Dani, Dani Evera and Ver'ashan. Lines join the stops of the best routes, labeled with jumps per leg.](figures/evnova_routes.svg)
@@ -28,7 +30,7 @@ EV Nova's data are not in this repository (see Data). These results come from a 
 - Sol has the highest betweenness, 52.8% of the largest possible total, and Tichel the next, 39.9%. Both are chokepoints, as are 58 other systems.
 - The best round trip is 217 per jump. Three round trips reach it: Port Kane (Kania) and Altia (Altair), Forticus (Dani Fort) and Dani (Dani), and Forticus and Palein (Dani Evera). Each carries Equipment from low to high (+247) and Medical Supplies from medium to high (+187), one jump each way.
 - Counting jumps only, with one landing per visit, no route beats 217.
-- With a landing cost x, the best route is Ver'ar Shan and Ver'ar Sho, two stations in Ver'ashan, up to x = 167/77. It gains 334 per pass with no jumps. From there to x = 943/304, the best route is Earth, then Port Kane, then Europa: 809 per pass in four jumps. Above that it is Earth and New Ireland (Tuatha), 742 per pass in six jumps.
+- With a landing cost x, the best route is Ver'ar Shan and Ver'ar Sho, two stations in Ver'ashan, up to x = 167/77. It gains 334 per pass with no jumps. From there to x = 943/304, the best route is Earth, then Port Kane, then Europa: 809 per pass in four jumps. From that boundary through x = 10, it is Earth and New Ireland (Tuatha), 742 per pass in six jumps. The search stopped at 10.
 - At x = 1 the best route stays within a single system, so it uses no jump fuel. Special commodities leave the optimum at the same rate, if they cost 80% of their base price where sold and fetch 125% where bought (an assumption; see below).
 - A new player has a 10-ton Shuttle and 25,000 credits, which fill the hold; the best rate at x = 1 is 1,670 credits per unit of cost. A 125-ton Terrapin with the same credits can fill only part of its hold. Among single-commodity loads with that fixed spending cap on every leg, the best route is the same, but its rate is 10,004.5, against 20,875 with a 100,000-credit cap. These capped results do not optimize mixed cargo or reinvest earnings.
 
@@ -62,7 +64,7 @@ The [export check](../tests/test_ev_nova.py) follows the flags for missions 634â
 
 The EV Nova wiki lists recommended routes on its [Trade Routes](https://evnova.miraheze.org/wiki/Trade_Routes) and [Making Money](https://evnova.miraheze.org/wiki/Nova:Making_Money) pages. `guides.py` holds the 33 that use only standard commodities and no hypergate. `study.py` checks the price levels and jump counts the pages give, and scores each route.
 
-- At every landing cost tested, at least one published route is optimal. Kania/Altair and Dani/Dani Fort are best per jump. Ver'ashan is best for landing costs up to 167/77. The Kania/Sol triangle and Sol/Tuatha are best for higher costs. No better route was found, though one equal round trip is not listed: Forticus and Palein.
+- At every landing cost tested, at least one published route is optimal. Kania/Altair and Dani/Dani Fort are best per jump. Ver'ashan is best for landing costs up to 167/77. The Kania/Sol triangle and Sol/Tuatha are best for the higher costs tested, through x = 10. No better route was found, though one equal round trip is not listed: Forticus and Palein.
 - Every price level on the pages matches the data except two, both on the Tekel Kymon/Eguit route. At the start of a game Kymonthia trades no Medical Supplies and Eguit no Industrial. That route gains 15 per ton per pass in the data. The page may describe a later state of the galaxy; this was not checked.
 - The jump counts agree, except Aria to Dani Fort, which the page gives as five jumps and the data as four.
 - The wiki's commodity table gives Polaris equipment as 600, 750 and 825, and some Auroran prices that do not follow the 80% and 125% rule. The data have one base price per commodity (STR# 4004). Ranks carry a price modifier (`PriceMod` in the rank resources), which might explain the difference; this was not checked.

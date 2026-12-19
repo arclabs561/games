@@ -2,6 +2,8 @@
 
 Your partner says **planetary, three**. Pick three words. A team word lets you continue. Any other word ends your turn. Pick the assassin and you lose the game.
 
+[Paper](codenames.pdf) · [Phone edition](codenames-phone.pdf)
+
 ![The 25 words in order. wall, hall, speaker, earth, structure, coffee, store, room, spot, moon, stone, owner, pool, stuff, turkey, bench, camera, knife, rose, champion, bone, shop, coat, ball, killer.](figures/board.svg)
 
 <details>

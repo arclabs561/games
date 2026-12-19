@@ -92,6 +92,27 @@ To check just the first column of counts, choose one of six centers, put A again
 
 The old seven-hexagon drawing in `solver.py` gives a placement order that works even without the symmetry. Choose any center, fix its rotation, and place the outer pieces in order, rejecting mismatches as soon as they appear. The exhaustive check in `twenty.py` covers all $7 times 6! = 5,040$ orders. The file `twenty.json` records every success.
 
+= Would turning the pieces over help?
+
+Make paper copies you can read through the back. Put A in the middle. B facing 3 and a reversed D facing 4 now agree on 2. That disposes of our proof. Does it dispose of the conclusion?
+
+Face A up with 1 at the top. This loses no solutions because we can reflect an entire arrangement and turn the board. Starting at 1, fill the rim in the order of A's numbers. At each step, try both faces of every unused piece. Turn it to match A. Keep it only if it also agrees with the last piece placed, when there is one.
+
+#let paths = T.reversible_rim
+#assert.eq(paths.map(p => p.len()), (12, 19, 40, 32, 3, 0))
+#assert.eq(paths.at(4), ("FCDeb", "GCDeb", "GFdBE"))
+Each partial arrangement has a unique predecessor obtained by taking off its last piece. Trying every extension therefore counts each possibility exactly once. The numbers left after successive placements are #paths.map(p => str(p.len())).join(", ", last: " and "). Here are all three ways of getting as far as the fifth piece. A lowercase letter means a flipped piece.
+
+#table(columns:(1fr,auto,auto,auto), inset:(x:4pt,y:4pt),
+  table.hline(), table.header([Places 1 to 5],[Left],[Need],[Beside 6]),table.hline(stroke:.5pt),
+  [F C D e b],[G],[6],[1 or 4],
+  [G C D e b],[F],[6],[5 or 2],
+  [G F d B E],[C],[2],[3 or 4],table.hline())
+
+The last piece must face its 6 inward. In either of the first two rows the fifth piece also asks it for a 6. It has only one. In the third row we need a 2 next to the 6 on C. Its neighbors are 3 and 4. We cannot even reach the seam that closes the ring.
+
+The file `twenty.json` records every partial path. A #link("https://github.com/arclabs561/games/blob/main/tools/prove_book.py")[second check] lets a solver choose all seven positions and orientations at once, with twelve matching seams. It finds a ring when the center is free and rules one out when the center must be A. For the rest of the paper we return to the original face-up rule.
+
 = Three different ways to draw a puzzle
 
 How lucky was the designer to find a set with one solution? First say how the set was drawn.

@@ -1,0 +1,8 @@
+{
+  "attacks": ["Dark", "Electric", "Fairy", "Fire", "Flying", "Grass", "Ground", "Ice", "Steel"],
+  "witnesses": [
+    ["Normal", "Ghost"], ["Water", "Ground"], ["Bug", "Steel"], ["Ghost", "Dark"],
+    ["Ghost", "Fairy"], ["Ground", "Flying"], ["Water", "Flying"], ["Water", "Grass"],
+    ["Electric", "Poison"]
+  ]
+}

@@ -2,6 +2,8 @@
 
 Deal 11982 buries both black aces. With the usual four free cells, neither ace can ever move. Give yourself a fifth cell and you can win in 111 moves.
 
+[Paper](freecell.pdf) · [Phone edition](freecell-phone.pdf)
+
 Would a deal be winnable if you could move every card at least once, perhaps in different games? On deal 27708 with one free cell, you can get the 4♣ home. You can also get the 6♠ home. [Try to do both](#where-the-black-cards-stop).
 
 ![Deal 11982 dealt into eight columns, with eight cards shaded: the ace and queen of clubs at the bottom of the fourth column, the ace of spades, three of hearts and six of hearts at the bottom of the second, the four of hearts and queen of spades at the bottom of the third, and the six of spades at the bottom of the sixth.](results/deal-11982.svg)
@@ -142,7 +144,7 @@ A win has a short check. Replay its moves. To check a loss independently, we nee
 
 The 64,386 shared losses have matching frozen-card lists. For [the other 71 pairs](results/loss-coverage.json), Solver A explicitly returned unknown. None is an absent run or a disagreement. The two zero-cell pairs are deals 11747 and 27962. The later losses, 20410 and 27708 with one cell, have matching counts by layer from Solvers C and B and are outside this table.
 
-The twenty-position certificate for deal 5319 is stored and checked independently. The tests also regenerate and check both solvers’ fences on sample deals, including 11982. For the other survey losses, a reader has to trust the recorded searches or rerun them.
+For deal 5319, the [record](results/home-choice-5319.json) stores the size and foundation heights of the losing set. The test regenerates all twenty positions and checks them with an independent move generator. The tests also regenerate and check both solvers’ fences on sample deals, including 11982. For the other survey losses, a reader has to trust the recorded searches or rerun them.
 
 Run `uv run python -m freecell.coverage --repo .` in a clone containing the three compute commits listed under Data. It recovers the 71 pairs, verifies the original survey counts and per-deal minima, and records the source commits. It does not supply a second verdict for those pairs.
 

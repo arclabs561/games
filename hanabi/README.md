@@ -2,6 +2,8 @@
 
 We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game.
 
+[Paper](hanabi.pdf) · [Phone edition](hanabi-phone.pdf)
+
 At the table, your partner can see your cards and you can see theirs. Neither of you sees the next draw. In [one endgame](results/forced-choice.md), a discard leaves you guessing which of five cards to play. A clue instead changes who draws last. Both players can then finish perfectly on every one of the 120 deals.
 
 ![The start of a two-player game: two hands of five cards, five empty piles, eight hint tokens, three lives, and the 40 cards of the deck in draw order.](figures/deal.svg)

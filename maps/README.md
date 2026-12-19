@@ -2,6 +2,8 @@
 
 Where do the gray books go? Sort by hue and they all land next to red.
 
+[Paper](maps.pdf) · [Phone edition](maps-phone.pdf)
+
 ![Twelve books in four orders: by HSV hue, by Oklab hue, along a Hilbert curve through the RGB cube, and the shortest ordering. The number after each label is the total color jump.](figures/shelf.svg)
 
 *Twelve books in four orders. The top two rows sort by hue, putting the four grays at the red end and light pink beside crimson. The third follows a Hilbert curve. The bottom row has the smallest total color jump.*

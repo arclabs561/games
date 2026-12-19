@@ -2,6 +2,8 @@
 
 Found **TEA**? Check whether its T and A cubes touch, including diagonally. If they do, the same three cubes spell **EAT** and **ATE**. If they do not, both rearrangements fail on those cubes. Other copies of the letters may still supply them elsewhere.
 
+[Paper](boggle.pdf) · [Phone edition](boggle-phone.pdf)
+
 The [notebook](boggle.ipynb) follows [Common on the board, rare in English](https://attobop.net/posts/boggle-words/). It compares word frequencies and explains which paths the cubes permit. Turning those counts into words worth memorizing needs timed measurements of what players find.
 
 ![A 4 by 4 Boggle board, I H R E / T Y V L / R A S E / O M N S, with the word "traveler" traced through eight of its cubes.](figures/random-board.svg)

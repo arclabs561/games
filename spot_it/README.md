@@ -2,6 +2,8 @@
 
 Two cards are supposed to have one picture in common. On a [list copied from a real box](results/observed.md#can-the-cards-correct-a-reading-error), five pairs had none and seven had two. Can you [find and fix the error without seeing the cards](../QUESTIONS.md#spot-it)?
 
+[Paper](spot_it.pdf) · [Phone edition](spot_it-phone.pdf)
+
 ![Two round cards with eight generic symbols each, shapes in colors; exactly one symbol, a gold square, is on both cards and is circled with a dashed line on each.](figures/pair.svg)
 
 *Here the match is the gold square. Both its shape and its color have to agree.*
