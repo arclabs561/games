@@ -94,6 +94,8 @@ just ci                          # lint, formatting, types, tests and notebook r
 
 For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
 
+To compare revisions at phone and desktop sizes, [review the rendered pages](docs/review.md). The reviewer saves the strongest version it has seen for each reader task.
+
 ### Replay the original records
 
 The FreeCell and Hanabi checks need records outside a checkout of main. The ordinary test suite skips them when their inputs are unset. Run `just evidence` to require both. It checks the FreeCell survey against the archived solver records and repeats the Hanabi deductions from the original games.

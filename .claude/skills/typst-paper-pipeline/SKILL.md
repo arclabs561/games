@@ -194,6 +194,20 @@ Read the gallery shipped with the pinned version in the configured package cache
    source before joining the books. Test the destination page after the merge. A perfect
    visual match can still send the reader to the wrong chapter.
 
+## Comparing revisions
+
+1. For a repeated visual review, run `just review-pages` with both PDF paths,
+   `--out .state/pages --history .state/edition --goal "…"`. Name one reader task
+   that can fail. Use `--dry-run` first to check the selection and viewing modes.
+   Live runs send page images to the selected provider. Follow `docs/review.md`
+   in the checkout for provider choice, costs and scope.
+2. Read the displayed pages yourself. Check a reported contradiction against the
+   source. A correction can change which pages face each other. Keep pagination
+   comparable or inspect the new flow before continuing.
+3. Rerun after rebuilding. Keep the same history for the same task. Respect a stop
+   even if a reviewer suggests more work. Check the retained PDF before replacing
+   anything. If a reviewer is mistaken, record the evidence separately.
+
 ## Constraints and completion
 
 - Preserve existing text and derivations outside the requested change. Drop a diagram only

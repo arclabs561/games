@@ -61,3 +61,18 @@ papers:
 
 # Everything CI runs, except the script lock and z3 checks and the PDF rebuild.
 ci: check fmt-check typecheck test notebooks
+
+# Review every PDF page with independent math, typography and layout reviewers.
+[positional-arguments]
+review-pages +args:
+    uv run --locked --group tools python -m tools.review_pages "$@"
+
+# Freeze goals and compare candidate pages against the retained best.
+[positional-arguments]
+review-pass +args:
+    uv run --locked --group tools python -m tools.review_pass "$@"
+
+# Track one document across revisions and retain the best version of each era.
+[positional-arguments]
+review-history +args:
+    uv run --locked --group tools python -m tools.review_history "$@"
