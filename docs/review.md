@@ -44,18 +44,25 @@ just review-samples book/Games-Phone.pdf --pages 3-6 --samples 4 --jobs 3 \
 The first command writes a local `plan.json` with the page selection and
 an upper bound on calls. Only `--live` sends the selected page images,
 extracted text, skill guidance and reader goal to the provider. The default
-uses Codex through Pydantic AI. You can select a native OpenRouter model
+uses `openai-codex:gpt-6-luna` for readings and `openai-codex:gpt-6.3-astra`
+for checking through Pydantic AI. An explicit `--model` sets both; use
+`--check-model` to override just the checker. You can select a native OpenRouter model
 with `--model openrouter:VENDOR/MODEL`. The CLI adapter cannot place a
 variable request after the images, so this command uses the native adapters.
 
 The first reading of a batch gives the provider a chance to cache the
 prefix. The remaining reads run in parallel, up to `--jobs` at once.
-Each sees the same instructions, text and images. Only the final reading
-ID changes. No reader sees another answer. Codex gets a stable cache key.
+Readings of the same view share instructions, text and images. The final
+reading ID, perspective and optional hint follow the shared prefix. No reader sees another answer. Codex gets a stable cache key.
 OpenRouter gets a cache breakpoint on routes that support one. Look for
 `cache_read_tokens` in each reading’s usage to see what the provider reused.
 
-Each reading can list up to `--limit` problems (default eight) or none.
+Each reading can list up to `--limit` problems (default eight) or none. Every
+reading also records a short observation with physical page references, answering
+the focus even when it reports no problem. Hinted readings explicitly answer
+the hypothesis there. These observations appear in `summary.md`; they remain
+model claims to check against the pages. The required observation changes the
+response schema, so older cached readings will be sampled again.
 When a batch has findings, one more call checks them against the pages.
 The checker sees each exact duplicate once, with the reading numbers
 removed. It groups paraphrases on the same page and keeps separate problems
@@ -80,6 +87,84 @@ repeat a mistake. Check even a unanimous claim against the rules.
 - Invalid replies get one retry. Failed readings and unresolved grouping
   give a nonzero exit. After a grouping failure, the raw findings remain
   available. Rerun to fill the gaps.
+
+Use `--focus 'Can the reader locate the transfer station?'` to replace the
+general games rubric with one criterion. `--goal` instead keeps that rubric.
+Use `--perspectives all` for seven reader roles or name a comma-separated
+selection. `--views image,text,both` compares the available evidence.
+For `--views before,after --answer-page N`, select one batch containing both
+the question and its answer. Before readings hide page N and later pages.
+The checker sees the union of supplied text and images, by page.
+
+To use the same criteria across all the readings, add one or more skills.
+For example, `--skill 'mathematical-exposition#Diagrams'` selects just the
+Diagrams section of the game's writing guide. `--skill typst-paper-pipeline`
+includes the whole guide. A name resolves inside the games checkout. For
+another skill, give the path to its `SKILL.md`. Reviewers get the selected
+text as guidance. They cannot run its commands or load linked files.
+
+Add `--context FILE` for each UTF-8 background document. Every reader and
+the checker receive these files and the selected skill text, including in
+image-only and before-answer reviews. Keep solutions in `--reference FILE`
+for the checker alone. Inspect `materials` and `reference` in `plan.json`
+before sending anything. Changes to shared material invalidate both stages.
+The blind benchmark excludes supplements.
+
+`--hint 'The arrow may point to the wrong square'` creates a baseline and a
+hinted reading for every requested sample. The hint follows the shared prefix
+as a hypothesis. Baselines reuse the same cached readings as an unpaired run.
+The checker gets no hint instruction; findings can still repeat its content.
+Compare the arms in `index.html` or `distribution.md`. A hint can increase
+agreement by suggesting an answer, so a higher count does not prove a defect.
+
+Repeat `--focus` to ask several questions about the same inputs. Repeat
+`--hint` to test separate hypotheses. Each task gets one baseline and one
+reading per hint, never a combined hint. All focuses share the `--jobs` limit;
+rendering and text extraction happen once. Each focus has its own batches,
+checks and counts. Adding a hint reuses the existing baseline and hint caches.
+
+```sh
+just review-samples book/Games-Phone.pdf --pages 3-6 --out .state/multiplex \
+  --focus 'Can I trace the word?' --focus 'Are the rules clear?' \
+  --hint 'Check the diagonal.' --hint 'Check repeated squares.' \
+  --perspectives novice,editor --repeats 2
+```
+
+`--repeats 2` assigns two complete cycles through the selected roles and views
+for each focus. It replaces `--samples`; the two flags cannot be combined.
+The example plans four tasks per focus, each with three readings: 24 readings
+plus checking calls. Inspect `plan.json` before adding `--live`.
+There can be at most eight focuses, eight hints and 512 readings across all
+focuses and hint arms per page batch. The benchmark accepts one focus.
+
+With `--adaptive --wave-size 3 --patience 2`, inspect three tasks per wave
+(six readings with one hint, nine with two). Stop after two waves add no supported, unrejected
+findings, after covering every role/view pair within each focus. `--samples` sets the ceiling.
+This stopping rule measures these readings, not exhaustive coverage.
+
+A live run also writes `distribution.json`, `distribution.md` and an offline
+`index.html` dashboard. Rebuild them from a saved report without model calls:
+
+```sh
+just review-distribution .state/boggle-samples/diagnostics.json --out .state/distribution
+just review-benchmark --out .state/boggle-trial
+```
+
+The benchmark renders seven blinded Boggle variants locally. Add `--live`
+to sample them and write `scores.json` and `scores.md`. Scores describe this
+small trial; inspect the individual errors before generalizing.
+
+Record a reviewed false alarm using its issue ID from the report:
+
+```sh
+just review-reject .state/boggle-samples/diagnostics.json \
+  --ledger .state/boggle-samples/dispositions.json --reject ISSUE_ID \
+  --reason 'The arrow follows the legal diagonal move.'
+```
+
+The next sampler run applies the ledger without changing model evidence.
+Rejected findings remain visible and do not count as adaptive discoveries.
+A changed page or criterion requires reviewing the rejection again.
 
 Sampling leaves the source and revision history alone. Use the comparison
 below to decide whether a proposed fix helped.

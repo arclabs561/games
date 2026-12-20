@@ -397,6 +397,8 @@ async def review(task, args, agent):
         f"Review these PDF page images as the {reviewer} reviewer. Images in order are pages {pages}. "
         f"Viewer: {viewer_rubric} Metadata: {json.dumps(viewer)}. "
         "On chapter openings only, assess whether a new reader gets motivation and minimum rules needed to try the question. "
+        "When the reader needs a figure to follow an example, check whether it appears beside "
+        "the introducing text on the same page. Flag forced page turns, even if the caption stays with the figure. "
         "Return exactly one assessment per page, even if no findings. Inspect every image. "
         "Report only specific visible defects with location, evidence and a concrete correction. "
         "Do not invent defects or claim a proof was verified from images alone. Mark uncertainty in assessment. "

@@ -76,6 +76,21 @@ review-pages +args:
 review-samples +args:
     uv run --locked --group tools python -m tools.review_samples "$@"
 
+# Rebuild distributions and the dashboard from a saved report without model calls.
+[positional-arguments]
+review-distribution +args:
+    uv run --locked --group tools python -m tools.review_distribution "$@"
+
+# Render the blinded Boggle trial. Add --live to run and score the sampler.
+[positional-arguments]
+review-benchmark +args:
+    uv run --locked --group tools python -m tools.review_samples --benchmark "$@"
+
+# Record a rejection and the reason without changing the manuscript.
+[positional-arguments]
+review-reject +args:
+    uv run --locked --group tools python -m tools.review_dispositions "$@"
+
 # Freeze goals and compare candidate pages against the retained best.
 [positional-arguments]
 review-pass +args:

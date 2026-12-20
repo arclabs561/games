@@ -127,6 +127,11 @@ Read the gallery shipped with the pinned version in the configured package cache
 
 ## Layout
 
+Keep the first worked example and the picture needed to follow it on the same
+page. Check the actual phone page before looking ahead. Move navigation or
+background prose first if the picture spills. Keeping a caption attached to
+a picture still leaves the reader stranded if the example is on the previous page.
+
 - Figures stay with their words by default (no `placement`). Use `placement: auto` or
   `place(auto, float: true)` only when an unbreakable block would otherwise leave a big hole.
 - Put a lead-in sentence and its display in one `block(breakable: false, width: 100%)`.
@@ -200,6 +205,11 @@ Read the gallery shipped with the pinned version in the configured package cache
    visual match can still send the reader to the wrong chapter.
 
 ## Comparing revisions
+
+When available, use the Workbench skill `review-samples` for repeated readings,
+multiple questions or a comparison with and without a hint. The CLI also works
+without Workbench. The option `--skill 'typst-paper-pipeline#Layout'` gives
+the readers and checker just the layout criteria.
 
 For discovery on one version, preview `just review-samples PDF --pages 1-4 --out .state/samples`.
 Add `--live` to send the page images
