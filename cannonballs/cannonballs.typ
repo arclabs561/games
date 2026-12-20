@@ -849,7 +849,9 @@ In a big pile, a ball in the middle touches four balls in its own layer, four ab
 The same numbers appear in the OEIS under other names. The count for a square pile, $2n^2(n - 1)$, is A035006, the number of moves a rook can make on an $n$ by $n$ chessboard. The count for a tetrahedral pile, $(n - 1) n (n + 1)$, is A007531 shifted by one, and a comment there from 2013 counts the contacts between balls in a tetrahedral pile.
 
 #proof[
-  In a layer of $p$ rows of $q$, $p (q - 1)$ pairs touch along the rows and $q (p - 1)$ along the columns. Each ball of the layer above touches four below. Adding up over the layers of a square pile, $sum_(k=1)^n 2 k (k - 1) + sum_(k=1)^(n - 1) 4 k^2$, which equals $2n^2 (n - 1)$. In a triangle of side $k$, $3 T(k - 1)$ pairs touch, and each ball of the layer above touches three below, so a tetrahedral pile has $sum_(k=1)^n 3 T(k - 1) + sum_(k=1)^(n-1) 3 T(k) = 6 "Te"(n - 1)$. The oblong case is the same sum with layers $(a - h)$ by $(b - h)$.
+  In a layer of $p$ rows of $q$, $p (q - 1)$ pairs touch along the rows and $q (p - 1)$ along the columns. Each ball of the layer above touches four below. For a square pile, sum $2k(k-1)$ inside each layer of side $k$ and $4k^2$ from each layer except the base to the one below. The total is $2n^2(n-1)$. For the oblong pile use the same counts with layers $(a-h)$ by $(b-h)$.
+
+  A triangular layer of side $k$ has $T(k-1)$ contacts in each of three directions. The layer immediately above has $T(k-1)$ balls, each touching three below. So there are exactly as many contacts across that gap as inside the layer beneath it. Counting both gives $6 T(k-1)$ per layer. Summing gives $6 "Te"(n-1) = (n-1)n(n+1)$.
 ]
 
 The square pile of 24 layers has #fmt(R.pile24.touching_pairs) touching pairs. A pile can only use so many: a ball can touch at most 12 others of the same size, the _kissing number_ in three dimensions (@sec-relatives), so a pile has fewer than 6 touching pairs per ball. The square pile has $12 n (n - 1) slash ((n + 1)(2n + 1))$ pairs per ball, which climbs toward 6.
@@ -891,7 +893,7 @@ In the pile of 24 layers, #fmt(R.pile24.balls_by_neighbors.at("12")) balls touch
 
 *The Leech lattice.* The number 4,900 turns up in a much larger packing. In 24 dimensions the densest arrangement of balls is the Leech lattice, as Cohn, Kumar, Miller, Radchenko and Viazovska (2017) proved. Conway and Sloane (1982) showed that it can be built from the 26-dimensional vector $(0, 1, 2, dots, 24 | 70)$. In their geometry the last coordinate counts with a minus sign, so the vector's squared length is #ialt("0 squared plus 1 squared plus, and so on, plus 24 squared, minus 70 squared, equals 0", $0^2 + 1^2 + dots.c + 24^2 - 70^2 = 0$), which is Lucas's pile.
 
-*Runs of squares.* @tab-truncated is the start of a larger story: Beeckmans (1994) showed that when a number of layers $L$ that is not a square allows a square run, infinitely many runs of $L$ squares add up to a square, and gave necessary conditions on $L$.
+*Runs of squares.* Suppose $L$ is not a square. If one run of $L$ consecutive squares has a square sum, Beeckmans (1994) showed that infinitely many do. He also gave necessary conditions on $L$. See @tab-truncated for examples.
 
 = Open questions <sec-open>
 

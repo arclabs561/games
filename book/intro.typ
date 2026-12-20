@@ -1,10 +1,8 @@
 #import "design.typ": *
 #show: study
-#align(center)[#text(size:26pt,weight:"bold")[Games]
-#v(1pt)
-#emph[Questions that outlast a game]]
+#align(center)[#text(size:26pt,weight:"bold")[Games]]
 
-When I wrote a program to solve Drive Ya Nuts, I drew seven hexagons in a #link("https://github.com/arclabs561/games/blob/main/drive_ya_nuts/solver.py")[comment]. The numbers tell the program where to put the pieces, in order.
+When I wrote a program to solve Drive Ya Nuts, I drew seven hexagons in a #link("https://github.com/arclabs561/games/blob/main/drive_ya_nuts/solver.py")[comment]. I started at the center and worked around the rim.
 
 #let hex(x,y,n) = place(top+left, dx:x, dy:y)[
   #polygon(fill:if n==1 {tint} else {white}, stroke:.8pt+ink,
@@ -16,11 +14,13 @@ When I wrote a program to solve Drive Ya Nuts, I drew seven hexagons in a #link(
   #hex(72pt,21pt,4) #hex(36pt,0pt,5) #hex(0pt,21pt,6) #hex(0pt,63pt,7)
 ]]
 
-The pieces themselves have numbers along their edges. Wherever two pieces touch, the numbers have to agree. I wanted to know where the seven pieces went.
+The numbers here show the order. On the pieces themselves, the numbers 1 to 6 go around the edges. Touching edges have to match. Once I picked a piece for the second spot, there was only one way to turn it.
 
 Farther down in that comment I’d given myself a longer job. Suppose we could print our own pieces. How often would seven different ones even make a puzzle?
 
-If I showed you a finished puzzle, would you bet there was another way to put it together? Would it matter how I picked the pieces?
+Pick a finished arrangement of seven distinct pieces uniformly at random. Take it apart. What’s the chance the pieces fit together another way?
+
+#caption[In the contents, tap a game for the short chapter or its paper for the full argument.]
 
 #turn(title:"Chapters and papers")
 #set par(leading:.42em,spacing:.6em)

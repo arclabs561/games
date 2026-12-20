@@ -1,6 +1,6 @@
 # Hanabi
 
-We scored 23. Could we have made 25? In the hanab.live sample, 287 two-player games ended on 23. A search with both hands and the deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game.
+In the hanab.live sample, 287 two-player games ended on 23. How many of those deals could have scored 25? A search with both hands and the deck visible found a path to 25 on 282 of those 287 games. In 68 cases [people made 25 on the same cards](results/matched.md) in another game.
 
 [Paper](hanabi.pdf) · [Phone edition](hanabi-phone.pdf)
 

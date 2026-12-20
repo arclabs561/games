@@ -253,7 +253,7 @@ Here is what happens *within* those six cards. Each entry is the chance that the
   ..R.hazards.map(ratio), table.hline()),
   caption: [The six-card rhythm repeats forever. Card 21 cannot end a surviving game. Card 23 ends one in five.])
 
-For example, conditional on reaching that point, card 100 has zero chance to end the game. Card 101 has chance one fifth. The game never forgets which part of the six-card rhythm it occupies.
+For example, conditional on reaching that point, card 100 has zero chance to end the game. Card 101 has chance one fifth.
 
 Multiplying the six chances of continuing gives
 $ frac(15,19) times 1 times 1 times frac(4,5) times frac(7,8) times frac(19,21)=frac(1,2). $

@@ -1,6 +1,6 @@
 #import "/tools/study.typ": study
 #import "/tools/editions.typ": phone, fitw, visb, vis
-#show: study.with(title: "The card the deck remembers", game: "Spot It")
+#show: study.with(title: "Recovering missing cards in Spot It", game: "Spot It")
 
 #let choose(n, k) = { let p = 1; for i in range(k) { p = p * (n - i) / (i + 1) }; int(calc.round(p)) }
 #assert(choose(14, 7) / 2 == 1716)
@@ -8,9 +8,7 @@
 #assert(42 * choose(8, 3) + 14 * choose(7, 3) + choose(6, 3) == 2862)
 #assert(2862 * 55 == choose(55, 3) * 6)
 
-Two Spot It cards share exactly one picture. Find it before the other player does. That small rule also lets the deck answer questions no player needs to ask during a race. Which picture was copied wrong? Which two cards are absent? Can nine face-up cards fail to contain three with a common picture?
-
-The answers depend on different information. A broken pair can point to a transcription error. The number of available pictures forces missing cards. An extra card still in the box makes a nine-card dead end impossible. Keeping those hypotheses separate is the point of this paper.
+Two Spot It cards share exactly one picture. Find it before the other player does. Suppose you copy a whole deck and make one mistake. Can you recover the right picture without looking at the cards again?
 
 = A picture copied wrong
 
@@ -26,9 +24,9 @@ A transcription of 55 scanned cards contained one wrong picture. Each row listed
 
 Suppose exactly one symbol was replaced on one card. Card 50 occurs in all four broken pairs. Removing its lightbulb fixes both double matches shown here. To meet both cards 51 and 52, the replacement must be their common picture, the snowman. The full scan confirms the correction.
 
-Across the complete transcription, five pairs had no match and seven had two. All twelve involved card 50. After the change, all 1,485 pairs match exactly once. This is stronger evidence than fixing the five displayed comparisons. A local explanation should survive the full invariant.
+Across the complete transcription, five pairs had no match and seven had two. All twelve involved card 50. After the change, all 1,485 pairs match exactly once.
 
-The hypothesis matters. If several rows contain errors, a card appearing in many broken pairs need not be the only damaged row. Nor does agreement with the matching rule establish that an image was read correctly. It establishes that the transcription is a valid design. The image and the combinatorial check supply different evidence.
+If several rows contain errors, a card appearing in many broken pairs need not be the only damaged row. And a list can pass every comparison while getting the artwork wrong. Swap the names of two pictures throughout the list and all the matches stay put.
 
 The retained #link("https://github.com/arclabs561/games/blob/main/spot_it/results/observed.md")[scan-check notes] document the snowman correction and the source images. The source dataset's license is listed as unknown, so this paper uses symbol names and generic examples rather than reproducing its scans.
 
@@ -142,16 +140,33 @@ Four substitutions can leave a tie even with one row lost. Choose two distinct c
 
 A lost row also leaves an identification limit after repair. The completed plane has three cards absent from the 54 survivors. Any one could have been the lost card, with the other two absent from the original box. The survivors determine the plane but do not distinguish loss from nonprinting.
 
+#pagebreak(weak: true)
 = Why nine cards force a triplet
 
-Triplet asks for three cards with a common picture. Pairwise matches alone do not provide one. In the small deck, cards 1, 2 and 4 match at a, b and d, respectively. All pairs match, but no picture is on all three.
+#block(above: 1em, below: 1.2em)[
+  #set text(size: if phone { 15pt } else { 17pt })
+  #set par(justify: false, leading: .45em)
+  Nine cards are face up. I’d like to borrow a tenth. You can leave it face down.
+]
 
-Now take nine cards with eight pictures each, from a deck containing at least one further card. Suppose no picture occurs on three of the nine. Each card meets the other eight at eight different pictures. Its entire supply of pictures is used, so every picture visible in the hand appears exactly twice.
+Triplet asks for three cards with a common picture. Each card has eight pictures, and every pair of cards in the deck shares exactly one. Can the nine face-up cards leave you without a move?
 
-Take a tenth card. It must meet each of the nine exactly once. A picture on it that occurs in the hand accounts for two matches. A picture absent from the hand accounts for none. These contributions cannot total nine, an odd number. The supposed triplet-free hand is impossible.
+Suppose they do. Each card meets the other eight at eight different pictures: a repeated match would already give us a triplet. All eight pictures are used. Every picture in sight therefore appears exactly twice.
 
-This proof uses neither coordinates nor the 57-symbol alphabet. It uses the tenth card. To see why that is essential, label nine cards with the numbers 1 through 9. Give every unordered pair of numbers its own picture and put it on those two cards. There are 36 pictures. Each card has eight, every pair matches once, and no picture appears three times. Such a nine-card deck cannot accept a tenth card satisfying the matching rule.
+The face-down card must match all nine. Each picture on it matches either two of the visible cards or none.
 
+#align(center)[#text(size: 15pt)[Pairs cannot add up to nine.]]
+
+So a triplet is there. We never needed to turn the tenth card over.
+
+#if phone { pagebreak(weak: true) }
+*Why borrow a card?*
+
+Nine cards alone can fail. Label them 1 through 9. Give every pair of numbers its own picture, printed on those two cards only. Card 1 carries the pictures for 1–2, 1–3, and so on through 1–9. Every card has eight pictures; every pair matches once. None of the 36 pictures appears three times.
+
+Such a deck cannot accept a tenth card satisfying the matching rule. The unseen card supplies the condition that rules it out. The proof uses neither coordinates nor the 57-symbol alphabet.
+
+#if not phone { pagebreak(weak: true) }
 The argument is the dual of Bose's parity bound. In the dual view, cards become points and pictures become lines joining the cards that contain them. A triplet-free hand is an *arc*, a set of points with no three on one line. The proof shows that an arc in a plane of odd order $q$ has at most $q+1$ points. A preliminary counting bound gives at most $q+2$, and parity rules out that last possibility.
 
 Eight is attainable for order seven. In coordinates modulo seven, consider the seven points $(1,t,t^2)$ for $t=0,1,...,6$, together with $(0,0,1)$. A line has equation $a x+b y+c z=0$ with coefficients not all zero. On the first seven points, incidence becomes $a+b t+c t^2=0$, which has at most two roots. If the last point is on the line, then $c=0$, leaving at most one finite root. No line therefore contains three of the eight points. By duality these give eight cards without a triplet.

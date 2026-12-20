@@ -40,7 +40,16 @@ Unless a line says it is simulated, the number is exact. The simulated ones come
 
 ### Can CUP and CAKE share their dice?
 
-CUP and CAKE each fit on the new dice. Try spelling CUPCAKE. You need C, C, P and K from three dice. Each letter passes its own supply check. The shortage appears only when the letters compete.
+On the New Boggle dice, CUP and CAKE can appear together. Find them on this board. Can you continue from the P straight into CAKE?
+
+```text
+D U P E
+A C T S
+L A K E
+T E A S
+```
+
+Every step works, but you return to the C. Could another shake give you a second C to use instead? You need C, C, P and K from three dice. On *every* board containing both words, they must share the C.
 
 ![A table matches the two Cs, P and K in CUPCAKE with the dice ACHOPS, AFFKPS and CIMOTU. Each die can supply at most one letter. Four columns cannot be covered by three rows.](figures/cupcake.svg)
 

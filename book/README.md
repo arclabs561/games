@@ -6,10 +6,11 @@ The left side of the contents opens a short chapter. The right side opens its pa
 
 ## Where to start
 
-- **Would you spend a turn doing nothing?** In [Hanabi](../hanabi/hanabi-phone.pdf) a clue buys your partner a chance to see your cards before anyone draws. In [Mastermind](../mastermind/mastermind-phone.pdf) a guess you know is wrong can guarantee the very next guess.
+- **Would you like to see the other four cards?** In [Erase](../erase/paper/erase-phone.pdf), take seven cards and turn over a 2, an 8 and a 0. With addition, multiplication and parentheses, can you make ten using all seven without turning over the rest?
+- **Would you spend a turn giving a clue?** In [Hanabi](../hanabi/hanabi-phone.pdf) a clue lets your partner act before anyone draws the last card. In [Mastermind](../mastermind/mastermind-phone.pdf) a guess you know is wrong can guarantee a win on the next turn.
 - **How good is the best move?** In [Tenzi](../tenzi/tenzi-phone.pdf) count the ties before choosing the fastest rule. In [Yahtzee](../yahtzee/yahtzee-phone.pdf) ask what the other player scored. A single point can change which dice to keep.
 - **Could every part fit and the whole fail?** Put nine [Spot It](../spot_it/spot_it-phone.pdf) cards on the table and leave the tenth face down. Its existence can force a match. In [Drive Ya Nuts](../drive_ya_nuts/drive_ya_nuts-phone.pdf), try turning the pieces over. Every corner can work on its own and the ring still fails.
-- **Who chose the measure?** The [trader](../ev_nova/ev_nova-phone.pdf) has to decide how much a landing costs. The [bookseller](../maps/maps-phone.pdf) has to decide whether one jarring pair of colors matters more than a dozen small jumps.
+- **Who chose the measure?** A [trader](../ev_nova/ev_nova-phone.pdf) has to decide how much a landing costs. Someone arranging a [shelf by color](../maps/maps-phone.pdf) has to decide whether one jarring pair of colors matters more than a dozen small jumps.
 
 ## Follow a claim
 

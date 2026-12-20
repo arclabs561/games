@@ -8,16 +8,16 @@
 #let shelf(row)=grid(columns:(1fr,)*139,gutter:0pt,..row.palette.map(c=>swatch(c,w:100%,h:28pt)))
 #start(18,"Maps","Which gray is brighter?")
 
-Suppose we arrange books by the color of their covers. Before deciding which colors belong together, try comparing these two gray squares.
+Before you read on, choose the lighter of the two little squares. Try covering the background with your fingers.
 
 #grid(columns:(1fr,1fr),gutter:0pt,
 rect(width:100%,height:92pt,fill:rgb("#171717"),stroke:none,align(center+horizon,swatch("#888888",w:42pt,h:42pt))),
 rect(width:100%,height:92pt,fill:rgb("#f1f1f1"),stroke:none,align(center+horizon,swatch("#888888",w:42pt,h:42pt))))
 #caption[Both small squares are \#888888.]
 
-The dark surround can make its square look brighter. This is simultaneous brightness contrast. Even with identical covers, putting a book beside a different neighbor can change how it looks.
+The dark surround can make its square look brighter. This is simultaneous brightness contrast. Suppose we sort books by the color of their covers. Moving one book next to a different neighbor can change how it looks.
 
-So a distance between two colors has a limitation from the beginning. It leaves out their surroundings. We can still use it to arrange a shelf, but a good numerical score will need a second look.
+If we give each pair of covers a single distance, we’re already ignoring the books on either side.
 
 #caption[#link("https://doi.org/10.1016/j.visres.2020.04.012")[Sinha and colleagues (2020)] study brightness perception. These patches illustrate the effect. We have not tested readers’ preferences for our shelves.]
 
@@ -62,7 +62,7 @@ The starting jumble supplies the closest matches. The washed-out grid has the hi
 
 Neither test says where one cluster ends and another begins. To use a SOM as a clustering method, we would still need a rule for making that division.
 
-Nor does either test measure whether a person likes the picture. That would be another experiment. Here the useful discovery is that two plausible definitions of “better” disagree, even on the same small example.
+Neither test measures which picture people prefer.
 
 #turn(title:"One shelf, two objectives")
 Now give 139 books different named web colors. Arrange every book in a line. Measure each neighboring pair’s distance in Oklab.

@@ -13,7 +13,7 @@ A team has scored 23 of Hanabi's possible 25 points. White and blue each need th
 
 Give a five clue. It identifies a playable card, but its other effect matters just as much. Nobody draws. Your partner now gets to act while the last card is still in the deck, and your partner can see which of the two places contains the blue five.
 
-This paper follows that decision through a recorded, fully checked family of deals. Delaying the last draw permits a strategy that wins every deal in the family. Following a different legal continuation leaves a final choice that no player can solve with certainty, even though an observer who sees every card can solve every deal. The distinction is between knowing that a winning move exists and knowing which move it is.
+We can replay the same history with 120 different orders of the hidden cards. The clue leads to 25 in every case. After a discard, each order still has a winning last move, but a player with perfect memory can’t always tell which move it is.
 
 = The game and the information
 
@@ -41,7 +41,7 @@ The following two branches exhaust the possibilities. They are branches of a pla
  [Bob sees blue five and clues it.], [Bob sees no blue five and plays white five.],
  [Alice plays blue five and draws the last card.], [Bob draws the last card, the blue five.],
  [Bob plays white five. Score 25.], [Alice clues Bob's new five.],
- [The game ends at perfection.], [Bob plays blue five. Score 25.], table.hline())
+ [The game ends.], [Bob plays blue five. Score 25.], table.hline())
 
 In the left branch, the last draw occurs on Alice's blue-five play. Bob's next turn is available for white. In the right branch, the last draw occurs on Bob's white-five play. Alice can spend her final turn identifying blue because Bob still has his own final turn to play it.
 
@@ -155,11 +155,9 @@ In the saved #link("https://github.com/arclabs561/games/blob/main/hanabi/results
 
 For the final-turn family, joint accounting already knows all five card values. The remaining uncertainty is purely their permutation. Better inventory accounting cannot identify blue five's slot because every possible slot assignment survives the entire observation history.
 
-= Timing, knowledge, and responsibility
+= Could the team have avoided the guess?
 
-The earlier clue changes more than the player's list of candidate cards. It changes which player acts before the deck empties. That makes a visible fact available to the player who can use it. The successful two-branch strategy therefore has both an informational explanation and a scheduling explanation.
-
-The final-turn impossibility should not be used to excuse the earlier discard. At the last decision the information loss is unavoidable. At the earlier decision, the checked clue strategy wins all #worlds deals. A local impossibility theorem and a preventable earlier mistake can both be true of the same game.
+At the last decision Alice cannot tell which of her five cards to play. Go back two turns. If she gives a clue, the last card stays in the deck. Bob can see Alice’s hand and decide who draws. That policy reaches 25 on all #worlds deals.
 
 Nor does a score below the open ceiling, by itself, prove a mistake. Some information sets force a loss relative to the omniscient benchmark. Others allow a common winning strategy that a team misses. To distinguish them requires studying the player observations and feasible policies, not merely subtracting two scores.
 

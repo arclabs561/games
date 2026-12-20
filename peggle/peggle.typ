@@ -325,6 +325,21 @@ The same eleven points describe the unknown win rate and the ten-game record. Co
 
 *Laplace's rule and Pólya's urn.* The same points answer a second question. After $k$ wins in $n$ games, what is the chance of winning the next one? A new point lands left of $p$ when it falls in one of the $k + 1$ gaps left of $p$ among the $n + 2$ gaps made by the $n + 1$ points, so the chance is $(k + 1) slash (n + 2)$, Laplace's rule of succession. Those chances are the draws from an urn that starts with one ball of each color and gets an extra ball of the drawn color after every draw, the urn of Eggenberger and Pólya @polya. Friends whose $p$ comes from the uniform prior look, game by game, like that urn.
 
+== Better, but will I win the next one? <sec-next>
+
+Suppose I win four in a row. I’m 97% sure I’m better than you. Would I risk 30 points to win 1 on our next game?
+
+I’d turn that down. A win gains me one point and a loss costs me thirty. We’ll keep those points on a separate scorecard.
+
+Keep the uniform prior and independent duels with one fixed win chance $p$. Four wins give posterior density $5p^4$, since $integral_0^1 p^4 dif p = 1/5$. We can use that density twice.
+$ P(p>1/2 | "four wins") = integral_(1/2)^1 5p^4 dif p = 31/32, $
+$ P("next win" | "four wins") = integral_0^1 p dot 5p^4 dif p = 5/6. $
+The first counts all win rates above one half. The second averages the chance of winning over all possible win rates. Being better still leaves room to lose the next duel.
+
+The proposed points exchange has expected net return
+$ 5/6 dot 1 - 1/6 dot 30 = -25/6 $
+points. Substituting $31/32$ for the next-win chance would instead give $1/32$, with the wrong sign. I’d risk five points for a chance to gain one. The expected return is zero, since $5/6 dot 1 - 1/6 dot 5 = 0$. Equivalently, risking thirty points would require a six-point gain on a win. The odds that I’m better are 31 to 1. The odds that I win next are 5 to 1.
+
 *More points for more caution.* A Beta$(a, b)$ prior with whole numbers $a$ and $b$ is the distribution of the #box[$a$th] smallest of $a + b - 1$ uniform points. Adding them to the table proves a little more.
 
 #corollary(title: [coin flips for other priors])[
@@ -426,7 +441,7 @@ Suppose the friends play until one of them is 95% sure of being better, or until
 
 Between equal players someone is declared better #pct(R.equal_verdict.posterior.at("100"), 0) of the time with $N = 100$ and #pct(R.equal_verdict.posterior.at("1000"), 0) with $N = 1000$, against #pct(R.one_look.at("100"), 1) and #pct(R.one_look.at("1000"), 1) for one look after $N$ games. The threshold on $k - n slash 2$ grows like $0.82 sqrt(n)$, and by the law of the iterated logarithm a fair random walk passes any multiple of $sqrt(n)$, so the chance tends to one as $N$ grows. There are two reasons the error rate is not 5%. Even at one planned look, either player can be declared better, so the two tails together approach 10% for equal players as $N$ grows. Repeated looks raise that chance further, eventually toward 100%. Neither number is the posterior chance of naming the worse player under the prior.
 
-*Yet each verdict means what it says.* Draw $p$ from the uniform prior and play by the same rule: #pct(R.uniform_prior.at("100").at(2), 1) of verdicts are wrong with $N = 100$ and #pct(R.uniform_prior.at("1000").at(2), 1) with $N = 1000$, exactly. The reason is that the stopping rule cannot change the posterior.
+*Error averaged over the prior.* Draw $p$ from the uniform prior and play by the same rule. Then #pct(R.uniform_prior.at("100").at(2), 1) of verdicts are wrong with $N = 100$ and #pct(R.uniform_prior.at("1000").at(2), 1) with $N = 1000$, exactly. The reason is that the stopping rule cannot change the posterior.
 
 #proposition(title: [stopping does not change the posterior])[
   Give $p$ any prior, and let the friends stop by any rule that looks only at the games played so far. If play stops after a particular sequence with $k$ wins in $n$ games, the posterior for $p$ is the same as if exactly $n$ games had been planned from the start.
@@ -822,7 +837,7 @@ Alternating gives fewer false verdicts in these examples. For one look at an equ
 
 The result concerns a central interval at a fixed time. Alternating starts does not give the record an ordinary binomial likelihood, so the Beta posterior need not describe uncertainty about an average win chance. The stopping results in @tab-shooter are separate computations.
 
-*Can the safe rule fail too?* Let the winner shoot first next time. At $e=0.6$, equal players reach the Bayes factor threshold of 20 within 100 games with chance #pct(R.changing.bayes_starter.e60.winner, 2). At $e=0.7$ the chance is #pct(R.changing.bayes_starter.e70.winner, 2). Both exceed 5%. You can see the failure without the dynamic program. Eight straight wins give $B_8=256/9>20$. Whoever wins the first game, retaining the lead through the next seven has chance $e^7$. At $e=0.7$ that is already #pct(R.changing.eight_straight_e70, 2) by game eight. The fair-bet proof assumed that, after any past results, either player wins the next duel with chance one half. Winner-starts violates that condition. Raising a fixed threshold cannot protect against every possible starting advantage. At $e=1$ the first winner wins forever, and the Bayes factor eventually crosses any fixed threshold.
+*When the winner shoots first.* Let the winner shoot first next time. At $e=0.6$, equal players reach the Bayes factor threshold of 20 within 100 games with chance #pct(R.changing.bayes_starter.e60.winner, 2). At $e=0.7$ the chance is #pct(R.changing.bayes_starter.e70.winner, 2). Both exceed 5%. You can see the failure without the dynamic program. Eight straight wins give $B_8=256/9>20$. Whoever wins the first game, retaining the lead through the next seven has chance $e^7$. At $e=0.7$ that is already #pct(R.changing.eight_straight_e70, 2) by game eight. The fair-bet proof assumed that, after any past results, either player wins the next duel with chance one half. Winner-starts violates that condition. Raising a fixed threshold cannot protect against every possible starting advantage. At $e=1$ the first winner wins forever, and the Bayes factor eventually crosses any fixed threshold.
 
 *Choose the board, then toss a coin.* Fix the board and characters before using a fresh fair coin to decide who starts each duel. Suppose the players are equal and the starting advantage applies equally to either player. Given everything so far, let the starter win with chance $e$. The first player's chance is now
 $ 1/2 e + 1/2 (1-e) = 1/2. $

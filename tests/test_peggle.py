@@ -20,6 +20,17 @@ def test_worked_example_and_symmetry():
     assert peggle.better(5, 10) + peggle.better(5, 10) == 1
 
 
+def test_being_better_and_winning_next_give_opposite_answers_to_the_offer():
+    better = peggle.better(4, 4)
+    # The integral of p**k on [0,1] is the chance of k consecutive wins
+    # from the same player under the uniform prior.
+    next_win = Fraction(1, 6) / Fraction(1, 5)
+    assert (better, next_win) == (Fraction(31, 32), Fraction(5, 6))
+    assert better - 30 * (1 - better) == Fraction(1, 32)
+    assert next_win - 30 * (1 - next_win) == Fraction(-25, 6)
+    assert next_win - 5 * (1 - next_win) == 0
+
+
 def test_wins_needed_table():
     assert [peggle.wins_needed(n) for n in (10, 20, 50, 100, 200, 1000)] == [
         8,

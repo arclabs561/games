@@ -15,7 +15,7 @@ You have four sixes set aside. You roll the remaining six dice and none shows a 
 #ask[Given that all six dice missed, how often will looking reveal a group larger than four? Count five alike and six alike separately. Then decide whether you would spend a tenth of a second checking.]
 
 Assume fair, independent dice. Knowing that a die missed six leaves five equally likely faces, so there are $5^6=15,625$ equally likely ordered rolls to consider.
-#turn(title:"A rare escape, a different race")
+#turn(title:"When is a look worth the time?")
 For exactly five alike, choose their face in five ways, the odd die in six ways, and its different face in four ways. This gives $5 times 6 times 4=120$ rolls. All six alike contributes five more. The chance of improving is
 $ (120+5)/15625=1/125. $
 Once you have five matches, looking cannot help at all. The other five dice can only tie your group. At two or three matches there is more room to improve.
@@ -26,4 +26,4 @@ Of eight rules based only on your match count, checking at two or three gives th
 
 Suppose you both need twelve rolls and you check once. Your friend finishes in 12 seconds and you in 12.1. A tie becomes a loss. Checking produces more outright wins, too. The extra losses outweigh them.
 
-If each roll instead takes 0.9 or 1.1 seconds on an independent fair coin flip, the same checking rule scores 50.114%. Nobody timed players. Could you spot the better group at four in under 7.66 milliseconds? That’s the break-even time for one look on our first clock.
+If each roll instead takes 0.9 or 1.1 seconds on an independent fair coin flip, the same checking rule scores 50.114%. On the one-second clock, the break-even cost of checking at four matches is just 7.66 milliseconds. If you see the better group while scooping up the dice, how much time does looking add? We haven’t timed players.

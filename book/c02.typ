@@ -48,7 +48,7 @@ Put A in the middle. Try to fill just the two spaces facing its 3 and its 4.
 
 Before you try all thirty ordered pairs, look for something the six rows have in common.
 
-#turn(title:"A nut with nowhere to go?")
+#turn(title:"Why A stays on the rim")
 #align(center,image("assets/center-obstruction-crop.svg",width:188pt))
 #caption[B puts 2 on the seam, C puts 5. The mismatch tells us where to look in the other rows.]
 
@@ -61,4 +61,4 @@ Even on the rim, A can’t have three nuts meet at that corner. Check its corner
 
 Both ends of the edge facing the center have to work. Cross off 3 and 4, then 6 and 1. Which two edges can still face in?
 
-#caption[Flip D on paper. It now agrees with B on 2. Three paths fill places 1 to 5 around A. None reaches 6.]
+#caption[Allow flips. B and a reversed D agree on 2. That disposes of our proof. Does it dispose of the conclusion?]

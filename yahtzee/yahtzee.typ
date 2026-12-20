@@ -16,7 +16,7 @@ Your opponent has finished on 252. Your Yahtzee card holds 230 points, including
 
 To win outright, keep the six. But your opponent checks the addition and corrects the total to 253. Now keep the four ones. One point changes the best move, even though it changes neither your dice nor your scorecard.
 
-This paper follows that decision from a visible target to an unseen opponent and then to a field of opponents. The same finite decision process answers all three questions. What changes is the value assigned to the final score. This distinction also explains why a graph of the best chance of reaching every target need not describe any playable strategy.
+A visible score gives you a target. An unseen opponent gives you a distribution of targets. How should either of those change what you keep?
 
 = The rules that matter
 
@@ -165,9 +165,9 @@ The retained whole-game results give the following comparison. Each row of the m
 
 *Table 4.* Probability of reaching at least the target. These are finite dynamic-program calculations in double precision, not estimates from sampled games.
 
-At 250, the distinction buys about six percentage points of success. At 500, the absolute improvement is much smaller, though the relative improvement is substantial. Neither comparison licenses a single universally superior target policy. A player must specify the target before the optimization selects the appropriate decisions.
+At 250, the distinction buys about six percentage points of success. At 500, the absolute improvement is much smaller, though the relative improvement is substantial. The action that attains one point on the curve may miss another, as it did with the five fours.
 
-An observed opponent's final score supplies precisely such a target. A hidden opponent instead supplies a distribution of targets. The best action for that mixture need not be the action for the opponent's mean or median. Table 2 makes the same point about a field size. The practical input is the objective and the available information, not a general instruction to play cautiously or aggressively.
+An observed opponent's final score supplies precisely such a target. A hidden opponent instead supplies a distribution of targets. The best action for that mixture need not be the action for the opponent's mean or median. Table 2 makes the same point about a field size.
 
 = Evidence, limits, and a check to try
 
@@ -181,4 +181,16 @@ The independent-field objective also appears in #link("https://ala2019.vub.ac.be
 
 *Exercise.* Against the posted score 253, give a tie credit $c$, between zero and one. At what value of $c$ do the six and the four ones have equal utility? Verify the result from Table 1 before consulting the answer.
 
-The equality is $206+104c=216$, giving $c=5/52$. Below that threshold the four ones win this two-action comparison. Above it the six wins. At the threshold they tie. To claim global optimality for every intermediate tie credit, compare the other eight keeps as well. That last qualification is the recurring discipline of the paper. A promising move, a complete optimization, and a policy that can actually attain a displayed curve are three different claims.
+The equality is $206+104c=216$, giving $c=5/52$. Can any of the other eight keeps win for some choice of $c$ between zero and one?
+
+Give those eight keeps full credit for ties. Even then, the best of them, rerolling all five dice, scores only $(461+305)/7776=766/7776$. Keeping four ones scores $1/6=1296/7776$ even with no credit for ties. So none of the eight can catch up.
+
+#let others = field.keeps.filter(r => r.keep != six.keep and r.keep != ones.keep)
+#assert.eq(others.len(), 8)
+#for r in others {
+  let p = r.posted_score
+  assert((p.wins.at("253") + p.ties_at_253) * 7776 <= 766 * p.outcomes)
+}
+#let none-kept = others.find(r => r.keep.len() == 0).posted_score
+#assert.eq((none-kept.wins.at("253"), none-kept.ties_at_253, none-kept.outcomes), (461,305,7776))
+Keep the four ones below $5/52$ and the six above it. At exactly $5/52$, either is optimal.

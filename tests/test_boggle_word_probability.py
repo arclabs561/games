@@ -153,6 +153,30 @@ def test_cupcake_hall_obstruction_and_classic_witness():
     assert set(get_words(board, make_trie(["cupcake"]))) == {"cupcake"}
 
 
+def test_cup_and_cake_share_a_cube_on_the_printed_board():
+    from boggle.board import CUBES, parse_board, roll_ways
+
+    folder = word_probability.HERE
+    letters = "DUPEACTSLAKETEAS"
+    board = parse_board(letters)
+    assert roll_ways(board) > 0
+    for path in (folder / "boggle.typ", folder.parent / "book/c01.typ"):
+        assert f'#let roll = "{letters}"' in path.read_text()
+    assert "\n".join(" ".join(row).upper() for row in board) in (folder / "README.md").read_text()
+    dice = (6, 14, 2, 7, 0, 5, 8, 10, 15, 1, 3, 9, 11, 13, 4, 12)
+    assert sorted(dice) == list(range(16))
+    for die, letter in zip(dice, letters.lower(), strict=True):
+        assert letter in CUBES[die]
+    words = {"cup", "cake", "tea", "eat", "ate"}
+    assert set(get_words(board, make_trie(words | {"cupcake"}))) == words
+    walk = (5, 1, 2, 5, 9, 10, 11)
+    assert "".join(letters[i] for i in walk) == "CUPCAKE"
+    assert all(
+        max(abs(i // 4 - j // 4), abs(i % 4 - j % 4)) == 1 for i, j in itertools.pairwise(walk)
+    )
+    assert [i for i, n in Counter(walk).items() if n > 1] == [5]
+
+
 def test_boyan_is_already_beaten_under_identical_rules():
     from boggle.board import load_words, parse_board, points
 

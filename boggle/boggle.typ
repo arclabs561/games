@@ -10,9 +10,7 @@
 #assert(unseen.possible - unseen.seen == 119548)
 #assert(ana.given_tea.both.boards <= ana.given_tea.eat.boards)
 
-CUP and CAKE can each appear in New Boggle. CUPCAKE cannot, even if you choose every face and arrange the dice yourself. There are enough Cs, enough Ps and enough Ks when each letter is checked separately. The shortage appears when the letters compete for the same dice.
-
-That is the first of three distinctions this paper follows. A word may be impossible on every board, possible but rare, or present without being found. Even after it is found, its contribution to the final score depends on the other players. Keeping those questions separate produces exact answers to some of them and exposes what the others still need.
+CUP and CAKE can appear together on a New Boggle board. Could they start on different Cs? The box does contain two dice with a C.
 
 = A word is a route
 
@@ -26,16 +24,20 @@ The physical restriction is on dice, not printed letters. QUIT needs three squar
 
 = CUPCAKE runs out of dice
 
-Start by assigning actual dice to the short words. In the following table each row describes one occurrence and one die that can supply it. Read either column downward.
+Here is a board you could roll. The table gives the six faces of the die in each position. Q stands for the Qu face.
 
-#table(columns: (1fr, 1fr), stroke: none, inset: 5pt,
- table.hline(), table.header([CUP], [CAKE]), table.hline(),
- [C from CIMOTU], [C from ACHOPS],
- [U from EEINSU], [A from AAEEGN],
- [P from AFFKPS], [K from AFFKPS],
- [], [E from EEGHNW], table.hline())
+#let roll = "DUPEACTSLAKETEAS"
+#align(center)[#table(columns:4, align:center, inset:6pt,
+ ..roll.clusters().map(c => text(weight:"bold",size:14pt,c)))]
+#align(center)[#table(columns:4, align:center, inset:3pt,
+ [DEILRX],[HIMNQU],[ACHOPS],[DELRVY],
+ [AAEEGN],[CIMOTU],[DISTTY],[EEINSU],
+ [HLNNRZ],[ABBJOO],[AFFKPS],[EEGHNW],
+ [EHRTVW],[ELRTTY],[AOOTTW],[EIOSST])]
 
-These are separate assignments. Sharing AFFKPS between the two columns is harmless because the columns describe different words. Joining the words changes the requirement. CUPCAKE needs two Cs, a P and a K, and only the following dice can supply any of those letters.
+From C go up to U, then right to P. Come back diagonally to C, then go down to the A in LAKE and finish along that row. You have just traced CUP and CAKE. Score the words separately and both count if nobody else found them. Join them and the second visit to C rules out the word.
+
+Could we turn another die to C? Only three dice show any of the following letters.
 
 #table(columns: (1fr, auto, auto, auto), stroke: none, inset: 5pt,
  table.hline(), table.header([Die], [C], [P], [K]), table.hline(),
@@ -43,11 +45,11 @@ These are separate assignments. Sharing AFFKPS between the two columns is harmle
  [CIMOTU], [yes], [—], [—],
  [AFFKPS], [—], [yes], [yes], table.hline())
 
-Both Cs consume ACHOPS and CIMOTU. The remaining P and K then demand AFFKPS twice. Equivalently, four required occurrences have only three candidate dice. No rearrangement of the board repairs that shortage.
+K forces AFFKPS. That leaves only ACHOPS for P, so C must come from CIMOTU. The same reasoning applies on every roll. Whenever CUP and CAKE both appear, they share their first die. Four occurrences in CUPCAKE need more dice than the three available.
 
-The obstruction is more subtle than a repeated-letter limit. Delete any one occurrence from C, C, P, K and the other three can be assigned. Delete K and use both C dice plus AFFKPS for P. Delete P and use AFFKPS for K. Delete a C and use CIMOTU for C, ACHOPS for P and AFFKPS for K. Thus every three-occurrence subproblem works while the four-occurrence problem fails.
+Delete any one of C, C, P, K and the other three fit. Delete K and use both C dice plus AFFKPS for P. Delete P and use AFFKPS for K. Delete a C and use the three dice as on our board. A test that checks the letters individually, or even three at a time, misses the obstruction.
 
-The classic dice do permit CUPCAKE. One assignment, in word order, is AACIOT, DKNOTU, EHINPS, ACDEMP, ABILTY, EGKLUY, DENOSW. Select C, U, P, C, A, K, E respectively. This is a checkable certificate, not merely a claim that a search succeeded. The edition changes the answer.
+The classic dice do permit CUPCAKE. Use AACIOT, DKNOTU, EHINPS, ACDEMP, ABILTY, EGKLUY and DENOSW. Select C, U, P, C, A, K and E in that order, then lay those seven dice in a snake.
 
 = A complete test for possibility
 
@@ -212,4 +214,4 @@ The incidence interpretation of the unseen-word calculation follows #link("https
 
 *Check.* TEA needs the unique E at the center, so it appears with probability one quarter and has two routes when it appears. EAT needs the unique A at the center, also with probability one quarter and two routes when it appears. Both means are one half. Moving the repeated letter from E to T removes the earlier inequality.
 
-*Open question.* The exact three-face probabilities are known in the retained analysis, but exact probabilities for longer words remain uncomputed there. Every occurrence of a long word contains each consecutive three-face window. Its probability is therefore at most the least of those window probabilities. When is this upper bound close, and which arrangements make it very loose? Any answer must account for overlapping routes and repeated letters. Multiplying window probabilities would assume away precisely the dependence that makes the problem interesting.
+*Open question.* The exact three-face probabilities are known in the retained analysis, but exact probabilities for longer words remain uncomputed there. Every occurrence of a long word contains each consecutive three-face window. Its probability is therefore at most the least of those window probabilities. When is this upper bound close, and which arrangements make it very loose? Any answer must account for overlapping routes and repeated letters. For example, the first two windows in a four-letter word share the middle two letters. Their probabilities cannot in general be multiplied.

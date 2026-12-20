@@ -10,9 +10,9 @@
 #assert(free.distribution.enumerate().map(p => (p.at(0)+1)*p.at(1)).sum() == free.total)
 #assert(safe.total - free.total == 1)
 
-A guarantee can be expensive. In four-position, six-color Mastermind, the best five-guess guarantee costs one extra guess across all 1,296 possible secrets. The best unrestricted tree uses #free.total guesses in total. The best tree that always finishes within five uses #safe.total. With a uniformly chosen secret, the difference is $1/1296$ of a guess per game.
+In four-position, six-color Mastermind, the best five-guess guarantee costs one extra guess across all 1,296 possible secrets. The best unrestricted tree uses #free.total guesses in total. The best tree that always finishes within five uses #safe.total. With a uniformly chosen secret, the difference is $1/1296$ of a guess per game.
 
-That tiny average hides a real decision. Sometimes keeping the guarantee requires entering a code already known to be wrong. The wrong code asks a better question. This paper follows one such position, proves exactly why it works, and separates what a small table can prove from what requires an exhaustive search.
+Sometimes the only way to keep that guarantee is to enter a code you’ve already ruled out. What could you learn from the reply that you couldn’t learn by guessing a possible answer?
 
 = The rules that make the question precise
 

@@ -1,6 +1,6 @@
 # Drive Ya Nuts
 
-Arrange seven numbered hexagons with one in the center and six around it. Turn the pieces until every touching pair of sides has the same number. The original set has one solution. Another set has twenty, yet its piece numbered 1, 2, 3, 4, 5, 6 in order can never be the center. Two neighboring edges explain why.
+Arrange seven numbered hexagons with one in the center and six around it. Turn the pieces until every touching pair of sides has the same number. The original set has one solution. Another set has twenty, yet its piece numbered 1, 2, 3, 4, 5, 6 in order can never be the center. At one corner the neighboring pieces would have to match an odd number to an even one.
 
 [Paper](drive_ya_nuts.pdf) · [Phone edition](drive_ya_nuts-phone.pdf)
 

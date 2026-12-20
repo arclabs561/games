@@ -23,18 +23,16 @@ You have two guesses left. A tempting move is to pick one of these six. It might
 
 #ask[What would a guess need to tell you if it fails? Could a row you already know is wrong be more useful?]
 
-#turn(title:"Spend a guess to buy certainty")
-Try *1161*. It cannot be the secret. But compute its reply against each of the six possibilities.
+#turn(title:"Six secrets, six replies")
+I’d play *1161*. We’ve already proved it wrong. Here are the six replies it can earn.
 
 #align(center)[#table(columns:(auto,auto,auto), [Secret],[Right place],[Color only], [1364],[2],[0], [1634],[1],[1], [1661],[3],[0], [2453],[0],[0], [3155],[1],[0], [6116],[1],[2])]
 
 Every reply is different. If you hear one right place and two color only, for example, the answer must be 6116. You can play it on your final turn.
 
 
-A guess is doing two jobs. It tries to finish the game, and it asks a question about the hidden row. Here the best question gives up any chance of an immediate win.
-
 What if you guess a surviving secret instead? Each of the six possible choices leaves at least one reply shared by two other secrets. On that branch, your last guess becomes a gamble. Try 1364 against 2453, 3155 and 6116. All three replies are identical.
 
-This is a particular position, not advice to avoid possible answers on every turn. Often the chance of winning now is worth taking. The useful question is what your reply will leave you able to do next.
+Guess 1364 and you might win immediately. Guess 1161 and you’ll need the second turn, but you’ll know exactly what to play.
 
-#ask[With only one guess left, would 1161 still help? What changed—the possible secrets, or the value of information?]
+#ask[Suppose you have only one turn left and the six secrets are equally likely. What chance does 1161 give you? What chance does 1364 give you?]

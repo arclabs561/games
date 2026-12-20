@@ -30,6 +30,6 @@ With 55 fixed card rows, 57 fixed symbol names and eight distinct symbols per ro
 #ask[At four errors, leave out two cards’ shared picture and take four from each. How many changes would restore either one?]
 
 #section("Could Triplet stall?")
-Find three of nine face-up cards sharing a picture. Suppose there’s no triple. Each card matches the other eight with eight different pictures. Every picture in sight occurs twice.
+Nine cards are face up. I’d like to borrow a tenth. You can leave it face down. We want three face-up cards sharing a picture. Suppose there’s no triple. Each card matches the other eight with eight different pictures. Every picture in sight occurs twice.
 
-Take any tenth card. It must match all nine once, but each picture on it accounts for two matches or none. You can’t get nine that way. A card still in the box guarantees a move.
+The unseen card must match all nine once, but each picture on it accounts for two matches or none. You can’t get nine that way. A card still in the box guarantees a move.

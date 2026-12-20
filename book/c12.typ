@@ -36,22 +36,26 @@ Here is a way to see why a coin count answers it. Choose eleven points independe
 
 Each point falls below one half like a fair coin landing heads. Thus the desired probability is the chance of at most six heads in eleven flips. Of the 2,048 possible strings of heads and tails, 1,486 qualify. That gives the same fraction.
 
-#turn(title: "Let both friends have a turn")
+Start over. You win four in a row. You’re now 97% sure you’re better. Would you risk 30 points to gain one on the next duel?
 
-Four straight wins give you a posterior chance of 31 out of 32, or 96.9%, of being better. You announce victory. Your friend insists on playing on and wins the next eleven duels.
+I wouldn’t. Your chance of winning next is $5/6$, the average of $p$ after four wins. The offer is worth $5/6 - 30/6 = -25/6$ points. Risk five to gain one and it’s fair.
+
+#turn(title: "Two verdicts in fifteen games")
+
+After those four wins, your chance of being better is exactly 31 out of 32 under our model. Suppose you lose the next eleven duels.
 
 #align(center)[#text(fill:sea,weight:"bold")[W W W W] #text(fill:rust,weight:"bold")[L L L L L L L L L L L]]
 #caption[Your results in order. The first verdict favors you. The later verdict favors your friend.]
 
 After four wins and ten losses, your friend's chance of being better is 94.1%. One more loss raises it to 96.2%. Both of you have now passed 95% in the same continuing series. Checking every sequence through fourteen duels shows that fifteen is the shortest possible reversal.
 
-This does not make the two posterior calculations contradictory. They use different evidence. But it should make us careful about a promise to “keep playing until someone is 95% sure.”
+#ask[Suppose you and your friend are equally good and agree to stop as soon as either of you is 95% sure. How often will you stop within 100 games?]
 
-To test that promise, we change experiments. We now *impose* $p=0.5$ and generate independent fair duels. We still calculate the friends' posteriors using the uniform prior. Equal skill is the truth of this test, not the prior used by the friends.
+Generate independent duels with $p=0.5$. Neither player knows that value. After each game both update their estimates from the uniform prior.
 
-Among such series of 100 duels, at least one friend crosses 95% with probability 52.8%. Both cross at different times with probability 1.25%. These are exact path counts, collected by a dynamic program. They are not the chance that any particular posterior verdict is wrong.
+Counting the possible records gives a 52.8% chance of stopping within 100 games. If you keep playing through game 100, there’s a 1.25% chance you’ll both have crossed 95% at different times.
 
-#ask[If a procedure keeps looking for a convincing streak, should its guarantee describe one look or the whole evening?]
+We fixed the players’ chances at one half. That tells us how often the rule picks a winner between equals. To find the fraction of verdicts that are wrong across many pairs of friends, we’d also need to know how often their skills differ and by how much.
 
 #turn(title: "The winner starts again")
 
@@ -66,8 +70,8 @@ Now pick the board and characters and toss a fresh fair coin for the first shot.
 
 With coin tosses the sweep chance is $0.50^7$, under 1%. Changing who starts makes a sweep more than ten times as likely, with no change in anyone’s skill.
 
-Try a rematch. Keep the board and characters fixed, toss for the opening shot and record who starts as well as who wins. If the stronger player always goes first, even a hundred results won’t separate the player from the privilege.
+Try a rematch. Keep the board and characters fixed, toss for the opening shot and record who starts as well as who wins. If the stronger player always goes first, even a hundred results won’t tell you how much of the advantage came from going first.
 
-In the paper, how often does the stopping rule declare a winner between equals?
+The paper asks how to limit the chance of ever picking a winner between equals to 5%.
 
-#caption[Sources. PopCap’s Peggle Deluxe readme (2008) supplies the duel rules but leaves the first shooter unspecified. The Peggle paper proves the coin identity and checks stopping calculations by exhaustive short sequences. The reader study supplies the two-sided reversal.]
+#caption[Sources. PopCap’s Peggle Deluxe readme (2008) supplies the duel rules but leaves the first shooter unspecified. The Peggle paper proves the coin identity and checks stopping calculations by exhaustive short sequences.]

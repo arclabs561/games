@@ -41,7 +41,7 @@ Now allow larger groups that add to ten. With **1, 2, 7, 9** and no help from th
 
 ### Can the dice spell CUPCAKE?
 
-In Boggle a word follows a path through neighboring dice. Each die shows one face and you can use it only once. With the New Boggle set you can spell CUP on one shake and CAKE on another.
+In Boggle a word follows a path through neighboring dice. Each die shows one face and you can use it only once per word. The New Boggle dice can give you CUP and CAKE on the very same shake.
 
 Each group lists the six faces of one die. Qu occupies a single face. You can turn the dice any way you like and put them anywhere. Can you make the whole word?
 
@@ -66,7 +66,7 @@ Both Cs are forced. They use ACHOPS and CIMOTU. That leaves just AFFKPS for both
 
 Any three of C, C, P and K fit. Drop one C and you can use CIMOTU for C, ACHOPS for P and AFFKPS for K. Drop P or K and both Cs fit again.
 
-This is Hall’s marriage theorem in miniature. You can give each letter its own die exactly when every group of letters has enough dice between them. Count a repeated letter twice. Once you have the dice, lay them in a snake across the board.
+Hall’s marriage theorem gives the general rule. You can give each letter its own die exactly when every group of letters has enough dice between them. Count a repeated letter twice. Once you have the dice, lay them in a snake across the board.
 
 The classic dice can spell CUPCAKE. Read the bold faces on these seven different dice.
 
@@ -444,7 +444,7 @@ Switch to CIEDE2000. Black–blue (27.325) now beats blue–gray (27.230) and bl
 
 ![Two orders of the same books. The formulas disagree about what goes next to black.](maps/figures/shelf-distance.svg)
 
-With 139 books, even a quick approximation for CIEDE2000 beats the best Oklab order when both are scored by CIEDE2000. Which looks smoother to people? We’d have to ask them.
+With 139 books, even a quick approximation for CIEDE2000 beats the best Oklab order when both are scored by CIEDE2000. Neither comparison measures which shelf people prefer.
 
 [The two color formulas and the larger shelf](maps/results/shelf-distance.md)
 
@@ -510,7 +510,7 @@ Compare the averages of the two columns. Then try taking the smaller number in e
 
 If your hand stays hidden, waiting is better for your opponent. Your chance averages 19.1% if they wait and 25.2% if they stop the draw. If they see your hand, they stop the first hand’s draw and wait against the second. Your average falls to about 5.6%.
 
-Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhelpful cards. Consider every five-card hand containing Pot. Play a Goblindbergh pair immediately if you can. Otherwise use Pot. With this mix, the opponent should stop the draw. Even then, hiding your hand raises your chance from 7.400% to 12.779%. You gain without making a false claim.
+Now shuffle one Pot, one Rabbit, two Goblindberghs, three Warwolves and 33 unhelpful cards. Consider every five-card hand containing Pot. Play a Goblindbergh pair immediately if you can. Otherwise use Pot. With this mix, the opponent should stop the draw. Even then, hiding your hand raises your chance from 7.400% to 12.779%.
 
 [The card effects and exact hidden-hand calculation](yugioh/results/rabbit-ash.md)
 

@@ -4,7 +4,7 @@
 #set par(leading:.52em,spacing:.85em)
 #start(10,"Egyptian Ratscrew","Win every slap. Play forever.")
 
-Take turns laying cards from your hand into a shared pile. Slap a pair, or a sandwich such as 2–4–2, and you win the pile. Surely winning every slap should eventually win the game?
+Take turns laying cards from your hand into a shared pile. Slap a pair, or a sandwich such as 2–4–2, and you win the pile. Does winning every slap guarantee you’ll win the game?
 
 Try this small deal, top card first. You lead.
 
@@ -26,9 +26,9 @@ Both routes exchange the hands’ roles. There is another short hand with a jack
 
 The four ordinary cards may have traded names. Each occurs once, so their names cannot create a pair or sandwich. Neither route passes a finish or an earlier slap. We have returned to the same problem.
 
-That proves something stronger than a lucky run. *Every choice of slap winners keeps this deal going forever.*
+*Every choice of slap winners keeps this deal going forever.*
 
-Win every slap and the gaps alternate 35 and 57. Give each slap to the short hand and every gap is 35; to the long hand, 57. Both schedules split the wins equally. Timing matters.
+Win every slap yourself and the gaps alternate 35 and 57. Now give every slap to the short hand. Each player wins half the slaps, 35 plays apart. Give them all to the long hand and each player still wins half, 57 plays apart.
 
 #caption[Add slaps on four consecutive ranks: the first slap comes at card 6, on 2–3–4–5. The original leader can win that slap and a pair of jacks to finish at card 14—under our stopping rule. Require collection of the table too, and the next card offers another slap. The nine-card trap depends on the rules; the 52-card question remains open.]
 

@@ -28,8 +28,8 @@ Rabbit cannot fetch a pair. You can Normal Summon only one of the Warwolves. Dra
 [Warwolves in deck],[2],[1],
 [Rabbit can fetch two],[Yes],[No])]
 
-Extra cards help only if you can use them. Two Warwolves in hand still compete for one Normal Summon. Two in the deck can arrive together through Rabbit’s effect.
+Two Warwolves in hand still compete for one Normal Summon. Two in the deck can arrive together through Rabbit’s effect.
 
 With no interference, make an available pair before drawing.
 
-Now add Goblindbergh to the deck and one known Ash Blossom to their hand. Ash stops Rabbit first. Pot first forces a choice: stop the draw or save Ash for Rabbit. Draw Goblindbergh and it can summon a Level 4 from hand, beyond Ash’s reach. The interruption changes the order.
+Now add Goblindbergh to the deck and one known Ash Blossom to their hand. If you start with Rabbit, Ash stops it. Start with Pot and your opponent must choose whether to stop the draw or wait for Rabbit. If you draw Goblindbergh, it can summon a Level 4 from your hand. Ash can’t stop that effect.

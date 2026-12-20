@@ -11,11 +11,11 @@
 #let card(c) = names.at(calc.floor(c / 4)) + suits.at(calc.rem(c, 4))
 #let move(m) = card(m.at(0)) + " → " + if type(m.at(1)) == int { card(m.at(1)) } else { m.at(1) }
 
-Sending a card to its foundation removes it from the work of the game. Usually that is progress. Sometimes the card was also a shelf, and another card still needs that shelf.
+When you send a red three home in FreeCell, you lose a shelf for a black two. Could that cost you the game?
 
 Microsoft deal 5319 gives a small, checkable example. Play with *one free cell*, rather than the usual four. Ten cards can go straight home from the deal. Send all ten and the game is lost. Keep either 3♦ or 4♥ out, sending the other nine home, and a winning continuation exists. The difference can be certified without trusting a solver's verdict alone.
 
-This paper follows that choice from the exposed cards to a proof of loss. It then proves a sufficient condition for safe home moves. The distinction matters to both players and programs. A legal home move need not preserve a win, while a safe home move does.
+When can a program send a card home automatically? A useful rule must preserve a win whenever one is still possible.
 
 = Rules and the decision
 
@@ -123,7 +123,7 @@ There is also a precise way to locate the losing decision. Replay either winning
 
 Call a legal move *safe* if making it cannot turn a winnable position into a lost one. This is an existence claim about winning continuations. It does not promise a shortest solution, an easy solution, or preservation of every tableau arrangement.
 
-The simplest useful rule asks which cards could ever sit directly on the card about to leave. A red seven can support only black sixes. A black four can support only red threes. The identities of those possible passengers are fixed by rank and color.
+The simplest useful rule asks which cards could ever sit directly on the card about to leave. A red seven can support only black sixes. A black four can support only red threes.
 
 *Safe-support theorem.* Suppose a card $x$ has a legal home move. If every card that could sit directly on $x$ is already home or is an ace, sending $x$ home is safe.
 
@@ -131,15 +131,15 @@ The simplest useful rule asks which cards could ever sit directly on the card ab
 
 Nothing can be placed on an ace because no rank lies below one. Therefore this change does not remove another needed support. All other moves keep their original destinations, or gain space because the removed cards no longer occupy a column or cell. If a source card beneath a removed card becomes exposed earlier, it remains available when its old move is reached. The transformed line is legal and ends with all cards home. ∎
 
-For aces the condition has no passengers to check. For twos the possible passengers are aces. Both ranks are therefore safe whenever their home moves are legal. For a red three, both black twos being home is sufficient. This test fails for 3D in the example because 2C is still outside. Failure of a sufficient test does not prove that a move is dangerous. Here the fence supplies that extra proof.
+Nothing can rest on an ace. Only aces can rest on a two. Both ranks are therefore safe whenever their home moves are legal. For a red three, both black twos being home is sufficient. This test fails for 3D in the example because 2C is still outside. Failure of a sufficient test does not prove that a move is dangerous. Here the fence supplies that extra proof.
 
 = A more permissive rule and its limit
 
-The sufficient test above waits until passengers are already home. It can be strengthened by allowing passengers that can go home as soon as they are exposed. Keller's explanation of autoplay uses 7D as an example. Suppose 6D, both black fives, and 4H are home. The diamond seven can go home. Any black six that would sit on it can instead go home. Any 5H that would sit on such a black six can also go home. No black four remains outside to need 5H.
+So far we have required the cards we might need to support to be home already. What if each could go home as soon as we uncovered it? Keller's explanation of autoplay uses 7D as an example. Suppose 6D, both black fives, and 4H are home. The diamond seven can go home. Any black six that would sit on it can instead go home. Any 5H that would sit on such a black six can also go home. No black four remains outside to need 5H.
 
 Here is the general condition, often called Horne's rule in solver discussions. The card to send home has rank $r$ and has a legal home move. Both foundations of the opposite color must have height at least $r-2$, and the other foundation of its own color must have height at least $r-3$. A negative lower bound imposes no condition.
 
-*Proof of sufficiency.* In a winning line, redirect any opposite-color card of rank $r-1$ that needs the removed card to its own foundation. Its suit already has ranks through $r-2$ home. Redirect any card of rank $r-2$ that needs one of those redirected cards home as well. In the original card's suit this rank is already home, since the original home move was legal. In the other suit of that color its predecessor of rank $r-3$ is home by hypothesis. Finally, any opposite-color card of rank $r-3$ is already home, so the chain of possible displaced passengers ends. Omitting subsequent moves of redirected cards leaves a legal winning line, by the same space-preserving argument as before. ∎
+*Proof of sufficiency.* In a winning line, redirect any opposite-color card of rank $r-1$ that needs the removed card to its own foundation. Its suit already has ranks through $r-2$ home. Redirect any card of rank $r-2$ that needs one of those redirected cards home as well. In the original card's suit this rank is already home, since the original home move was legal. In the other suit of that color its predecessor of rank $r-3$ is home by hypothesis. Finally, any opposite-color card of rank $r-3$ is already home, so no further card needs to move. Omitting subsequent moves of redirected cards leaves a legal winning line, by the same space-preserving argument as before. ∎
 
 The proof uses permanent foundations. It also concerns single-card legality, even if a program displays a multi-card animation. A solver may apply the rule repeatedly because each application preserves the existence of a win from the position then reached. This does not justify applying *every* available home move. The ten-card opening is a counterexample to that broader policy.
 

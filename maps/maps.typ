@@ -8,9 +8,9 @@
 #assert(css.at("1D SOM").max_jump < css.shortest.max_jump)
 #assert(comparison.orders.shortest.CIEDE2000.total > comparison.orders.at("greedy + 2-opt").CIEDE2000.total)
 
-Where do the gray books go? Sorting by hue puts them beside red, because a computer must give even an undefined hue a value. A color shelf asks a more interesting question than how to sort three numbers. Which differences should matter, which objective should the ordering optimize, and what would establish that the result looks good?
+Where do the gray books go? Sorting by hue puts them beside red, because a computer must give even an undefined hue a value. Would you accept a little more color change along the whole shelf to avoid one abrupt jump?
 
-These questions have different answers. On the 139 distinct CSS named colors, the shortest shelf in Oklab has a larger worst jump than a shelf learned by a self-organizing map. Black alone proves that the latter's worst jump is optimal. Change the color-difference formula and even the preferred neighbor of black changes. Neither optimization is a measurement of human preference.
+For the 139 distinct CSS named colors, the shortest shelf in Oklab has a larger worst jump than a shelf learned by a self-organizing map. Black alone proves that the latter's worst jump is optimal. Change the color-difference formula and even the preferred neighbor of black changes. Neither optimization is a measurement of human preference.
 
 = A color is not an appearance
 

@@ -1,6 +1,6 @@
 #import "/tools/study.typ": study
 #import "/tools/editions.typ": phone, fitw, visb, vis
-#show: study.with(title: "What a chess rating knows", game: "Chess ratings")
+#show: study.with(title: "How uncertain is a chess rating?", game: "Chess ratings")
 
 #let scale = 173.7178
 #let discount(d) = 1 / calc.sqrt(1 + 3 * calc.pow(d / scale, 2) / calc.pow(calc.pi, 2))
@@ -28,7 +28,7 @@ There are three questions to keep apart. Has the uncertainty crossed the site's 
 
 The arithmetic examples and tables carry the main story. The proofs explain why the examples generalize. The final sections examine estimates made from chess moves and provide exercises that can be checked without a chess engine.
 
-= What the same 30 points conceal
+= Two wins worth 30 points
 
 Suppose both players win as White against an opponent rated 1500. White moves first, and the rating update allows White a small advantage. In the first two rows below, vary the opponent's deviation and solve for the winner's pregame deviation that produces the same exact gain. These are constructed exact-gain examples, with no waiting time immediately before the update and no active rating caps.
 
@@ -112,7 +112,7 @@ $ n > ((c/110)^2 - (c/500)^2) / a. $
 
 If the right side is an integer, that integer is still provisional. One more game is required. Against opponents with deviations 200 and 500, the recorded iteration requires fourteen and thirty-four games respectively. Ten is a consequence of the opponent assumptions, not a universal account age.
 
-= Tomorrow can undo today's crossing
+= How soon can the question mark return?
 
 The preceding proof relies on zero elapsed time. Lichess also tracks a volatility $sigma$, which governs how quickly uncertainty returns during inactivity. With $t$ days since the last game, its live deviation, before bounds, obeys
 

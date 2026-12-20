@@ -53,7 +53,7 @@ For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examp
 
 **[Spot It](spot_it/)** · With card numbers and picture names fixed, the deck can [correct any three copying errors](spot_it/results/observed.md#how-many-errors-can-the-deck-correct). Four can leave two equally good repairs.
 
-**[Tenzi](tenzi/)** · If switching is allowed, a faster rule can win more races **and** lose more. What happened to the [ties](tenzi/README.md#does-the-fastest-rule-win-the-most-races)?
+**[Tenzi](tenzi/)** · Allow switching and a faster rule can win more races and lose more. Some [ties](tenzi/README.md#does-the-fastest-rule-win-the-most-races) go each way.
 
 **[Yahtzee](yahtzee/)** · With four ones and a six, [keep the six to beat 252](yahtzee/README.md#what-if-your-opponent-has-finished). To beat 253 with the same scorecard, keep the ones. What changes if a tie counts half?
 

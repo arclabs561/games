@@ -2,7 +2,7 @@
   {
     "slug": "boggle",
     "name": "Boggle",
-    "topic": "Can CUP and CAKE share?",
+    "topic": "Can you spell CUPCAKE?",
     "condition": "Roll the New Boggle cubes fairly and shuffle uniformly. Use each die at most once in a word.",
     "claim": "TEA and EAT have identical expected path counts. TEA appears on more boards.",
     "method": "Count each board once, then count it once per path. Compare the two sets of totals.",
@@ -23,8 +23,8 @@
     "test": "tests/test_drive_ya_nuts_twenty.py::test_flipping_repairs_every_corner_but_cannot_complete_the_path",
     "related": "spot_it",
     "bridge": {
-      "title": "Does a damaged proof mean a different answer?",
-      "body": "Flipping a single nut repairs the corner we used to rule out a center. A full ring still fails. Try making nine Spot It cards with no triplet. Every pair can be right, yet adding a tenth card is impossible."
+      "title": "What if we flip a piece?",
+      "body": "In Drive Ya Nuts we could make each corner fit by allowing flips. Still no ring. Try a similar construction in Spot It. Make nine cards and give each pair a picture of its own. Can you add a tenth card that meets each of the first nine exactly once?"
     }
   },
   {
@@ -37,8 +37,8 @@
     "test": "tests/test_spot_it.py::test_nine_triplet_free_cards_need_a_tenth_to_rule_them_out",
     "related": "drive_ya_nuts",
     "bridge": {
-      "title": "Could every join work?",
-      "body": "A deck made of nine cards can obey every pairwise requirement yet admit no tenth card. Now let the six outside nuts flip over. Even if each corner can be matched separately, do the matches fit together?"
+      "title": "Can you finish the ring?",
+      "body": "Try the twenty-solution set of Drive Ya Nuts with the consecutive piece in the middle. If you let the pieces flip, you can fill any two neighboring places. How many more can you fill before you get stuck?"
     }
   },
   {
@@ -93,8 +93,8 @@
     "test": "tests/test_hanabi_forced_choice.py::test_delaying_the_final_draw_rescues_every_ordering",
     "related": "mastermind",
     "bridge": {
-      "title": "What does one more turn buy?",
-      "body": "A clue in Hanabi leaves the last card in the deck. Your partner gets to use what they can see. In Mastermind, a guess you know is wrong can leave you certain of the answer. Would you play it with only one guess left?"
+      "title": "One guess left",
+      "body": "In Hanabi you may see exactly what your partner should play and have no turn left to tell them. In Mastermind a guess can tell you the secret too late for you to use it. How many guesses must you have left for 1161 to be worth trying?"
     }
   },
   {
@@ -107,8 +107,8 @@
     "test": "tests/test_codenames.py::test_single_peak_can_tie_and_averaging_can_create_a_valley",
     "related": "yahtzee",
     "bridge": {
-      "title": "Does one more point matter?",
-      "body": "When the other team needs an extra turn, a safe clue can become the winning move. In Yahtzee it takes a single point to reverse a decision. Suppose the player who just finished checks the arithmetic on their scorecard."
+      "title": "One more point",
+      "body": "In Codenames an extra word can buy a whole turn. In Yahtzee, your opponent checks a score of 252 and finds a missing point. Which rolls that would have beaten them now give you a tie?"
     }
   },
   {
@@ -122,7 +122,7 @@
     "related": "freecell",
     "bridge": {
       "title": "Where does the card belong?",
-      "body": "You want two Warwolves available, but putting one in your hand can spoil the play. On a FreeCell board, sending a card to its final destination can be just as costly. Where would a black two sit if its red three had gone home?"
+      "body": "Rescue Rabbit needs the Warwolves in the deck. In FreeCell, try sending the red three to its foundation. Where can you put the black two now?"
     }
   },
   {
@@ -219,8 +219,8 @@
     "test": "tests/test_ev_nova.py::test_landing_envelope",
     "related": "maps",
     "bridge": {
-      "title": "Which route should we call short?",
-      "body": "On a round trip, paying for a landing can make an extra jump worthwhile. Try arranging a shelf of colored books. Would you accept a slightly longer trip along the shelf to avoid a single startling change of color?"
+      "title": "How far would you go to avoid one jump?",
+      "body": "The New Ireland run takes two extra jumps but saves a landing. On a shelf of 139 colors we can avoid the sharpest change in color by increasing the total distance just 0.069%. Which pair of books forces the smallest possible worst jump?"
     }
   },
   {
@@ -233,8 +233,8 @@
     "test": "tests/test_pokemon_scoring.py::test_no_six_types_cover_and_ten_sets_of_seven_do",
     "related": "boggle",
     "bridge": {
-      "title": "Which answers compete?",
-      "body": "Seven defenders with disjoint weaknesses force seven different attacks. In Boggle, the word CUPCAKE needs two Cs, a P and a K. Each can be found on the dice. Can all four be supplied at once?"
+      "title": "How many dice do we need?",
+      "body": "Seven defenders have no weaknesses in common, so covering them takes seven attacks. Try counting the dice that can supply the two Cs, P and K of CUPCAKE. One die can carry several of those letters. How many can it show at once?"
     }
   },
   {

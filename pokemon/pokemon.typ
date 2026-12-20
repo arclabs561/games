@@ -40,7 +40,7 @@ A lower bound is not yet a construction. Choose Fighting, Ground, Electric, Dark
  [Ground], [Fire, Poison], [Electric], [Flying],
  [Dark], [Ghost], [Flying], [Grass, Fighting], [Ice], [Ground], table.hline())
 
-Thus seven is both necessary and sufficient. Exhaustively checking sets of seven yields ten covers. The proof of the minimum needs only the witness rows and one working cover, not faith in the exhaustive search.
+Thus seven is both necessary and sufficient. Exhaustively checking sets of seven yields ten covers. The seven rows and one working cover prove the minimum without enumerating the other covers.
 
 This is an instance of *set cover*. Each attack supplies a set of vulnerable defenders. The goal is to choose few attacks whose sets together contain all defenders. The disjoint weakness lists act as a certificate of difficulty. Anyone can inspect them independently of the search that found a solution.
 
@@ -78,11 +78,13 @@ The lower bound is a hand proof from the chart. The upper bound and count of nin
 
 == Who needs the tenth attack?
 
-Which defender forces the last slot? Try setting aside all eighteen single types. Can we cover the 153 pairs with nine attacks?
+Set aside all eighteen single types. Can we cover the 153 pairs with nine attacks?
 
 #let dual = json("dual-cover.json")
 #assert.eq(dual.attacks.len(), 9)
-Take #dual.attacks.join(", ", last: " and "). Multiply the chart entries for each pair. Every pair has a weakness on that list. Now try the same list on single types. It misses exactly one, plain *Normal*. Every Normal pairing has a weakness we can hit, yet Normal alone requires Fighting.
+Take #dual.attacks.join(", ", last: " and "). Multiply the chart entries for each pair. Every pair has a weakness on that list. Now bring back the eighteen single types. Only one of them escapes. Which one?
+
+*Plain Normal.* Every pairing with Normal has a weakness we can hit. On its own, Normal requires Fighting.
 
 Could eight attacks cover the pairs? Keep the eight dual typings in the table and add Electric/Poison. Its entire weakness list is Ground and Psychic. Neither occurs in the other eight lists. The nine lists are disjoint, so nine is exact. Adding Fighting to the example covers all 171 typings.
 

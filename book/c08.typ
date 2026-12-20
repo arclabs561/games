@@ -8,13 +8,13 @@ Twenty-five word cards lie between two teams. Each spymaster sees a secret key s
 
 A spymaster gives a one-word clue and a number. “Planetary, three” asks you to connect three words to *planetary*. Your team may stop after a correct guess, or continue up to one guess beyond the number. A wrong pick ends the turn. The assassin ends the game in a loss. Find all your words first to win.
 
-Six words from one studied board:
+Here are six of the words on one board.
 
 #align(center)[#table(columns:3, [#text(weight:400)[ROSE]],[#text(weight:400)[MOON]],[#text(weight:400)[CAMERA]], [EARTH],[COFFEE],[BALL])]
 
 #ask[For “planetary, three,” which words would you touch? Where does the clue stop feeling convincing?]
 
-All five words except COFFEE belong to our team. COFFEE is the assassin. EARTH and MOON fit readily. BALL asks more of your partner. The other nineteen words could tempt a guesser too. We can’t pick the best clue from these six alone.
+EARTH and MOON are ours. So are BALL, ROSE and CAMERA. COFFEE is the assassin. After EARTH and MOON, is “round like a planet” enough reason to touch BALL? There are nineteen other words you can’t see here.
 
 
 #turn(title:"One more word can buy a turn")
@@ -28,6 +28,6 @@ From the next turn onward, suppose both teams find two words per turn, or finish
 Safe loses from four but wins from five. The gamble wins with probability ¾ in either position. So the preferred clue reverses, although its average turn score does not change.
 
 
-The arithmetic is a race between whole turns. Divide the words left on each side by two and round up. That’s how many turns each team still needs. They move next, so a tie favors them. Moving from four words to five raises their required turns from two to three. Moving from three to four does not.
+Count the turns left. Divide each team’s remaining words by two and round up. That’s how many turns each team still needs. They move next, so a tie favors them. Moving from four words to five raises their required turns from two to three. Moving from three to four does not.
 
 #ask[Try six and seven words each. Does the same reversal return?]

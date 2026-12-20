@@ -147,10 +147,10 @@ The route solver implements Howard's policy iteration, credited to Cochet-Terras
 
 To reproduce the resource-backed claims, supply a lawful local ConText export to the study command in the README, and set the environment variable `EV_NOVA_CONTEXT` when running the game test module. Without that file, export-dependent tests skip. The source files named “routes,” “evnova,” and “guides” respectively contain the graph optimization, resource reader, and published-route transcription. This paper also asserts its central circuit sums and crossover equalities during typesetting, so an arithmetic edit cannot silently break them.
 
-= Questions worth taking back to the cockpit
+= Wages and deadlines
 
 *Exercise.* At $x=4$, suppose that a ten-ton fleet pays 100 credits in wages on the triangle. What wage bill on New Ireland makes the two net rates equal? Substitution gives $16 W_N-1400=5460$, so $W_N=428.75$ credits. The result illustrates what must be measured before applying the threshold.
 
 *Exercise.* Add a one-time cost of reaching the local circuit from the pilot's current location. Does its long-run superiority imply that it earns most before the next mission deadline? Construct a two-circuit example where one has a greater recurring rate but a setup cost too large to recover in the available time. This does not contradict Theorem 2, which compares completed recurring circuits on its specified graph.
 
-The next empirical question is narrow enough to test. On a fixed save and fleet, record both cargo prices and elapsed game days for one triangle and one New Ireland circuit. Record wages and cash before each purchase, not merely the final balance. That observation would decide whether the fixed-price, ample-cash model captures this pilot's choice, and which additional state belongs in the next calculation.
+For a fixed save and fleet, record both cargo prices and elapsed game days for one triangle and one New Ireland circuit. Record wages and cash before each purchase, not merely the final balance. Did the pilot have enough cash to fill the hold on every leg? If so, did wages change which circuit paid more per game day?

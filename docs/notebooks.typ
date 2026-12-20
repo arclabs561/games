@@ -254,12 +254,12 @@ Square the six differences and add them up.
 
 No other set of stats comes this close among the 705 in the first six generations.
 
-*Which one should a map put first?*
+Both Pokémon are equally close. How should we score a map that puts one first?
 
 #next(5, "How good is a perfect copy?")
-*Either.* Flip a coin to pick Squirtle or Chikorita. Now copy all six stats exactly and flip again. How often do the names agree?
+Flip a coin to choose Squirtle or Chikorita. Make an exact copy of all six stats and flip again. The two names agree only half the time.
 
-*Half the time.* The notebook’s precision score breaks ties independently. Ask instead whether each pick is a nearest neighbor and both copies score *100%*.
+The notebook’s precision score breaks ties independently. Ask instead whether each pick is a nearest neighbor and both copies score *100%*.
 
 #let neighbors = (
   ("Swirlix", -1.670, -0.079, 247),

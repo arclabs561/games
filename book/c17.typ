@@ -6,9 +6,9 @@
 
 Pokémon are creatures that battle using moves. Each move has a type, such as Fire or Water. Each creature has one or two types of its own.
 
-The type chart changes how much a hit hurts. Water against Fire does double damage. Fire against Water does half. A double-damage hit is called *super-effective*.
+The type chart changes how much a hit hurts. Water against Fire does double damage. Fire against Water does half. A hit that does more than normal damage is *super-effective*.
 
-Could a few attack types cover every defender’s weakness? This is a chart puzzle: we have not assigned legal moves to a team. Start with single types. These seven make a useful test.
+Try to hit every single type super-effectively. We’re using the Generation 6 chart, without abilities. Start with seven defenders.
 
 #table(columns:(1fr,1.65fr), inset:(x:3pt,y:3pt),
   [Defender], [Its weaknesses], rule,
@@ -30,7 +30,7 @@ Fighting, Ground, Electric, Dark, Flying, Ice and Poison work against all 18 sin
 
 Against a two-type creature, multiply the two chart entries. Ice hits Ground for double damage, but Water halves it again. Against Water/Ground, that makes $2 times 0.5 = 1$. Electric does nothing to Ground. None of our seven attacks hits this pair super-effectively.
 
-Let’s include all 171 possible typings, the 18 singles and 153 pairs. The same proof now has ten rows.
+Try Dark, Electric, Fairy, Fire, Flying, Grass, Ground, Ice and Steel. These nine hit a weakness of every one of the 153 pairs. Only one single type escapes them. Which one?
 
 #table(columns:(1.15fr,1.35fr), inset:(x:3pt,y:2.5pt),
  [Defender], [Its weaknesses], rule,
@@ -45,11 +45,11 @@ Let’s include all 171 possible typings, the 18 singles and 153 pairs. The same
  [Water/Flying], [Electric, Rock],
  [Water/Grass], [Bug, Flying, Poison], rule)
 
-Again, no shared weakness. We need at least ten attacks. The first six are forced. Choosing one from each remaining row leaves $2 times 2 times 2 times 3 = 24$ possibilities.
+*Plain Normal.* Every pairing with Normal has a weakness on our list. Normal by itself needs Fighting.
 
-Checking the whole chart leaves *nine that work*. One adds Ghost, Water, Rock and Poison to the forced six. So ten is enough, too.
+Add Fighting and we cover all 171 typings. Could a different nine have worked? The ten rows above share no weakness, so ten is the minimum.
 
-#caption[This uses the Generation 6 chart and every theoretical typing. Abilities and other battle rules are left out. A weakness here means a multiplier above 1, including quadruple damage.]
+#caption[We have chosen types of attacks. We haven’t shown that a particular team can learn the moves.]
 
 #turn(title: "Now take the hits")
 
@@ -81,7 +81,7 @@ After eight rounds of the 18 attacks, Steel/Fairy has saved eight quarters of a 
 
 They tie on hit 145. Add another Ground hit and Steel/Flying wins.
 
-Could a third typing slip past them? Every other candidate starts at 114 points or more after eight rounds. More attacks cannot subtract damage. Steel/Flying stays at 108, however many extra Ground hits we add. Nobody else can catch it.
+Could another typing do better? Every other candidate has taken at least 114 points after eight rounds. Extra attacks can’t undo that damage. Steel/Flying stays at 108 however many Ground hits we add.
 
 We can say exactly where the winner changes. If $x$ is the number of extra Ground hits per round, the totals are
 
@@ -89,4 +89,4 @@ $ 13.25 + 2x quad "and" quad 13.50. $
 
 They meet at $x = 0.125$. Below that, Steel/Fairy wins. Above it, Steel/Flying wins.
 
-The chart stayed fixed; our attack mix changed. In battle, an opponent chooses moves. Smogon’s #link("https://www.smogon.com/smog/issue40/identifying-threats")[threatlist guide] warns that a Fighting-type carrying Knock Off can punish a Psychic or Ghost answer. Abilities matter too: Levitate can make an otherwise vulnerable target immune to Ground attacks. Before choosing a defender, check its actual opponent’s moves and its own ability. Our sums answer a narrower question.
+The chart stayed fixed. We changed how often Ground hits. In battle, an opponent chooses moves. Smogon’s #link("https://www.smogon.com/smog/issue40/identifying-threats")[threatlist guide] warns that a Fighting-type carrying Knock Off can punish a Psychic or Ghost answer. The ability Levitate can make an otherwise vulnerable target immune to Ground attacks. Which moves does your opponent actually have?

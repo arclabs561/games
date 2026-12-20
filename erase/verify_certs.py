@@ -46,7 +46,8 @@ def check(m, cert):
     used, available = Counter(leaves), Counter(m)
     if cert["uses"] == "all" and used == available:
         return
-    if cert["uses"] == "subset" and m == (1, 6, 6, 7, 7, 7, 7) and used < available:
+    exceptional = m == (1, 6, 6, 7, 7, 7, 7)
+    if exceptional and cert["uses"] == "subset" and used < available:
         return
     raise ValueError(f"wrong cards or use mode: {m}")
 

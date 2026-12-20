@@ -20,7 +20,7 @@ The blue 5 is in one of the two places you can’t see. It’s your turn. Can yo
 
 Say “five” and point to my white 5. Only two fives remain, and both are playable. I don’t even have to know which color you marked.
 
-You’ve also done something harder to spot. The last card is still in the deck, and now it’s my turn. I can see your hand.
+The last card is still in the deck. Now it’s my turn, and I can see your hand.
 
 #section("If I see the blue 5")
 I say “five” and point to it. You play it and draw the last card. I play my marked five. That’s 25.
@@ -28,7 +28,7 @@ I say “five” and point to it. You play it and draw the last card. I play my 
 #section("If I don’t")
 I play my marked five and draw the last card. It has to be the blue 5. You can see it now. On your last turn you tell me “five.” On mine I play it.
 
-#section("How much did that pause buy?")
+#section("What if you discard instead?")
 In a constructed game history, discarding here leaves a final guess. You know exactly *which* five cards you hold. But all $5! = 120$ orders fit your entire history, and only one slot wins.
 
-Replaying those 120 deals from this earlier turn, the first clue saves them all. This proves a possible trap, not how often teams fall into it.
+Play from the same turn again and give the clue. We score 25 in all 120 orders. These are permutations of one deal, so we still don’t know how often this situation arises.

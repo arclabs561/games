@@ -6,17 +6,15 @@
 
 Shake sixteen letter dice into a square. Find words by walking between neighboring dice, including diagonally. You may use each die only once per word. Write down as many words as you can before time runs out.
 
-The New Boggle dice can spell CUP on one shake and CAKE on another. Could they ever spell CUPCAKE? Suppose we let ourselves turn every die and arrange the whole board by hand.
+Try this board made with the New Boggle dice. Find CUP, then CAKE. Now try to read them as one word, without lifting your finger.
 
-#align(center)[#table(columns:2,align:left,inset:(x:12pt,y:3.2pt),
-[CUP],[CAKE],rule,
-[C #text(fill:sea,weight:"bold")[C]IMOTU],[C A#text(fill:sea,weight:"bold")[C]HOPS],
-[U EEINS#text(fill:sea,weight:"bold")[U]],[A #text(fill:sea,weight:"bold")[A]AEEGN],
-[P AFFK#text(fill:sea,weight:"bold")[P]S],[K AFF#text(fill:sea,weight:"bold")[K]PS],
-[],[E #text(fill:sea,weight:"bold")[E]EGHNW])]
-#caption[Each group of six letters is one die. Follow either column down to see which face we use.]
+#let roll = "DUPEACTSLAKETEAS"
+#align(center)[#grid(columns:4, gutter:3pt, ..roll.clusters().map(ch => tile(ch, w:29pt, h:27pt)))]
+#caption[Start on the C. Go up to U and right to P. From there it’s one diagonal step back to C.]
 
-There are two dice with C, so even the repeated letter looks possible. The difficulty appears when we try to reserve dice for several letters at once.
+Every step works. Only the return to C is illegal. That spoils CUPCAKE on this board, but two of the sixteen dice have a C.
+
+#ask[Could you spell CUPCAKE if you could turn and arrange every die by hand?]
 
 #turn(title:"Four letters, three dice")
 Only these three dice have any of C, P or K. The table shows which of those letters each die can supply.
@@ -27,7 +25,7 @@ Only these three dice have any of C, P or K. The table shows which of those lett
 [CIMOTU],[●],[],[],
 [AFFKPS],[],[●],[●])]
 
-Both Cs are forced. They take ACHOPS and CIMOTU. Now P and K are fighting over AFFKPS. CUPCAKE needs four letters from three dice.
+Both Cs are forced. They take ACHOPS and CIMOTU, leaving only AFFKPS for P and K. There’s one die too few. On *any* board with both CUP and CAKE, the words must share their C.
 
 Remove any one of C, C, P and K, and the remaining three fit. Checking the letters individually would miss the shortage.
 
@@ -63,6 +61,6 @@ The identical averages have a reason. Fix a three-square path. Whenever it reads
 
 That argument counts a board once for every path on it. A player counts each word once. The two questions give different rankings.
 
-Found TEA? Check whether its T and A touch, including diagonally. If they do, those dice also spell EAT and ATE. If not, look for other copies of the letters. Board probabilities alone cannot tell you which words are worth practicing.
+Go back to the first board. TEA runs along the bottom. Its T and A are too far apart to make EAT or ATE with those same dice. Can you find a different A that gives you all three?
 
 #caption[The #link("https://github.com/arclabs561/games/tree/main/boggle")[Boggle notebook] computes probabilities from the dice. The four-square example isolates the same counting distinction so we can see it without a program.]

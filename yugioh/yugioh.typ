@@ -6,9 +6,9 @@ A Rescue Rabbit, a Gene-Warped Warwolf, Pot of Desires, and two irrelevant cards
 
 Instead, activate Pot first. Suppose that its ten-card cost banishes only irrelevant cards and you draw a Warwolf and another irrelevant card. Nothing essential was banished. Yet Rabbit can no longer summon a pair of Warwolves, because only one remains in the deck. Having two Warwolves in hand does not help when there is only one Normal Summon.
 
-This paper studies that small failure carefully. The goal is two face-up Level 4 monsters before the End Phase, not victory in a duel. In a specified forty-card deck, an exact count gives a 21.734% success rate for always playing Pot first. Choosing whether to play it from the opening hand raises that to 24.304%. Against one known Ash Blossom & Joyous Spring, the best guaranteed probability falls to 12.779%. An opponent who is shown the opening hand can reduce it further, to 7.400%.
+The goal is two face-up Level 4 monsters before the End Phase, not victory in a duel. In a specified forty-card deck, an exact count gives a 21.734% success rate for always playing Pot first. Choosing whether to play it from the opening hand raises that to 24.304%. Against one known Ash Blossom & Joyous Spring, the best guaranteed probability falls to 12.779%. An opponent who is shown the opening hand can reduce it further, to 7.400%.
 
-The first sections need only counting and card rules. The later sections explain the probability model, prove the policy claims, and distinguish an opponent's legal information from a solver's knowledge. All percentages in the main comparison condition on Pot being in the opening five.
+All percentages in the main comparison condition on Pot being in the opening five.
 
 = A small deck with a precise goal
 
@@ -209,4 +209,4 @@ The recorded rates before Pot and after Pot are 12334/82251 and 236361/1087541. 
 
 *Answer.* It fails before Pot because only one Warwolf remains in the deck. After drawing Goblindbergh, Normal Summon it and use its effect to summon Rabbit or a Warwolf from the hand. The draw rescues the hand through a different route. Drawing a third Warwolf instead would not do so. The useful distinction is an available action, not the number of monsters held.
 
-An open extension is to replace the known Ash with a probability that the opponent holds it. The player's choice must then account for both the chance of interruption and what passing or responding reveals. The present theorem does not establish a policy for that extension. Nor does it optimize damage, Extra Deck use, future turns, or duel wins. It establishes a smaller result completely enough to expose a general modeling error. Draw order changes resources, and private information changes which decisions an opponent is allowed to make.
+An open extension is to replace the known Ash with a probability that the opponent holds it. The player's choice must then account for both the chance of interruption and what passing or responding reveals. The present theorem does not establish a policy for that extension. Nor does it optimize damage, Extra Deck use, future turns, or duel wins. Ash can stop Rabbit or Pot. The opponent must choose before seeing which other cards we hold.

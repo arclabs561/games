@@ -8,7 +8,7 @@ Start with a constructed position. Both teams have four words left. A safe clue 
 
 Now give both teams five words instead. Nothing about either clue changes. The safe clue wins and the risky clue still wins with probability $3/4$. A score that rewards our words and penalizes theirs cannot notice this reversal unless it also represents the race.
 
-This paper develops an exact model of a turn, proves two useful decision rules, and then separates their conclusions from the evidence about model partners and human guesses. The exact calculations describe a specified listener. Whether that listener describes your teammate is an empirical question.
+We can calculate the odds of each outcome once we specify how the listener chooses words. How well does that model predict your teammate’s guesses?
 
 = The game and the modeled turn
 
@@ -20,7 +20,7 @@ The experiments also distinguish a mechanical clue filter from printed legality.
 
 For a concrete board, consider the recorded clue *planetary, three*. EARTH, MOON, BALL, CAMERA, and ROSE are team words. COFFEE is the assassin. These six words do not determine the answer. Nineteen other cards compete for attention. The #link("https://github.com/arclabs561/games/blob/main/codenames/results/diagnostics/cases/c10-015.md")[recorded diagnostic case] supplies the full board.
 
-The potion listener expects to find 1.87 team words with *planetary, two* and 2.25 with *planetary, three*. The assassin probability rises from 1.0% to 5.5%. With an assassin cost of nine points, that increase alone costs about $9 times 0.045 = 0.405$ points. The extra 0.38 expected team words does not pay that bill. These are rounded outputs of a model on one selected board, not frequencies measured from human play.
+The potion listener expects to find 1.87 team words with *planetary, two* and 2.25 with *planetary, three*. The assassin probability rises from 1.0% to 5.5%. With an assassin cost of nine points, that increase alone costs about $9 times 0.045 = 0.405$ points. The expected gain of 0.38 team words falls short of that cost. These are rounded outputs of a model on one selected board, not frequencies measured from human play.
 
 = Calculating a turn exactly
 
@@ -188,4 +188,4 @@ The empirical quantities above are transcribed from retained reports, whose #lin
 
 *Exercise.* In the three-equal-team-word example, change the assassin cost from one to two. The increments become $1/4$, zero, and $-1/4$. Check them from the conditional formula and find both best counts. This tests the tie convention in the monotonicity proposition.
 
-*Open empirical question.* With human partners and printed-rule-legal clues, which policy wins more complete games, self-play training, population training, or the one-word rule? A useful comparison would assign the same board conditions across policies, separate players between training and evaluation, and treat repeated games by a player as related observations. It would report both turn outcomes and complete-game wins. That experiment would connect the exact decision mathematics to the person across the table.
+*Open empirical question.* With human partners and printed-rule-legal clues, which policy wins more complete games, self-play training, population training, or the one-word rule? A useful comparison would assign the same board conditions across policies, separate players between training and evaluation, and treat repeated games by a player as related observations. It would report both turn outcomes and complete-game wins.

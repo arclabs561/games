@@ -45,6 +45,13 @@ def test_classroom_deal_and_changed_arithmetic():
     assert sorted(leaves) == list(hand)
 
 
+def test_four_cards_face_down():
+    hand = (0, 2, 3, 3, 3, 3, 8)
+    center = (6, 6, 6, 6)
+    assert printed_check.left(hand, center, "hand") == search(hand, center) == 5
+    assert 10 in finals(hand)
+
+
 def test_pair_rule_against_exhaustive_moves():
     for x, y, a, b in product(range(5), repeat=4):
         assert optimal(x, y, a, b) == exhaustive_best(x, y, a, b)

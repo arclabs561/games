@@ -98,7 +98,7 @@ In *Tenzi* the first player to get ten dice alike wins. How many turns does that
 
 #shared(readme, "rules")
 
-Switching takes #fix(S.switching.mean, 3) rolls on average. Keeping the first face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. Can you finish sooner on average and score worse in a race? See @sec-checkrace.
+Switching takes #fix(S.switching.mean, 3) rolls on average. Keeping the first face takes #fix(S.at("fixed face").mean, 3). The saving is only #fix(S.at("fixed face").mean - S.switching.mean, 3) rolls per game. An extra #pct(S.at("fixed face").mean / S.switching.mean - 1, 2) in time per roll cancels it. In @sec-checkrace the fastest rule on average scores below half against a player who never checks, on a clock with constant roll times.
 
 Call the number of dice showing the chosen face the *matched* count, $m$. To understand the small saving, we need the distribution of the number of turns.
 

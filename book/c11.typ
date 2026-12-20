@@ -6,15 +6,15 @@
 
 You and a friend each win a blitz game on Lichess. You both started at 1500 and gained 30 points. One screen shows *1530?* and the other *1530*. How can the site be more certain about one of you?
 
-Blitz is chess on a short clock. The site uses the rating to estimate your playing strength. A second number, the *rating deviation*, measures uncertainty about that estimate. A deviation of at least 110 earns the question mark. That mark can even come back while you’re asleep.
+Blitz is chess on a short clock. The site uses the rating to estimate your playing strength. A second number, the *rating deviation*, measures uncertainty about that estimate. A deviation of at least 110 earns the question mark. If you’re just under the cutoff, the mark can come back while you sleep.
 
 Suppose both winners played White against opponents rated 1500. White moves first, and the system allows White a small advantage. Everything so far looks the same. But how well does it know the opponents?
 
-#ask[Before looking below, decide which result should teach the system more. A win against a well-established 1500, or a win against someone whose 1500 is still uncertain?]
+#ask[Which win tells you more about the winner’s strength? One against a well-established 1500, or one against someone whose 1500 is still uncertain?]
 
 The second opponent might be much weaker or stronger than the number suggests. A result against that opponent gives a less definite reference point. The winner's rating change alone cannot recover the missing information.
 
-#turn(title: "What the 30 points conceal")
+#turn(title: "Two wins worth 30 points")
 
 Work the update backward from an *exact* 30-point blitz gain. The inferred deviation depends on the opponent and the winner’s color.
 

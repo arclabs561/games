@@ -276,14 +276,14 @@
 // ---------- title ----------
 #context if target() == "html" {
   html.elem("h1")[Can You Always Make Ten?]
-  html.elem("p", attrs: (class: "subtitle"))[A card-game mystery: silent cards, a wastebasket, and one deal in #fmt(R.deals.one_in)]
+  html.elem("p", attrs: (class: "subtitle"))[The game of Erase]
   html.elem("p", attrs: (class: "date"))[November 2026]
 } else [
   #align(center)[
     #set par(justify: false)
     #text(size: 21pt, weight: "bold")[Can You Always Make Ten?]
     #v(2pt)
-    #text(size: 11.5pt, style: "italic")[A card-game mystery: silent cards, a wastebasket, and one deal in #fmt(R.deals.one_in)]
+    #text(size: 11.5pt, style: "italic")[The game of Erase]
     #v(4pt)
     #text(size: 9.5pt, fill: luma(90))[November 2026]
   ]
@@ -327,8 +327,6 @@ With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On t
 
 = The answer at a glance
 
-#epigraph[Never tell me the odds!][Han Solo, in _The Empire Strikes Back_]
-
 How often does a deal leave you stuck? @tab-readings compares readings of “more than 2 cards.” Each group can use one center card at most unless the row says “no limit.”
 
 #figure(
@@ -360,8 +358,6 @@ Allow division and any number of center cards and every deal clears. With additi
 How rare is one deal in #fmt(R.deals.one_in)? If you dealt yourself a hand every minute, day and night, you would wait about twenty weeks, on average, to see a stuck one.
 
 = A hand you cannot erase <sec-stuck>
-
-#epigraph[“I can't do either!” said Pooh. “Oh, help _and_ bother!”][A. A. Milne, _Winnie-the-Pooh_, stuck in Rabbit's front door]
 
 #block(breakable: false)[
   #align(center, deal((4, 4, 4, 4, 8, 8, 8), (3, 7, 8, 9)))
@@ -483,8 +479,6 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 
 = More puzzles <sec-puzzles>
 
-#epigraph[Looks like we've got another mystery on our hands.][Fred, in _Scooby-Doo_]
-
 These puzzles need more than one arithmetic operation. You can combine two cards, then combine their result with another card. Use $+$, $-$ and $times$ only, not $div$. The answers are in @app-answers; a computer checked each one.
 
 #puzzle[
@@ -530,8 +524,6 @@ Only the second idea needs a 0 card. In a deck of cards 1 to 10 it drops out, an
 
 
 = The model <sec-model>
-
-#epigraph[Simon says touch your nose. Now touch your toes. Aha! I didn't say “Simon says.”][playground game]
 
 To prove things we need the game in precise terms.
 
@@ -588,7 +580,7 @@ Dead deals are stuck. @thm-single shows that the converse also holds: every stuc
 
 The proof of @prop-dead looked only at remainders mod 4. Here is the same idea for any modulus.
 
-#mnote(inline: true)[On the four-hour clock, 4 and 8 land on 0. They make no sound.]Fix a modulus $m >= 2$, the number of hours on the clock of @fig-clock. A card is _silent_ if $m$ divides its value and _loud_ otherwise. Mod $m$, a silent card sits at 0, so it behaves like a zero.
+#mnote(inline: true)[On the four-hour clock, 4 and 8 land on 0.]Fix a modulus $m >= 2$, the number of hours on the clock of @fig-clock. A card is _silent_ if $m$ divides its value and _loud_ otherwise. Mod $m$, a silent card sits at 0, so it behaves like a zero.
 
 #lemma(title: [one loud card])[
   Let $m >= 2$, and suppose that every element of $M$ is silent, that is, divisible by $m$, except possibly one element $x$. Then every value in $V(M)$ is congruent mod $m$ to $x$, to $-x$ or to 0.
@@ -757,11 +749,17 @@ Taking cards away keeps a multiset in its family, and so does adding a 0. Nonzer
 
 *Why one loud card is so weak.* Because each card is used once, an expression is _affine_ in each card, which means that its value has the form $A x + B$, where $A$ and $B$ are built from the other cards. Computer scientists call such expressions #link("https://www.sciencedirect.com/science/article/pii/S0304397517307478")[read-once formulas]. If every other card is silent, then $B equiv 0$, and $A$ is $plus.minus 1$ if nothing multiplied $x$, or congruent to 0 if something did. So the value is congruent to $plus.minus x$ or 0. This gives a second proof of @lem-one.
 
-= A zero is a wastebasket <sec-waste>
+= Four cards face down <sec-waste>
 
-#epigraph[I was made for soup, salad, maybe chili, and then the trash.][Forky, in _Toy Story 4_]
+#tryit[In the arithmetic-group variant, allow $+$, $times$ and brackets. I deal you seven cards. You turn over a 2, an 8 and a 0. Would you like to see the other four? Can you use all seven cards exactly once to make 10 without looking?]
 
-#mnote(inline: true)[0 times a million is still 0. That is the whole trick.]The congruence test misses #pct(missed, R.deals.stuck) of stuck deals. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8. All of these deals have a 0 in the hand, in fact at least two, and a real zero can do something no remainder can: it throws cards away.
+Call the four hidden cards $a$, $b$, $c$ and $d$. Whatever they are,
+$ 2 + 8 + 0 times (a + b + c + d) = 10. $
+The zero gives us a _wastebasket_. Every card in the hand appears once. We haven't touched the center.
+
+Play the same hand with pairs alone. Turn over four threes. The center holds four sixes. Erase the 2 and the 8. Where will you find a 7 for even one of those threes? The zero needs a 10, too. All five cards stay.
+
+With multiplication back in play, why would a hand with a zero ever get stuck? Every stuck deal the congruence test misses (#pct(missed, R.deals.stuck) of all stuck deals) has at least two zeros in the hand. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8.
 
 #tryit[Using some of the cards 1, 6, 7 and 7, each at most once, and $+$, $-$ and $times$, get as close to 10 as you can.]
 
@@ -847,8 +845,6 @@ The proof for the hand with three 1s and four 0s borrows a classic argument.
 ]
 
 = Reducing large hands to seven cards <sec-big>
-
-#epigraph[Many hands make light work.][proverb]
 
 Without a zero card, unused cards are harder to absorb. Two equal cards make a homemade 0, $x - x$. Two cards that differ by 1 make a homemade 1, which multiplies an expression without changing it. In the sheet’s example, $5 - 5$ absorbs the three cards left after $4 + 6$:
 
@@ -1107,8 +1103,6 @@ Ten has the most common threshold, eight. Among the first thirty, the only targe
 
 = Relatives <sec-relatives>
 
-#epigraph[Ohana means family. Family means nobody gets left behind or forgotten.][Lilo, in _Lilo & Stitch_]
-
 Erase with full arithmetic belongs to a well-studied family of puzzles, in which you make a target from given numbers, using each once.
 
 #figure(
@@ -1127,7 +1121,7 @@ Erase with full arithmetic belongs to a well-studied family of puzzles, in which
   ),
 )
 
-Erase is far kinder than these because it gives you seven cards, a free choice of how to group them, and center cards that never run out. The others demand a single expression, and all but Countdown must use every number.
+In Erase you have seven cards, a free choice of how to group them, and center cards that never run out. The others demand a single expression, and all but Countdown must use every number.
 
 *Two counts reproduced.* The search behind this note also recomputes two rows of the table. In the 24 game, four cards from 1 to 13, with repeats, give $binom(16, 4) = #fmt(R.twenty_four.hands)$ hands, to be combined with $+$, $-$, $times$ and $div$ and any brackets, each card used once. @tab-24 gives the exact counts under three rules for division, each checked against a brute-force listing of every order, operator and bracketing. The #fmt(R.twenty_four.make.fraction) matches the count given by #link("https://www.4nums.com/24_game/facts/")[4nums.com] and #link("https://gottfriedville.net/games/24/index.shtml")[gottfriedville.net], and #dec4(R.twenty_four.deck_chance.fraction) matches the chance on 4nums.com. Restricted to cards 1 to 9 and 1 to 10, the same search gives #R.twenty_four.up_to_9.at(0) of #R.twenty_four.up_to_9.at(1) and #R.twenty_four.up_to_10.at(0) of #R.twenty_four.up_to_10.at(1), as #link("http://www.boergens.de/make24/trivia/")[boergens.de] and #link("https://www.wheels.org/monkeywrench/?p=636")[monkeywrench] report. The #R.twenty_four.need_fraction.len() hands that make 24 only through a fraction are #R.twenty_four.need_fraction.map(h => box(h.map(str).join(" "))).join(", ", last: " and "), also as #link("https://puzzletip.com/24-game-solver/")[puzzletip.com] reports; for example $8 div (3 - 8 div 3) = 24$. Division adds #(R.twenty_four.make.fraction - R.twenty_four.make.nodiv) hands, and only #R.twenty_four.need_fraction.len() of those need a fraction. Erase's rule is, roughly, the "no division" row with a smaller target, cards from 0 to 10 and groups of any size. Without $div$ every value stays a whole number, which is why remainder arguments can rule hands out.
 
@@ -1160,8 +1154,6 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 #shared(readme, "open")
 
 = How this was checked <sec-check>
-
-#epigraph[They call me the Count because I love to count things!][Count von Count, in _Sesame Street_]
 
 @tab-status distinguishes the hand proofs, finite checks, exhaustive counts and simulations. @fig-map shows which results depend on the finite checks.
 

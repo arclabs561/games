@@ -14,7 +14,7 @@ These add to a hundred. A base of five by eight also works. Its layers hold 40, 
 But the two bases have different gaps between their side lengths, seven and three. Here’s a new puzzle. Lift the limit of a hundred counters. Instead, insist on the *same gap* for both heights.
 
 #ask[Can a four-layer pile and a five-layer pile both flatten into squares when their bases have the same gap? The two squares need not be the same size. Try gaps of zero, one and two before reading on.]
-#turn(title:"A stubborn remainder")
+#turn(title:"Add the two piles")
 Call the gap $d$. A layer with short side $k$ contains a square of $k^2$ counters and $d$ extra columns of $k$ counters each.
 
 #align(center)[#grid(columns:5,gutter:3pt,..range(15).map(i => if calc.rem(i,5) < 3 {circle(radius:4pt,fill:sea)} else {square(size:8pt,fill:rust)}))]
@@ -24,6 +24,6 @@ For four layers the squares contribute $1+4+9+16=30$. Each extra column contribu
 $ A=30+10d, quad B=55+15d. $
 Both are divisible by five. If a square is divisible by five, its side is divisible by five too, so the square is divisible by 25. If both piles were squares, their sum would therefore be divisible by 25.
 
-Yet $A+B=85+25d$, always ten more than a multiple of 25. *No gap can work for both heights.* The small trials concealed an obstruction that holds forever.
+Yet $A+B=85+25d$, always ten more than a multiple of 25. *No gap can work for both heights.*
 
-The height still matters. With seven layers and gap two, the total is $140+2 times 28=196=14^2$. Which heights can rescue a gap that fails at four and five?
+The argument depends on the two heights. Keep the gap at two and use seven layers instead. Now $140+2 times 28=196=14^2$.

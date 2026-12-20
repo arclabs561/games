@@ -15,9 +15,9 @@ Usually you have four free cells. Try a position from deal 5319 with only *one*.
 [Q♦],[J♠ \ 2♣],[3♦])]
 #caption[Only three columns are shown. In the middle column, the two covers the jack. The free cell is empty.]
 
-Sending the three home seems like progress. But the black two could rest on it.
+Send the three home and it stays there. Where will you put the two?
 
-#ask[Which would you try first? Can you uncover the jack and move it onto the queen without occupying the free cell?]
+#ask[Can you uncover the jack and move it onto the queen without occupying the free cell?]
 
 #turn(title:"The three is a temporary shelf")
 
@@ -30,7 +30,7 @@ Keep the three. Move 2♣ onto 3♦, then move the newly exposed J♠ onto Q♦.
 
 Keeping 3♦ permits a checked win in 171 single-card moves from the original deal, including the nine home moves. The line need not be shortest. Earlier in the deal we could have sent 3♦ home and kept 4♥ for 3♣ instead.
 
-The fragments show the local move; the whole deal determines the outcome. Send all ten home instead, and the game is lost. Exhaustive search finds just 20 reachable positions. A separate checker verifies that every legal move stays in this set and none is a win. The club ace never reaches home.
+What if you had sent all ten home? In this deal you could never finish. Exhaustive search finds just 20 reachable positions. A separate checker verifies that every legal move stays in this set and none is a win. The club ace never reaches home.
 
 How long should we keep a red three around?
 

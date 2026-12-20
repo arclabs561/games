@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from fractions import Fraction
 from itertools import combinations, product
 from math import fsum
 
@@ -107,6 +108,16 @@ def test_visible_score_changes_the_unique_best_keep_and_ties_change_it_back():
         outcomes[held] = scores
     assert len(outcomes) == 10
     assert outcomes[(6,)][253] == 104
+    # Even full tie credit leaves each other keep below the four ones' floor.
+    others = {
+        keep: Fraction(sum(n for s, n in counts.items() if s >= 253), counts.total())
+        for keep, counts in outcomes.items()
+        if keep not in ((6,), (1, 1, 1, 1))
+    }
+    assert max(others.values()) == others[()] == Fraction(766, 7776) < Fraction(1, 6)
+    six = outcomes[(6,)]
+    wins = sum(n for s, n in six.items() if s > 253)
+    assert (wins + Fraction(5, 52) * six[253]) / six.total() == Fraction(1, 6)
     readme = (field.OUT.parents[1] / "README.md").read_text()
     for t, credit, expected in [
         (252, 0, (6,)),
