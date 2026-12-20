@@ -20,6 +20,30 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def verify_opening_piles(page):
+    """Require the worked example, drawing and caption together on the first leaf."""
+    parts = []
+    operators = []
+
+    def before(op, *_):
+        # The pinned Typst renderer paints each shaded ball as four cubic arcs.
+        # Plain text extraction alone would accept a caption with no illustration.
+        operators.append(op)
+        if operators[-7:] == [b"m", b"c", b"c", b"c", b"c", b"h", b"B"]:
+            parts.append("\x00")
+
+    page.extract_text(
+        visitor_operand_before=before, visitor_text=lambda text, *_: parts.append(text)
+    )
+    text = "".join("".join(parts).split())
+    example = "1+4+9+16=30balls,betweenthesquares25and36."
+    caption = "Figure1:Asquarepileoffourlayers(30balls)"
+    require(
+        example + "\x00" * (30 + 20) + caption in text,
+        "Cannonballs page 1 must show both piles immediately after the four-layer calculation",
+    )
+
+
 def destination(reader, annotation):
     action = annotation.get("/A", {})
     dest = annotation["/Dest"] if "/Dest" in annotation else None
@@ -205,6 +229,8 @@ def verify_edition(reader, info, catalog, edition, repo):
         slug = row["slug"]
         directory = repo / slug / "paper" if slug == "erase" else repo / slug
         original = PdfReader(directory / (slug + ("-phone" if edition == "Phone" else "") + ".pdf"))
+        if slug == "cannonballs":
+            verify_opening_piles(original.pages[0])
         stop = paper_starts[i + 1] if i < 17 else count + 1
         require(stop - start == (len(original.pages) + step - 1) // step, f"Paper coverage: {slug}")
         source_ids = page_ids(original)

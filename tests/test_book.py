@@ -5,8 +5,26 @@ import xml.etree.ElementTree as ET
 from dataclasses import replace
 
 import pytest
+from pypdf import PdfReader
+from pypdf.generic import DecodedStreamObject, NameObject
 
 from book.catalog import ROOT, catalog, check_cases, source, validate
+from book.verify import verify_opening_piles
+
+
+@pytest.mark.parametrize("suffix", ["", "-phone"])
+def test_first_pile_is_visible_with_the_example_even_if_caption_survives(suffix):
+    path = ROOT / "cannonballs" / f"cannonballs{suffix}.pdf"
+    page = PdfReader(path).pages[0]
+    verify_opening_piles(page)
+    stream = page.get_contents()
+    assert stream is not None
+    hidden = DecodedStreamObject()
+    hidden.set_data(stream.get_data().replace(b"h\nB\nQ", b"h\nn\nQ"))
+    page[NameObject("/Contents")] = hidden
+    assert "A square pile of four layers" in page.extract_text()
+    with pytest.raises(ValueError, match="both piles immediately"):
+        verify_opening_piles(page)
 
 
 def test_every_study_has_two_standalone_editions_and_a_chapter():

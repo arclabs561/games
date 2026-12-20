@@ -207,11 +207,9 @@
 
 #v(4pt)
 
-Cannonballs used to be stored in piles. A *square pile* has one ball on top, four under it, then nine, and so on: each layer is a square, one ball wider than the layer above. A pile of 24 layers holds 4,900 balls, and 4,900 balls can also be laid out flat as a square, 70 by 70. No other square pile can do this, except the pile of one ball. This was guessed in 1875 and proved in 1918.
+Cannonballs used to be stored in piles. A *square pile* has one ball on top, four under it, then nine, and so on: each layer is a square, one ball wider than the layer above.
 
 Four layers give $1 + 4 + 9 + 16 = 30$ balls, between the squares 25 and 36.
-
-The pictures and puzzles lead up to Watson’s question. For the algebra that reduces it to two infinite searches, continue at @sec-why-24. For another question you can answer by counting, try the touching balls in @sec-touch. Puzzle answers are in @app-answers.
 
 #figure(
   {
@@ -223,6 +221,12 @@ The pictures and puzzles lead up to Watson’s question. For the algebra that re
   alt: "Two piles of shaded balls: a square pile of four layers, with a square base of 16 and one ball on top, and a tetrahedral pile of four layers, with a triangular base of 10 and one ball on top.",
   caption: [A square pile of four layers (30 balls) and a tetrahedral pile of four layers (20 balls). Every ball above the bottom rests in a hollow between balls of the layer below.],
 ) <fig-two-piles>
+
+A pile of 24 layers holds 4,900 balls, and 4,900 balls can also be laid out flat as a square, 70 by 70. No other square pile can do this, except the pile of one ball. This was guessed in 1875 and proved in 1918.
+
+#block(breakable: false)[
+The pictures and puzzles lead up to Watson’s question. For the algebra that reduces it to two infinite searches, continue at @sec-why-24. For another question you can answer by counting, try the touching balls in @sec-touch. Puzzle answers are in @app-answers.
+]
 
 = Balls on the ground <sec-flat>
 
