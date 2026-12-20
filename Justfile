@@ -71,6 +71,11 @@ ci: check fmt-check typecheck test notebooks
 review-pages +args:
     uv run --locked --group tools python -m tools.review_pages "$@"
 
+# Sample independent readings of the same pages and check their findings together.
+[positional-arguments]
+review-samples +args:
+    uv run --locked --group tools python -m tools.review_samples "$@"
+
 # Freeze goals and compare candidate pages against the retained best.
 [positional-arguments]
 review-pass +args:

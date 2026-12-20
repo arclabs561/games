@@ -28,6 +28,62 @@ usage and failures. Quotes must match the supplied text. Check the inference
 yourself. Repeating a live run in the same directory reuses valid judgments
 for unchanged inputs. The review never edits a chapter or votes to retain it.
 
+## Sample diagnostics
+
+Can a new reader trace CUP on the first board? These commands sample the
+same four Boggle pages. Run them from the checkout. They need Python 3.12+,
+uv, just and Poppler.
+
+```sh
+just review-samples book/Games-Phone.pdf --pages 3-6 --samples 4 --jobs 3 \
+  --out .state/boggle-samples
+just review-samples book/Games-Phone.pdf --pages 3-6 --samples 4 --jobs 3 \
+  --out .state/boggle-samples --live
+```
+
+The first command writes a local `plan.json` with the page selection and
+an upper bound on calls. Only `--live` sends the selected page images,
+extracted text, skill guidance and reader goal to the provider. The default
+uses Codex through Pydantic AI. You can select a native OpenRouter model
+with `--model openrouter:VENDOR/MODEL`. The CLI adapter cannot place a
+variable request after the images, so this command uses the native adapters.
+
+The first reading of a batch gives the provider a chance to cache the
+prefix. The remaining reads run in parallel, up to `--jobs` at once.
+Each sees the same instructions, text and images. Only the final reading
+ID changes. No reader sees another answer. Codex gets a stable cache key.
+OpenRouter gets a cache breakpoint on routes that support one. Look for
+`cache_read_tokens` in each reading’s usage to see what the provider reused.
+
+Each reading can list up to `--limit` problems (default eight) or none.
+When a batch has findings, one more call checks them against the pages.
+The checker sees each exact duplicate once, with the reading numbers
+removed. It groups paraphrases on the same page and keeps separate problems
+at the same location apart. Every finding must belong to exactly one group.
+The checker can mark a group supported, uncertain or refuted.
+
+Read `summary.md` for the conclusions and `diagnostics.json` for the original
+evidence and individual fixes. A source such as `2.1` means the first
+finding in reading two of that batch. Support counts one vote per successful
+reading, including empty readings in the denominator. The same model can
+repeat a mistake. Check even a unanimous claim against the rules.
+
+- Add `--reference FILE` to give the checker a UTF-8 excerpt or computed
+  evidence you can share. Changing just that file reuses the readings.
+- Raise `--samples` to extend a run. Use a new `--series` for fresh reads.
+  Keep the same output directory to reuse completed work. Use a separate
+  directory from the page review below.
+- The viewer and pixel limits below apply. The sampler processes batches in
+  order. Use `--batch-size 1` to isolate pages or up to six to share context.
+  Each batch has its own prefix. A changed image, text or goal invalidates
+  the whole batch.
+- Invalid replies get one retry. Failed readings and unresolved grouping
+  give a nonzero exit. After a grouping failure, the raw findings remain
+  available. Rerun to fill the gaps.
+
+Sampling leaves the source and revision history alone. Use the comparison
+below to decide whether a proposed fix helped.
+
 ## Compare both editions
 
 Use Python 3.12 or later, uv, just, and Poppler’s `pdfinfo` and `pdftoppm`.

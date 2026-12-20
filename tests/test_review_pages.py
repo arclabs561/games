@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from pypdf import PdfReader
 
 from tools import review_pages
 
@@ -109,7 +110,7 @@ def test_parallel_coverage_cache_and_model_invalidation(invoke, agent):
     document = report["documents"][0]
     assert (document["pdf"], document["total_pages"], document["selected_pages"]) == (
         str(PDF),
-        24,
+        len(PdfReader(PDF).pages),
         [1, 3],
     )
     assert [(r["reviewer"], r["pages"]) for r in report["reviews"]] == [
@@ -222,12 +223,12 @@ def test_mixed_pdf_auto_viewers(invoke, agent):
     code, report, summary = invoke(pdfs=(PDF, phone))
     assert code == 0 and report["complete"]
     assert [(doc["viewer"]["mode"], doc["total_pages"]) for doc in report["documents"]] == [
-        ("desktop", 24),
-        ("phone", 44),
+        ("desktop", len(PdfReader(PDF).pages)),
+        ("phone", len(PdfReader(phone).pages)),
     ]
     assert len(calls) == 6 and len(report["reviews"]) == 6
-    assert "selected [1, 3] of 44 pages" in summary
-    assert "selected [1, 3] of 24 pages" in summary
+    for doc in report["documents"]:
+        assert f"selected [1, 3] of {doc['total_pages']} pages" in summary
 
 
 def write_two_page_pdf(path, second_width, rotation=0):

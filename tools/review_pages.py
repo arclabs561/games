@@ -285,11 +285,11 @@ def context_units(numbers, reviewer, mode):
         yield [n, n + 1] if paired and n % 2 and n + 1 in selected else [n]
 
 
-def pack(units, areas):
+def pack(units, areas, max_images=6):
     batch, pixels = [], 0
     for unit in units:
         size = sum(areas[n] for n in unit)
-        if batch and (pixels + size > 1_600_000 or len(batch) + len(unit) > 6):
+        if batch and (pixels + size > 1_600_000 or len(batch) + len(unit) > max_images):
             yield batch
             batch, pixels = [], 0
         batch.extend(unit)
@@ -479,6 +479,92 @@ async def collect(tasks, args):
         return await asyncio.gather(*(one(task, agent) for task in tasks))
 
 
+def render_documents(pdfs, page_spec, requested_viewer, out):
+    """Render just the requested pages, sharing the verified PNG cache across reviewers."""
+    renderer_version = run(["pdftoppm", "-v"]).splitlines()[0]
+    documents = []
+    for pdf in dict.fromkeys(path.resolve(strict=True) for path in pdfs):
+        info = run(["pdfinfo", "-box", "-f", "1", "-l", "2147483647", str(pdf)])
+        match = re.search(r"^Pages:\s+(\d+)", info, re.M)
+        if not match:
+            raise ValueError("pdfinfo did not report page count")
+        total = int(match[1])
+        pages = select_pages(page_spec, total)
+        geometry = {page: page_dimensions(info, page) for page in pages}
+        viewer = resolve_viewer(pdf, requested_viewer, page_dimensions(info, 1))
+        documents.append(
+            {
+                "pdf": str(pdf),
+                "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+                "total_pages": total,
+                "selected_pages": pages,
+                "viewer": viewer,
+                "page_dimensions": geometry,
+            }
+        )
+        raster_key = hashlib.sha256(
+            pdf.read_bytes()
+            + json.dumps(
+                [renderer_version, viewer["viewport"], "png-fit-v2"], sort_keys=True
+            ).encode()
+        ).hexdigest()
+        directory = out / "images" / raster_key
+        directory.mkdir(parents=True, exist_ok=True)
+        images = {}
+        for page in pages:
+            prefix = directory / str(page)
+            width, height = viewer["viewport"]
+            shape = geometry[page]
+            if width / shape["width_pt"] <= height / shape["height_pt"]:
+                scale_x, scale_y = width, -1
+            else:
+                scale_x, scale_y = -1, height
+            # Poppler applies axis limits before the page rotation.
+            if shape["rotation"] in (90, 270):
+                scale_x, scale_y = scale_y, scale_x
+            image = prefix.with_suffix(".png")
+            receipt = prefix.with_suffix(".sha256")
+            if not (
+                valid_png(image)
+                and receipt.exists()
+                and receipt.read_bytes() == hashlib.sha256(image.read_bytes()).digest()
+            ):
+                with tempfile.TemporaryDirectory(dir=directory) as folder:
+                    temporary = Path(folder) / "page"
+                    run(
+                        [
+                            "pdftoppm",
+                            "-f",
+                            str(page),
+                            "-l",
+                            str(page),
+                            "-singlefile",
+                            "-scale-to-x",
+                            str(scale_x),
+                            "-scale-to-y",
+                            str(scale_y),
+                            "-png",
+                            str(pdf),
+                            str(temporary),
+                        ]
+                    )
+                    rendered = temporary.with_suffix(".png")
+                    if not valid_png(rendered):
+                        raise ValueError("rasterization produced an invalid PNG")
+                    checksum = hashlib.sha256(rendered.read_bytes()).digest()
+                    os.replace(rendered, image)
+                    atomic_write(receipt, checksum)
+            images[page] = image
+        documents[-1]["images"] = {
+            str(page): {
+                "path": str(image),
+                "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+            }
+            for page, image in images.items()
+        }
+    return documents
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pdfs", nargs="+", type=Path)
@@ -533,88 +619,10 @@ def main():
         "schema_hash": hashlib.sha256(json.dumps(SCHEMA, sort_keys=True).encode()).hexdigest(),
         "prompt_version": "viewer-v1" if args.batch_size else "groups-v1",
     }
-    renderer_version = run(["pdftoppm", "-v"]).splitlines()[0]
-    tasks, documents, hits = [], [], []
-    for pdf in dict.fromkeys(path.resolve(strict=True) for path in args.pdfs):
-        info = run(["pdfinfo", "-box", "-f", "1", "-l", "2147483647", str(pdf)])
-        match = re.search(r"^Pages:\s+(\d+)", info, re.M)
-        if not match:
-            raise ValueError("pdfinfo did not report page count")
-        total = int(match[1])
-        pages = select_pages(args.pages, total)
-        geometry = {page: page_dimensions(info, page) for page in pages}
-        viewer = resolve_viewer(pdf, args.viewer, page_dimensions(info, 1))
-        documents.append(
-            {
-                "pdf": str(pdf),
-                "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
-                "total_pages": total,
-                "selected_pages": pages,
-                "viewer": viewer,
-                "page_dimensions": geometry,
-            }
-        )
-        raster_key = hashlib.sha256(
-            pdf.read_bytes()
-            + json.dumps(
-                [renderer_version, viewer["viewport"], "png-fit-v2"], sort_keys=True
-            ).encode()
-        ).hexdigest()
-        directory = args.out / "images" / raster_key
-        directory.mkdir(parents=True, exist_ok=True)
-        images = {}
-        for page in pages:
-            prefix = directory / str(page)
-            width, height = viewer["viewport"]
-            shape = geometry[page]
-            if width / shape["width_pt"] <= height / shape["height_pt"]:
-                scale_x, scale_y = width, -1
-            else:
-                scale_x, scale_y = -1, height
-            # Poppler applies axis limits before the page rotation.
-            if shape["rotation"] in (90, 270):
-                scale_x, scale_y = scale_y, scale_x
-            image = prefix.with_suffix(".png")
-            receipt = prefix.with_suffix(".sha256")
-            if not (
-                valid_png(image)
-                and receipt.exists()
-                and receipt.read_bytes() == hashlib.sha256(image.read_bytes()).digest()
-            ):
-                with tempfile.TemporaryDirectory(dir=directory) as folder:
-                    temporary = Path(folder) / "page"
-                    run(
-                        [
-                            "pdftoppm",
-                            "-f",
-                            str(page),
-                            "-l",
-                            str(page),
-                            "-singlefile",
-                            "-scale-to-x",
-                            str(scale_x),
-                            "-scale-to-y",
-                            str(scale_y),
-                            "-png",
-                            str(pdf),
-                            str(temporary),
-                        ]
-                    )
-                    rendered = temporary.with_suffix(".png")
-                    if not valid_png(rendered):
-                        raise ValueError("rasterization produced an invalid PNG")
-                    checksum = hashlib.sha256(rendered.read_bytes()).digest()
-                    os.replace(rendered, image)
-                    atomic_write(receipt, checksum)
-            images[page] = image
-        documents[-1]["images"] = {
-            str(page): {
-                "path": str(image),
-                "sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
-            }
-            for page, image in images.items()
-        }
-        scheduled, cached = schedule(documents[-1], args)
+    documents = render_documents(args.pdfs, args.pages, args.viewer, args.out)
+    tasks, hits = [], []
+    for document in documents:
+        scheduled, cached = schedule(document, args)
         tasks.extend(scheduled)
         hits.extend(cached)
     if args.history and not args.dry_run:
@@ -626,6 +634,14 @@ def main():
         )
         return review_history.tracked(tracking, draft, lambda: assess(args, documents, tasks, hits))
     return assess(args, documents, tasks, hits)
+
+
+def verify_inputs(documents):
+    if any(
+        hashlib.sha256(Path(d["pdf"]).read_bytes()).hexdigest() != d["pdf_sha256"]
+        for d in documents
+    ):
+        raise ValueError("a PDF changed during review, rerun against stable inputs")
 
 
 def assess(args, documents, tasks, hits):
@@ -651,11 +667,7 @@ def assess(args, documents, tasks, hits):
         "images": sum(r.get("calls", 0) * len(r["pages"]) for r in reviews),
         "reused": sum(len(r["pages"]) for r in reviews if r["status"] == "cached"),
     }
-    if any(
-        hashlib.sha256(Path(d["pdf"]).read_bytes()).hexdigest() != d["pdf_sha256"]
-        for d in documents
-    ):
-        raise ValueError("a PDF changed during review, rerun against stable inputs")
+    verify_inputs(documents)
     if native:
         work["usage"] = {
             field: sum(row.get("usage", {}).get(field, 0) for row in fresh)

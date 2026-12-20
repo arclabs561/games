@@ -73,12 +73,21 @@ async def session(model: str, schema: dict):
 
 async def ask(agent: Agent, prompt: str, images: Sequence[str | Path], stats: dict):
     content = [BinaryContent(data=Path(p).read_bytes(), media_type="image/png") for p in images]
+    return await ask_content(agent, [prompt, *content], stats)
+
+
+async def ask_content(agent: Agent, content, stats: dict, *, prefix_id: str | None = None):
+    """A fresh run with no history. Codex derives cache affinity from the conversation ID."""
     usage = RunUsage()
     try:
         async with asyncio.timeout(240):
-            result = await agent.run(
-                [prompt, *content], usage_limits=UsageLimits(request_limit=1), usage=usage
-            )
+            limits = UsageLimits(request_limit=1)
+            if prefix_id is None:
+                result = await agent.run(content, usage_limits=limits, usage=usage)
+            else:
+                result = await agent.run(
+                    content, conversation_id=prefix_id, usage_limits=limits, usage=usage
+                )
     except Exception as exc:
         # Only structured-output validation failures are safe to retry here.
         cause = exc.__cause__
@@ -90,7 +99,10 @@ async def ask(agent: Agent, prompt: str, images: Sequence[str | Path], stats: di
         # Provider exceptions may contain request data or account details.
         raise RuntimeError(f"Visual judge failed ({type(exc).__name__})") from None
     finally:
-        for name in ("input_tokens", "output_tokens", "requests"):
+        fields = ["input_tokens", "output_tokens", "requests"]
+        if prefix_id is not None:
+            fields.extend(("cache_read_tokens", "cache_write_tokens"))
+        for name in fields:
             stats[name] = stats.get(name, 0) + getattr(usage, name)
     stats["resolved_model"] = result.response.model_name
     return result.output

@@ -201,6 +201,13 @@ Read the gallery shipped with the pinned version in the configured package cache
 
 ## Comparing revisions
 
+For discovery on one version, preview `just review-samples PDF --pages 1-4 --out .state/samples`.
+Add `--live` to send the page images
+and extracted text to the selected provider. Inspect the grouped findings and
+check the strongest objections against a legal move or a calculation. Use
+`--reference FILE` to recheck a claim against supplied evidence without repeating
+the readings. The sampling report cannot advance or reopen a revision history.
+
 1. For a repeated visual review, run `just review-pages` with both PDF paths,
    `--out .state/pages --history .state/edition --goal "…"`. Name one reader task
    that can fail. Use `--dry-run` first to check the selection and viewing modes.
