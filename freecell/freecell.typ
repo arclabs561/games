@@ -97,15 +97,31 @@ Removing 3C exposes 6D. That permits 5S to leave column 2. Moving 4H onto 5S exp
 
 A winning prefix is still not a winning proof. The saved JSON includes every remaining single-card move. The replay checker starts from the full deal, checks each source and destination against the rules, and requires all 52 cards to be home at the end. The two prefixes above illustrate why the supports matter. The full replays certify that their benefit can be carried through to a win.
 
-= How twenty positions prove a loss
+= How many decisions are left?
 
-For the losing branch, a long search diary is unnecessary. Starting after all ten home moves, unpruned enumeration finds exactly #record.reachable reachable positions with literal column locations. It uses no automatic home moves and does not identify columns by permutation. Across this entire set, the only foundation tuples are
+Send all ten cards home. Here are the exposed cards in column order.
 
-#table(columns: (1fr, 1fr), inset: 5pt, stroke: none,
- table.hline(), table.header([Foundation tuple], [Cards home]), table.hline(),
- ..record.foundations.map(f => (f.map(str).join(", "), str(f.sum()))).flatten(), table.hline())
+#align(center)[*#record.forced.keys().join(" ")*]
 
-Thus only 5H can join the opening ten cards. In particular, AC never goes home. But a count and two tuples are a summary of evidence. The reason they prove impossibility is a property of the entire set of positions.
+None can go home or sit on another. The free cell is empty. Which card would you park there to give yourself the most moves?
+
+Try 2C. You uncover JS and can put it on QD, just as before. That exposes 9S, so 8H can go on it. Now look for a third move. Both red threes are home. The 2C in the cell has nowhere to go, and none of the eight columns can help.
+
+#let lines = record.forced.pairs()
+#assert.eq(lines.len(), 8)
+#assert.eq(1 + lines.map(row => 1 + row.at(1).len()).sum(), record.reachable)
+#block(breakable: false)[
+  #table(columns: (auto, 1fr), inset: 4pt, stroke: none,
+    table.hline(), table.header([In the cell], [All remaining moves, in order]), table.hline(),
+    ..lines.map(((c, tail)) => ([#c], if tail.len() == 0 { [None] }
+      else { tail.map(move).join([, ]) })).flatten(), table.hline())
+]
+
+Only 3C buys three more moves. It uncovers 6D for the black five. No row gives you a second choice. To check a row, play it on the deal above. At every step there should be just one legal move until there are none.
+
+Count the starting position, eight ways to fill the cell and eleven further moves. All $1+8+11=20$ positions are distinct. The card in the cell identifies the row and never leaves it. Only 5H can join the ten cards already home. The ace of clubs stays under the queen of hearts.
+
+= Why the table is a proof
 
 *Closed-set theorem.* Let $s$ be a position under fixed rules. Suppose a finite set $F$ contains $s$, contains no won position, and contains every legal successor of every position in $F$. Then no winning line starts at $s$.
 
@@ -115,7 +131,7 @@ A set with these properties is called a *fence*. It need not be the smallest pos
 
 For deal 5319, the producer enumerates the set using the move engine in `brute.py`. The test independently checks successors using `rules.py`. It checks the starting position, the number of positions, both foundation tuples, absence of wins, and closure under every move returned by the second engine. This separation is useful because a move omitted by the producer may be exposed by the checker.
 
-The committed JSON stores the opening, the two complete winning lines, the count, and the foundation summaries. It does *not* store the twenty positions themselves. The test regenerates those positions and checks the resulting fence. That is a small reproducible certificate construction, rather than an archived list one can inspect without running the producer. Both the rules and the independence of the two implementations remain part of the trust boundary.
+The table prints the continuations stored alongside the two winning lines. A second check takes every row, compares the legal moves at each step with the single move printed, then checks that the final position has no successor. Finding one extra move anywhere would invalidate the table as a proof.
 
 There is also a precise way to locate the losing decision. Replay either winning line's first nine moves. Its retained card has a legal home move. Taking that move produces exactly the root of the twenty-position losing fence. Declining it has a checked winning continuation. So the tenth move really changes a winnable position into a lost one. The evidence is stronger than merely observing that two different games had different outcomes.
 
@@ -169,7 +185,7 @@ The tests replay both winning lines, check that the retained cards actually supp
 
 For a paper-and-cards exercise, take the 3D-retaining prefix and replace its next three moves by 2C onto 3D, then JS onto QD. Check that the resulting position equals the recorded position after move 12, including the empty free cell. The continuation can then be replayed unchanged. The answer gives a winning line two moves after the nine-card prefix instead of three, hence a line one move shorter than that stored witness. This is a local improvement, not a shortest-path proof.
 
-A harder question is to find a compact human explanation of the twenty-position fence. Which exposed cards can ever change, and which buried cards remain inaccessible? A short invariant could replace enumeration, but it must exclude every legal move, including moves into the single cell. “There is nowhere useful to put the two” is an intuition to test, not yet a proof.
+For another exercise, cover the right column of the losing table. Two ways of filling the cell stop play immediately. Can you find both without playing through the other six?
 
 = Sources and attribution
 

@@ -18,16 +18,15 @@ EARTH and MOON are ours. So are BALL, ROSE and CAMERA. COFFEE is the assassin. A
 
 
 #turn(title:"One more word can buy a turn")
-A safe clue finds one word. A gamble finds two with probability ¾, or one of ours and one of theirs with probability ¼. These are assumed odds. Score +1 for ours and −1 for theirs. The gamble averages 1.5 and the safe clue earns 1. Neither hits the assassin.
+Try a simpler race. A safe clue finds one word. A gamble finds two of ours with probability ¾, or one of ours followed by one of theirs with probability ¼. Assume neither hits the assassin. Score +1 for ours and −1 for theirs. The gamble averages 1.5 and the safe clue earns 1.
 
 From the next turn onward, suppose both teams find two words per turn, or finish if fewer remain. They go next. Try the safe clue with four words each, then with five.
 
 #align(center)[#table(columns:(auto,auto,auto), [After whose turn?],[Start at 4],[Start at 5], [Our safe clue],[3 / 4],[4 / 5], [Theirs],[3 / 2],[4 / 3], [Ours],[1 / 2],[2 / 3], [Theirs],[1 / 0],[2 / 1], [Ours],[—],[0 / 1])]
 #caption[Each pair gives our words left / their words left. Stop when either reaches zero.]
 
-Safe loses from four but wins from five. The gamble wins with probability ¾ in either position. So the preferred clue reverses, although its average turn score does not change.
+The gamble wins whenever we find two. On a miss both teams have three left, or both have four. They go first and finish first. So the gamble wins ¾ of the time either way.
 
-
-Count the turns left. Divide each team’s remaining words by two and round up. That’s how many turns each team still needs. They move next, so a tie favors them. Moving from four words to five raises their required turns from two to three. Moving from three to four does not.
+The safe clue loses from four but wins from five. Our opponents need an extra turn to find a fifth word. We’ve already found one, so our fourth word still fits into two turns.
 
 #ask[Try six and seven words each. Does the same reversal return?]

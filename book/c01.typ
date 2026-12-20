@@ -10,11 +10,11 @@ Try this board made with the New Boggle dice. Find CUP, then CAKE. Now try to re
 
 #let roll = "DUPEACTSLAKETEAS"
 #align(center)[#grid(columns:4, gutter:3pt, ..roll.clusters().map(ch => tile(ch, w:29pt, h:27pt)))]
-#caption[Start on the C. Go up to U and right to P. From there it’s one diagonal step back to C.]
+#ask[Where did your finger have to go twice?]
 
-Every step works. Only the return to C is illegal. That spoils CUPCAKE on this board, but two of the sixteen dice have a C.
+The P sits diagonally beside the C. The step back is short enough, but we’ve used that die already. Two of the sixteen dice have a C on them.
 
-#ask[Could you spell CUPCAKE if you could turn and arrange every die by hand?]
+Suppose I let you turn and arrange every die by hand. Could you spell CUPCAKE then?
 
 #turn(title:"Four letters, three dice")
 Only these three dice have any of C, P or K. The table shows which of those letters each die can supply.

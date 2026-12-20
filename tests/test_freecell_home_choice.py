@@ -6,6 +6,7 @@ import pytest
 
 from freecell import home_choice as study
 from freecell import native
+from freecell.brute import successors
 from freecell.deals import ms_deal, parse_card
 from freecell.rules import apply, moves, replay, start, won
 
@@ -24,6 +25,34 @@ def test_twenty_positions_are_closed_under_the_other_move_engine():
     for pos in positions:
         assert not won(study.RULES, pos)
         assert {child for _, child in moves(study.RULES, pos)} <= positions
+
+
+def test_every_printed_line_is_forced_after_filling_the_cell():
+    def literal(pos):
+        cols, cells, found = pos
+        return tuple(tuple(col) for col in cols), tuple(cells), found
+
+    root, _ = study.home_prefix()
+    record = json.loads(study.RESULTS.read_text())
+    starts = {
+        apply(study.RULES, root, (parse_card(card), "cell")): line
+        for card, line in record["forced"].items()
+    }
+    assert {literal(p) for p in starts} == set(successors(literal(root), 1))
+    assert sorted(map(len, starts.values())) == [0, 0, 1, 1, 2, 2, 2, 3]
+    seen = {literal(root)}
+    for start_pos, line in starts.items():
+        pos = start_pos
+        seen.add(literal(pos))
+        for move in line:
+            child = apply(study.RULES, pos, tuple(move))
+            assert set(successors(literal(pos), 1)) == {literal(child)}
+            assert child[1] == start_pos[1]
+            seen.add(literal(child))
+            pos = child
+        assert not successors(literal(pos), 1)
+        assert not won(study.RULES, pos)
+    assert len(seen) == record["reachable"] == 20
 
 
 def test_retained_cards_really_support_the_black_cards_in_both_wins():

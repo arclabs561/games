@@ -16,7 +16,7 @@ The left side of the contents opens a short chapter. The right side opens its pa
 
 Choose **Check** in the book. For each game there is one claim, the conditions it needs and a way to check it. **Reading** leads to another writer’s account. Links to the papers and chapters work offline. Links to websites and the online repository require a connection.
 
-Take [FreeCell](../freecell/). A legal move from deal 5319 leaves no way to win under the one-cell rules. The [saved record](../freecell/results/home-choice-5319.json) supplies counts and winning lines. To check the loss, [regenerate the 20 positions](../freecell/home_choice.py). A [second move generator](../tests/test_freecell_home_choice.py) checks that the starting position belongs to the set, no member wins and every legal move stays inside. That last condition rules out a path of any length.
+Take [FreeCell](../freecell/). A legal move from deal 5319 leaves no way to win under the one-cell rules. The [saved record](../freecell/results/home-choice-5319.json) supplies two winning lines and all eight ways play can end after the mistake. You can check the eight rows by hand or [regenerate the 20 positions](../freecell/home_choice.py). A [second move generator](../tests/test_freecell_home_choice.py) checks every step for a way out.
 
 ## Build and verify
 
@@ -32,7 +32,7 @@ The first command builds the individual papers, the two introductory booklets an
 The second command checks different kinds of evidence.
 
 - **Example replay.** Each catalog entry names a test. The [Boggle test](../tests/test_boggle_word_probability.py), for instance, checks the difference between paths and boards. A test of a small example makes no general claim about every board.
-- **Finite proofs.** [The constraint checks](../tools/prove_book.py) ask Z3 for legal dice assignments, type covers and rings of nuts. A smaller impossible cover and a working cover together give the minimum. Python checks the witnesses. The negative results rely on the encoding, input data and solver. [Erase](../erase/smt/z3_lemmas.py) checks arithmetic lemmas separately.
+- **Proofs.** [The constraint checks](../tools/prove_book.py) ask Z3 for legal dice assignments, type covers and rings of nuts. Python checks the witnesses. For Cannonballs, Z3 also looks for a counterexample to the forward and backward steps for widths five and seven. The negative results rely on the encoding, input data and solver. [Erase](../erase/smt/z3_lemmas.py) checks arithmetic lemmas separately.
 - **Publication checks.** The [verifier](verify.py) reopens both books, compares the embedded page contents with each original and checks the destinations of links and bookmarks. It deliberately swaps two valid contents links and redirects chapter and paper footers to prove the checker notices.
 
 These checks cover specific claims. Assumed clocks and opponents still need measurements. Repeating the full EV Nova map search requires an original game export, which is absent from the checkout.

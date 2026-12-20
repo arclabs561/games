@@ -18,7 +18,7 @@ We stop when only one player holds cards and no challenge is open.
 After fifteen plays, the pile is 2–4–2. One hand holds J 3, the other 5 6 J 7. Leave the pile where it is. Who should win this slap?
 
 #turn(title:"Either way, we come back")
-Call the hands *short* and *long*. Follow the cards until the next chance to slap.
+Call the hands *short* and *long*. Follow the #link("https://github.com/arclabs561/games/blob/main/egyptian_ratscrew/nine-cards.md")[two lines of play] to the next slap.
 
 #align(center)[#table(columns:3,[Slap winner],[Plays],[Next pile],rule,[Short hand],[35],[2 4 2],[Long hand],[57],[2 4 2])]
 
@@ -43,10 +43,12 @@ This deck eventually finishes with probability one. But its late endings have a 
 
 If we are still playing after card 99, card 100 is safe. Card 101 ends one fifth of the games that reach it.
 
-Yet the chance of surviving halves every six plays, from card 19 onward. How can a steady rate of decay coexist with two completely safe turns?
+Start with 38 games that reach card 98. How many would you expect to survive through card 103?
 
 #turn(title:"Why six plays?")
-We tracked every deal, splitting its probability in half at each slap. At play 25 each unfinished position has exactly half the probability it had at play 19. The rules move probability between positions in the same way each time. Starting with half as much leaves half as much after every later step.
+The expected counts are 30, 30, 30, 24, 21 and 19. Two safe turns, yet exactly half the games survive on average.
+
+Why should the next six cards do the same? We tracked every deal, splitting its probability in half at each slap. At play 25 each unfinished position has exactly half its probability at play 19. Starting with half as much leaves half as much after every later step.
 
 Condition on survival and that common half cancels. The mixture of surviving positions repeats every six plays. So does the risk of ending on the next card.
 

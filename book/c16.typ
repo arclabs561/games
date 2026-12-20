@@ -46,18 +46,22 @@ The value of $x$ depends on the pilot and ship. We haven’t measured it here.
 #turn(title:"When to change routes")
 The triangle and New Ireland trade places when
 $ 809/(4+3x)=742/(6+2x). $
-Cross-multiplying gives #emph[x] = 943/304, about 3.102. Both rates are then about 60.8.
+Cross-multiplying gives $x = 943/304$, about 3.102. Both rates are then exactly 60.8.
 
-At this tie we have a useful freedom. Both circuits return to Earth. Fly the triangle twice, New Ireland once, then choose again. Each circuit earns the same amount per unit of cost, so any mixture keeps that rate.
+Both circuits return to Earth. Fly the triangle twice, New Ireland once, then choose again. At the tie any mixture keeps that rate.
 
-The calculation covers positive landing costs up to ten jumps. We haven’t settled larger costs.
+We checked positive landing costs up to ten jumps.
 
 #table(columns:(1fr,1fr),[Landing cost],[Best circuit], [Below 2.169],[Ver’ar local], [2.169 to 3.102],[Earth triangle], [3.102 to 10],[New Ireland])
 #caption[Boundaries rounded here. Neighboring routes tie at the exact boundaries 167/77 and 943/304.]
 
-How can a calculation rule out every longer itinerary? It assigns an accounting number to each port. Each leg's profit is bounded by the proposed best rate times its cost, plus the change in that number. Around a complete circuit those changes cancel. What remains bounds the whole trip.
+Could a longer trip beat 60.8 at the tie? Multiply each leg’s cost by 60.8 and subtract that from its profit. On the triangle we get
+$ +26.8, quad -63.2, quad +36.4. $
+#assert(608 * 943 == 1886 * 304)
+#assert.eq((3370 - 3102, 2470 - 3102, 2250 - 1886), (268, -632, 364))
+Write 0 beside Earth, 26.8 beside Port Kane and $-36.4$ beside Europa. Each leg’s surplus equals the change in these numbers.
 
-A route attaining that bound is optimal under these assumptions. Our original tie at 3.34 is beyond the second switch. It marks no change in the best route at all.
+Give every port a number so that no leg earns more surplus than the change. Around any circuit the changes add to zero. That rules out every longer trip at once.
 #turn(title:"Can you still trade there?")
 *Story spoilers follow for the Wild Geese missions.*
 

@@ -27,7 +27,9 @@ Keep the six. You have 230 points plus 6. Your four fresh dice must add up to at
 [335],[*1*],[0])]
 #caption[Outright wins in 1,296 equally likely outcomes. For the ones, we roll one die and count each face 216 times to put the two choices on the same scale.]
 
-Exactly 104 rolls add up to 17. Those are the wins that become ties when your opponent corrects the score.
+Why 104 new ties? Turn each die over. Opposite faces add to seven, so 17 becomes $28-17=11$. Line up eleven dots. Choose three of the ten gaps to cut them into four groups. That gives 120 ways.
+
+A die can’t show seven or eight. A seven leaves 2, 1, 1 in some order. An eight leaves 1, 1, 1. That rules out four ways for each of four dice, leaving $120-16=104$.
 
 Keep four ones instead. Roll a one and you score $230+5+100=335$. Every other roll leaves you between 236 and 240. Your one-in-six chance beats the six at 253, by just ten outcomes.
 
@@ -36,7 +38,7 @@ Give a tie half credit and the six comes back at 253. Its 206 wins and 104 ties 
 
 Against 335, a fifth one can only tie. The six can win by rolling four more sixes.
 
-#caption[We counted all ten ways to keep dice, including keeping none or all. The best keep in each row is unique.]
+#caption[Each row has a unique winner among all ten keeps.]
 
 #turn(title:"One opponent or a crowd")
 Suppose the opponents play independently for their highest average score. You know this strategy but cannot see their scores. A tie does not count as an outright win.

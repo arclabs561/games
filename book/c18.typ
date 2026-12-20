@@ -60,9 +60,9 @@ Take 1,000 fresh colors, generated with seed 2. For each, find the two closest s
 
 The starting jumble supplies the closest matches. The washed-out grid has the highest neighbor agreement. The final grid trades a little matching accuracy for a much more orderly arrangement.
 
-Neither test says where one cluster ends and another begins. To use a SOM as a clustering method, we would still need a rule for making that division.
+Shuffle the squares of the last grid. Every best match is just as close as before. What happens to the 87.9%?
 
-Neither test measures which picture people prefer.
+To turn this grid into clusters we still need a rule for deciding where one group ends and another begins.
 
 #turn(title:"One shelf, two objectives")
 Now give 139 books different named web colors. Arrange every book in a line. Measure each neighboring pair’s distance in Oklab.
@@ -90,10 +90,12 @@ Forbid just one neighboring pair, black and maroon, and solve the shortest-total
 
 The total increases by only 0.069%. The worst jump falls by about 21%, all the way to the lower bound.
 
-Any shelf with a smaller worst jump than the original shortest shelf must break its black–maroon pair. The new shortest shelf subject to that restriction already reaches the bound. It is therefore also shortest among shelves that attain the best possible worst jump.
+Suppose I’ll let you have a jump of 0.40. Can you save a little on the total?
+
+You still can’t put maroon next to black. We’ve already found the shortest shelf without that pair. It also has the smallest possible worst jump. Loosening the limit buys us nothing until we let that one pair back in.
 
 The SOM offers no guarantee. Across seeds 0 through 19, it reached the bound 18 times. Black’s neighbors spoiled the other two runs.
 
 Change the distance formula and even the tradeoff can disappear. With CIEDE2000, dark slate gray replaces midnight blue as black’s nearest neighbor. The newly optimized shelf minimizes both total and worst jump. Neither formula tells us which shelf people prefer.
 
-#caption[The repeated runs used Oklab and 27,800 updates each. The #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.md")[CIEDE2000 comparison] uses the same 139 colors. That formula was developed for small color differences; these shelves still need a preference test.]
+#caption[The SOM runs used 27,800 updates each. HiGHS reported zero gap for the minimum totals using floating-point distances. The worst jumps can be #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.md")[checked directly].]

@@ -30,7 +30,7 @@ Fighting, Ground, Electric, Dark, Flying, Ice and Poison work against all 18 sin
 
 Against a two-type creature, multiply the two chart entries. Ice hits Ground for double damage, but Water halves it again. Against Water/Ground, that makes $2 times 0.5 = 1$. Electric does nothing to Ground. None of our seven attacks hits this pair super-effectively.
 
-Try Dark, Electric, Fairy, Fire, Flying, Grass, Ground, Ice and Steel. These nine hit a weakness of every one of the 153 pairs. Only one single type escapes them. Which one?
+There are $18 times 17 / 2 = 153$ possible pairs. Dark, Electric, Fairy, Fire, Flying, Grass, Ground, Ice and Steel cover them all. One single type escapes. Which one?
 
 #table(columns:(1.15fr,1.35fr), inset:(x:3pt,y:2.5pt),
  [Defender], [Its weaknesses], rule,
@@ -45,11 +45,11 @@ Try Dark, Electric, Fairy, Fire, Flying, Grass, Ground, Ice and Steel. These nin
  [Water/Flying], [Electric, Rock],
  [Water/Grass], [Bug, Flying, Poison], rule)
 
-*Plain Normal.* Every pairing with Normal has a weakness on our list. Normal by itself needs Fighting.
+*Plain Normal.* Add Fighting and we cover all 171 possible typings. No two rows share a weakness, so ten attacks are necessary.
 
-Add Fighting and we cover all 171 typings. Could a different nine have worked? The ten rows above share no weakness, so ten is the minimum.
+Six rows give us no choice. The last four leave $2 times 2 times 2 times 3 = 24$ ways to finish. Nine cover all 171.
 
-#caption[We have chosen types of attacks. We haven’t shown that a particular team can learn the moves.]
+#caption[We’ve picked attack types. Can one team learn them?]
 
 #turn(title: "Now take the hits")
 

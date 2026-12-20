@@ -7,9 +7,9 @@ Take seven hexagonal nuts, each numbered from 1 to 6 around its edges. Fit six a
 #align(center,image("assets/original.svg",width:215pt))
 #caption[The puzzle in the box. Follow the six seams around the outside, then check the six that touch the middle.]
 
-That’s the only solution, counting turns of the whole puzzle as one. I’d have been disappointed if there were a dozen. But I’d also have been disappointed if there were none.
+That’s the only solution, counting turns of the whole puzzle as one.
 
-Pick seven different pieces at random. Which disappointment is more likely? What if we start by taking apart a finished puzzle?
+Suppose you’re making copies for friends. You want each set to have just one solution. Would you pick seven different pieces at random and throw out the impossible sets? Or would you start with a ring that fits and take it apart?
 
 #turn(title:"Printing a new set")
 Turn a nut until the 1 is at the top. We can put the other five numbers in any order. That gives $5 times 4 times 3 times 2 times 1 = 120$ different nuts.
@@ -22,7 +22,7 @@ Choose seven different ones. There are nearly 60 billion ways. Here’s how the 
 [One],[3,180,020,160],
 [Two or more],[867,991,320],rule,
 [Total],[59,487,568,920])]
-Choose uniformly among seven-piece sets and keep only solvable ones: 78.6% have one solution. Choose uniformly among solved arrangements instead: only 60.9% do. A set with ten solutions gets ten chances in that draw. Neither rule is known to describe the manufacturer.
+Among solvable sets, 78.6% have one solution. Pick a solved arrangement uniformly and take it apart, and the chance falls to 60.9%. A set with ten solutions has ten tickets in that draw. We don’t know how the manufacturer chose.
 
 #section("Where did the count come from?")
 Start with a solution. Choose the center, then write a number on each seam between two outside nuts. Each outside nut now has three numbers spoken for. If they’re distinct, the three unused numbers can go on its free edges in six orders.

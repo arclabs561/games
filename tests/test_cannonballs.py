@@ -33,6 +33,17 @@ def test_four_and_five_layer_squares_by_gap():
         assert lucas.is_square(piles.oblong(4, 4 + gap)) == (gap in four)
         assert lucas.is_square(piles.oblong(5, 5 + gap)) == (gap in five)
     assert 2 not in four | five and piles.oblong(7, 9) == 14**2
+    assert [d for d in range(24) if d in five and lucas.is_square(piles.oblong(7, 7 + d))] == [23]
+    # The update preserves x² − 105n² because the multiplier has norm one.
+    assert 41**2 - 105 * 4**2 == 1
+    x, n = 20, 2
+    for step in range(12):
+        gap = 7 * n**2 - 5
+        if step == 1:
+            assert (x, n, gap) == (1660, 162, 183703)
+        assert piles.oblong(5, 5 + gap) == x**2
+        assert piles.oblong(7, 7 + gap) == (14 * n) ** 2
+        x, n = 41 * x + 420 * n, 4 * x + 41 * n
 
 
 def test_hand_examples():

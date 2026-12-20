@@ -46,6 +46,30 @@ def losing_positions():
     return seen
 
 
+def forced_lines():
+    """After filling the cell, follow each forced continuation to a dead end."""
+    root, _ = home_prefix()
+    seen = {root}
+    lines = {}
+    for (card, dest), pos in moves(RULES, root):
+        if dest != "cell":
+            raise ValueError("expected only moves into the empty cell")
+        line = []
+        while True:
+            if pos in seen or pos[1] != bytes([card]):
+                raise ValueError("expected disjoint lines with the first card trapped")
+            seen.add(pos)
+            choices = list(moves(RULES, pos))
+            if not choices:
+                break
+            if len(choices) != 1:
+                raise ValueError("a second decision is possible")
+            move, pos = choices[0]
+            line.append(move)
+        lines[name(card)] = line
+    return lines
+
+
 def hold_back(line):
     """Which initially available card stays out in the winning line's first nine moves?"""
     pos = start(RULES, ms_deal(DEAL))
@@ -78,6 +102,7 @@ def results():
         "source": SOURCE,
         "home_prefix": [name(c) for c, _ in home_prefix()[1]],
         "reachable": len(seen),
+        "forced": forced_lines(),
         "foundations": sorted({s[2] for s in seen}),
         "wins": wins,
     }

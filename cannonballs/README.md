@@ -27,6 +27,8 @@ Which gaps work for just one pile?
 
 The first choices, s = 1 and t = 2, give the two piles of 100.
 
+**Change four layers to seven.** A gap of 23 now works for both piles. The 5 by 28 base gives 400 balls and the 7 by 30 base gives 784. The next common gap is 183,703. Section 9.1 of the [paper](cannonballs.pdf) gives a rule that generates infinitely many gaps. Running it backwards proves it misses none.
+
 A gap of two misses both families. Try seven layers instead. The total is 140 + 2 × 28 = 196, a 14 by 14 square. Allowing *any* length makes 7/12 of all short sides work in the long run. Fixing the gap asks a different question.
 
 ## Piles as modeled

@@ -31,8 +31,10 @@ I’d play *1161*. We’ve already proved it wrong. Here are the six replies it 
 Every reply is different. If you hear one right place and two color only, for example, the answer must be 6116. You can play it on your final turn.
 
 
-What if you guess a surviving secret instead? Each of the six possible choices leaves at least one reply shared by two other secrets. On that branch, your last guess becomes a gamble. Try 1364 against 2453, 3155 and 6116. All three replies are identical.
+Could a surviving secret do as well? Watch *1364* and *1634*. They swap the middle pegs. Of the other four guesses, 1661 gets one middle peg right either way. The other three get neither. The ends stay put and the color counts don’t change. You can’t tell the twins apart.
 
-Guess 1364 and you might win immediately. Guess 1161 and you’ll need the second turn, but you’ll know exactly what to play.
+Guess one of the twins instead. Against 2453 and 3155 you’ll hear the same reply, zero right and two color only.
+
+There are 58 guesses that guarantee a win in two turns. Every one has already been ruled out as the answer.
 
 #ask[Suppose you have only one turn left and the six secrets are equally likely. What chance does 1161 give you? What chance does 1364 give you?]

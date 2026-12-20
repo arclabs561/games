@@ -21,10 +21,10 @@ Spend it on the center 9 and you strand your own 9. It needs a 1. You’ve used 
 
 Pair the two cards in your hand instead. Then take 2 with 8 and 3 with 7. The center 6 takes care of your 4. Nothing left.
 
-#section("What if we had two ones?")
-One could take the 9 in our hand and the other could still use the center. We can always take hand pairs first. Each 9 needs a 1 and no other value does. There’s no advantage in saving either card for somebody else.
+#section("Can a hand pair ever hurt?")
+Each 1 needs a 9. Each 9 needs a 1. Pair as many as you can in your hand. Only one kind can be left over, and only the center can help with that surplus.
 
-The same argument works for each pair of values. Two fives pair with each other. One spare five needs a five in the center.
+Even if both values are in the center, using a hand pair clears the same two cards. The argument works for each pair of values. A spare 5 needs a center 5.
 
 #section("Where does that rule break?")
 Try a fresh deal. Four sixes lie in the center. You’ve used one of them three times to erase three fours. Here’s what remains.

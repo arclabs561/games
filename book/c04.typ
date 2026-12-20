@@ -30,8 +30,8 @@ Keep the three. Move 2♣ onto 3♦, then move the newly exposed J♠ onto Q♦.
 
 Keeping 3♦ permits a checked win in 171 single-card moves from the original deal, including the nine home moves. The line need not be shortest. Earlier in the deal we could have sent 3♦ home and kept 4♥ for 3♣ instead.
 
-What if you had sent all ten home? In this deal you could never finish. Exhaustive search finds just 20 reachable positions. A separate checker verifies that every legal move stays in this set and none is a win. The club ace never reaches home.
+Send all ten home and you have *one decision left*. Which of the eight exposed cards goes into the free cell?
 
-How long should we keep a red three around?
+Try 2♣. You can still put J♠ on Q♦. Then 8♥ goes on the newly exposed 9♠. You’re stuck. Both red threes are home. Where can the two go?
 
-If both black twos were already home, neither could need the red three again. Which lower cards could still need the card you are about to remove?
+Every choice leads to a forced line. Two choices end play immediately. The longest line gives you three more moves. The paper gives all eight lines, short enough to check by hand.

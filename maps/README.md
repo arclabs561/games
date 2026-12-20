@@ -26,8 +26,11 @@ Grays have no hue, and HSV reports 0°, the hue of red. Browns are dark oranges.
 |---|---|---|
 | Smallest total | 8.133 | 0.407 |
 | Self-organizing map, seed 0 | 8.975 | 0.322 |
+| Smallest total with black and maroon apart | 8.139 | 0.322 |
 
-The second ordering travels farther overall. The black book proves that its worst jump is as small as possible. No search over other orderings can beat that 0.322 without changing the colors or the distance formula.
+The map takes the long way around to get its small worst jump. Can we do better? Forbid black beside maroon and minimize the total again. The [new order](../book/assets/constrained.json) adds only 0.069% to the original minimum and still reaches the lower bound.
+
+Even a limit of 0.40 on the worst jump rules out black beside maroon. So relaxing the limit from 0.33 to 0.40 saves nothing. The [check](../tests/test_maps_curiosities.py) reruns both optimizations with HiGHS and recomputes every jump. The minimum totals rely on floating-point arithmetic.
 
 **What counts as a color jump changes the answer.** On three books, Oklab prefers black–midnightblue–darkslategray. CIEDE2000 prefers black–darkslategray–midnightblue. On all 139 colors, the old Oklab optimum loses to the old greedy ordering under CIEDE2000. Reoptimizing cuts that new score by about 15%. The CIEDE2000 optimum also minimizes the largest step, so the tradeoff between total change and worst step disappears. [The worked comparison](results/shelf-distance.md) gives the scores, the lower-bound proof and the viewing assumptions. Neither formula establishes which shelf a person would prefer.
 

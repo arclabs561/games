@@ -26,4 +26,6 @@ Both are divisible by five. If a square is divisible by five, its side is divisi
 
 Yet $A+B=85+25d$, always ten more than a multiple of 25. *No gap can work for both heights.*
 
-The argument depends on the two heights. Keep the gap at two and use seven layers instead. Now $140+2 times 28=196=14^2$.
+What about five and seven layers? Seven layers give $140+28d$. Try a gap of 23.
+$ 55+15 times 23 = 20^2, quad 140+28 times 23 = 28^2. $
+The next common gap is 183,703. The paper finds every one by running a rule backwards.

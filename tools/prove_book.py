@@ -3,13 +3,13 @@
 # requires-python = ">=3.12"
 # dependencies = ["z3-solver>=5.4"]
 # ///
-"""Check selected finite book claims: uv run --locked tools/prove_book.py.
+"""Check selected book claims: uv run --locked tools/prove_book.py.
 
 Trusted premises are the checked-in Boggle cubes, Gen 6 type chart, and nuts in
 drive_ya_nuts/twenty.json.
 Z3 checks independent encodings of the rules.
 Every SAT witness is replayed with ordinary Python and exact rational arithmetic.
-UNSAT relies on Z3. The checks cover only the named finite claims.
+UNSAT relies on Z3. The checks cover only the named claims.
 """
 
 import json
@@ -244,13 +244,41 @@ def drive_ya_nuts():
     print("  witness center and rim:", " ".join("ABCDEFG"[p] for p in placement))
 
 
+def cannonballs():
+    """Check the step and descent for positive solutions, with no cutoff on pile size."""
+    x, n = z3.Int("side"), z3.Int("multiple")
+    u, v = 41 * x - 420 * n, 41 * n - 4 * x
+    a, b = 41 * x + 420 * n, 4 * x + 41 * n
+
+    def form(p, q):
+        return p * p - 105 * q * q
+
+    s = solver()
+    s.add(
+        z3.Or(
+            form(a, b) != form(x, n),
+            form(u, v) != form(x, n),
+            41 * u + 420 * v != x,
+            4 * u + 41 * v != n,
+        )
+    )
+    expect(s, z3.unsat, "Cannonballs: inverse steps preserving the quadratic form")
+
+    s = solver()
+    s.add(x > 0, n > 0, form(x, n) == -20)
+    s.add(z3.Or(x != 20, n != 2))
+    s.add(z3.Or(u <= 0, v <= 0, v >= n))
+    expect(s, z3.unsat, "Cannonballs: every noninitial solution descends")
+
+
 def main():
     boggle()
     pokemon()
     dual_types()
     dual_types(include_single=True)
     drive_ya_nuts()
-    print("All selected finite claims passed.")
+    cannonballs()
+    print("All selected claims passed.")
 
 
 if __name__ == "__main__":

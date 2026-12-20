@@ -29,6 +29,6 @@ I say “five” and point to it. You play it and draw the last card. I play my 
 I play my marked five and draw the last card. It has to be the blue 5. You can see it now. On your last turn you tell me “five.” On mine I play it.
 
 #section("What if you discard instead?")
-In a constructed game history, discarding here leaves a final guess. You know exactly *which* five cards you hold. But all $5! = 120$ orders fit your entire history, and only one slot wins.
+In one constructed game you discard, draw the last card and watch me play the white 5. We’re at 24. Your last hand holds green 2, yellow 1, red 1, white 1 and blue 5. You know all five cards. Which slot holds the blue 5?
 
-Play from the same turn again and give the clue. We score 25 in all 120 orders. These are permutations of one deal, so we still don’t know how often this situation arises.
+All $5! = 120$ orders fit what you’ve seen. Each slot wins in just 24. Go back and give the first clue instead. We score 25 in all 120. These are orders of one hand, not 120 different games we observed.

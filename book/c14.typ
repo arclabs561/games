@@ -18,12 +18,20 @@ Assume fair, independent dice. Knowing that a die missed six leaves five equally
 #turn(title:"When is a look worth the time?")
 For exactly five alike, choose their face in five ways, the odd die in six ways, and its different face in four ways. This gives $5 times 6 times 4=120$ rolls. All six alike contributes five more. The chance of improving is
 $ (120+5)/15625=1/125. $
-Once you have five matches, looking cannot help at all. The other five dice can only tie your group. At two or three matches there is more room to improve.
+Ten dice on six faces guarantee at least a pair. Once you have five matches, the other dice can at best tie them. That leaves three counts worth checking, 2, 3 and 4. Check or skip each. That gives $2^3=8$ rules.
 
-Now give every roll a duration of one second, including collecting matches, and every inspection an extra tenth. Pick a largest group on the first roll. After later rolls, count your matches before deciding whether to inspect the misses.
+Pick a largest group on the first roll. After each new roll, count your matches before deciding whether to inspect the misses. A roll takes one second. A check costs an extra tenth.
 
-Of eight rules based only on your match count, checking at two or three gives the shortest mean time. It takes 15.324 seconds against 15.348 for never checking. Against a friend who never checks, it scores 49.778% with half credit for ties.
+Checking at two or three is fastest on average, 15.324 seconds against 15.348 for never checking. If you both need twelve rolls and you check once, though, you lose 12.1 to 12.
 
-Suppose you both need twelve rolls and you check once. Your friend finishes in 12 seconds and you in 12.1. A tie becomes a loss. Checking produces more outright wins, too. The extra losses outweigh them.
+Race a friend who never checks. Count ties as half wins. Then let each roll take 0.9 or 1.1 seconds by a fresh fair coin flip.
 
-If each roll instead takes 0.9 or 1.1 seconds on an independent fair coin flip, the same checking rule scores 50.114%. On the one-second clock, the break-even cost of checking at four matches is just 7.66 milliseconds. If you see the better group while scooping up the dice, how much time does looking add? We haven’t timed players.
+#align(center)[#table(columns:3,align:(left,right,right),inset:3pt,
+[Check at],[Fixed clock],[Coin flip],rule,
+[Never],[50.000%],[50.000%],
+[Two],[*50.027%*],[50.057%],
+[Two or three],[49.778%],[*50.114%*])]
+
+The mean roll time stays put. The best rule changes.
+
+At four matches the break-even cost is 7.66 milliseconds on the fixed clock. Can you look while scooping up the dice? We haven’t timed players.

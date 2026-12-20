@@ -10,7 +10,7 @@ In Peggle, you aim a ball from the top of a board and watch it bounce among colo
 
 Missing every orange peg costs a quarter of your score. Clearing the last orange peg starts a bonus round and ends the duel. Otherwise it ends when both players run out of balls. The higher score wins. We will ignore tied scores.
 
-Suppose the first shooter wins seven times in ten, whoever it is. Your friend has *already won once*. With fresh duels the chance of seven more wins in a row is $0.7^7$, about 8%. We’ll come back to that assumption.
+Suppose the first shooter wins seven times in ten, whoever it is. Your friend has *already won once*. If the streak continues, how many more times will you get the first shot?
 
 Try a separate experiment. Start from scratch and toss a fair coin for the first shot each time. Write $p$ for your chance of winning a duel. We call you better when $p > 0.5$. Assume for now that this chance stays fixed and the duels are independent.
 
@@ -59,16 +59,16 @@ We fixed the players’ chances at one half. That tells us how often the rule pi
 
 #turn(title: "The winner starts again")
 
-We guessed that the first shooter wins 70% of duels. Nobody measured it here. Even the direction is worth checking. Going second might leave you an easy shot at the last orange peg.
+During your friend’s streak you never shoot first. Let’s keep our hypothetical 70% chance for the starter. Even the direction is worth checking. Going second might leave you an easy shot at the last orange peg.
 
-#ask[Let the winner shoot first next time. What’s the chance that one friend wins all eight opening games?]
+#ask[How much more likely is a sweep of eight duels if the winner starts again than if you toss for the first shot each time?]
 
 Either friend can win the first. That player starts every remaining game of a sweep. With fresh duels the chance is
 $ 0.70^7 approx 8.24%. $
 
 Now pick the board and characters and toss a fresh fair coin for the first shot. If the same starting advantage applies to both players, each has half of 70% plus half of 30%, or 50%. That holds after every score.
 
-With coin tosses the sweep chance is $0.50^7$, under 1%. Changing who starts makes a sweep more than ten times as likely, with no change in anyone’s skill.
+With coin tosses the chance is $0.50^7$, about 0.78%. Letting the winner start makes a sweep more than ten times as likely, with no change in anyone’s skill.
 
 Try a rematch. Keep the board and characters fixed, toss for the opening shot and record who starts as well as who wins. If the stronger player always goes first, even a hundred results won’t tell you how much of the advantage came from going first.
 

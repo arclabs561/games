@@ -18,9 +18,7 @@ Pot of Desires removes the top ten cards of your deck face down, then draws two.
 
 #turn(title:"The deck is part of the combination")
 
-Suppose Pot draws another Warwolf and an unhelpful card. Now you have two Warwolves in hand and only one left in the deck.
-
-Rabbit cannot fetch a pair. You can Normal Summon only one of the Warwolves. Drawing a useful monster broke the combination by moving it to the wrong place.
+Pot draws a Warwolf and an unhelpful card. Now Rabbit can’t fetch a pair, and you can Normal Summon only one Warwolf.
 
 #align(center)[#table(columns:3, align:center,
 [],[Before Pot],[After this draw],
@@ -28,8 +26,9 @@ Rabbit cannot fetch a pair. You can Normal Summon only one of the Warwolves. Dra
 [Warwolves in deck],[2],[1],
 [Rabbit can fetch two],[Yes],[No])]
 
-Two Warwolves in hand still compete for one Normal Summon. Two in the deck can arrive together through Rabbit’s effect.
+With no interference, make the pair before drawing.
 
-With no interference, make an available pair before drawing.
+#section("What if they can stop Rabbit?")
+Give your opponent one Ash Blossom. Once this turn it can stop an effect that draws or summons from the deck.
 
-Now add Goblindbergh to the deck and one known Ash Blossom to their hand. If you start with Rabbit, Ash stops it. Start with Pot and your opponent must choose whether to stop the draw or wait for Rabbit. If you draw Goblindbergh, it can summon a Level 4 from your hand. Ash can’t stop that effect.
+Now put Goblindbergh in the deck. Start with Pot. If Ash stops the draw and both Warwolves survived the removal, Rabbit can fetch them. If they let you draw and you get Goblindbergh, Normal Summon it. It brings a Level 4 monster from your *hand*. Ash can’t stop that.

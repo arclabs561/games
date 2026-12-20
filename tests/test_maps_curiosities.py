@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from maps import colors, data
+from maps import colors, data, paths
 
 RESULTS = Path(__file__).resolve().parents[1] / "maps" / "results"
 
@@ -32,6 +32,40 @@ def test_saved_som_minimizes_largest_css_shelf_jump():
     shortest_jumps = dist[shortest[:-1], shortest[1:]]
     assert shortest_jumps.sum() < jumps.sum()
     assert shortest_jumps.max() > lower_bound + 0.08
+
+
+def test_two_shelves_cover_every_total_and_largest_jump_tradeoff():
+    names, hexes = data.css_shelf()
+    dist = colors.distances(colors.oklab(hexes))
+    black, maroon = names.index("black"), names.index("maroon")
+    bound = min(d for i, d in enumerate(dist[black]) if i != black)
+    assets = RESULTS.parents[1] / "book" / "assets"
+    _, first, som = json.loads((assets / "shelves.json").read_text())
+    second = json.loads((assets / "constrained.json").read_text())
+    for row in (first, som, second):
+        order = [names.index(name) for name in row["names"]]
+        assert sorted(order) == list(range(len(names)))
+        assert row["palette"] == [hexes[i] for i in order]
+        np.testing.assert_allclose(row["ds"], dist[order[:-1], order[1:]], atol=1e-14, rtol=0)
+    assert second["names"] == [names[i] for i in second["nums"]]
+
+    # Every shelf containing this pair is at least as bad on both scores as first.
+    assert first["names"][:2] == ["black", "maroon"]
+    assert max(first["ds"]) == pytest.approx(dist[black, maroon], abs=1e-14)
+    total, _ = paths.exact_path(dist)
+    assert sum(first["ds"]) == pytest.approx(total, abs=1e-9, rel=0)
+
+    # Charge more than an entire feasible shelf for that one pair. The optimum
+    # now bounds every shelf omitting it, and reaches the universal jump bound.
+    assert max(som["ds"]) == pytest.approx(bound, abs=1e-14)
+    cost = dist.copy()
+    cost[black, maroon] = cost[maroon, black] = sum(som["ds"]) + 1
+    restricted, _ = paths.exact_path(cost)
+    assert total < restricted < sum(som["ds"])
+    assert max(second["ds"]) == pytest.approx(bound, abs=1e-14)
+    assert sum(second["ds"]) == pytest.approx(restricted, abs=1e-9, rel=0)
+    assert round(100 * (restricted / total - 1), 3) == 0.069
+    assert round((restricted - total) / (dist[black, maroon] - bound), 4) == 0.0657
 
 
 def test_pokemon_nearest_on_map_is_not_always_nearest_in_stats():

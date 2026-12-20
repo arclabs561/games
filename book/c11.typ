@@ -32,6 +32,6 @@ Can the mark come back without a game? Play one draw a day against an equally ra
 
 $ sqrt(109.9197^2 + 2.1742h). $
 
-Set this equal to 110. The mark returns about 8.13 hours later without a game or a rating change. The cutoff does not certify that the rating has reached your true strength.
+Set this equal to 110. In the version we studied, a fresh profile lookup about 8.13 hours later would show the mark again. You haven’t played. Your rating hasn’t moved.
 
 #caption[Source. The chess ratings study’s Glicko-2 port and calendar calculation, based on Lichess lila and scalachess. All 59,049 ten-game result records give return times of 7.94–8.13 hours under these assumptions.]

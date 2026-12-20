@@ -700,6 +700,40 @@ Up to width #fmt(R.bounds.oblong_rule), exactly #fmt(R.oblong_with_square) width
 
 Width 24 gives Lucas's pile again, with $b = 24$.
 
+== Two widths, one gap
+
+Width four works. Width five works. Can we use the same gap $d=b-a$ between the sides of both bases? By @prop-oblong the two counts are
+$ 30+10d quad "and" quad 55+15d. $
+Each is divisible by five. If both were squares, both would be divisible by 25. Yet their sum $85+25d$ always leaves a remainder of ten.
+
+Keep width five and change four to seven. The seven-layer pile holds $140+28d=28(5+d)$ balls. A square that size must have side divisible by both two and seven, say $14n$. Then $d=7n^2-5$.
+
+Try $n=1$. The gap is two, giving $14^2$ balls in seven layers but only 85 in five. Try $n=2$. A gap of 23 works for both, giving $28^2$ and $20^2$.
+
+*Can we do it again?* Substituting for $d$ in the width-five count gives $55+15d=105n^2-20$. If that square has side $x$, we need positive integers $x,n$ satisfying
+$ x^2-105n^2=-20. $
+
+Use the same idea as for the Pell equations in @sec-why-24. Look for a multiplier that preserves this difference. Try $105$ times the first few squares. At $4^2$ we get 1,680, one short of $41^2$. So $41^2-105 dot 4^2=1$.
+
+#block(breakable: false)[
+  Multiply $x+n sqrt(105)$ by $41+4 sqrt(105)$. Write the result as $x'+n' sqrt(105)$. Expanding gives
+  $ x' = 41x+420n, quad n' = 4x+41n. $
+]
+
+Change the sign of $sqrt(105)$ throughout. Now the product is $x'-n' sqrt(105)$. Multiply the two versions together. On the left we get $(x^2-105n^2)(41^2-105 dot 4^2)$ and on the right $(x')^2-105(n')^2$. The second factor on the left is one, so the difference stays at $-20$.
+
+Starting at $(20,2)$ gives $(1660,162)$, hence a gap of 183,703. Each step increases $n$, so we get infinitely many gaps for widths five and seven. Does this procedure miss any?
+
+*Run it backwards.* Since $41^2-105 dot 4^2=1$, the inverse multiplier is $41-4 sqrt(105)$. Take any solution with $n>2$. Its predecessor is
+$ u=41x-420n, quad v=41n-4x. $
+It satisfies $u^2-105v^2=-20$. How do we know $v$ is smaller and still positive? For $n>2$ we have
+$ 100n^2 < x^2 = 105n^2-20 < (41n/4)^2. $
+So $10n<x<41n/4$, giving $0<v<n$.
+
+Could $u$ be negative? We can’t have $v=1$, since 85 is no square. Thus $v>=2$ and $u^2=105v^2-20>=100v^2$. A negative $u$ would have to be at most $-10v$. But the two formulas above give
+$ u+10v=x-10n>0. $
+Thus $u>0$. Descent ends at $n=2$, $x=20$. Reversing the steps gives *every* common gap.
+
 = Other shapes <sec-other>
 
 The same question can be asked for every pair of shapes: which tetrahedral piles are squares, which square piles are triangles, and so on. Every pair among the square and tetrahedral piles, the triangles and the squares has been settled. @tab-other lists the answers, the proofs, and our own searches, which agree with each of them. Oblong piles and cubes are treated after it.

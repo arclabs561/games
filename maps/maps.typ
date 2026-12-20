@@ -14,7 +14,7 @@ For the 139 distinct CSS named colors, the shortest shelf in Oklab has a larger 
 
 = A color is not an appearance
 
-Compare the two central squares below. Their pixel values are identical. Their surroundings differ.
+Which small square looks lighter? Cover the backgrounds and compare again.
 
 #visb[
 #grid(columns: (1fr, 1fr), gutter: 0pt,
@@ -92,7 +92,37 @@ Black's nearest other CSS color in Oklab is midnight blue, at approximately 0.32
 
 The shortest-total shelf has a largest jump near 0.407174. Its optimality for total relies on the integer program and its reported zero gap. The simple black-neighbor argument is a different certificate for a different objective.
 
-= What a lower bound does not prove
+= Can we split the difference?
+
+Suppose we can tolerate a jump of 0.36. That leaves plenty of room above 0.322. Can we buy back some of the total distance by relaxing the limit?
+
+Here are the first six books on two shelves, starting at the black end. We got the second shelf by forbidding just one pair of neighbors, black and maroon, and minimizing the total again.
+
+#let first = json("/book/assets/shelves.json").at(1)
+#let second = json("/book/assets/constrained.json")
+#let strip(row) = grid(columns: (1fr,) * 6, gutter: 0pt,
+  ..row.palette.slice(0, 6).map(c => rect(width: 100%, height: 28pt, fill: rgb(c), stroke: none)))
+#let score(row) = (
+  calc.round(row.ds.sum(), digits: 5), calc.round(calc.max(..row.ds), digits: 5))
+#assert.eq(score(first), (8.13336, 0.40717))
+#assert.eq(score(second), (8.13896, 0.32193))
+#block(breakable: false)[
+  #visb[#strip(first)]
+  *Black, maroon, dark red…* Total 8.13336. Largest jump 0.40717.
+
+  #visb[#strip(second)]
+  *Black, midnight blue, navy…* Total 8.13896. Largest jump 0.32193.
+]
+
+The second shelf already reaches black’s lower bound. The answer for 0.36 is therefore the same as for 0.33 or 0.40. Relaxing the limit saves us nothing until we can put maroon back beside black.
+
+*Could a third shelf do better?* Take any shelf. If it contains the black–maroon pair, its largest jump is at least as large as the first shelf’s, and the first shelf has the least possible total. If it omits that pair, the second shelf has the least total among all such shelves _and_ the smallest possible largest jump. Either way, one of the two shelves does at least as well on both counts.
+
+These are the two points of the _Pareto frontier_ for these colors in Oklab. Other arrangements might tie them. The argument needs the two minimum totals, which we obtained with HiGHS using floating-point distances and a reported gap of zero. We can check the largest jumps directly from the saved orders.
+
+*Try it.* Charge the total distance plus $w$ times the largest jump. At $w=0$ the first shelf wins. How soon would you switch? The second shelf costs about 0.00560 more and saves 0.08524 on the worst jump, so the tie is at $w approx 0.0657$.
+
+= When the bound falls short
 
 The nearest-neighbor bound need not be attainable. Consider four abstract colors on a line at coordinates 0, 1, 10, and 11, with ordinary absolute distance. Every point has a neighbor at distance one, so the bound is one. Yet any shelf visiting both pairs must cross from $\{0,1\}$ to $\{10,11\}$ at least once. Every such crossing costs at least nine. The order 0, 1, 10, 11 attains nine, so the true bottleneck optimum is nine.
 
@@ -158,14 +188,14 @@ A numerical ordering is reproducible once the colors, conversion, distance, and 
 
 The comparison should separate formulas from optimizers. Show the Oklab optimum, the CIEDE2000 optimum, and a declared baseline under the same presentation conditions. Randomize left-to-right reversal and presentation order. Record uncertainty over observers rather than treating repeated judgments from one observer as independent people. A disagreement between formulas motivates such a study but supplies none of its results.
 
-There is a checkable mathematical question before that experiment. Among Oklab shelves attaining the optimal largest jump, which has the smallest total? Restrict edges to costs at most black's nearest-neighbor bound and solve the shortest-path ordering problem on that restricted graph. The known SOM shelf proves feasibility. Its total is an upper bound, not a proof that no smoother-total shelf exists. This refinement is not required for either certificate established here.
+For a closer comparison, put the second Oklab shelf beside the SOM shelf. They share the same worst jump. Can people still pick out the one with the smaller total?
 
 *Exercise.* For the four points 0, 1, 10, 11, prove that the minimum total is 11 and the minimum largest step is nine. Then add a fifth point at 5. Determine whether both objectives still admit a common optimum. Hint for checking the total is that a path must connect the smallest coordinate to the largest. For the bottleneck, examine which edge can connect the leftmost pair to the rest.
 
 = Evidence and reproduction
 
-The numerical tables above read the retained results in #link("https://github.com/arclabs561/games/blob/main/maps/results/maps.json")[the maps results] and #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.json")[the distance-comparison results]. The three-book table rounds entries of that second file. The source asserts the two central score reversals and checks the neutral-gray encoding arithmetic at build time.
+The tables use the #link("https://github.com/arclabs561/games/blob/main/maps/results/maps.json")[map scores] and #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.json")[distance comparison]. The #link("https://github.com/arclabs561/games/blob/main/tests/test_maps_curiosities.py")[shelf test] reruns both Oklab optimizations and checks the color of every book and the size of every jump.
 
-The #link("https://github.com/arclabs561/games/blob/main/maps/shelf.ipynb")[shelf notebook] develops the ordering comparison. The #link("https://github.com/arclabs561/games/blob/main/maps/som.py")[SOM implementation] specifies initialization, schedules, grid adjacency, and tie handling. The #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.md")[distance comparison] records viewing factors and the finite checks. Small exact path computations are checked against brute force. The 139-color total optima rely on HiGHS with zero reported optimality gap and floating-point arithmetic, rather than an exact rational certificate.
+The #link("https://github.com/arclabs561/games/blob/main/maps/shelf.ipynb")[shelf notebook] compares seven methods. The #link("https://github.com/arclabs561/games/blob/main/maps/som.py")[SOM code] specifies initialization, schedules, neighbors and ties. We check small shelves by brute force. For 139 colors the total optima rely on HiGHS reporting zero gap in floating-point arithmetic.
 
-The CIEDE2000 implementation was checked against all 34 published supplemental examples in both argument orders within 0.00005. That checks numerical implementation. It cannot validate the unmeasured hypothesis that people prefer its optimum. The nearest-neighbor bottleneck proofs need only the distance matrix and the feasible shelves. The perceptual conclusion needs a different kind of evidence.
+Our #link("https://github.com/arclabs561/games/blob/main/maps/results/shelf-distance.md")[CIEDE2000 calculation] agrees with all 34 published test cases to within 0.00005 in both argument orders. Which shelf people prefer remains unmeasured.
