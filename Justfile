@@ -47,6 +47,11 @@ plugin:
 execute:
     for nb in $(git ls-files '*.ipynb'); do uv run jupyter execute --inplace "$nb"; done
 
+# Build one game’s print, phone and HTML paper editions from its catalog slug.
+[positional-arguments]
+paper slug:
+    uv run --no-project book/catalog.py paper "$1"
+
 # Rebuild the individual print, phone and HTML editions from the catalog.
 papers:
     uv run --no-project book/catalog.py papers
@@ -55,6 +60,11 @@ papers:
 book: papers
     uv run --locked book/build.py
     uv run --locked book/verify.py --self-test
+
+# Build a chapter alone, with paired desktop pages and a single-column phone edition.
+[positional-arguments]
+chapter slug out="dist/chapters":
+    uv run --locked book/build.py --chapter "$1" --out "$2"
 
 # Replay the checks cited in the book. Verify selected finite claims independently.
 book-check:

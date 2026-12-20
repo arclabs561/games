@@ -4,6 +4,13 @@
 
 The left side of the contents opens a short chapter. The right side opens its paper. You can start at either end. A paper gives the rules, so you can read it without the chapter.
 
+For the chapter alone, `just chapter maps` writes desktop spreads and a phone
+edition to `dist/chapters`. Replace `maps` with another game’s catalog slug.
+For one paper, `just paper maps` rebuilds its print, phone and HTML editions.
+It also builds any required standalone figure. Use `just papers` for the whole catalog.
+For the full mathematical paper on sorting a bookcase, read
+[the desktop PDF](../maps/maps.pdf) or [the phone PDF](../maps/maps-phone.pdf).
+
 ## Where to start
 
 - **Would you like to see the other four cards?** In [Erase](../erase/paper/erase-phone.pdf), take seven cards and turn over a 2, an 8 and a 0. With addition, multiplication and parentheses, can you make ten using all seven without turning over the rest?

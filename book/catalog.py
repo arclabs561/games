@@ -83,7 +83,7 @@ def validate(root: Path, rows: list[Study]) -> None:
         row.check_location(root)
 
 
-def rebuild(rows: list[Study]) -> None:
+def rebuild(rows: list[Study], *, booklets: bool = True) -> None:
     # Build the standalone drawing first. The Hanabi paper may include it.
     def compile_one(doc: Path, flag: str) -> None:
         subprocess.run(
@@ -92,10 +92,11 @@ def rebuild(rows: list[Study]) -> None:
             check=True,
         )
 
-    compile_one(ROOT / "hanabi/figures/last-draw.typ", "--svg")
+    if any(row.slug == "hanabi" for row in rows):
+        compile_one(ROOT / "hanabi/figures/last-draw.typ", "--svg")
     for row in rows:
         compile_one(source(ROOT, row.slug), "--all")
-    for booklet in ("puzzles", "notebooks"):
+    for booklet in ("puzzles", "notebooks") if booklets else ():
         compile_one(ROOT / "docs" / (booklet + ".typ"), "--all")
 
 
@@ -133,12 +134,21 @@ def check_cases(report: ET.Element, entries: list[Study]) -> None:
             raise ValueError(f"Missing result for {entry.test}")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("papers", "examples"))
-    args = parser.parse_args()
+def main(argv: list[str] | None = None) -> None:
     entries = catalog()
-    if args.command == "papers":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("paper", "papers", "examples"))
+    parser.add_argument("slug", nargs="?", choices=[row.slug for row in entries])
+    args = parser.parse_args(argv)
+    if (args.command == "paper") != (args.slug is not None):
+        parser.error("paper requires a game slug; papers and examples take no slug")
+    if args.command == "paper":
+        rebuild([row for row in entries if row.slug == args.slug], booklets=False)
+    elif args.command == "papers":
         rebuild(entries)
     else:
         check_examples(entries)
+
+
+if __name__ == "__main__":
+    main()

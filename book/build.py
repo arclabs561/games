@@ -5,6 +5,7 @@
 # ///
 """Bind both editions. Reuse each published paper with its own resources and links."""
 
+import argparse
 import io
 import json
 import sys
@@ -37,8 +38,12 @@ slugs = [row.slug for row in rows]
 def typeset(part):
     inputs = {row.slug: row.check_location(ROOT.parent) for row in rows} if part == "notes" else {}
     try:
+        # The chapter and its paper share the game's figures and computed results.
         data = typst.compile(
-            str(ROOT / (part + ".typ")), root=str(ROOT), sys_inputs=inputs, ignore_system_fonts=True
+            str(ROOT / (part + ".typ")),
+            root=str(ROOT.parent),
+            sys_inputs=inputs,
+            ignore_system_fonts=True,
         )
     except typst.TypstError as exc:
         raise ValueError(f"Cannot typeset {part}: {exc.diagnostic}") from exc
@@ -46,13 +51,22 @@ def typeset(part):
 
 
 parts = ["intro", *(f"c{i:02}" for i in range(1, len(rows) + 1)), "voices", "notes"]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--chapter", choices=slugs, help="Build just this chapter in both editions")
+parser.add_argument("--out", type=Path, help="Directory for standalone copies")
+args = parser.parse_args()
+if bool(args.chapter) != bool(args.out):
+    parser.error("use --chapter and --out together")
+if args.chapter:
+    parts = [f"c{slugs.index(args.chapter) + 1:02}"]
 readers = {k: typeset(k) for k in parts}
 for key, r in readers.items():
     if len(r.pages) % 2:
         raise ValueError(f"{key} has {len(r.pages)} pages. Each chapter needs complete spreads.")
-connections = typeset("connections")
-if len(connections.pages) != len(rows) + 2:
-    raise ValueError("A reading invitation crossed a spread boundary")
+if not args.chapter:
+    connections = typeset("connections")
+    if len(connections.pages) != len(rows) + 2:
+        raise ValueError("A reading invitation crossed a spread boundary")
 
 
 def front_form(w, p, col, x, objects, commands):
@@ -83,9 +97,10 @@ def bind(edition):
         starts["papers" if key == "notes" else key] = len(seq) // (2 if desktop else 1)
         seq.extend((key, n, p) for n, p in enumerate(r.pages))
     starts["chapters"] = 0 if desktop else 1
-    for k in range(len(rows) // 3):
-        starts[f"v{k}"] = starts["voices"] + k // (2 if desktop else 1)
-        starts[f"n{k}"] = starts["papers"] + k // (2 if desktop else 1)
+    if not args.chapter:
+        for k in range(len(rows) // 3):
+            starts[f"v{k}"] = starts["voices"] + k // (2 if desktop else 1)
+            starts[f"n{k}"] = starts["papers"] + k // (2 if desktop else 1)
 
     def addlinks(page_number, p, x=0):
         for ref in p.annotations or []:
@@ -118,6 +133,9 @@ def bind(edition):
             addlinks(pn, p, x)
             c.setFillColorRGB(0.25, 0.27, 0.30)
             c.setFont("Times-Roman", 8.5)
+            if args.chapter:
+                c.drawCentredString(x + 158.4, 17, str(n + 1))
+                continue
             c.drawString(x + 23, 17, "Chapters")
             c.drawCentredString(x + 158.4, 17, str(j + col + 1))
             pending.append((pn, [x + 20, 10, x + 65, 29], "https://games.invalid/chapters", None))
@@ -169,6 +187,18 @@ def bind(edition):
         c.save()
         buf.seek(0)
         pg.merge_page(PdfReader(buf).pages[0])
+    if args.chapter:
+        args.out.mkdir(exist_ok=True, parents=True)
+        for pn, rect, url, _ in pending:
+            if not isinstance(url, str) or url.startswith("https://games.invalid/"):
+                raise ValueError("Standalone chapter cannot resolve a book-only link")
+            w.add_annotation(pn, Link(rect=RectangleObject(rect), url=url))
+        title = rows[slugs.index(args.chapter)].topic
+        w.add_metadata({"/Title": f"{title} — {edition}"})
+        path = args.out / f"{args.chapter}-chapter-{edition}.pdf"
+        w.write(path)
+        print(path, len(w.pages), "pages")
+        return
     paper_readers = {}
     paper_maps = {}
     for number, key in enumerate(slugs, 1):
@@ -354,5 +384,9 @@ def bind(edition):
     return {**{k: v + 1 for k, v in starts.items()}, "total_pages": len(w.pages)}
 
 
-index = {edition: bind(edition) for edition in ("Phone", "Desktop")}
-(ROOT / "book-index.json").write_text(json.dumps(index, indent=2) + "\n")
+if args.chapter:
+    bind("Desktop")
+    bind("Phone")
+else:
+    index = {edition: bind(edition) for edition in ("Phone", "Desktop")}
+    (ROOT / "book-index.json").write_text(json.dumps(index, indent=2) + "\n")
