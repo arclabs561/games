@@ -48,9 +48,11 @@ The same reflection counts sums at least 17 by counting sums at most 11. Introdu
 
 Keeping four ones has a simpler distribution. A one completes a Yahtzee and finishes on 335. The other five faces finish on 236 through 240, one score per face. Thus the outright win probability against either 252 or 253 is $1/6=216/1296$. At 253 this beats the six by only $10/1296$, about 0.77 percentage points.
 
+#block(breakable: false)[
 A tie convention is part of the problem. Give ties half a win and the six's value at 253 becomes
 
 $ (206 + 104/2)/1296 = 258/1296. $
+]
 
 That exceeds $216/1296$, restoring the six. Against 335, however, the four ones can only tie on their successful roll. For an outright win, the six can still reach 360 with probability $1/1296$. A large target does not imply that any visibly matching group is worth keeping.
 

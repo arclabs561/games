@@ -223,7 +223,7 @@ Now flip a fair coin for each roll, independently for both players. Heads takes 
     (name, if k == "2" {strong(a)} else {a}, if k == "23" {strong(b)} else {b})
   }).flatten(), table.hline()), caption: [Race score against a player who never checks. A tie counts as half. Both players start with a largest group.])
 
-*Look at two* on the fixed clock. *Look at two or three* on the coin clock. Checking at two or three is fastest on average on both. But now suppose you both roll twelve times and you get one more fast roll. You gain 0.2 seconds. Even after paying for a check, you win by 0.1.
+Among these eight count-only rules, *look at two* on the fixed clock and *look at two or three* on the coin clock. Checking at two or three is fastest on average on both. But now suppose you both roll twelve times and you get one more fast roll. You gain 0.2 seconds. Even after paying for a check, you win by 0.1.
 
 Count paths by matches and tenths of a second elapsed. Each roll adds 10 ticks, or 9 or 11 on the coin clock. A check adds one. Pair the two finish times independently. Through #pair.turns rolls per player, at most four races in a hundred million fall outside the count for any rule.
 ]

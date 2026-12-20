@@ -425,18 +425,21 @@ Suppose the friends play until one of them is 95% sure of being better, or until
   table(
     columns: 6, align: (left, right, right, right, right, right),
     table.hline(),
-    [$p$], [$N$], hd[better][declared], hd[worse][declared], hd[no][verdict], hd[mean][games],
+    [$p$], [$N$], hd[either][declared], [], hd[no][verdict], hd[mean][games],
     table.hline(stroke: 0.5pt),
     ..(("0.5", "p50", 100), ("0.5", "p50", 1000), ("0.55", "p55", 100), ("0.55", "p55", 1000),
        ("0.6", "p60", 1000), ("0.7", "p70", 1000)).map(((p, key, cap)) => {
       let (first, second, neither, games) = O.posterior.at(key).at(str(cap))
       let equal = key == "p50"
-      ([#p], [#fmt(cap)], [#fix(if equal { first + second } else { first }, 3)],
+      let header = if key == "p55" and cap == 100 {
+        (table.hline(stroke: 0.5pt), [$p$], [$N$], hd[better][declared], hd[worse][declared], hd[no][verdict], hd[mean][games], table.hline(stroke: 0.5pt))
+      } else { () }
+      (..header, [#p], [#fmt(cap)], [#fix(if equal { first + second } else { first }, 3)],
        if equal [] else [#fix(second, 3)], [#fix(neither, 3)], [#fix(games, 1)])
     }).flatten(),
     table.hline(),
   ),
-  caption: [Play until one player is 95% sure, or $N$ games. For $p = 0.5$ the first column is the chance that either player is declared better. Exact.],
+  caption: [Play until one player is 95% sure, or $N$ games. The upper block counts false verdicts between equal players; the lower block separates correct and incorrect verdicts. Exact.],
 ) <tab-stop>
 
 Between equal players someone is declared better #pct(R.equal_verdict.posterior.at("100"), 0) of the time with $N = 100$ and #pct(R.equal_verdict.posterior.at("1000"), 0) with $N = 1000$, against #pct(R.one_look.at("100"), 1) and #pct(R.one_look.at("1000"), 1) for one look after $N$ games. The threshold on $k - n slash 2$ grows like $0.82 sqrt(n)$, and by the law of the iterated logarithm a fair random walk passes any multiple of $sqrt(n)$, so the chance tends to one as $N$ grows. There are two reasons the error rate is not 5%. Even at one planned look, either player can be declared better, so the two tails together approach 10% for equal players as $N$ grows. Repeated looks raise that chance further, eventually toward 100%. Neither number is the posterior chance of naming the worse player under the prior.

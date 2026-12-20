@@ -78,6 +78,7 @@ $ |N(S)| = |S| - 1. $
 
 This violates the supply condition. A maximum matching must therefore cover every occurrence. This is the finite matching argument behind #link("https://doi.org/10.1112/jlms/s1-10.37.26")[Philip Hall’s 1935 theorem].
 
+#block(breakable: false)[
 *From matching to a board.* A matching uses at most sixteen dice. Place the matched dice in word order along the beginning of the following route. Put unused dice in the remaining positions and turn every assigned die to the required face.
 
 #table(columns: (auto, auto, auto, auto), stroke: none, inset: 7pt,
@@ -85,6 +86,8 @@ This violates the supply condition. A maximum matching must therefore cover ever
  [8], [7], [6], [5],
  [9], [10], [11], [12],
  [16], [15], [14], [13])
+]
+
 
 Successive numbers occupy neighboring squares. The word is now a legal route. Conversely, a route on a legal board directly gives a matching, because its squares hold distinct dice. This proves the theorem.
 
@@ -98,9 +101,12 @@ Now suppose that a word passes the supply test. How likely is it to appear? Coun
 
 For a word $w$, let $X_w$ be its number of directed routes on a random board. Let $I_w$ equal one if the word appears and zero otherwise. The probability of appearance is the average of $I_w$, whereas the expected route count is the average of $X_w$. A board with five routes contributes five to the second average and only one to the first.
 
+#block(breakable: false)[
 Here is a small constructed example that isolates the difference. Only four squares are playable. They occupy the upper-left, upper-right, center and lower-left positions of a three-by-three grid. The three outer squares each touch the center and none touch each other. Place T, E, E, A uniformly among these positions. Treat the two Es as labeled during the shuffle, then forget their labels.
 
 #visb[#align(center, routes.forks)]
+]
+
 
 Every three-square route passes through the center. TEA therefore needs E in the center. This happens half the time, and then the unique T and A give exactly one TEA route. EAT needs A in the center. This happens a quarter of the time, and then either of the two outer Es can start a route to the unique T.
 

@@ -240,7 +240,7 @@
   {
     "slug": "maps",
     "name": "Maps",
-    "topic": "Which gray is brighter?",
+    "topic": "Sorting a bookcase",
     "condition": "Order 139 colors by Oklab distance.",
     "claim": "Raising the limit on the worst jump from 0.33 to 0.40 saves nothing on the total.",
     "method": "Minimize the total with and without the black–maroon pair allowed. Check black’s nearest neighbor and every jump on each shelf.",

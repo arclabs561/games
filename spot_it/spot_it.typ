@@ -56,11 +56,14 @@ Define its *deficit* by $delta(s) = n + 1 - c(s)$ and the number of missing card
 
 First, all deficits are nonnegative. Cards through a symbol $s$ have no other symbols in common. They therefore use $1 + n c(s)$ different symbols. That cannot exceed $v$, so $c(s) <= n + 1$.
 
+#block(breakable: false)[
 Three counting identities control the reconstruction.
 
 $ sum_s delta(s) = d(n + 1), $
 $ sum_s delta(s)(delta(s) - 1) = d(d - 1), $
 $ sum_(s in A) delta(s) = d. $
+]
+
 
 The last identity holds for each existing card $A$. Here the sum means adding the indicated quantity over all symbols, or over the symbols on $A$.
 

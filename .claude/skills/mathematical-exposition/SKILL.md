@@ -37,6 +37,19 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
     transitions that announce the next paragraph. Keep the example or explanation they replaced.
     Do not rank studies by length, cell count or the presence of a named theorem.
 
+## Read the argument twice
+
+1. Skip the formulas. At each new definition, identify the question the last example left
+   unanswered. Supply the missing question or move the definition to its first use.
+2. Read only the numbered figures and tables. Recover the units, denominator, baseline
+   and one observation behind each count. A formula compared with another formula can
+   yield an agreement rate even when nobody was surveyed.
+3. Put the formulas back. Check whether the same example supports the stronger inference
+   a reader might draw. An optimal shelf proves a bound attainable. Training a map once
+   and obtaining that shelf does not prove the training rule always reaches the bound.
+4. Stop when the two readings agree and each assertion has a check. For page turns and
+   visual comparisons, use `typst-paper-pipeline`.
+
 ## Sentences and symbols
 
 - Separate symbols in different formulas by words ("$8+8-4$ gives 12, $4\times4-8$ gives 8").

@@ -58,5 +58,4 @@
 <text x="323" y="300.61" font-size="17" fill="#c98500" font-weight="bold" text-anchor="middle">4</text>
 <text x="358.44" y="280.15" font-size="17" fill="#d95926" font-weight="bold" text-anchor="middle">2</text>
 <circle cx="323" cy="253.69" r="9" fill="#ffffff" stroke="#52514e"/>
-<text x="10" y="398" font-size="12" fill="#52514e">Nuts read counterclockwise, as in solver.py. Touching sides match.</text>
 </svg>

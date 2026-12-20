@@ -39,7 +39,7 @@
 In *Drive Ya Nuts*, arrange seven hexagons with one in the middle and six around it. Each piece has the numbers 1 through 6, one on each side. Turn and move the pieces until every touching pair of sides has the same number. You may rotate a piece, but may not turn it over.
 
 #figure(image("figures/puzzle.svg", width: if phone { 82% } else { 68% }),
-  caption: [The original puzzle in its one solution. Colors identify numbers. Check the six joins around the center and the six joins between outer pieces.])
+  caption: [The original puzzle in its one solution. Read numbers counterclockwise. Colors identify numbers. Check the six joins around the center and the six joins between outer pieces.])
 
 This original set has exactly one solution once turns of the whole board count as the same solution. A different set has twenty solutions, yet its most orderly-looking piece can never be the center. The obstruction fits on two neighboring edges.
 

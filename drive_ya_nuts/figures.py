@@ -134,13 +134,6 @@ def puzzle() -> str:
                 text_anchor="middle",
             )
         svg.add("circle", cx=x, cy=y, r=9, fill="#ffffff", stroke=MUTED)
-    svg.text(
-        10,
-        398,
-        "Nuts read counterclockwise, as in solver.py. Touching sides match.",
-        12,
-        fill=MUTED,
-    )
     return svg.render()
 
 

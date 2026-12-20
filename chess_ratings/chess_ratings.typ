@@ -201,14 +201,14 @@ The original method is F0. The tempered method F2 uses $tau = 0.56$. The map-plu
 #table(columns: (1fr, 1fr, 1fr), stroke: none, inset: 5pt,
  table.hline(), table.header([Method], [95% coverage], [Mean absolute error]), table.hline(),
  [Original], [#dec(100 * arms.F0.all.coverage)%], [#dec(arms.F0.all.mae)],
- [Tempered], [#dec(100 * arms.F2.all.coverage)%], [#dec(arms.F2.all.mae)],
+ [Tempered + wider grid], [#dec(100 * arms.F2.all.coverage)%], [#dec(arms.F2.all.mae)],
  [Map + temper], [#dec(100 * arms.F7.all.coverage)%], [#dec(arms.F7.all.mae)], table.hline())
 
-The selected tempered method raises coverage from 88.9% to 96.7%, while mean absolute error rises from about 189 to 205 rating points. Its median interval width grows from about 728 to 1,033 points. Better coverage here costs precision and does not improve the central estimate.
+The selected combination of tempering and a wider grid raises coverage from 88.9% to 96.7%, while mean absolute error rises from about 189 to 205 rating points. Its median interval width grows from about 728 to 1,033 points. Better coverage here costs precision and does not improve the central estimate.
 
 The separately specified F7 map-plus-tempering arm addresses scale bias. Below 1400, its mean error falls from about +166 to +88 points. The paired bootstrap interval for the reduction is about 74 to 82 points, resampling games. Residual positive bias remains. Correcting the direction of an average error and making uncertainty credible are different achievements.
 
-The published Wilson coverage intervals are player-level intervals, even though the two player-games from one game are linked. They should not be read as fully accounting for within-game dependence. Nor does balanced sampling across rating bands reproduce the site's overall player distribution. A prior fitted to the population can improve average error while pulling rare low and high ratings toward the middle.
+The published Wilson coverage intervals are player-level intervals, even though the two player-games from one game are linked. They should not be read as fully accounting for within-game dependence. The retained report does not supply a game-level bootstrap interval for the coverage gain. Nor does balanced sampling across rating bands reproduce the site's overall player distribution. A prior fitted to the population can improve average error while pulling rare low and high ratings toward the middle.
 
 A useful estimate should name its target, population, error measure, and uncertainty check. A bare rating guessed from one impressive game does none of those things. The same discipline applies to the site's question mark. A cutoff in an uncertainty variable answers a precise administrative question, while accuracy requires external comparison and assumptions about changing strength.
 

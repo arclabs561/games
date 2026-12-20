@@ -186,7 +186,7 @@ The two worked hands explain why the inequality can be strict. Opposite response
 
 The numeric evidence is retained in the repository's #link("https://github.com/arclabs561/games/blob/main/yugioh/results/rabbit.md")[exact Rabbit table] and #link("https://github.com/arclabs561/games/blob/main/yugioh/results/rabbit-ash.md")[Ash response table]. The implementation in #link("https://github.com/arclabs561/games/blob/main/yugioh/rabbit.py")[the Rabbit counting module] weights group counts with binomial coefficients. Running `uv run python -m yugioh.rabbit` regenerates those reports. No model run or observed tournament sample underlies these percentages.
 
-The separate physical-card checks in #link("https://github.com/arclabs561/games/blob/main/tests/test_yugioh_targets.py")[the target and response tests] compare the compressed calculation with explicit small-deck outcomes. For the nine-card no-interference case, choosing two cards in hand, two removed, and one drawn gives
+The separate physical-card checks in #link("https://github.com/arclabs561/games/blob/main/tests/test_yugioh_targets.py")[the target tests] and #link("https://github.com/arclabs561/games/blob/main/tests/test_yugioh_ash.py")[the response tests] compare the compressed calculation with explicit small-deck outcomes. For the nine-card no-interference case, choosing two cards in hand, two removed, and one drawn gives
 
 $ binom(9,2) binom(7,2) binom(5,1) = 3780 $
 

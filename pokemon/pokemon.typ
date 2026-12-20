@@ -183,7 +183,7 @@ Its empirical equilibrium is unique and uses fifteen teams. The team made of the
 
 The reversal matters because more detailed damage alone did not repair the abstraction. A team judged by separately choosing an ideal answer to each opponent need not excel when health and move order persist through a battle. Conversely, a damage-only policy with no voluntary switching remains far from human competitive play.
 
-The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. Five damage-check disagreements remain unresolved in that extension. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
+The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. Five damage-check disagreements remain unresolved in that extension. The affected pairs have zero weight against this fixed mixture, so changing their outcomes cannot change its reported exploitability. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
 
 Actual use supplies another check. Across 147 typings in pooled Gen 9 OU data, the correlation of duel-equilibrium weight with usage is 0.08. Counting available Pokémon and forms gives 0.40. The primary difference is −0.32, with bootstrap interval −0.56 to −0.08. This comparison does not show that type matchups are irrelevant. It shows that the equilibrium ranking did not predict usage as well as a simple availability ranking in that study.
 

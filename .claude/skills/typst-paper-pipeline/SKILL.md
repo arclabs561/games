@@ -31,6 +31,13 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
    formats code. A table or two sentences may explain the result with less work for the reader.
 5. Draw a small complete example before expanding. The three outcomes from eight Tenzi
    matches show the rule more clearly than a compressed row of nine states.
+6. Give each table or figure a numbered caption in smaller type. Use the first sentence
+   for the finding and the rest to explain marks, units or the comparison. In a sequence,
+   follow one object through every panel. Say whether a mark is an observation, an estimate
+   or a representative. Repeated swatches can hide most of a fixed set of books.
+7. Read the rendered desktop pages in order after a structural edit. Check the phone edition
+   separately. Revisit every page affected by a changed break. Keep the motivating example
+   with its figure and the defining sentence with its equation.
 
 ## Editions
 

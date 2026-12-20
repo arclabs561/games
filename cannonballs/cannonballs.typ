@@ -794,7 +794,7 @@ The proof uses Euler's theorem only for $u^3 + 1 = 2v^3$, and a search confirms 
 This is an elliptic curve, and each pile that holds a square gives a point on it with whole-number coordinates. The converse needs a check. A point describes a pile only when $X >= 12$, $X$ is divisible by 12, and $Y$ is divisible by 72. Then $a = X/12$ is a positive whole number and $m = abs(Y)/72$ gives the square root of the count. `curves.py` applies these tests to every point it finds. By a theorem of Siegel there are only finitely many such points, and the computer algebra system Sage lists them all: it finds a basis of the curve's rational points with the program mwrank, which proves the basis complete, and then bounds the size of a whole-number point by elliptic logarithms. For $c = 0$ the curve is Lucas's, and Sage finds #CV.by_longer_side.at("0").layers.map(str).join(" and ") layers again, a check of @thm-watson by a method independent of ours. @tab-shapes gives the answer for every $c$ up to 20. We label these results computed exactly, resting on Sage; a search of every $a$ up to #fmt(R.bounds.shapes) agrees with each row.
 
 #figure(
-  placement: auto,
+  placement: none,
   caption: [Oblong piles on an $a$ by $a + c$ base that hold a square number of balls. The rank counts the independent points of infinite order on the curve. "Layers" lists every $a >= 2$; a single row ($a = 1$) of $c + 1$ balls is a square when $c + 1$ is. Computed exactly with Sage (passagemath #CV.sage; `curves.py`, which writes `curves.json`).],
   {
     let rows = range(0, 21).map(c => {

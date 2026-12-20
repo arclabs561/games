@@ -102,9 +102,12 @@ Each row is a short certificate of failure under the two-turn criterion. Thus ev
 
 = Counting the cost of a whole tree
 
+#block(breakable: false)[
 A strategy is a tree whose nodes are guesses and whose outgoing edges are replies. The next guess depends only on the replies already received. For each secret $s$, let $d(s)$ be the number of guesses on its path, including the successful guess. Under the uniform distribution, the average cost is
 
 $ (1/1296) sum_s d(s). $
+]
+
 
 The maximum of $d(s)$ is the worst case. These objectives need not have the same minimizer. The committed trees have the following depth distributions.
 
