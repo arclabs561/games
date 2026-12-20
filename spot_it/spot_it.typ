@@ -141,7 +141,7 @@ Four substitutions can leave a tie even with one row lost. Choose two distinct c
 A lost row also leaves an identification limit after repair. The completed plane has three cards absent from the 54 survivors. Any one could have been the lost card, with the other two absent from the original box. The survivors determine the plane but do not distinguish loss from nonprinting.
 
 #pagebreak(weak: true)
-= Why nine cards force a triplet
+= A hand of nine
 
 #block(above: 1em, below: 1.2em)[
   #set text(size: if phone { 15pt } else { 17pt })
@@ -151,18 +151,18 @@ A lost row also leaves an identification limit after repair. The completed plane
 
 Triplet asks for three cards with a common picture. Each card has eight pictures, and every pair of cards in the deck shares exactly one. Can the nine face-up cards leave you without a move?
 
-Suppose they do. Each card meets the other eight at eight different pictures: a repeated match would already give us a triplet. All eight pictures are used. Every picture in sight therefore appears exactly twice.
+Suppose they do. Pick any card. It must match the other eight at eight different pictures. A repeated match would already give us a triplet. That accounts for every picture on the card. The same goes for every other card, so each picture in sight appears exactly twice.
 
 The face-down card must match all nine. Each picture on it matches either two of the visible cards or none.
 
 #align(center)[#text(size: 15pt)[Pairs cannot add up to nine.]]
 
-So a triplet is there. We never needed to turn the tenth card over.
+There must be a triplet among the nine. We never needed to turn the tenth card over.
 
 #if phone { pagebreak(weak: true) }
 *Why borrow a card?*
 
-Nine cards alone can fail. Label them 1 through 9. Give every pair of numbers its own picture, printed on those two cards only. Card 1 carries the pictures for 1–2, 1–3, and so on through 1–9. Every card has eight pictures; every pair matches once. None of the 36 pictures appears three times.
+Nine cards alone can fail. Label them 1 through 9. Give every pair of numbers its own picture, printed on those two cards only. Card 1 carries the pictures for 1–2, 1–3, and so on through 1–9. Every card has eight pictures. Every pair matches once. None of the 36 pictures appears three times.
 
 Such a deck cannot accept a tenth card satisfying the matching rule. The unseen card supplies the condition that rules it out. The proof uses neither coordinates nor the 57-symbol alphabet.
 
