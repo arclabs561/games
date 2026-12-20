@@ -1,6 +1,8 @@
 # Maps
 
-Where do the gray books go? Sort by hue and they all land next to red.
+How would you sort a bookcase by color? Put powder blue at one end and sienna at the other.
+Which goes next to powder blue, slate blue or slate gray? Keeping the blues together gives
+the smaller sum of color changes. It also creates the largest jump.
 
 [Paper](maps.pdf) · [Phone edition](maps-phone.pdf)
 
@@ -11,6 +13,28 @@ Where do the gray books go? Sort by hue and they all land next to red.
 On a shelf of 139 CSS colors, sorting by hue costs 3.1 times the smallest possible total color change in Oklab. Suppose one jarring jump bothers you more than a lot of small ones. Would you still choose the order with the smallest total?
 
 Look at black. Its nearest neighbor is midnight blue, a distance of 0.322. Every shelf must have at least one jump that large, since black has to stand next to something. The [self-organizing map](figures/css-shelves.svg) puts black at one end, midnight blue next to it, and keeps every other jump at or below 0.322. The order with the smallest total has a jump of 0.407.
+
+## Four books at a time
+
+The [148 CSS names](https://www.w3.org/TR/css-color-4/#named-colors) give 139 distinct colors.
+Of their [14,891,626 sets of four](results/quartets.json), 1,015,926 have no order that
+minimizes both the sum and the largest step. Run `uv run python -m maps.quartets`
+to try all twelve orders per set, counting reversals once.
+
+For printed spines, even the meaning of a book’s color is in doubt.
+In [10,000 samples](results/spines.json) of four photographs, the mean color and
+the largest color cluster had no shortest order in common 55% of the time.
+Using just the center quarter of each photograph reduced that to 48%.
+The [transport comparison](results/transport.json) holds the three colors and
+their proportions fixed and changes how we match them across spines.
+
+The [Seferehov spines](https://huggingface.co/datasets/amih/seferehov-spines/tree/b064030c99cd90df2f25adfa9a8c2c9f06342076)
+are by Ami Heines, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+We keep summaries for 697 files and four [unchanged examples](data/spines/)
+from the training split. Run `uv run python -m maps.spines` to replay the draws.
+Pass the dataset root to recompute the summaries from both splits. Then run
+`uv run python -m maps.transport`. The files can include background and repeated
+views of a book. The intervals in the paper describe sampling within this collection.
 
 ## Ordering books by color ([`shelf.ipynb`](shelf.ipynb))
 
@@ -35,6 +59,58 @@ Even a limit of 0.40 on the worst jump rules out black beside maroon. So relaxin
 **What counts as a color jump changes the answer.** On three books, Oklab prefers black–midnightblue–darkslategray. CIEDE2000 prefers black–darkslategray–midnightblue. On all 139 colors, the old Oklab optimum loses to the old greedy ordering under CIEDE2000. Reoptimizing cuts that new score by about 15%. The CIEDE2000 optimum also minimizes the largest step, so the tradeoff between total change and worst step disappears. [The worked comparison](results/shelf-distance.md) gives the scores, the lower-bound proof and the viewing assumptions. Neither formula establishes which shelf a person would prefer.
 
 The [shelf notebook](shelf.ipynb) compares seven methods and shows the three-point example in which one t-SNE step changes A–B–C to C–A–B. For a quick ordering, greedy + 2-opt comes within 2.6% of the shortest total on the 139 colors. It finds the exact shortest path on 91 of 100 random ten-book shelves. The notebook checks each against exhaustive optimization and examines why the choice of step size matters for t-SNE.
+
+## Where is midnight blue?
+
+On the shortest shelf, black is first. Its closest match, midnight blue, is
+book 135. If every book gets one point for sitting beside its closest color,
+that shelf scores 122 out of 139. The [best possible score](results/neighbors.json)
+is **134**. Four books need more than two neighbors each to satisfy everyone.
+Slate gray alone has four requests. Run `uv run python -m maps.neighbors` to
+rebuild the table of choices and the shelf that meets the bound.
+
+Suppose each book only needs to share a section with its closest match.
+We can make [42 sections](results/neighbors.json), one for each pair that
+choose each other. If instead we group all books connected by steps below
+a common limit, the first limit large enough to give black a neighbor
+connects the whole shelf. The order with black and maroon kept apart supplies the path.
+
+## Six shelves of 24 books
+
+Give a book one point if its closest match is on the same shelf. With the
+shortest order fixed, the best of [252 cuts](results/dividers.json) scores
+132. Rearrange the 42 groups intact and all 139 score. Five shelves hold
+23 books each and the sixth holds 24.
+
+Require each book’s two closest matches on the same shelf and 136 books would
+have to fit on one shelf. If all first choices are compulsory, the most second
+choices we can keep is **127**. A [randomized search](results/repack.json)
+found 126. The [exact check](results/packing-bound.json) gives a packing for
+127 and excludes 128 by checking 935 ways to cut a forest of links between groups.
+
+We also tried [four clustering methods](results/sections.json). Treating each
+cluster as a shelf leaves 23 books beyond the ends for the map regions,
+21 for Ward’s method, 22 for k-means and 36 for complete linkage. Enforcing
+capacity during k-means makes all the books fit, but separates 16 first choices.
+
+Run `uv run python -m maps.sections` for the groups and `uv run python -m maps.dividers`
+for the capacity test. After `maps.neighbors` and `maps.dividers`, run
+`uv run python -m maps.repack` and `uv run python -m maps.packing_bound`.
+
+## Looking up a book on a map
+
+On a flat map, how often does a book keep its closest match? We compared
+the 9,591 distances between covers with the distances on the map. We tried
+turning the three-dimensional cloud of colors to get a better view.
+Our [best view by correlation](results/views.json) reached 0.973, yet only
+39 covers kept their closest match. A search using mutual information
+between distance quartiles kept 44. The saved two-dimensional t-SNE map
+kept 90. It lets points move independently and uses a different objective.
+Run `uv run python -m maps.views` to replay the searches and score all four
+maps, including the principal plane used as a starting point. The same command
+checks [five runs each](results/projection-scores.json) of UMAP, PaCMAP and
+LocalMAP using saved coordinates. To regenerate the coordinates first, run
+`uv run --python 3.12 --locked maps/project_colors.py`.
 
 ## What else do the maps keep?
 

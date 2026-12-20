@@ -80,6 +80,7 @@ egyptian_ratscrew = [
 ]
 maps = [
     "matplotlib>=3.11",
+    "pillow>=13",
     "numpy>=2.5",
     "qntz==0.1.3",
     "scikit-learn>=1.9",

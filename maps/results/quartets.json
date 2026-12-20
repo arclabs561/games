@@ -1,0 +1,179 @@
+{
+  "colors": 139,
+  "quartets": 14891626,
+  "paths_per_quartet": 12,
+  "metric": "Euclidean Oklab, each distance rounded to the nearest 1e-9 (ties to even) before scoring.",
+  "units_per_oklab": 1000000000,
+  "definitions": {
+    "B": "Minimum worst jump over all paths.",
+    "C": "Minimum worst jump among paths with minimum total jump.",
+    "regret": "C minus B; conflict iff positive.",
+    "weight": "Every unordered four-color set has equal weight.",
+    "ties": "Total objective: minimize total then worst; bottleneck objective: minimize worst then total. Remaining ties use alphabetic path order up to reversal. Extreme quartets use the first alphabetically."
+  },
+  "conflicts": 1015926,
+  "conflict_fraction": 0.06822129430325473,
+  "regret_histogram": [
+    {
+      "bin": "zero",
+      "count": 13875700,
+      "fraction": 0.9317787056967453
+    },
+    {
+      "bin": "(0,0.025]",
+      "count": 713335,
+      "fraction": 0.04790175364328919
+    },
+    {
+      "bin": "(0.025,0.05]",
+      "count": 230817,
+      "fraction": 0.015499784912675084
+    },
+    {
+      "bin": "(0.05,0.1]",
+      "count": 70052,
+      "fraction": 0.00470412028881198
+    },
+    {
+      "bin": ">0.1",
+      "count": 1722,
+      "fraction": 0.00011563545847847643
+    }
+  ],
+  "regret_sum_units": 20028635680941,
+  "mean_regret": 0.0013449596223368086,
+  "largest_regret": {
+    "quartets_tied": 4,
+    "names": [
+      "black",
+      "fuchsia",
+      "greenyellow",
+      "slategray"
+    ],
+    "minimum_total": {
+      "order": [
+        "black",
+        "fuchsia",
+        "slategray",
+        "greenyellow"
+      ],
+      "palette": [
+        "#000000",
+        "#ff00ff",
+        "#708090",
+        "#adff2f"
+      ],
+      "steps_units": [
+        772234823,
+        336773545,
+        406278370
+      ],
+      "steps": [
+        0.772234823,
+        0.336773545,
+        0.40627837
+      ],
+      "total_units": 1515286738,
+      "total": 1.515286738,
+      "worst_units": 772234823,
+      "worst": 0.772234823
+    },
+    "minimum_bottleneck": {
+      "order": [
+        "black",
+        "slategray",
+        "fuchsia",
+        "greenyellow"
+      ],
+      "palette": [
+        "#000000",
+        "#708090",
+        "#ff00ff",
+        "#adff2f"
+      ],
+      "steps_units": [
+        593310627,
+        336773545,
+        588310505
+      ],
+      "steps": [
+        0.593310627,
+        0.336773545,
+        0.588310505
+      ],
+      "total_units": 1518394677,
+      "total": 1.518394677,
+      "worst_units": 593310627,
+      "worst": 0.593310627
+    },
+    "regret_units": 178924196,
+    "regret": 0.178924196
+  },
+  "largest_bottleneck": {
+    "quartets_tied": 1,
+    "names": [
+      "black",
+      "ivory",
+      "lightyellow",
+      "white"
+    ],
+    "minimum_total": {
+      "order": [
+        "black",
+        "lightyellow",
+        "ivory",
+        "white"
+      ],
+      "palette": [
+        "#000000",
+        "#ffffe0",
+        "#fffff0",
+        "#ffffff"
+      ],
+      "steps_units": [
+        992823419,
+        21007562,
+        20024224
+      ],
+      "steps": [
+        0.992823419,
+        0.021007562,
+        0.020024224
+      ],
+      "total_units": 1033855205,
+      "total": 1.033855205,
+      "worst_units": 992823419,
+      "worst": 0.992823419
+    },
+    "minimum_bottleneck": {
+      "order": [
+        "black",
+        "lightyellow",
+        "ivory",
+        "white"
+      ],
+      "palette": [
+        "#000000",
+        "#ffffe0",
+        "#fffff0",
+        "#ffffff"
+      ],
+      "steps_units": [
+        992823419,
+        21007562,
+        20024224
+      ],
+      "steps": [
+        0.992823419,
+        0.021007562,
+        0.020024224
+      ],
+      "total_units": 1033855205,
+      "total": 1.033855205,
+      "worst_units": 992823419,
+      "worst": 0.992823419
+    },
+    "regret_units": 0,
+    "regret": 0.0
+  }
+}

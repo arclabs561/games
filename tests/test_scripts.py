@@ -69,9 +69,11 @@ def test_every_script_block_parses():
 
 # Import names that differ from the distribution names in pyproject.toml.
 DISTRIBUTION = {
+    "PIL": "pillow",
     "pydantic_ai": "pydantic-ai-slim",
     "markdown_it": "markdown-it-py",
     "sklearn": "scikit-learn",
+    "umap": "umap-learn",
     "z3": "z3-solver",
 }
 

@@ -1,0 +1,113 @@
+{
+  "UMAP": [
+    {
+      "first": 69,
+      "top_five": 130,
+      "pearson": 0.7565717,
+      "seed": 0,
+      "thistle_rank_from_plum": 2
+    },
+    {
+      "first": 71,
+      "top_five": 129,
+      "pearson": 0.7434796,
+      "seed": 1,
+      "thistle_rank_from_plum": 1
+    },
+    {
+      "first": 59,
+      "top_five": 130,
+      "pearson": 0.6895374,
+      "seed": 2,
+      "thistle_rank_from_plum": 1
+    },
+    {
+      "first": 59,
+      "top_five": 127,
+      "pearson": 0.712314,
+      "seed": 3,
+      "thistle_rank_from_plum": 1
+    },
+    {
+      "first": 65,
+      "top_five": 131,
+      "pearson": 0.7096624,
+      "seed": 4,
+      "thistle_rank_from_plum": 1
+    }
+  ],
+  "PaCMAP": [
+    {
+      "first": 53,
+      "top_five": 115,
+      "pearson": 0.5124071,
+      "seed": 0,
+      "thistle_rank_from_plum": 8
+    },
+    {
+      "first": 51,
+      "top_five": 118,
+      "pearson": 0.5140832,
+      "seed": 1,
+      "thistle_rank_from_plum": 14
+    },
+    {
+      "first": 46,
+      "top_five": 117,
+      "pearson": 0.504174,
+      "seed": 2,
+      "thistle_rank_from_plum": 5
+    },
+    {
+      "first": 47,
+      "top_five": 111,
+      "pearson": 0.5203061,
+      "seed": 3,
+      "thistle_rank_from_plum": 5
+    },
+    {
+      "first": 45,
+      "top_five": 120,
+      "pearson": 0.5286426,
+      "seed": 4,
+      "thistle_rank_from_plum": 46
+    }
+  ],
+  "LocalMAP": [
+    {
+      "first": 42,
+      "top_five": 104,
+      "pearson": 0.3699381,
+      "seed": 0,
+      "thistle_rank_from_plum": 58
+    },
+    {
+      "first": 39,
+      "top_five": 109,
+      "pearson": 0.3626657,
+      "seed": 1,
+      "thistle_rank_from_plum": 5
+    },
+    {
+      "first": 34,
+      "top_five": 107,
+      "pearson": 0.369531,
+      "seed": 2,
+      "thistle_rank_from_plum": 24
+    },
+    {
+      "first": 37,
+      "top_five": 108,
+      "pearson": 0.3779801,
+      "seed": 3,
+      "thistle_rank_from_plum": 7
+    },
+    {
+      "first": 39,
+      "top_five": 105,
+      "pearson": 0.3671915,
+      "seed": 4,
+      "thistle_rank_from_plum": 60
+    }
+  ]
+}
