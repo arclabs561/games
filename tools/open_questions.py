@@ -3,7 +3,8 @@
     python3 tools/open_questions.py           # rewrites OPEN.md
     python3 tools/open_questions.py --check   # exits 1 if OPEN.md is not what it would write
 
-A game is a folder with a README.md. Its open questions are the top-level bullets under any
+Look in top-level folders with a README.md, skipping the book and support directories.
+A game's open questions are the top-level bullets under any
 heading named "Open questions", "Questions open" or "Questions left open", up to the
 next heading of the same or a higher level. A mention of open cases elsewhere in a heading
 does not make its bullets questions. Each question
@@ -30,7 +31,7 @@ from urllib.parse import urljoin
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "OPEN.md"
-NOT_GAMES = {"experiments", "tools", "tests"}
+NOT_GAMES = {"book", "experiments", "tools", "tests"}
 
 RULES: list[tuple[str, re.Pattern[str]]] = [
     (
@@ -124,7 +125,7 @@ def open_questions(readme: str) -> list[str]:
 
 
 def games(root: Path = ROOT) -> list[Path]:
-    """Every game folder: a folder with a README.md, in alphabetical order."""
+    """Game folders with a README.md, in alphabetical order."""
     return sorted(
         p.parent
         for p in root.glob("*/README.md")

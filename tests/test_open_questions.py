@@ -3,11 +3,17 @@
 import importlib.util
 from pathlib import Path
 
+from book.catalog import catalog
+
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("open_questions", ROOT / "tools/open_questions.py")
 assert _spec and _spec.loader
 oq = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(oq)
+
+
+def test_question_index_covers_exactly_the_studies_in_the_book():
+    assert {folder.name for folder in oq.games()} == {row.slug for row in catalog()}
 
 
 def test_open_md_is_current():
