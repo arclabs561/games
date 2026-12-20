@@ -1,4 +1,5 @@
 #import "design.typ": *
+#import "assets/arrow.typ": arrow as leg-arrow
 #show: study
 #set text(size:11pt)
 #set par(leading:.44em,spacing:.75em)
@@ -34,9 +35,23 @@ The Earth–Port Kane–Europa circuit earns more than New Ireland and takes two
 #turn(title:"Three markets, two star systems")
 Leave Earth with Medical Supplies. Sell them at Port Kane for a gain of 337 credits per ton. Buy Equipment there and sell it on Europa for another 247. Bring Luxury Goods from Europa back to Earth for 225 more.
 
-#align(center)[#table(columns:(1fr,auto,auto),[Leg],[Jumps],[Gain], [Earth → Port Kane],[2],[337], [Port Kane → Europa],[2],[247], [Europa → Earth],[0],[225], rule, [Whole circuit],[4],[809])]
+#align(center, box(width: 250pt, height: 132pt, {
+  let label(x, y, w, body) = place(top + left, dx: x, dy: y, box(width: w, align(center, body)))
+  let leg(x, gain) = label(x, 33pt, 65pt, text(size: 10.5pt)[2 jumps \ *+#gain*])
+  place(top + left, dy: 75pt, rect(width: 250pt, height: 56pt, fill: tint, radius: 4pt))
+  label(80pt, 1pt, 90pt, [*Port Kane*])
+  label(2pt, 86pt, 60pt, [*Earth*])
+  label(188pt, 86pt, 60pt, [*Europa*])
+  leg-arrow((33pt, 81pt), (99pt, 18pt), sea)
+  leg-arrow((151pt, 18pt), (217pt, 81pt), sea)
+  leg-arrow((191pt, 93pt), (57pt, 93pt), sea)
+  leg(1pt, 337)
+  leg(184pt, 247)
+  label(72pt, 102pt, 106pt, text(size: 10.5pt)[0 jumps · *+225*])
+}))
+#caption[Start on Earth. Each arrow ends at a landing. Gains are in credits per ton. Both shaded stops are in Sol.]
 
-Earth and Europa are both in Sol. Their leg needs no hyperspace jump, but you still have to land on Earth to sell. The circuit therefore takes four jumps and three landings.
+The last leg needs no hyperspace jump, but you still have to land on Earth to sell. Altogether that’s 809 credits per ton in four jumps and three landings.
 
 #ask[Try both routes when a landing costs three jumps. What changes if we charge four?]
 

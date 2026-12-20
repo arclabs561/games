@@ -1,5 +1,6 @@
 #import "/tools/study.typ": study
 #import "/tools/editions.typ": phone, fitw, visb, vis
+#import "/book/assets/boggle-paths.typ" as routes
 #show: study.with(title: "Which words can the dice give you?", game: "Boggle")
 
 #let probs = json("results/word-probabilities.json")
@@ -14,9 +15,17 @@ CUP and CAKE can appear together on a New Boggle board. Could they start on diff
 
 = A word is a route
 
-In ordinary four-by-four Boggle, sixteen dice show letters. A word follows a sequence of neighboring squares, with horizontal, vertical and diagonal steps allowed. It may not visit a square twice. The same square may be used again in a different word. The Qu face supplies two letters in one step. In the rules considered here, words need at least three letters. A word scores once regardless of how many routes spell it.
+Shake sixteen dice into a four-by-four square. Move horizontally, vertically or diagonally to a neighboring die. You may use a die once per word. The Qu face supplies two letters in one step.
 
-The #link("https://www.hasbro.com/common/instruct/Boggle_(1997).pdf")[1997 Hasbro rules] award one point for three or four letters, two for five, three for six, five for seven and eleven for eight or more. Players remove words shared with another player. A dictionary determines which remaining strings count as words. The mathematical examples below distinguish this scoring rule from the simpler question of what strings a board contains.
+Start at the dark C in each copy of this roll. Go up, then right for *CUP*. Go down, then right twice for *CAKE*.
+
+#visb[#align(center, grid(columns: 2, gutter: 14pt, align: center,
+  routes.board(routes.roll, 4, "CUP", (routes.cup,), side: 26pt, gap: 5pt),
+  routes.board(routes.roll, 4, "CAKE", (routes.cake,), side: 26pt, gap: 5pt)))]
+
+You can score both words if nobody else found them. Try *CUPCAKE* and the diagonal step from P to C reuses the first die.
+
+Under the #link("https://www.hasbro.com/common/instruct/Boggle_(1997).pdf")[1997 Hasbro rules], a word needs at least three letters. Cross off words shared with another player. Each remaining dictionary word scores once, however many routes spell it. Three or four letters earn one point, five earn two, six earn three, seven earn five and eight or more earn eleven.
 
 The dice matter. This paper uses the set called New Boggle in the repository, with six equally likely faces per die and a uniformly random placement of the sixteen distinct dice. Uniform placement is a model of a shake, not a measured claim about how people shake the box. Repeated faces are counted separately when calculating probabilities. A die with two Es shows E with probability two sixths, not one fifth.
 
@@ -24,18 +33,12 @@ The physical restriction is on dice, not printed letters. QUIT needs three squar
 
 = CUPCAKE runs out of dice
 
-Here is a board you could roll. The table gives the six faces of the die in each position. Q stands for the Qu face.
-
-#let roll = "DUPEACTSLAKETEAS"
-#align(center)[#table(columns:4, align:center, inset:6pt,
- ..roll.clusters().map(c => text(weight:"bold",size:14pt,c)))]
+Here are the dice that gave us CUP and CAKE, in the same positions as before. Each entry lists one die’s faces. Q stands for Qu.
 #align(center)[#table(columns:4, align:center, inset:3pt,
  [DEILRX],[HIMNQU],[ACHOPS],[DELRVY],
  [AAEEGN],[CIMOTU],[DISTTY],[EEINSU],
  [HLNNRZ],[ABBJOO],[AFFKPS],[EEGHNW],
  [EHRTVW],[ELRTTY],[AOOTTW],[EIOSST])]
-
-From C go up to U, then right to P. Come back diagonally to C, then go down to the A in LAKE and finish along that row. You have just traced CUP and CAKE. Score the words separately and both count if nobody else found them. Join them and the second visit to C rules out the word.
 
 Could we turn another die to C? Only three dice show any of the following letters.
 
@@ -49,7 +52,9 @@ K forces AFFKPS. That leaves only ACHOPS for P, so C must come from CIMOTU. The 
 
 Delete any one of C, C, P, K and the other three fit. Delete K and use both C dice plus AFFKPS for P. Delete P and use AFFKPS for K. Delete a C and use the three dice as on our board. A test that checks the letters individually, or even three at a time, misses the obstruction.
 
-The classic dice do permit CUPCAKE. Use AACIOT, DKNOTU, EHINPS, ACDEMP, ABILTY, EGKLUY and DENOSW. Select C, U, P, C, A, K and E in that order, then lay those seven dice in a snake.
+The classic dice do permit CUPCAKE. Turn down at the second C and read the lower row from right to left. Each small label gives the six faces of a different die.
+
+#visb[#align(center, routes.classic())]
 
 = A complete test for possibility
 
@@ -95,12 +100,7 @@ For a word $w$, let $X_w$ be its number of directed routes on a random board. Le
 
 Here is a small constructed example that isolates the difference. Only four squares are playable. They occupy the upper-left, upper-right, center and lower-left positions of a three-by-three grid. The three outer squares each touch the center and none touch each other. Place T, E, E, A uniformly among these positions. Treat the two Es as labeled during the shuffle, then forget their labels.
 
-#visb[
-#align(center)[#table(columns: (auto, auto, auto), stroke: none, inset: 8pt,
- [outer], [], [outer],
- [], [center], [],
- [outer], [], [])]
-]
+#visb[#align(center, routes.forks)]
 
 Every three-square route passes through the center. TEA therefore needs E in the center. This happens half the time, and then the unique T and A give exactly one TEA route. EAT needs A in the center. This happens a quarter of the time, and then either of the two outer Es can start a route to the unique T.
 
@@ -149,15 +149,15 @@ Reversal is stronger than arbitrary rearrangement. On every fixed board, reversi
 
 A particular TEA route already supplies the links T–E and E–A. On those same three squares, EAT and ATE each require the remaining A–T link. Either both are available on that trio or neither is. Turning a corner is insufficient. In a three-by-three square, the path upper-left T, center E, lower-left A bends, but the endpoints are two rows apart.
 
-Other copies of the letters can change the answer for the whole board. This legal New Boggle board contains all three words without a single trio supplying all three.
+Here’s a New Boggle roll that gives all three words. Can you trace them on the same three dice? Look at the three paths, each starting on a dark square.
 
-#table(columns: (auto, auto, auto, auto), stroke: none, inset: 7pt,
- [W], [M], [O], [E],
- [O], [E], [F], [V],
- [A], [S], [T], [M],
- [T], [A], [R], [N])
+#let separate = routes.examples.separate
+#visb[#align(center, grid(columns: 3, column-gutter: 10pt, row-gutter: 5pt, align: center,
+  ..separate.paths.pairs().map(((w, path)) =>
+    routes.board(separate.roll, 4, w, (path,), side: 18pt, gap: 3pt)),
+  ..separate.paths.keys()))]
 
-Number rows and columns from one at the top left. TEA follows (3,3), (2,2), (3,1). ATE follows (4,2), (3,3), (2,2). EAT follows (2,2), (3,1), (4,1). Only the E at (2,2) can participate. Among its neighboring As and Ts, the A at (3,1) and T at (3,3) do not touch. So there is no T–E–A triangle even though all three words occur.
+Every path uses the same E. The E in the top corner has no neighboring T or A. The other E touches just one A and one T. Those two are two columns apart. For EAT we switch to the lower T. For ATE we switch to the lower A. The board contains all three words, yet no three dice supply them all.
 
 The retained simulation used #ana.boards boards with seed #ana.seed. It found TEA on #ana.tea_boards boards. Among those, #ana.given_tea.eat.boards contained EAT, #ana.given_tea.ate.boards contained ATE and #ana.given_tea.both.boards contained both. These conditional frequencies describe opportunities given that TEA exists. They do not describe the boards on which a particular person notices TEA. Attention may favor easy routes, central letters or familiar patterns. A recommendation about practice needs that additional evidence.
 

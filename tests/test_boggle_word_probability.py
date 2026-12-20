@@ -151,17 +151,20 @@ def test_cupcake_hall_obstruction_and_classic_witness():
         assert match is not None and len(set(match)) == 3
     board = witness_board("cupcake", CLASSIC_CUBES)
     assert set(get_words(board, make_trie(["cupcake"]))) == {"cupcake"}
+    examples = json.loads((word_probability.HERE.parent / "book/assets/boggle.json").read_text())
+    dice = [tuple(d.lower()) for d in examples["classic"]]
+    assert len(set(dice)) == 7 and set(dice) <= set(CLASSIC_CUBES)
+    assert all(c in die for c, die in zip("cupcake", dice, strict=True))
 
 
 def test_cup_and_cake_share_a_cube_on_the_printed_board():
     from boggle.board import CUBES, parse_board, roll_ways
 
     folder = word_probability.HERE
-    letters = "DUPEACTSLAKETEAS"
+    examples = json.loads((folder.parent / "book/assets/boggle.json").read_text())
+    letters = examples["roll"]
     board = parse_board(letters)
     assert roll_ways(board) > 0
-    for path in (folder / "boggle.typ", folder.parent / "book/c01.typ"):
-        assert f'#let roll = "{letters}"' in path.read_text()
     assert "\n".join(" ".join(row).upper() for row in board) in (folder / "README.md").read_text()
     dice = (6, 14, 2, 7, 0, 5, 8, 10, 15, 1, 3, 9, 11, 13, 4, 12)
     assert sorted(dice) == list(range(16))
@@ -169,12 +172,22 @@ def test_cup_and_cake_share_a_cube_on_the_printed_board():
         assert letter in CUBES[die]
     words = {"cup", "cake", "tea", "eat", "ate"}
     assert set(get_words(board, make_trie(words | {"cupcake"}))) == words
-    walk = (5, 1, 2, 5, 9, 10, 11)
+    assert examples["cup"] == [5, 1, 2]
+    assert examples["cake"] == [5, 9, 10, 11]
+    walk = examples["cup"] + examples["cake"]
     assert "".join(letters[i] for i in walk) == "CUPCAKE"
     assert all(
         max(abs(i // 4 - j // 4), abs(i % 4 - j % 4)) == 1 for i, j in itertools.pairwise(walk)
     )
     assert [i for i, n in Counter(walk).items() if n > 1] == [5]
+    # In the chapter's last diagram the A above the E completes the triangle.
+    assert letters[8:11] + letters[12:15] == "LAKTEA"
+    assert all(
+        max(abs(i // 4 - j // 4), abs(i % 4 - j % 4)) == 1
+        for i, j in itertools.combinations((9, 12, 13), 2)
+    )
+    for word, path in {"TEA": (12, 13, 9), "EAT": (13, 9, 12), "ATE": (9, 12, 13)}.items():
+        assert "".join(letters[i] for i in path) == word
 
 
 def test_boyan_is_already_beaten_under_identical_rules():

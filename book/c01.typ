@@ -1,20 +1,22 @@
 #import "design.typ": *
+#import "assets/boggle-paths.typ" as routes
 #show: study
 #set text(size:11.5pt)
 #set par(leading:.50em,spacing:.85em)
+#v(18pt, weak: false)
 #start(1,"Boggle","Can CUP and CAKE share?")
 
-Shake sixteen letter dice into a square. Find words by walking between neighboring dice, including diagonally. You may use each die only once per word. Write down as many words as you can before time runs out.
+Shake sixteen letter dice into a square. Find as many words as you can before time runs out. Move to a neighboring die, even diagonally. Use each die only once per word.
 
-Try this board made with the New Boggle dice. Find CUP, then CAKE. Now try to read them as one word, without lifting your finger.
+Start on the dark C. Go up to U, then right to P. That’s one word, *CUP*.
 
-#let roll = "DUPEACTSLAKETEAS"
-#align(center)[#grid(columns:4, gutter:3pt, ..roll.clusters().map(ch => tile(ch, w:29pt, h:27pt)))]
-#ask[Where did your finger have to go twice?]
+#align(center, routes.board(routes.roll, 4, "CUP", (routes.cup,), side: 33pt))
 
-The P sits diagonally beside the C. The step back is short enough, but we’ve used that die already. Two of the sixteen dice have a C on them.
+Lift your finger and find *CAKE*. You can start on the same C because it’s a new word.
 
-Suppose I let you turn and arrange every die by hand. Could you spell CUPCAKE then?
+#ask[Now try *CUPCAKE* in one go. From the P you can step diagonally back to C. Why can’t you take that step?]
+
+Two of the New Boggle dice have a C. Suppose I let you turn and arrange every die by hand. Could you spell CUPCAKE then?
 
 #turn(title:"Four letters, three dice")
 Only these three dice have any of C, P or K. The table shows which of those letters each die can supply.
@@ -31,16 +33,14 @@ Remove any one of C, C, P and K, and the remaining three fit. Checking the lette
 
 This is *Hall’s marriage theorem*. Each letter can have its own die exactly when every group of letters has enough dice between them. Count repeated letters separately. Once assigned, the dice can be laid in a snake across the board.
 
-The edition matters. The classic dice have a different set of faces and can spell CUPCAKE. Try these in order.
+The classic dice have different faces. Trace *CUPCAKE* on seven of them. At the second C, turn down and read back to the left.
 
-#align(center)[AACIOT DKNOTU EHINPS \ ACDEMP ABILTY EGKLUY DENOSW]
+#align(center, routes.classic())
 
 #turn(title:"Why does TEA beat EAT?")
 Here is a smaller board with only four playable squares. Shuffle T, E, E and A into them. As in Boggle, a move can be diagonal. Empty positions cannot be used.
 
-#let fork(a,b,c,d)=grid(columns:3,gutter:3pt,tile(a),[],tile(b),[],tile(c,active:true),[],tile(d),[],[])
-#align(center)[#grid(columns:2,column-gutter:35pt,row-gutter:8pt,align:center,
-fork("T","A","E","E"),fork("E","E","A","T"),[One path for TEA],[Two paths for EAT])]
+#align(center, routes.forks)
 
 The outer squares cannot reach each other. Every three-letter word must put its middle letter in the center.
 
@@ -61,6 +61,11 @@ The identical averages have a reason. Fix a three-square path. Whenever it reads
 
 That argument counts a board once for every path on it. A player counts each word once. The two questions give different rankings.
 
-Go back to the first board. TEA runs along the bottom. Its T and A are too far apart to make EAT or ATE with those same dice. Can you find a different A that gives you all three?
+Here’s the bottom left of our first board. Follow TEA. Its T and A are too far apart to spell EAT or ATE on those same dice.
 
-#caption[The #link("https://github.com/arclabs561/games/tree/main/boggle")[Boggle notebook] computes probabilities from the dice. The four-square example isolates the same counting distinction so we can see it without a program.]
+#align(center, routes.board(routes.roll.slice(8,11) + routes.roll.slice(12,15),
+  3, "TEA", ((3, 4, 5),), side: 23pt))
+
+Keep T and E. Can you find another A that gives you all three words?
+
+#caption[#link("https://github.com/arclabs561/games/tree/main/boggle")[Boggle notebook and exact counts]]

@@ -55,6 +55,30 @@ def test_every_printed_line_is_forced_after_filling_the_cell():
     assert len(seen) == record["reachable"] == 20
 
 
+def test_two_moves_in_the_chapter_leave_the_cell_empty():
+    record = json.loads(study.RESULTS.read_text())
+    witness = next(w for w in record["wins"] if w["hold"] == "3D")
+    line = [tuple(m) for m in witness["line"]]
+    assert len(line[:9]) + 2 + len(line[12:]) == 170
+    pos = start(study.RULES, ms_deal(study.DEAL))
+    for move in line[:9]:
+        pos = apply(study.RULES, pos, move)
+    for source, target, tops in [
+        ("2C", "3D", ("QD", "JS", "2C")),
+        ("JS", "QD", ("JS", "9S", "2C")),
+    ]:
+        pos = apply(study.RULES, pos, (parse_card(source), parse_card(target)))
+        assert not pos[1]
+        assert [pos[0][i][-1] for i in (2, 3, 5)] == [parse_card(c) for c in tops]
+    stored = start(study.RULES, ms_deal(study.DEAL))
+    for move in line[:12]:
+        stored = apply(study.RULES, stored, move)
+    assert pos == stored
+    for move in line[12:]:
+        pos = apply(study.RULES, pos, move)
+    assert won(study.RULES, pos)
+
+
 def test_retained_cards_really_support_the_black_cards_in_both_wins():
     record = json.loads(study.RESULTS.read_text())
     for witness in record["wins"]:

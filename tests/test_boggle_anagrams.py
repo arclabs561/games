@@ -61,7 +61,10 @@ def test_every_tea_path_needs_its_endpoints_to_touch_for_both_anagrams():
 
 
 def test_legal_board_has_all_three_words_without_a_triangle():
-    board = [list(row) for row in ("wmoe", "oefv", "astm", "tarn")]
+    assets = anagrams.OUT.parents[2] / "book/assets/boggle.json"
+    example = json.loads(assets.read_text())["separate"]
+    letters = example["roll"].lower()
+    board = [list(letters[i : i + 4]) for i in range(0, 16, 4)]
     order = (11, 14, 1, 10, 4, 9, 3, 7, 0, 12, 13, 5, 8, 2, 6, 15)
     faces = sum(board, [])
     assert sorted(order) == list(range(16))
@@ -72,7 +75,9 @@ def test_legal_board_has_all_three_words_without_a_triangle():
     assert set(get_words(board, make_trie(copies))) == set(copies)
     assert [sum(map(points, words)) for words in lists] == [3, 2, 2]
     assert [sum(points(w) for w in words if copies[w] == 1) for words in lists] == [1, 2, 0]
-    paths = {"tea": (10, 5, 8), "eat": (5, 8, 12), "ate": (13, 10, 5)}
+    paths = {w.lower(): p for w, p in example["paths"].items()}
+    assert set(paths) == set(anagrams.WORDS)
+    assert {p[w.index("e")] for w, p in paths.items()} == {5}
     for word, path in paths.items():
         assert "".join(faces[i] for i in path) == word
         assert all(max(abs(i // 4 - j // 4), abs(i % 4 - j % 4)) == 1 for i, j in pairwise(path))

@@ -1,4 +1,5 @@
 #import "/tools/editions.typ": phone, visb, html-css
+#import "/book/assets/boggle-paths.typ" as routes
 #context if target() == "html" { html.elem("style", html-css) }
 #set document(title: "Five puzzles to try", date: none)
 #let ink = rgb("#1a2538")
@@ -66,14 +67,9 @@
     if part.starts-with("```text") {
       visb(deal(part.split("\n").slice(1, -1), game))
     } else if game == "Boggle" and part.contains(" · ") {
-      // Group the seven classic dice as CUP and CAKE, in reading order.
-      let dice = part.split(" · ").map(die => {
-        let (left, face, right) = die.split("**")
-        [#left#strong(face)#right]
-      })
-      assert.eq(dice.len(), 7)
-      set text(size: if phone { 11pt } else { 15pt })
-      visb(faces(dice.slice(0, 3) + (none,) + dice.slice(3)))
+      let dice = part.split(" · ").map(die => die.split("**"))
+      assert.eq(dice.map(d => d.at(1)).join(), "CUPCAKE")
+      visb(align(center, routes.classic(dice: dice.map(d => d.join()))))
     } else if part.starts-with("|") {
       let rows = part.split("\n").map(row => row.split("|").slice(1,-1).map(cell => cell.trim()))
       let line = table.hline(stroke: 0.6pt + hair)

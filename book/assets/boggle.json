@@ -1,0 +1,10 @@
+{
+  "roll": "DUPEACTSLAKETEAS",
+  "cup": [5, 1, 2],
+  "cake": [5, 9, 10, 11],
+  "classic": ["AACIOT", "DKNOTU", "EHINPS", "ACDEMP", "ABILTY", "EGKLUY", "DENOSW"],
+  "separate": {
+    "roll": "WMOEOEFVASTMTARN",
+    "paths": {"TEA": [10, 5, 8], "EAT": [5, 8, 12], "ATE": [13, 10, 5]}
+  }
+}

@@ -1,4 +1,5 @@
 #import "/tools/editions.typ": phone, visb, html-css
+#import "/book/assets/boggle-paths.typ" as routes
 #context if target() == "html" { html.elem("style", html-css) }
 #set document(title: "One word, two ways", date: none)
 #let ink = rgb("#1a2538")
@@ -79,12 +80,8 @@
 #start(0)
 Shuffle T, E, E and A into these four squares. Trace a word by moving to a neighbor, even diagonally. You can’t use a square twice. Which word turns up more often, TEA or EAT?
 
-#let fork(a, b, c, d, spare: false) = grid(columns: 3, gutter: 3pt, die(a), [], die(b),
-  [], die(c), [], die(d, live: not spare), [], [])
 #diagram("At left T and A flank the center E. At right either top E can reach A, then T.",
-  grid(columns: 2, column-gutter: 30pt, row-gutter: 8pt, align: center,
-    fork("T","A","E","E",spare: true), fork("E","E","A","T"),
-    [One TEA], [Two ways to EAT]))
+  routes.forks)
 The corners can’t reach one another. Every word goes through the center on its second letter.
 
 An E lands there half the time. You get one TEA. An A lands there a quarter of the time. You can start EAT at either E. With T in the center, neither word works.
