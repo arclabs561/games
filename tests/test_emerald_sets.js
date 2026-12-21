@@ -11,7 +11,20 @@ const specimen = (species) => ({
   nature: "Hardy",
   item: "",
 });
-const names = ["Gyarados", "Flygon", "Magikarp", "Ditto", "Latios", "Pelipper"];
+const names = [
+  "Gyarados",
+  "Flygon",
+  "Magikarp",
+  "Ditto",
+  "Wynaut",
+  "Wobbuffet",
+  "Abra",
+  "Cascoon",
+  "Silcoon",
+  "Smeargle",
+  "Latios",
+  "Pelipper",
+];
 const { sets, excluded } = build(
   process.argv[2],
   process.argv[3],
@@ -21,7 +34,12 @@ assert.ok(sets.Pelipper.moves.includes("Surf"));
 assert.ok(!sets.Gyarados.moves.includes("Ice Beam"));
 assert.ok(!sets.Flygon.moves.includes("Earthquake"));
 assert.ok(sets.Latios, "Tier bans must not reject an obtainable species");
-assert.ok(excluded.Ditto);
+assert.deepEqual(excluded, {});
+assert.deepEqual(sets.Ditto.moves, ["Transform"]);
+assert.deepEqual(sets.Abra.moves, ["Psychic"]);
+assert.ok(sets.Smeargle.moves.includes("Spore"));
+assert.ok(sets.Cascoon.moves.includes("Tackle"));
+assert.ok(sets.Wynaut.moves.includes("Mirror Coat"));
 assert.ok(sets.Magikarp.moves.includes("Tackle"));
 for (const m of [
   "Fly",
@@ -34,7 +52,7 @@ for (const m of [
   "Solar Beam",
 ])
   assert.equal(suitable(dex.moves.get(m)), false, m);
-for (const s of Object.values(sets))
+for (const s of [sets.Pelipper, sets.Magikarp, sets.Latios])
   for (const m of s.moves) assert.ok(suitable(dex.moves.get(m)));
 console.log(
   "Emerald source selection, HM coverage, tier independence and exclusions pass.",

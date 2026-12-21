@@ -3,6 +3,21 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const id = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const specials = {
+  Silcoon: ["Tackle", "Poison Sting"],
+  Cascoon: ["Tackle", "Poison Sting"],
+  Abra: ["Psychic"],
+  Ditto: ["Transform"],
+  Wynaut: ["Counter", "Mirror Coat", "Safeguard", "Destiny Bond"],
+  Wobbuffet: ["Counter", "Mirror Coat", "Safeguard", "Destiny Bond"],
+  Smeargle: ["Spore", "Strength", "Surf", "Wing Attack"],
+};
+const weather = {
+  Gyarados: "Rain Dance",
+  Torkoal: "Sunny Day",
+  Flygon: "Sandstorm",
+  Walrein: "Hail",
+};
 const HM = new Set([
   "CUT",
   "FLY",
@@ -89,7 +104,8 @@ function build(sim, root, specimens) {
     name: "Emerald obtainable",
     ruleset: ["Obtainable", "Max Level = 50"],
   });
-  const sets = {},
+  const provenance = {},
+    sets = {},
     excluded = {};
   for (const [name, input] of Object.entries(specimens)) {
     const species = dex.species.get(name);
@@ -123,6 +139,29 @@ function build(sim, root, specimens) {
       }
     for (const m of options)
       if (selected.length < 4 && !selected.includes(m)) selected.push(m);
+    if (specials[name]) {
+      selected.splice(
+        0,
+        selected.length,
+        ...specials[name].map((m) => dex.moves.get(m)),
+      );
+      for (const m of selected)
+        if (!sources.has(m.id))
+          sources.set(
+            m.id,
+            name === "Smeargle"
+              ? "Sketch an ally in a repeatable double battle"
+              : name === "Abra"
+                ? "TM29 Mauville Game Corner (3500 coins)"
+                : "Retain from Wurmple at evolution",
+          );
+    }
+    if (weather[name]) {
+      const m = dex.moves.get(weather[name]);
+      selected.splice(3, 1, m);
+      if (!sources.has(m.id))
+        sources.set(m.id, name === "Flygon" ? "TM37" : "TM11");
+    }
     if (!selected.length) {
       excluded[name] = "No supported positive-power level-up or HM attack";
       continue;
@@ -139,7 +178,10 @@ function build(sim, root, specimens) {
       continue;
     }
     sets[name] = set;
+    provenance[name] = Object.fromEntries(
+      selected.map((m) => [m.name, sources.get(m.id)]),
+    );
   }
-  return { sets, excluded };
+  return { sets, excluded, provenance };
 }
 module.exports = { build, suitable };

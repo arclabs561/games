@@ -38,6 +38,12 @@ def catalog(sim, root):
             timeout=20,
         )
     )
+    for n in ("Cascoon", "Silcoon"):
+        routes[n]["source"] = "Wurmple evolved at level 7 with retained moves"
+        routes[n]["evolution_route"] = ["Wurmple", n]
+        routes[n]["minimum_level"] = 7
+    if data["excluded"]:
+        raise ValueError(data["excluded"])
     data["routes"] = routes
     return data
 

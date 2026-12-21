@@ -64,6 +64,41 @@ function action(side) {
 }
 
 function towerAction(side, policy) {
+  if (expanded && side.activeRequest?.active && !side.activeRequest.wait) {
+    const me = side.active[0],
+      foe = side.foe.active[0],
+      options = side.activeRequest.active[0].moves;
+    const slot = (id) => options.findIndex((m) => m.id === id && !m.disabled);
+    const move = (id) => "move " + (slot(id) + 1);
+    if (slot("transform") >= 0) return move("transform");
+    if (slot("spore") >= 0 && !foe.status) return move("spore");
+    if (slot("counter") >= 0 || slot("mirrorcoat") >= 0) {
+      const phys =
+        foe.lastMove?.category === "Physical" ||
+        (!foe.lastMove &&
+          foe.species.baseStats.atk >= foe.species.baseStats.spa);
+      const id = phys ? "counter" : "mirrorcoat";
+      if (slot(id) >= 0) return move(id);
+      return move(phys ? "mirrorcoat" : "counter");
+    }
+    if (
+      policy === "tactical" &&
+      !side.battle.field.weather &&
+      me.hp > me.maxhp * 0.75
+    ) {
+      for (const [id, types] of [
+        ["sandstorm", ["Rock", "Ground", "Steel"]],
+        ["hail", ["Ice"]],
+      ]) {
+        if (
+          slot(id) >= 0 &&
+          me.species.types.some((t) => types.includes(t)) &&
+          !foe.species.types.some((t) => types.includes(t))
+        )
+          return move(id);
+      }
+    }
+  }
   if (policy === "tactical") return tactical(side);
   const req = side.activeRequest;
   if (!req || req.wait) return "";
