@@ -96,3 +96,22 @@ r.destroy();
 console.log(
   "Weather setup, Swift Swim, residual damage, recovery, Thick Fat and setup KO regression pass.",
 );
+const magnet = { ...set("Magneton", ["Thunderbolt"]), ability: "Magnet Pull" };
+const trapped = new Battle({
+  formatid: "gen3customgame",
+  seed: [1, 2, 3, 4],
+  p1: {
+    name: "p1",
+    team: [
+      structuredClone(magnet),
+      { ...set("Flygon", ["Earthquake"]), ability: "Levitate" },
+    ],
+  },
+  p2: { name: "p2", team: [structuredClone(magnet)] },
+});
+trapped.p1.active[0].hp = 1;
+assert.ok(trapped.p1.activeRequest.active[0].maybeTrapped);
+const safe = suggest(trapped.p1).choice;
+assert.equal(safe, "move 1");
+assert.ok(trapped.p1.choose(safe));
+trapped.destroy();

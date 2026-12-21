@@ -222,6 +222,7 @@ function suggest(side) {
     .sort((a, b) => b.value - a.value);
   if (
     !req.active[0].trapped &&
+    !req.active[0].maybeTrapped &&
     risk >= me.hp &&
     ranked[0].value < 1000 &&
     bench.length &&

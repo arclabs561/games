@@ -1,6 +1,7 @@
 """P5. Select an ordered Tower trio and a player, then cross both on fresh games."""
 
 import argparse
+import hashlib
 import json
 import random
 import signal
@@ -124,7 +125,7 @@ def interval(rows):
     return np.percentile(samples, [2.5, 97.5]).tolist()
 
 
-def run(sim, out):
+def run(sim, out, resume=None):
     if revision(sim) != SHOWDOWN_COMMIT:
         raise ValueError("Wrong simulator")
     start = time.perf_counter()
@@ -135,6 +136,14 @@ def run(sim, out):
     cache = {}
     weather = Counter()
     games = 0
+    prefix = []
+    if resume:
+        raw = resume.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != "de81860a2d29d49f283290e62e54fbe8dedd21e8a0406864d0732c2f53a4a85c":
+            raise ValueError("Not the P5 amendment trace")
+        result["prefix_sha256"] = digest
+        prefix = [json.loads(line) for line in raw.splitlines()]
     with (
         (out / "trace.jsonl").open("x") as trace,
         subprocess.Popen(
@@ -166,7 +175,16 @@ def run(sim, out):
                 ]
                 if games + len(jobs) > 8960:
                     raise ValueError("Exceeded battle budget")
-                data = query(jobs)
+                if games < len(prefix):
+                    batch = prefix[games : games + len(jobs)]
+                    if any(
+                        r["level"] != level or r["split"] != split or r["job"] != j
+                        for r, j in zip(batch, jobs, strict=True)
+                    ):
+                        raise ValueError("Attempted to change the selection prefix")
+                    data = [r["battle"] for r in batch]
+                else:
+                    data = query(jobs)
                 for job, b in zip(jobs, data, strict=True):
                     games += 1
                     weather.update(b["weather"])
@@ -205,6 +223,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--sim", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--resume", type=Path)
     args = p.parse_args()
     signal.alarm(180)
-    run(args.sim, args.out)
+    run(args.sim, args.out, args.resume)
