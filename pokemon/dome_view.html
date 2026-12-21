@@ -1,0 +1,95 @@
+<div id="domebox">
+<style>
+#domebox{font-variant-numeric:tabular-nums;container-type:inline-size}
+#domebox .kicker{letter-spacing:.13em;text-transform:uppercase;font:600 12px/2 monospace;color:color-mix(in srgb,var(--green) 25%,var(--foreground))}
+#domebox .spaced{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+#domebox .field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;background:repeating-linear-gradient(transparent 0 3px,color-mix(in srgb,var(--green) 12%,transparent) 3px 5px),color-mix(in srgb,var(--green) 19%,var(--background));border-block:5px solid color-mix(in srgb,var(--green) 50%,var(--foreground))}
+#domebox .portrait{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 6px;line-height:1.3;font:500 14px monospace}
+#domebox .portrait img{image-rendering:pixelated;width:clamp(64px,12cqw,104px);height:auto}
+#domebox .portrait small{display:block;font-size:12px;margin-top:3px}
+#domebox .both{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#domebox .info{background:color-mix(in srgb,var(--blue) 10%,var(--background));padding:12px;margin-bottom:12px}
+#domebox .meter{display:block;background:color-mix(in srgb,var(--foreground) 8%,transparent);height:6px;min-width:32px}
+#domebox .meter i{display:block;height:100%;background:color-mix(in srgb,var(--green) 75%,var(--foreground))}
+#domebox .step{display:grid;gap:4px;font-size:12px;text-align:center}
+#domebox .timeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+#domebox .stepscore{display:flex;height:38px;justify-content:center;align-items:end;gap:3px}
+#domebox .stepscore i{width:26%;background:var(--green)}
+#domebox .stepscore i+i{background:var(--blue)}
+#domebox .hint{font-size:12px;line-height:1.55;margin-top:8px}
+#domebox .legend{font-weight:500}
+#domebox .legend:before{content:"";display:inline-block;width:10px;height:10px;background:var(--green);margin-right:5px}
+#domebox .alt:before{background:var(--blue)}
+@container(max-width:640px){#domebox .both{grid-template-columns:1fr;gap:6px}#domebox .portrait{font-size:12px;flex-direction:column}#domebox .field{padding:7px;gap:5px}}
+@container(max-width:410px){#domebox .field{grid-template-columns:repeat(2,minmax(0,1fr))}#domebox .step{font-size:11px}}
+</style>
+<div class="kicker">Battle Dome • Gen III singles</div>
+<h2 id="dt"></h2>
+<div class="spaced text-small"><span class="legend">Evolution</span><span class="legend alt">Random search</span><span>Best wins / 48</span></div>
+<div class="timeline" id="dh"></div>
+<div class="spaced"><div class="viz-row" id="darms"></div><label class="form-label">Roster <select id="dteam" class="form-select"></select></label></div>
+<div class="field" id="dparty"></div>
+<div class="spaced" aria-live="polite" id="dfit"></div>
+<div class="info" id="dinfo"></div>
+<div class="both">
+<section><div class="spaced"><h3>Stats</h3><span class="text-small">Rank among 16</span></div>
+<table class="table table-sm text-small"><thead><tr><th>Stat</th><th>Base</th><th>IV</th><th>EV</th><th>Value</th><th>Rank</th></tr></thead><tbody id="dstats"></tbody></table>
+<p class="hint" id="dnature"></p></section>
+<section><div class="spaced"><h3>Moves</h3><label class="form-label">vs <select class="form-select" id="dfoe"></select></label></div>
+<table class="table table-sm text-small"><thead><tr><th>Rank</th><th>Move</th><th>Power</th><th>Score</th></tr></thead><tbody id="dmoves"></tbody></table>
+<p class="hint">Player score = power × accuracy × same-type bonus × matchup. Status moves score zero. Scores are not HP damage.</p><p id="dadvice" class="hint"></p></section>
+</div>
+<p class="hint">One box of imperfect specimens · Two trios per roster · Top two picks per trio · Portraits via PokeAPI</p>
+<script>
+(()=>{
+const data=DOME_RESULTS;
+const root=document.getElementById("domebox"), el=id=>root.querySelector("#d"+id);
+const teams=Object.fromEntries(data.candidates.map(r=>[r.id,r])), names=Object.keys(data.sets);
+const last=data.history.length-1, sum=v=>v.reduce((a,b)=>a+b,0);
+let g=last,arm="evo",id=data.history[g][arm],slot=0,foe="Flygon";
+const labels={hp:"HP",atk:"Atk",def:"Def",spa:"SpA",spd:"SpD",spe:"Spe"};
+const spaced=s=>s.replace(/([a-z])([A-Z])/g,"$1 $2");
+const btn=(s,active,fn,aria)=>{
+ const b=document.createElement("button"); b.className="btn"; b.type="button";
+ b.innerHTML=s;b.setAttribute("aria-pressed",String(active));b.setAttribute("aria-label",aria);
+ b.onclick=()=>{fn();draw();window.openai?.setWidgetState?.({modelContent:{generation:g,team:id,member:teams[id].team[slot],opponent:foe},privateContent:{g,arm,id,slot,foe}})?.catch(()=>{});};return b;
+};
+function choose(){id=data.history[g][arm];slot=0}
+el("foe").innerHTML=names.map(n=>'<option>'+n+'</option>').join("");
+function save(){window.openai?.setWidgetState?.({modelContent:{generation:g,team:id,member:teams[id].team[slot],opponent:foe},privateContent:{g,arm,id,slot,foe}})?.catch(()=>{})}
+el("foe").onchange=e=>{foe=e.target.value;draw();save()};
+el("team").onchange=e=>{id=e.target.value;slot=0;draw();save()};
+function draw(){
+ const row=teams[id], n=row.team[slot],s=data.sets[n],d=data.details[n],test=data.test[id];
+ el("t").textContent="Generation "+g+" of 6"+(g===last?" · Latest":"");
+ el("h").replaceChildren(...data.history.map((r,i)=>{
+ const a=teams[r.evo].wins,b=teams[r.random].wins;
+ return btn('<span class="step">G'+i+'<span class="stepscore"><i style="height:'+a/48*100+'%"></i><i style="height:'+b/48*100+'%"></i></span>'+a+' · '+b+'</span>',i===g,()=>{g=i;choose()},"Generation "+i+", evolved "+a+", random "+b);
+ }));
+ el("arms").replaceChildren(...["evo","random"].map((a,i)=>btn(i?"Random":"Evolution",a===arm&&id===data.history[g][a],()=>{arm=a;choose()},i?"Best random roster":"Best evolved roster")));
+ el("team").innerHTML=data.candidates.filter(r=>r.generation<=g).map(r=>'<option value="'+r.id+'">'+r.id+' · G'+r.generation+' · '+r.wins+'/48</option>').join("");
+ el("team").value=id;
+ el("party").replaceChildren(...row.team.map((p,i)=>btn('<span class="portrait">'+(data.art[p]?'<img src="'+data.art[p]+'" alt="">':'')+'<span>'+p+'<small>Lv. '+data.sets[p].level+' · '+(i<3?"A":"B")+'</small></span></span>',slot===i,()=>{slot=i},p+" level "+data.sets[p].level)));
+ const prior=teams[row.parent];
+ el("fit").innerHTML='<b>'+id+' · '+row.wins+'/48 wins</b><span class="text-small">'+(prior?prior.id+' · '+prior.team.find(x=>!row.team.includes(x))+' → '+row.team.find(x=>!prior.team.includes(x)):"Random draw")+'</span><span>'+(test?sum(test)+'/'+test.length+' fresh wins':"No fresh test")+'</span>';
+ el("info").innerHTML='<h3>'+n+' · Lv. '+s.level+' · '+d.types.join(" / ")+'</h3><p>'+s.nature+' · '+spaced(s.ability)+' · '+(s.item||"No item")+'</p>';
+ el("stats").innerHTML=Object.entries(labels).map(([k,label])=>{
+ const v=d.stats[k],all=names.map(x=>data.details[x].stats[k]),rank=1+all.filter(x=>x>v).length;
+ return '<tr><th>'+label+(d.plus===k?" ↑":d.minus===k?" ↓":"")+'</th><td>'+d.base[k]+'</td><td>'+s.ivs[k]+'</td><td>'+s.evs[k]+'</td><td><b>'+v+'</b><span class="meter"><i style="width:'+v/Math.max(...all)*100+'%"></i></span></td><td>#'+rank+'</td></tr>';
+ }).join("");
+ el("nature").textContent=s.nature+(d.plus?' raises '+labels[d.plus]+' and lowers '+labels[d.minus]+'.':' is neutral.')+' Speed IV '+s.ivs.spe+' → '+s.evs.spe+' Speed EVs. Ties share rank.';
+ el("foe").value=foe;
+ el("advice").textContent="Tactical preview · "+d.advice[foe]+". Fresh lead, no bench, estimated foe stats. Unscored.";
+ const moves=[...d.moves].sort((a,b)=>b.scores[foe]-a.scores[foe]);
+ el("moves").innerHTML=moves.map(m=>'<tr><td>#'+(1+moves.filter(o=>o.scores[foe]>m.scores[foe]).length)+'</td><td><b>'+m.name+'</b><br><small>'+m.type+' · '+m.category+'</small></td><td>'+(m.bp||"—")+'</td><td>'+Number(m.scores[foe].toFixed(2))+'</td></tr>').join("");
+}
+function restore(state){
+ const x=state?.privateContent;
+ if(x&&data.history[x.g]&&Object.hasOwn(teams,x.id)&&teams[x.id].generation<=x.g&&["evo","random"].includes(x.arm)&&names.includes(x.foe)&&Number.isInteger(x.slot)&&x.slot>=0&&x.slot<6)({g,arm,id,slot,foe}=x);
+ draw();
+}
+restore(window.openai?.widgetState);
+window.addEventListener("openai:set_globals",e=>restore(e.detail?.globals?.widgetState));
+})();
+</script>
+</div>

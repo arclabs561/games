@@ -79,7 +79,7 @@ def jobs(team, opponents, label):
     ]
 
 
-def search(score):
+def search(score, progress=None):
     rng = random.Random(0)
     control = random.Random("dome-demo-random")
     candidates = []
@@ -107,6 +107,8 @@ def search(score):
     drawn = seen.copy()
     for gen in range(7):
         history.append(dict(generation=gen, evo=elite[0]["id"], random=baseline[0]["id"]))
+        if progress:
+            progress(candidates, history)
         if gen == 6:
             break
         children = []
@@ -136,7 +138,7 @@ def revision(root):
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
 
 
-def run(sim, rev):
+def run(sim, rev, live=None, portraits=None):
     if revision(sim) != SHOWDOWN_COMMIT:
         raise ValueError("Wrong Showdown revision")
     train, test = panels()
@@ -155,7 +157,8 @@ def run(sim, rev):
             print(json.dumps(data), file=proc.stdin, flush=True)
             return json.loads(proc.stdout.readline())
 
-        if query({"sets": sets}) is not True:
+        details = query({"sets": sets})
+        if details.keys() != sets.keys():
             raise ValueError("Invalid box")
 
         def evaluate(team, opponents, label):
@@ -166,7 +169,17 @@ def run(sim, rev):
             records.append(outcomes)
             return [r["win"] for r in outcomes]
 
-        candidates, history = search(lambda team: sum(evaluate(team, train, "train")))
+        def update(rows, steps):
+            if live:
+                from pokemon.dome_view import publish
+
+                publish(
+                    dict(sets=sets, details=details, candidates=rows, history=steps, test={}),
+                    live,
+                    portraits,
+                )
+
+        candidates, history = search(lambda team: sum(evaluate(team, train, "train")), update)
         ids = {history[0]["evo"], history[-1]["evo"], history[-1]["random"]}
         held = {r["id"]: evaluate(r["team"], test, "test") for r in candidates if r["id"] in ids}
         proc.stdin.close()
@@ -176,6 +189,7 @@ def run(sim, rev):
         revision=rev,
         showdown=SHOWDOWN_COMMIT,
         sets=sets,
+        details=details,
         train=train,
         held=test,
         candidates=candidates,
@@ -190,11 +204,19 @@ if __name__ == "__main__":
     parser.add_argument("--sim", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--revision")
+    parser.add_argument("--live", type=Path)
+    parser.add_argument("--portraits", type=Path)
     args = parser.parse_args()
     signal.alarm(180)
     head = revision(Path(__file__).parent)
     if args.revision and args.revision != head:
         raise ValueError("Check out the requested revision first")
-    result = run(args.sim, head)
+    if args.out.exists() or (args.live and args.live.exists()):
+        parser.error("Use new output paths")
+    result = run(args.sim, head, args.live, args.portraits)
     with args.out.open("x") as out:
         json.dump(result, out, separators=(",", ":"))
+    if args.live:
+        from pokemon.dome_view import publish
+
+        publish(result, args.live, args.portraits)

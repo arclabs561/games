@@ -1,25 +1,54 @@
 // Showdown handles the battle. The player only estimates attack power.
 "use strict";
-const {Battle, Dex, TeamValidator} = require(process.argv[2]);
+const { Battle, Dex, TeamValidator } = require(process.argv[2]);
 const dex = Dex.mod("gen3");
+const { suggest } = require("./dome_policy");
 const validator = new TeamValidator("gen3ou");
-const lines = require("node:readline").createInterface({input: process.stdin});
+const lines = require("node:readline").createInterface({
+  input: process.stdin,
+});
 let sets;
+
+// Separate unscored lead positions. Suggestions never enter the search.
+function advice(name, foe) {
+  const battle = new Battle({
+    formatid: "gen3customgame",
+    seed: [1, 2, 3, 4],
+    p1: { name: "p1", team: [structuredClone(sets[name])] },
+    p2: { name: "p2", team: [structuredClone(sets[foe])] },
+  });
+  const answer = suggest(battle.sides[0]);
+  if (!battle.sides[0].choose(answer.choice)) throw Error("Illegal suggestion");
+  battle.destroy();
+  return answer.reason;
+}
 
 function power(name, move, foe) {
   const m = dex.moves.get(move);
   const target = dex.species.get(foe);
-  if (!dex.getImmunity(m.type, target) || (foe === "Flygon" && m.type === "Ground")) return 0;
+  if (
+    !dex.getImmunity(m.type, target) ||
+    (foe === "Flygon" && m.type === "Ground")
+  )
+    return 0;
   const stab = dex.species.get(name).types.includes(m.type) ? 1.5 : 1;
-  return m.basePower * stab * (m.accuracy === true ? 1 : m.accuracy / 100)
-    * 2 ** dex.getEffectiveness(m.type, target);
+  return (
+    m.basePower *
+    stab *
+    (m.accuracy === true ? 1 : m.accuracy / 100) *
+    2 ** dex.getEffectiveness(m.type, target)
+  );
 }
 
 function pick(trio, foes) {
   function score(name) {
-    return foes.reduce((s, foe) => s + Math.max(...sets[name].moves.map(m => power(name, m, foe))), 0);
+    return foes.reduce(
+      (s, foe) =>
+        s + Math.max(...sets[name].moves.map((m) => power(name, m, foe))),
+      0,
+    );
   }
-  return [...trio].sort((a,b) => score(b) - score(a)).slice(0,2);
+  return [...trio].sort((a, b) => score(b) - score(a)).slice(0, 2);
 }
 
 function action(side) {
@@ -29,31 +58,45 @@ function action(side) {
   const moves = request.active[0].moves;
   const name = side.active[0].species.name;
   const foe = side.foe.active[0].species.name;
-  const scores = moves.map(m => m.disabled ? -1 : power(name, m.id, foe));
+  const scores = moves.map((m) => (m.disabled ? -1 : power(name, m.id, foe)));
   return "move " + (1 + scores.indexOf(Math.max(...scores)));
 }
 
-function play({team, foe, seed, flip}) {
+function play({ team, foe, seed, flip }) {
   const pairs = [pick(team, foe), pick(foe, team)];
-  const player = i => ({name: "p"+(i+1), team: structuredClone(pairs[i ^ flip].map(n => sets[n]))});
-  const battle = new Battle({formatid:"gen3customgame", seed, p1:player(0), p2:player(1)});
+  const player = (i) => ({
+    name: "p" + (i + 1),
+    team: structuredClone(pairs[i ^ flip].map((n) => sets[n])),
+  });
+  const battle = new Battle({
+    formatid: "gen3customgame",
+    seed,
+    p1: player(0),
+    p2: player(1),
+  });
   const actions = [];
   while (!battle.ended) {
     if (battle.turn > 100 || actions.length > 210) throw Error("Turn limit");
     const choices = battle.sides.map(action);
     actions.push(choices);
     for (const [i, choice] of choices.entries()) {
-      if (choice && !battle.sides[i].choose(choice)) throw Error("Illegal choice " + choice);
+      if (choice && !battle.sides[i].choose(choice))
+        throw Error("Illegal choice " + choice);
     }
     if (!battle.allChoicesDone()) throw Error("Missing choice");
     battle.commitChoices();
   }
   const winner = battle.winner;
   battle.destroy();
-  return {pairs, actions, winner, win:Number(winner === (flip ? "p2" : "p1"))};
+  return {
+    pairs,
+    actions,
+    winner,
+    win: Number(winner === (flip ? "p2" : "p1")),
+  };
 }
 
-lines.on("line", line => {
+lines.on("line", (line) => {
   const msg = JSON.parse(line);
   if (msg.sets) {
     sets = msg.sets;
@@ -61,6 +104,34 @@ lines.on("line", line => {
       const problems = validator.validateTeam([structuredClone(set)]);
       if (problems) throw Error(problems.join("\n"));
     }
-    console.log("true");
+    const calc = new Battle({ formatid: "gen3customgame" });
+    const details = {};
+    for (const [name, set] of Object.entries(sets)) {
+      const species = dex.species.get(name);
+      details[name] = {
+        num: species.num,
+        types: species.types,
+        base: species.baseStats,
+        plus: dex.natures.get(set.nature).plus,
+        minus: dex.natures.get(set.nature).minus,
+        stats: calc.spreadModify(species.baseStats, set),
+        advice: Object.fromEntries(
+          Object.keys(sets).map((foe) => [foe, advice(name, foe)]),
+        ),
+        moves: set.moves.map((id) => {
+          const m = dex.moves.get(id);
+          return {
+            name: m.name,
+            type: m.type,
+            category: m.category,
+            bp: m.basePower,
+            scores: Object.fromEntries(
+              Object.keys(sets).map((foe) => [foe, power(name, id, foe)]),
+            ),
+          };
+        }),
+      };
+    }
+    console.log(JSON.stringify(details));
   } else console.log(JSON.stringify(msg.map(play)));
 });
