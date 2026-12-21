@@ -194,7 +194,7 @@ class Battle:
             side = parts[2][:2]
             self.active[side] = parts[2][5:]
             self.boosts[side] = {}
-            self.dirty[side] = False
+            self.dirty[side] = len(parts[4].split()) > 1
             self.set_hp(side, parts[4])
         elif tag in ("-damage", "-heal", "-sethp"):
             side, name = parts[2][:2], parts[2][5:]

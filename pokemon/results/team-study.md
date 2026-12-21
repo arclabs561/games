@@ -82,6 +82,5 @@ The equilibrium of the 63-team matrix is unique, on 15 teams. The heaviest team 
 
 [P2](p2.md) compares this fixed full-battle equilibrium against two new matrices
 from archived runs. Switching raises its exploitability by 0.232 payoff units
-(95% interval 0.101 to 0.349). Five damage-check disagreements in the switching
-arm remain unresolved. The same note separately checks the fixed 77.6%
+(95% interval 0.101 to 0.349). A [replay](p2-forensics.md) traced all five flagged hits to burn persisting through a switch. The same note separately checks the fixed 77.6%
 challenger against the simulated-duel mixture.
