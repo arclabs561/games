@@ -12,6 +12,7 @@ const lines = require("node:readline").createInterface({
 });
 let sets;
 let expanded = false;
+let opponents = [];
 
 // Separate unscored lead positions. Suggestions never enter the search.
 function advice(name, foe) {
@@ -138,7 +139,9 @@ function towerAction(side, policy) {
   return "move " + (1 + scores.indexOf(Math.max(...scores)));
 }
 
-function play({ team, foe, seed, flip, policy, duel, custom }) {
+function play({ team, foe, seed, flip, policy, duel, custom, opponent }) {
+  const rival = opponent === undefined ? null : opponents[opponent];
+  if (opponent !== undefined && !rival) throw Error("Missing archive opponent");
   const pairs = duel
     ? team.length === 1
       ? [team, foe.slice(0, 1)]
@@ -151,14 +154,16 @@ function play({ team, foe, seed, flip, policy, duel, custom }) {
     team: structuredClone(
       i === flip && custom
         ? custom
-        : pairs[i ^ flip].map((n, j) =>
-            custom
-              ? {
-                  ...sets[n],
-                  item: ["Leftovers", "Lum Berry", "Sitrus Berry"][j],
-                }
-              : sets[n],
-          ),
+        : rival
+          ? rival.custom
+          : pairs[i ^ flip].map((n, j) =>
+              custom
+                ? {
+                    ...sets[n],
+                    item: ["Leftovers", "Lum Berry", "Sitrus Berry"][j],
+                  }
+                : sets[n],
+            ),
     ),
   });
   const battle = new Battle({
@@ -173,7 +178,7 @@ function play({ team, foe, seed, flip, policy, duel, custom }) {
     if (battle.turn > 100 || actions.length > 210) throw Error("Turn limit");
     const choices = battle.sides.map((side, i) =>
       policy
-        ? towerAction(side, i === flip ? policy : "tactical")
+        ? towerAction(side, i === flip ? policy : (rival?.policy ?? "tactical"))
         : action(side),
     );
     actions.push(choices);
@@ -216,7 +221,10 @@ function play({ team, foe, seed, flip, policy, duel, custom }) {
 
 lines.on("line", (line) => {
   const msg = JSON.parse(line);
-  if (msg.race) {
+  if (msg.opponents) {
+    opponents = msg.opponents;
+    console.log(JSON.stringify(opponents.length));
+  } else if (msg.race) {
     const results = msg.race.map((entry) =>
       entry.indices.map((i) => {
         const b = play({
