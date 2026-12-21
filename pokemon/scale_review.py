@@ -249,13 +249,14 @@ def publish(out, text):
     temp.replace(out)
 
 
-def build(base, root):
+def build(base, root, limit=None):
     run = base / "scale-run"
     out = base / "plot-review"
     pointer = json.loads((run / "checkpoints/latest.json").read_bytes())
     source = run / "races.jsonl"
     last_seed, last_gen = max(history(source))
     step = min(pointer["step"], (last_seed - 1) * 1000 + last_gen, 20000)
+    step = min(step, limit) if limit else step
     rows = recent(run, step)
     seed = (step - 1) // 1000 + 1
     here = Path(__file__).parent

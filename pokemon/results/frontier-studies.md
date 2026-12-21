@@ -187,19 +187,40 @@ arm while its history tracks enhanced champions alone. Do not pair them
 by eye. Use the common checkpoint in S1 and S3 instead. The historical
 Dome and Tower sheets are roster references, not separate replications.
 
-### Regenerate the review
+### Data first, then analysis and plots
 
-Use the same RUNS, PRET and ART paths as above. The gallery references
-the existing historical PNGs in renders and the coverage exports. Run the
-following from the repository root. The first two audits write new files
-only. Keep their evidence and use a fresh folder for a separate archive.
+The primary Study 11 records are the run manifest and numbered checkpoint
+payloads, state and checksum receipts. The matching race journal supplies
+the card history. Elapsed times come from scale-run.log. Worker timing
+samples live in scale/benchmark.json. The earlier plots read the recorded
+study JSON in pokemon/results. Art only supplies portraits. Browser notes
+and editorial comments never enter scores or analysis.
 
-    python -m pokemon.scale_funnel --run "$RUNS/scale-run" --out "$RUNS/plot-review/funnel.json"
-    python -m pokemon.scale_alternates --run "$RUNS/scale-run" --root "$PRET" --out "$RUNS/plot-review/alternates.json"
-    python -m pokemon.scale_neighbors --run "$RUNS/scale-run" --coverage "$RUNS/coverage" --root "$PRET" --out "$RUNS/plot-review/neighbors.json"
-    python -m pokemon.scale_review "$RUNS" --root "$PRET"
+Run the following from the games root with the recorded inputs available.
+The first command builds from scratch. It scans the selection records,
+rechecks the fixed audit against its committed summary and recreates
+the coverage caches, matched comparisons, neighborhood data and charts.
+The second refreshes from verified caches. Both commands leave the run
+directory untouched. Each requires three complete seeds.
 
-The last command refreshes the review after the coverage scripts run.
-It appends a snapshot record to plot-review/reviews.jsonl and keeps
-per-checkpoint plots. All these steps read historical results without
-requesting a new battle.
+    python -m pokemon.scale_publish "$RUNS" --root "$PRET" --rebuild
+    python -m pokemon.scale_publish "$RUNS" --root "$PRET"
+
+Add `--steps 3000` or another completed step to freeze a selection prefix.
+All live panels in one publication stop at the same step. The first three
+seeds remain the basis of S2 and N1–N2. S4 uses the earlier 1,400-step
+audit and the timing log. A rebuild does not need old PNGs. It does need
+the underlying data, matching source revisions and the local art cache
+for portraits.
+
+The gallery links plot-review/source.json. Each source-N.json records the
+selection range, code and input hashes, producing revisions, panel scopes
+and hashes of the generated files. Checkpoint hashes cover the ordered
+receipt chain. Rebuild to reread the raw payloads when auditing integrity.
+The refresh checks the frozen analysis hashes and reads new checkpoints.
+The gallery keeps previous paired plots and appends reviews.jsonl. Other
+exports show the latest publication. A receipt alone is not a backup.
+
+To review an iteration, cite the plot ID and checkpoint, the decision
+at stake and the evidence that would change it. Keep feedback separate
+from the measurements and make changes to the generator in Git.

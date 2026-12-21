@@ -1,0 +1,267 @@
+"""Regenerate the local gallery from recorded data without running battles."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import matplotlib.style
+
+from pokemon import (
+    dome_figures,
+    scale_alternates,
+    scale_audit_plot,
+    scale_funnel,
+    scale_neighbors,
+    scale_plot,
+    scale_review,
+    singles_report,
+    tower_report,
+    width_report,
+)
+from pokemon.overnight import Box, revision
+from pokemon.scale_audit import verify
+from pokemon.scale_coverage import digest
+
+HERE = Path(__file__).parent
+RESULTS = HERE / "results"
+FIXED = ("neighbors", "alternates", "funnel")
+LEGACY = (
+    "tower",
+    "dome",
+    "width",
+    "singles",
+    "duel",
+    "dome-audit",
+    "dome-scout",
+    "p11-selection-audit",
+)
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path, data):
+    scale_review.publish(path, json.dumps(data, indent=2, sort_keys=True) + "\n")
+
+
+def fixed_inputs(base):
+    return {
+        f.name: digest(f.read_bytes())
+        for f in [
+            base / "scale-run/manifest.json",
+            base / "scale/benchmark.json",
+            *(RESULTS / (name + ".json") for name in LEGACY),
+        ]
+    }
+
+
+def receipt_chain(run, steps):
+    chain = hashlib.sha256()
+    for step in range(1, steps + 1):
+        data = (run / "checkpoints" / f"{step:012}" / "receipt.json").read_bytes()
+        verify(json.loads(data)["step"] == step, "checkpoint sequence")
+        chain.update(hashlib.sha256(data).digest())
+    return chain.hexdigest()
+
+
+def historical(base, output, art):
+    def data(name):
+        return load(RESULTS / f"{name}.json")
+
+    with matplotlib.style.context("default"):
+        save = scale_review.save
+        dome = data("dome")
+        checks = dome_figures.diagnostics(dome)
+        for name, plot in (("fitness", dome_figures.fitness), ("scouting", dome_figures.scouting)):
+            save(plot(dome, checks), output / f"{name}.png")
+        save(width_report.plot(data("width")), output / "width.png")
+        save(tower_report.overview(data("tower")), output / "tower.png")
+        save(tower_report.inspection(data("dome-scout"), data("dome-audit")), output / "audit.png")
+        for name in ("duel", "singles"):
+            save(singles_report.plot(data(name), art, name == "duel"), output / f"{name}.png")
+        save(scale_plot.draw(load(base / "scale/benchmark.json")), output / "emerald-speed.png")
+        save(
+            scale_audit_plot.draw(
+                data("p11-selection-audit"), (base / "scale-run.log").read_text()
+            ),
+            output / "emerald-audit.png",
+        )
+
+
+def prefix_digest(path, count):
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for _ in range(count):
+            line = stream.readline()
+            verify(line.endswith(b"\n"), "incomplete journal prefix")
+            result.update(line)
+    return result.hexdigest()
+
+
+def publish(base, root, rebuild=False, limit=None):
+    run = base / "scale-run"
+    out = base / "plot-review"
+    out.mkdir(exist_ok=True)
+    pointer = load(run / "checkpoints/latest.json")
+    verify(
+        pointer["receipt_sha256"]
+        == digest((run / "checkpoints" / f"{pointer['step']:012}" / "receipt.json").read_bytes()),
+        "checkpoint pointer",
+    )
+    last_seed, last_gen = max(scale_review.history(run / "races.jsonl"))
+    step = min(20000, pointer["step"], (last_seed - 1) * 1000 + last_gen)
+    if limit is not None:
+        verify(limit <= step, "incomplete selection prefix")
+        step = limit
+    verify(step >= 3000, "three seeds required")
+    art = base / "emerald-art"
+    code = {
+        p.name: digest(p.read_bytes())
+        for p in sorted(HERE.iterdir())
+        if p.suffix in {".py", ".html", ".js"}
+    }
+    inputs = fixed_inputs(base)
+    cache = out / "fixed-inputs.json"
+    if not rebuild:
+        saved = load(cache)
+        verify(
+            saved["inputs"] == inputs and saved["prefix"] == receipt_chain(run, 3000),
+            "fixed inputs changed, rebuild required",
+        )
+        for name, h in saved["outputs"].items():
+            verify(
+                digest((out / name).read_bytes()) == h, "derived input changed, rebuild required"
+            )
+        for name, h in saved["code"].items():
+            verify(code.get(name) == h, "audit implementation changed, rebuild required")
+    coverage = base / "coverage"
+    with TemporaryDirectory(dir=out) as temp:
+        destination = Path(temp) if rebuild else coverage
+        for module, extras in (
+            ("scale_coverage", []),
+            ("scale_variables", ["--root", root, "--art", art]),
+        ):
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    "-m",
+                    "pokemon." + module,
+                    "--run",
+                    run,
+                    "--out",
+                    destination,
+                    "--steps",
+                    str(step),
+                    *extras,
+                ],
+                check=True,
+            )
+        if rebuild:
+            coverage.mkdir(exist_ok=True)
+            for path in destination.iterdir():
+                path.replace(coverage / path.name)
+    if rebuild:
+        report = scale_funnel.audit(run)
+        verify(report == load(RESULTS / "p11-funnel.json"), "funnel disagrees with recorded result")
+        write(out / "funnel.json", report)
+        write(out / "alternates.json", scale_alternates.audit(run, root))
+        write(
+            out / "neighbors.json",
+            scale_neighbors.analyze(scale_neighbors.read_cache(run, coverage), Box(root, True)),
+        )
+        fixed_code = {
+            n: code[n]
+            for n in (
+                "scale_alternates.py",
+                "scale_neighbors.py",
+                "scale_funnel.py",
+                "scale_variables.py",
+                "scale_coverage.py",
+                "scale_audit.py",
+                "overnight.py",
+                "stat_goals.py",
+            )
+        }
+        write(
+            cache,
+            dict(
+                inputs=inputs,
+                prefix=receipt_chain(run, 3000),
+                code=fixed_code,
+                outputs={k + ".json": digest((out / (k + ".json")).read_bytes()) for k in FIXED},
+            ),
+        )
+    outputs = out / "history"
+    outputs.mkdir(exist_ok=True)
+    historical(base, outputs, art)
+    scale_review.build(base, root, step)
+    files = [
+        *outputs.glob("*.png"),
+        *(
+            coverage / n
+            for n in (
+                "coverage.png",
+                "discovery.png",
+                "variables.png",
+                "variables.html",
+                "frequency.png",
+                "variables.csv",
+                "history.csv",
+                "species.csv",
+                "variables.json",
+            )
+        ),
+        *(
+            out / n
+            for n in (
+                "neighbors.html",
+                "alternates.png",
+                "radius.png",
+                "funnel.png",
+                "index.html",
+                f"paired-{step}.png",
+                f"team-{step}.png",
+            )
+        ),
+    ]
+    receipt = dict(
+        step=step,
+        study_11_selection_only=True,
+        race_log_sha256=prefix_digest(run / "races.jsonl", step * 2),
+        timing_log_sha256=prefix_digest(base / "scale-run.log", 1401),
+        emerald_revision=revision(root),
+        portraits_sha256={p.name: digest(p.read_bytes()) for p in sorted(art.glob("*.png"))},
+        simulation_revision=load(run / "manifest.json")["revision"],
+        analysis_revision=revision(HERE),
+        analysis_files=code,
+        checkpoint_receipts_sha256=receipt_chain(run, step),
+        historical=load(cache),
+        outputs={str(p.relative_to(base)): digest(p.read_bytes()) for p in files},
+        panels={
+            "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
+            "S2 and N1–N2": "steps 1–3000",
+            "S3": step,
+            "S4": "steps 1–1400 and recorded elapsed times",
+            "E1–E4": f"steps 1–{step}",
+            "P1": "scale/benchmark.json",
+            "H1–H7": "width, tower, dome, dome-audit, dome-scout, duel and singles JSON",
+        },
+    )
+    write(out / f"source-{step}.json", receipt)
+    write(out / "source.json", receipt)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path)
+    p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--rebuild", action="store_true")
+    p.add_argument("--steps", type=int, help="Freeze at a completed selection checkpoint")
+    args = p.parse_args()
+    publish(args.folder.resolve(), args.root, args.rebuild, args.steps)

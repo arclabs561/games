@@ -217,10 +217,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--steps", type=int)
     args = parser.parse_args()
     out = args.out
     out.mkdir(exist_ok=True, parents=True)
     names, data = entrants(args.run, out)
+    if args.steps is not None:
+        if not 0 < args.steps <= len(data) // 384:
+            parser.error("Incomplete prefix")
+        data = data[: args.steps * 384]
     denoms, histories, counts = measure(data, len(names))
     with (out / "species.part").open("w", newline="") as f:
         writer = csv.writer(f)
