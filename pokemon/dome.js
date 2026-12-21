@@ -122,11 +122,19 @@ function towerAction(side, policy) {
   return "move " + (1 + scores.indexOf(Math.max(...scores)));
 }
 
-function play({ team, foe, seed, flip, policy }) {
-  const pairs = policy ? [team, foe] : [pick(team, foe), pick(foe, team)];
+function play({ team, foe, seed, flip, policy, duel, custom }) {
+  const pairs = duel
+    ? team.length === 1
+      ? [team, foe.slice(0, 1)]
+      : [pick(team, foe).slice(0, 1), pick(foe, team).slice(0, 1)]
+    : policy
+      ? [team, foe]
+      : [pick(team, foe), pick(foe, team)];
   const player = (i) => ({
     name: "p" + (i + 1),
-    team: structuredClone(pairs[i ^ flip].map((n) => sets[n])),
+    team: structuredClone(
+      i === flip && custom ? custom : pairs[i ^ flip].map((n) => sets[n]),
+    ),
   });
   const battle = new Battle({
     formatid: "gen3customgame",
@@ -183,7 +191,46 @@ function play({ team, foe, seed, flip, policy }) {
 
 lines.on("line", (line) => {
   const msg = JSON.parse(line);
-  if (msg.emerald) {
+  if (msg.race) {
+    const results = msg.race.map((entry) =>
+      entry.indices.map((i) => {
+        const b = play({
+          ...msg.games[i],
+          team: entry.custom.map((s) => s.species),
+          policy: entry.policy,
+          custom: entry.custom,
+        });
+        return [
+          b.win,
+          b.capped,
+          b.winner,
+          b.actions
+            .map((a) => a.map((v) => (v ? v[0] + v.slice(-1) : "-")).join(""))
+            .join(","),
+          b.weather,
+        ];
+      }),
+    );
+    console.log(JSON.stringify(results));
+  } else if (msg.check) {
+    const verifier = new TeamValidator({
+      ...Dex.formats.get("gen3customgame"),
+      name: "Emerald obtainable",
+      ruleset: ["Obtainable", "Max Level = 50"],
+    });
+    const calc = new Battle({ formatid: "gen3customgame" });
+    const verified = msg.check.map((set) => {
+      const problems = verifier.validateTeam([structuredClone(set)]);
+      if (problems) throw Error(problems.join(" / "));
+      const stats = calc.spreadModify(
+        dex.species.get(set.species).baseStats,
+        set,
+      );
+      if (set.species === "Shedinja") stats.hp = 1;
+      return stats;
+    });
+    console.log(JSON.stringify(verified));
+  } else if (msg.emerald) {
     const catalog = require("./emerald_sets").build(
       process.argv[2],
       msg.root,
