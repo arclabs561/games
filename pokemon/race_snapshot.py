@@ -89,12 +89,13 @@ def draw(box, source, art):
         values = [history[s, j][arm]["wins"] for j in range(1, g + 1)]
         ax.plot(range(1, g + 1), values, color=col, lw=1.8, marker="o" if g <= 30 else None, ms=4)
         text(f, 0.61 + 0.19 * i, 0.41, f"{arm.title()}   {values[-1]}", 12, col, True)
-    ax.set_xticks(sorted({1, g, *range(5 if g <= 40 else 10, g, 5 if g <= 40 else 10)}))
+    step = 5 if g <= 40 else 10 if g <= 100 else 50 if g <= 500 else 100
+    ax.set_xticks(sorted({1, g, *range(step, g - step // 3, step)}))
     text(
         f,
         0.033,
         0.048,
-        "Generation    /    Each point uses new opponents shared across arms. The 4,900-game test stays separate.",
+        "Generation    /    Both arms face the same draw each generation. The 4,900-game test stays separate.",
         11,
         "#9ae1bc",
     )
