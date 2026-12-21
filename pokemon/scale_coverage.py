@@ -51,7 +51,7 @@ def extract(payload, ids, step):
     return bytes(row)
 
 
-def entrants(run, out):
+def entrants(run, out, *, encode=extract, stride=384, namespace=""):
     raw = (run / "manifest.json").read_bytes()
     config = json.loads(raw)["config"]
     box = (Path(__file__).parent / "results/width.json").read_bytes()
@@ -67,23 +67,26 @@ def entrants(run, out):
     latest_receipt = (root / f"{pointer['step']:012}" / "receipt.json").read_bytes()
     if digest(latest_receipt) != pointer["receipt_sha256"]:
         raise ValueError("Checkpoint pointer mismatch")
-    cache = out / (digest(raw) + ".bin")
+    cache = out / (namespace + digest(raw) + ".bin")
     data = bytearray()
     if cache.exists():
         stored = cache.read_bytes()
-        if stored[:64] != digest(stored[64:]).encode() or len(stored[64:]) % 384:
+        if stored[:64] != digest(stored[64:]).encode() or len(stored[64:]) % stride:
             raise ValueError("Damaged coverage cache")
         data.extend(stored[64:])
-    if len(data) > 384 * limit:
+    if len(data) > stride * limit:
         raise ValueError("Checkpoint regression")
-    for step in range(len(data) // 384 + 1, limit + 1):
+    for step in range(len(data) // stride + 1, limit + 1):
         folder = root / f"{step:012}"
         receipt = (folder / "receipt.json").read_bytes()
         record = json.loads(receipt)
         packed = (folder / "payload.json.gz").read_bytes()
         if record["step"] != step or digest(packed) != record["payload"]:
             raise ValueError("Payload mismatch")
-        data.extend(extract(json.loads(gzip.decompress(packed)), ids, step))
+        row = encode(json.loads(gzip.decompress(packed)), ids, step)
+        if len(row) != stride:
+            raise ValueError("Invalid encoded checkpoint size")
+        data.extend(row)
     temp = cache.with_suffix(".part")
     temp.write_bytes(digest(data).encode() + data)
     temp.replace(cache)
