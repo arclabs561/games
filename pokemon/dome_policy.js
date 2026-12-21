@@ -10,7 +10,42 @@ function estimate(p, stat) {
     ? core + p.level + 10
     : (core + 5) * stage(p.boosts[stat] || 0);
 }
-function damage(battle, attacker, defender, move, ownAttacker = true) {
+function ability(p, own) {
+  // A species with one possible ability reveals it by species alone.
+  const choices = [...new Set(Object.values(p.species.abilities))];
+  return own
+    ? p.ability
+    : choices.length === 1
+      ? choices[0].toLowerCase().replace(/[^a-z]/g, "")
+      : "";
+}
+function speedOf(p, own, weather) {
+  const a = ability(p, own);
+  let speed = own ? p.getStat("spe", false, true) : estimate(p, "spe");
+  if (p.status === "par") speed *= 0.25;
+  if (
+    (a === "swiftswim" && weather === "raindance") ||
+    (a === "chlorophyll" && weather === "sunnyday")
+  )
+    speed *= 2;
+  return speed;
+}
+function residual(p, weather) {
+  const types = p.species.types;
+  const sand =
+    weather === "sandstorm" &&
+    !types.some((t) => ["Rock", "Ground", "Steel"].includes(t));
+  const hail = weather === "hail" && !types.includes("Ice");
+  return sand || hail ? Math.floor(p.maxhp / 16) : 0;
+}
+function damage(
+  battle,
+  attacker,
+  defender,
+  move,
+  ownAttacker = true,
+  weather = battle.field.weather,
+) {
   const dex = battle.dex;
   if (
     move.category === "Status" ||
@@ -38,12 +73,37 @@ function damage(battle, attacker, defender, move, ownAttacker = true) {
     (!ownAttacker || attacker.ability !== "guts")
   )
     amount *= 0.5;
-  const weather = battle.field.weather;
+  if (
+    ability(defender, !ownAttacker) === "thickfat" &&
+    ["Fire", "Ice"].includes(move.type)
+  )
+    amount *= 0.5;
+  if (
+    !ownAttacker &&
+    physical &&
+    attacker.status &&
+    ability(attacker, false) === "guts"
+  )
+    amount *= 1.5;
   if (weather === "raindance")
     amount *= move.type === "Water" ? 1.5 : move.type === "Fire" ? 0.5 : 1;
   if (weather === "sunnyday")
     amount *= move.type === "Fire" ? 1.5 : move.type === "Water" ? 0.5 : 1;
-  return amount * (move.accuracy === true ? 1 : move.accuracy / 100);
+  let accuracy = move.accuracy === true ? 100 : move.accuracy;
+  if (move.id === "thunder")
+    accuracy =
+      weather === "raindance" ? 100 : weather === "sunnyday" ? 50 : accuracy;
+  const delta = Math.max(
+    -6,
+    Math.min(
+      6,
+      (attacker.boosts.accuracy || 0) - (defender.boosts.evasion || 0),
+    ),
+  );
+  if (move.accuracy !== true)
+    accuracy *= delta >= 0 ? (3 + delta) / 3 : 3 / (3 - delta);
+  if (move.id === "solarbeam" && weather !== "sunnyday") amount *= 0.5;
+  return amount * Math.min(1, accuracy / 100);
 }
 function suggest(side) {
   const req = side.activeRequest;
@@ -97,19 +157,67 @@ function suggest(side) {
     return { choice: "default", reason: "Forced simulator action" };
   const foeHP =
     (estimate(foe, "hp") * Math.ceil((100 * foe.hp) / foe.maxhp)) / 100;
-  const speed = estimate(foe, "spe") * (foe.status === "par" ? 0.25 : 1);
-  const risk = incoming(me);
+  const weather = battle.field.weather;
+  const speed = speedOf(foe, false, weather);
+  const risk = incoming(me) + residual(me, weather);
+  const bestDamage = Math.max(
+    0,
+    ...legal.map((x) => damage(battle, me, foe, x.m)),
+  );
+  const foePriority = Math.max(0, ...threats.map((m) => m.priority || 0));
   const ranked = legal
     .map((x) => {
       let value = damage(battle, me, foe, x.m);
       if (x.m.id === "calmmind" && me.boosts.spa < 6 && risk * 3 < me.hp)
         value = 20;
+      let reason = "leads the damage estimate";
+      if (x.m.id === "calmmind" && value > 0)
+        reason = "builds special offense with room to survive setup";
       if (
+        ["raindance", "sunnyday"].includes(x.m.id) &&
+        weather !== x.m.id &&
+        risk * 3 < me.hp
+      ) {
+        const after = Math.max(
+          0,
+          ...legal.map((y) => damage(battle, me, foe, y.m, true, x.m.id)),
+        );
+        const speedGain =
+          speedOf(me, true, weather) <= speed &&
+          speedOf(me, true, x.m.id) > speed;
+        value = Math.max(0, 3 * (after - bestDamage) + (speedGain ? risk : 0));
+        reason = "weather gains outweigh one setup turn over three attacks";
+      }
+      if (x.m.heal && me.hp < me.maxhp && risk < me.hp) {
+        let fraction = x.m.heal[0] / x.m.heal[1];
+        if (["synthesis", "morningsun", "moonlight"].includes(x.m.id))
+          fraction = weather === "sunnyday" ? 2 / 3 : weather ? 1 / 4 : 1 / 2;
+        value = Math.max(
+          0,
+          Math.min(me.maxhp - me.hp, me.maxhp * fraction) - risk,
+        );
+        reason = "recovery exceeds the estimated incoming damage";
+      }
+      if (
+        x.m.status &&
+        !foe.status &&
+        risk * 2 < me.hp &&
+        battle.dex.getImmunity(x.m.status, foe.species)
+      ) {
+        value = Math.max(
+          value,
+          x.m.status === "par" && speed > speedOf(me, true, weather) ? risk : 0,
+        );
+        reason = "status can reverse the speed disadvantage";
+      }
+      if (
+        x.m.category !== "Status" &&
         value >= foeHP &&
-        (x.m.priority > 0 || (x.m.priority === 0 && me.getStat("spe") > speed))
+        (x.m.priority > foePriority ||
+          (x.m.priority === foePriority && speedOf(me, true, weather) > speed))
       )
         value += 1000;
-      return { ...x, value };
+      return { ...x, value, reason };
     })
     .sort((a, b) => b.value - a.value);
   if (
@@ -130,10 +238,13 @@ function suggest(side) {
   const best = ranked[0];
   return {
     choice: `move ${best.i + 1}`,
-    reason:
-      best.m.id === "calmmind"
-        ? "Calm Mind with room to survive setup"
-        : `${best.m.name} leads the damage estimate${best.value >= 1000 ? " and can KO before the reply" : ""}`,
+    reason: `${best.m.name} ${best.reason}${best.value >= 1000 ? " and may KO before the reply" : ""}`,
   };
 }
-module.exports = { suggest, tactical: (side) => suggest(side).choice, damage };
+module.exports = {
+  suggest,
+  tactical: (side) => suggest(side).choice,
+  damage,
+  speedOf,
+  residual,
+};

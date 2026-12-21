@@ -41,3 +41,58 @@ b.destroy();
 console.log(
   "Damage accounts for burn/weather; suggestion legal; hidden defense ignored.",
 );
+const { speedOf, residual } = require("../pokemon/dome_policy");
+function scene(left, right) {
+  return new Battle({
+    formatid: "gen3customgame",
+    seed: [1, 2, 3, 4],
+    p1: { name: "p1", team: [left] },
+    p2: { name: "p2", team: [right] },
+  });
+}
+const w = scene(
+  { ...set("Ludicolo", ["Rain Dance", "Surf"]), ability: "Swift Swim" },
+  set("Blissey", ["Ember"]),
+);
+const swimmer = w.sides[0].active[0];
+assert.equal(
+  speedOf(swimmer, true, "raindance"),
+  2 * speedOf(swimmer, true, ""),
+);
+assert.equal(suggest(w.sides[0]).choice, "move 1");
+w.field.weather = "raindance";
+assert.equal(speedOf(swimmer, true, "raindance"), swimmer.getStat("spe"));
+assert.equal(suggest(w.sides[0]).choice, "move 2");
+assert.equal(residual(swimmer, "sandstorm"), Math.floor(swimmer.maxhp / 16));
+w.destroy();
+const c = scene(
+  set("Gardevoir", ["Psychic", "Calm Mind"]),
+  set("Torkoal", ["Flamethrower"]),
+);
+c.sides[1].active[0].hp = 1;
+assert.equal(suggest(c.sides[0]).choice, "move 1");
+assert.ok(c.sides[0].choose(suggest(c.sides[0]).choice));
+c.destroy();
+const h = scene(
+  { ...set("Hariyama", ["Vital Throw"]), ability: "Thick Fat" },
+  set("Torkoal", ["Flamethrower"]),
+);
+const tank = h.sides[0].active[0],
+  fire = h.sides[1].active[0];
+const reduced = damage(h, fire, tank, h.dex.moves.get("flamethrower"), false);
+tank.ability = "guts";
+assert.equal(
+  damage(h, fire, tank, h.dex.moves.get("flamethrower"), false),
+  2 * reduced,
+);
+h.destroy();
+const r = scene(
+  { ...set("Starmie", ["Recover", "Water Gun"]), ability: "Natural Cure" },
+  set("Blissey", ["Ember"]),
+);
+r.sides[0].active[0].hp = Math.floor(r.sides[0].active[0].maxhp / 2);
+assert.equal(suggest(r.sides[0]).choice, "move 1");
+r.destroy();
+console.log(
+  "Weather setup, Swift Swim, residual damage, recovery, Thick Fat and setup KO regression pass.",
+);
