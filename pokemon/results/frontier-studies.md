@@ -224,3 +224,49 @@ exports show the latest publication. A receipt alone is not a backup.
 To review an iteration, cite the plot ID and checkpoint, the decision
 at stake and the evidence that would change it. Keep feedback separate
 from the measurements and make changes to the generator in Git.
+
+## Plot review 02 · Activity is a poor proxy for progress
+
+[Four completed seeds](p11-pressure.json) let us distinguish the 64
+entries in each generation from its 32 survivors. All results below
+describe selection. They are exploratory checks chosen after viewing the
+search. The 4,000 generations share lineages and are not independent trials.
+
+* **S1 overstates diversity.** The enhanced search entered six distinct
+  unordered species trios in the median generation. Excluding entrants
+  tagged immigrant reduces that median to one. Of 21,286 immigrants,
+  only 15 survived. In 3,892 generations all 32 survivors had the same
+  species trio. The simpler search had 3,485 such generations. The count
+  ignores differences in order, moves, training, items and policy.
+* **S2 understates the lottery.** In 2,126 enhanced and 2,344 baseline
+  generations more than 32 entrants tied for the highest first-round score.
+  The initial shuffle determined the entire advancing group. Even a
+  perfect 15/15 could miss the cut. Later battles can still differentiate
+  those who advance.
+* **N2 has little overlap.** The first three seeds supply matched lead
+  changes for 609 of 21,736 possible species pairs. A pair seen in both
+  arms counts twice in the arm-specific breakdown. Of 639 such rows,
+  328 used a single panel. Only 22 occurred in all three seeds.
+  Recurrence is a lead for investigation, not evidence of equivalent roles.
+* **E1–E4 do not measure confidence.** The enhanced entrants produced
+  a median of four distinct win/non-win vectors on 15 common first-round
+  games. The baseline produced six. Distinct vectors measure what this
+  short panel resolved. They cannot prove identical strategies, and
+  common opponents can produce similar vectors even for different teams.
+* **The holdout is narrow.** For the 28 unordered species trios in the
+  held-out bank, let p be each trio's share of the 64 builds. One divided
+  by the sum of squared shares is 6.26. This concentration index describes
+  the bank before drawing games. It is not a statistical sample size.
+  Increasing the number of rolls on the same bank cannot fix this target.
+
+The baseline won the final selection comparison by 1, 8, 9 and 4 wins
+out of 233 across the four seeds. Even this does not isolate the effect
+of mating. The methods also differ in immigration, screening, retirement
+and transfer. A useful next comparison would test additional games near
+ties against the current race at equal cost. A separate test on ordinary
+Tower trainers should freeze teams before playing them.
+
+Reproduce the fixed check after generating the three-seed alternate
+comparisons. Use a new output file.
+
+    python -m pokemon.scale_pressure --run "$RUNS/scale-run" --out "$OUTPUT/pressure.json"

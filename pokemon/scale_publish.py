@@ -17,6 +17,7 @@ from pokemon import (
     scale_funnel,
     scale_neighbors,
     scale_plot,
+    scale_pressure,
     scale_review,
     singles_report,
     tower_report,
@@ -175,6 +176,11 @@ def publish(base, root, rebuild=False, limit=None):
             out / "neighbors.json",
             scale_neighbors.analyze(scale_neighbors.read_cache(run, coverage), Box(root, True)),
         )
+        if step >= 4000:
+            verify(
+                scale_pressure.audit(run) == load(RESULTS / "p11-pressure.json"),
+                "Review 02 mismatch",
+            )
         fixed_code = {
             n: code[n]
             for n in (
@@ -220,6 +226,7 @@ def publish(base, root, rebuild=False, limit=None):
         *(
             out / n
             for n in (
+                "pressure.json",
                 "neighbors.html",
                 "alternates.png",
                 "radius.png",
@@ -244,6 +251,7 @@ def publish(base, root, rebuild=False, limit=None):
         historical=load(cache),
         outputs={str(p.relative_to(base)): digest(p.read_bytes()) for p in files},
         panels={
+            "R2": "Fixed study snapshot, steps 1–4000, lead swaps 1–3000",
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,

@@ -13,13 +13,22 @@ footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 
 #previous{margin-left:4px}#reviewed{white-space:pre-line;overflow-wrap:anywhere}article .row:last-child{margin-top:16px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:11px}}@media print{body,article{background:white;color:black}nav,button,details{display:none}article{break-inside:avoid}article strong,.limit,.badge,.id,small,h2,article .limit{color:black}}
 </style></head><body>
-<header><div><small>STUDY 11  /  EMERALD TOWER  /  REVIEW 01</small><h1>What has the search learned?</h1><div id="stamp"></div></div></header>
+<header><div><small>STUDY 11  /  EMERALD TOWER  /  REVIEW 02</small><h1>What has the search learned?</h1><div id="stamp"></div></div></header>
 <main>
 <nav><a href="#selection">Selection</a><a href="#neighborhoods">Neighbors</a><a href="#search">Exploration</a><a href="#operations">Performance</a><a href="#archive">Earlier studies</a><a href="#notes">Review notes</a><a href="source.json">Data receipt ↗</a><a href="../scale-run/index.html">Run status ↗</a></nav>
 <div id="summary"></div>
-<section class="review"><b>Review 01 · The winner’s score hides the cutoff</b>
-<p>In 2,949 of 3,000 enhanced searches the first cut split a group with equal scores. That tells us where an extra test could help. It cannot tell us what the eliminated teams would have scored.</p>
-<small>Study 11 shows selection only. Earlier studies label their fresh results. Live panels refresh on the reporting schedule. Fixed analyses keep their own sample sizes.</small></section>
+<section class="review" id="R2"><b>Review 02 · The diversity headline fails its own test</b>
+<p>In the first four completed seeds, the enhanced search entered a median of <b id="entered"></b> species trios per generation. Remove random newcomers and the median falls to <b id="remaining"></b>. The 32 survivors shared one trio in <b id="collapsed"></b> of generations. Builds and policies can still differ.</p>
+<details><summary>See the evidence against the headline metrics</summary>
+<div style="overflow:auto"><table style="min-width:470px;text-align:right;width:100%"><thead><tr><th style="text-align:left">Across 4,000 paired generations</th><th>Enhanced</th><th>Baseline</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p><b>S1 · Count what stays.</b> Only <span id="immigrants"></span> random entrants survived in enhanced evolution. Incumbents and deliberate children can differ in moves, items, EVs or players despite having the same three species.</p>
+<p><b>S2 · The shuffle has real power.</b> When more than 32 teams tied for the highest first-round score, the initial shuffle chose all 32 qualifiers from that group. This does not mean it picked the final winner. A tie at the cutoff alone is a weaker claim.</p>
+<p><b>N2 · A comparison is not a recommendation.</b> Across seeds 1–3, only <span id="swaps"></span> possible lead species pairs had a matched contrast. Across both searches, <span id="single"></span> comparisons had only one shared panel. Bench substitutions can agree without ever participating.</p>
+<p><b>E1–E4 · First sightings are cheap.</b> Marginal coverage gives equal credit for one failed entry and a build that survived hundreds of generations. The missing measure is how many different credible opponents each build faced and survived. Survivor preference shares also confound inheritance with performance.</p>
+<p><b>Validation · Question the opponent population.</b> The holdout has 28 species trios. Its concentration matches only <span id="effective"></span> equally weighted trios by inverse squared shares. This measures weight concentration, not an independent sample size. The comparison is conditional on archived winners.</p>
+<p><b>Before expanding the search</b> test additional rounds for tied entrants at equal battle cost, track surviving lineages and retest frozen teams against independently sourced trainers. Require changed-member participation for a role claim.</p>
+<a href="pressure.json">Read the fixed audit data</a></details>
+<small>Study 11 shows selection only. The audit uses four completed seeds, except the three-seed swap analysis. Earlier studies label their fresh results.</small></section>
 <details class="review"><summary>How were the teams evaluated?</summary>
 <p>Each arm starts with the same 32 teams. Each generation adds 32 challengers. Both arms play the same first 15 opponents with matching side assignments and battle seeds. The best 32 get 31 more games, the best 16 get 62 more and the final eight get 125 more. A win earns one point. Ties and games unresolved at turn 100 earn zero. The initial shuffle settles equal totals.</p>
 <p>The top 32 after ranking supply the next parents. Enhanced evolution can retire up to four older survivors while protecting its winner. Only the final generation winner per arm and seed enters the separate 4,900-game evaluation. We have 20 search seeds planned. Repeated appearances and overlapping windows are dependent.</p>
@@ -35,8 +44,8 @@ footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 
 const s=JSON.parse(document.getElementById('state').textContent);
 const groups=[
 ['selection','01 / How does a team win selection?',[
-['S1','Where is the search losing ground?',s.paired,'Keep','Latest window','The first line of evidence is the paired win difference. The other panels count distinct unordered species trios in each population and capped battles across all entrants.','The champions change every generation. Neither a lead nor a smoothed line estimates performance against new teams. Caps include nonfinalists.'],
-['S2','How often does a shuffle decide the cut?','funnel.png','Keep','Seeds 1–3','Read across each row. Survivors keep prior wins and receive the next batch. A high bar means the last team in tied the first team out.','A tie at the boundary does not mean every team tied. We cannot recover how eliminated candidates would have played in later rounds.'],
+['S1','Where is the search losing ground?',s.paired,'Revise','Latest window','The paired gap is descriptive. The other panels count distinct unordered species trios in each population and capped battles across all entrants.','The selected lineup can change at each point. The diversity count includes mandatory immigrants. Neither a lead nor a smoothed line estimates performance against new teams. Caps include nonfinalists.'],
+['S2','How often does a shuffle decide the cut?','funnel.png','Keep','Seeds 1–3','Read across each row. Survivors keep prior wins and receive the next batch. A high bar means the last team in tied the first team out.','This bar hides how many slots actually depended on the shuffle. See R2 for full top ties. We cannot recover how eliminated candidates would have played in later rounds.'],
 ['S3','Which build was actually selected?',s.card,'Reference','Snapshot','Use the card to reconstruct a team. The narrow lower strip shows winners on changing panels. Faint lines are individual scores.','The artwork takes most of the space and only one arm gets portraits. Full HP bars show a starting state, never survival. Compare both players and both orders at the top.'],
 ['S4','How often did battles hit the cap?','history/emerald-audit.png','Revise','First 1,400 pairs','The third panel matters most. 96,303 baseline battles and 53 enhanced battles hit the cap. All involved one of two archived opponents.','Averages hide the problem opponents. Decisions include replacements. Aligned peaks cannot assign the cause of a slowdown. Show opponent IDs and cap sensitivity before comparing strength.']
 ]],
@@ -65,6 +74,12 @@ const groups=[
 const get=id=>document.getElementById(id), make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
 get("stamp").textContent="Seed "+s.seed+" · generation "+s.generation+" · checkpoint "+s.step+" · "+s.time;
 s.arms.forEach((a,i)=>{const p=make('p');p.append(make('b',i?'Baseline  ':'Enhanced  '),a.team.join(' → ')+'   /   '+a.player+'   /   '+a.wins+' of 233');get("summary").append(p)});
+const audit=s.pressure, e=audit.overall.evolution,b=audit.overall.control,sw=audit.lead_contrasts_seeds_1_to_3;
+const fill=(id,v)=>get(id).textContent=v, ratio=(n,d)=>(100*n/d).toFixed(1)+'%', num=n=>n.toLocaleString('en-US');
+fill('entered',e.medians.entered);fill('remaining',e.medians.nonimmigrant_trios);fill('collapsed',ratio(e.one_trio,e.generations));fill('immigrants',num(e.immigrants_kept)+' of '+num(e.immigrants));fill('swaps',num(sw.pairs)+' of '+num(sw.possible));fill('single',num(sw.one_panel)+' of '+num(sw.arm_pairs)+' arm-specific');fill('effective',audit.inverse_concentration.toFixed(2));
+for(const [title,metric] of [['One species trio among survivors',r=>ratio(r.one_trio,r.generations)],['All 32 qualifiers from one top tie',r=>ratio(r.all_by_shuffle,r.generations)],['Over 32 perfect first rounds',r=>ratio(r.perfect_overflow,r.generations)],['Distinct 15-game win patterns (median)',r=>r.medians.profiles],['Distinct entering trios (median)',r=>r.medians.entered]]){
+ const tr=make('tr'),th=make('td',title);th.style.textAlign='left';tr.append(th,make('td',metric(e)),make('td',metric(b)));get('checks').append(tr)}
+
 const menu=get("window");
 for(const w of s.previous.slice().reverse()){const option=make("option",'Seed '+w.seed+' · gen '+w.generation+' · #'+w.step);option.value=w.paired;menu.append(option)}
 menu.onchange=()=>{get('previous').href=menu.value};menu.onchange();if(!s.previous.length)get('previous').parentElement.hidden=true;

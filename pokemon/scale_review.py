@@ -307,10 +307,19 @@ def build(base, root, limit=None):
         time=datetime.now().astimezone().isoformat(timespec="seconds"),
         card=card,
     )
+    pressure = json.loads((here / "results/p11-pressure.json").read_bytes())
+    verify(
+        pressure["producer"] == json.loads((run / "manifest.json").read_bytes())["revision"],
+        "review source mismatch",
+    )
+    publish(out / "pressure.json", json.dumps(pressure, indent=2) + "\n")
     page = (
         (here / "review_gallery.html")
         .read_text()
-        .replace("__STATE__", json.dumps(dict(state, previous=earlier)).replace("<", "\\u003c"))
+        .replace(
+            "__STATE__",
+            json.dumps(dict(state, previous=earlier, pressure=pressure)).replace("<", "\\u003c"),
+        )
     )
     publish(out / "index.html", page)
     with (out / "reviews.jsonl").open("a") as stream:
