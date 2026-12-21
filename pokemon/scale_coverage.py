@@ -65,6 +65,9 @@ def entrants(run, out):
     limit = min(pointer["step"], 20000)
     if limit < 1:
         raise ValueError("No completed generation")
+    latest_receipt = (root / f"{pointer['step']:012}" / "receipt.json").read_bytes()
+    if digest(latest_receipt) != pointer["receipt_sha256"]:
+        raise ValueError("Checkpoint pointer mismatch")
     cache = out / (digest(raw) + ".bin")
     data = bytearray()
     if cache.exists():
@@ -77,8 +80,6 @@ def entrants(run, out):
     for step in range(len(data) // 384 + 1, limit + 1):
         folder = root / f"{step:012}"
         receipt = (folder / "receipt.json").read_bytes()
-        if step == pointer["step"] and digest(receipt) != pointer["receipt_sha256"]:
-            raise ValueError("Checkpoint pointer mismatch")
         record = json.loads(receipt)
         packed = (folder / "payload.json.gz").read_bytes()
         if record["step"] != step or digest(packed) != record["payload"]:
@@ -124,7 +125,7 @@ def draw(names, denoms, histories, counts):
     def label(x, y, s, size=11, color=INK):
         fig.text(x, y, s, color=color, size=size, weight="bold" if size >= 13 else "normal")
 
-    label(0.045, 0.946, "How much of the Tower team pool have we tried?", 21, COLORS[0])
+    label(0.045, 0.946, "Battle-evaluated coverage of Tower species lineups", 21, COLORS[0])
     label(
         0.045,
         0.907,
