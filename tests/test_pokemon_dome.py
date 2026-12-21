@@ -32,3 +32,28 @@ def test_adaptive_training_and_test_split():
         assert max(s["evs"].values()) <= 252
         assert s["ivs"]["spe"] + s["evs"]["spe"] // 4 == 63
         assert min(s["ivs"].values()) < 31
+
+
+def test_recount_actions_and_scores():
+    import json
+    from pathlib import Path
+
+    from pokemon.dome_summary import summary
+
+    root = Path(dome.__file__).parent / "results"
+    d = json.loads((root / "dome.json").read_text())
+    assert d["sets"] == dome.box()
+    assert (d["train"], d["held"]) == dome.panels()
+    batches = iter(d["records"])
+
+    def recount(n):
+        records = next(batches)
+        assert len(records) == 2 * n
+        wins = [int(r["winner"] == ("p2" if i % 2 else "p1")) for i, r in enumerate(records)]
+        assert wins == [r["win"] for r in records]
+        return wins
+
+    assert dome.search(lambda team: sum(recount(24))) == (d["candidates"], d["history"])
+    assert all(recount(48) == v for v in d["test"].values())
+    assert next(batches, None) is None
+    assert summary(d) == json.loads((root / "dome-summary.json").read_text())

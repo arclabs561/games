@@ -95,7 +95,7 @@ Choose your team first and let the opponent see it. In the type-only game with f
 
 Even here, changing the battle rules changes the verdict. Allow each side its best answer to every opponent, with no cost to switching, and the team of the six most used Pokémon ranks 55th to 62nd among 63 teams. Play whole battles where neither side switches voluntarily, and that team gets the second-largest equilibrium weight, 13.7%. Adding damage detail alone does not explain this reversal. The [five-model comparison](results/team-study.md) follows the same fixed sets from the type chart through the Showdown simulator. [Tables](results/teams.md).
 
-The [archived switching study](results/p2.md) tests the same 63 teams with voluntary switching. The published full-battle mixture is easier to exploit by 0.232 payoff units (95% interval 0.101 to 0.349), though five damage-check disagreements remain unresolved. Separately, the fixed challenger that won 77.6% against the simulated-duel mixture wins 75.2% in the archived damage-only replicate and 70.6% with switching. Those latter comparisons are exploratory archival checks.
+The [archived switching study](results/p2.md) tests the same 63 teams with voluntary switching. The published full-battle mixture is easier to exploit by 0.232 payoff units (95% interval 0.101 to 0.349). A [replay](results/p2-forensics.md) traced five damage-check disagreements to burn after switching. Separately, the fixed challenger that won 77.6% against the simulated-duel mixture wins 75.2% in the archived damage-only replicate and 70.6% with switching. Those latter comparisons are exploratory archival checks.
 
 | Level | Ranking share of M | Teams in the equilibrium | The six most used, against it |
 |---|---:|---:|---:|
@@ -108,6 +108,12 @@ The [archived switching study](results/p2.md) tests the same 63 teams with volun
 ![Six cards, one per Pokémon of a team: Raging Bolt, Iron Treads, Ting-Lu, Zapdos, Moltres and Primarina, each colored by its types, with its ability and four moves colored by move type.](figures/teams-cards.svg)
 
 *The heaviest team (26.8%) of the full-battle equilibrium, drawn by `teams_figures.py`. Each card shows the set that every model uses.*
+
+## What can one replacement buy?
+
+In a [Dome pilot](results/dome.md), six generations of replacements raised the best selection score from 30 to 39 wins in 48 battles. On fresh opponents the evolved roster won 74 of 96 and random search won 64. The paired 95% interval for the difference ran from −2.1 to +22.9 percentage points. This one box of 16 imperfect specimens leaves the search advantage uncertain. Both sides used the same scripted player.
+
+The viewer accepts optional local [PokeAPI portraits](https://github.com/PokeAPI/sprites) from Generation III Emerald. Artwork rights are separate from the code and no artwork is committed. The [Emerald source audit](results/frontier-rules.md) cites pret/pokeemerald for mechanics only. Data and art licenses are unknown.
 
 ## Emerald Kaizo
 
@@ -135,7 +141,7 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 
 - **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](results/games.md) rule out duplicating reversed pairs as the explanation.
 - **Actual attacks.** Usage weighting changes the chart's defense winner, but the result still depends on how opponents choose moves. What attack frequencies and switching choices would a battle-based score need? The [weighted chart](results/weighted-chart.md) makes the remaining assumptions explicit.
-- **Sets beyond damage.** Setup moves, recovery, hazards, items and Terastallization. The [archived P2 study](results/p2.md) adds voluntary switching, with five unresolved damage-check disagreements. The six most used Pokémon do far better in full battles than under perfect switching.
+- **Sets beyond damage.** Setup moves, recovery, hazards, items and Terastallization. The [archived P2 study](results/p2.md) adds voluntary switching. The six most used Pokémon do far better in full battles than under perfect switching.
 - **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium.
 - **Level 4 played out**, through six-against-six battles with the level-5 policy, to separate perfect switching from Showdown's mechanics; and **a larger pool** of 60 or 80 Pokémon.
 - **Emerald Kaizo encounters.** How often each species appears, and the generator's timing.

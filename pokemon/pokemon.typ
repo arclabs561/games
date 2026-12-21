@@ -183,9 +183,17 @@ Its empirical equilibrium is unique and uses fifteen teams. The team made of the
 
 The reversal matters because more detailed damage alone did not repair the abstraction. A team judged by separately choosing an ideal answer to each opponent need not excel when health and move order persist through a battle. Conversely, a damage-only policy with no voluntary switching remains far from human competitive play.
 
-The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. Five damage-check disagreements remain unresolved in that extension. The affected pairs have zero weight against this fixed mixture, so changing their outcomes cannot change its reported exploitability. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
+The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p2-forensics.md")[replay] traced all five flagged hits to a checker that forgot burn after switching. The affected pairs have zero weight against this fixed mixture, so changing their outcomes cannot change its reported exploitability. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
 
 Actual use supplies another check. Across 147 typings in pooled Gen 9 OU data, the correlation of duel-equilibrium weight with usage is 0.08. Counting available Pokémon and forms gives 0.40. The primary difference is −0.32, with bootstrap interval −0.56 to −0.08. This comparison does not show that type matchups are irrelevant. It shows that the equilibrium ranking did not predict usage as well as a simple availability ranking in that study.
+
+== Can one replacement beat a fresh draw?
+
+#let dome = json("results/dome-summary.json")
+#assert(dome.wins.T49 == 74 and dome.wins.T30 == 64 and dome.battles == 96)
+A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")[Generation III pilot] gave both searches the same sixteen level 50 specimens with imperfect IVs. Split six into two trios. Each trio sees three opponents and picks two to fight. Score each roster on 48 battles. One search keeps the best two rosters and replaces one member per child. The other draws fresh rosters. Each tries 28, including four shared starters.
+
+After six generations, the evolved roster won #dome.wins.T49 of #dome.battles fresh battles. The best random draw won #dome.wins.T30. Resampling the 48 opposing trios together with both results per roster gives a 95% interval of −2.1 to +22.9 percentage points for the difference (10,000 draws, seed 0). That interval allows a reversal even before varying the specimens or repeating the search. This exploratory comparison isolates a Dome selection decision. It leaves preparation time and elimination tournaments open.
 
 = What to take to a team builder
 
