@@ -1,0 +1,325 @@
+"""Publish a review gallery from completed Tower races and fixed diagnostic slices."""
+
+import argparse
+import json
+import statistics
+from datetime import datetime
+from pathlib import Path
+
+import matplotlib.style
+from matplotlib.ticker import MaxNLocator
+
+from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, Screen
+from pokemon.overnight import Box
+from pokemon.race_snapshot import draw
+from pokemon.race_snapshot import paired as history
+from pokemon.scale_audit import ARMS, read_step, verify
+
+
+def recent(run, step):
+    """Read one matched checkpoint per pair. Never combine restart windows."""
+    rows = []
+    for k in range(max(step - 99, (step - 1) // 1000 * 1000 + 1), step + 1):
+        p = read_step(run / "checkpoints", k)
+        values = []
+        for i, arm in enumerate(ARMS):
+            r = p["races"][i]
+            verify((r["seed"] - 1) * 1000 + r["generation"] == k and r["arm"] == arm, "wrong race")
+            trios = {tuple(sorted(g[0] for g in t[:3])) for t in r["entrants"]}
+            verify(len(r["entrants"]) == 64, "missing entrants")
+            caps = sum(
+                b[1]
+                for batch in p["batches"][4 * i : 4 * i + 4]
+                for row in batch["results"]
+                for b in row
+            )
+            values.append(
+                dict(
+                    wins=r["wins"],
+                    trios=len(trios),
+                    caps=caps,
+                    team=[g[0] for g in r["champion"][:3]],
+                    player=r["champion"][3],
+                )
+            )
+        rows.append(dict(generation=r["generation"], arms=values))
+    return rows
+
+
+def live(rows, seed):
+    page = Screen("PAIRED SELECTION", f"SEED {seed:02}   /   LAST {len(rows)} GENERATIONS", 850)
+    x = [row["generation"] for row in rows]
+    diff = [r["arms"][0]["wins"] - r["arms"][1]["wins"] for r in rows]
+    page.text(25, 95, "ENHANCED MINUS BASELINE   /   POSITIVE FAVORS ENHANCED", 12, MINT)
+    page.text(1174, 95, f"MEDIAN   {statistics.median(diff):+g} WINS", 12, CREAM, "right")
+    for j, (title, desc) in enumerate(
+        [
+            ("WIN GAP", "out of 233 games"),
+            ("DIVERSITY", "trios in 64 entries"),
+            ("TURN CAPS", "out of 3,944 games"),
+        ]
+    ):
+        y = 120 + 222 * j
+        page.panel(18, y, 1164, 212)
+        page.pixel(44, y + 43, title, 3, INK)
+        page.text(44, y + 91, desc, 11)
+        ax = page.chart(300, y + 26, 842, 144)
+        if j == 0:
+            ax.bar(x, diff, width=0.89, color=[GREEN if d >= 0 else ORANGE for d in diff])
+            ax.axhline(0, color=INK, lw=0.9)
+            page.text(44, y + 133, f"{sum(d > 0 for d in diff)} ahead", 11, GREEN)
+            page.text(44, y + 162, f"{sum(d < 0 for d in diff)} behind", 11, ORANGE)
+        else:
+            for idx, (arm, c) in enumerate([("Enhanced", GREEN), ("Baseline", ORANGE)]):
+                v = [r["arms"][idx]["trios" if j == 1 else "caps"] for r in rows]
+                ax.plot(
+                    x,
+                    v,
+                    color=c,
+                    lw=1.9,
+                    marker="s" if len(x) < 15 else None,
+                    ls="--" if idx else "-",
+                )
+                page.text(44, y + 133 + idx * 29, f"{arm} {v[-1]} latest", 10, c)
+            ax.set_ylim(bottom=0, top=None)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
+        ax.set_xlim(x[0] - 0.5, x[-1] + 0.5)
+        if len(x) < 8:
+            ax.set_xticks(x)
+    page.text(
+        600,
+        816,
+        "Generation   /   Diversity ignores order and builds. Caps count every entry. The win gap uses each winner.",
+        10,
+        CREAM,
+        "center",
+    )
+    return page.finish()
+
+
+def funnel(data):
+    page = Screen("WHO ADVANCES", "STUDY 11   /   SEEDS 1-3", 640)
+    page.text(25, 96, "3,000 RACES PER SEARCH   /   TIES BROKEN BY INITIAL SHUFFLE", 12, MINT)
+    page.panel(18, 125, 1164, 414)
+    page.pixel(46, 153, "TIES AT THE CUT", 3, INK)
+    for i, name in enumerate(["Stage", "Entries", "New games", "Total", "Enhanced", "Baseline"]):
+        page.text([46, 160, 300, 466, 620, 894][i], 223, name, 12)
+    total = 0
+    for j, (n, g) in enumerate(zip(data["entrants_by_round"], data["rounds"], strict=True)):
+        total += g
+        y = 277 + 68 * j
+        for x, t in zip(
+            (46, 160, 300, 466), (j + 1, f"{n} to {n // 2 if j < 3 else 1}", g, total), strict=True
+        ):
+            page.text(x, y, t, 13)
+        for i, arm in enumerate(ARMS):
+            p = data["aggregate"][arm]["tied_cutoffs_by_round"][j] / data["steps"]
+            x = 620 + i * 274
+            page.rect(x, y - 10, 153, 20, "#d6e4dc")
+            page.rect(x, y - 10, round(153 * p), 20, (GREEN, ORANGE)[i])
+            page.text(x + 165, y, f"{p:.1%}", 12)
+    page.text(
+        600,
+        573,
+        "A tie means equal cumulative wins across the last included and first excluded positions.",
+        11,
+        CREAM,
+        "center",
+    )
+    page.text(
+        600,
+        606,
+        "The shuffle settles those positions. Other entrants may still be far apart.",
+        11,
+        MINT,
+        "center",
+    )
+    return page.finish()
+
+
+def radius(data):
+    row = next(r for r in data["arms"]["Evolution"] if r["name"] == "Metagross")
+    page = Screen("METAGROSS", "ENHANCED   /   SEEDS 1-3", 680)
+    page.text(26, 96, "HOW MUCH CHANGED FROM THE MOST COMMON EXAMPLE?", 12, MINT)
+    for j, (title, field) in enumerate(
+        [("BUILD EDITS", "build_shells"), ("PARTNER SWAPS", "partner_shells")]
+    ):
+        x = 18 + j * 588
+        page.panel(x, 124, 575, 416)
+        page.pixel(x + 24, 148, title, 3, INK)
+        page.text(x + 24, 209, "Distance", 10)
+        page.text(x + 177, 209, "Observed / possible", 10)
+        page.text(x + 542, 209, "Entries", 10, INK, "right")
+        for i, cell in enumerate(row[field]):
+            y = 249 + i * 75
+            a, b = cell["seen"], cell["possible"]
+            page.text(x + 52, y, i, 13)
+            page.text(x + 177, y, f"{a:,} / {b:,}" if b else "No options", 12)
+            page.text(x + 542, y, f"{cell['entries']:,}", 12, INK, "right")
+            if b:
+                page.rect(x + 26, y + 21, 514, 10, "#d6e4dc")
+                page.rect(x + 26, y + 21, round(514 * a / b), 10, GREEN if j == 0 else ORANGE)
+    page.text(
+        26,
+        579,
+        "Build edits change item, EV spread or move option. The two anchors are chosen separately.",
+        11,
+        CREAM,
+    )
+    page.text(26, 616, "Most common partners   /   " + " + ".join(row["anchor_partners"]), 12, MINT)
+    page.text(
+        26, 651, "Bars show distinct coverage. Entry counts include returning parents.", 10, CREAM
+    )
+    return page.finish()
+
+
+def alternatives(data):
+    options = sorted(
+        (
+            r
+            for r in data["rows"]
+            if "Latios" in (r["a"], r["b"]) and r["arm"] == "Evolution" and r["slot"] == "lead"
+        ),
+        key=lambda r: -r["panels"],
+    )[:5]
+    page = Screen("LEAD SWAPS", "ENHANCED   /   SEEDS 1-3", 680)
+    page.text(
+        26, 96, "LATIOS VS OTHER LEADS   /   FIVE ALTERNATIVES WITH MOST SHARED PANELS", 10, MINT
+    )
+    page.panel(18, 124, 1164, 411)
+    for x, t in [
+        (45, "Other lead"),
+        (264, "Panels"),
+        (395, "Latios only"),
+        (728, "Other only"),
+        (954, "Both"),
+        (1068, "Capped"),
+    ]:
+        page.text(x, 172, t, 11)
+    for i, r in enumerate(options):
+        both, a, b, _, caps, _ = r["counts"]
+        y = 227 + i * 63
+        if r["b"] == "Latios":
+            a, b = b, a
+        page.text(45, y, r["b"] if r["a"] == "Latios" else r["a"], 12)
+        page.text(287, y, r["panels"], 12, INK, "center")
+        exposure = sum(r["counts"][:4])
+        scale = 370 / max(1, exposure)
+        page.rect(648, y - 18, 2, 36, INK)
+        page.rect(647 - round(a * scale), y - 10, round(a * scale), 20, GREEN)
+        page.rect(651, y - 10, round(b * scale), 20, ORANGE)
+        page.text(635 - round(a * scale), y, a, 11, GREEN, "right")
+        page.text(663 + round(b * scale), y, b, 11, ORANGE)
+        page.text(970, y, both, 11, INK, "center")
+        page.text(1100, y, caps, 11, INK, "center")
+    page.text(
+        26,
+        580,
+        "Bars show shares of uncapped comparisons. Labels count wins. Both means both lineups won.",
+        11,
+        CREAM,
+    )
+    page.text(
+        26,
+        617,
+        "Each panel has 15 games and can supply many contrasts. These comparisons are correlated.",
+        11,
+        MINT,
+    )
+    page.text(
+        26,
+        650,
+        "Same bench and player within each contrast. The changed lead includes its own item, moves and EVs.",
+        10,
+        CREAM,
+    )
+    return page.finish()
+
+
+def save(fig, path):
+    tmp = path.with_suffix(".part")
+    fig.savefig(tmp, format="png", dpi=115)
+    tmp.replace(path)
+
+
+def publish(out, text):
+    temp = out.with_suffix(".part")
+    temp.write_text(text)
+    temp.replace(out)
+
+
+def build(base, root):
+    run = base / "scale-run"
+    out = base / "plot-review"
+    pointer = json.loads((run / "checkpoints/latest.json").read_bytes())
+    source = run / "races.jsonl"
+    last_seed, last_gen = max(history(source))
+    step = min(pointer["step"], (last_seed - 1) * 1000 + last_gen, 20000)
+    rows = recent(run, step)
+    seed = (step - 1) // 1000 + 1
+    here = Path(__file__).parent
+    report = json.loads((out / "funnel.json").read_bytes())
+    with matplotlib.style.context("default"):
+        paired = f"paired-{step}.png"
+        save(live(rows, seed), out / paired)
+        save(funnel(report), out / "funnel.png")
+        card = f"team-{step}.png"
+        save(
+            draw(
+                Box(root), source, base / "emerald-art", checkpoint=(seed, rows[-1]["generation"])
+            ),
+            out / card,
+        )
+    view = (here / "neighbor_view.html").read_text()
+    for name, token in [("neighbors", "__NEIGHBORS__"), ("alternates", "__SWAPS__")]:
+        fixed = json.loads((out / f"{name}.json").read_bytes())
+        verify(fixed["steps"] == 3000 and token in view, "wrong review data")
+        with matplotlib.style.context("default"):
+            save(
+                (radius if name == "neighbors" else alternatives)(fixed),
+                out / ("radius.png" if name == "neighbors" else "alternates.png"),
+            )
+        view = view.replace(token, json.dumps(fixed, separators=(",", ":")).replace("<", "\\u003c"))
+    publish(out / "neighbors.html", view)
+    journal = out / "reviews.jsonl"
+    earlier = []
+    if journal.exists():
+        for line in journal.read_text().splitlines():
+            past = json.loads(line)
+            if past["step"] < step and (not earlier or earlier[-1]["step"] != past["step"]):
+                earlier.append(
+                    dict(
+                        step=past["step"],
+                        paired=past["paired"],
+                        seed=past["seed"],
+                        generation=past["generation"],
+                    )
+                )
+    latest = rows[-1]
+    state = dict(
+        paired=paired,
+        step=step,
+        seed=seed,
+        generation=latest["generation"],
+        arms=latest["arms"],
+        time=datetime.now().astimezone().isoformat(timespec="seconds"),
+        card=card,
+    )
+    page = (
+        (here / "review_gallery.html")
+        .read_text()
+        .replace("__STATE__", json.dumps(dict(state, previous=earlier)).replace("<", "\\u003c"))
+    )
+    publish(out / "index.html", page)
+    with (out / "reviews.jsonl").open("a") as stream:
+        print(json.dumps(state), file=stream)
+    print(state)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path)
+    p.add_argument("--root", type=Path, required=True)
+    args = p.parse_args()
+    build(args.folder, args.root)

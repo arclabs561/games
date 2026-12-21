@@ -27,11 +27,11 @@ def paired(source):
     }
 
 
-def draw(box, source, art):
+def draw(box, source, art, *, checkpoint=None):
     history = paired(source)
     if not history:
         raise ValueError("No paired races yet")
-    s, g = max(history)
+    s, g = checkpoint or max(history)
     pair = history[s, g]
     t = pair["evolution"]["champion"]
     sets = {gene[0]: box.materialize(gene)[0] for gene in t[:3]}

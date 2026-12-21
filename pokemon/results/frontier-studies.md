@@ -101,3 +101,105 @@ opponents and Frontier Brains. The uniform average across all 300 trainers
 is a separate diagnostic, not an average across a streak.
 
     python -m pokemon.tower_exposure --root "$PRET" --species LATIOS --out "$OUTPUT/latios.json"
+
+## Plot review 01 · How much can the charts establish?
+
+Open `plot-review/index.html` under RUNS for the offline gallery. Every
+panel has a permanent review ID. S1 and S3 read a common checkpoint.
+E1–E4 use the completed checkpoints shown in those figures. The fixed
+audits and earlier studies retain their own samples. Earlier S1 windows
+remain available via the comparison menu. A review note stays in browser
+storage when available. Export or paste it in chat to share it.
+
+**The live curve cannot tell you whether you have a better team.** Each
+point is the winner of a fresh contest on a changing selection panel.
+The winner benefited from the same rolls used to choose it. The baseline
+also uses evolution. Both begin with shared parents, including lineups
+drawn from prior winners. Frequent selection does not establish independent
+discovery, useful synergy or a higher cartridge win probability.
+
+### Which plots earn their space?
+
+| ID | Decision it supports | Main defect and next change |
+|---|---|---|
+| S1 | Detect a shrinking population and compare simultaneous winners. | The win gap still compares two selected maxima. Check the held-out paired differences by seed before drawing a performance conclusion. |
+| S2 | Decide whether an extra batch near a cutoff is worth testing. | The boundary tie rate cannot reveal the unobserved results of eliminated candidates. Test extra sampling against equal-cost halving. |
+| S3 | Reconstruct one winner's build. | Full HP bars are decorative. The portrait budget crowds out the other roster. The 15-generation mean blends different entrants. |
+| S4 | Locate unusually long battles. | Timing and action counts cannot explain a slowdown by themselves. Show caps by opposing build. |
+| N1 | Identify local gaps in teammate or build coverage. | The modal build and most common partners can come from different entries. Distance counts edits regardless of their tactical value. |
+| N2 | Find candidates for a controlled substitution test. | The optimizer chose the combinations. Shared panels inflate comparison counts. Re-run frozen swaps on independent opponents before recommending a replacement. |
+| E1 | Track new trios. | Species saturates early. Ordered and unordered curves overlap. Founder draws cause discovery spikes at restarts. Keep recent novelty and label restarts. |
+| E2 | Check whether each species received its legal options. | A single appearance counts as coverage. The 19.65 trillion team space is a combinatorial denominator, a poor estimate of progress toward an optimum. |
+| E3 | Identify first exposure by variable. | Five plots tell much the same story and log time compresses late changes. Prioritize joint builds and recent diversity. |
+| E4 | Identify overused settings. | Returning parents and long-lived survivors get counted repeatedly. Replace trait popularity with paired sibling outcomes and opportunity counts when judging operators. |
+| P1 | Choose a local worker schedule. | Three passes and fixed worker-count order cannot distinguish a stable 14-vs-16 advantage from load drift. |
+| H1 | Check for a width plateau. | A 13.4–14 scale exaggerates a small selection gap. Overlapping lines obscure the identical widest and random finalists. |
+| H2 | Separate a player change from a team change. | Connect the same seed across the four conditions. The unpaired dots hide reversals. |
+| H3 | Inspect individual Dome swaps. | Running maxima cannot fall. The fresh interval spans zero. |
+| H4 | Find opposing trios that separate finalists. | Anonymous columns obstruct diagnosis. Pick counts miss the effect of choosing an alternative. |
+| H5 | Flag suspect attacks and inaccurate predictions. | Separate the two tasks. Damage misses utility, and mean prediction error misses ranking mistakes at the cutoff. |
+| H6 | Compare preview policies. | Show actual picks, since the example picked Latios every time. The blind result uses a different task. |
+| H7 | Compare search widths in six-on-six. | Different panels prevent cross-format inference. A featured species can be carried by its teammates. |
+
+### How did the selection rounds work?
+
+The first three complete search seeds supply [3,000 paired races](p11-funnel.json)
+and 23,664,000 recorded selection games. Both methods play the same panel
+in a given round. Candidate sides alternate in pairs, restarting each
+round. Finalists have 119 games on side one and 114 on side two.
+Starting with 64 entries, the race keeps 32, 16 and eight. Each stage
+adds 15, 31, 62 and 125 opponents respectively. The original shuffled
+order settles equal cumulative wins. The final eight produce a champion.
+Parent selection still retains 32 teams before any retirements.
+
+The first cutoff split a tie in 2,949 enhanced races and 2,936 baseline
+races. The final champion tied another finalist in 1,971 and 1,658 races
+respectively. These are descriptive counts across dependent generations.
+The first-round leader became the eventual winner in 471 and 411 races.
+Later rounds also selected that winner, so none is an independent test.
+Even the fresh archive represents a narrow population of prior winners.
+See the [opponent and cutoff limitations](p11-selection-audit.md).
+
+### How do the local comparisons work?
+
+Each focal species has separate anchors per method. Equal frequencies
+use the smallest encoded key. One build step changes an EV spread, held
+item or move option. One teammate step replaces one species among the
+other two, ignoring order. Connected components link partners that appeared
+together with the focal species in at least two of the three starts. The
+graph can chain unrelated pairs. All three starts share an initialization
+prior. No cluster is evidence of equivalent battle roles.
+
+A direct comparison changes the species in exactly one slot, allowing its
+whole build to change. Hold both other compiled teammates, their positions
+and the player fixed within an arm's first-round batch. Every eligible
+pair supplies 15 matched comparisons on common opponent, starting side
+and battle seed. Random choices can diverge later. Exclude a comparison
+from both win columns if either battle capped. Count those caps separately.
+Neither means both scored zero without a cap, including possible draws.
+Panels count distinct seed-generation batches. Contexts count distinct
+unchanged builds, slot and player. Many contrasts can reuse one battle.
+A bench comparison without a switch command from either candidate is
+especially weak evidence of a substitute's function.
+
+The live dashboard is for run health. Its roster can show the current
+arm while its history tracks enhanced champions alone. Do not pair them
+by eye. Use the common checkpoint in S1 and S3 instead. The historical
+Dome and Tower sheets are roster references, not separate replications.
+
+### Regenerate the review
+
+Use the same RUNS, PRET and ART paths as above. The gallery references
+the existing historical PNGs in renders and the coverage exports. Run the
+following from the repository root. The first two audits write new files
+only. Keep their evidence and use a fresh folder for a separate archive.
+
+    python -m pokemon.scale_funnel --run "$RUNS/scale-run" --out "$RUNS/plot-review/funnel.json"
+    python -m pokemon.scale_alternates --run "$RUNS/scale-run" --root "$PRET" --out "$RUNS/plot-review/alternates.json"
+    python -m pokemon.scale_neighbors --run "$RUNS/scale-run" --coverage "$RUNS/coverage" --root "$PRET" --out "$RUNS/plot-review/neighbors.json"
+    python -m pokemon.scale_review "$RUNS" --root "$PRET"
+
+The last command refreshes the review after the coverage scripts run.
+It appends a snapshot record to plot-review/reviews.jsonl and keeps
+per-checkpoint plots. All these steps read historical results without
+requesting a new battle.
