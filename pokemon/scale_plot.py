@@ -5,32 +5,26 @@ import json
 from pathlib import Path
 
 import matplotlib.style
-from matplotlib.figure import Figure
+
+from pokemon.frontier_style import CREAM, GREEN, INK, ORANGE, VIOLET, Screen
 
 
 def draw(report):
-    fig = Figure(figsize=(10, 5), facecolor="#102b2b")
-    ax = fig.add_axes((0.105, 0.19, 0.85, 0.56), facecolor="#102b2b")
-    fig.text(
-        0.065,
-        0.88,
-        "Tower singles   /   Worker throughput",
-        color="#fff6d3",
-        weight="bold",
-        size=19,
+    screen = Screen("WORKER SPEED", "TOWER   /   TIMING PILOT", 630)
+    screen.text(
+        26,
+        96,
+        "3,944 battles per pass     /     Bars show medians. Dots show the three runs.",
+        12,
+        CREAM,
     )
-    fig.text(
-        0.065,
-        0.81,
-        "3,944 identical battles per pass   •   Dots show individual runs, bars show medians",
-        color="#c1dcd3",
-        size=11,
-    )
+    screen.panel(18, 123, 1164, 482)
+    ax = screen.chart(125, 161, 1000, 352)
     for i, (schedule, name, color) in enumerate(
         [
-            ("static", "Fixed partitions", "#92b8ed"),
-            ("16", "Queue · 16 games", "#81e9b4"),
-            ("32", "Queue · 32 games", "#ffc57c"),
+            ("static", "Fixed partitions", VIOLET),
+            ("16", "Queue · 16 games", GREEN),
+            ("32", "Queue · 32 games", ORANGE),
         ]
     ):
         data = [c for c in report["choices"] if c["schedule"] == schedule]
@@ -41,7 +35,7 @@ def draw(report):
                 [x - 0.045, x, x + 0.045],
                 c["rates"],
                 s=32,
-                color="#102b2b",
+                color=INK,
                 edgecolor="white",
                 zorder=4,
             )
@@ -50,15 +44,15 @@ def draw(report):
             )
     ax.set_ylim(0, 2800)
     ax.set_xticks([0, 1, 2], ["12 workers", "14 workers", "16 workers"])
-    ax.tick_params(colors="#eef6de", length=0, pad=8)
-    ax.set_ylabel("Battles per second", color="#eef6de", labelpad=9)
+    ax.tick_params(colors=INK, length=0, pad=8)
+    ax.set_ylabel("Battles per second", color=INK, labelpad=9)
     ax.spines[:].set_visible(False)
     ax.set_axisbelow(True)
-    ax.grid(axis="y", color="#325352")
+
     ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3, frameon=False, labelcolor="#eef6de"
+        loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3, frameon=False, labelcolor=INK
     )
-    return fig
+    return screen.finish()
 
 
 if __name__ == "__main__":

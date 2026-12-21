@@ -11,13 +11,12 @@ from math import comb, perm
 from pathlib import Path
 
 import matplotlib.style
-from matplotlib.figure import Figure
 from matplotlib.ticker import PercentFormatter
 
+from pokemon.frontier_style import CREAM, GREEN, INK, ORANGE, PAPER, VIOLET, Screen
+
 ARMS = ("Combined", "Evolution", "Control")
-COLORS = ("#fff5ca", "#67e5ba", "#ffa76b")
-INK = "#d0e7de"
-BG = "#102b2b"
+COLORS = (VIOLET, GREEN, ORANGE)
 
 
 def digest(data):
@@ -120,77 +119,95 @@ def measure(data, n):
 
 def draw(names, denoms, histories, counts):
     steps = len(histories[0])
-    fig = Figure(figsize=(14, 10), facecolor=BG)
-
-    def label(x, y, s, size=11, color=INK):
-        fig.text(x, y, s, color=color, size=size, weight="bold" if size >= 13 else "normal")
-
-    label(0.045, 0.946, "Battle-evaluated coverage of Tower species lineups", 21, COLORS[0])
-    label(
-        0.045,
-        0.907,
-        f"P11   /   Lv. 50 singles     •     {steps:,} paired generations     •     Seed {(steps - 1) // 1000 + 1} of 20     •     {counts[0][2]:,} entrant slots",
-    )
+    screen = Screen("TEAM COVERAGE", f"STUDY 11   /   {steps:,} PAIRED GENERATIONS", 1020)
+    screen.text(24, 94, f"{counts[0][2]:,} BATTLE ENTRIES   /   LV 50", 12, CREAM)
     for i, arm in enumerate(ARMS):
-        label(0.59 + 0.133 * i, 0.86, arm, 13, COLORS[i])
-    label(0.045, 0.86, "Distinct lineups seen so far", 13)
-
-    def axes(x, y, w, h):
-        ax = fig.add_axes((x, y, w, h), facecolor=BG)
-        ax.spines[:].set_visible(False)
-        ax.tick_params(colors=INK, length=0, pad=6, labelsize=9)
-        ax.grid(axis="y", color="#325352")
-        ax.set_axisbelow(True)
-        return ax
-
-    for k, title in enumerate(("Ordered trios", "Unordered trios", "Teammate pairs", "Species")):
-        x = 0.088 + (k % 2) * 0.485
-        y = 0.595 - (k // 2) * 0.26
-        ax = axes(x, y, 0.382, 0.143)
-        label(x, y + 0.191, title, 14, COLORS[0])
-        num = histories[0][-1][k]
-        label(
-            x,
-            y + 0.161,
-            f"{num:,} / {denoms[k]:,}    •    {num / denoms[k]:.4%}"
-            if k < 2
-            else f"{num:,} / {denoms[k]:,}    •    {num / denoms[k]:.2%}",
+        x = 644 + 178 * i
+        screen.rect(x, 79, 158, 31, PAPER)
+        screen.rect(x, 79, 8, 31, COLORS[i])
+        screen.text(x + 84, 95, arm.upper(), 11, COLORS[i], "center")
+    for k, title in enumerate(
+        (
+            "ORDERED TRIOS",
+            "UNORDERED TRIOS",
+            "TEAMMATE PAIRS",
+            "SPECIES",
+            "NEW TRIOS",
+            "TEAM FREQUENCY",
         )
-        for rows, color in zip(histories, COLORS, strict=True):
-            ax.plot(range(1, steps + 1), [r[k] / denoms[k] for r in rows], color=color, lw=1.9)
-        ax.set_ylim(bottom=0)
-        ax.yaxis.set_major_formatter(PercentFormatter(1))
-        if k == 3:
-            ax.set_xscale("log")
-            label(x + 0.192, y + 0.191, "Generation on log scale", 10)
-        ax.set_xlim(1, max(steps, 2))
-    ax = axes(0.088, 0.075, 0.382, 0.158)
-    label(0.088, 0.28, "New permutations per 100 entries", 13, COLORS[0])
-    label(0.088, 0.252, "Trailing 25 generations  •  includes returning parents", 10)
-    for rows, color, (_, _, total) in zip(histories, COLORS, counts, strict=True):
-        values = [
-            100 * (r[0] - (rows[i - 25][0] if i >= 25 else 0)) / (min(i + 1, 25) * (total // steps))
-            for i, r in enumerate(rows)
-        ]
-        ax.plot(range(25, steps + 1), values[24:], color=color, lw=1.7)
-    ax.set_ylim(bottom=0)
-    ax.set_xlim(1, max(steps, 2))
-    label(0.088, 0.021, "Line charts count completed paired generations.", 10)
-    ax = axes(0.618, 0.046, 0.335, 0.184)
-    label(0.573, 0.28, "Most frequently entered Pokémon", 13, COLORS[0])
-    label(0.573, 0.252, "Share of teams containing each species  •  all generations", 10)
-    top = [i for i, _ in counts[0][0].most_common(7)][::-1]
-    for j, (seen, _, total) in enumerate(counts[1:]):
-        ax.barh(
-            [i + 0.18 - 0.36 * j for i in range(len(top))],
-            [seen[i] / total for i in top],
-            height=0.3,
-            color=COLORS[j + 1],
-        )
-    ax.set_yticks(range(len(top)), [names[i] for i in top])
-    ax.xaxis.set_major_formatter(PercentFormatter(1))
-    ax.grid(False)
-    return fig
+    ):
+        x = 18 + 588 * (k % 2)
+        y = 123 + 289 * (k // 2)
+        screen.panel(x, y, 576, 282, PAPER, "#948bd5")
+        screen.pixel(x + 22, y + 22, title, 3, INK)
+        if k < 4:
+            num = histories[0][-1][k]
+            screen.text(
+                x + 551,
+                y + 34,
+                f"{num / denoms[k]:.4%}" if k < 2 else f"{num / denoms[k]:.2%}",
+                14,
+                VIOLET,
+                "right",
+            )
+            screen.text(
+                x + 22,
+                y + 64,
+                f"{num:,} of {denoms[k]:,}"
+                + ("    /    log scale for generations" if k == 3 else ""),
+                10,
+            )
+        else:
+            screen.text(
+                x + 22,
+                y + 64,
+                "Per 100 entries over the last 25 generations"
+                if k == 4
+                else "Share of entries containing each Pokémon",
+                10,
+            )
+        ax = screen.chart(x + 93, y + 87, 452, 147)
+        if k < 5:
+            for rows, color in zip(histories, COLORS, strict=True):
+                if k < 4:
+                    ax.plot(
+                        range(1, steps + 1), [r[k] / denoms[k] for r in rows], color=color, lw=2
+                    )
+                else:
+                    total = 128 if rows is histories[0] else 64
+                    values = [
+                        100 * (r[0] - (rows[i - 25][0] if i >= 25 else 0)) / (25 * total)
+                        for i, r in enumerate(rows)
+                        if i >= 24
+                    ]
+                    ax.plot(range(25, steps + 1), values, color=color, lw=1.7)
+            ax.set_ylim(bottom=0)
+            if k < 4:
+                ax.yaxis.set_major_formatter(PercentFormatter(1))
+            if k == 3:
+                ax.set_xscale("log")
+            ax.set_xlim(1, max(steps, 2))
+        else:
+            top = [i for i, _ in counts[0][0].most_common(7)][::-1]
+            for j, (seen, _, total) in enumerate(counts[1:]):
+                ax.barh(
+                    [i + 0.18 - 0.36 * j for i in range(len(top))],
+                    [seen[i] / total for i in top],
+                    height=0.3,
+                    color=COLORS[j + 1],
+                )
+            ax.set_yticks(range(len(top)), [names[i] for i in top])
+            ax.xaxis.set_major_formatter(PercentFormatter(1))
+            ax.grid(False)
+    screen.text(
+        600,
+        1000,
+        "Line charts follow completed generations. Coverage counts species lineups, including repeat entries only in frequency.",
+        10,
+        CREAM,
+        "center",
+    )
+    return screen.finish()
 
 
 def main():

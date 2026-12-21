@@ -6,8 +6,8 @@ from datetime import datetime
 from pathlib import Path
 
 import matplotlib.style
-from matplotlib.figure import Figure
 
+from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, VIOLET, Screen
 from pokemon.scale_audit import ARMS, verify
 
 
@@ -42,57 +42,40 @@ def series(report, log):
 
 def draw(report, log):
     x, speed, length, ea, base = zip(*series(report, log), strict=True)
-    bg = "#102b2b"
-    light = "#fff5ca"
-    green = "#67e5ba"
-    orange = "#ffa76b"
-    fig = Figure(figsize=(12, 7), facecolor=bg)
-    fig.text(
-        0.055,
-        0.92,
-        "Tower singles   /   Where does the time go?",
-        size=20,
-        weight="bold",
-        color=light,
-    )
-    fig.text(
-        0.055,
-        0.865,
-        f"{report['steps'] * 7888:,} selection battles   •   Each point covers up to 100 paired generations   •   Seed changes every 1,000",
-        color="#d0e7de",
-        size=11,
+    screen = Screen("BATTLE AUDIT", f"{report['steps'] * 7888:,} SELECTION BATTLES", 800)
+    screen.text(
+        24,
+        96,
+        "Up to 100 paired generations per point   /   Dashed lines separate seeds",
+        12,
+        CREAM,
     )
     for i, (title, y, color) in enumerate(
-        [
-            ("Battles / s", speed, green),
-            ("Decisions per battle", length, light),
-            ("100-turn cutoff (%)", base, orange),
-        ]
+        [("SPEED", speed, GREEN), ("LENGTH", length, VIOLET), ("CUTOFF", base, ORANGE)]
     ):
-        bottom = 0.627 - 0.251 * i
-        ax = fig.add_axes((0.228, bottom, 0.714, 0.179), facecolor=bg)
-        fig.text(0.045, bottom + 0.09, title, color=light, size=12, weight="bold")
-        ax.spines[:].set_visible(False)
-        ax.tick_params(colors="#d0e7de", length=0, pad=5, labelsize=9, labelbottom=i == 2)
-        ax.set_xticks(x)
-        ax.grid(axis="y", color="#325352")
-        ax.plot(x, y, color=color, lw=2, marker="o", ms=4)
+        top = 124 + i * 207
+        screen.panel(18, top, 1164, 199)
+        screen.pixel(48, top + 47, title, 4, INK)
+        screen.text(
+            48,
+            top + 100,
+            ("Battles per second", "Decisions per battle", "100 turns reached")[i],
+            11,
+        )
+        ax = screen.chart(322, top + 25, 818, 129)
+        ax.set_xticks(x[:: max(1, (len(x) + 13) // 14)])
+        ax.plot(x, y, color=color, lw=2.4, marker="s", ms=5)
         for j in range(1000, max(x), 1000):
-            ax.axvline(j, color="#83a59a", ls="--")
+            ax.axvline(j, color="#637da0", ls="--")
         if i == 2:
-            ax.plot(x, ea, color=green, lw=2, marker="o", ms=4)
+            ax.plot(x, ea, color=GREEN, lw=2.4, marker="s", ms=5)
             ax.set_ylim(bottom=-0.1)
-            fig.text(0.045, bottom + 0.047, "Baseline EA", color=orange, size=10)
-            fig.text(0.045, bottom + 0.014, "Enhanced EA", color=green, size=10)
-    fig.text(
-        0.045,
-        0.036,
-        "Decisions include replacements. Cutoffs count as non-wins.",
-        size=10,
-        color="#d0e7de",
-    )
-    fig.text(0.708, 0.036, "Completed paired generations", size=10, color=light)
-    return fig
+            ax.yaxis.set_major_formatter("{x:g}%")
+            screen.text(48, top + 134, "Baseline EA", 11, ORANGE)
+            screen.text(48, top + 159, "Enhanced EA", 11, GREEN)
+    screen.text(24, 767, "Replacement choices count. Cutoffs score zero wins.", 11, MINT)
+    screen.text(1170, 767, "Completed paired generations", 11, CREAM, "right")
+    return screen.finish()
 
 
 if __name__ == "__main__":
