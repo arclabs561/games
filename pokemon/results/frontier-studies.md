@@ -1,5 +1,7 @@
 # Frontier study records
 
+[Review 03](review-03.md) covers the normalized radar charts, the five-seed player audit, competitive diagnostics and the next controlled comparisons.
+
 The plans, code and compact results belong to the games repository.
 Start with this index when resuming the research. The [method](../../experiments/METHOD.md)
 sets the preregistration and reporting rules. The [field guide](frontier-cheat-sheet.md)

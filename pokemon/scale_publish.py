@@ -17,7 +17,9 @@ from pokemon import (
     scale_funnel,
     scale_neighbors,
     scale_plot,
+    scale_policy_audit,
     scale_pressure,
+    scale_radar,
     scale_review,
     singles_report,
     tower_report,
@@ -181,6 +183,16 @@ def publish(base, root, rebuild=False, limit=None):
                 scale_pressure.audit(run) == load(RESULTS / "p11-pressure.json"),
                 "Review 02 mismatch",
             )
+        if step >= 5000:
+            verify(
+                scale_policy_audit.audit(run, root) == load(RESULTS / "p11-player-audit.json"),
+                "Player audit mismatch",
+            )
+            verify(
+                scale_radar.audit(Box(root, True), run, art)
+                == load(RESULTS / "p11-training-audit.json"),
+                "Training audit mismatch",
+            )
         fixed_code = {
             n: code[n]
             for n in (
@@ -206,6 +218,7 @@ def publish(base, root, rebuild=False, limit=None):
     outputs = out / "history"
     outputs.mkdir(exist_ok=True)
     historical(base, outputs, art)
+    scale_review.publish(out / "review-03.md", (RESULTS / "review-03.md").read_text())
     scale_review.build(base, root, step)
     files = [
         *outputs.glob("*.png"),
@@ -226,6 +239,13 @@ def publish(base, root, rebuild=False, limit=None):
         *(
             out / n
             for n in (
+                "review-03.md",
+                "radar.json",
+                "radar.html",
+                "policy.png",
+                f"radar-0-{step}.png",
+                f"radar-1-{step}.png",
+                f"speed-{step}.png",
                 "pressure.json",
                 "neighbors.html",
                 "alternates.png",
@@ -247,11 +267,22 @@ def publish(base, root, rebuild=False, limit=None):
         simulation_revision=load(run / "manifest.json")["revision"],
         analysis_revision=revision(HERE),
         analysis_files=code,
+        review_inputs={
+            name: digest((RESULTS / name).read_bytes())
+            for name in (
+                "p11-player-audit.json",
+                "p11-training-audit.json",
+                "width.json",
+                "p11-pressure.json",
+            )
+        },
         checkpoint_receipts_sha256=receipt_chain(run, step),
         historical=load(cache),
         outputs={str(p.relative_to(base)): digest(p.read_bytes()) for p in files},
         panels={
             "R2": "Fixed study snapshot, steps 1–4000, lead swaps 1–3000",
+            "T1–T3": step,
+            "T4 and R3": "Fixed audit of first 5,000 paired generations",
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,

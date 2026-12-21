@@ -9,6 +9,7 @@ from pathlib import Path
 import matplotlib.style
 from matplotlib.ticker import MaxNLocator
 
+from pokemon import scale_radar
 from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, Screen
 from pokemon.overnight import Box
 from pokemon.race_snapshot import draw
@@ -33,8 +34,16 @@ def recent(run, step):
                 for row in batch["results"]
                 for b in row
             )
+            winner_caps = sum(
+                b[1]
+                for batch in p["batches"][4 * i : 4 * i + 4]
+                for b in batch["results"][batch["teams"].index(r["champion"])]
+            )
+            survivors = len({tuple(sorted(g[0] for g in t[:3])) for t, *_ in r["traits"]})
             values.append(
                 dict(
+                    winner_caps=winner_caps,
+                    surviving_trios=survivors,
                     wins=r["wins"],
                     trios=len(trios),
                     caps=caps,
@@ -80,7 +89,9 @@ def live(rows, seed):
                     marker="s" if len(x) < 15 else None,
                     ls="--" if idx else "-",
                 )
-                page.text(44, y + 133 + idx * 29, f"{arm} {v[-1]} latest", 10, c)
+                other = rows[-1]["arms"][idx]["surviving_trios" if j == 1 else "winner_caps"]
+                label = "kept" if j == 1 else "winner"
+                page.text(42, y + 133 + idx * 29, f"{arm} {v[-1]} / {other} {label}", 9.5, c)
             ax.set_ylim(bottom=0, top=None)
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True))
         ax.xaxis.set_major_locator(MaxNLocator(nbins=8, integer=True))
@@ -90,7 +101,7 @@ def live(rows, seed):
     page.text(
         600,
         816,
-        "Generation   /   Diversity ignores order and builds. Caps count every entry. The win gap uses each winner.",
+        "Generation   /   Latest counts at left show all entries vs survivors for trios, all games vs the winner for caps.",
         10,
         CREAM,
         "center",
@@ -265,11 +276,11 @@ def build(base, root, limit=None):
         paired = f"paired-{step}.png"
         save(live(rows, seed), out / paired)
         save(funnel(report), out / "funnel.png")
+        box = Box(root, True)
+        scale_radar.publish(base, root, step, box, save, publish)
         card = f"team-{step}.png"
         save(
-            draw(
-                Box(root), source, base / "emerald-art", checkpoint=(seed, rows[-1]["generation"])
-            ),
+            draw(box, source, base / "emerald-art", checkpoint=(seed, rows[-1]["generation"])),
             out / card,
         )
     view = (here / "neighbor_view.html").read_text()

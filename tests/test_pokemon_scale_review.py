@@ -19,11 +19,12 @@ def test_current_window_uses_one_seed_and_counts_distinct_trios(monkeypatch, tmp
                     arm=arm,
                     champion=team,
                     wins=230,
+                    traits=[[team, "near", 0.1, 1]] * 32,
                     entrants=[team, other] * 32,
                 )
                 for arm in ("evolution", "control")
             ],
-            batches=[dict(results=[[[0, i == 4]]]) for i in range(8)],
+            batches=[dict(teams=[team], results=[[[0, i == 4]]]) for i in range(8)],
         )
 
     monkeypatch.setattr(scale_review, "read_step", load)
@@ -31,6 +32,8 @@ def test_current_window_uses_one_seed_and_counts_distinct_trios(monkeypatch, tmp
     assert len(rows) == 1
     assert [a["trios"] for a in rows[0]["arms"]] == [1, 1]
     assert [a["caps"] for a in rows[0]["arms"]] == [0, 1]
+    assert rows[0]["arms"][1]["winner_caps"] == 1
+    assert rows[0]["arms"][1]["surviving_trios"] == 1
     fig = scale_review.live(rows, 2)
     FigureCanvasAgg(fig).draw()
     assert fig.axes[0].patches[0].get_height() == 0
