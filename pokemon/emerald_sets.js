@@ -58,6 +58,8 @@ function suitable(m) {
       "futuresight",
       "doomdesire",
       "focuspunch",
+      "fakeout",
+      "uproar",
       "snore",
       "dreameater",
       "spitup",
