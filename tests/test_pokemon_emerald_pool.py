@@ -64,3 +64,41 @@ def test_evolution_level_boundary(source):
     assert "Metagross" in pool(source, 45)
     assert "Snorunt" in result
     assert "low tide" in " ".join(result["Snorunt"]["conditions"])
+
+
+def test_single_save_by_name(source):
+    import re
+
+    from pokemon.emerald_pool import BANNED, name
+
+    pokedex = (source / "include/constants/pokedex.h").read_text()
+    local = {
+        name(key)
+        for key in re.findall(
+            r"HOENN_DEX_(\w+),",
+            pokedex[
+                pokedex.index("HOENN_DEX_TREECKO") : pokedex.index("HOENN_DEX_DEOXYS,")
+                + len("HOENN_DEX_DEOXYS,")
+            ],
+        )
+    }
+    assert len(local) == 202
+    # National additions listed by Emerald Only, including the in-game trade.
+    extra = set(
+        """Meowth Persian Ditto Hoothoot Noctowl Ledyba Ledian Spinarak Ariados Mareep
+    Flaaffy Ampharos Sudowoodo Aipom Sunkern Sunflora Wooper Quagsire Pineco Forretress
+    Gligar Snubbull Granbull Shuckle Teddiursa Ursaring Remoraid Octillery Houndour Houndoom
+    Stantler Smeargle Miltank""".split()
+    )
+    missing = set(
+        """Golem Machamp Alakazam Kingdra Huntail Gorebyss Surskit Masquerain Meditite
+    Medicham Roselia Zangoose Lunatone Jirachi Deoxys""".split()
+    )
+    union = (local - missing) | extra
+    assert len(union) == 220
+    save = union - set(
+        "Treecko Grovyle Sceptile Torchic Combusken Blaziken Latias Wigglytuff".split()
+    )
+    assert len(save) == 212 and save & BANNED == {"Groudon", "Kyogre", "Rayquaza"}
+    assert set(pool(source)) == save - BANNED
+    assert set(pool(source, moon="Wigglytuff")) == save - BANNED - {"Delcatty"} | {"Wigglytuff"}

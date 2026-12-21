@@ -45,7 +45,7 @@ def name(token):
     }.get(text, text.title().replace("_", "-"))
 
 
-def pool(root: Path, level=50):
+def pool(root: Path, level=50, *, moon="Delcatty"):
     """Return reachable species with source, route, minimum level and conditions."""
     root = Path(root)
     if not 5 <= level <= 100:
@@ -53,10 +53,13 @@ def pool(root: Path, level=50):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if revision != PRET_COMMIT:
         raise ValueError("Unexpected pret revision")
+    if moon not in ("Delcatty", "Wigglytuff"):
+        raise ValueError("Choose a single Moon Stone evolution")
+    unavailable = {"Delcatty", "Wigglytuff"} - {moon}
     result = {}
 
     def add(species, minimum, source, route, conditions=()):
-        if minimum > level or species in BANNED:
+        if minimum > level or species in BANNED or species in unavailable:
             return False
         if species in result and result[species]["minimum_level"] <= minimum:
             return False
@@ -132,6 +135,14 @@ def pool(root: Path, level=50):
     }
     for species, (minimum, source, condition) in gifts.items():
         add(species, minimum, source, [species], [condition])
+    if "Skitty" in result and "Ditto" in result:
+        add(
+            "Meowth",
+            5,
+            "data/maps/BattleFrontier_Lounge6/scripts.inc",
+            ["Meowth"],
+            ["Give Skitty to the NPC for Meowth, then breed with Ditto for independent specimens"],
+        )
     for baby, parent, condition in [
         ("Pichu", "Pikachu", "breed with Ditto"),
         ("Igglybuff", "Jigglypuff", "breed with Ditto"),

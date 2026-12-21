@@ -42,6 +42,8 @@ def catalog(sim, root):
         routes[n]["source"] = "Wurmple evolved at level 7 with retained moves"
         routes[n]["evolution_route"] = ["Wurmple", n]
         routes[n]["minimum_level"] = 7
+    if len(routes) != 209 or set(routes) != set(data["sets"]):
+        raise ValueError("Incomplete single-save set catalog", data["excluded"])
     if data["excluded"]:
         raise ValueError(data["excluded"])
     data["routes"] = routes
