@@ -8,6 +8,7 @@ const lines = require("node:readline").createInterface({
   input: process.stdin,
 });
 let sets;
+let expanded = false;
 
 // Separate unscored lead positions. Suggestions never enter the search.
 function advice(name, foe) {
@@ -100,6 +101,7 @@ function play({ team, foe, seed, flip, policy }) {
   });
   const actions = [];
   while (!battle.ended) {
+    if (battle.turn > 100 && expanded) break;
     if (battle.turn > 100 || actions.length > 210) throw Error("Turn limit");
     const choices = battle.sides.map((side, i) =>
       policy
@@ -109,12 +111,22 @@ function play({ team, foe, seed, flip, policy }) {
     actions.push(choices);
     for (const [i, choice] of choices.entries()) {
       if (choice && !battle.sides[i].choose(choice))
-        throw Error("Illegal choice " + choice);
+        throw Error(
+          "Illegal choice " +
+            choice +
+            " " +
+            battle.sides[i].choice.error +
+            " " +
+            seed +
+            " " +
+            JSON.stringify(pairs),
+        );
     }
     if (!battle.allChoicesDone()) throw Error("Missing choice");
     battle.commitChoices();
   }
-  const winner = battle.winner;
+  const capped = !battle.ended;
+  const winner = capped ? "" : battle.winner;
   const weather = battle.log
     .filter(
       (l) =>
@@ -126,6 +138,7 @@ function play({ team, foe, seed, flip, policy }) {
   battle.destroy();
   return {
     ...(policy ? { weather } : {}),
+    ...(expanded ? { capped } : {}),
     pairs,
     actions,
     winner,
@@ -135,7 +148,34 @@ function play({ team, foe, seed, flip, policy }) {
 
 lines.on("line", (line) => {
   const msg = JSON.parse(line);
-  if (msg.sets) {
+  if (msg.emerald) {
+    const catalog = require("./emerald_sets").build(
+      process.argv[2],
+      msg.root,
+      msg.emerald,
+    );
+    const calc = new Battle({ formatid: "gen3customgame" });
+    const details = {};
+    for (const [name, set] of Object.entries(catalog.sets)) {
+      const species = dex.species.get(name);
+      details[name] = {
+        num: species.num,
+        base: species.baseStats,
+        types: species.types,
+        stats: calc.spreadModify(species.baseStats, set),
+        moves: set.moves.map((id) => ({
+          name: id,
+          type: dex.moves.get(id).type,
+        })),
+      };
+      if (name === "Shedinja") details[name].stats.hp = 1;
+    }
+    console.log(JSON.stringify({ ...catalog, details }));
+  } else if (msg.expanded) {
+    sets = msg.expanded;
+    expanded = true;
+    console.log(JSON.stringify(Object.keys(sets).length));
+  } else if (msg.sets) {
     sets = msg.sets;
     for (const set of Object.values(sets)) {
       const problems = validator.validateTeam([structuredClone(set)]);
