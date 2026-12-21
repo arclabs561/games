@@ -2,7 +2,10 @@
 "use strict";
 const { Battle, Dex, TeamValidator } = require(process.argv[2]);
 const dex = Dex.mod("gen3");
-const { suggest, tactical, damage } = require("./dome_policy");
+const { suggest, tactical, damage, configurePolicy } = require("./dome_policy");
+const P10 = process.argv.includes("--p10");
+const v2 = require("./policy_v2");
+configurePolicy({ p10: P10 });
 const validator = new TeamValidator("gen3ou");
 const lines = require("node:readline").createInterface({
   input: process.stdin,
@@ -24,9 +27,10 @@ function advice(name, foe) {
   return answer.reason;
 }
 
-function power(name, move, foe) {
+function power(name, move, foe, status) {
   const m = dex.moves.get(move);
   const target = dex.species.get(foe);
+  if (P10 && v2.moveImmune(dex, m, { species: target, status })) return 0;
   if (
     !dex.getImmunity(m.type, target) ||
     (foe === "Flygon" && m.type === "Ground")
@@ -59,7 +63,9 @@ function action(side) {
   const moves = request.active[0].moves;
   const name = side.active[0].species.name;
   const foe = side.foe.active[0].species.name;
-  const scores = moves.map((m) => (m.disabled ? -1 : power(name, m.id, foe)));
+  const scores = moves.map((m) =>
+    m.disabled ? -1 : power(name, m.id, foe, side.foe.active[0].status),
+  );
   return "move " + (1 + scores.indexOf(Math.max(...scores)));
 }
 
@@ -71,7 +77,12 @@ function towerAction(side, policy) {
     const slot = (id) => options.findIndex((m) => m.id === id && !m.disabled);
     const move = (id) => "move " + (slot(id) + 1);
     if (slot("transform") >= 0) return move("transform");
-    if (slot("spore") >= 0 && !foe.status) return move("spore");
+    if (
+      slot("spore") >= 0 &&
+      !foe.status &&
+      (!P10 || v2.canInflictStatus(dex, dex.moves.get("spore"), foe))
+    )
+      return move("spore");
     if (slot("counter") >= 0 || slot("mirrorcoat") >= 0) {
       const phys =
         foe.lastMove?.category === "Physical" ||
@@ -82,7 +93,8 @@ function towerAction(side, policy) {
       return move(phys ? "mirrorcoat" : "counter");
     }
     if (
-      policy === "tactical" &&
+      (policy === "tactical" ||
+        (P10 && ["tactical-safe", "tactical-bold"].includes(policy))) &&
       !side.battle.field.weather &&
       me.hp > me.maxhp * 0.75
     ) {
@@ -99,7 +111,11 @@ function towerAction(side, policy) {
       }
     }
   }
-  if (policy === "tactical") return tactical(side);
+  if (
+    policy === "tactical" ||
+    (P10 && ["tactical-safe", "tactical-bold"].includes(policy))
+  )
+    return tactical(side, policy);
   const req = side.activeRequest;
   if (!req || req.wait) return "";
   if (req.forceSwitch) {

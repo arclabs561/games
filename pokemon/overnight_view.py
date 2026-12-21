@@ -119,6 +119,8 @@ def publish(out: Path, state: dict, portraits: Path) -> None:
     page += f'<div class="metrics">{metric_html}</div><p>{games:,} / {cap:,} battles</p><div class="track"><span style="width:{progress:.3f}%"></span></div>'
     page += f'<section><h2>Current roster</h2><p>Player policy {esc(state["player"])} · Selection wins {esc(state["wins"])}/{esc(state["trials"])}</p><div class="teams">'
     page += "".join(cards) or '<p class="empty">Preparing the first roster.</p>'
+    if state.get("missed"):
+        page += "<p>Speed target 121 unreachable for " + esc(", ".join(state["missed"])) + "</p>"
     page += (
         '</div></section><section class="chart"><h2>Selection history</h2><p>Historical selection is noisy. Scores from different opponent samples may differ without a change in team strength.</p>'
         + chart

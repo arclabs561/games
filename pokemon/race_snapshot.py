@@ -20,7 +20,11 @@ def paired(source):
             r = json.loads(line)
             if "champion" in r:
                 history.setdefault((r["seed"], r["generation"]), {})[r["arm"]] = r
-    return {k: v for k, v in history.items() if set(v) == {"evolution", "random"}}
+    return {
+        k: v
+        for k, v in history.items()
+        if set(v) in ({"evolution", "random"}, {"evolution", "control"})
+    }
 
 
 def draw(box, source, art):
@@ -79,7 +83,9 @@ def draw(box, source, art):
     ax.spines[:].set_visible(False)
     ax.grid(axis="y", color="#45675c")
     ax.tick_params(length=0, pad=8, colors="#faf7d5")
-    for i, (arm, col) in enumerate([("evolution", "#87eabc"), ("random", "#ffbf75")]):
+    for i, (arm, col) in enumerate(
+        [("evolution", "#87eabc"), ("control" if "control" in pair else "random", "#ffbf75")]
+    ):
         values = [history[s, j][arm]["wins"] for j in range(1, g + 1)]
         ax.plot(range(1, g + 1), values, color=col, lw=1.8, marker="o" if g <= 30 else None, ms=4)
         text(f, 0.61 + 0.19 * i, 0.41, f"{arm.title()}   {values[-1]}", 12, col, True)

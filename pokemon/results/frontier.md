@@ -187,6 +187,12 @@ uv run --group pokemon python -m pokemon.singles_report --singles pokemon/result
 
 ## Overnight Tower run
 
+Read the [first-seed audit](p9-audit.md) with these results. P9 carried
+earlier standings through ties and its opponent could choose Earthquake
+against Levitate. P10 tests [inherited preferences and whole-build
+transfer](mating.md) against a simpler control. It uses fresh schedules
+and a corrected player. Do not pool the two versions.
+
 The [P9 plan](../../experiments/plans/P9.md) keeps imperfect specimens fixed
 while varying EV goals, held items, coverage, order, teammate combinations
 and player policy. The starter population uses P6 trios. The comparator

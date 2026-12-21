@@ -61,7 +61,8 @@ def stamp(epoch):
 
 
 class Box:
-    def __init__(self, root):
+    def __init__(self, root, ecology=False):
+        self.policies = (*POLICIES, "tactical-safe", "tactical-bold") if ecology else POLICIES
         d = json.loads((HERE / "results/width.json").read_text())
         if revision(root) != d["source"]:
             raise ValueError("Wrong Emerald revision")
@@ -131,17 +132,21 @@ class Box:
 
     def draw(self, rng, known=False):
         names = (
-            rng.choice(self.known) if known else (*rng.sample(self.names, 3), rng.choice(POLICIES))
+            rng.choice(self.known)
+            if known
+            else (*rng.sample(self.names, 3), rng.choice(self.policies))
         )
         return repair([self.member(n, rng) for n in names[:3]], names[3])
 
-    def mutate(self, parents, rng):
+    def mutate(self, parents, rng, record=None):
         p = rng.choice(parents)
         team = list(p[:3])
         i = rng.randrange(3)
         n, g, item, move = team[i]
         policy = p[3]
         op = rng.choice(("goals", "goals", "move", "item", "species", "player", "lead", "cross"))
+        if record is not None:
+            record.update(a=p, b=None, slot=i, mutation=op)
         if op == "goals":
             team[i] = (n, rng.randrange(len(GOALS)), item, move)
         elif op == "move":
@@ -149,16 +154,20 @@ class Box:
         elif op == "item":
             team[i] = (n, g, rng.choice(ITEMS), move)
         elif op == "player":
-            policy = rng.choice(POLICIES)
+            policy = rng.choice(self.policies)
         elif op == "lead":
             j = rng.randrange(1, 3)
             team[0], team[j] = team[j], team[0]
+            if record is not None:
+                record["slot"] = j
         else:
             absent = set(x[0] for x in team)
             if op == "species":
                 team[i] = self.member(rng.choice([x for x in self.names if x not in absent]), rng)
             else:
                 donor = rng.choice(parents)
+                if record is not None:
+                    record["b"] = donor
                 choices = [x for x in donor[:3] if x[0] not in absent]
                 if not choices:
                     return p, op
@@ -219,7 +228,12 @@ class Runner:
         self.art = args.portraits
         self.start = time.time()
         self.deadline = min(args.deadline, self.start + 17100)
-        self.prefix = "fixture" if args.smoke else "P9"
+        self.ecology = args.ecology
+        self.prefix = (
+            ("P10-fixture" if args.smoke else "P10")
+            if self.ecology
+            else ("fixture" if args.smoke else "P9")
+        )
         self.n = 2 if args.smoke else WORKERS
         self.state: dict = dict(
             status="running",
@@ -242,13 +256,23 @@ class Runner:
         self.update()
         if revision(args.sim) != SHOWDOWN_COMMIT:
             raise ValueError("Wrong simulator")
-        self.box = Box(args.root)
-        self.test = list(self.box.sample(random.Random(self.prefix + "-test"), 4900))
+        self.box = Box(args.root, self.ecology)
+        if self.ecology and not args.smoke:
+            from pokemon.ecology_run import reserve_panel
+
+            self.test = reserve_panel(self.box, args.after)
+        else:
+            self.test = list(self.box.sample(random.Random(self.prefix + "-test"), 4900))
         self.box.blocked.update(frozenset(t) for t in self.test)
         self.procs = [
             stack.enter_context(
                 subprocess.Popen(
-                    ["node", str(HERE / "dome.js"), str(args.sim.resolve())],
+                    [
+                        "node",
+                        str(HERE / "dome.js"),
+                        str(args.sim.resolve()),
+                        *(["--p10"] if self.ecology else []),
+                    ],
                     stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,
                     text=True,
@@ -257,6 +281,7 @@ class Runner:
             for _ in range(self.n)
         ]
         self.work = stack.enter_context(ThreadPoolExecutor(self.n))
+        stack.callback(self.abort_workers)
         opposition = {}
         self.checked = set()
         for n in self.box.names:
@@ -292,7 +317,7 @@ class Runner:
                 pid=os.getpid(),
                 workers=self.n,
                 deadline=stamp(self.deadline),
-                command=vars(args)
+                command={k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
                 | dict(
                     sim=str(args.sim),
                     root=str(args.root),
@@ -303,6 +328,17 @@ class Runner:
                 goals=GOALS,
             ),
         )
+
+    def abort_workers(self):
+        for proc in self.procs:
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in self.procs:
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=2)
 
     def update(self):
         s = self.state
@@ -337,29 +373,36 @@ class Runner:
         if count + self.state["games"] > CAP:
             raise ValueError("Battle cap exceeded")
         games = [
-            dict(foe=t, flip=i % 2, seed=seed(f"{self.prefix}-{label}-{i}"))
+            dict(
+                foe=t,
+                flip=(i // 2 + int(label.split("-")[-1]) // 2) % 2 if self.ecology else i % 2,
+                seed=seed(f"{self.prefix}-{label}-{i}"),
+            )
             for i, t in enumerate(opps)
         ]
-        jobs = [[] for _ in self.procs]
-        # Assign whole candidates when possible, split long finalist batches.
-        chunk = max(1, min(64, (count + self.n - 1) // self.n))
-        offset = 0
-        for i, t in enumerate(teams):
-            custom = [self.box.materialize(g, block)[0] for g in t[:3]]
-            for a in range(0, len(games), chunk):
-                indices = list(range(a, min(a + chunk, len(games))))
-                jobs[offset % self.n].append((i, dict(custom=custom, policy=t[3], indices=indices)))
-                offset += 1
-        futures = [
-            (entries, self.work.submit(ask, p, dict(games=games, race=[x[1] for x in entries])))
-            for p, entries in zip(self.procs, jobs, strict=True)
-            if entries
-        ]
+        from pokemon.race_schedule import assignments
+
+        futures = []
+        builds = [[self.box.materialize(g, block)[0] for g in t[:3]] for t in teams]
+        for proc, entries in zip(
+            self.procs, assignments(len(teams), len(games), self.n), strict=True
+        ):
+            if not entries:
+                continue
+            subset = {}
+            payload = []
+            for i, indices in entries:
+                local = [subset.setdefault(j, len(subset)) for j in indices]
+                payload.append(dict(custom=builds[i], policy=teams[i][3], indices=local))
+            msg = dict(games=[games[j] for j in subset], race=payload)
+            futures.append((entries, self.work.submit(ask, proc, msg)))
         results: list[list] = [[None] * len(games) for _ in teams]
         for entries, f in futures:
-            for (i, entry), rows in zip(entries, f.result(), strict=True):
-                for j, b in zip(entry["indices"], rows, strict=True):
+            for (i, indices), rows in zip(entries, f.result(), strict=True):
+                for j, b in zip(indices, rows, strict=True):
                     results[i][j] = b
+        if any(b is None for row in results for b in row):
+            raise RuntimeError("Missing simulation")
         self.state["games"] += count
         self.state["capped"] += sum(b[1] for row in results for b in row)
         print(dump([label, block, teams, opps, results]), file=self.log)
@@ -370,7 +413,17 @@ class Runner:
         for g in t[:3]:
             mon, stats = self.box.materialize(g)
             team.append(dict(mon, stats=stats, num=self.box.info[g[0]]["num"]))
-        self.state.update(player=t[3], team=team, wins=wins, trials=trials)
+        self.state.update(
+            player=t[3],
+            team=team,
+            wins=wins,
+            trials=trials,
+            missed=[
+                g[0]
+                for g, m in zip(t[:3], team, strict=True)
+                if g[1] in (4, 5) and m["stats"]["spe"] < 121
+            ],
+        )
         self.update()
 
     def race(self, entrants, history, arm, s, gen):
@@ -461,12 +514,22 @@ class Runner:
     def retest(self, smoke):
         records = []
         for s, pair in enumerate(self.frozen, 1):
-            self.state.update(seed=s, phase="Fresh evaluation", round=0)
+            self.state.update(
+                seed=s,
+                phase="Fresh evaluation",
+                round=0,
+                team=[],
+                missed=[],
+                wins=0,
+                trials=0,
+                player="frozen pair",
+            )
             results = {}
             for condition in ("selected", "damage", "independent_ivs"):
                 teams = pair if condition != "damage" else [(*t[:3], "damage") for t in pair]
                 values = [[], []]
                 for b in range(5):
+                    self.state["phase"] = f"Fresh evaluation · {condition} · block {b + 1}/5"
                     group = self.test[980 * b : 980 * (b + 1)]
                     if smoke:
                         group = group[:7]
@@ -509,11 +572,12 @@ class Runner:
                 records=records,
                 games=self.state["games"],
                 finalists=self.frozen,
+                siblings=getattr(self, "siblings", {}),
             ),
         )
         ev, base = stats["selected"]["rates"]
         self.state["fresh"] = (
-            f"Evolution {ev:.1%} vs random {base:.1%}. Paired 95% interval for the difference {limits[0]:+.1%} to {limits[1]:+.1%}."
+            f"Evolution {ev:.1%} vs {'control' if self.ecology else 'random'} {base:.1%}. Paired 95% interval for the difference {limits[0]:+.1%} to {limits[1]:+.1%}."
         )
         if not smoke and self.state["games"] != CAP:
             raise ValueError("Incomplete run")
@@ -523,13 +587,41 @@ def interrupted(*_):
     raise TimeoutError("Deadline or interruption")
 
 
+def wait_for_prior(args):
+    while True:
+        if (
+            time.time() >= args.deadline
+            or (args.after / "STOP").exists()
+            or args.out.with_suffix(".stop").exists()
+        ):
+            raise SystemExit("Queue expired or stopped")
+        state = json.loads((args.after / "progress.json").read_text())
+        if state["status"] == "completed":
+            if revision(HERE) != args.expected:
+                raise RuntimeError("Queued runner revision changed")
+            if state["games"] != CAP:
+                raise SystemExit("Predecessor did not finish")
+            return
+        if state["status"] != "running":
+            raise SystemExit("Predecessor stopped")
+        time.sleep(15)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("sim", "root", "out", "portraits"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--deadline", type=int, required=True)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--ecology", action="store_true")
+    p.add_argument("--after", type=Path)
+    p.add_argument("--expected")
     args = p.parse_args()
+    if args.ecology and (args.after or not args.smoke):
+        if not args.after:
+            p.error("Supply the P9 output directory")
+        wait_for_prior(args)
+
     args.out.mkdir(parents=True, exist_ok=False)
     if args.deadline <= time.time():
         p.error("Deadline already passed")
@@ -539,7 +631,12 @@ def main():
     job = None
     try:
         with ExitStack() as stack:
-            job = Runner(args, stack)
+            if args.ecology:
+                from pokemon.ecology_run import Evolution
+
+                job = Evolution(args, stack)
+            else:
+                job = Runner(args, stack)
             job.train(1 if args.smoke else 10, 2 if args.smoke else 100)
             job.retest(args.smoke)
             for proc in job.procs:

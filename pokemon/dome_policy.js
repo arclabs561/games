@@ -1,6 +1,11 @@
 // Gen III heuristic. Opponent stats use an explicit neutral 16-IV/84-EV prior.
 "use strict";
 const previousSwitch = new WeakMap();
+const v2 = require("./policy_v2");
+let p10 = false;
+function configurePolicy(options = {}) {
+  p10 = options.p10 === true;
+}
 const stage = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 function estimate(p, stat) {
   const core = Math.floor(
@@ -47,6 +52,7 @@ function damage(
   weather = battle.field.weather,
 ) {
   const dex = battle.dex;
+  if (p10 && v2.moveImmune(dex, move, defender, !ownAttacker)) return 0;
   if (
     move.category === "Status" ||
     !dex.getImmunity(move.type, defender.species) ||
@@ -62,12 +68,16 @@ function damage(
     : defender.getStat(physical ? "def" : "spd");
   let power = move.basePower;
   if (move.id === "eruption" || move.id === "waterspout")
-    power *= attacker.hp / attacker.maxhp;
+    power *=
+      p10 && !ownAttacker
+        ? v2.visibleHPFraction(attacker)
+        : attacker.hp / attacker.maxhp;
   let amount =
     ((((2 * attacker.level) / 5 + 2) * power * atk) / def / 50 + 2) * 0.925;
   if (attacker.species.types.includes(move.type)) amount *= 1.5;
   amount *= 2 ** dex.getEffectiveness(move.type, defender.species);
   if (
+    !p10 &&
     physical &&
     attacker.status === "brn" &&
     (!ownAttacker || attacker.ability !== "guts")
@@ -79,12 +89,17 @@ function damage(
   )
     amount *= 0.5;
   if (
+    !p10 &&
     !ownAttacker &&
     physical &&
     attacker.status &&
     ability(attacker, false) === "guts"
   )
     amount *= 1.5;
+  if (p10 && physical)
+    amount *=
+      v2.burnMultiplier(attacker, ownAttacker) *
+      v2.inferredAttackMultiplier(attacker, ownAttacker);
   if (weather === "raindance")
     amount *= move.type === "Water" ? 1.5 : move.type === "Fire" ? 0.5 : 1;
   if (weather === "sunnyday")
@@ -105,7 +120,21 @@ function damage(
   if (move.id === "solarbeam" && weather !== "sunnyday") amount *= 0.5;
   return amount * Math.min(1, accuracy / 100);
 }
-function suggest(side) {
+function suggest(side, style = "tactical") {
+  if (p10 && !["tactical", "tactical-safe", "tactical-bold"].includes(style))
+    throw Error("Unknown tactical style");
+  const setupTurns =
+    p10 && style === "tactical-safe"
+      ? 4
+      : p10 && style === "tactical-bold"
+        ? 2
+        : 3;
+  const switchRisk =
+    p10 && style === "tactical-safe"
+      ? 0.8
+      : p10 && style === "tactical-bold"
+        ? 1.2
+        : 1;
   const req = side.activeRequest;
   if (!req || req.wait) return { choice: "", reason: "Waiting for opponent" };
   const me = side.active[0],
@@ -133,8 +162,15 @@ function suggest(side) {
           : "Physical",
         accuracy: 100,
       });
-  const incoming = (p) =>
-    Math.max(0, ...threats.map((m) => damage(battle, foe, p, m, false)));
+  const riskCache = new Map();
+  const incoming = (p) => {
+    if (!riskCache.has(p))
+      riskCache.set(
+        p,
+        Math.max(0, ...threats.map((m) => damage(battle, foe, p, m, false))),
+      );
+    return riskCache.get(p);
+  };
   const bench = side.pokemon
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => !p.isActive && !p.fainted);
@@ -160,15 +196,17 @@ function suggest(side) {
   const weather = battle.field.weather;
   const speed = speedOf(foe, false, weather);
   const risk = incoming(me) + residual(me, weather);
-  const bestDamage = Math.max(
-    0,
-    ...legal.map((x) => damage(battle, me, foe, x.m)),
-  );
+  const base = legal.map((x) => damage(battle, me, foe, x.m));
+  const bestDamage = Math.max(0, ...base);
   const foePriority = Math.max(0, ...threats.map((m) => m.priority || 0));
   const ranked = legal
-    .map((x) => {
-      let value = damage(battle, me, foe, x.m);
-      if (x.m.id === "calmmind" && me.boosts.spa < 6 && risk * 3 < me.hp)
+    .map((x, index) => {
+      let value = base[index];
+      if (
+        x.m.id === "calmmind" &&
+        me.boosts.spa < 6 &&
+        risk * setupTurns < me.hp
+      )
         value = 20;
       let reason = "leads the damage estimate";
       if (x.m.id === "calmmind" && value > 0)
@@ -176,7 +214,7 @@ function suggest(side) {
       if (
         ["raindance", "sunnyday"].includes(x.m.id) &&
         weather !== x.m.id &&
-        risk * 3 < me.hp
+        risk * setupTurns < me.hp
       ) {
         const after = Math.max(
           0,
@@ -202,7 +240,9 @@ function suggest(side) {
         x.m.status &&
         !foe.status &&
         risk * 2 < me.hp &&
-        battle.dex.getImmunity(x.m.status, foe.species)
+        (p10
+          ? v2.canInflictStatus(battle.dex, x.m, foe)
+          : battle.dex.getImmunity(x.m.status, foe.species))
       ) {
         value = Math.max(
           value,
@@ -223,7 +263,7 @@ function suggest(side) {
   if (
     !req.active[0].trapped &&
     !req.active[0].maybeTrapped &&
-    risk >= me.hp &&
+    risk >= switchRisk * me.hp &&
     ranked[0].value < 1000 &&
     bench.length &&
     previousSwitch.get(side) !== battle.turn - 1 &&
@@ -244,7 +284,8 @@ function suggest(side) {
 }
 module.exports = {
   suggest,
-  tactical: (side) => suggest(side).choice,
+  tactical: (side, style) => suggest(side, style).choice,
+  configurePolicy,
   damage,
   speedOf,
   residual,
