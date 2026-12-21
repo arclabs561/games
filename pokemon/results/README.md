@@ -4,6 +4,7 @@ Detail behind the [Pokémon README](../README.md). The notes marked "moved" hold
 
 | Note | Question | Source |
 |---|---|---|
+| [Frontier studies](frontier-studies.md) | Study plans, results and local run records | [Receipts](frontier-receipts.json) |
 | [chart.md](chart.md) | Covers, the typings that take the least, scores of typings and Pokémon | moved |
 | [games.md](games.md) | The chart as a game: attack game, duel, Schmitz's results, log-ratio game, triangles, earlier charts | moved |
 | [generations.md](generations.md) | The games on the chart of each generation, with each generation's typings | an earlier note |

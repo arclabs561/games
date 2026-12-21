@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "scope": "Local historical runs; receipt contains no raw traces or host paths.",
+  "runs": [
+    {
+      "study": 9,
+      "folder": "tower-night",
+      "revision": "5d573ae8760fe5e00cd5cbb8310c06d691ad8246",
+      "simulator": "5b88c476113d51a939bddbcd00b5cd182a5d8058",
+      "workers": 12,
+      "manifest_sha256": "3d311cc19b3aa0a1605dddb7c2ee0e22dc2eada699e0a892f8149aeb152ca2f9",
+      "plan": "experiments/plans/P9.md",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "generations_per_seed": 100,
+      "battle_seed_rule": "SHA-256 of the recorded batch label and game index",
+      "cost_usd": 0,
+      "status": "completed",
+      "results_sha256": "9a74381eb887e3936f00cf7d729940b419f70b15f59b5bb9f13ba94242099819",
+      "races_sha256": "ab46b420376caca49d472658844c47f35b432be1cf4bb52e27ea09754319aad0",
+      "games": 8182000,
+      "selected_rates": [
+        0.9871020408163266,
+        0.9087551020408163
+      ],
+      "selected_difference_interval": [
+        0.05757091836734694,
+        0.10040867346938774
+      ],
+      "conditions": {
+        "selected": {
+          "rates": [
+            0.9871020408163266,
+            0.9087551020408163
+          ],
+          "perfect": [
+            6392,
+            3659
+          ]
+        },
+        "damage": {
+          "rates": [
+            0.9876122448979592,
+            0.9145714285714286
+          ],
+          "perfect": [
+            6413,
+            3831
+          ]
+        },
+        "independent_ivs": {
+          "rates": [
+            0.9784489795918366,
+            0.874673469387755
+          ],
+          "perfect": [
+            6015,
+            2829
+          ]
+        }
+      },
+      "arm_order": [
+        "evolution",
+        "random"
+      ],
+      "command": "python -m pokemon.overnight --root \"$PRET\" --sim \"$SIM\" --portraits \"$ART\" --out \"$NEW_RUN\" --deadline \"$DEADLINE\""
+    },
+    {
+      "study": 10,
+      "folder": "tower-ecology",
+      "revision": "21a98d4609d50de41cc47d7798fcbbbbfeeb4f44",
+      "simulator": "5b88c476113d51a939bddbcd00b5cd182a5d8058",
+      "workers": 12,
+      "manifest_sha256": "3d9ee09cd819e46f5e5302e9d8eab4f342314d353c9879b6f3d469dc2a3bc534",
+      "plan": "experiments/plans/P10.md",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "generations_per_seed": 100,
+      "battle_seed_rule": "SHA-256 of the recorded batch label and game index",
+      "cost_usd": 0,
+      "status": "completed",
+      "results_sha256": "7e2b74f91c711a11c19c0794beb9d11f10fa49091fda0cbfa641f5758790f86d",
+      "races_sha256": "74d2bd4c3df08eea75f3ef4f7fc76ac0bd9e8381d51d3c820879248a4fc426fc",
+      "games": 8182000,
+      "selected_rates": [
+        0.9901632653061225,
+        0.9927142857142857
+      ],
+      "selected_difference_interval": [
+        -0.0064285714285714285,
+        0.0017755102040816326
+      ],
+      "conditions": {
+        "selected": {
+          "rates": [
+            0.9901632653061225,
+            0.9927142857142857
+          ],
+          "perfect": [
+            6531,
+            6652
+          ]
+        },
+        "damage": {
+          "rates": [
+            0.9883265306122448,
+            0.9926938775510205
+          ],
+          "perfect": [
+            6447,
+            6653
+          ]
+        },
+        "independent_ivs": {
+          "rates": [
+            0.9840612244897959,
+            0.9877755102040816
+          ],
+          "perfect": [
+            6255,
+            6427
+          ]
+        }
+      },
+      "arm_order": [
+        "evolution",
+        "control"
+      ],
+      "command": "python -m pokemon.overnight --root \"$PRET\" --sim \"$SIM\" --portraits \"$ART\" --out \"$NEW_RUN\" --deadline \"$DEADLINE\" --ecology --after \"$RUNS/tower-night\""
+    },
+    {
+      "study": 11,
+      "folder": "scale-run",
+      "revision": "4983f2a9bcc2611c1aa0f3b715814cc30a89060f",
+      "simulator": "5b88c476113d51a939bddbcd00b5cd182a5d8058",
+      "workers": 14,
+      "manifest_sha256": "4b9bf38091353b348625d5ac9b2ae8318b11c2403734636e7b2df2254840da44",
+      "plan": "experiments/plans/P11.md",
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "generations_per_seed": 1000,
+      "battle_seed_rule": "SHA-256 of the recorded batch label and game index",
+      "cost_usd": 0,
+      "status": "in_progress_at_receipt",
+      "opponent_banks": {
+        "train": {
+          "builds": 64,
+          "latios": 62,
+          "trios": 47
+        },
+        "test": {
+          "builds": 64,
+          "latios": 63,
+          "trios": 28
+        }
+      },
+      "emerald": "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516",
+      "source": {
+        "scale_run.py": "7db311e83baaf2e71eed306fdf8f1da34173eb5ae3afe5c1e65d78bdd6fbfbc6",
+        "scale_bench.py": "cfd5d52f441e030ed07dab7c1593926ff482cc19e412dadce9e74b999abfb22a",
+        "scale_stats.py": "61a2d6e21f2002c050d87cf9fe9830cb3166383f9a05470cf8df32095928ef3b",
+        "champion_pool.py": "8a94f84e1e959fd73061332c98179025eb21f6244af89f5eb170f9536fa76d01",
+        "ecology_run.py": "ff5dadd40633ad9d0f068c695aa8280c61fe22b2ff6ccaf3443b2b0d4bd6aaaf",
+        "ecology_state.py": "03b6bc9fbeb5fa8867566eb98137ca0f4930131ab6f5d6170bb10af5aefaff56",
+        "race_store.py": "d1b9fc687e3e81286fbeb7da96e125048c0f606239606619badf9525543681dc",
+        "race_schedule.py": "9e62c48aff6a56aed3fcee29bdd30744f6fae2794c43c660abe19791819a7d11",
+        "mating.py": "78a4fb171cc0f21630d392200927a9bf08da5c71b7f40aae15265171a53ff879",
+        "dome.js": "4a1dabf06d52d25ea63fff43551d8dfe2b0010d961ab4d33b2f413330dcda467",
+        "policy_v2.js": "3e5719cf55fb0b594c655c89a88e55abaf1f5d799c188031576d7b2ea68d8248",
+        "dome_policy.js": "5537ddfdf6162b001bb5e21887b454c44dea890381815975b49ba2859253d94d",
+        "overnight.py": "7925a1d9863fa9e0ba535124c24b3325bd745c6cd1fff87b63aa92af385acb39",
+        "dome.py": "1b2cd8f81daea6230348e427b505a34d8e98bb79b62cf1da007b82310149f0bf",
+        "tower.py": "9361397cda2fd3d7a05e55c901f4010250206d0d7b2052229cb22bcc81b93339",
+        "stat_goals.py": "5fa9a95b5652e2d0cfd7c15458dedd88429abf934ac2957e3041be73094a35a2",
+        "results/width.json": "f3e5297b714804e24164b34d185d42225c54df6445e975b8322e3b6e23f27d5d",
+        "results/duel.json": "90232027f93aaf1e75658a1603fdeddc01e0f62112a038361cad6336fa3d4987"
+      },
+      "archive_sha256": "74d2bd4c3df08eea75f3ef4f7fc76ac0bd9e8381d51d3c820879248a4fc426fc",
+      "python": "3.15.2 (main, Dec  1 2026, 15:47:13) [Clang 23.1.3 ]",
+      "schedule": "16",
+      "deadline_unix": 1798046402,
+      "command": "python -m pokemon.scale_run --root \"$PRET\" --sim \"$SIM\" --portraits \"$ART\" --p10 \"$RUNS/tower-ecology/races.jsonl\" --out \"$NEW_RUN\" --workers 14 --schedule 16 --deadline \"$DEADLINE\"",
+      "proposal_rng": "One continuous Random stream per seed and arm. Plan wording about per-purpose streams differs.",
+      "input_pool_sha256": "474e6368eaed6f4d5edbd1575fa6c2692a7f33fa789870e4df43b362722d8585"
+    }
+  ]
+}
