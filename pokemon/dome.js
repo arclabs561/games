@@ -2,7 +2,7 @@
 "use strict";
 const { Battle, Dex, TeamValidator } = require(process.argv[2]);
 const dex = Dex.mod("gen3");
-const { suggest } = require("./dome_policy");
+const { suggest, tactical, damage } = require("./dome_policy");
 const validator = new TeamValidator("gen3ou");
 const lines = require("node:readline").createInterface({
   input: process.stdin,
@@ -62,8 +62,32 @@ function action(side) {
   return "move " + (1 + scores.indexOf(Math.max(...scores)));
 }
 
-function play({ team, foe, seed, flip }) {
-  const pairs = [pick(team, foe), pick(foe, team)];
+function towerAction(side, policy) {
+  if (policy === "tactical") return tactical(side);
+  const req = side.activeRequest;
+  if (!req || req.wait) return "";
+  if (req.forceSwitch) {
+    const i = side.pokemon.findIndex((p) => !p.fainted && !p.isActive);
+    if (i < 0) throw Error("No replacement");
+    return "switch " + (1 + i);
+  }
+  if (policy === "power") return action(side);
+  if (policy !== "damage") throw Error("Unknown player");
+  const scores = req.active[0].moves.map((m) =>
+    m.disabled
+      ? -1
+      : damage(
+          side.battle,
+          side.active[0],
+          side.foe.active[0],
+          side.battle.dex.moves.get(m.id),
+        ),
+  );
+  return "move " + (1 + scores.indexOf(Math.max(...scores)));
+}
+
+function play({ team, foe, seed, flip, policy }) {
+  const pairs = policy ? [team, foe] : [pick(team, foe), pick(foe, team)];
   const player = (i) => ({
     name: "p" + (i + 1),
     team: structuredClone(pairs[i ^ flip].map((n) => sets[n])),
@@ -77,7 +101,11 @@ function play({ team, foe, seed, flip }) {
   const actions = [];
   while (!battle.ended) {
     if (battle.turn > 100 || actions.length > 210) throw Error("Turn limit");
-    const choices = battle.sides.map(action);
+    const choices = battle.sides.map((side, i) =>
+      policy
+        ? towerAction(side, i === flip ? policy : "tactical")
+        : action(side),
+    );
     actions.push(choices);
     for (const [i, choice] of choices.entries()) {
       if (choice && !battle.sides[i].choose(choice))
@@ -87,8 +115,17 @@ function play({ team, foe, seed, flip }) {
     battle.commitChoices();
   }
   const winner = battle.winner;
+  const weather = battle.log
+    .filter(
+      (l) =>
+        l.startsWith("|-weather|") &&
+        !l.includes("upkeep") &&
+        !l.includes("|none"),
+    )
+    .map((l) => l.split("|")[2]);
   battle.destroy();
   return {
+    ...(policy ? { weather } : {}),
     pairs,
     actions,
     winner,
