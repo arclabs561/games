@@ -287,40 +287,10 @@ def scouting(d, z):
     return f
 
 
-def roster(d, key, art):
-    r = next(r for r in d["candidates"] if r["id"] == key)
-    f = Figure(figsize=(13.5, 9), facecolor="#123c38")
-    text(f, 0.035, 0.945, "BATTLE DOME    /    " + key, 21, "#faf7d5", True, mono=True)
-    text(
-        f,
-        0.035,
-        0.895,
-        f"GENERATION {r['generation']:02}    •    "
-        + ("FROM " + r["parent"] if r["parent"] else "RANDOM DRAW"),
-        12,
-        "#9ae1bc",
-        True,
-        mono=True,
-    )
-    fresh = d["test"].get(key)
-    text(f, 0.965, 0.942, f"{r['wins']}/48 selection", 16, "#faf7d5", True, "right")
-    text(
-        f,
-        0.965,
-        0.893,
-        f"{sum(fresh)}/{len(fresh)} fresh"
-        if fresh
-        else "Fresh test pending"
-        if not d["test"]
-        else "No fresh test",
-        12,
-        "#9ae1bc",
-        False,
-        "right",
-    )
-    for i, n in enumerate(r["team"]):
+def members(f, d, team, art, top=0.474):
+    for i, n in enumerate(team):
         x = 0.033 + (i % 3) * 0.315
-        y = 0.474 - (i // 3) * 0.401
+        y = top - (i // 3) * 0.401
         s, m = d["sets"][n], d["details"][n]
         block(f, x, y, 0.303, 0.377, "#f6f6e6")
         block(f, x, y + 0.212, 0.303, 0.165, "#a1e3c5")
@@ -352,6 +322,40 @@ def roster(d, key, art):
                 if not j:
                     text(f, x + 0.009, v, ["Stat", "IV", "EV"][h], 9, MUTED, True, mono=True)
                 text(f, u, v, str((m if h == 0 else s)[k][stat]), 10, INK, h == 0, "center", True)
+
+
+def roster(d, key, art):
+    r = next(r for r in d["candidates"] if r["id"] == key)
+    f = Figure(figsize=(13.5, 9), facecolor="#123c38")
+    text(f, 0.035, 0.945, "BATTLE DOME    /    " + key, 21, "#faf7d5", True, mono=True)
+    text(
+        f,
+        0.035,
+        0.895,
+        f"GENERATION {r['generation']:02}    •    "
+        + ("FROM " + r["parent"] if r["parent"] else "RANDOM DRAW"),
+        12,
+        "#9ae1bc",
+        True,
+        mono=True,
+    )
+    fresh = d["test"].get(key)
+    text(f, 0.965, 0.942, f"{r['wins']}/48 selection", 16, "#faf7d5", True, "right")
+    text(
+        f,
+        0.965,
+        0.893,
+        f"{sum(fresh)}/{len(fresh)} fresh"
+        if fresh
+        else "Fresh test pending"
+        if not d["test"]
+        else "No fresh test",
+        12,
+        "#9ae1bc",
+        False,
+        "right",
+    )
+    members(f, d, r["team"], art)
     text(
         f,
         0.033,
