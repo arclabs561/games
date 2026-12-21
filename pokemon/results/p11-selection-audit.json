@@ -1,0 +1,684 @@
+{
+  "producer": "4983f2a9bcc2611c1aa0f3b715814cc30a89060f",
+  "steps": 1400,
+  "totals": {
+    "evolution": {
+      "caps": 53,
+      "draws": 10,
+      "games": 5521600,
+      "decisions": 76851265,
+      "weather_games": 777,
+      "champion_caps": 0,
+      "champion_wins": 313828,
+      "cap_opponents": {
+        "20": 36,
+        "10": 17
+      },
+      "any_sensitive": 1,
+      "sensitive_by_round": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "control": {
+      "caps": 96303,
+      "draws": 5,
+      "games": 5521600,
+      "decisions": 78442642,
+      "weather_games": 100,
+      "champion_caps": 4801,
+      "champion_wins": 299285,
+      "cap_opponents": {
+        "20": 47977,
+        "10": 48326
+      },
+      "any_sensitive": 972,
+      "sensitive_by_round": [
+        397,
+        865,
+        953,
+        944
+      ]
+    }
+  },
+  "windows": [
+    {
+      "start": 1,
+      "end": 100,
+      "arms": {
+        "evolution": {
+          "caps": 5,
+          "draws": 1,
+          "games": 394400,
+          "decisions": 5212762,
+          "weather_games": 99,
+          "champion_caps": 0,
+          "champion_wins": 21983,
+          "cap_opponents": {
+            "20": 4,
+            "10": 1
+          },
+          "any_sensitive": 1,
+          "sensitive_by_round": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 1,
+          "draws": 2,
+          "games": 394400,
+          "decisions": 5152704,
+          "weather_games": 14,
+          "champion_caps": 0,
+          "champion_wins": 16256,
+          "cap_opponents": {
+            "20": 1
+          },
+          "any_sensitive": 1,
+          "sensitive_by_round": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "start": 101,
+      "end": 200,
+      "arms": {
+        "evolution": {
+          "caps": 3,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5297302,
+          "weather_games": 24,
+          "champion_caps": 0,
+          "champion_wins": 22531,
+          "cap_opponents": {
+            "20": 2,
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 0,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5094359,
+          "weather_games": 0,
+          "champion_caps": 0,
+          "champion_wins": 17367,
+          "cap_opponents": {},
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "start": 201,
+      "end": 300,
+      "arms": {
+        "evolution": {
+          "caps": 5,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5279494,
+          "weather_games": 47,
+          "champion_caps": 0,
+          "champion_wins": 22518,
+          "cap_opponents": {
+            "20": 4,
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 6623,
+          "draws": 1,
+          "games": 394400,
+          "decisions": 5207701,
+          "weather_games": 5,
+          "champion_caps": 435,
+          "champion_wins": 20692,
+          "cap_opponents": {
+            "10": 3092,
+            "20": 3531
+          },
+          "any_sensitive": 59,
+          "sensitive_by_round": [
+            20,
+            54,
+            56,
+            59
+          ]
+        }
+      }
+    },
+    {
+      "start": 301,
+      "end": 400,
+      "arms": {
+        "evolution": {
+          "caps": 4,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5295699,
+          "weather_games": 49,
+          "champion_caps": 0,
+          "champion_wins": 22524,
+          "cap_opponents": {
+            "20": 2,
+            "10": 2
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 11842,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5366105,
+          "weather_games": 0,
+          "champion_caps": 679,
+          "champion_wins": 22306,
+          "cap_opponents": {
+            "10": 5957,
+            "20": 5885
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            42,
+            87,
+            100,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "start": 401,
+      "end": 500,
+      "arms": {
+        "evolution": {
+          "caps": 3,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5338117,
+          "weather_games": 77,
+          "champion_caps": 0,
+          "champion_wins": 22483,
+          "cap_opponents": {
+            "20": 3
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 11733,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5403535,
+          "weather_games": 10,
+          "champion_caps": 668,
+          "champion_wins": 22368,
+          "cap_opponents": {
+            "10": 5517,
+            "20": 6216
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            41,
+            96,
+            100,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "start": 501,
+      "end": 600,
+      "arms": {
+        "evolution": {
+          "caps": 3,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5342870,
+          "weather_games": 66,
+          "champion_caps": 0,
+          "champion_wins": 22512,
+          "cap_opponents": {
+            "10": 2,
+            "20": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 10199,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5424776,
+          "weather_games": 16,
+          "champion_caps": 440,
+          "champion_wins": 22613,
+          "cap_opponents": {
+            "10": 5079,
+            "20": 5120
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            34,
+            88,
+            100,
+            99
+          ]
+        }
+      }
+    },
+    {
+      "start": 601,
+      "end": 700,
+      "arms": {
+        "evolution": {
+          "caps": 2,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5280277,
+          "weather_games": 46,
+          "champion_caps": 0,
+          "champion_wins": 22498,
+          "cap_opponents": {
+            "20": 2
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 7898,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5692382,
+          "weather_games": 0,
+          "champion_caps": 208,
+          "champion_wins": 22820,
+          "cap_opponents": {
+            "20": 3498,
+            "10": 4400
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            51,
+            92,
+            96,
+            91
+          ]
+        }
+      }
+    },
+    {
+      "start": 701,
+      "end": 800,
+      "arms": {
+        "evolution": {
+          "caps": 5,
+          "draws": 4,
+          "games": 394400,
+          "decisions": 5295797,
+          "weather_games": 39,
+          "champion_caps": 0,
+          "champion_wins": 22519,
+          "cap_opponents": {
+            "20": 4,
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 10600,
+          "draws": 2,
+          "games": 394400,
+          "decisions": 5483482,
+          "weather_games": 0,
+          "champion_caps": 470,
+          "champion_wins": 22554,
+          "cap_opponents": {
+            "10": 5095,
+            "20": 5505
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            34,
+            92,
+            100,
+            98
+          ]
+        }
+      }
+    },
+    {
+      "start": 801,
+      "end": 900,
+      "arms": {
+        "evolution": {
+          "caps": 1,
+          "draws": 3,
+          "games": 394400,
+          "decisions": 5307914,
+          "weather_games": 47,
+          "champion_caps": 0,
+          "champion_wins": 22463,
+          "cap_opponents": {
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 8609,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5705675,
+          "weather_games": 0,
+          "champion_caps": 355,
+          "champion_wins": 22661,
+          "cap_opponents": {
+            "20": 4084,
+            "10": 4525
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            47,
+            95,
+            98,
+            94
+          ]
+        }
+      }
+    },
+    {
+      "start": 901,
+      "end": 1000,
+      "arms": {
+        "evolution": {
+          "caps": 5,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5301289,
+          "weather_games": 29,
+          "champion_caps": 0,
+          "champion_wins": 22509,
+          "cap_opponents": {
+            "10": 3,
+            "20": 2
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 5253,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5638276,
+          "weather_games": 0,
+          "champion_caps": 193,
+          "champion_wins": 22857,
+          "cap_opponents": {
+            "10": 3440,
+            "20": 1813
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            42,
+            75,
+            95,
+            92
+          ]
+        }
+      }
+    },
+    {
+      "start": 1001,
+      "end": 1100,
+      "arms": {
+        "evolution": {
+          "caps": 7,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5905371,
+          "weather_games": 116,
+          "champion_caps": 0,
+          "champion_wins": 21909,
+          "cap_opponents": {
+            "20": 4,
+            "10": 3
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 40,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5993499,
+          "weather_games": 19,
+          "champion_caps": 16,
+          "champion_wins": 20513,
+          "cap_opponents": {
+            "10": 21,
+            "20": 19
+          },
+          "any_sensitive": 2,
+          "sensitive_by_round": [
+            1,
+            1,
+            0,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "start": 1101,
+      "end": 1200,
+      "arms": {
+        "evolution": {
+          "caps": 2,
+          "draws": 1,
+          "games": 394400,
+          "decisions": 6000157,
+          "weather_games": 51,
+          "champion_caps": 0,
+          "champion_wins": 22438,
+          "cap_opponents": {
+            "20": 2
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 593,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5928930,
+          "weather_games": 0,
+          "champion_caps": 53,
+          "champion_wins": 21203,
+          "cap_opponents": {
+            "10": 290,
+            "20": 303
+          },
+          "any_sensitive": 10,
+          "sensitive_by_round": [
+            2,
+            6,
+            8,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "start": 1201,
+      "end": 1300,
+      "arms": {
+        "evolution": {
+          "caps": 4,
+          "draws": 1,
+          "games": 394400,
+          "decisions": 6016866,
+          "weather_games": 39,
+          "champion_caps": 0,
+          "champion_wins": 22485,
+          "cap_opponents": {
+            "20": 3,
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 11048,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 6164105,
+          "weather_games": 36,
+          "champion_caps": 601,
+          "champion_wins": 22551,
+          "cap_opponents": {
+            "10": 5323,
+            "20": 5725
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            41,
+            86,
+            100,
+            100
+          ]
+        }
+      }
+    },
+    {
+      "start": 1301,
+      "end": 1400,
+      "arms": {
+        "evolution": {
+          "caps": 4,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 5977350,
+          "weather_games": 48,
+          "champion_caps": 0,
+          "champion_wins": 22456,
+          "cap_opponents": {
+            "20": 3,
+            "10": 1
+          },
+          "any_sensitive": 0,
+          "sensitive_by_round": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "control": {
+          "caps": 11864,
+          "draws": 0,
+          "games": 394400,
+          "decisions": 6187113,
+          "weather_games": 0,
+          "champion_caps": 683,
+          "champion_wins": 22524,
+          "cap_opponents": {
+            "20": 6277,
+            "10": 5587
+          },
+          "any_sensitive": 100,
+          "sensitive_by_round": [
+            41,
+            93,
+            100,
+            100
+          ]
+        }
+      }
+    }
+  ]
+}
