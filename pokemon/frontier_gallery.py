@@ -12,6 +12,8 @@ def build(out):
     d = json.loads((HERE / "results/width.json").read_text())
     charts = [
         ("width", "Wider searches"),
+        ("duel", "Pick one"),
+        ("singles", "Six on six"),
         ("tower", "Player swaps"),
         ("fitness", "Dome fitness"),
         ("scouting", "Matchups"),

@@ -133,7 +133,16 @@ function play({ team, foe, seed, flip, policy, duel, custom }) {
   const player = (i) => ({
     name: "p" + (i + 1),
     team: structuredClone(
-      i === flip && custom ? custom : pairs[i ^ flip].map((n) => sets[n]),
+      i === flip && custom
+        ? custom
+        : pairs[i ^ flip].map((n, j) =>
+            custom
+              ? {
+                  ...sets[n],
+                  item: ["Leftovers", "Lum Berry", "Sitrus Berry"][j],
+                }
+              : sets[n],
+          ),
     ),
   });
   const battle = new Battle({

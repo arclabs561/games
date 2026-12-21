@@ -1,0 +1,744 @@
+{
+  "battles": 60844,
+  "capped": 0,
+  "unique_evaluations": 2151,
+  "finalists": [
+    {
+      "label": "blind",
+      "team": [
+        "Latios"
+      ],
+      "player": "power",
+      "selection_wins": 27,
+      "fresh_wins": 56,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-16-seed-1-budget-32",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-16-seed-1-budget-64",
+      "team": [
+        "Latios",
+        "Seadra",
+        "Wynaut"
+      ],
+      "player": "power",
+      "selection_wins": 22,
+      "fresh_wins": 44,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 31,
+        "Seadra": 25
+      }
+    },
+    {
+      "label": "width-16-seed-1-budget-128",
+      "team": [
+        "Wynaut",
+        "Shuckle",
+        "Latios"
+      ],
+      "player": "power",
+      "selection_wins": 27,
+      "fresh_wins": 52,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-16-seed-2-budget-32",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Shuckle"
+      ],
+      "player": "damage",
+      "selection_wins": 19,
+      "fresh_wins": 42,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-16-seed-2-budget-64",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Sandslash"
+      ],
+      "player": "tactical",
+      "selection_wins": 20,
+      "fresh_wins": 38,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-16-seed-2-budget-128",
+      "team": [
+        "Latios",
+        "Armaldo",
+        "Lairon"
+      ],
+      "player": "damage",
+      "selection_wins": 26,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Armaldo": 2,
+        "Lairon": 3,
+        "Latios": 51
+      }
+    },
+    {
+      "label": "width-16-seed-3-budget-32",
+      "team": [
+        "Whiscash",
+        "Ariados",
+        "Horsea"
+      ],
+      "player": "damage",
+      "selection_wins": 17,
+      "fresh_wins": 32,
+      "fresh_games": 56,
+      "picks": {
+        "Whiscash": 56
+      }
+    },
+    {
+      "label": "width-16-seed-3-budget-64",
+      "team": [
+        "Weezing",
+        "Latios",
+        "Swablu"
+      ],
+      "player": "tactical",
+      "selection_wins": 27,
+      "fresh_wins": 51,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 54,
+        "Swablu": 1,
+        "Weezing": 1
+      }
+    },
+    {
+      "label": "width-16-seed-3-budget-128",
+      "team": [
+        "Weezing",
+        "Latios",
+        "Swablu"
+      ],
+      "player": "tactical",
+      "selection_wins": 27,
+      "fresh_wins": 51,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 54,
+        "Swablu": 1,
+        "Weezing": 1
+      }
+    },
+    {
+      "label": "width-16-seed-4-budget-32",
+      "team": [
+        "Slaking",
+        "Tropius",
+        "Magneton"
+      ],
+      "player": "power",
+      "selection_wins": 17,
+      "fresh_wins": 39,
+      "fresh_games": 56,
+      "picks": {
+        "Magneton": 21,
+        "Slaking": 17,
+        "Tropius": 18
+      }
+    },
+    {
+      "label": "width-16-seed-4-budget-64",
+      "team": [
+        "Slaking",
+        "Tropius",
+        "Magneton"
+      ],
+      "player": "power",
+      "selection_wins": 17,
+      "fresh_wins": 39,
+      "fresh_games": 56,
+      "picks": {
+        "Magneton": 21,
+        "Slaking": 17,
+        "Tropius": 18
+      }
+    },
+    {
+      "label": "width-16-seed-4-budget-128",
+      "team": [
+        "Magneton",
+        "Slaking",
+        "Latios"
+      ],
+      "player": "damage",
+      "selection_wins": 26,
+      "fresh_wins": 51,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 47,
+        "Magneton": 9
+      }
+    },
+    {
+      "label": "width-16-seed-5-budget-32",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-16-seed-5-budget-64",
+      "team": [
+        "Gardevoir",
+        "Latios",
+        "Kadabra"
+      ],
+      "player": "tactical",
+      "selection_wins": 25,
+      "fresh_wins": 52,
+      "fresh_games": 56,
+      "picks": {
+        "Gardevoir": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-16-seed-5-budget-128",
+      "team": [
+        "Latios",
+        "Koffing",
+        "Spinarak"
+      ],
+      "player": "tactical",
+      "selection_wins": 28,
+      "fresh_wins": 52,
+      "fresh_games": 56,
+      "picks": {
+        "Koffing": 1,
+        "Latios": 55
+      }
+    },
+    {
+      "label": "width-64-seed-1-budget-32",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-64-seed-1-budget-64",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-64-seed-1-budget-128",
+      "team": [
+        "Lileep",
+        "Hariyama",
+        "Latios"
+      ],
+      "player": "tactical",
+      "selection_wins": 23,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 53,
+        "Lileep": 3
+      }
+    },
+    {
+      "label": "width-64-seed-2-budget-32",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Shuckle"
+      ],
+      "player": "power",
+      "selection_wins": 18,
+      "fresh_wins": 42,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-64-seed-2-budget-64",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Shuckle"
+      ],
+      "player": "power",
+      "selection_wins": 18,
+      "fresh_wins": 42,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-64-seed-2-budget-128",
+      "team": [
+        "Bellossom",
+        "Walrein",
+        "Grumpig"
+      ],
+      "player": "power",
+      "selection_wins": 23,
+      "fresh_wins": 43,
+      "fresh_games": 56,
+      "picks": {
+        "Bellossom": 5,
+        "Grumpig": 8,
+        "Walrein": 43
+      }
+    },
+    {
+      "label": "width-64-seed-3-budget-32",
+      "team": [
+        "Seaking",
+        "Seadra",
+        "Chimecho"
+      ],
+      "player": "tactical",
+      "selection_wins": 18,
+      "fresh_wins": 22,
+      "fresh_games": 56,
+      "picks": {
+        "Chimecho": 27,
+        "Seadra": 2,
+        "Seaking": 27
+      }
+    },
+    {
+      "label": "width-64-seed-3-budget-64",
+      "team": [
+        "Latios",
+        "Ampharos",
+        "Makuhita"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Ampharos": 15,
+        "Latios": 41
+      }
+    },
+    {
+      "label": "width-64-seed-3-budget-128",
+      "team": [
+        "Latios",
+        "Ampharos",
+        "Makuhita"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Ampharos": 15,
+        "Latios": 41
+      }
+    },
+    {
+      "label": "width-64-seed-4-budget-32",
+      "team": [
+        "Slaking",
+        "Tropius",
+        "Magneton"
+      ],
+      "player": "power",
+      "selection_wins": 17,
+      "fresh_wins": 39,
+      "fresh_games": 56,
+      "picks": {
+        "Magneton": 21,
+        "Slaking": 17,
+        "Tropius": 18
+      }
+    },
+    {
+      "label": "width-64-seed-4-budget-64",
+      "team": [
+        "Latios",
+        "Sandslash",
+        "Claydol"
+      ],
+      "player": "tactical",
+      "selection_wins": 26,
+      "fresh_wins": 53,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-64-seed-4-budget-128",
+      "team": [
+        "Latios",
+        "Sandslash",
+        "Claydol"
+      ],
+      "player": "tactical",
+      "selection_wins": 26,
+      "fresh_wins": 53,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-64-seed-5-budget-32",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-64-seed-5-budget-64",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-64-seed-5-budget-128",
+      "team": [
+        "Latios",
+        "Kadabra",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 26,
+      "fresh_wins": 52,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-0-seed-1-budget-32",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-0-seed-1-budget-64",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-0-seed-1-budget-128",
+      "team": [
+        "Wynaut",
+        "Golduck",
+        "Shedinja"
+      ],
+      "player": "power",
+      "selection_wins": 19,
+      "fresh_wins": 40,
+      "fresh_games": 56,
+      "picks": {
+        "Golduck": 42,
+        "Shedinja": 14
+      }
+    },
+    {
+      "label": "width-0-seed-2-budget-32",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Shuckle"
+      ],
+      "player": "power",
+      "selection_wins": 18,
+      "fresh_wins": 42,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-0-seed-2-budget-64",
+      "team": [
+        "Lairon",
+        "Gyarados",
+        "Shuckle"
+      ],
+      "player": "power",
+      "selection_wins": 18,
+      "fresh_wins": 42,
+      "fresh_games": 56,
+      "picks": {
+        "Gyarados": 50,
+        "Lairon": 6
+      }
+    },
+    {
+      "label": "width-0-seed-2-budget-128",
+      "team": [
+        "Tentacruel",
+        "Trapinch",
+        "Wynaut"
+      ],
+      "player": "damage",
+      "selection_wins": 19,
+      "fresh_wins": 22,
+      "fresh_games": 56,
+      "picks": {
+        "Tentacruel": 53,
+        "Trapinch": 3
+      }
+    },
+    {
+      "label": "width-0-seed-3-budget-32",
+      "team": [
+        "Seaking",
+        "Seadra",
+        "Chimecho"
+      ],
+      "player": "tactical",
+      "selection_wins": 18,
+      "fresh_wins": 22,
+      "fresh_games": 56,
+      "picks": {
+        "Chimecho": 27,
+        "Seadra": 2,
+        "Seaking": 27
+      }
+    },
+    {
+      "label": "width-0-seed-3-budget-64",
+      "team": [
+        "Latios",
+        "Ampharos",
+        "Makuhita"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Ampharos": 15,
+        "Latios": 41
+      }
+    },
+    {
+      "label": "width-0-seed-3-budget-128",
+      "team": [
+        "Latios",
+        "Ampharos",
+        "Makuhita"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 50,
+      "fresh_games": 56,
+      "picks": {
+        "Ampharos": 15,
+        "Latios": 41
+      }
+    },
+    {
+      "label": "width-0-seed-4-budget-32",
+      "team": [
+        "Slaking",
+        "Tropius",
+        "Magneton"
+      ],
+      "player": "power",
+      "selection_wins": 17,
+      "fresh_wins": 39,
+      "fresh_games": 56,
+      "picks": {
+        "Magneton": 21,
+        "Slaking": 17,
+        "Tropius": 18
+      }
+    },
+    {
+      "label": "width-0-seed-4-budget-64",
+      "team": [
+        "Latios",
+        "Sandslash",
+        "Claydol"
+      ],
+      "player": "tactical",
+      "selection_wins": 26,
+      "fresh_wins": 53,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-0-seed-4-budget-128",
+      "team": [
+        "Latios",
+        "Sandslash",
+        "Claydol"
+      ],
+      "player": "tactical",
+      "selection_wins": 26,
+      "fresh_wins": 53,
+      "fresh_games": 56,
+      "picks": {
+        "Latios": 56
+      }
+    },
+    {
+      "label": "width-0-seed-5-budget-32",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-0-seed-5-budget-64",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    },
+    {
+      "label": "width-0-seed-5-budget-128",
+      "team": [
+        "Kadabra",
+        "Latios",
+        "Gardevoir"
+      ],
+      "player": "tactical",
+      "selection_wins": 24,
+      "fresh_wins": 46,
+      "fresh_games": 56,
+      "picks": {
+        "Kadabra": 13,
+        "Latios": 43
+      }
+    }
+  ],
+  "limitation": "Verifies retained winners and score aggregation; does not replay engine state or prove species pick optimality"
+}

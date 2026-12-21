@@ -43,9 +43,7 @@ def publish(out: Path, state: dict, portraits: Path) -> None:
             f'<div class="details"><h2>{esc(member["species"])}</h2>'
             f"<p>Level {esc(member['level'])} · {esc(member['nature'])}</p>"
             f"<p>{esc(member['ability'])} · {esc(member['item'] or 'No item')}</p>"
-            "<ul>"
-            + "".join(f"<li>{esc(move)}</li>" for move in member["moves"])
-            + "</ul>"
+            "<ul>" + "".join(f"<li>{esc(move)}</li>" for move in member["moves"]) + "</ul>"
             "<table><thead><tr><th></th><th>HP</th><th>Atk</th><th>Def</th>"
             "<th>SpA</th><th>SpD</th><th>Spe</th></tr></thead><tbody>"
             + stat_rows
@@ -66,8 +64,7 @@ def publish(out: Path, state: dict, portraits: Path) -> None:
                 )
         color = palette[i % len(palette)]
         lines.append(
-            f'<polyline fill="none" stroke="{color}" stroke-width="3" '
-            f'points="{" ".join(points)}"/>'
+            f'<polyline fill="none" stroke="{color}" stroke-width="3" points="{" ".join(points)}"/>'
         )
         for point in points:
             x, y = point.split(",")
@@ -101,8 +98,7 @@ def publish(out: Path, state: dict, portraits: Path) -> None:
         ("Elapsed", f"{state['seconds'] / 60:.1f} min"),
     ]
     metric_html = "".join(
-        f"<div><span>{label}</span><strong>{esc(value)}</strong></div>"
-        for label, value in metrics
+        f"<div><span>{label}</span><strong>{esc(value)}</strong></div>" for label, value in metrics
     )
     fresh = (
         f"<section><h2>Fresh evaluation</h2><p>{esc(state['fresh'])}</p></section>"

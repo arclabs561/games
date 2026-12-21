@@ -154,3 +154,46 @@ pokemon.dome_perf with --input pokemon/results/dome.json, --portraits and
 with --run, --out, --portraits, --root and --sim during P6 for a selection
 snapshot. The local HTML refreshes every five seconds. The raw records
 and downloaded portraits stay outside the repository.
+
+## One Pokémon fights
+
+[Smogon’s 1v1 overview](https://www.smogon.com/articles/1v1-oldgens)
+describes registering up to three and sending one. [P8](duel.json) used
+custom Emerald sets and compared two separate questions. Without preview,
+enumerating all 209 species with three scripted players picked Latios with
+the power rule at 27/28. It won 56/56 fresh games against 43 distinct species.
+The first opponent from each triple was used, so the test repeats some species.
+This does not show Latios beats every opponent. Its Calm specimen had 17 Special
+Attack IVs and 15 Speed IVs.
+
+With preview, each player saw the other three species and picked one secretly.
+At 128 evaluations, width 16 averaged 51.2 fresh wins, width 64 averaged 49.6
+and random search 42.2, all out of 56. The paired interval for 64 minus 16
+was −9.6 to +2.5 percentage points. The width-16 seed-1 trio picked Latios
+all 56 times. [Pick counts](duel-check.json) help distinguish that case
+from a useful rotation. Neither format is a cartridge Tower tournament.
+
+[Six-on-six](singles.json) used fixed order, no preview and the same
+209-species box. Widths 16 and 64 averaged 48.6 and 44.8 of 56, against
+48.0 for random sampling. The paired interval was −21.1 to +13.6 percentage
+points. The separate P7 and P8 panels have different opponents. Neither
+estimates the causal effect of changing battle format.
+
+Before the gallery command above, run the two additional renderers together.
+
+```sh
+uv run --group pokemon python -m pokemon.singles_report --singles pokemon/results/singles.json --duel pokemon/results/duel.json --art /tmp/emerald-art --out /tmp/charts
+```
+
+## Overnight Tower run
+
+The [P9 plan](../../experiments/plans/P9.md) keeps imperfect specimens fixed
+while varying EV goals, held items, coverage, order, teammate combinations
+and player policy. The starter population uses P6 trios. The comparator
+retains incumbents and draws random challengers. It is stronger than
+starting over from scratch. Ridge screens 200 mutations from generation two.
+All actual scores come from Showdown. Race finalists face 233 games over
+four rounds. The 4,900 fresh opponents are held out until every seed finishes.
+Any live race score is provisional. The independent IV condition varies
+IVs while holding nature and ability fixed. This is sensitivity to imperfect
+specimens, not a prediction of breeding time.
