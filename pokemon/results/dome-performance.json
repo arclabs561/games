@@ -1,0 +1,34 @@
+{
+  "scope": "Two plots, one roster and diagnostics through dome_figures.render",
+  "python": "3.15.2",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "input_sha256": "713ef2028445175d9ab8f65a0bec35e728690affef9e67f83947d1259137c68c",
+  "warmups": 1,
+  "samples_seconds": [
+    0.334206500032451,
+    0.33384820801438764,
+    0.33368095802143216,
+    0.35168408299796283,
+    0.3324434590176679
+  ],
+  "median_seconds": 0.33384820801438764,
+  "range_seconds": [
+    0.3324434590176679,
+    0.35168408299796283
+  ],
+  "byte_identical": true,
+  "output_bytes": {
+    "T49.png": 247057,
+    "diagnostics.json": 908,
+    "fitness.png": 95659,
+    "scouting.png": 118506
+  },
+  "battle_throughput": {
+    "provenance": "Recorded P3 local end-to-end times including live HTML at 30c1d8b",
+    "battles_per_run": 2784,
+    "original_seconds": 3.83,
+    "replay_seconds": 3.779,
+    "original_battles_per_second": 726.892950391645,
+    "replay_battles_per_second": 736.7028314368881
+  }
+}

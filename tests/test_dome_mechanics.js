@@ -164,4 +164,20 @@ for (const [screen, attack] of [
   measured.paralysis = [speed, q.getStat("spe")];
   b.destroy();
 }
+// Pin the mismatch separately. Emerald battle_main.c uses integer division.
+{
+  const b = battle(
+    [mon("Raichu", ["Thunder Wave"], "Static")],
+    [mon("Snorlax", ["Splash"], "Immunity")],
+  );
+  const q = b.p2.active[0];
+  assert.equal(q.getStat("spe"), 43);
+  turn(b);
+  measured.paralysisEdge = {
+    showdown: q.getStat("spe"),
+    emerald: Math.floor(43 / 4),
+  };
+  assert.deepEqual(measured.paralysisEdge, { showdown: 11, emerald: 10 });
+  b.destroy();
+}
 console.log(JSON.stringify(measured));

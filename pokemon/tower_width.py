@@ -17,6 +17,8 @@ from pokemon.tower import HERE, POLICIES, interval, opponents, streaks
 BUDGETS = (128, 512, 1024, 2048)
 WIDTHS = (16, 64, 256, 1024, 0)
 N = 6
+SIX_WIDTHS = (16, 64, 0)
+SIX_BUDGETS = (32, 64, 128)
 
 
 def catalog(sim, root):
@@ -50,50 +52,53 @@ def catalog(sim, root):
     return data
 
 
-def field(details):
-    rng = random.Random("tower-P6")
+def field(details, singles=False):
+    rng = random.Random("singles-P7" if singles else "tower-P6")
     prior = {frozenset(t) for group in (*panels(), *opponents().values()) for t in group}
     names = sorted(n for n, x in details.items() if sum(x["base"].values()) >= 420)
     teams = []
-    while len(teams) < 70:
-        trio = rng.sample(names, 3)
+    size = 28 if singles else 14
+    while len(teams) < size + 56:
+        trio = rng.sample(names, 6 if singles else 3)
         if frozenset(trio) not in prior:
             teams.append(trio)
             prior.add(frozenset(trio))
-    return {"selection": teams[:14], "test": teams[14:]}
+    return {"selection": teams[:size], "test": teams[size:]}
 
 
-def plan(names, width, s):
+def plan(names, width, s, singles=False):
     """Yield batches. Only earlier scores can affect a batch of proposals."""
+    slots = 6 if singles else 3
+    budget = max(SIX_BUDGETS if singles else BUDGETS)
     rng = random.Random(s)
     seen = set()
     archive = []
 
     def draw():
         while True:
-            item = (*rng.sample(names, 3), rng.choice(POLICIES))
+            item = (*rng.sample(names, slots), rng.choice(POLICIES))
             if item not in seen:
                 return item
 
-    while len(seen) < max(BUDGETS):
+    while len(seen) < budget:
         batch = []
         parents = sorted(archive, key=lambda x: -x[1])[: width // 2]
-        for j in range(width or max(BUDGETS)):
+        for j in range(width or budget):
             if not parents:
                 candidate = draw()
             else:
                 p = parents[j // 2][0]
                 for _ in range(8):
-                    team = list(p[:3])
-                    policy = p[3]
+                    team = list(p[:slots])
+                    policy = p[slots]
                     op = rng.randrange(4)
                     if op < 2:
-                        for k in rng.sample(range(3), op + 1):
+                        for k in rng.sample(range(slots), op + 1):
                             team[k] = rng.choice(
-                                [n for n in names if n not in p[:3] and n not in team]
+                                [n for n in names if n not in p[:slots] and n not in team]
                             )
                     elif op == 2:
-                        a, b = rng.sample(range(3), 2)
+                        a, b = rng.sample(range(slots), 2)
                         team[a], team[b] = team[b], team[a]
                     else:
                         policy = rng.choice([v for v in POLICIES if v != policy])
@@ -108,11 +113,11 @@ def plan(names, width, s):
         archive.extend(zip(batch, scores, strict=True))
 
 
-def select(names, evaluate):
+def select(names, evaluate, singles=False):
     trials = []
-    for width in WIDTHS:
+    for width in SIX_WIDTHS if singles else WIDTHS:
         for s in range(1, 6):
-            search = plan(names, width, s)
+            search = plan(names, width, s, singles)
             batch = next(search)
             records = []
             while True:
@@ -123,15 +128,17 @@ def select(names, evaluate):
                 except StopIteration:
                     break
             checkpoints = []
-            for size in BUDGETS:
+            for size in SIX_BUDGETS if singles else BUDGETS:
                 key, wins = max(records[:size], key=lambda x: x[1])
-                checkpoints.append(dict(size=size, team=key[:3], player=key[3], wins=wins))
+                checkpoints.append(dict(size=size, team=key[:-1], player=key[-1], wins=wins))
             trials.append(dict(width=width, seed=s, checkpoints=checkpoints, records=records))
             print(width, s, "complete", flush=True)
     return trials
 
 
-def run(sim, root, out):
+def run(sim, root, out, singles=False):
+    launch = revision(HERE)
+    namespace = "singles-P7" if singles else "tower-P6"
     start = time.perf_counter()
     if (
         revision(sim) != SHOWDOWN_COMMIT
@@ -142,7 +149,7 @@ def run(sim, root, out):
     status = out / "status"
     status.write_text("running")
     data = catalog(sim, root)
-    panel = field(data["details"])
+    panel = field(data["details"], singles)
     names = sorted(data["sets"])
     cache = {}
     total = caps = 0
@@ -174,7 +181,7 @@ def run(sim, root, out):
             nonlocal total, caps
             pending = list(dict.fromkeys(k for k in batch if (split, k) not in cache))
             fixtures = panel[split]
-            if total + len(pending) * len(fixtures) > 722400:
+            if total + len(pending) * len(fixtures) > (56280 if singles else 722400):
                 raise ValueError("Game cap")
             for offset in range(0, len(pending), N * 12):
                 chunk = pending[offset : offset + N * 12]
@@ -185,11 +192,11 @@ def run(sim, root, out):
                         continue
                     jobs = [
                         dict(
-                            team=k[:3],
+                            team=k[:-1],
                             foe=t,
-                            policy=k[3],
+                            policy=k[-1],
                             flip=i % 2,
-                            seed=seed(f"tower-P6-{split}-{i}"),
+                            seed=seed(f"{namespace}-{split}-{i}"),
                         )
                         for k in items
                         for i, t in enumerate(fixtures)
@@ -208,7 +215,7 @@ def run(sim, root, out):
                 status.write_text(f"running {total} games {time.perf_counter() - start:.1f} s")
             return [sum(cache[split, k]) for k in batch]
 
-        trials = select(names, evaluate)
+        trials = select(names, evaluate, singles)
         (out / "frozen.json").write_text(json.dumps(trials))
         finalists = [c for t in trials for c in t["checkpoints"]]
         evaluate([(*c["team"], c["player"]) for c in finalists], "test")
@@ -220,7 +227,7 @@ def run(sim, root, out):
             if proc.wait(timeout=5):
                 raise RuntimeError("Worker failed")
     narrow = [t["checkpoints"][-1] for t in trials if t["width"] == 16]
-    wide = [t["checkpoints"][-1] for t in trials if t["width"] == 1024]
+    wide = [t["checkpoints"][-1] for t in trials if t["width"] == (64 if singles else 1024)]
     ci = interval(
         [
             dict(test=dict(selected_chosen=w["test"], founder_base=n["test"]))
@@ -230,7 +237,7 @@ def run(sim, root, out):
     for t in trials:
         del t["records"]
     result = dict(
-        revision=revision(HERE),
+        revision=launch,
         sim=SHOWDOWN_COMMIT,
         source=revision(root),
         battles=total,
@@ -250,6 +257,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ["--sim", "--root", "--out"]:
         p.add_argument(arg, type=Path, required=True)
+    p.add_argument("--singles", action="store_true")
     args = p.parse_args()
-    signal.alarm(600)
-    run(args.sim, args.root, args.out)
+    signal.alarm(240 if args.singles else 600)
+    run(args.sim, args.root, args.out, args.singles)

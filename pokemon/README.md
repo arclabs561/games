@@ -115,6 +115,10 @@ In a [Dome pilot](results/dome.md), six generations of replacements raised the b
 
 The viewer accepts optional local [PokeAPI portraits](https://github.com/PokeAPI/sprites) from Generation III Emerald. Artwork rights are separate from the code and no artwork is committed. The [Emerald source audit](results/frontier-rules.md) cites pret/pokeemerald for mechanics only. Data and art licenses are unknown.
 
+## Does a wider Tower search win more?
+
+The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.
+
 ## Emerald Kaizo
 
 Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pokémon of a species are worth catching to get one that fits a role? With six IVs uniform on 0 to 31 and 25 uniform natures, one chosen nature turns up with chance 1/25 = 4%, so a player expects 25 catches, and 74 give a 95% chance of at least one. Two IVs of 16 or more, with one of two acceptable natures, have chance 2%: 50 catches expected, 149 for 95%. Exact under the model; the game's generator is deterministic, so the model is a marginal approximation. `emerald_kaizo/iv_analysis.md` has the table and a simulation as a check.

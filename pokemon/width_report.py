@@ -17,10 +17,10 @@ COLORS = (GREEN, BLUE, "#aa5b17", "#904e98", MUTED)
 LABELS = [f"Width {w:,}" if w else "Random" for w in WIDTHS]
 
 
-def verify(d, trace):
+def verify(d, trace, singles=False):
     if not __debug__:
         raise RuntimeError("Recount requires assertions")
-    assert field(d["details"]) == d["panels"]
+    assert field(d["details"], singles) == d["panels"]
     cache = {}
     counts = Counter()
     weather = Counter()
@@ -28,9 +28,9 @@ def verify(d, trace):
         for line in f:
             split, key, batch = json.loads(line)
             wins = []
-            assert len(set(key[:3])) == 3
+            assert len(set(key[:-1])) == (6 if singles else 3)
             for i, (opponent, battle) in enumerate(zip(d["panels"][split], batch, strict=True)):
-                assert battle["pairs"] == [key[:3], opponent]
+                assert battle["pairs"] == [key[:-1], opponent]
                 assert battle["winner"] in ("p1", "p2", "")
                 win = int(battle["winner"] == ("p2" if i % 2 else "p1"))
                 assert win == battle["win"]
@@ -48,7 +48,7 @@ def verify(d, trace):
         assert split == "selection"
         return [sum(cache[split, k]) for k in keys]
 
-    trials = select(sorted(d["sets"]), score)
+    trials = select(sorted(d["sets"]), score, singles)
     used = set()
     for t in trials:
         for key, _ in t.pop("records"):
@@ -64,7 +64,7 @@ def verify(d, trace):
         interval(
             [
                 dict(test=dict(selected_chosen=a, founder_base=b))
-                for a, b in zip(values[1024], values[16], strict=True)
+                for a, b in zip(values[64 if singles else 1024], values[16], strict=True)
             ]
         )
         == d["interval"]
@@ -138,7 +138,8 @@ def plot(d):
             value = [f"{np.mean(v):.1f}", f"{min(v)}–{max(v)}", str(row["perfect"])][j]
             text(f, 0.32 + i * 0.15, y, value, 11, COLORS[i], True, "center")
     lo, hi = d["interval"]
-    change = (rows[15]["fresh"] - rows[3]["fresh"]) / 280
+    last = {r["width"]: r["fresh"] for r in rows if r["budget"] == max(BUDGETS)}
+    change = (last[1024] - last[16]) / (len(cells(d, 16)) * len(d["panels"]["test"]))
     text(
         f,
         0.055,
@@ -149,6 +150,22 @@ def plot(d):
         True,
     )
     return f
+
+
+def location(source):
+    if source.startswith("wild_encounters.json/"):
+        _, place, method = source.split("/")
+        return (
+            place.removeprefix("MAP_").replace("_", " ").replace("ROUTE", "ROUTE ").title()
+            + " · "
+            + method.removesuffix("_mons").replace("_", " ")
+        )
+    return {
+        "src/roamer.c": "Choose blue after the League · roaming encounter",
+        "data/maps/MossdeepCity_StevensHouse/scripts.inc": "Steven’s house in Mossdeep City · postgame gift",
+        "data/maps/AncientTomb/scripts.inc": "Ancient Tomb · sealed chamber puzzle",
+        "data/maps/RustboroCity_DevonCorp_2F/scripts.inc": "Devon Corporation in Rustboro · revive fossil",
+    }.get(source, source)
 
 
 def card(d, t, art):
@@ -191,7 +208,7 @@ def card(d, t, art):
             f,
             0.40,
             0.192 - 0.051 * j,
-            source.replace("wild_encounters.json/", "").replace("_", " "),
+            location(source),
             10,
             "#faf7d5",
         )

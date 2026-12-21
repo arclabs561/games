@@ -181,7 +181,15 @@ function build(sim, root, specimens) {
     }
     sets[name] = set;
     provenance[name] = Object.fromEntries(
-      selected.map((m) => [m.name, sources.get(m.id)]),
+      selected.map((m) => {
+        const source =
+          sources.get(m.id) ??
+          sources.get(
+            [...sources.keys()].find((k) => dex.moves.get(k).id === m.id),
+          );
+        if (!source) throw Error("Missing source " + m.name);
+        return [m.name, source];
+      }),
     );
   }
   return { sets, excluded, provenance };

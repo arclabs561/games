@@ -1,0 +1,322 @@
+[
+  {
+    "width": 16,
+    "budget": 128,
+    "selection": 70,
+    "fresh": 211,
+    "per_seed": [
+      51,
+      30,
+      43,
+      47,
+      40
+    ],
+    "perfect": 8,
+    "longest": 21,
+    "ceiling": 5
+  },
+  {
+    "width": 16,
+    "budget": 512,
+    "selection": 70,
+    "fresh": 211,
+    "per_seed": [
+      51,
+      30,
+      43,
+      47,
+      40
+    ],
+    "perfect": 8,
+    "longest": 21,
+    "ceiling": 5
+  },
+  {
+    "width": 16,
+    "budget": 1024,
+    "selection": 70,
+    "fresh": 211,
+    "per_seed": [
+      51,
+      30,
+      43,
+      47,
+      40
+    ],
+    "perfect": 8,
+    "longest": 21,
+    "ceiling": 5
+  },
+  {
+    "width": 16,
+    "budget": 2048,
+    "selection": 70,
+    "fresh": 211,
+    "per_seed": [
+      51,
+      30,
+      43,
+      47,
+      40
+    ],
+    "perfect": 8,
+    "longest": 21,
+    "ceiling": 5
+  },
+  {
+    "width": 64,
+    "budget": 128,
+    "selection": 67,
+    "fresh": 234,
+    "per_seed": [
+      46,
+      41,
+      48,
+      49,
+      50
+    ],
+    "perfect": 11,
+    "longest": 19,
+    "ceiling": 2
+  },
+  {
+    "width": 64,
+    "budget": 512,
+    "selection": 70,
+    "fresh": 235,
+    "per_seed": [
+      47,
+      42,
+      48,
+      48,
+      50
+    ],
+    "perfect": 11,
+    "longest": 19,
+    "ceiling": 5
+  },
+  {
+    "width": 64,
+    "budget": 1024,
+    "selection": 70,
+    "fresh": 235,
+    "per_seed": [
+      47,
+      42,
+      48,
+      48,
+      50
+    ],
+    "perfect": 11,
+    "longest": 19,
+    "ceiling": 5
+  },
+  {
+    "width": 64,
+    "budget": 2048,
+    "selection": 70,
+    "fresh": 235,
+    "per_seed": [
+      47,
+      42,
+      48,
+      48,
+      50
+    ],
+    "perfect": 11,
+    "longest": 19,
+    "ceiling": 5
+  },
+  {
+    "width": 256,
+    "budget": 128,
+    "selection": 67,
+    "fresh": 236,
+    "per_seed": [
+      46,
+      42,
+      48,
+      49,
+      51
+    ],
+    "perfect": 9,
+    "longest": 16,
+    "ceiling": 2
+  },
+  {
+    "width": 256,
+    "budget": 512,
+    "selection": 70,
+    "fresh": 256,
+    "per_seed": [
+      53,
+      53,
+      48,
+      49,
+      53
+    ],
+    "perfect": 20,
+    "longest": 34,
+    "ceiling": 5
+  },
+  {
+    "width": 256,
+    "budget": 1024,
+    "selection": 70,
+    "fresh": 256,
+    "per_seed": [
+      53,
+      53,
+      48,
+      49,
+      53
+    ],
+    "perfect": 20,
+    "longest": 34,
+    "ceiling": 5
+  },
+  {
+    "width": 256,
+    "budget": 2048,
+    "selection": 70,
+    "fresh": 256,
+    "per_seed": [
+      53,
+      53,
+      48,
+      49,
+      53
+    ],
+    "perfect": 20,
+    "longest": 34,
+    "ceiling": 5
+  },
+  {
+    "width": 1024,
+    "budget": 128,
+    "selection": 67,
+    "fresh": 236,
+    "per_seed": [
+      46,
+      42,
+      48,
+      49,
+      51
+    ],
+    "perfect": 9,
+    "longest": 16,
+    "ceiling": 2
+  },
+  {
+    "width": 1024,
+    "budget": 512,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  },
+  {
+    "width": 1024,
+    "budget": 1024,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  },
+  {
+    "width": 1024,
+    "budget": 2048,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  },
+  {
+    "width": 0,
+    "budget": 128,
+    "selection": 67,
+    "fresh": 236,
+    "per_seed": [
+      46,
+      42,
+      48,
+      49,
+      51
+    ],
+    "perfect": 9,
+    "longest": 16,
+    "ceiling": 2
+  },
+  {
+    "width": 0,
+    "budget": 512,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  },
+  {
+    "width": 0,
+    "budget": 1024,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  },
+  {
+    "width": 0,
+    "budget": 2048,
+    "selection": 70,
+    "fresh": 257,
+    "per_seed": [
+      53,
+      54,
+      48,
+      49,
+      53
+    ],
+    "perfect": 21,
+    "longest": 36,
+    "ceiling": 5
+  }
+]

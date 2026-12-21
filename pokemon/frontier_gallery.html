@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle Frontier • Search log</title>
+<style>
+*{box-sizing:border-box}body{background:#0e302c;color:#fcf7df;font:16px/1.5 system-ui;margin:0 auto;max-width:1100px;padding:24px 14px}
+h1{letter-spacing:-.04em;font-size:clamp(28px,4vw,44px);margin:0}h2{margin:30px 0 8px}
+nav,.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+small,a{color:#99ebc6}img{display:block;width:100%;margin:12px 0 22px}
+select{background:#fcf7df;color:#103c36;border:0;border-radius:4px;padding:7px;font:inherit}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+section{background:#184942;padding:14px}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:3px}th:first-child{text-align:left}h3{margin:0}p{margin:6px 0}
+</style>
+<small>POKÉMON EMERALD  /  GEN III SHOWDOWN  /  EXPLORATORY</small>
+<h1>Battle Frontier search log</h1>
+<nav>PLOT_LINKS <a href="#teams">Tower trios</a> <a href="#archive">Earlier rosters</a></nav>
+<p>Each search uses the same 14 selection games. The 56 fresh games are reserved for comparison. A perfect set means seven wins in a fixed block.</p>
+PLOT_IMAGES
+<h2 id="teams">Tower trios at 2,048 evaluations</h2>
+<div class="tools"><label>Population <select id="widthChoice">WIDTH_CHOICES</select></label>
+<label>Search seed <select id="seedChoice"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<img id="team" alt="Selected trio and seven-game results">
+<p>Stat ranks compare the 209 trained Level 50 specimens. Ties share rank. Each move lists a route to learn it.</p>
+<div id="stats"></div>
+<h2 id="archive">Earlier rosters</h2>
+<label>Study and roster <select id="earlier"></select></label>
+<img id="prior" alt="Earlier team sheet">
+<small>Emerald portraits via PokeAPI. The simulations use scripted players, a fixed specimen per species and synthetic opponents. Individual routes do not certify the cost of an entire team.</small>
+<script>
+const source=TRIAL_DATA;
+const get=id=>document.getElementById(id);
+function refresh(){
+ const r=source.trials.find(t=>t.width===Number(get('widthChoice').value)&&t.seed===Number(get('seedChoice').value));
+ get('team').src='width-'+r.width+'-'+r.seed+'.png';
+ get('stats').replaceChildren(...r.checkpoints.at(-1).team.map(name=>{
+  const section=document.createElement('section'), info=source.details[name];
+  const stats=Object.entries(info.stats).map(([stat,v])=>{
+   const rank=1+Object.values(source.details).filter(other=>other.stats[stat]>v).length;
+   return '<tr><th>'+stat.toUpperCase()+'</th><td>'+v+'</td><td>#'+rank+'</td></tr>';
+  }).join('');
+  section.innerHTML='<h3>'+name+'</h3><small>'+info.types.join(' / ')+'</small><table>'+stats+'</table>';
+  for(const m of info.moves){
+   const p=document.createElement('p');p.textContent=m.name+' · '+source.provenance[name][m.name];section.append(p)
+  }
+  return section;
+ }));
+}
+for(const k of ['widthChoice','seedChoice']) get(k).onchange=refresh;
+refresh();
+const earlier=get('earlier');
+for(const lv of [50,60])for(let i=1;i<=5;i++)earlier.add(new Option('Tower Lv. '+lv+' · Seed '+i,'tower-'+lv+'-'+i));
+for(let i=1;i<=52;i++){const id='T'+String(i).padStart(2,'0');earlier.add(new Option('Dome · '+id,id))}
+earlier.onchange=()=>get('prior').src=earlier.value+'.png';
+earlier.onchange();
+</script></html>

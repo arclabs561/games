@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "selection": 611912,
+    "capped": 0,
+    "ties": 166,
+    "test": 1120
+  },
+  "weather": {
+    "SunnyDay": 901,
+    "RainDance": 1400,
+    "Hail": 2085,
+    "Sandstorm": 1074
+  },
+  "unique_batches": 43728
+}
