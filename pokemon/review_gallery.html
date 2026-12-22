@@ -15,15 +15,18 @@ footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 
 .guide{margin:14px 0;background:#fffdf3;color:#163943;border-radius:6px;padding:14px 18px;line-height:1.5}
 .guide dt{font-weight:750;color:#09614f}.guide dd{margin:2px 0 12px}.guide dd:last-child{margin:0}
 .review{margin:10px 0}.grid{display:block}article{margin-bottom:20px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:10px 20px;align-items:start}
-article>*{grid-column:2}article>.row,article>h3{grid-column:1/-1}article>a[target="_blank"]{grid-column:1;grid-row:3/span 6;position:sticky;top:10px}
+article>*{grid-column:2}article>.row,article>h3{grid-column:1/-1}article>.figure{grid-column:1;grid-row:3/span 6;position:sticky;top:10px}
 article h3,article p,article dl.guide{margin:0}article .badge{display:none}article:target{outline:2px solid #ffe67e}
-@media(max-width:940px){article{display:block}article>a[target="_blank"]{position:static}article h3,article p,article dl.guide{margin:12px 0}}
+@media(max-width:940px){article{display:block}article>.figure{position:static}article h3,article p,article dl.guide{margin:12px 0}}
+.figure{min-width:0;max-width:100%}.figure div{overflow:auto;max-height:67svh;background:#eef4e9;overscroll-behavior:contain}.figure div.zoom img{width:auto;max-width:none}.figure button,.figure a{display:inline-block;min-height:44px;margin:4px 10px 6px 0;padding:10px;font:600 15px system-ui}.figure button[aria-pressed=true]{background:#ffe67e;color:#142f39}
+@media(max-width:940px){.figure div{max-height:none}.figure div.zoom{max-height:60svh}.figure{position:static}.guide{padding:12px}}
 </style></head><body>
 <header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Plot library</h1><div id="stamp"></div></div></header>
 <main>
 <nav><a id="results" href="index.html" hidden>← Final results</a>
 <label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
 <a href="#notes">Review notes</a></nav>
+<p>Enhanced = Evolution (E). Control = Baseline (C). Both evolve teams. Colors vary by figure.</p>
 <details><summary>Last selection scores · one seed only</summary><div id="summary"></div></details>
 <details class="review"><summary>Earlier critiques and methods</summary><section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Review 03 · The winning player label is not a skill rating</b>
 <p>The search chooses whole teams with a script. Ridge predicts their joint score. The battle scripts never update their weights. In the first five seeds only 7 of 5,000 enhanced generation winners faced their first panel with all five scripts.</p>
@@ -43,7 +46,7 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 <small>Study 11 figures in this library show selection only. The audit uses four completed seeds, except the three-seed swap analysis. Earlier studies label their fresh results.</small></section>
 <details class="review"><summary>How were the teams evaluated?</summary>
 <p>Each arm starts with the same 32 teams. Each generation adds 32 challengers. Both arms play the same first 15 opponents with matching side assignments and battle seeds. The best 32 get 31 more games, the best 16 get 62 more and the final eight get 125 more. A win earns one point. Ties and games unresolved at turn 100 earn zero. The initial shuffle settles equal totals.</p>
-<p>The top 32 after ranking supply the next parents. Enhanced evolution can retire up to four older survivors while protecting its winner. Only the final generation winner per arm and seed enters the separate 4,900-game evaluation. We have 20 search seeds planned. Repeated appearances and overlapping windows are dependent.</p>
+<p>The top 32 after ranking supply the next parents. Enhanced evolution can retire up to four older survivors while protecting its winner. Only the final generation winner per arm and seed enters the separate 4,900-game evaluation. <span id="seedCount">We planned 20 search seeds.</span> Repeated appearances and overlapping windows are dependent.</p>
 <p>Both searches use Ridge to screen candidates. Baseline evolution also mutates and crosses parents. In the held-out archive 63 of 64 builds include Latios. The test measures transfer to earlier winners, with no claim about average cartridge trainers.</p></details>
 <details class="review"><summary>Compare earlier windows</summary><p>Each record preserves the last 100 paired generations or the start of a seed, whichever is shorter. Overlapping windows share data.</p><select id="window" aria-label="Earlier paired window"></select><a id="previous" target="_blank">Open comparison plot ↗</a></details>
 </details><div id="plots"></div>
@@ -55,6 +58,7 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 <script>
 const s=JSON.parse(document.getElementById('state').textContent);
 document.getElementById('results').hidden=!s.final;
+if(s.final)document.getElementById('seedCount').textContent='All 20 search seeds finished.';
 const groups=[
 ['training','00 / What was trained, and what was actually compared?',[
 ['M1','Did the catalog handicap Salamence and Metagross?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The approximate opponent script incorrectly penalizes stat-lowering moves even when they could work. This pilot cannot rank species or identify the effect of one move.'],
@@ -69,7 +73,7 @@ const groups=[
 ['S2','How often does a shuffle decide the cut?','funnel.png','Keep','Seeds 1–3','Read across each row. Survivors keep prior wins and receive the next batch. A high bar means the last team in tied the first team out.','This bar hides how many slots actually depended on the shuffle. See R2 for full top ties. We cannot recover how eliminated candidates would have played in later rounds.'],
 ['S7','Which species ever made a winning team?','variety-'+s.step+'.png','Inspect','Cumulative','Each portrait counts champion teams containing that species in any slot. A team contributes three appearances.','Even one early result earns a portrait. The survival counts include retirement and replacement.','variety.json','All species counts'],
 ['S8','Does variety survive to the end?','convergence-'+s.step+'.png','Inspect','Complete seeds','Each seed has two points. Count species across the first 100 champions and across the last 100. Three means the same trio won every time in that window.','The same trio can change order, items, training and players. This measures species variety only.','variety.json','Read the paired counts'],
-['S9','Which mating rule helped its children?','mating-'+s.step+'.png','Inspect','Complete seeds','Each dot compares two siblings against the same opponents. Right of zero favors the preferred child. The random row checks for asymmetry.','Only novel eligible sibling pairs count. Parents and child options differ by rule. This cannot rank the final teams.','variety.json','Inspect paired counts'],
+['S9','Which mating rule helped its children?','mating-'+s.step+'.png','Inspect','Complete seeds','Each dot summarizes all eligible sibling pairs in one seed. Each pair faced the same opponents. Right of zero favors the preferred child. The random row checks for asymmetry.','Only novel eligible sibling pairs count. Parents and child options differ by rule. This cannot rank the final teams.','variety.json','Inspect paired counts'],
 ['S5','What follows each lead?','branches-'+s.step+'.png','Inspect','Cumulative','Read left to right. Each fork gives counts and shares among winners with the preceding picks.','Only the leading branches fit. Repeated champions count again.','winners.html','Explore every branch'],
 ['S6','How often does each popular lead become champion?','leads-'+s.step+'.png','Inspect','Cumulative','The bar counts champion appearances per 100 entries. Purple marks 1 in 64. Rows rank by total champion count.','Teams return across generations. Differences can reflect the two teammates, player or opponents.','choices.html','Lock a species or a build'],
 ['S3','Which build was actually selected?',s.card,'Reference','Snapshot','Use the card to reconstruct a team. The narrow lower strip shows winners on changing panels. Faint lines are individual scores.','The artwork takes most of the space and only one arm gets portraits. Full HP bars show a starting state, never survival. Compare both players and both orders at the top.','winners.html','Browse all selection winners'],
@@ -117,7 +121,14 @@ const section=make("section");section.id=id;section.append(make("h2",name));cons
 for(const [key,title,src,verdict,scope,meaning,limit,link,action] of plots){
  get('jump').add(new Option(key+' · '+title,key));
  const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;const badge=make('span',verdict.toUpperCase());badge.className="badge";row.append(ref,badge);a.append(row,make('h3',title));
- const full=make("a");full.href=src;full.target="_blank";const im=make('img');im.src=src+'?step='+s.step;im.alt=title;im.loading="lazy";full.append(im);a.append(full,make("p",meaning));
+ const fig=make("div");fig.className="figure";
+ const zoom=make("button","Zoom & pan"),full=make("a","Open PNG ↗"),pane=make("div"),im=make("img");
+ full.href=src;full.target="_blank";full.rel="noopener";im.alt=title;im.loading="lazy";
+ pane.tabIndex=0;pane.setAttribute("aria-label",key+" plot. Zoom to scroll in both directions.");
+ zoom.setAttribute("aria-pressed","false");
+ zoom.onclick=()=>{const big=pane.classList.toggle("zoom");zoom.setAttribute("aria-pressed",String(big));zoom.textContent=big?"Fit plot":"Zoom & pan";pane.scrollTo(0,0)};
+ im.onload=()=>{im.width=im.naturalWidth;im.height=im.naturalHeight};
+ im.src=src+'?step='+s.step;pane.append(im);fig.append(zoom,full,pane);a.append(fig,make("p",meaning));
  const guide=s.guides[key],legend=make('dl');legend.className='guide';
  for(const [field,label] of [['axes','Axes & units'],['marks','Legend'],['sample','Sample'],['method','Method']]){
   legend.append(make('dt',label),make('dd',guide[field]))

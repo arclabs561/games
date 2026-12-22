@@ -39,6 +39,10 @@ def test_all_validation_points_and_panel_weights():
     if not (base / "scale-run/results.json").exists():
         pytest.skip("P11 incomplete")
     d = report(base, Path("/tmp/frontier-pret"))
+    assert sum(n for _, n, _ in d["trios"]) == 40000
+    assert sum(f for _, _, f in d["trios"]) == 40
+    assert len(d["catalog"]) == 209
+    assert d["trios"][0] == (("Latios", "Metagross", "Shedinja"), 15845, 17)
     assert len(d["matchups"]) == 28
     assert sum(r["draws"] for r in d["matchups"]) == 4900
     totals = np.sum([r["split"] for r in d["matchups"]], axis=0)

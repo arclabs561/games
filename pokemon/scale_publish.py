@@ -12,6 +12,7 @@ import matplotlib.style
 
 from pokemon import (
     dome_figures,
+    gallery_login,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -376,6 +377,7 @@ def publish(base, root, rebuild=False, limit=None):
     )
     write(out / f"source-{step}.json", receipt)
     write(out / "source.json", receipt)
+    gallery_login.sync(base)
 
 
 if __name__ == "__main__":

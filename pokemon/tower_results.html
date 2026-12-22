@@ -831,6 +831,17 @@
           letter-spacing: 0;
         }
       }
+
+      #finder table{table-layout:fixed;width:100%}#finder td,#finder th{overflow-wrap:anywhere;font-size:13px;padding:6px 2px}#finder :is(td,th):nth-child(2){width:43%;text-align:left}#finder :is(td,th):first-child{width:14%}
+      .fold {margin:14px 0; background:var(--paper); padding:12px; border:1px solid var(--line); border-radius:8px}
+      .fold>summary {min-height:36px; padding:6px 0; font-weight:700}
+      .matrix {display:grid; grid-template-columns: 36px repeat(3,minmax(0,1fr));gap:4px; align-items:center;text-align:center;font:700 14px var(--mono)}
+      .matrix span {position:relative; padding:5px 0; background:linear-gradient(90deg,#f0edf6 49.5%,#829592 49.5% 50.5%,#e2f2e9 50.5%)}
+      .matrix i {position:absolute;bottom:0;height:4px}
+      .matrix small {font:600 13px system-ui}
+      .matrix strong {padding-top:9px}
+      #robust h2 {margin-bottom:6px}
+      @media(max-width:580px){.svgbox text{font-size:22px}.matrix{font-size:13px;gap:3px}.fold{padding:9px}.fold section{margin:10px 0}.fold .panel,.fold .chart{padding:8px}}
     </style>
   </head>
   <body>
@@ -840,9 +851,9 @@
           <span class="ball"></span>EMERALD / BATTLE TOWER
         </div>
         <nav>
-          <a href="#result">Results</a><a href="#matchups">Opponents</a
+          <a href="#result">Results</a><a href="#losses">Opponents</a
           ><a href="#search">Diversity</a
-          ><a href="plots.html">All plots & notes ↗</a>
+          ><a href="plots.html">Library ↗</a>
         </nav>
       </div>
     </header>
@@ -888,6 +899,27 @@
           </details>
         </aside>
       </section>
+      <section class="panel" id="robust">
+        <div class="kicker">01 / Player and specimen sensitivity</div>
+        <h2 id="flipTitle"></h2>
+        <p class="small">Each row tracks the same two teams. Numbers show the win-rate gap in percentage points. Every cell runs from −<b id="leftEnd"></b> to +<b id="rightEnd"></b> with zero at center.</p>
+        <div class="keys"><b class="base">← Control leads</b><b class="evo">Enhanced leads →</b></div>
+        <div id="matrix" class="matrix"></div>
+        <p class="small">Chosen uses each team’s own script. Damage gives both teams the same attack heuristic. New IVs averages five redraws with retraining and the chosen script. Each test uses 4,900 games per team per seed and draw.</p>
+        <details><summary>What changes inside the player and genome?</summary>
+        <p>Each Level 50 team has a lead, two ordered reserves and one script. Each slot specifies species, training recipe, item and an optional fourth move. Nature, ability, IVs and the first three moves come from one specimen per species during selection.</p>
+        <p>Power scores moves by strength, typing and accuracy. Damage adds estimated stats and battle conditions. The three tactical scripts can switch, heal or set up. They differ in how much danger they tolerate. All five share special rules for Transform, Spore, Counter and Mirror Coat.</p>
+        <p>Search selects the whole team and script together. A fitted linear model screens proposals using earlier first-round wins. Battle decisions stay scripted. A change of leader under Damage shows sensitivity to the controller. It cannot identify the best script independently of team composition.</p></details>
+      </section>
+      <details class="fold" id="finder"><summary>Find a trio · Who won selection most often?</summary>
+        <p>Enter up to three species, separated by commas. Order, builds and script are pooled. Rank counts generation wins across both searches. Repeated champions count again. The last column counts the 40 finalists that reached validation.</p>
+        <label for="speciesQuery">Species</label>
+        <input id="speciesQuery" type="search" placeholder="Salamence, Metagross" style="font-size:16px;max-width:100%;padding:10px">
+        <p id="found" role="status"></p>
+        <table><thead><tr><th>Rank</th><th>Trio</th><th>Wins</th><th>Finalists</th></tr></thead><tbody id="trioRows"></tbody></table>
+        <p class="small">Dragonite and Tyranitar normally evolve at level 55 and are outside this solo Emerald level 50 catalog. An absent team has no performance rank. For a separate test of Salamence and Metagross moves, see <a href="plots.html#M1">the matched moveset experiment</a>.</p>
+      </details>
+      <details class="fold"><summary>Inspect all 40 finalists, moves and exact scores</summary>
       <section id="pairs" class="split">
         <div class="chart">
           <div class="kicker">01 / Paired results</div>
@@ -984,8 +1016,9 @@
         </div>
         <div class="svgbox" id="scatter"></div>
       </section>
+      </details>
       <section class="panel" id="losses">
-        <div class="kicker">Matched outcomes / Selected scripts</div>
+        <div class="kicker">02 / Opponent impact · Selected scripts</div>
         <h2>Which opponents swung the result?</h2>
         <p id="breakdown"></p>
         <div id="balance"></div>
@@ -1011,6 +1044,7 @@
           </table>
         </details>
       </section>
+      <details class="fold"><summary>Compare all 28 opposing trios</summary>
       <section id="matchups" class="panel">
         <div class="kicker">03 / Opponent breakdown</div>
         <h2 id="matchTitle"></h2>
@@ -1047,8 +1081,9 @@
           </p>
         </details>
       </section>
+      </details>
       <section id="search" class="panel">
-        <div class="kicker">04 / Search history · Selection only</div>
+        <div class="kicker">03 / Search history · Selection only</div>
         <h2>When did the parent pool lose variety?</h2>
         <p>
           Each generation starts with 64 entries. After the race, 32 are kept.
@@ -1542,7 +1577,7 @@
         const X = (x) => 284 + 43 * x,
           Y = (y) => 150 - 24 * y;
         let svg =
-          '<svg viewBox="0 0 550 335" role="img" aria-label="Paired gaps by seed in selection and validation"><text x="15" y="16">Validation gap (points)</text><rect x="69" y="30" width="215" height="120" fill="#ffedb9"/><rect x="284" y="150" width="215" height="120" fill="#ffedb9"/>';
+          '<svg viewBox="0 0 550 335" role="img" aria-label="Paired gaps by seed in selection and validation"><text x="15" y="21">Validation gap (points)</text><rect x="69" y="30" width="215" height="120" fill="#ffedb9"/><rect x="284" y="150" width="215" height="120" fill="#ffedb9"/>';
         for (const t of [-5, -2.5, 0, 2.5, 5]) {
           const color = t === 0 ? "#233e49" : "#cad6ca";
           svg +=
@@ -1585,9 +1620,9 @@
           '" cy="' +
           Y(p.y) +
           '" r="9" fill="none" stroke="#985100" stroke-width="2"/><text x="' +
-          (X(p.x) + 14) +
+          (X(p.x) + (p.x > 2 ? -14 : 14)) +
           '" y="' +
-          (Y(p.y) + 5) +
+          (Y(p.y) + 5) + '" text-anchor="' + (p.x > 2 ? "end" : "start") +
           '">Seed ' +
           p.s +
           '</text><text x="284" y="322" text-anchor="middle">Selection gap (points)</text></svg>';
@@ -1752,7 +1787,7 @@
             let chart =
               '<svg viewBox="0 0 540 302" role="img" aria-label="' +
               labels[k] +
-              ' median variety by generation"><text x="10" y="17">Distinct trios</text>';
+              ' median variety by generation"><text x="10" y="20">Distinct trios</text>';
             for (let i = 0; i <= high; i += 10)
               chart +=
                 '<path d="M42 ' +
@@ -1791,7 +1826,7 @@
             el.insertAdjacentHTML(
               "beforeend",
               chart +
-                '<text x="275" y="292" text-anchor="middle">Generation · log scale</text></svg>',
+                '<text x="275" y="296" text-anchor="middle">Generation · log scale</text></svg>',
             );
             const g = tag("div", undefined, "line");
             g.append(
@@ -1827,6 +1862,50 @@
         expanded = !expanded;
         opponents();
       };
+      function robustness() {
+        const modes = ["selected","damage","iv"];
+        const rows = R.seeds.map((_,i)=>modes.map(m=>delta(i,m)));
+        const flips = rows.filter(([a,b])=>a*b<0).length;
+        $("flipTitle").textContent = "Changing the player flips the lead in " + flips + " of " + K + " runs";
+        const max = Math.ceil(Math.max(1,...rows.flat().map(Math.abs)));
+        $("leftEnd").textContent = $("rightEnd").textContent = max;
+        const grid = $("matrix");
+        for (const title of ["Seed","Chosen","Damage","New IVs"]) grid.append(tag("small",title));
+        rows.forEach((values,i)=>{
+          grid.append(tag("small",String(R.seeds[i])));
+          for(const v of values){
+            const cell=tag("span",sign(v,2),v<0?"base":v>0?"evo":"");
+            const bar=tag("i");
+            bar.style.width=Math.abs(v)*50/max+"%";
+            bar.style.left=(50+Math.min(v,0)*50/max)+"%";
+            bar.style.background="currentColor";
+            cell.append(bar);
+            grid.append(cell);
+          }
+        });
+        grid.append(tag("small","Avg"));
+        modes.forEach((m,j)=>{
+          const mean=sum(rows.map(r=>r[j]))/K;
+          grid.append(tag("strong",sign(mean,2),mean<0?"base":"evo"));
+        });
+      }
+      function findTeams(){
+        const query = [...new Set($("speciesQuery").value.toLowerCase().split(",").map(x=>x.trim()).filter(Boolean))];
+        const unknown = query.filter(q=>!D.catalog.some(name=>name.toLowerCase().startsWith(q)));
+        const hits = D.trios.filter(([names])=>query.every(q=>names.some(n=>n.toLowerCase().startsWith(q))));
+        $("found").textContent = unknown.length ? "Outside this catalog or misspelled · "+unknown.join(", ") :
+          hits.length ? hits.length+" of "+D.trios.length+" winning trios match. Wins count 40,000 races, not individual battles." : "No matching generation winner. Entry counts are a separate measure.";
+        $("trioRows").replaceChildren();
+        for(const [names,n,f] of hits){
+          const row=tag("tr");
+          row.append(tag("td",1+D.trios.findIndex(t=>t[1]===n)),tag("td",names.join(" · ")),tag("td",fmt(n)),tag("td",f));
+          $("trioRows").append(row);
+        }
+      }
+      $("speciesQuery").oninput=findTeams;
+      if (D.trios) findTeams();
+      else $("finder").hidden=true;
+      robustness();
       chart();
       curves();
       if (

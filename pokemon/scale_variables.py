@@ -266,7 +266,8 @@ def draw(data):
             x = 548 + j * 205
             page.rect(x, y - 5, 102, 12, "#bbcecb")
             page.rect(x, y - 5, round(value * 102), 12, COLORS[j])
-            page.text(x + 184, y, f"{value:.1%}", 11, COLORS[j], "right")
+            label = "<100%" if 0.9995 <= value < 1 else f"{value:.1%}"
+            page.text(x + 184, y, label, 11, COLORS[j], "right")
     page.panel(16, 628, 1168, 203)
     page.pixel(44, 654, "FULL TEAMS", 3, INK)
     observed, possible = data["arms"]["Combined"]["coverage"]["Complete team"]

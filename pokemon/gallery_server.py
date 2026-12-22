@@ -82,7 +82,8 @@ def snapshot(base, receipt):
 
 
 class Gallery:
-    def __init__(self, base):
+    def __init__(self, base, mirror=False):
+        self.mirror = mirror
         self.base = base.resolve()
         self.lock = threading.Lock()
         self.current = None
@@ -92,11 +93,20 @@ class Gallery:
     def get(self):
         with self.lock:
             try:
-                source = self.base / "plot-review/source.json"
+                base = self.base
+                if self.mirror:
+                    version = (base / "current").read_text()
+                    if not re.fullmatch("[a-f0-9]{64}", version):
+                        raise ValueError("Invalid version")
+                    base = base / version
+                source = base / "plot-review/source.json"
                 stat = source.stat()
                 token = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
                 if self.last != token:
-                    self.current = snapshot(self.base, source.read_bytes())
+                    receipt = source.read_bytes()
+                    if self.mirror and digest(receipt) != base.name:
+                        raise ValueError("Wrong publication")
+                    self.current = snapshot(base, receipt)
                     self.last = token
             except (OSError, ValueError, KeyError, TypeError):
                 if self.current is None:
@@ -155,7 +165,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("--port", type=int, default=18472)
+    parser.add_argument("--mirror", action="store_true")
     args = parser.parse_args()
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler(Gallery(args.base))) as server:
+    with ThreadingHTTPServer(
+        ("127.0.0.1", args.port), handler(Gallery(args.base, args.mirror))
+    ) as server:
         print("Serving verified gallery on", server.server_address, flush=True)
         server.serve_forever()

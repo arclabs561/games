@@ -90,8 +90,8 @@
     "method": "A build edit changes EV allocation, item or move option. Partner distance ignores order. The two modal anchors are chosen separately and need not belong to one actual team."
   },
   "N2": {
-    "axes": "Rows compare Latios with another lead. Diverging bars show one-sided win shares among uncapped matched games. Counts label Latios-only, other-only and both-win outcomes.",
-    "marks": "Green extends toward Latios-only wins and orange toward the alternative. Panels counts distinct shared evaluation panels. Capped counts are printed separately.",
+    "axes": "Rows compare Latios with another lead. Diverging bars show one-sided win shares among uncapped matched games. Counts label Latios-only, other-only both-win and neither-win outcomes.",
+    "marks": "Green extends toward Latios-only wins and orange toward the alternative. Panels counts distinct shared first rounds. Uncapped is the denominator for both bars. Capped counts are printed separately.",
     "sample": "Five lead alternatives with the most shared first-round panels in seeds 1–3. Each panel contains 15 opponents and can supply multiple contrasts.",
     "method": "Match the two bench builds, their order and the player. The changed lead can differ in items, moves and EVs. Excluding caps makes the bars conditional on uncapped games. Contrasts are dependent."
   },

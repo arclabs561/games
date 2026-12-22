@@ -201,33 +201,43 @@ def alternatives(data):
     page.panel(18, 124, 1164, 411)
     for x, t in [
         (45, "Other lead"),
-        (264, "Panels"),
-        (395, "Latios only"),
-        (728, "Other only"),
-        (954, "Both"),
-        (1068, "Capped"),
+        (235, "Panels"),
+        (339, "Uncapped"),
+        (488, "Latios only"),
+        (713, "Other only"),
+        (891, "Both"),
+        (976, "Neither"),
+        (1081, "Capped"),
     ]:
-        page.text(x, 172, t, 11)
+        page.text(x, 160, t, 10)
+    for x, t in [(468, "100%"), (565, "50%"), (662, "0"), (759, "50%"), (856, "100%")]:
+        page.text(x, 193, t, 9, INK, "center")
+        page.rect(x, 210, 1, 310, "#c7d8d0")
     for i, r in enumerate(options):
-        both, a, b, _, caps, _ = r["counts"]
-        y = 227 + i * 63
+        both, a, b, neither, caps, _ = r["counts"]
+        y = 232 + i * 63
         if r["b"] == "Latios":
             a, b = b, a
-        page.text(45, y, r["b"] if r["a"] == "Latios" else r["a"], 12)
-        page.text(287, y, r["panels"], 12, INK, "center")
+        page.text(45, y, r["b"] if r["a"] == "Latios" else r["a"], 11)
         exposure = sum(r["counts"][:4])
-        scale = 370 / max(1, exposure)
-        page.rect(648, y - 18, 2, 36, INK)
-        page.rect(647 - round(a * scale), y - 10, round(a * scale), 20, GREEN)
-        page.rect(651, y - 10, round(b * scale), 20, ORANGE)
-        page.text(635 - round(a * scale), y, a, 11, GREEN, "right")
-        page.text(663 + round(b * scale), y, b, 11, ORANGE)
-        page.text(970, y, both, 11, INK, "center")
-        page.text(1100, y, caps, 11, INK, "center")
+        for x, count in [
+            (267, r["panels"]),
+            (385, exposure),
+            (911, both),
+            (1007, neither),
+            (1114, caps),
+        ]:
+            page.text(x, y, count, 10, INK, "center")
+        scale = 194 / max(1, exposure)
+        page.rect(662, y - 18, 2, 36, INK)
+        page.rect(662 - round(a * scale), y - 10, round(a * scale), 20, GREEN)
+        page.rect(664, y - 10, round(b * scale), 20, ORANGE)
+        page.text(648 - round(a * scale), y, a, 10, GREEN, "right")
+        page.text(678 + round(b * scale), y, b, 10, ORANGE)
     page.text(
         26,
         580,
-        "Bars show shares of uncapped comparisons. Labels count wins. Both means both lineups won.",
+        "Bars divide one-sided wins by uncapped comparisons. Numbers are counts.",
         11,
         CREAM,
     )

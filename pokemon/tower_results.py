@@ -79,7 +79,14 @@ def report(base, root):
     opponents = load("manifest.json")["config"]["pool"]["test"]
     finalists = load("finalists.json")
     verify(finalists == result["finalists"], "Roster changed")
-    journal = [r for r in read_winners(run, 20000) if r["generation"] == 1000]
+    winners = read_winners(run, 20000)
+    journal = [r for r in winners if r["generation"] == 1000]
+
+    def trio(r):
+        return tuple(sorted(g[0] for g in r["champion"][:3]))
+
+    counts = Counter(map(trio, winners))
+    frozen = Counter(map(trio, journal))
     verify(
         [r["champion"] for r in journal] == [team for pair in finalists for team in pair],
         "Wrong champion",
@@ -122,6 +129,8 @@ def report(base, root):
     ]
     return dict(
         results=result,
+        trios=[(names, n, frozen[names]) for names, n in counts.most_common()],
+        catalog=box.names,
         matchups=matchups,
         builds=builds,
         selection=[r["wins"] for r in journal],
