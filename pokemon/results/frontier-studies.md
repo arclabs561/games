@@ -23,6 +23,7 @@ answers the project questions.
 | [12](../../experiments/plans/P12.md) | Does guided admission beat ordinary evolution and random search? | Planned, [sampler](../p12_sampling.py) and [runner](../p12_run.py) |
 | [13](../../experiments/plans/P13.md) | Does breadth compensate for fewer generations? | Planned, [width driver](../p13_width.py) |
 | [14](../../experiments/plans/P14.md) | Did the move pool handicap Salamence and Metagross? | [Mechanics audit](p14.md), [paired results](p14.json) |
+| [15](../../experiments/plans/P15.md) | Do those moves still help against Emerald's own trainer AI? | [Rematch](p15.md), [seed counts](p15.json) |
 
 The [portable receipts](frontier-receipts.json) record the producing code,
 simulator revision, seed counts and hashes for Studies 9–11. Completed

@@ -1,8 +1,10 @@
 """P15 bookkeeping, checked on counts with known contrasts."""
 
+import json
+
 import pytest
 
-from pokemon.emerald_rematch import OPPONENTS, SEEDS, frozen, summarize
+from pokemon.emerald_rematch import HERE, OPPONENTS, SEEDS, frozen, summarize
 
 
 def rows():
@@ -51,3 +53,26 @@ def test_frozen_teams_differ_only_in_the_lead_moves():
         stock, revised = teams[name], teams[name + " revised"]
         assert stock[1:] == revised[1:]
         assert dict(stock[0], moves=revised[0]["moves"]) == revised[0]
+
+
+def test_committed_receipt_and_table_follow_from_seed_counts():
+    receipt = json.loads((HERE / "results/p15.json").read_bytes())
+    series = receipt["series"]
+    rebuilt = summarize(
+        [
+            dict(seed=s, games=0, caps=0, counts={k: v[i] for k, v in series.items()})
+            for i, s in enumerate(SEEDS)
+        ]
+    )
+    for key in ("moves", "opponents", "streaks"):
+        assert rebuilt[key] == receipt[key]
+    report = (HERE / "results/p15.md").read_text()
+    for opponent, title in (("script", "Script"), ("approximate", "Approximate")):
+        for lead, c in receipt["moves"][opponent].items():
+            low, high = c["interval"]
+            row = (
+                f"| {lead} | {title} | {c['stock']:,} ({c['stock'] / 1400:.1%}) "
+                f"| {c['alternative']:,} ({c['alternative'] / 1400:.1%}) "
+                f"| {100 * c['difference']:+.2f} | {100 * low:+.2f} to {100 * high:+.2f} |"
+            )
+            assert row in report
