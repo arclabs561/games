@@ -12,10 +12,9 @@ import numpy as np
 
 from pokemon.overnight import HERE, atomic, revision
 from pokemon.p12_panel import TowerPanel
-from pokemon.p12_run import Grid, evaluate, pin
+from pokemon.p12_run import Fleet, Grid, evaluate, pin
 from pokemon.p12_sampling import FairBox
 from pokemon.race_store import Store
-from pokemon.scale_bench import Fleet
 
 WIDTHS = {64: 256, 256: 64, 1024: 16, 4096: 4}
 ROUNDS = (16, 32, 64, 128)

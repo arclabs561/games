@@ -6,10 +6,9 @@ import pytest
 
 from pokemon.p12_diagnostics import summarize
 from pokemon.p12_panel import TowerPanel
-from pokemon.p12_run import CAP, Grid, evaluate, rerank, summary
+from pokemon.p12_run import CAP, Fleet, Grid, evaluate, rerank, summary
 from pokemon.p12_sampling import FairBox
 from pokemon.p12_search import ARMS, Population, race
-from pokemon.scale_bench import Fleet
 
 ROOT = Path("/tmp/frontier-pret")
 SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")

@@ -4,18 +4,21 @@ import argparse
 import hashlib
 import random
 import signal
+import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 
 import numpy as np
 
-from pokemon.overnight import HERE, ask, atomic, revision
+from pokemon.overnight import HERE, SHOWDOWN_COMMIT, ask, atomic, revision
 from pokemon.p12_panel import TowerPanel
 from pokemon.p12_sampling import FairBox
 from pokemon.p12_search import ARMS, ROUNDS, Population, race
 from pokemon.race_store import Store
-from pokemon.scale_bench import Fleet
+from pokemon.scale_bench import Fleet as ArchiveFleet
+from pokemon.scale_bench import player
 from pokemon.scale_run import source
 
 CAP = 1320960
@@ -24,11 +27,46 @@ CAP = 1320960
 def pin():
     paths = [
         *HERE.glob("p12_*.py"),
+        HERE / "p12_worker.js",
         HERE / "tower_catalog.py",
         HERE / "emerald_pool.py",
         HERE.parent / "experiments/plans/P12.md",
     ]
     return source() | {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+class Fleet(ArchiveFleet):
+    """Keep the paired simulator protocol but launch the zero-PP-Up worker."""
+
+    def __init__(self, sim, box, opponents, n, stack):
+        if revision(sim) != SHOWDOWN_COMMIT or not 1 <= n <= 16:
+            raise ValueError("Simulator or worker count")
+        self.box = box
+        self.n = n
+        self.checked = set()
+        self.procs = [
+            stack.enter_context(
+                subprocess.Popen(
+                    ["node", str(HERE / "p12_worker.js"), str(sim.resolve()), "--p10"],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    text=True,
+                )
+            )
+            for _ in range(n)
+        ]
+        self.threads = stack.enter_context(ThreadPoolExecutor(n))
+        stack.callback(self.abort_workers)
+        self.check(opponents, -1)
+        roster = [player(box, t) for t in opponents]
+
+        def init(proc):
+            if ask(proc, dict(expanded=box.stock)) != 209 or ask(
+                proc, dict(opponents=roster)
+            ) != len(roster):
+                raise RuntimeError("Worker initialization failed")
+
+        list(self.threads.map(init, self.procs))
 
 
 class Grid:
