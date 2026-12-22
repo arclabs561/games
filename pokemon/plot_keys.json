@@ -1,0 +1,170 @@
+{
+  "M1": {
+    "axes": "Horizontal bars run from 0 to 100% wins on fresh late-Tower encounters. Each row is one complete moveset on the named lead.",
+    "marks": "Purple is the original moveset. Green is the revised moveset. Printed intervals describe revised minus original win rate in percentage points.",
+    "sample": "1,400 matched encounters per team, grouped into 20 panels of 70. The separate streak summary uses 20 starts per team.",
+    "method": "Only the lead moves change. Alternatives were selected on 128 separate screening encounters. The 95% percentile intervals resample 20 paired panels 10,000 times. Opponent decisions are approximate."
+  },
+  "T1": {
+    "axes": "Spokes are HP, Attack, Defense, Special Attack, Special Defense and Speed. Distance from the center is a fraction of that spoke's ceiling.",
+    "marks": "Green polygons show stats, purple IVs and orange EVs. Raw values appear beside spokes. Stats use separate catalog maxima, IVs use 31 and EVs use 252.",
+    "sample": "Three members of the current enhanced selection champion. Stat ceilings cover 209 fixed specimens and eight training goals.",
+    "method": "Level-50 stats are calculated from the recorded specimen and EV allocation before battle effects. Polygon area has no strength interpretation. No uncertainty interval is estimated."
+  },
+  "T2": {
+    "axes": "Spokes are HP, Attack, Defense, Special Attack, Special Defense and Speed. Radial distance uses the same ceilings as T1.",
+    "marks": "Green polygons show stats, purple IVs and orange EVs. Spoke labels give raw values. A zero EV places that point at the center.",
+    "sample": "Three members of the current baseline selection champion. Stat ceilings cover 209 fixed specimens and eight training goals.",
+    "method": "Level-50 stats are calculated from the fixed IVs, nature and training. Item, ability and field effects are excluded. Compare the same spoke between builds, never total polygon area."
+  },
+  "T3": {
+    "axes": "Each row is a selected team member. Its stacked bar spans the 612 distinct late-Tower template and IV combinations in the reference catalog.",
+    "marks": "Green means the player's unmodified Speed is greater, purple means equal, and orange means lower. Printed counts follow that color order.",
+    "sample": "Both three-member champions at the displayed checkpoint, compared with 612 reference combinations.",
+    "method": "Each reference combination receives equal weight. Actual encounter odds differ. Priority, paralysis, weather, items and other battle effects are excluded."
+  },
+  "T4": {
+    "axes": "Rows group champion appearances by whether their exact ordered roster faced one script, two to four scripts, or all five scripts in that generation's first round.",
+    "marks": "Orange bars indicate one script, purple two to four, and green all five. Separate panels show enhanced and baseline searches.",
+    "sample": "5,000 champion appearances per search from seeds 1–5. Each matching first round has 15 shared opponents.",
+    "method": "The audit matches species order, moves, items and EVs while varying the script. Percentages divide by 5,000 winners. These selected comparisons measure exposure, with no causal skill estimate."
+  },
+  "S1": {
+    "axes": "Horizontal position is generation in the displayed seed. Vertical axes show enhanced-minus-baseline wins out of 233, distinct unordered trios among 64 entrants, and capped games out of 3,944.",
+    "marks": "Positive green bars favor enhanced selection. Negative orange bars favor baseline. Green solid and orange dashed lines show enhanced and baseline respectively. Left labels separately give survivors and champion caps.",
+    "sample": "At most the latest 100 paired generations within one seed. Each generation evaluates both searches on shared opponents and battle seeds.",
+    "method": "The first panel compares selected maxima on changing panels. The other panels count actual entrants and capped battles. No validation performance or uncertainty interval is shown."
+  },
+  "S2": {
+    "axes": "Rows are elimination stages, with entrant counts, new games and cumulative games. Bar length is the percentage of races with a tie across that stage's cutoff.",
+    "marks": "Green bars show enhanced evolution and orange bars baseline. A cutoff tie means the final included candidate and first excluded candidate have equal cumulative wins.",
+    "sample": "3,000 races per search from seeds 1–3. Stages keep 32 of 64, 16 of 32, 8 of 16, then one champion of eight.",
+    "method": "A single initial shuffle breaks all score ties. Candidates add 15, 31, 62 and 125 games at successive stages. The chart does not count every entrant affected by each tie."
+  },
+  "S3": {
+    "axes": "Cards list each member's moves, item, ability, nature, IVs, EVs and stats. The lower trace uses generation horizontally and selected wins out of 233 vertically.",
+    "marks": "The three portraits describe the enhanced winner. Green and orange traces compare enhanced and baseline selection. Faint traces are individual generations and bold traces are trailing 15-generation means.",
+    "sample": "One current enhanced team card plus the displayed seed's selection history.",
+    "method": "The HP bars show initial full HP. They do not encode battle survival. Each plotted winner was selected using the same opponents that supplied its score."
+  },
+  "S4": {
+    "axes": "Horizontal position is completed paired generation. The three vertical scales are battles per second, decisions per battle and percentage of battles reaching 100 turns.",
+    "marks": "The speed line is green, length purple. Cap lines are green for enhanced and orange for baseline. Dashed vertical lines mark seed boundaries.",
+    "sample": "First 1,400 paired generations, totaling 11,043,200 selection battles. Each point aggregates up to 100 paired generations.",
+    "method": "Timing comes from run logs. Decision counts include replacement choices. Capped games score as non-wins. Correlated timing and cap changes do not establish causation."
+  },
+  "S5": {
+    "axes": "Columns follow lead, second slot and third slot. Each path represents an ordered species prefix.",
+    "marks": "Sprites name species. Green bars and printed fractions show the share of champions continuing along a branch, conditional on the prefix to its left. Other-pick labels count omitted branches.",
+    "sample": "Both searches' generation champions through the displayed checkpoint. The figure shows three leads and at most two children per branch.",
+    "method": "Repeated winners count repeatedly. The ranking uses champion appearances. Branch shares are descriptive frequencies, with no battle win probability or confidence interval."
+  },
+  "S6": {
+    "axes": "Rows are the eight lead builds with most champion appearances. Horizontal bars show champions per 100 first-round entries, on the printed common scale.",
+    "marks": "Green bars give the observed selection rate. Purple vertical marks show the overall mean of one champion per 64 entries, or 1.56 per 100. Right labels give champion and entry counts.",
+    "sample": "Both searches through the displayed checkpoint. Returning teams contribute another entry each generation.",
+    "method": "Equivalent training recipes are merged when the realized moves and EVs match. Rows rank by champion count while bar length measures rate. Teammates, script and selection context remain confounded."
+  },
+  "S7": {
+    "axes": "Cards are ranked by total appearances on champion teams in any of the three slots. There is no spatial numerical axis.",
+    "marks": "Each sprite names a species. E and C give enhanced and control counts. The green bar is the fraction of all champion teams containing that species.",
+    "sample": "Every generation champion from both searches through the displayed checkpoint. Each team contributes three species appearances.",
+    "method": "The header counts species ever entering, retained as parents and selected as champions. Retention includes retirement replacement. One appearance earns a card, so seed support matters."
+  },
+  "S8": {
+    "axes": "Horizontal position is the search seed. Vertical position is the number of distinct species appearing across 100 champion teams, in any slot.",
+    "marks": "Green circles count the first 100 generations. Purple squares count the final 100. Lines connect the two windows from the same seed.",
+    "sample": "All complete 1,000-generation seeds, separately for enhanced and baseline searches.",
+    "method": "A value of three means every champion in that window used the same species trio. Order, items, training and scripts may still vary. No interval or strength estimate is shown."
+  },
+  "S9": {
+    "axes": "Rows are mating rules. Horizontal position is preferred-child minus random-sibling win rate in percentage points. Right of zero favors the preferred child.",
+    "marks": "Purple dots give one difference per completed seed. Vertical offsets only separate dots. Green diamonds pool all pairs. Seeds + counts seeds with a positive difference.",
+    "sample": "Eligible matched sibling pairs from completed seeds. Each sibling faces the same 15 first-round opponents, holding primary parent, slot and player fixed.",
+    "method": "Divide the difference in wins by 15 times the pair count. Pooling weights pairs equally. Eligibility, shared ancestry and different parent populations prevent a causal ranking of mating rules. No confidence interval is shown."
+  },
+  "N1": {
+    "axes": "Rows count build edits or teammate-species substitutions from separate modal anchors. Horizontal bar length is observed distinct choices divided by possible choices at that distance.",
+    "marks": "Green shows build edits and orange partner swaps. Observed/possible counts describe distinct coverage. Entries count repeated evaluated appearances.",
+    "sample": "Enhanced search, seeds 1–3, holding Metagross fixed. The interactive explorer includes the other catalog species and both searches.",
+    "method": "A build edit changes EV allocation, item or move option. Partner distance ignores order. The two modal anchors are chosen separately and need not belong to one actual team."
+  },
+  "N2": {
+    "axes": "Rows compare Latios with another lead. Diverging bars show one-sided win shares among uncapped matched games. Counts label Latios-only, other-only and both-win outcomes.",
+    "marks": "Green extends toward Latios-only wins and orange toward the alternative. Panels counts distinct shared evaluation panels. Capped counts are printed separately.",
+    "sample": "Five lead alternatives with the most shared first-round panels in seeds 1–3. Each panel contains 15 opponents and can supply multiple contrasts.",
+    "method": "Match the two bench builds, their order and the player. The changed lead can differ in items, moves and EVs. Excluding caps makes the bars conditional on uncapped games. Contrasts are dependent."
+  },
+  "E1": {
+    "axes": "Horizontal axes use completed paired generations, with a logarithmic axis for the species panel. Coverage axes are percentages. Novelty is new ordered trios per 100 entries over 25 generations.",
+    "marks": "Purple is combined coverage, green enhanced and orange baseline. The frequency panel instead shows each search's fraction of teams containing the named species.",
+    "sample": "Actual first-round entrants through the displayed checkpoint, 64 per search per generation.",
+    "method": "Unique ordered trios divide by 8,998,704, unordered trios by 1,499,784, pairs by 21,736 and species by 209. Frequency includes repeat entrants. First sightings receive full coverage credit."
+  },
+  "E2": {
+    "axes": "Rows are catalog variables. Horizontal bar length is distinct species-option combinations observed divided by the eligible combinations for that row.",
+    "marks": "Purple bars combine both searches, green shows enhanced and orange baseline. Counts beside the row give observed and possible values.",
+    "sample": "Evaluated first-round entrants through the displayed checkpoint. The catalog fixes one nature, ability and IV specimen per species.",
+    "method": "Build-by-EV rows merge goals producing identical allocations. Complete teams also encode order and player. Marginal coverage does not establish adequate exploration of the full joint space."
+  },
+  "E3": {
+    "axes": "Horizontal position is completed paired generation on a logarithmic scale. Vertical position is percentage of eligible species-option combinations seen at least once.",
+    "marks": "Purple solid is combined, green dashed enhanced, and orange dotted baseline. Panels separately track position, item, move option, training, player and member build.",
+    "sample": "All evaluated first-round entrants up to each plotted generation.",
+    "method": "Cumulative distinct counts use the fixed catalog denominator for each panel. Each sighting counts once, regardless of its repetitions or quality. The plot contains no uncertainty estimate."
+  },
+  "E4": {
+    "axes": "Each row names one option. Horizontal bar length is that option's share of the population specified by its panel.",
+    "marks": "Green is enhanced evolution and orange baseline. Mating preference and mutation-rate panels contain enhanced survivors only.",
+    "sample": "Cumulative evaluated entries through the displayed checkpoint. Item, training and move panels count member slots. Player counts teams. Heritable traits count retained enhanced teams.",
+    "method": "Returning parents contribute repeatedly. Stock means no TM override, even when a stock move equals a named TM. Mutation rate controls extra mutation after mating and is not an overall mutation frequency."
+  },
+  "P1": {
+    "axes": "Horizontal groups are 12, 14 and 16 workers. Vertical position is end-to-end battles per second, starting at zero.",
+    "marks": "Purple is fixed partitions, green a queue of about 16 games and orange a queue of about 32. Bars show medians and dark dots the three measured passes.",
+    "sample": "Three timing passes per worker and scheduling combination, each processing 3,944 identical seeded battles after warmup.",
+    "method": "Returned battle records were compared for agreement. Worker-count order was fixed, so host-load drift can affect close differences. This benchmark does not estimate live optimization quality."
+  },
+  "H1": {
+    "axes": "Horizontal position is candidate evaluations per search. Left vertical scale is mean selection wins out of 14, right mean fresh wins out of 56.",
+    "marks": "Green, blue, orange and purple identify widths 16, 64, 256 and 1,024. Gray is random search. The bottom table gives means, seed ranges and perfect seven-game blocks.",
+    "sample": "Five paired search seeds per method in Study 6, up to 2,048 evaluations each. Fresh scores use 56 common encounters.",
+    "method": "Freeze selections at fixed budgets. The final width-1,024 minus width-16 interval resamples paired seeds and common seven-game blocks 10,000 times. Overlapping width-1,024 and random lines selected identical teams."
+  },
+  "H2": {
+    "axes": "Rows cross initial versus selected rosters with initial versus selected players. Horizontal extent measures wins out of 56 fresh battles. Columns compare level 50 and level 60 formats.",
+    "marks": "Dark dots are individual search seeds. Bars show their means. Colors distinguish the four roster/player conditions.",
+    "sample": "Five paired search seeds per level, evaluated on the same 56 fresh games within that level.",
+    "method": "Swap the player on frozen rosters to separate deployment from roster selection. Printed paired intervals concern the combined change. Perfect sets are seven-game blocks, not uninterrupted challenge streaks."
+  },
+  "H3": {
+    "axes": "Top horizontal axis is generation and vertical axis selection wins out of 48. Lower left ranks roster swaps by change in wins. Lower right shows fresh wins out of 96.",
+    "marks": "Green identifies evolution and blue random search. Points mark new rosters, stair steps the running maximum. Negative swap bars are orange and positive bars green.",
+    "sample": "Study 3, four shared founders and four new rosters per method per generation for six generations. Finalists face 48 fresh opposing trios twice each.",
+    "method": "The fresh interval resamples opposing trios jointly with both outcomes. There is one evolutionary trajectory. A rising running maximum is guaranteed by construction and does not establish general improvement."
+  },
+  "H4": {
+    "axes": "Heatmap columns identify 48 fresh opposing trios. Rows separate evolved and random teams under two registration orders. Lower panels show pick counts and battle duration.",
+    "marks": "Green heatmap cells are wins and pale cells losses or draws. Pick bars count selection of each member. Duration bars count battles with that many move-request turns.",
+    "sample": "Each finalist plays all 48 trios in both registration orders, giving 96 battles. The duration panel uses 2,784 pilot battles.",
+    "method": "Aligned columns preserve opponent pairing. Pick rates measure usage conditional on the chosen roster and scouting policy. Forced replacements are excluded from duration counts. No causal member value is estimated."
+  },
+  "H5": {
+    "axes": "Upper rows compare recorded opening attacks with stronger predicted alternatives in HP damage. Lower horizontal bars measure held-out mean absolute prediction error in wins out of 24.",
+    "marks": "Blue names the chosen attack and green the stronger alternative. Lower bars compare the constant mean, Extra Trees and Ridge models. Shorter prediction-error bars are better.",
+    "sample": "Opening audit flags 379 of 5,568 choices. Regression uses 79 distinct ordered entries in 73 species-trio groups over five folds.",
+    "method": "Damage comparisons hold priority and accuracy fixed and show noncritical ranges. All orders of a trio share a fold. Extra Trees averages five seeds. Damage utility and model prediction error are separate questions."
+  },
+  "H6": {
+    "axes": "Horizontal position is candidate evaluations. Vertical position is mean fresh wins out of 56. Final rows give seed means and ranges.",
+    "marks": "Green is width 16, blue width 64 and orange random search. Portraits show the prespecified seed-1 width-16 roster. The blind single result is printed separately.",
+    "sample": "Study 8 uses seven seeds per preview method. One member is chosen from a trio and fights one opponent. Fresh evaluation has 56 encounters per seed.",
+    "method": "The width-64 minus width-16 interval is paired. The blind result has no scouting and answers a different question. The pictured roster was prespecified rather than selected by fresh performance."
+  },
+  "H7": {
+    "axes": "Horizontal position is candidate evaluations and vertical position mean fresh wins out of 56. Final rows show seed means and ranges.",
+    "marks": "Green is width 16, blue width 64 and orange random search. Portraits show the prespecified seed-1 width-16 six-member roster.",
+    "sample": "Study 7, five search seeds per method, Generation III six-on-six battles with 56 fresh encounters per seed.",
+    "method": "The printed paired interval compares width 64 with width 16. Results apply to this six-on-six task. Different panels and team sizes prevent inference about transfer to three-member Tower play."
+  }
+}

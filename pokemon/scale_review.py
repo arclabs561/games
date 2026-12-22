@@ -260,7 +260,7 @@ def publish(out, text):
     temp.replace(out)
 
 
-def build(base, root, limit=None):
+def build(base, root, limit=None, *, page_name="index.html"):
     run = base / "scale-run"
     out = base / "plot-review"
     pointer = json.loads((run / "checkpoints/latest.json").read_bytes())
@@ -329,10 +329,18 @@ def build(base, root, limit=None):
         .read_text()
         .replace(
             "__STATE__",
-            json.dumps(dict(state, previous=earlier, pressure=pressure)).replace("<", "\\u003c"),
+            json.dumps(
+                dict(
+                    state,
+                    previous=earlier,
+                    pressure=pressure,
+                    guides=json.loads((here / "plot_keys.json").read_bytes()),
+                    final=page_name == "plots.html",
+                )
+            ).replace("<", "\\u003c"),
         )
     )
-    publish(out / "index.html", page)
+    publish(out / page_name, page)
     with (out / "reviews.jsonl").open("a") as stream:
         print(json.dumps(state), file=stream)
     print(state)

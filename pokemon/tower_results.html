@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Emerald Tower · Final results</title>
+    <style>
+      :root {
+        --ink: #142f39;
+        --sub: #49636a;
+        --paper: #fffdf5;
+        --mint: #09735f;
+        --purple: #6242a1;
+        --line: #c9d6cf;
+        --gold: #ffde73;
+        --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font:
+          16px/1.48 system-ui,
+          sans-serif;
+        background: #f1f3e9;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header > div {
+        width: min(1240px, 94%);
+        margin: auto;
+      }
+      header {
+        background: #123943;
+        color: #fffef3;
+        border-bottom: 5px solid var(--gold);
+      }
+      header > div,
+      nav,
+      .line,
+      .tools,
+      .side,
+      .head,
+      .scores,
+      .linkrow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header > div,
+      .line,
+      .head,
+      .side,
+      .scores {
+        justify-content: space-between;
+      }
+      header > div {
+        min-height: 65px;
+      }
+      .brand {
+        font: 900 17px var(--mono);
+        letter-spacing: 1px;
+        display: flex;
+        gap: 13px;
+        align-items: center;
+      }
+      .ball {
+        width: 25px;
+        height: 25px;
+        border: 3px solid #fffef3;
+        position: relative;
+        border-radius: 50%;
+        background: linear-gradient(#ff7160 42%, #123943 42% 59%, #fffef3 59%);
+      }
+      .ball:after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        width: 5px;
+        height: 5px;
+        background: white;
+        border: 2px solid #123943;
+        border-radius: 50%;
+      }
+      a {
+        color: var(--mint);
+        font-weight: 650;
+        text-underline-offset: 3px;
+      }
+      nav {
+        gap: 6px;
+      }
+      nav a {
+        font-size: 14px;
+        text-decoration: none;
+        color: #ebf7ef;
+        padding: 8px 11px;
+      }
+      nav a:hover,
+      nav a[aria-current] {
+        background: #2b555a;
+        color: #ffea9a;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(30px, 3.1vw, 46px);
+        letter-spacing: -1.6px;
+        line-height: 1.12;
+        max-width: 22ch;
+      }
+      h2 {
+        font-size: clamp(22px, 2vw, 30px);
+        line-height: 1.19;
+        letter-spacing: -0.65px;
+      }
+      h3 {
+        font-size: 19px;
+        line-height: 1.3;
+      }
+      .kicker,
+      .tag,
+      th {
+        font: 700 12px/1.45 var(--mono);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .kicker {
+        color: var(--mint);
+        margin-bottom: 9px;
+      }
+      p {
+        max-width: 78ch;
+      }
+      small,
+      .small,
+      summary,
+      footer {
+        font-size: 14px;
+        color: var(--sub);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 660;
+      }
+      p + p,
+      details p,
+      details ul {
+        margin-top: 9px;
+      }
+      details[open] summary {
+        margin-bottom: 8px;
+      }
+      details {
+        font-size: 15px;
+      }
+      details p {
+        color: #26444b;
+      }
+      section {
+        margin: 26px 0;
+        scroll-margin-top: 14px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.05fr;
+        gap: 5%;
+        padding: 12px 0 2px;
+        align-items: center;
+      }
+      .hero p {
+        margin-top: 12px;
+      }
+      .hero aside,
+      .chart,
+      .panel {
+        background: var(--paper);
+        border: 1px solid #b9c9bf;
+        box-shadow: 0 3px #d9e1d6;
+        border-radius: 9px;
+        padding: 22px;
+      }
+      .hero aside {
+        padding: 19px 26px;
+      }
+      .scores {
+        margin-bottom: 14px;
+        gap: 20px;
+      }
+      .scores div {
+        flex: 1;
+      }
+      .scores div + div {
+        border-left: 1px solid var(--line);
+        padding-left: 24px;
+      }
+      .scores strong {
+        display: block;
+        font-size: 32px;
+        line-height: 1.14;
+        letter-spacing: -1px;
+      }
+      .evo {
+        color: var(--mint);
+      }
+      .base {
+        color: var(--purple);
+      }
+      .meter {
+        position: relative;
+        height: 34px;
+        margin: 4px 2px 0;
+        background: linear-gradient(90deg, #eae3f8 50%, #daf0e6 50%);
+      }
+      .meter:before,
+      .track:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 1px;
+        background: #47616b;
+      }
+      .whisker {
+        position: absolute;
+        top: 16px;
+        height: 2px;
+        background: var(--ink);
+      }
+      .whisker:before,
+      .whisker:after {
+        content: "";
+        position: absolute;
+        top: -6px;
+        height: 14px;
+        border-left: 2px solid var(--ink);
+      }
+      .whisker:after {
+        right: 0;
+      }
+      .diamond {
+        width: 12px;
+        height: 12px;
+        position: absolute;
+        top: 11px;
+        background: #122f39;
+        transform: translateX(-50%) rotate(45deg);
+        outline: 2px solid white;
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        font: 12px var(--mono);
+        color: #374f58;
+        margin: 6px 0;
+      }
+      .key {
+        font-size: 14px;
+        margin: 8px 0 0;
+      }
+      .stripe {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 12px;
+      }
+      button,
+      select {
+        font: 600 14px system-ui;
+        color: inherit;
+        background: var(--paper);
+        border: 1px solid #97afa7;
+        border-radius: 5px;
+        padding: 9px 12px;
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: #ecf3e6;
+      }
+      button[aria-pressed="true"]:not(.seedrow) {
+        background: var(--ink);
+        color: #fff;
+      }
+      :focus-visible {
+        outline: 3px solid #da8218;
+        outline-offset: 2px;
+      }
+      select {
+        font-size: 16px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.08fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .chart,
+      .panel {
+        min-width: 0;
+      }
+      .chart .small,
+      .panel .small {
+        margin: 7px 0;
+      }
+      .seedrow,
+      .axis {
+        display: grid;
+        align-items: center;
+        grid-template-columns: 49px minmax(0, 1fr) 66px;
+        gap: 7px;
+      }
+      .seedrow {
+        width: 100%;
+        border: 0;
+        background: none;
+        border-radius: 0;
+        padding: 3px 5px;
+        font: 600 13px var(--mono);
+        text-align: right;
+        min-height: 24px;
+      }
+      .seedrow.active {
+        color: var(--ink);
+        background: #ffedab;
+        box-shadow: inset 4px 0 #e1aa20;
+      }
+      .seedrow span:first-child {
+        text-align: left;
+        padding-left: 4px;
+      }
+      .axis {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--sub);
+        padding: 6px 5px 3px;
+      }
+      .axis span:last-child {
+        text-align: right;
+      }
+      .track {
+        position: relative;
+        height: 18px;
+        background: linear-gradient(
+          90deg,
+          transparent 24.8%,
+          #dbe3db 24.8% 25.1%,
+          transparent 25.1% 74.9%,
+          #dbe3db 74.9% 75.2%,
+          transparent 75.2%
+        );
+      }
+      .track i {
+        position: absolute;
+        top: 3px;
+        height: 12px;
+      }
+      .track .positive {
+        background: var(--mint);
+      }
+      .track .negative {
+        background: var(--purple);
+      }
+      .keys {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 13px;
+        font-size: 13px;
+        font-weight: 750;
+      }
+      #detail {
+        overflow: hidden;
+        padding: 0;
+      }
+      .pad {
+        padding: 18px 20px;
+      }
+      .strip {
+        background: repeating-linear-gradient(#b9edcf 0 3px, #abe5c6 3px 5px);
+        border-block: 1px solid #7ebda8;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 8px 10px;
+        text-align: center;
+        gap: 6px;
+      }
+      .strip.basebg {
+        background: repeating-linear-gradient(#e3dcf8 0 3px, #dcd4f4 3px 5px);
+        border-color: #b3a1d5;
+      }
+      img {
+        image-rendering: pixelated;
+        object-fit: contain;
+      }
+      .strip img {
+        width: 78px;
+        height: 78px;
+        display: block;
+        margin: auto;
+        filter: drop-shadow(0 3px #163f451e);
+      }
+      .strip button {
+        padding: 3px;
+        background: none;
+        border-color: transparent;
+      }
+      .strip button:hover,
+      .strip button[aria-pressed="true"]:not(.seedrow) {
+        background: #fff9;
+        color: var(--ink);
+        border-color: #728f88;
+      }
+      .strip b,
+      .strip small {
+        display: block;
+        color: var(--ink);
+      }
+      .strip small {
+        font-size: 12px;
+      }
+      .side {
+        padding: 11px 20px;
+        gap: 5px;
+      }
+      .side b {
+        font-size: 18px;
+      }
+      #member {
+        border-top: 1px solid var(--line);
+        background: #f9f8ec;
+      }
+      .memberhead {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 5px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 6px 4px;
+        text-align: right;
+        border-bottom: 1px solid #dce3dc;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        letter-spacing: 0;
+      }
+      #member table {
+        margin: 10px 0 5px;
+        font: 13px var(--mono);
+      }
+      #member tr:nth-child(2) {
+        font-weight: bold;
+        background: #dbece2;
+      }
+      .pairgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .chart h2 + p,
+      .panel h2 + p {
+        margin: 8px 0 12px;
+      }
+      .explain {
+        background: #fff1bb;
+        padding: 11px 15px;
+        border-left: 4px solid #d8a725;
+        margin: 12px 0;
+        font-size: 14px;
+      }
+      .block {
+        margin-top: 12px;
+      }
+      .block .line {
+        font-size: 14px;
+      }
+      .block strong {
+        font: 700 15px var(--mono);
+      }
+      .rail {
+        height: 12px;
+        background: #e0e6df;
+        margin: 4px 0 9px;
+      }
+      .rail i {
+        display: block;
+        height: 100%;
+        background: var(--mint);
+      }
+      .rail i.control {
+        background: var(--purple);
+      }
+      .shade {
+        background: #f0f4ec;
+      }
+      .oprow {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1.4fr 1fr 1fr;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        padding: 9px 0;
+      }
+      .oprow > div:not(:first-child) {
+        text-align: right;
+      }
+      .oprow img {
+        width: 36px;
+        height: 36px;
+      }
+      .oprow > div:first-child {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+      }
+      .oprow b {
+        font-size: 14px;
+      }
+      .oprow .names {
+        margin-left: 5px;
+        font-size: 13px;
+      }
+      .oprow .rail {
+        margin: 0;
+      }
+      .oprow.title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--sub);
+      }
+      .oprow .rail i {
+        background: #396986;
+      }
+      #match {
+        margin-top: 10px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .svgbox svg {
+        width: 100%;
+        display: block;
+      }
+      .svgbox text {
+        font: 12px var(--mono);
+        fill: var(--ink);
+      }
+      .linkrow {
+        gap: 16px;
+        font-size: 14px;
+      }
+      .panel details,
+      .chart details {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        margin-top: 14px;
+      }
+      footer {
+        padding: 22px 0 38px;
+        border-top: 1px solid #c5d5ce;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .footline {
+        margin: 12px 0 0;
+        font-size: 14px;
+      }
+      @media (max-width: 990px) {
+        .hero,
+        .split,
+        .pairgrid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .hero h1 {
+          max-width: none;
+        }
+        .hero aside {
+          padding: 16px;
+        }
+        .oprow {
+          grid-template-columns: 2fr 1fr 0.9fr 1fr 1fr;
+        }
+        header > div {
+          padding: 12px 0;
+        }
+        .strip img {
+          width: 80px;
+          height: 80px;
+        }
+      }
+      @media (max-width: 660px) {
+        main,
+        header > div {
+          width: 94%;
+        }
+        nav {
+          gap: 1px;
+        }
+        nav a {
+          padding: 5px 7px;
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+        .hero {
+          margin-top: 8px;
+        }
+        .scores strong {
+          font-size: 27px;
+        }
+        .scores div + div {
+          padding-left: 12px;
+        }
+        .scores {
+          gap: 10px;
+        }
+        .chart,
+        .panel,
+        .pad {
+          padding: 14px;
+        }
+        .side {
+          padding: 10px 14px;
+        }
+        .side b {
+          font-size: 15px;
+        }
+        .seedrow {
+          min-height: 31px;
+        }
+        .strip {
+          padding: 6px 2px;
+          gap: 0;
+        }
+        .strip img {
+          width: 66px;
+          height: 66px;
+        }
+        .strip button {
+          font-size: 13px;
+        }
+        .oprow {
+          grid-template-columns: minmax(100px, 1.5fr) 1fr 1fr 1fr;
+          gap: 5px;
+          font-size: 12px;
+        }
+        .oprow > div:nth-child(3) {
+          display: none;
+        }
+        .oprow > div:first-child {
+          flex-wrap: wrap;
+        }
+        .oprow img {
+          width: 30px;
+          height: 30px;
+        }
+        .oprow .names {
+          margin: 0;
+          font-size: 11px;
+          width: 100%;
+        }
+        .oprow.title {
+          font-size: 11px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        button {
+          padding: 8px;
+        }
+        .head {
+          gap: 6px;
+        }
+        .axis,
+        .seedrow {
+          grid-template-columns: 35px 1fr 52px;
+          gap: 3px;
+        }
+        .tag,
+        .kicker {
+          letter-spacing: 0.4px;
+        }
+        #member table {
+          font-size: 12px;
+        }
+        td,
+        th {
+          padding: 5px 2px;
+        }
+        .svgbox text {
+          font-size: 15px;
+        }
+        section {
+          margin: 16px 0;
+        }
+        .keys {
+          font-size: 12px;
+        }
+        #detail {
+          scroll-margin-top: 8px;
+        }
+      }
+      @media print {
+        header,
+        button#all,
+        nav {
+          display: none;
+        }
+        .panel,
+        .chart {
+          break-inside: avoid;
+        }
+        body {
+          background: #fff;
+        }
+      }
+      .swing {
+        display: grid;
+        grid-template-columns: minmax(300px, 34%) 1fr 54px;
+        gap: 15px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding: 9px 0;
+        font-size: 14px;
+      }
+      .swing > :last-child {
+        text-align: right;
+        font-family: var(--mono);
+      }
+      .swing .line {
+        font-size: 13px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+      }
+      .swing .line > :last-child {
+        text-align: right;
+      }
+      .swing:first-child {
+        font-size: 13px;
+      }
+      .swing .track {
+        height: 22px;
+      }
+      .swing .track i {
+        height: 16px;
+      }
+      #ticks {
+        position: relative;
+        height: 15px;
+      }
+      #ticks span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      #ticks span:first-child {
+        transform: none;
+      }
+      #ticks span:last-child {
+        transform: translateX(-100%);
+      }
+      #balance {
+        margin-top: 12px;
+      }
+      .svgbox h3 {
+        margin-bottom: 6px;
+      }
+      #match .names {
+        line-height: 1.3;
+      }
+      #match .sub {
+        font-size: 13px;
+      }
+      button.seedrow:focus-visible {
+        outline-offset: 0;
+      }
+      @media (max-width: 760px) {
+        .swing {
+          grid-template-columns: 1fr 48px;
+          gap: 3px;
+        }
+        .swing > :first-child {
+          grid-column: 1/-1;
+        }
+        .swing .line {
+          font-size: 11px;
+        }
+        .swing:first-child > :first-child {
+          display: none;
+        }
+        .axis .scale {
+          font-size: 11px;
+        }
+        .row,
+        .line {
+          min-width: 0;
+        }
+        .strip small {
+          font-size: 11px;
+        }
+        .side b {
+          font-size: 14px;
+        }
+        .kicker {
+          letter-spacing: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <span class="ball"></span>EMERALD / BATTLE TOWER
+        </div>
+        <nav>
+          <a href="#result">Results</a><a href="#matchups">Opponents</a
+          ><a href="#search">Diversity</a
+          ><a href="plots.html">All plots & notes ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="hero" id="result">
+        <div>
+          <div class="kicker">
+            Study 11 &nbsp; · &nbsp; Level 50 singles &nbsp; · &nbsp; Final
+            validation
+          </div>
+          <h1 id="title"></h1>
+          <p id="intro"></p>
+          <p class="small">
+            Enhanced adds mating preferences, archived donors and retirement to
+            a simpler evolutionary control. Both faced the same archived
+            opponents. These rates describe that archive. They cannot predict a
+            cartridge streak.
+          </p>
+        </div>
+        <aside>
+          <div class="scores" id="summary"></div>
+          <div class="line"><b>Enhanced − control</b><b id="effect"></b></div>
+          <div class="meter" id="interval"></div>
+          <div class="scale">
+            <span>−5 points</span><span>0</span><span>+5 points</span>
+          </div>
+          <div id="limits" class="key"></div>
+          <details class="stripe">
+            <summary>How to read the estimate</summary>
+            <p>
+              The diamond is the difference in win rates, in percentage points.
+              The purple side favors control and the green side favors enhanced.
+              The line spans the 95% bootstrap interval. Zero means equal
+              observed win rates. A range crossing zero leaves an advantage for
+              either search plausible.
+            </p>
+            <p>
+              We resampled paired search seeds and whole opposing species trios
+              10,000 times, retaining game weights. This measures variation
+              within the archive. It does not capture simulator errors or the
+              effect of changing the trainer pool.
+            </p>
+          </details>
+        </aside>
+      </section>
+      <section id="pairs" class="split">
+        <div class="chart">
+          <div class="kicker">01 / Paired results</div>
+          <h2 id="seedTitle"></h2>
+          <p class="small">
+            One row per search seed. Select a row to inspect both finalists.
+            Gold marks the selected seed.
+          </p>
+          <div class="line">
+            <select aria-label="Evaluation condition" id="condition">
+              <option value="selected">Selected players</option>
+              <option value="damage">Both use Damage</option>
+              <option value="iv">Five new IV draws</option>
+              <option value="blocks">Perfect seven-game blocks</option>
+            </select>
+            <select aria-label="Sort pairs" id="sort">
+              <option value="seed">Seed order</option>
+              <option value="gap">Largest gaps first</option>
+            </select>
+          </div>
+          <div id="denom" class="key"></div>
+          <div class="keys">
+            <span class="base">← Control ahead</span
+            ><span class="evo">Enhanced ahead →</span>
+          </div>
+          <div class="axis">
+            <span>Seed</span>
+            <div class="scale" id="ticks"></div>
+            <span>Gap</span>
+          </div>
+          <div id="rows"></div>
+          <details>
+            <summary>What changes when I switch the comparison?</summary>
+            <p>
+              Each seed starts two searches from the same founders. Both use
+              evolutionary search and a Ridge model. Enhanced adds inherited
+              mating rules, age-based retirement, archived donors and newcomer
+              slots. Control uses simpler mutation and crossover. The searches
+              select a team and a scripted player together.
+            </p>
+            <p>
+              Selected players is the primary test. Damage changes the player
+              after selection. The five IV draws keep the chosen player and
+              recompile training for each new set of individual values. All
+              conditions reuse opponents and battle seeds. Perfect blocks count
+              consecutive groups of seven wins in the selected-player test,
+              without a Tower difficulty schedule.
+            </p>
+            <p>
+              For all views, subtract control’s success percentage from
+              enhanced’s. The axis widens to contain all 20 gaps. The overall
+              interval above always describes the primary test.
+            </p>
+          </details>
+        </div>
+        <div class="panel" id="detail">
+          <div class="pad">
+            <div class="line">
+              <div>
+                <div class="kicker">02 / Frozen teams</div>
+                <h2 id="seedName"></h2>
+              </div>
+              <select id="selectSeed" aria-label="Inspect seed"></select>
+            </div>
+            <p class="small" id="seedNote"></p>
+          </div>
+          <div id="teams"></div>
+          <div class="pad" id="member"></div>
+        </div>
+      </section>
+      <section class="pairgrid" id="sensitivity"></section>
+      <section class="panel pairgrid" id="transfer">
+        <div>
+          <div class="kicker">Selection vs. validation</div>
+          <h2 id="reversal"></h2>
+          <p>
+            Each point represents one seed. Right of zero, enhanced led in the
+            last selection race. Above zero, enhanced led on fresh games. The
+            shaded corners show reversals.
+          </p>
+          <div class="explain" id="example"></div>
+          <details>
+            <summary>How were the two gaps measured?</summary>
+            <p>
+              Each axis shows enhanced win rate minus control win rate in
+              percentage points. Horizontal values use the 233 games that
+              selected each finalist. Vertical values use 4,900 held-out games
+              for the same pair with their selected scripts. The opponent pools
+              differ. These 20 points describe transfer between pools, without
+              isolating its cause.
+            </p>
+            <p id="caps"></p>
+          </details>
+        </div>
+        <div class="svgbox" id="scatter"></div>
+      </section>
+      <section class="panel" id="losses">
+        <div class="kicker">Matched outcomes / Selected scripts</div>
+        <h2>Which opponents swung the result?</h2>
+        <p id="breakdown"></p>
+        <div id="balance"></div>
+        <div id="matchdetails" class="explain"></div>
+        <details>
+          <summary>How the game counts add up</summary>
+          <p>
+            For every seed and encounter, compare the two results. If both won
+            or neither won, the gap is zero. Otherwise the winning method gets
+            one game. Each row in the chart represents an opposing species trio
+            and pools all 20 seeds. These are counts on the original panel, so
+            frequent opponents carry more weight.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Matched outcome</th>
+                <th>Games</th>
+                <th>Share</th>
+              </tr>
+            </thead>
+            <tbody id="cross"></tbody>
+          </table>
+        </details>
+      </section>
+      <section id="matchups" class="panel">
+        <div class="kicker">03 / Opponent breakdown</div>
+        <h2 id="matchTitle"></h2>
+        <p>
+          Each row groups opponents with the same three species, in any order.
+          Blue bars show their share of the 4,900-game panel. The two win rates
+          always use the selected scripts. Games per method count all matches
+          against each group.
+        </p>
+        <div class="tools">
+          <label for="scope">Show</label
+          ><select id="scope">
+            <option value="all">All 20 seeds</option>
+            <option value="one">Inspected seed</option>
+          </select>
+          <select id="order" aria-label="Order opponents">
+            <option value="draws">Most frequent</option>
+            <option value="hard">Lowest combined win rate</option>
+            <option value="difference">Largest gap</option>
+          </select>
+        </div>
+        <div id="match"></div>
+        <button id="all"></button>
+        <details>
+          <summary>Why do some trios carry so much weight?</summary>
+          <p>
+            Sixty-four archived opponent builds come from earlier finalists.
+            Each build appears 76 or 77 times per panel, so trios with many
+            builds count more. The same panel is reused across all 20 seeds. An
+            unordered trio can include multiple builds and lead orders. This
+            table always uses selected players. Draws and games halted after 100
+            turns count as non-wins. The difficulty sort uses the mean of the
+            two searches’ win rates against that trio.
+          </p>
+        </details>
+      </section>
+      <section id="search" class="panel">
+        <div class="kicker">04 / Search history · Selection only</div>
+        <h2>When did the parent pool lose variety?</h2>
+        <p>
+          Each generation starts with 64 entries. After the race, 32 are kept.
+          Count distinct three-species combinations in each group, ignoring
+          order, moves, items and player. Lines and tables show the median
+          across 20 seeds. Shading spans the middle half of seeds.
+        </p>
+        <div class="pairgrid" id="curves"></div>
+        <div class="explain" id="collapse"></div>
+        <details>
+          <summary>Axes, ranges and selection rules</summary>
+          <p>
+            Horizontal position is generation 1–1,000 on a logarithmic scale.
+            Each power of ten gets the same space to make early changes visible.
+            Vertical position counts different species trios. Each line is the
+            median across the same 20 seeds at that generation. Shading covers
+            the middle 50% of seeds, not a confidence interval. The solid green
+            line counts entrants and the dashed purple line counts retained
+            teams in both panels. One trio means all entries there share the
+            same species, even if the builds differ.
+          </p>
+          <p>
+            All entrants face 15 games. Surviving halves receive 31, 62 and 125
+            further games. Total wins determine advancement, with ties resolved
+            in a preshuffled order. The retained pool includes any replacements
+            after retirement. Only the last champion of each seed is validated.
+          </p>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>Explore the evidence</h2>
+        <p>
+          Selection counts describe what the search tried. The 28 original
+          figures, their reading guides, and your review notes stay together in
+          the plot library.
+        </p>
+        <div class="linkrow">
+          <a href="plots.html">Plot library</a
+          ><a href="choices.html">Build rankings</a
+          ><a href="winners.html">Winner tree</a
+          ><a href="radar.html">Stats & training</a
+          ><a href="neighbors.html">Alternatives</a>
+        </div>
+      </section>
+      <footer>
+        <div class="line">
+          <b>Study 11 · 20 paired searches · 159,132,000 simulated battles</b>
+          <div class="linkrow">
+            <a href="validation.json">Chart data</a
+            ><a href="source.json">Provenance</a>
+          </div>
+        </div>
+        <p class="footline">
+          Only 98,000 battles per search method enter the primary comparison.
+          The total also includes selection, the fixed-player test and five new
+          IV draws. The same opponents recur.
+        </p>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      __RESULTS__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        D = JSON.parse($("data").textContent),
+        R = D.results,
+        C = R.conditions;
+      const N = R.games_per_row,
+        K = R.seeds.length,
+        fmt = (x) => x.toLocaleString("en-US"),
+        pct = (x, n = 2) => (100 * x).toFixed(n) + "%",
+        sign = (x, n = 2) =>
+          (x > 0 ? "+" : "") + x.toFixed(n).replace("-", "−");
+      const labels = ["Enhanced", "Control"],
+        cls = ["evo", "base"],
+        sum = (xs) => xs.reduce((a, b) => a + b, 0),
+        key = () => $("condition").value;
+      const tag = (t, text, style) => {
+        const e = document.createElement(t);
+        if (text !== undefined) e.textContent = text;
+        if (style) e.className = style;
+        return e;
+      };
+      const sprite = (name) => {
+        const im = tag("img");
+        im.alt = "";
+        im.src = D.portraits[name];
+        return im;
+      };
+      let seed = 0,
+        side = 0,
+        slot = 0,
+        iv = 0,
+        expanded = false;
+      function pair(i, mode = key()) {
+        if (mode === "blocks") return C.selected.perfect_blocks_per_seed[i];
+        if (mode === "iv")
+          return [0, 1].map((a) =>
+            sum(
+              Array.from(
+                { length: 5 },
+                (_, k) => C["iv" + k].per_seed_wins[i][a],
+              ),
+            ),
+          );
+        return C[mode].per_seed_wins[i];
+      }
+      const trials = (mode = key()) =>
+        mode === "blocks" ? N / 7 : mode === "iv" ? N * 5 : N;
+      const delta = (i, mode = key()) => {
+        const [a, b] = pair(i, mode);
+        return (100 * (a - b)) / trials(mode);
+      };
+      const overview = R.primary;
+      $("title").textContent =
+        overview.interval[0] <= 0 && overview.interval[1] >= 0
+          ? "Neither search had a clear advantage."
+          : "The searches differed on the test archive.";
+      const diff = C.selected.wins[1] - C.selected.wins[0];
+      $("intro").textContent =
+        (diff > 0 ? "Control" : diff < 0 ? "Enhanced" : "Neither") +
+        (diff
+          ? " won " +
+            fmt(Math.abs(diff)) +
+            " more games across " +
+            fmt(K * N) +
+            " paired encounters."
+          : " had more wins.") +
+        " Each of the " +
+        K +
+        " search seeds produced one finalist per method.";
+      $("summary").innerHTML = labels
+        .map(
+          (l, a) =>
+            '<div><span class="tag ' +
+            cls[a] +
+            '">' +
+            l +
+            '</span><strong class="' +
+            cls[a] +
+            '">' +
+            pct(C.selected.rates[a]) +
+            "</strong><small>" +
+            fmt(C.selected.wins[a]) +
+            " / " +
+            fmt(K * N) +
+            " wins</small></div>",
+        )
+        .join("");
+      $("effect").textContent = sign(overview.difference * 100, 3) + " points";
+      const [lo, hi] = overview.interval.map((x) => 100 * x);
+      $("interval").innerHTML =
+        '<i class="whisker" style="left:' +
+        (50 + 10 * lo) +
+        "%;width:" +
+        10 * (hi - lo) +
+        '%"></i><i class="diamond" style="left:' +
+        (50 + 1000 * overview.difference) +
+        '%"></i>';
+      $("limits").textContent =
+        "95% interval from " +
+        sign(lo) +
+        " to " +
+        sign(hi) +
+        " percentage points.";
+      R.seeds.forEach((s, i) =>
+        $("selectSeed").add(new Option("Seed " + s, i)),
+      );
+      function chart() {
+        const ids = R.seeds.map((_, i) => i),
+          values = ids.map((i) => delta(i));
+        const max = Math.max(5, Math.ceil(Math.max(...values.map(Math.abs)))),
+          b = values.filter((v) => v < 0).length,
+          e = values.filter((v) => v > 0).length;
+        $("seedTitle").textContent =
+          (b >= e ? "Control" : "Enhanced") +
+          " led in " +
+          Math.max(b, e) +
+          " of " +
+          K +
+          " runs" +
+          (b + e < K ? " · " + (K - b - e) + " tied" : "");
+        $("denom").textContent =
+          "Win-rate gap in percentage points · " +
+          fmt(trials()) +
+          (key() === "blocks" ? " blocks" : " games") +
+          " per team";
+        if (key() === "blocks")
+          $("denom").textContent =
+            "Perfect-block rate gap in points · " +
+            fmt(trials()) +
+            " blocks per team";
+        $("ticks").replaceChildren(
+          ...[-max, -max / 2, 0, max / 2, max].map((t) =>
+            tag("span", (t > 0 ? "+" : "") + t),
+          ),
+        );
+        Array.from($("ticks").children).forEach(
+          (node, i) => (node.style.left = i * 25 + "%"),
+        );
+        if ($("sort").value === "gap")
+          ids.sort((a, b) => Math.abs(values[b]) - Math.abs(values[a]));
+        $("rows").replaceChildren(
+          ...ids.map((i) => {
+            const v = values[i],
+              r = tag("button", undefined, "seedrow"),
+              track = tag("span", undefined, "track"),
+              bar = tag("i", undefined, v < 0 ? "negative" : "positive");
+            const w = (50 * Math.abs(v)) / max;
+            bar.style.width = w + "%";
+            bar.style.left = (v < 0 ? 50 - w : 50) + "%";
+            track.append(bar);
+            r.append(
+              tag("span", String(i + 1).padStart(2, "0")),
+              track,
+              tag("span", sign(v), v < 0 ? "base" : "evo"),
+            );
+            r.dataset.i = i;
+            r.setAttribute(
+              "aria-label",
+              "Seed " +
+                (i + 1) +
+                ", enhanced minus control " +
+                sign(v) +
+                " points",
+            );
+            r.title = pair(i)
+              .map((n, a) => labels[a] + " " + fmt(n) + "/" + fmt(trials()))
+              .join("  ·  ");
+            r.onclick = () => {
+              inspect(i);
+              if (innerWidth <= 990) $("detail").scrollIntoView();
+            };
+            return r;
+          }),
+        );
+        inspect(seed);
+      }
+      function inspect(i) {
+        seed = i;
+        side = slot = 0;
+        $("selectSeed").value = i;
+        document.querySelectorAll(".seedrow").forEach((b) => {
+          b.classList.toggle("active", +b.dataset.i === i);
+          b.setAttribute("aria-pressed", String(+b.dataset.i === i));
+        });
+        $("seedName").textContent =
+          "Seed " + (i + 1) + " · " + sign(delta(i)) + " points";
+        $("seedNote").textContent =
+          key() === "iv"
+            ? "Scores pool five IV draws. Pick a draw below to see its training."
+            : "Lead first. Select any Pokémon to inspect its moves and training.";
+        teams();
+        opponents();
+      }
+      function teams() {
+        const scores = pair(seed);
+        $("teams").replaceChildren();
+        for (let a = 0; a < 2; a++) {
+          const top = tag("div", undefined, "side"),
+            team = R.finalists[seed][a];
+          const name = tag("div");
+          name.append(
+            tag("b", labels[a] + " ", cls[a]),
+            tag("small", key() === "damage" ? "damage" : team[3]),
+          );
+          top.append(
+            name,
+            tag(
+              "b",
+              fmt(scores[a]) +
+                " / " +
+                fmt(trials()) +
+                " · " +
+                pct(scores[a] / trials(), 1),
+            ),
+          );
+          const strip = tag("div", undefined, "strip" + (a ? " basebg" : ""));
+          D.builds[0][seed][a].forEach((m, j) => {
+            const b = tag("button");
+            b.append(
+              sprite(m.name),
+              tag("b", m.name),
+              tag("small", m.item || "No item"),
+            );
+            b.setAttribute("aria-pressed", String(a === side && j === slot));
+            b.onclick = () => {
+              side = a;
+              slot = j;
+              document
+                .querySelectorAll(".strip button")
+                .forEach((x, k) =>
+                  x.setAttribute("aria-pressed", String(k === 3 * a + j)),
+                );
+              member();
+            };
+            strip.append(b);
+          });
+          $("teams").append(top, strip);
+        }
+        member();
+      }
+      function member() {
+        const m = D.builds[key() === "iv" ? iv + 1 : 0][seed][side][slot],
+          el = $("member"),
+          h = tag("div", undefined, "memberhead");
+        el.replaceChildren();
+        h.append(
+          tag("h3", m.name + " · " + labels[side], cls[side]),
+          tag("small", m.nature + " · " + m.ability),
+        );
+        el.append(h);
+        if (key() === "iv") {
+          const s = tag("select");
+          s.setAttribute("aria-label", "IV draw");
+          for (let k = 0; k < 5; k++)
+            s.add(new Option("IV draw " + (k + 1), k));
+          s.value = iv;
+          s.onchange = () => {
+            iv = +s.value;
+            member();
+          };
+          el.append(s);
+        }
+        el.append(tag("div", m.moves.join(" · "), "small"));
+        const table = tag("table");
+        for (const [name, v] of [
+          ["", ["HP", "Atk", "Def", "SpA", "SpD", "Spe"]],
+          ["Lv. 50", m.stats],
+          ["IV", m.iv],
+          ["EV", m.ev],
+        ]) {
+          const tr = tag("tr");
+          tr.append(
+            tag("th", name),
+            ...v.map((n) => tag(name ? "td" : "th", n)),
+          );
+          table.append(tr);
+        }
+        el.append(table);
+        const meta = tag("details");
+        meta.append(
+          tag("summary", "Stats, training and sample details"),
+          tag(
+            "p",
+            "Stats are before items, boosts and field effects. IVs are inherited or rolled individual values from 0 to 31. EVs are training points. Columns show health, Attack, Defense, Special Attack, Special Defense and Speed.",
+          ),
+        );
+        const k = key() === "damage" ? 1 : key() === "iv" ? 2 + iv : 0;
+        meta.append(
+          tag(
+            "p",
+            "Seed " +
+              (seed + 1) +
+              " · " +
+              labels[side] +
+              " selection score " +
+              D.selection[seed * 2 + side] +
+              "/233. Test games reaching 100 turns for this condition or draw: " +
+              D.caps[seed][k][side] +
+              " of 4,900. The fixed scripts choose actions without learning from test results.",
+          ),
+        );
+        el.append(meta);
+      }
+      function comparison(title, desc, rows) {
+        const el = tag("div", undefined, "panel");
+        el.append(tag("h3", title), tag("p", desc, "small"));
+        const t = tag("table"),
+          h = tag("tr");
+        h.append(
+          ...["Condition", "Enhanced", "Control", "Gap"].map((v) =>
+            tag("th", v),
+          ),
+        );
+        t.append(h);
+        for (const [label, values] of rows) {
+          const tr = tag("tr");
+          tr.append(
+            tag("td", label),
+            tag("td", pct(values[0]), "evo"),
+            tag("td", pct(values[1]), "base"),
+            tag("td", sign((values[0] - values[1]) * 100)),
+          );
+          t.append(tr);
+        }
+        el.append(t);
+        return el;
+      }
+      const ivRows = R.iv_sensitivity.rates_by_draw.map((r, i) => [
+        "Draw " + (i + 1),
+        r,
+      ]);
+      const switches = comparison(
+        "What if the player changes?",
+        "Win rates across 98,000 games per method and row. Gap = enhanced minus control in points.",
+        [
+          ["Selected", C.selected.rates],
+          ["Damage", C.damage.rates],
+        ],
+      );
+      switches.append(
+        tag(
+          "p",
+          "The same finalists use Damage in the second row. Some already used it. This measures a change at deployment, not how the team would evolve under a different player.",
+          "footline",
+        ),
+      );
+      const changes = R.finalists.map((p) => p.map((t) => t[3] !== "damage"));
+      switches.append(
+        tag(
+          "div",
+          changes.filter((r) => r[0]).length +
+            " enhanced and " +
+            changes.filter((r) => r[1]).length +
+            " control finalists changed scripts.",
+          "explain",
+        ),
+      );
+      const ivPanel = comparison(
+        "How sensitive are the teams to IVs?",
+        "Win rates on the same 98,000 games per method and draw. Gap in points. Nature and ability stay fixed.",
+        [...ivRows, ["Mean", R.iv_sensitivity.mean_rates]],
+      );
+      ivPanel.append(
+        tag(
+          "p",
+          "Each draw assigns new IVs by species and adjusts EVs to the same training goals. The five draws share opponents and battle seeds.",
+          "footline",
+        ),
+      );
+      switches.append(tag("h3", "Perfect seven-game blocks"));
+      const blockTotal = (N * K) / 7;
+      for (const [a, v] of C.selected.perfect_blocks.entries()) {
+        const row = tag("div", undefined, "block"),
+          head = tag("div", undefined, "line");
+        head.append(
+          tag("b", labels[a], cls[a]),
+          tag(
+            "strong",
+            fmt(v) + " / " + fmt(blockTotal) + " · " + pct(v / blockTotal, 1),
+          ),
+        );
+        const rail = tag("div", undefined, "rail"),
+          fill = tag("i", undefined, a ? "control" : "");
+        fill.style.width = pct(v / blockTotal);
+        rail.append(fill);
+        row.append(head, rail);
+        switches.append(row);
+      }
+      switches.append(
+        tag(
+          "p",
+          "Share of blocks won 7–0 with the selected scripts. Each bar runs from 0 to 100%. These are groups of archive games, not Tower challenges.",
+          "small",
+        ),
+      );
+      $("sensitivity").append(switches, ivPanel);
+      function transfer() {
+        const points = R.seeds.map((s, i) => ({
+          s,
+          x: (100 * (D.selection[i * 2] - D.selection[i * 2 + 1])) / 233,
+          y: delta(i, "selected"),
+        }));
+        const reversals = points.filter((p) => p.x * p.y < 0);
+        $("reversal").textContent =
+          "The lead reversed in " +
+          reversals.length +
+          " of " +
+          points.length +
+          " runs";
+        const p = points.reduce((a, b) =>
+          Math.abs(b.y - b.x) > Math.abs(a.y - a.x) ? b : a,
+        );
+        $("example").textContent =
+          "Largest swing · Seed " +
+          p.s +
+          " went from " +
+          sign(p.x) +
+          " points in selection to " +
+          sign(p.y) +
+          " on fresh opponents. Both gaps use the selected players.";
+        const caps = sum(D.caps.map((v) => sum(v[0])));
+        $("caps").textContent =
+          fmt(caps) +
+          " of " +
+          fmt(N * K * 2) +
+          " primary test battles reached the 100-turn limit. The entire study, including selection and secondary tests, recorded " +
+          fmt(R.capped) +
+          " capped battles.";
+        const X = (x) => 284 + 43 * x,
+          Y = (y) => 150 - 24 * y;
+        let svg =
+          '<svg viewBox="0 0 550 335" role="img" aria-label="Paired gaps by seed in selection and validation"><text x="15" y="16">Validation gap (points)</text><rect x="69" y="30" width="215" height="120" fill="#ffedb9"/><rect x="284" y="150" width="215" height="120" fill="#ffedb9"/>';
+        for (const t of [-5, -2.5, 0, 2.5, 5]) {
+          const color = t === 0 ? "#233e49" : "#cad6ca";
+          svg +=
+            '<path d="M69 ' +
+            Y(t) +
+            " H499 M" +
+            X(t) +
+            ' 30V270" stroke="' +
+            color +
+            '"/><text x="' +
+            X(t) +
+            '" y="293" text-anchor="middle">' +
+            t +
+            '</text><text x="57" y="' +
+            (Y(t) + 4) +
+            '" text-anchor="end">' +
+            t +
+            "</text>";
+        }
+        for (const d of points) {
+          const text =
+            "Seed " +
+            d.s +
+            " · selection " +
+            sign(d.x) +
+            " · validation " +
+            sign(d.y);
+          svg +=
+            '<circle cx="' +
+            X(d.x) +
+            '" cy="' +
+            Y(d.y) +
+            '" r="5.5" fill="#143c4a" opacity=".78" stroke="white"><title>' +
+            text +
+            "</title></circle>";
+        }
+        svg +=
+          '<circle cx="' +
+          X(p.x) +
+          '" cy="' +
+          Y(p.y) +
+          '" r="9" fill="none" stroke="#985100" stroke-width="2"/><text x="' +
+          (X(p.x) + 14) +
+          '" y="' +
+          (Y(p.y) + 5) +
+          '">Seed ' +
+          p.s +
+          '</text><text x="284" y="322" text-anchor="middle">Selection gap (points)</text></svg>';
+        $("scatter").innerHTML = svg;
+      }
+      transfer();
+      function balance() {
+        const outcomes = [0, 1, 2, 3].map((i) =>
+          sum(D.matchups.map((m) => m.split[i])),
+        );
+        const counts = D.matchups
+          .map((m) => ({
+            names: m.names.join(" · "),
+            n: m.draws * K,
+            gap: m.split[2] - m.split[1],
+          }))
+          .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+        $("breakdown").textContent =
+          "Both teams won or both failed to win in " +
+          pct((outcomes[0] + outcomes[3]) / (N * K), 1) +
+          " of paired games. Only " +
+          fmt(outcomes[2] + outcomes[1]) +
+          " encounters changed the gap. Bars show the net wins each opponent contributed, across all 20 seeds.";
+        [
+          "Neither won",
+          "Control alone won",
+          "Enhanced alone won",
+          "Both won",
+        ].forEach((s, i) => {
+          const tr = tag("tr");
+          tr.append(
+            tag("td", s),
+            tag("td", fmt(outcomes[i])),
+            tag("td", pct(outcomes[i] / (K * N))),
+          );
+          $("cross").append(tr);
+        });
+
+        const visible = counts.slice(0, 6);
+        visible.push({
+          names: "Other " + (counts.length - 6) + " trios combined",
+          n: sum(counts.slice(6).map((r) => r.n)),
+          gap: sum(counts.slice(6).map((r) => r.gap)),
+        });
+        const limit =
+          100 *
+          Math.ceil(Math.max(1, ...visible.map((r) => Math.abs(r.gap))) / 100);
+        const head = tag("div", undefined, "swing");
+        head.append(tag("b", "Opponent · paired games"));
+        const axis = tag("div", undefined, "line");
+        axis.append(
+          tag("b", "−" + limit + " control", "base"),
+          tag("b", "0"),
+          tag("b", "+" + limit + " enhanced", "evo"),
+        );
+        head.append(axis, tag("b", "Net"));
+        $("balance").append(head);
+        for (const m of visible) {
+          const row = tag("div", undefined, "swing"),
+            name = tag("div"),
+            t = tag("div", undefined, "track"),
+            bar = tag("i", undefined, m.gap > 0 ? "positive" : "negative");
+          name.append(tag("b", m.names), tag("small", " · " + fmt(m.n)));
+          const w = (Math.abs(m.gap) / limit) * 50;
+          bar.style.width = w + "%";
+          bar.style.left = (m.gap < 0 ? 50 - w : 50) + "%";
+          t.append(bar);
+          row.append(
+            name,
+            t,
+            tag("b", sign(m.gap, 0), m.gap > 0 ? "evo" : "base"),
+          );
+          $("balance").append(row);
+        }
+        const top = D.matchups.slice(0, 3),
+          topN = sum(top.map((m) => m.draws)) * K,
+          adv = sum(top.map((m) => m.split[2] - m.split[1]));
+        $("matchdetails").textContent =
+          "The three most frequent opponent trios accounted for " +
+          pct(topN / (N * K), 1) +
+          " of the panel. Enhanced gained " +
+          fmt(adv) +
+          " wins there. Control gained " +
+          fmt(adv + diff) +
+          " against the other " +
+          (D.matchups.length - 3) +
+          " trios.";
+      }
+      balance();
+      function opponents() {
+        const all = $("scope").value === "all",
+          list = D.matchups.map((m) => {
+            const rates = [0, 1].map(
+              (a) =>
+                (all ? sum(m.wins.map((w) => w[a])) / K : m.wins[seed][a]) /
+                m.draws,
+            );
+            return { ...m, rates, gap: Math.abs(rates[0] - rates[1]) };
+          });
+        $("matchTitle").textContent =
+          "One trio took " + pct(list[0].draws / N, 1) + " of the test panel";
+        const order = $("order").value;
+        if (order === "hard") list.sort((a, b) => sum(a.rates) - sum(b.rates));
+        if (order === "difference") list.sort((a, b) => b.gap - a.gap);
+        const t = $("match"),
+          h = tag("div", undefined, "oprow title");
+        h.append(
+          ...[
+            "Opponent trio",
+            all ? "Games each" : "Seed " + (seed + 1) + " games",
+            "Panel share · 0–100%",
+            "Enhanced",
+            "Control",
+          ].map((x) => tag("div", x)),
+        );
+        t.replaceChildren(h);
+        for (const m of list.slice(0, expanded ? list.length : 5)) {
+          const row = tag("div", undefined, "oprow"),
+            trio = tag("div");
+          trio.append(
+            ...m.names.map(sprite),
+            tag("span", m.names.join(" · "), "names"),
+          );
+          const rail = tag("div", undefined, "rail"),
+            bar = tag("i");
+          bar.style.width = pct(m.draws / N);
+          rail.append(bar);
+          const count = tag("div");
+          count.append(
+            tag("b", fmt(m.draws * (all ? K : 1))),
+            tag("div", pct(m.draws / N, 1), "sub"),
+          );
+          row.append(
+            trio,
+            count,
+            rail,
+            ...m.rates.map((rate, a) => tag("div", pct(rate, 1), cls[a])),
+          );
+          t.append(row);
+        }
+        $("all").textContent = expanded
+          ? "Show top five"
+          : "Show all " + list.length + " trios";
+      }
+      function curves() {
+        const arms = [D.growth.arms.evolution, D.growth.arms.control],
+          last = arms.map((a) => a.retained.median.at(-1));
+        $("collapse").textContent =
+          "By generation 1,000 the median retained population had " +
+          last[0] +
+          " distinct trio in enhanced and " +
+          last[1] +
+          " in control. A single trio can still have many builds.";
+        const high =
+          Math.ceil(Math.max(...arms.flatMap((a) => a.entered.q75)) / 10) * 10;
+        $("curves").replaceChildren(
+          ...arms.map((a, k) => {
+            const el = tag("div", undefined, "svgbox");
+            el.append(tag("h3", labels[k]));
+            const x = (i) => 42 + (Math.log10(i + 1) / 3) * 470,
+              y = (v) => 240 - (v / high) * 210;
+            let chart =
+              '<svg viewBox="0 0 540 302" role="img" aria-label="' +
+              labels[k] +
+              ' median variety by generation"><text x="10" y="17">Distinct trios</text>';
+            for (let i = 0; i <= high; i += 10)
+              chart +=
+                '<path d="M42 ' +
+                y(i) +
+                'H512" stroke="#ccd8ce"/><text x="32" y="' +
+                (y(i) + 4) +
+                '" text-anchor="end">' +
+                i +
+                "</text>";
+            for (const g of [1, 3, 10, 30, 100, 300, 1000])
+              chart +=
+                '<text x="' +
+                x(g - 1) +
+                '" y="262" text-anchor="middle">' +
+                g +
+                "</text>";
+            for (const [z, color, dash] of [
+              [a.entered, "#09735f", ""],
+              [a.retained, "#6242a1", "5 3"],
+            ]) {
+              const path = (values) =>
+                values.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1));
+              chart +=
+                '<polygon fill="' +
+                color +
+                '" opacity=".14" points="' +
+                path(z.q25).concat(path(z.q75).reverse()).join(" ") +
+                '"/><polyline stroke="' +
+                color +
+                '" stroke-dasharray="' +
+                dash +
+                '" stroke-width="2" fill="none" points="' +
+                path(z.median).join(" ") +
+                '"/>';
+            }
+            el.insertAdjacentHTML(
+              "beforeend",
+              chart +
+                '<text x="275" y="292" text-anchor="middle">Generation · log scale</text></svg>',
+            );
+            const g = tag("div", undefined, "line");
+            g.append(
+              tag("b", "━ Entered · 64", "evo"),
+              tag("b", "┅ Retained · 32", "base"),
+            );
+            el.append(g);
+            const sample = tag("table");
+            for (const [name, counts] of [
+              ["Generation", [1, 10, 50, 1000]],
+              ["Entered", a.entered.median],
+              ["Retained", a.retained.median],
+            ]) {
+              const tr = tag("tr");
+              tr.append(
+                tag("th", name),
+                ...(name === "Generation"
+                  ? counts
+                  : [0, 9, 49, 999].map((i) => counts[i])
+                ).map((v) => tag(name === "Generation" ? "th" : "td", v)),
+              );
+              sample.append(tr);
+            }
+            el.append(sample);
+            return el;
+          }),
+        );
+      }
+      $("selectSeed").onchange = () => inspect(+$("selectSeed").value);
+      $("condition").onchange = $("sort").onchange = chart;
+      $("order").onchange = $("scope").onchange = opponents;
+      $("all").onclick = () => {
+        expanded = !expanded;
+        opponents();
+      };
+      chart();
+      curves();
+      if (
+        location.hash &&
+        /^(#(?:[STEPNHMKR]\d+|training|selection|neighborhoods|operations|archive|notes))$/.test(
+          location.hash,
+        )
+      )
+        location.replace("plots.html" + location.hash);
+    </script>
+  </body>
+</html>

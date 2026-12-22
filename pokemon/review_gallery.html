@@ -12,12 +12,20 @@ article:target{border-color:#ffe67e}article img{display:block;width:100%;height:
 footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 8px}
 #previous{margin-left:4px}#reviewed{white-space:pre-line;overflow-wrap:anywhere}article .row:last-child{margin-top:16px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:11px}}@media print{body,article{background:white;color:black}nav,button,details{display:none}article{break-inside:avoid}article strong,.limit,.badge,.id,small,h2,article .limit{color:black}}
+.guide{margin:14px 0;background:#fffdf3;color:#163943;border-radius:6px;padding:14px 18px;line-height:1.5}
+.guide dt{font-weight:750;color:#09614f}.guide dd{margin:2px 0 12px}.guide dd:last-child{margin:0}
+.review{margin:10px 0}.grid{display:block}article{margin-bottom:20px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:10px 20px;align-items:start}
+article>*{grid-column:2}article>.row,article>h3{grid-column:1/-1}article>a[target="_blank"]{grid-column:1;grid-row:3/span 6;position:sticky;top:10px}
+article h3,article p,article dl.guide{margin:0}article .badge{display:none}article:target{outline:2px solid #ffe67e}
+@media(max-width:940px){article{display:block}article>a[target="_blank"]{position:static}article h3,article p,article dl.guide{margin:12px 0}}
 </style></head><body>
-<header><div><small>STUDY 11  /  EMERALD TOWER  /  REVIEW 03</small><h1>What has the search learned?</h1><div id="stamp"></div></div></header>
+<header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Plot library</h1><div id="stamp"></div></div></header>
 <main>
-<nav><a href="choices.html">Pick by pick ↗</a><a href="winners.html">Winner tree ↗</a><a href="radar.html">Compare builds ↗</a><a href="#training">Training</a><a href="#selection">Selection</a><a href="#neighborhoods">Neighbors</a><a href="#search">Exploration</a><a href="#operations">Performance</a><a href="#archive">Earlier studies</a><a href="#notes">Review notes</a><a href="source.json">Data receipt ↗</a><a href="../scale-run/index.html">Run status ↗</a></nav>
-<div id="summary"></div>
-<section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Review 03 · The winning player label is not a skill rating</b>
+<nav><a id="results" href="index.html" hidden>← Final results</a>
+<label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
+<a href="#notes">Review notes</a></nav>
+<details><summary>Last selection scores · one seed only</summary><div id="summary"></div></details>
+<details class="review"><summary>Earlier critiques and methods</summary><section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Review 03 · The winning player label is not a skill rating</b>
 <p>The search chooses whole teams with a script. Ridge predicts their joint score. The battle scripts never update their weights. In the first five seeds only 7 of 5,000 enhanced generation winners faced their first panel with all five scripts.</p>
 <details><summary>Read the training and player audit</summary><p>At checkpoint 5,020 Shedinja had Speed 53. With the same IVs and Attack, it could reach 85. Its 121 target was impossible. Across both methods and five seeds, 2,196 of 6,812 selected Shedinja entries invested in Special Attack despite having four physical moves.</p>
 <p>Both players can choose the same action because the same routine decides Counter and Mirror Coat before dispatching to a player. In matched baseline Damage and Tactical games with Wobbuffet or Wynaut leading, zero of 67,170 opening commands differed. The comparison cannot tell us which script is a better counter specialist.</p></details></section>
@@ -32,13 +40,13 @@ footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 
 <p><b>Validation · Question the opponent population.</b> The holdout has 28 species trios. Its concentration matches only <span id="effective"></span> equally weighted trios by inverse squared shares. This measures weight concentration, not an independent sample size. The comparison is conditional on archived winners.</p>
 <p><b>Before expanding the search</b> test additional rounds for tied entrants at equal battle cost, track surviving lineages and retest frozen teams against independently sourced trainers. Require changed-member participation for a role claim.</p>
 <a href="pressure.json">Read the fixed audit data</a></details>
-<small>Study 11 shows selection only. The audit uses four completed seeds, except the three-seed swap analysis. Earlier studies label their fresh results.</small></section>
+<small>Study 11 figures in this library show selection only. The audit uses four completed seeds, except the three-seed swap analysis. Earlier studies label their fresh results.</small></section>
 <details class="review"><summary>How were the teams evaluated?</summary>
 <p>Each arm starts with the same 32 teams. Each generation adds 32 challengers. Both arms play the same first 15 opponents with matching side assignments and battle seeds. The best 32 get 31 more games, the best 16 get 62 more and the final eight get 125 more. A win earns one point. Ties and games unresolved at turn 100 earn zero. The initial shuffle settles equal totals.</p>
 <p>The top 32 after ranking supply the next parents. Enhanced evolution can retire up to four older survivors while protecting its winner. Only the final generation winner per arm and seed enters the separate 4,900-game evaluation. We have 20 search seeds planned. Repeated appearances and overlapping windows are dependent.</p>
 <p>Both searches use Ridge to screen candidates. Baseline evolution also mutates and crosses parents. In the held-out archive 63 of 64 builds include Latios. The test measures transfer to earlier winners, with no claim about average cartridge trainers.</p></details>
 <details class="review"><summary>Compare earlier windows</summary><p>Each record preserves the last 100 paired generations or the start of a seed, whichever is shorter. Overlapping windows share data.</p><select id="window" aria-label="Earlier paired window"></select><a id="previous" target="_blank">Open comparison plot ↗</a></details>
-<div id="plots"></div>
+</details><div id="plots"></div>
 <section id="notes"><h2>Review together</h2><p>Use a plot ID and checkpoint in chat, for example “S2, show how many teams were tied.” Your browser saves drafts locally when storage is available. Copy the notes into chat to share them. Nothing is sent automatically.</p>
 <button id="copy">Copy review notes</button> <button id="save">Export text</button> <span id="feedback" role="status"></span><p id="reviewed"></p></section>
 <footer>Selection opponents are drawn from 64 archived teams. 62 contain Latios. The two arms share the starting population and opponent panels. Neither is a random-search baseline. <a href="../Frontier-guide.html">Open the field guide</a></footer>
@@ -46,9 +54,10 @@ footer{padding:30px 0;color:#bccee6}#notes{margin-top:16px}#summary{padding:0 0 
 <script type="application/json" id="state">__STATE__</script>
 <script>
 const s=JSON.parse(document.getElementById('state').textContent);
+document.getElementById('results').hidden=!s.final;
 const groups=[
 ['training','00 / What was trained, and what was actually compared?',[
-['M1','Did the catalog handicap Salamence and Metagross?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The opponent policy approximates Emerald. This pilot cannot rank species or identify the effect of one move.'],
+['M1','Did the catalog handicap Salamence and Metagross?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The approximate opponent script incorrectly penalizes stat-lowering moves even when they could work. This pilot cannot rank species or identify the effect of one move.'],
 ['T1','Where did the enhanced team spend EVs?','radar-0-'+s.step+'.png','Inspect','Current selection','Read each spoke from the center. Labels give raw values. Stat ceilings come from all 209 fixed specimens and eight goals. IVs use 31, EVs use 252.','A high IV can be irrelevant to the actual moves. Spokes show stats before item, ability and battle effects. A full HP bar on S3 can mean one HP.','radar.html','Compare any two builds'],
 ['T2','How does the baseline differ?','radar-1-'+s.step+'.png','Inspect','Current selection','Use the same scales as T1. A zero EV means no training there. In the explorer, the training gain compares the same specimen with zero EVs.','Polygon area depends on axis order. Two useful EV investments on opposite spokes can collapse to a line. A missed target is a training warning, not proof of a loss.','radar.html','Open the radar comparator'],
 ['T3','Who moves first at equal priority?','speed-'+s.step+'.png','Reference','Emerald · level 50','Count slower, tied and faster opponents from the viewpoint of each selected member. The late Tower reference weights each eligible template and IV pair once.','This is unmodified Speed. Weather, paralysis, priority and Quick Claw can reverse the order. The sets have unequal encounter probabilities and differ from the actual selection archive.','radar.json','View the numerical inputs'],
@@ -106,17 +115,24 @@ function preview(){get("reviewed").textContent=notes();if(!storage)get('feedback
 for(const [id,name,plots] of groups){
 const section=make("section");section.id=id;section.append(make("h2",name));const grid=make("div");grid.className="grid";section.append(grid);
 for(const [key,title,src,verdict,scope,meaning,limit,link,action] of plots){
+ get('jump').add(new Option(key+' · '+title,key));
  const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;const badge=make('span',verdict.toUpperCase());badge.className="badge";row.append(ref,badge);a.append(row,make('h3',title));
- const full=make("a");full.href=src;full.target="_blank";const im=make('img');im.src=src+'?step='+s.step;im.alt=title;im.loading="lazy";full.append(im);a.append(full,make("p",meaning));const critique=make("p",limit);critique.className="limit";a.append(critique);
+ const full=make("a");full.href=src;full.target="_blank";const im=make('img');im.src=src+'?step='+s.step;im.alt=title;im.loading="lazy";full.append(im);a.append(full,make("p",meaning));
+ const guide=s.guides[key],legend=make('dl');legend.className='guide';
+ for(const [field,label] of [['axes','Axes & units'],['marks','Legend'],['sample','Sample'],['method','Method']]){
+  legend.append(make('dt',label),make('dd',guide[field]))
+ }
+ a.append(legend);const critique=make("p",limit);critique.className="limit";a.append(critique);
  if(link){const l=make('a',action+' ↗');l.href=link;a.append(l)}
  const details=make('details'),summary=make('summary','Review '+key),input=make('textarea');input.placeholder='Keep, change or remove? What decision should this support?';input.setAttribute("aria-label","Review "+key);input.value=drafts[key]?.text||'';
  input.oninput=()=>{drafts[key]={text:input.value,step:s.step};try{localStorage.setItem('towerPlotNotes',JSON.stringify(drafts))}catch{storage=false}preview()};
  details.append(summary,input);a.append(details);grid.append(a)
 }
 get('plots').append(section)}
+get('jump').onchange=()=>{if(get('jump').value)location.hash=get('jump').value};
 preview();
 get("copy").onclick=async()=>{try{await navigator.clipboard.writeText(notes());get("feedback").textContent='Copied'}catch{get('feedback').textContent='Select the text below or export it.'}};
 get("save").onclick=()=>{const a=make("a");a.href=URL.createObjectURL(new Blob([notes()],{type:"text/plain"}));a.download='tower-review-'+s.step+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
-setInterval(()=>{if(storage&&!document.querySelector('details[open]')&&!document.hidden)location.reload()},180000);
+if(location.hash){const item=document.getElementById(location.hash.slice(1));if(item?.closest('details'))item.closest('details').open=true;item?.scrollIntoView()}
+if(!s.final)setInterval(()=>{if(storage&&!document.querySelector('details[open]')&&!document.hidden)location.reload()},180000);
 </script></body></html>

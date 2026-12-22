@@ -29,6 +29,7 @@ from pokemon import (
     singles_report,
     tower_probe_report,
     tower_report,
+    tower_results,
     width_report,
 )
 from pokemon.overnight import Box, revision
@@ -226,7 +227,12 @@ def publish(base, root, rebuild=False, limit=None):
     historical(base, outputs, art)
     scale_review.publish(out / "review-03.md", (RESULTS / "review-03.md").read_text())
     scale_tree.publish_tree(run, step, out / "winners.html")
-    scale_review.build(base, root, step)
+    final = (
+        step == 20000
+        and (run / "results.json").exists()
+        and load(run / "progress.json")["status"] == "completed"
+    )
+    scale_review.build(base, root, step, page_name="plots.html" if final else "index.html")
     winners = scale_tree.read_winners(run, step)
     variety = scale_variety.summarize(*scale_variety.load(run, coverage), step, winners)
     variety["mating"] = scale_variety.sibling_audit(run, step)
@@ -255,7 +261,20 @@ def publish(base, root, rebuild=False, limit=None):
     scale_review.publish(
         out / "choices.html", template.replace("CHOICE_DATA", choices.replace("<", r"\u003c"))
     )
+    extras = []
+    if final:
+        report = tower_results.report(base, root)
+        report["portraits"] = data["portraits"]
+        body = json.dumps(report, separators=(",", ":"), allow_nan=False)
+        view = (HERE / "tower_results.html").read_text()
+        verify(view.count("__RESULTS__") == 1, "Invalid dashboard template")
+        scale_review.publish(out / "validation.json", body + "\n")
+        scale_review.publish(
+            out / "index.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
+        )
+        extras = [out / "validation.json", out / "plots.html"]
     files = [
+        *extras,
         *outputs.glob("*.png"),
         *(
             coverage / n
@@ -303,7 +322,13 @@ def publish(base, root, rebuild=False, limit=None):
     ]
     receipt = dict(
         step=step,
-        study_11_selection_only=True,
+        study_11_selection_only=not final,
+        validation_inputs=(
+            {name: digest((run / name).read_bytes()) for name in ("results.json", "finalists.json")}
+            if final
+            else {}
+        ),
+        plot_keys_sha256=digest((HERE / "plot_keys.json").read_bytes()),
         race_log_sha256=prefix_digest(run / "races.jsonl", step * 2),
         timing_log_sha256=prefix_digest(base / "scale-run.log", 1401),
         emerald_revision=revision(root),
@@ -321,10 +346,15 @@ def publish(base, root, rebuild=False, limit=None):
                 "p11-pressure.json",
             )
         },
-        checkpoint_receipts_sha256=receipt_chain(run, step),
+        checkpoint_receipts_sha256=receipt_chain(run, 20140 if final else step),
         historical=load(cache),
         outputs={str(p.relative_to(base)): digest(p.read_bytes()) for p in files},
         panels={
+            **(
+                {"Final validation": "20 matched seeds, 7 conditions, steps 20001–20140"}
+                if final
+                else {}
+            ),
             "R2": "Fixed study snapshot, steps 1–4000, lead swaps 1–3000",
             "T1–T3": step,
             "T4 and R3": "Fixed audit of first 5,000 paired generations",
