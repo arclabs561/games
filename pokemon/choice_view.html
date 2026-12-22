@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick by pick · Emerald Tower</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.42 system-ui,sans-serif;color:#163943;background:repeating-linear-gradient(#193254 0 4px,#203c60 4px 6px)}
+main{background:#edf3e8;border:solid #87aaac;border-width:0 5px}main,header>div{max-width:1240px;margin:auto;padding:18px 24px}
+header{background:repeating-linear-gradient(#123d42 0 3px,#174649 3px 5px);color:#fffcea;border-bottom:5px solid #67cc99}
+nav{float:right}a{color:inherit}h1,h2,p{margin:4px 0}h1,h2,b,.number{font-family:ui-monospace,monospace}h1{font-size:32px;color:#ffe67e;letter-spacing:-1px}
+#path,.filters,.actions,.tabs,.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#path{margin:16px 0 0}#path button{flex:1;text-align:left;min-width:155px;min-height:65px;background:#245465;color:white;border:2px solid #89b3ab}
+#path .active{background:#f6d670;color:#143940;border-color:#fff3af}
+button,select,input{font:inherit;color:inherit;background:#fffefa;border:1px solid #89a99d;border-radius:5px;padding:7px 10px;max-width:100%}
+button,select{cursor:pointer}button:hover,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e3aa32}
+button:disabled{opacity:.55;cursor:default}.filters{gap:12px;margin-bottom:16px}
+label{display:grid;font-size:13px;font-weight:600;gap:3px}select,input{font-weight:400;font-size:15px}
+#summary{margin:6px 0 12px;color:#385d61}.tabs{justify-content:space-between}
+.row{background:#fffdf2;display:grid;grid-template-columns:54px 70px minmax(180px,1fr) minmax(248px,1.1fr) minmax(212px,.92fr) 133px;align-items:center;gap:12px;padding:12px;margin:8px 0;border:1px solid #b2c7b9;border-left:5px solid #487767;border-radius:0;box-shadow:0 2px #a4b8ae}
+img{width:70px;height:70px;object-fit:contain;image-rendering:pixelated}#path img{width:46px;height:46px;float:left;margin-right:10px}
+.rank{font:700 16px ui-monospace,monospace;color:#42665c}.name{font-size:18px}.sub{font-size:13px;color:#47646a}.moves{font-size:14px;margin-top:4px}
+table{font:13px ui-monospace,monospace;width:100%;border-spacing:1px;text-align:right}td,th{padding:3px}th{font-weight:500;color:#49616b}td{background:#e9f0ea}tr:nth-child(2) td{font-weight:bold;color:#074f43;background:#d4eddb}
+.bar{height:8px;background:#d9e5df;border-radius:2px;overflow:hidden;margin:5px 0}.bar div{background:#1c9479;height:100%}.actions button{font-size:13px;width:100%}
+.primary{color:white;background:#175965;border-color:#175965}.foot{justify-content:center;margin:18px}.empty{padding:24px}details{margin:12px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:1080px){.row{grid-template-columns:54px 65px 1fr 1fr}.metrics{grid-column:3}.actions{grid-column:4}.actions button{width:auto}}
+@media(max-width:680px){main{background:#edf3e8;border:solid #87aaac;border-width:0 5px}main,header>div{padding:12px}nav{float:none;margin-bottom:6px}#path button{min-width:95px;font-size:12px;padding:5px}#path img{float:none;display:block}.row{grid-template-columns:28px 54px 1fr;gap:7px;padding:9px}img{width:54px}.rank{font-size:14px}.metrics,.actions,table{grid-column:1/-1}.actions button{flex:1}label{min-width:0;max-width:100%}.filters{gap:8px}h1{font-size:26px}}
+</style>
+<header><div><nav><a href="winners.html">Species tree</a>　<a href="index.html">Gallery</a></nav>
+<b>EMERALD / TOWER SINGLES / LV. 50</b><h1>Pick by pick</h1>
+<p>Keep a species or an exact build. Follow the next slot, or revisit an earlier pick to compare alternatives.</p>
+<div id="path"></div></div></header>
+<main><div class="filters">
+<label>Search<select id="arm"><option value="">Both searches</option><option value="0">Enhanced evolution</option><option value="1">Baseline control</option></select></label>
+<label>Seed<select id="seed"><option value="">All</option></select></label>
+<label>Player<select id="player"><option value="">All scripts</option></select></label>
+<label>Group by<select id="mode"><option value="build">Exact build</option><option value="species">Species</option></select></label>
+<label>Rank by<select id="sort"><option value="wins">Champion appearances</option><option value="entries">Entry count</option><option value="rate">Champions per entry</option></select></label>
+<label>Min. entries<input type="number" min="1" value="1" id="min" style="width:88px"></label>
+<label>Find in ranking<input id="find" type="search" placeholder="Species or item" style="width:165px"></label>
+</div>
+<div class="tabs"><h2 id="heading">Reading the selection archive…</h2><button id="reset">Clear picks</button></div>
+<div id="summary" aria-live="polite"></div>
+<details><summary>What does a high rank mean?</summary><p>Each generation has 64 entrants and one champion per search. The green bar shows a choice’s share of champion appearances after the locked picks and filters. Search text and minimum entries hide rows without changing the share. Ties share a rank. One race is one search in one generation. Seed counts show winning seeds divided by seeds with entries. Mean scores include only champions and use all four stages. Champions per entry divides appearances by first-round entries. Small samples can top this list. Try at least 100 entries.</p><p>These are repeated, related teams from P11 against a Latios-heavy archive. The results reflect the search, teammates and player. A higher rank cannot establish that replacing a member improves a team. Exact builds merge training recipes with identical EVs. Stats are before battle modifiers.</p></details>
+<div id="list"></div><div class="foot"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</main><script id="data" type="application/json">CHOICE_DATA</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), builds=data.builds;
+const fmt=n=>n.toLocaleString('en-US'), pct=(a,b)=>b?(100*a/b).toFixed(2)+'%':'—';
+const labels=['Lead','Second','Third'], locks=[];
+let raw,page=0,ranking=[],nWins=0,slot=0;
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function button(text,fn,cls){const b=node('button',text,cls);b.onclick=fn;return b}
+function portrait(name){let img=node('img');img.src=data.portraits[name];img.alt='';return img}
+function choose(id,exact){
+ locks.length=slot;locks.push({id,exact});slot++;
+ $('find').value='';$('min').value='1';update();window.scrollTo(0,0)
+}
+function path(){
+ $('path').replaceChildren();
+ labels.forEach((name,i)=>{
+ const lock=locks[i],b=button('',()=>{locks.length=i;slot=i;$('find').value='';update()},i===slot?'active':'');
+ b.disabled=i>slot;
+ if(lock){const m=builds[lock.id];b.append(portrait(m.name),node('b',name+' · '+m.name),node('div',lock.exact?(m.item||'No item')+' · '+m.stats.join('/'):'Any build'))}
+ else b.append(node('b','0'+(i+1)+'  '+name),node('div',i===slot?'Compare choices':'Waiting for pick'));
+ $('path').append(b)
+ })
+}
+function update(){
+ if(!raw)return;path();page=0;
+ const arm=Number($('arm').value),seed=Number($('seed').value),player=Number($('player').value),anyArm=$('arm').value==='',anyPlayer=$('player').value==='';
+ const species=$('mode').value==='species',counts=new Map();nWins=0;let total=0,races=0,last=-1;
+ const allowed=locks.map(l=>Uint8Array.from(builds,(m,id)=>Number(l.exact?id===l.id:m.name===builds[l.id].name)));
+ const begin=seed?(seed-1)*1000*512:0,end=seed?Math.min(raw.length,begin+512000):raw.length;
+ for(let i=begin;i<end;i+=4){
+ if(!anyArm&&((i>>8)&1)!==arm)continue;
+ const flags=raw[i+3],p=flags&32767;
+ if(!anyPlayer&&p!==player)continue;
+ if((slot>0&&!allowed[0][raw[i]])||(slot>1&&!allowed[1][raw[i+1]])||(slot>2&&!allowed[2][raw[i+2]]))continue;
+ const id=slot===3?p:raw[i+slot],key=slot===3?data.players[p]:species?builds[id].name:id;
+ let r=counts.get(key);if(!r){r={id,key,entries:0,wins:0,seeds:0,seen:0,sum:0,races:0,last:-1};counts.set(key,r)}
+ const race=i>>8,bit=1<<Math.floor(i/512000);
+ if(race!==last){last=race;races++}
+ if(race!==r.last){r.last=race;r.races++}
+ total++;r.entries++;r.seen|=bit;
+ if(flags&32768){nWins++;r.wins++;r.seeds|=bit;r.sum+=data.scores[race]}
+ }
+ const order=$('sort').value,score=r=>order==='rate'?r.wins/r.entries:r[order];
+ ranking=[...counts.values()].sort((a,b)=>score(b)-score(a)||b.entries-a.entries||a.id-b.id);
+ let rank=1;ranking.forEach((r,i)=>{if(i&&score(r)!==score(ranking[i-1]))rank=i+1;r.rank=rank});
+ $('heading').textContent=slot===3?'Which scripts ran this trio?':labels[slot]+' · '+(species?'species':'builds across species');
+ $('summary').textContent=fmt(nWins)+' champion appearances · '+fmt(total)+' entries in '+fmt(races)+' races · '+fmt(ranking.length)+' choices · checkpoint '+fmt(data.step);
+ show()
+}
+function stats(m){
+ const t=node('table');
+ for(const [label,values] of [['',['HP','Atk','Def','SpA','SpD','Spe']],['Stat',m.stats],['IV',m.ivs],['EV',m.evs]]){
+ const row=node('tr');row.append(node('th',label));for(const n of values)row.append(node(label?'td':'th',n));t.append(row)
+ }return t
+}
+function show(){
+ const list=$('list'),query=$('find').value.trim().toLowerCase(),min=Math.max(1,Number($('min').value)),species=$('mode').value==='species';
+ const shown=ranking.filter(r=>r.entries>=min&&(!query||(slot===3?r.key:builds[r.id].name+(species?'':' '+(builds[r.id].item||'No item'))).toLowerCase().includes(query)));
+ list.replaceChildren();if(!shown.length)list.append(node('div','No matching entries. Clear picks or widen the filters.','empty'));
+ for(const r of shown.slice(page*15,page*15+15)){
+ const row=node('article',undefined,'row'),actions=node('div',undefined,'actions');
+ row.append(node('span','#'+fmt(r.rank),'rank'));
+ if(slot<3){
+ const m=builds[r.id],identity=node('div');identity.append(node('b',m.name,'name'),node('div',m.nature+' · '+m.ability,'sub'));
+ row.append(portrait(m.name),identity);
+ if(!species){
+ identity.append(node('strong',m.item||'No item'),node('div',m.moves.join(' · '),'moves'));row.append(stats(m));
+ actions.append(button('Lock build',()=>choose(r.id,true),'primary'))
+ }else{row.append(node('div','All observed builds'));actions.append(button('See builds',()=>{$('mode').value='build';$('find').value=m.name;update()}))}
+ actions.append(button('Lock species',()=>choose(r.id,false)))
+ }else row.append(node('span','★'),node('b',r.key),node('div','Fixed battle script'));
+ const metric=node('div',undefined,'metrics'),bar=node('div',undefined,'bar'),fill=node('div');
+ fill.style.width=nWins?100*r.wins/nWins+'%':'0%';bar.append(fill);
+ const bits=x=>x.toString(2).split('1').length-1;
+ metric.append(node('b',fmt(r.wins)+' champs · '+pct(r.wins,nWins)),bar,
+ node('div','n = '+fmt(r.entries)+' entries · '+pct(r.wins,r.entries)+' selected','sub'),
+ node('div',fmt(r.races)+' races · '+bits(r.seeds)+'/'+bits(r.seen)+' seeds with a champion','sub'),
+ node('div',r.wins?'Champion mean '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
+ row.append(metric,actions);list.append(row)
+ }
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*15>=shown.length;
+ $('page').textContent=fmt(shown.length)+' matches · page '+(page+1)+' / '+Math.max(1,Math.ceil(shown.length/15))
+}
+async function init(){
+ for(let i=1;i<=Math.ceil(data.step/1000);i++)$('seed').add(new Option(i,i));
+ data.players.forEach((p,i)=>$('player').add(new Option(p,i)));
+ const bytes=Uint8Array.from(atob(data.packed),c=>c.charCodeAt(0));delete data.packed;
+ raw=new Uint16Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ if(raw.length!==data.step*512)throw Error('Incomplete archive');
+ for(const id of ['arm','seed','player','mode','sort'])$(id).onchange=update;
+ for(const id of ['min','find'])$(id).oninput=()=>{page=0;show()};
+ $('reset').onclick=()=>{locks.length=slot=0;$('find').value='';update()};
+ for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{page+=delta;show();$('heading').scrollIntoView()};
+ update()
+}
+init().catch(e=>{$('heading').textContent='Could not load archive. '+e.message});
+</script></html>

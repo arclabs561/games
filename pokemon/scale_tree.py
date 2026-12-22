@@ -63,7 +63,7 @@ small{font-weight:400}#stats{font:700 18px ui-monospace,monospace;padding:18px 0
 nav{display:flex;align-items:center;gap:14px;margin-top:15px}#records:empty{display:none}
 </style>
 <header><a href="index.html">← Plot gallery</a><div>EMERALD · STUDY 11 · SELECTION ARCHIVE</div>
-<h1>Winner branches</h1><p>Follow a lead into its teammates. Branches count repeated generation champions. Their widths show the share within the parent branch.</p></header>
+<h1>Winner branches</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Follow a lead into its teammates. Branches count repeated generation champions. Their widths show the share within the parent branch.</p></header>
 <main><div class="controls">
 <label>Search<select id="arm"><option value="">Both searches</option><option value="evolution">Enhanced evolution</option><option value="control">Baseline control</option></select></label>
 <label>Seed<select id="seed"><option value="">All seeds</option></select></label>
@@ -119,7 +119,7 @@ render();
 def publish_tree(run: Path, step: int, out: Path):
     """Write a self-contained interactive tree at a fixed selection checkpoint."""
     rows = read_winners(run, min(step, 20000))
-    payload = json.dumps(rows, separators=(",", ":")).replace("<", "\u003c")
+    payload = json.dumps(rows, separators=(",", ":")).replace("<", r"\u003c")
     out.parent.mkdir(parents=True, exist_ok=True)
     temp = out.with_suffix(".part")
     temp.write_text(PAGE.replace("DATA_TOKEN", payload))

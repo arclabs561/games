@@ -14,8 +14,11 @@ from pokemon import (
     dome_figures,
     scale_alternates,
     scale_audit_plot,
+    scale_branches,
+    scale_choices,
     scale_funnel,
     scale_neighbors,
+    scale_pick_plot,
     scale_plot,
     scale_policy_audit,
     scale_pressure,
@@ -222,6 +225,21 @@ def publish(base, root, rebuild=False, limit=None):
     scale_review.publish(out / "review-03.md", (RESULTS / "review-03.md").read_text())
     scale_tree.publish_tree(run, step, out / "winners.html")
     scale_review.build(base, root, step)
+    data = scale_choices.dataset(base, step)
+    with matplotlib.style.context("default"):
+        scale_review.save(
+            scale_pick_plot.draw(data, art, load(RESULTS / "width.json")["details"]),
+            out / f"leads-{step}.png",
+        )
+        scale_review.save(
+            scale_branches.draw(scale_tree.read_winners(run, step), art),
+            out / f"branches-{step}.png",
+        )
+    choices = json.dumps(data, separators=(",", ":"))
+    template = (HERE / "choice_view.html").read_text()
+    scale_review.publish(
+        out / "choices.html", template.replace("CHOICE_DATA", choices.replace("<", r"\u003c"))
+    )
     files = [
         *outputs.glob("*.png"),
         *(
@@ -251,6 +269,9 @@ def publish(base, root, rebuild=False, limit=None):
                 "pressure.json",
                 "neighbors.html",
                 "winners.html",
+                "choices.html",
+                f"leads-{step}.png",
+                f"branches-{step}.png",
                 "alternates.png",
                 "radius.png",
                 "funnel.png",
@@ -289,6 +310,8 @@ def publish(base, root, rebuild=False, limit=None):
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,
+            "S5–S6": f"selection steps 1–{step}",
+            "Build ranks": f"selection steps 1–{step}",
             "Winner tree": f"selection steps 1–{step}",
             "S4": "steps 1–1400 and recorded elapsed times",
             "E1–E4": f"steps 1–{step}",
