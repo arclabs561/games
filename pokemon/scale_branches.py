@@ -32,13 +32,13 @@ def draw(rows, art: Path):
         raise ValueError("No selection winners")
     info = json.loads((Path(__file__).parent / "results/width.json").read_bytes())["details"]
     s = Screen("WINNER BRANCHES", f"{len(rows):,} champion appearances", height=1600)
-    s.text(28, 93, "LEAD", 15, MINT)
-    s.text(430, 93, "SECOND PICK", 15, MINT)
-    s.text(832, 93, "THIRD PICK", 15, MINT)
+    s.text(28, 93, "LEAD / ALL CHAMPIONS", 13, MINT)
+    s.text(430, 93, "SECOND / SAME LEAD", 13, MINT)
+    s.text(832, 93, "THIRD / SAME PAIR", 13, MINT)
     s.text(
         28,
         121,
-        "Follow a species path. Each percentage is conditional on its parent.",
+        "Of teams with the picks to the left, how many chose this species next? A full bar means all of them.",
         12,
         CREAM,
         bold=False,

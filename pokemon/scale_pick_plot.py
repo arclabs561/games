@@ -23,22 +23,17 @@ def draw(data, art, details):
     entries, wins = counts(data)
     total = int(wins.sum())
     order = sorted(range(len(wins)), key=lambda i: (-int(wins[i]), -int(entries[i]), i))[:8]
-    scale = max(
-        1, int(np.ceil(max(max(wins[i] / total, entries[i] / entries.sum()) for i in order) * 100))
-    )
+    scale = max(4, int(np.ceil(max(100 * wins[i] / entries[i] for i in order))))
     page = Screen(
         "LEAD BUILDS", f"SELECTION   /   {total:,} races   /   {total * 64:,} entries", 922
     )
     page.panel(16, 78, 1168, 760)
-    page.text(44, 111, "TOP EIGHT BY CHAMPION APPEARANCES", 14)
-    page.rect(659, 103, 18, 13, GREEN)
-    page.text(684, 110, "Champion share", 11, GREEN)
-    page.rect(889, 103, 18, 13, VIOLET)
-    page.text(915, 110, "Entry share", 11, VIOLET)
+    page.text(44, 111, "MOST FREQUENT CHAMPIONS", 14)
+    page.text(610, 111, "CHAMPIONS PER 100 ENTRIES", 12, GREEN)
+    for tick in range(scale + 1):
+        page.text(620 + tick * 300 / scale, 148, tick, 10, INK, "center")
     page.text(46, 148, "RANK   LEAD / HELD ITEM", 10)
     page.text(356, 148, "HP ATK DEF SPA SPD SPE", 10)
-    page.text(657, 148, "0%", 10)
-    page.text(933, 148, f"{scale}%", 10, INK, "right")
     page.text(1150, 148, "CHAMPS / ENTRIES", 10, INK, "right")
     for rank, i in enumerate(order):
         m = data["builds"][i]
@@ -52,25 +47,24 @@ def draw(data, art, details):
         page.text(348, y - 11, " ".join(f"{v:3}" for v in m["stats"]), 11)
         ev = " ".join(f"{v:3}" for v in m["evs"])
         page.text(348, y + 12, ev + " EV", 10, VIOLET)
-        for offset, amount, denom, color in [
-            (-17, wins[i], total, GREEN),
-            (5, entries[i], total * 64, VIOLET),
-        ]:
-            page.rect(657, y + offset, 276, 13, "#c9d9cf")
-            page.rect(657, y + offset, round(276 * 100 * amount / (scale * denom)), 13, color)
+        page.rect(620, y - 9, 300, 18, "#c9d9cf")
+        page.rect(620, y - 9, round(300 * 100 * wins[i] / (entries[i] * scale)), 18, GREEN)
+        for tick in range(scale + 1):
+            page.rect(round(620 + 300 * tick / scale), y - 14, 1, 28, INK)
+        page.rect(round(620 + 300 * 100 / (64 * scale)) - 2, y - 19, 4, 38, VIOLET)
         page.text(1150, y - 11, f"{wins[i]:,} / {entries[i]:,}", 12, INK, "right")
         page.text(1150, y + 12, f"{wins[i] / entries[i]:.2%} selected", 10, GREEN, "right")
     page.text(
         37,
         806,
-        "Level 50   •   Stats above EVs   •   Both searches   •   One champion per race",
+        "Level 50   •   Stats above EVs   •   Rows ranked by champion count, bars show selection rate",
         12,
         NAVY,
     )
     page.text(
         34,
         863,
-        "A longer green bar means the lead appears more often among champions than among entrants.",
+        "Purple mark = average across all entries. One of 64 entries becomes champion (1.56 per 100).",
         11,
         MINT,
     )

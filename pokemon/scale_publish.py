@@ -25,6 +25,7 @@ from pokemon import (
     scale_radar,
     scale_review,
     scale_tree,
+    scale_variety,
     singles_report,
     tower_report,
     width_report,
@@ -225,14 +226,25 @@ def publish(base, root, rebuild=False, limit=None):
     scale_review.publish(out / "review-03.md", (RESULTS / "review-03.md").read_text())
     scale_tree.publish_tree(run, step, out / "winners.html")
     scale_review.build(base, root, step)
+    winners = scale_tree.read_winners(run, step)
+    variety = scale_variety.summarize(*scale_variety.load(run, coverage), step, winners)
+    variety["mating"] = scale_variety.sibling_audit(run, step)
+    write(out / "variety.json", variety)
+    with matplotlib.style.context("default"):
+        scale_review.save(scale_variety.mating_plot(variety["mating"]), out / f"mating-{step}.png")
     data = scale_choices.dataset(base, step)
     with matplotlib.style.context("default"):
+        scale_review.save(
+            scale_variety.draw(variety, art, load(RESULTS / "width.json")["details"]),
+            out / f"variety-{step}.png",
+        )
+        scale_review.save(scale_variety.narrowing(variety), out / f"convergence-{step}.png")
         scale_review.save(
             scale_pick_plot.draw(data, art, load(RESULTS / "width.json")["details"]),
             out / f"leads-{step}.png",
         )
         scale_review.save(
-            scale_branches.draw(scale_tree.read_winners(run, step), art),
+            scale_branches.draw(winners, art),
             out / f"branches-{step}.png",
         )
     choices = json.dumps(data, separators=(",", ":"))
@@ -270,6 +282,10 @@ def publish(base, root, rebuild=False, limit=None):
                 "neighbors.html",
                 "winners.html",
                 "choices.html",
+                "variety.json",
+                f"mating-{step}.png",
+                f"variety-{step}.png",
+                f"convergence-{step}.png",
                 f"leads-{step}.png",
                 f"branches-{step}.png",
                 "alternates.png",
@@ -310,6 +326,9 @@ def publish(base, root, rebuild=False, limit=None):
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,
+            "S9": f"matched siblings across {step // 1000} complete seeds",
+            "S7": f"selection steps 1–{step}",
+            "S8": f"first and last 100 races per arm in {step // 1000} completed seeds",
             "S5–S6": f"selection steps 1–{step}",
             "Build ranks": f"selection steps 1–{step}",
             "Winner tree": f"selection steps 1–{step}",
