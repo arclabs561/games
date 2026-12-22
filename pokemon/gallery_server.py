@@ -1,0 +1,161 @@
+"""Serve a verified publication on loopback for a private Tailscale Serve path."""
+
+import argparse
+import gzip
+import hashlib
+import json
+import mimetypes
+import re
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+MOUNT = "/pokemon/"
+WATCH = """<script>
+(() => {
+  const current = 'VERSION_TOKEN';
+  let busy = false;
+  async function check() {
+    if (busy || document.hidden || document.activeElement?.matches('textarea, input, select')) return;
+    busy = true;
+    try {
+      const response = await fetch('/pokemon/version', {cache:'no-store'});
+      if (response.ok && (await response.text()).trim() !== current) location.reload();
+    } catch {} finally {busy = false}
+  }
+  window.addEventListener('pageshow', check);
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 5000);
+})();
+</script>"""
+
+
+def digest(body):
+    return hashlib.sha256(body).hexdigest()
+
+
+def snapshot(base, receipt):
+    """Only allow named, checksum-verified gallery outputs. No filesystem fallback."""
+    version = digest(receipt)
+    files = {
+        "version": ("text/plain", version.encode()),
+        "source.json": ("application/json", receipt),
+    }
+    for name, expected in json.loads(receipt)["outputs"].items():
+        if not re.fullmatch(
+            r"(?:plot-review/(?:history/)?|coverage/)[a-zA-Z0-9_-]+\.(?:html|png|json|md|csv)", name
+        ):
+            raise ValueError("Unexpected publication path")
+        path = base / name
+        if path.resolve() != path:
+            raise ValueError("Unexpected link")
+        body = path.read_bytes()
+        if digest(body) != expected:
+            raise ValueError("Partial publication")
+        route = name.removeprefix("plot-review/")
+        if route in files:
+            raise ValueError("Duplicate route")
+        if route.endswith(".html"):
+            page = body.decode().replace("../coverage/", "coverage/")
+            page = page.replace('<a href="../Frontier-guide.html">Open the field guide</a>', "")
+            # The archive selector references older snapshots outside this publication.
+            page = re.sub(
+                r'<details class="review"><summary>Compare earlier windows</summary>',
+                "<details hidden><summary>Compare earlier windows</summary>",
+                page,
+            )
+            body = (page + WATCH.replace("VERSION_TOKEN", version)).encode()
+        files[route] = (mimetypes.guess_type(name)[0] or "application/octet-stream", body)
+    if "index.html" not in files:
+        raise ValueError("Missing index")
+    return version, {
+        key: (
+            kind,
+            body,
+            gzip.compress(body, compresslevel=2, mtime=0)
+            if len(body) > 2048 and kind != "image/png"
+            else None,
+        )
+        for key, (kind, body) in files.items()
+    }
+
+
+class Gallery:
+    def __init__(self, base):
+        self.base = base.resolve()
+        self.lock = threading.Lock()
+        self.current = None
+        self.last = None
+        self.get()
+
+    def get(self):
+        with self.lock:
+            try:
+                source = self.base / "plot-review/source.json"
+                stat = source.stat()
+                token = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
+                if self.last != token:
+                    self.current = snapshot(self.base, source.read_bytes())
+                    self.last = token
+            except (OSError, ValueError, KeyError, TypeError):
+                if self.current is None:
+                    raise
+            return self.current
+
+
+def handler(gallery):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+        def do_HEAD(self):
+            self.respond(False)
+
+        def do_GET(self):
+            self.respond(True)
+
+        def respond(self, send_body):
+            path = urlsplit(self.path).path
+            route = path.removeprefix(MOUNT) if path.startswith(MOUNT) else path.removeprefix("/")
+            version, files = gallery.get()
+            item = files.get(route or "index.html")
+            if item is None:
+                self.send_error(404)
+                return
+            kind, body, compressed = item
+            use_gzip = compressed is not None and "gzip" in self.headers.get(
+                "Accept-Encoding", ""
+            ).split(", ")
+            payload = compressed if use_gzip else body
+            self.send_response(200)
+            self.send_header(
+                "Content-Type", kind + ("; charset=utf-8" if kind.startswith("text/") else "")
+            )
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("X-Build-Rev", version[:16])
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'",
+            )
+            self.send_header("Vary", "Accept-Encoding")
+            if use_gzip:
+                self.send_header("Content-Encoding", "gzip")
+            self.end_headers()
+            if send_body:
+                self.wfile.write(payload)
+
+    return Handler
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("--port", type=int, default=18472)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler(Gallery(args.base))) as server:
+        print("Serving verified gallery on", server.server_address, flush=True)
+        server.serve_forever()
