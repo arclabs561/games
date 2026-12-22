@@ -2,7 +2,11 @@
 // Use the ordinary move PP of a freshly generated Frontier opponent. Showdown
 // otherwise assumes three PP Ups, even for sets with no declared PP budget.
 const { Battle, Dex, TeamValidator } = require(process.argv[2]);
-const opponent = require("./emerald_ai");
+// A third argument names a pokeemerald checkout and selects its trainer AI script.
+// Without it the opponent is the approximation recorded in P14.
+const approximate = require("./emerald_ai");
+const script = require("./emerald_script");
+const tables = process.argv[3] && script.load(process.argv[3]);
 const player = require("./emerald_player");
 const dex = Dex.mod("gen3");
 class Frontier extends Battle {
@@ -66,7 +70,9 @@ function play({ team, trainer, rival, seed, aiSeed, trace }) {
       if (commands.length > 4000) throw Error("Excessive requests");
       const choices = [
         player.choose(b.p1),
-        opponent.choose(b.p2, rng, trainer),
+        tables
+          ? script.choose(tables, b.p2, rng)
+          : approximate.choose(b.p2, rng, trainer),
       ];
       commands.push(choices);
       for (let i = 0; i < 2; i++) {
