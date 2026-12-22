@@ -27,6 +27,7 @@ from pokemon import (
     scale_tree,
     scale_variety,
     singles_report,
+    tower_probe_report,
     tower_report,
     width_report,
 )
@@ -232,6 +233,8 @@ def publish(base, root, rebuild=False, limit=None):
     write(out / "variety.json", variety)
     with matplotlib.style.context("default"):
         scale_review.save(scale_variety.mating_plot(variety["mating"]), out / f"mating-{step}.png")
+    with matplotlib.style.context("default"):
+        scale_review.save(tower_probe_report.plot(load(RESULTS / "p14.json"), art), out / "p14.png")
     data = scale_choices.dataset(base, step)
     with matplotlib.style.context("default"):
         scale_review.save(
@@ -283,6 +286,7 @@ def publish(base, root, rebuild=False, limit=None):
                 "winners.html",
                 "choices.html",
                 "variety.json",
+                "p14.png",
                 f"mating-{step}.png",
                 f"variety-{step}.png",
                 f"convergence-{step}.png",
@@ -310,6 +314,7 @@ def publish(base, root, rebuild=False, limit=None):
         review_inputs={
             name: digest((RESULTS / name).read_bytes())
             for name in (
+                "p14.json",
                 "p11-player-audit.json",
                 "p11-training-audit.json",
                 "width.json",
@@ -326,6 +331,7 @@ def publish(base, root, rebuild=False, limit=None):
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,
+            "M1": "Fixed P14 paired moveset and streak audit",
             "S9": f"matched siblings across {step // 1000} complete seeds",
             "S7": f"selection steps 1–{step}",
             "S8": f"first and last 100 races per arm in {step // 1000} completed seeds",

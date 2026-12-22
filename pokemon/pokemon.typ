@@ -195,6 +195,18 @@ A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")
 
 After six generations, the evolved roster won #dome.wins.T49 of #dome.battles fresh battles. The best random draw won #dome.wins.T30. Resampling the 48 opposing trios together with both results per roster gives a 95% interval of −2.1 to +22.9 percentage points for the difference (10,000 draws, seed 0). That interval allows a reversal even before varying the specimens or repeating the search. This exploratory comparison isolates a Dome selection decision. It leaves preparation time and elimination tournaments open.
 
+== What did the move catalog leave out?
+
+#let tower = json("results/p14.json").results
+#let dragon = tower.contrasts.Salamence
+#let steel = tower.contrasts.Metagross
+#assert(tower.games == 8464 and tower.caps == 0 and dragon.games == 1400 and steel.games == 1400)
+Metang can learn Meteor Mash at level 50 and then evolve on that level. Looking only at the final species' level-up moves misses this route. Bagon can learn Dragon Claw at 49 and still evolve twice by 50.
+
+A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p14.md")[paired Generation III pilot] changed only the lead's moves, keeping its imperfect specimen, training, item, player and two backups fixed. Against #dragon.games fresh late Tower draws, Salamence improved from #dragon.stock to #dragon.alternative wins. Metagross improved from #steel.stock to #steel.alternative. Resampling 20 paired panels of 70 encounters gave 95% intervals of +5.64 to +12.00 and +17.07 to +21.57 percentage points respectively.
+
+In 20 separate streak attempts per team, revised Metagross defeated Silver Anabel five times and revised Salamence twice. Neither won Gold. These results depend on the chosen specimens and heuristic trainer behavior. They compare complete movesets and cannot assign the gains to one attack.
+
 = What to take to a team builder
 
 A cover answers whether a weakness can be reached. It does not answer whether the attacker survives, moves first, can enter safely or has room for the necessary move. A defense sum answers an average under specified attacks. It does not identify the attacks a real opponent will choose. An equilibrium protects against the modeled opponent pool and payoff, not against omitted teams or different battle policies.
