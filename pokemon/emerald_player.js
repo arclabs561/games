@@ -1,0 +1,346 @@
+// Gen III heuristic. Opponent stats use an explicit neutral 16-IV/84-EV prior.
+"use strict";
+const previousSwitch = new WeakMap();
+const v2 = require("./policy_v2");
+let p10 = true;
+function configurePolicy(options = {}) {
+  p10 = options.p10 === true;
+}
+const stage = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
+function estimate(p, stat) {
+  if (stat === "hp" && p.species.baseStats.hp === 1) return 1;
+  const core = Math.floor(
+    ((2 * p.species.baseStats[stat] + 16 + 21) * p.level) / 100,
+  );
+  return stat === "hp"
+    ? core + p.level + 10
+    : (core + 5) * stage(p.boosts[stat] || 0);
+}
+function ability(p, own) {
+  // A species with one possible ability reveals it by species alone.
+  const choices = [...new Set(Object.values(p.species.abilities))];
+  return own
+    ? p.ability
+    : choices.length === 1
+      ? choices[0].toLowerCase().replace(/[^a-z]/g, "")
+      : "";
+}
+function speedOf(p, own, weather) {
+  const a = ability(p, own);
+  let speed = own ? p.getStat("spe", false, true) : estimate(p, "spe");
+  if (p.status === "par") speed = Math.max(1, Math.floor(speed / 4));
+  if (
+    (a === "swiftswim" && weather === "raindance") ||
+    (a === "chlorophyll" && weather === "sunnyday")
+  )
+    speed *= 2;
+  return speed;
+}
+function residual(p, weather) {
+  const types = p.species.types;
+  const sand =
+    weather === "sandstorm" &&
+    !types.some((t) => ["Rock", "Ground", "Steel"].includes(t));
+  const hail = weather === "hail" && !types.includes("Ice");
+  return sand || hail ? Math.max(1, Math.floor(p.maxhp / 16)) : 0;
+}
+function damage(
+  battle,
+  attacker,
+  defender,
+  move,
+  ownAttacker = true,
+  weather = battle.field.weather,
+) {
+  const dex = battle.dex;
+  if (
+    move.id !== "struggle" &&
+    p10 &&
+    v2.moveImmune(dex, move, defender, !ownAttacker)
+  )
+    return 0;
+  if (
+    move.category === "Status" ||
+    (move.id !== "struggle" && !dex.getImmunity(move.type, defender.species)) ||
+    (move.type === "Ground" && defender.species.name === "Flygon")
+  )
+    return 0;
+  const physical = move.category === "Physical";
+  const atk = ownAttacker
+    ? attacker.getStat(physical ? "atk" : "spa")
+    : estimate(attacker, physical ? "atk" : "spa");
+  const def = ownAttacker
+    ? estimate(defender, physical ? "def" : "spd")
+    : defender.getStat(physical ? "def" : "spd");
+  if (["counter", "mirrorcoat"].includes(move.id)) {
+    const category = move.id === "counter" ? "Physical" : "Special";
+    const revealed = defender.lastMove
+      ? dex.moves.get(defender.lastMove.id)
+      : null;
+    if (revealed && !["counter", "mirrorcoat"].includes(revealed.id))
+      return revealed.category === category
+        ? 2 *
+            damage(battle, defender, attacker, revealed, !ownAttacker, weather)
+        : 0;
+    return 0;
+  }
+  let power = move.basePower;
+  if (move.id === "eruption" || move.id === "waterspout")
+    power *=
+      p10 && !ownAttacker
+        ? v2.visibleHPFraction(attacker)
+        : attacker.hp / attacker.maxhp;
+  let amount =
+    ((((2 * attacker.level) / 5 + 2) * power * atk) / def / 50 + 2) * 0.925;
+  if (move.id !== "struggle" && attacker.species.types.includes(move.type))
+    amount *= 1.5;
+  if (move.id !== "struggle")
+    amount *= 2 ** dex.getEffectiveness(move.type, defender.species);
+  if (
+    !p10 &&
+    physical &&
+    attacker.status === "brn" &&
+    (!ownAttacker || attacker.ability !== "guts")
+  )
+    amount *= 0.5;
+  if (
+    ability(defender, !ownAttacker) === "thickfat" &&
+    ["Fire", "Ice"].includes(move.type)
+  )
+    amount *= 0.5;
+  if (
+    !p10 &&
+    !ownAttacker &&
+    physical &&
+    attacker.status &&
+    ability(attacker, false) === "guts"
+  )
+    amount *= 1.5;
+  if (p10 && physical)
+    amount *=
+      v2.burnMultiplier(attacker, ownAttacker) *
+      v2.inferredAttackMultiplier(attacker, ownAttacker);
+  if (weather === "raindance")
+    amount *= move.type === "Water" ? 1.5 : move.type === "Fire" ? 0.5 : 1;
+  if (weather === "sunnyday")
+    amount *= move.type === "Fire" ? 1.5 : move.type === "Water" ? 0.5 : 1;
+  let accuracy = move.accuracy === true ? 100 : move.accuracy;
+  if (move.id === "thunder")
+    accuracy =
+      weather === "raindance" ? 100 : weather === "sunnyday" ? 50 : accuracy;
+  const delta = Math.max(
+    -6,
+    Math.min(
+      6,
+      (attacker.boosts.accuracy || 0) - (defender.boosts.evasion || 0),
+    ),
+  );
+  if (move.accuracy !== true)
+    accuracy *= delta >= 0 ? (3 + delta) / 3 : 3 / (3 - delta);
+  if (move.id === "solarbeam" && weather !== "sunnyday") amount *= 0.5;
+  return amount * Math.min(1, accuracy / 100);
+}
+function suggest(side, style = "tactical") {
+  if (p10 && !["tactical", "tactical-safe", "tactical-bold"].includes(style))
+    throw Error("Unknown tactical style");
+  const setupTurns =
+    p10 && style === "tactical-safe"
+      ? 4
+      : p10 && style === "tactical-bold"
+        ? 2
+        : 3;
+  const switchRisk =
+    p10 && style === "tactical-safe"
+      ? 0.8
+      : p10 && style === "tactical-bold"
+        ? 1.2
+        : 1;
+  const req = side.activeRequest;
+  if (!req || req.wait) return { choice: "", reason: "Waiting for opponent" };
+  const me = side.active[0],
+    foe = side.foe.active[0],
+    battle = side.battle;
+  // Only the last revealed attack enters the threat estimate.
+  const seen = foe.lastMove ? [battle.dex.moves.get(foe.lastMove.id)] : [];
+  const threats = seen.filter((m) => m.category !== "Status");
+  if (!threats.length)
+    for (const type of foe.species.types)
+      threats.push({
+        type,
+        basePower: 80,
+        category: [
+          "Fire",
+          "Water",
+          "Grass",
+          "Electric",
+          "Ice",
+          "Psychic",
+          "Dragon",
+          "Dark",
+        ].includes(type)
+          ? "Special"
+          : "Physical",
+        accuracy: 100,
+      });
+  const riskCache = new Map();
+  const incoming = (p) => {
+    if (!riskCache.has(p))
+      riskCache.set(
+        p,
+        Math.max(
+          0,
+          ...threats.map((m) => {
+            if (["counter", "mirrorcoat"].includes(m.id)) {
+              const category = m.id === "counter" ? "Physical" : "Special";
+              return (
+                2 *
+                Math.max(
+                  0,
+                  ...p.moveSlots.map((slot) => {
+                    const attack = battle.dex.moves.get(slot.id);
+                    return attack.category === category
+                      ? damage(battle, p, foe, attack)
+                      : 0;
+                  }),
+                )
+              );
+            }
+            return damage(battle, foe, p, m, false);
+          }),
+        ),
+      );
+    return riskCache.get(p);
+  };
+  const bench = side.pokemon
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => !p.isActive && !p.fainted);
+  bench.sort((a, b) => b.p.hp - incoming(b.p) - (a.p.hp - incoming(a.p)));
+  if (req.forceSwitch) {
+    if (!bench.length) throw Error("No legal replacement");
+    return {
+      choice: `switch ${bench[0].i + 1}`,
+      reason: "Replacement with greatest estimated HP after an incoming hit",
+    };
+  }
+  const legal = req.active[0].moves
+    .map((m, i) => ({
+      m: battle.dex.moves.get(m.id),
+      i,
+      legal: !m.disabled && m.pp !== 0,
+    }))
+    .filter((x) => x.legal);
+  if (!legal.length)
+    return {
+      choice: "move 1",
+      reason: "Request supplies Struggle when moves are exhausted",
+    };
+  const foeHP =
+    (estimate(foe, "hp") * Math.ceil((100 * foe.hp) / foe.maxhp)) / 100;
+  const weather = battle.field.weather;
+  const speed = speedOf(foe, false, weather);
+  const weatherSuppressed =
+    ["airlock", "cloudnine"].includes(ability(me, true)) ||
+    ["airlock", "cloudnine"].includes(ability(foe, false));
+  const risk = incoming(me) + (weatherSuppressed ? 0 : residual(me, weather));
+  const base = legal.map((x) => damage(battle, me, foe, x.m));
+  const bestDamage = Math.max(0, ...base);
+  const foePriority = Math.max(0, ...threats.map((m) => m.priority || 0));
+  const ranked = legal
+    .map((x, index) => {
+      let value = base[index];
+      if (
+        x.m.id === "calmmind" &&
+        me.boosts.spa < 6 &&
+        risk * setupTurns < me.hp
+      )
+        value = 20;
+      let reason = "leads the damage estimate";
+      if (x.m.id === "calmmind" && value > 0)
+        reason = "builds special offense with room to survive setup";
+      if (
+        ["raindance", "sunnyday"].includes(x.m.id) &&
+        weather !== x.m.id &&
+        risk * setupTurns < me.hp
+      ) {
+        const after = Math.max(
+          0,
+          ...legal.map((y) => damage(battle, me, foe, y.m, true, x.m.id)),
+        );
+        const speedGain =
+          speedOf(me, true, weather) <= speed &&
+          speedOf(me, true, x.m.id) > speed;
+        value = Math.max(0, 3 * (after - bestDamage) + (speedGain ? risk : 0));
+        reason = "weather gains outweigh one setup turn over three attacks";
+      }
+      if (x.m.heal && me.hp < me.maxhp && risk < me.hp) {
+        let fraction = x.m.heal[0] / x.m.heal[1];
+        if (["synthesis", "morningsun", "moonlight"].includes(x.m.id))
+          fraction = weather === "sunnyday" ? 2 / 3 : weather ? 1 / 4 : 1 / 2;
+        value = Math.max(
+          0,
+          Math.min(me.maxhp - me.hp, me.maxhp * fraction) - risk,
+        );
+        reason = "recovery exceeds the estimated incoming damage";
+      }
+      if (
+        x.m.status &&
+        !foe.status &&
+        risk * 2 < me.hp &&
+        (p10
+          ? v2.canInflictStatus(battle.dex, x.m, foe)
+          : battle.dex.getImmunity(x.m.status, foe.species))
+      ) {
+        value = Math.max(
+          value,
+          x.m.status === "par" && speed > speedOf(me, true, weather) ? risk : 0,
+        );
+        reason = "status can reverse the speed disadvantage";
+      }
+      if (
+        x.m.category !== "Status" &&
+        value >= foeHP &&
+        (x.m.priority > foePriority ||
+          (x.m.priority === foePriority && speedOf(me, true, weather) > speed))
+      )
+        value += 1000;
+      return { ...x, value, reason };
+    })
+    .sort((a, b) => b.value - a.value);
+  if (
+    !req.active[0].trapped &&
+    !req.active[0].maybeTrapped &&
+    risk >= switchRisk * me.hp &&
+    ranked[0].value < 1000 &&
+    bench.length &&
+    previousSwitch.get(side) !== battle.turn - 1 &&
+    incoming(bench[0].p) < bench[0].p.hp / 2
+  ) {
+    previousSwitch.set(side, battle.turn);
+    return {
+      choice: `switch ${bench[0].i + 1}`,
+      reason:
+        "Active Pokémon risks a KO, replacement is estimated to survive two hits",
+    };
+  }
+  const best = ranked[0];
+  return {
+    choice: `move ${best.i + 1}`,
+    reason: `${best.m.name} ${best.reason}${best.value >= 1000 ? " and may KO before the reply" : ""}`,
+  };
+}
+// Estimates remain heuristic and use species priors and public revealed moves.
+function choose(side) {
+  const request = side.activeRequest;
+  if (!request || request.wait) return null;
+  return suggest(side).choice;
+}
+module.exports = {
+  choose,
+  estimate,
+  suggest,
+  tactical: (side, style) => suggest(side, style).choice,
+  configurePolicy,
+  damage,
+  speedOf,
+  residual,
+};

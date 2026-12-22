@@ -26,7 +26,9 @@ class TowerPanel:
         self.natures = constants(root / "include/constants/pokemon.h")
         self.species = {}
         source = clean(root / "src/data/pokemon/species_info.h")
-        for species, body in re.findall(r"\[SPECIES_(\w+)\]\s*=\s*\{(.*?)\n\s*\}", source, re.S):
+        for species, body in re.findall(
+            r"\[SPECIES_(?!NONE\])(\w+)\]\s*=\s*\{(.*?)\n\s*\}", source, re.S
+        ):
             abilities = re.search(r"\.abilities\s*=\s*\{([^}]+)\}", body)
             ratio = re.search(r"\.genderRatio\s*=\s*([^,]+)", body)
             if not abilities or not ratio:
@@ -46,6 +48,9 @@ class TowerPanel:
 
     def draw(self, rng: random.Random):
         trainer = 200 + rng.getrandbits(16) % 100
+        return self.party(rng, trainer, 21 if trainer < 220 else 31)
+
+    def party(self, rng, trainer, iv):
         tickets = self.trainers[trainer]
         selected = []
         used_species, used_items = set(), set()
@@ -79,7 +84,7 @@ class TowerPanel:
                     item="" if mon["item"] == "NONE" else display(mon["item"]),
                     moves=[display(m) for m in mon["moves"] if m != "NONE"],
                     evs=dict(mon["evs"]),
-                    ivs={s: 21 if trainer < 220 else 31 for s in STATS.values()},
+                    ivs={s: iv for s in STATS.values()},
                     happiness=0 if "FRUSTRATION" in mon["moves"] else 255,
                 )
             )
