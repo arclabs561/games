@@ -21,6 +21,7 @@ from pokemon import (
     scale_pressure,
     scale_radar,
     scale_review,
+    scale_tree,
     singles_report,
     tower_report,
     width_report,
@@ -219,6 +220,7 @@ def publish(base, root, rebuild=False, limit=None):
     outputs.mkdir(exist_ok=True)
     historical(base, outputs, art)
     scale_review.publish(out / "review-03.md", (RESULTS / "review-03.md").read_text())
+    scale_tree.publish_tree(run, step, out / "winners.html")
     scale_review.build(base, root, step)
     files = [
         *outputs.glob("*.png"),
@@ -248,6 +250,7 @@ def publish(base, root, rebuild=False, limit=None):
                 f"speed-{step}.png",
                 "pressure.json",
                 "neighbors.html",
+                "winners.html",
                 "alternates.png",
                 "radius.png",
                 "funnel.png",
@@ -286,6 +289,7 @@ def publish(base, root, rebuild=False, limit=None):
             "S1": f"steps {max(step - 99, (step - 1) // 1000 * 1000 + 1)}–{step}",
             "S2 and N1–N2": "steps 1–3000",
             "S3": step,
+            "Winner tree": f"selection steps 1–{step}",
             "S4": "steps 1–1400 and recorded elapsed times",
             "E1–E4": f"steps 1–{step}",
             "P1": "scale/benchmark.json",
