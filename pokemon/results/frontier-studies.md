@@ -20,6 +20,8 @@ answers the project questions.
 | [9](../../experiments/plans/P9.md) | What does an overnight race find? | [Audit](p9-audit.md), local tower-night |
 | [10](../../experiments/plans/P10.md) | Does inherited mate choice help? | [Methods](mating.md), local tower-ecology |
 | [11](../../experiments/plans/P11.md) | Can evolution beat prior finalists? | [Selection audit](p11-selection-audit.md), local scale-run |
+| [12](../../experiments/plans/P12.md) | Does guided admission beat ordinary evolution and random search? | Planned, [sampler](../p12_sampling.py) and [runner](../p12_run.py) |
+| [13](../../experiments/plans/P13.md) | Does breadth compensate for fewer generations? | Planned, [width driver](../p13_width.py) |
 
 The [portable receipts](frontier-receipts.json) record the producing code,
 simulator revision, seed counts and hashes for Studies 9–11. Completed
