@@ -2,7 +2,7 @@ import subprocess
 
 import pytest
 
-from pokemon.game_sources import SOURCES, fetch
+from pokemon.game_sources import OPTIONAL, SOURCES, catalog, fetch
 
 
 def test_pins_reject_changed_checkout_before_download(tmp_path):
@@ -33,3 +33,12 @@ def test_pins_reject_changed_checkout_before_download(tmp_path):
     with pytest.raises(ValueError, match="Choose"):
         fetch(tmp_path, ["../elsewhere"])
     assert SOURCES["pokeemerald"][2] == "6794a61d4d2d1efdc5a8002bd0fd05ac2a06f516"
+
+
+def test_optional_research_sources_are_separate_from_defaults():
+    rows = {r["project"]: r for r in catalog()}
+    assert set(OPTIONAL).isdisjoint(SOURCES)
+    assert all(rows[key]["optional"] for key in OPTIONAL)
+    assert rows["pokemoon"]["games"] == "Moon Europe 1.0"
+    assert rows["Solstice"]["url"] == "https://github.com/ShiromiyaG/Solstice.git"
+    assert "unverified" in rows["aletheia"]["status"]

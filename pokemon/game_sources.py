@@ -22,8 +22,48 @@ SOURCES = {
 }
 
 
+# Optional research sources. README claims have not been independently reproduced.
+OPTIONAL = {
+    "aletheia": (
+        "Project-Holon/aletheia",
+        5,
+        "Black / White",
+        "0e405aba9e5312903a51c5c81198a2f195c1daa9",
+        "README claims complete matching; independently unverified",
+    ),
+    "pokebw2": (
+        "fuddlesworth/pokebw2",
+        5,
+        "Black 2 / White 2",
+        "0d9be105b563c48dbff260a1e8d2e127f91ae35b",
+        "WIP; rebuild requires supplied game dumps",
+    ),
+    "oras-decomp": (
+        "lovinitvernon/oras-decomp",
+        6,
+        "Omega Ruby / Alpha Sapphire 1.4",
+        "51df9e8b9acc3289e0a1815899e921b94945334c",
+        "WIP matching functions; exact compiler build unresolved",
+    ),
+    "pokemoon": (
+        "gradenGnostic/pokemoon",
+        7,
+        "Moon Europe 1.0",
+        "7a5936eee5d08889d6cc534e6916a86b39fde694",
+        "Partial reconstruction; most source-backed functions are semantic nonmatches",
+    ),
+    "Solstice": (
+        "ShiromiyaG/Solstice",
+        7,
+        "Ultra Sun / Ultra Moon USA 1.2",
+        "de99112f4282d2c6199644aeb12161c17918e8ad",
+        "WIP matching functions; no playable build",
+    ),
+}
+
+
 def catalog():
-    return [
+    core = [
         dict(
             project=key,
             generation=gen,
@@ -36,10 +76,24 @@ def catalog():
         for key, (gen, games, commit) in SOURCES.items()
     ]
 
+    return core + [
+        dict(
+            project=key,
+            generation=gen,
+            games=games,
+            commit=commit,
+            url=f"https://github.com/{repo}.git",
+            evidence=f"https://github.com/{repo}/blob/{commit}/README.md",
+            status=status,
+            optional=True,
+        )
+        for key, (repo, gen, games, commit, status) in OPTIONAL.items()
+    ]
+
 
 def fetch(root, projects):
     """Download source checkouts and validate existing directories without building."""
-    if not projects or any(p not in SOURCES for p in projects):
+    if not projects or any(p not in SOURCES and p not in OPTIONAL for p in projects):
         raise ValueError("Choose catalog project names")
     if len(set(projects)) != len(projects):
         raise ValueError("Repeated project")
@@ -57,6 +111,11 @@ def fetch(root, projects):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, help="External source directory; omit to list pins")
-    cli.add_argument("--projects", nargs="+", choices=sorted(SOURCES), default=list(SOURCES))
+    cli.add_argument(
+        "--projects",
+        nargs="+",
+        choices=sorted(SOURCES.keys() | OPTIONAL.keys()),
+        default=list(SOURCES),
+    )
     args = cli.parse_args()
     print(json.dumps(fetch(args.root, args.projects) if args.root else catalog(), indent=2))
