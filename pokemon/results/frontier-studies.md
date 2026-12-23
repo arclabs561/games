@@ -7,6 +7,18 @@ Start with this index when resuming the research. The [method](../../experiments
 sets the preregistration and reporting rules. The [field guide](frontier-cheat-sheet.md)
 answers the project questions.
 
+## From one turn to a tournament
+
+The [reproduction guide](../README.md#run-the-simulations-and-check-the-evidence)
+links the gallery to its inputs. Read [P41](p41.md) for memory and lead
+choice, [P42](p42.md) for support rules, [P44](p44.md) for opening choices
+and [P45](p45.md) for later decisions. [P43](p43.md) prompted a corrected
+[equal-budget comparison](p46.md) and a [sensitivity check](uncertainty.md).
+[P47](p47.md) separates survival from opponent difficulty.
+[P48](p48.md) tests direct matchups and [team mixtures](team-equilibrium.json).
+
+## Earlier studies
+
 | Study | Question | Recorded evidence |
 |---|---|---|
 | [1](../../experiments/plans/P1.md) | Does type equilibrium predict usage? | [Results](p1.md), [data](p1.json) |

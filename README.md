@@ -119,6 +119,10 @@ To compare revisions at phone and desktop sizes, [review the rendered pages](doc
 
 ### Replay the original records
 
+Run `just evidence-check` to see the six archive checks and their inputs.
+With the relevant dependency groups installed, `just evidence-check p11 p14`
+requires both Pokémon checks to run without skips. Use `all` for all six.
+
 The FreeCell and Hanabi checks need records outside a checkout of main. The ordinary test suite skips them when their inputs are unset. Run `just evidence` to require both. It checks the FreeCell survey against the archived solver records and repeats the Hanabi deductions from the original games.
 
 Fetch the [three FreeCell compute commits](freecell/README.md#data) or point `FREECELL_SURVEY_REPO` at a clone that has them. Follow the [Hanabi download instructions](hanabi/results/matched.md#reproduce) or set `AH2AC2` to the folder holding the four files. The defaults are this checkout and `data/ah2ac2`.

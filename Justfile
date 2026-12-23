@@ -146,3 +146,23 @@ frontier-check deps:
 [positional-arguments]
 frontier-site deps: paper-site
     uv run --locked --group pokemon python -m pokemon.scale_publish dist --portable --root "$1/pokeemerald"
+
+# List archived checks, or require the named checks to execute without skips.
+[positional-arguments]
+evidence-check *names:
+    uv run --locked --inexact python -m tools.evidence "$@"
+
+# Download the default ten retail-game source reconstructions outside the checkout.
+[positional-arguments]
+frontier-sources folder:
+    uv run --locked --group pokemon python -m pokemon.game_sources --root "$1"
+
+# One seed through all seven Emerald facility models.
+[positional-arguments]
+frontier-island deps out seed="1":
+    uv run --locked --group pokemon python -m pokemon.frontier_island --deps "$1" --out "$2" --seed "$3"
+
+# Replay the whole P42 panel, updating counters on the registered private gallery.
+[positional-arguments]
+frontier-live deps out:
+    uv run --locked --group pokemon python -m pokemon.replay_board --deps "$1" --out "$2"

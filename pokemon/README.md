@@ -197,6 +197,115 @@ and engine. Unknown pairs fail before battle. The move browser includes
 all 386 species, including ones outside this solo save. A teaching route
 alone cannot certify a whole team.
 
+## Can the best team lose every game to one opponent?
+
+Yes. In our [Generation III tournament](results/p48.md), Alakazam,
+Nidoqueen and Heracross earned 71.9% of the available points against
+the other fourteen teams. That led the field. Tyranitar, Swampert and
+Registeel beat that lineup in all 32 games. Yet Gengar, Milotic and
+Walrein beat the Tyranitar lineup every time and lost every game to
+the Alakazam lineup.
+
+Open `dist/decisions.html#cycle` after `just frontier-site "$deps"` to
+inspect each matchup. The [exact solver](team_equilibrium.py) uses the
+same method as the type-chart game. It finds probabilities for choosing
+a team in secret. The worst opponent in the recorded table scores at
+most half against this mixture. The check uses rational arithmetic.
+Rebuild it with `python -m pokemon.team_equilibrium`.
+
+The guarantee is conditional on the scores. Fitting the mixture on half
+the paired seeds and testing it on the other half reduced its worst
+Generation III score to 44.3%. Reversing the halves gave 36.8%. Each
+half uses the same fifteen teams. The worst opponent is chosen on the
+evaluation half, a deliberately pessimistic check.
+
+We checked all 420 pairs across generations I–IV. Four of the 165 observed
+cycles passed the [adjustment for multiple comparisons](cycle_uncertainty.py).
+All four were in Generation III. We tested directions by paired seed,
+omitting ties, then applied Holm's procedure at 5%. This exploratory
+analysis does not establish a population ranking or convergence. The
+[finite certificates](results/team-equilibrium.json) include both halves,
+the exact weights and the observed cycles.
+
+### What changed in the player?
+
+- **Rules.** [P42](results/p42.md) mutated at most three ordered rules.
+  The conditions and actions are handwritten. A rule can say to try Reflect
+  when healthy. It cannot invent a new test for a likely physical attack.
+  Evolved programs won 83 of 320 against the original player's 92.
+- **Weights.** [P21](p21_net.py) trained five networks with 1,408 weights
+  each. Each legal action had 43 features and 32 hidden units. NumPy
+  trained the scorer with Adam, initially copying demonstrations and then
+  favoring actions that won a sampled continuation over ones that lost.
+  JavaScript picked the highest score. The later 126-feature encoder was
+  not used for the archived [weights](results/p21-models.json).
+- **Lookahead.** [P19](../experiments/plans/P19.md) gave the controller
+  full information for two decision layers. The ordinary player won 10
+  of 15 games, pure maximin won eight and mixing opening actions won
+  nine. These [results](results/p19.json) describe a first move only.
+- **Team selection.** [P46](results/p46.md) held the player fixed and
+  changed trios. Its equal-budget comparison is more informative than
+  [P43](results/p43.md), which allowed repeated items and compared with
+  a single founder. None of four gains passed the [five-search sensitivity
+  check](results/uncertainty.md). Teams are hypothetical level-100
+  candidates, without acquisition witnesses.
+
+Our [opponent](emerald_script.js) interprets scripts from a community
+reconstruction of retail Emerald. The tower schedule changes trainer pools,
+IVs and bosses. Ordinary trainer logic stays fixed. No player learns while
+we score a streak. The [difficulty diagnostic](results/p47.md) continued
+playing after losses so the later rounds still had all 64 trios.
+The first-loss curve alone ran out of observations before battle 29.
+
+### Run the simulations and check the evidence
+
+Run these commands in the games root after setup. Each output path must
+be new. The first command uses the submitted recipe for six buildings.
+The Factory draws rentals. The receipts state each model's limitations.
+The Dome, Arena and Palace use substitute trainer pools. The Pike and
+Pyramid simplify exploration and resources. These runs are demonstrations,
+not calibrated probabilities of earning a symbol.
+
+```sh
+just frontier-island "$deps" "$deps/island-1.json"
+uv run --locked --group pokemon python -m pokemon.generation_tower --deps "$deps" --generation all --rounds 2
+uv run --locked --group pokemon python -m pokemon.replay_forks --deps "$deps" --p42 --workers 6 --out "$deps/forks-1"
+```
+
+The cross-generation demonstration uses the same three species under
+nine different battle engines with different opponent IV ranges. The
+[early-generation searches](results/p46.md) use much wider pools.
+Bite is physical in Generation I, special in II and III, and physical
+in IV. We checked all 354 Emerald base categories and types against the
+[simulator data](results/move-split.json). Hidden Power and Weather Ball
+can change category. New island demonstrations opt into these estimates,
+fixed damage and screens. Earlier comparisons retain their original player.
+
+The [opening audit](results/p44.md) repeated every opening four times.
+The [later audit](results/p45.md) changed one action per replay. Repeats
+share opponents, so a branch count is not an independent sample size.
+For one game append `--panel 2 --match 0` to the replay command.
+On the registered gallery host, `just frontier-live "$deps" "$deps/live-1"`
+runs the full replay with aggregate progress. It checks the paired commands
+and outcomes against P44 and P45. The browser polls counts every five
+seconds. Raw logs remain local. Place a STOP file in the run folder to stop.
+
+To inspect the original games, run `just frontier-sources "$deps/sources"`.
+The [catalog](game_sources.py) pins ten public source reconstructions for
+generations I–IV. Its optional projects cover parts of V–VII. List the
+revisions and upstream README links with `python -m pokemon.game_sources`.
+These are community projects with differing levels of completion. The
+scripts neither fetch nor build game ROMs. Emerald Kaizo is a separate study.
+
+The archive exporter copies only the evidence files needed by the historical
+checks. It hashes each file. Keep the exported directory private.
+
+```sh
+python -m pokemon.frontier_archives export NEW --p11 P11_BASE --p14 P14_RUN
+python -m pokemon.frontier_archives verify NEW
+P11_ARCHIVE=NEW/p11 P14_ARCHIVE=NEW/p14 just frontier-check "$deps"
+```
+
 ## Which Tower team should we try next?
 
 With 6,500 trainer battles per method, predicting promising teams did not
