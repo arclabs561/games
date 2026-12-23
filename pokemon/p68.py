@@ -61,7 +61,9 @@ def analyze(data):
     ):
         raise ValueError("Expected240 teams across8 banks")
     banks = sorted({r["bank"] for r in rows})
-    records = [features(r["team"]) for r in rows]
+    records = [
+        features([dict(m, nature=m.get("nature") or "Hardy") for m in r["team"]]) for r in rows
+    ]
     train_scores = np.array([score(r["scores"]["guided"]["rank"]) for r in rows])
     test_scores = np.array([score(r["scores"]["guided"]["test"]) for r in rows])
     predictions = {k: np.zeros(240) for k in NAMES}
