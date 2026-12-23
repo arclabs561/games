@@ -50,9 +50,10 @@ function choose(side){
   h.lastSwitch=b.turn;return "switch "+(reserves[0].i+1);
  }
  const faster=me.getStat("spe",false,true)>base.prior(foe,"spe")*stage(foe.boosts.spe||0);
+ const recovery=legal.find(x=>x.m.heal&&me.hp<.55*me.maxhp&&hit<me.hp);
+ if(recovery)return "move "+(recovery.i+1);
  for(const x of legal){
   const m=x.m;
-  if(m.heal&&me.hp<.55*me.maxhp&&hit<me.hp)return "move "+(x.i+1);
   if(!known.length||hit*3>=me.hp||attack>=hp)continue;
   if(["reflect","lightscreen"].includes(m.id)&&!side.sideConditions[m.id]&&known.some(y=>y.category===(m.id==="reflect"?"Physical":"Special")))return "move "+(x.i+1);
   if(m.category==="Status"&&m.target==="self"&&m.boosts&&Object.entries(m.boosts).some(([s,v])=>v>0&&me.boosts[s]<2&&(s==="atk"?legal.some(z=>z.m.category==="Physical"):s==="spa"?legal.some(z=>z.m.category==="Special"):s==="spe"?!faster:false)))return "move "+(x.i+1);
