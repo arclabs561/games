@@ -1,12 +1,12 @@
 import json
 import subprocess
-from pathlib import Path
 
 import pytest
 
 from pokemon.overnight import HERE
+from tests.frontier_paths import SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="Local Showdown required")

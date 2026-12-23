@@ -1,12 +1,12 @@
 import random
-from pathlib import Path
 
 import pytest
 
 from pokemon.p18_builds import Builds
 from pokemon.p24 import generate, key, ranking, starting_teams, summarize
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 def test_protected_incumbent_and_paired_margin():
@@ -27,9 +27,7 @@ def test_lineup_edits_preserve_reference():
         assert all(box.valid(pop))
 
 
-@pytest.mark.skipif(
-    not SIM.exists() or not Path("/tmp/frontier-pret").exists(), reason="simulation inputs"
-)
+@pytest.mark.skipif(not SIM.exists() or not EMERALD_ROOT.exists(), reason="simulation inputs")
 def test_imprison_resubmits_only_disabled_side():
     import json
     import subprocess
@@ -52,7 +50,7 @@ def test_imprison_resubmits_only_disabled_side():
         happiness=255,
     )
     team[0]["ivs"]["def"] = team[0]["ivs"].pop("def_")
-    game = ladder(Tower(Path("/tmp/frontier-pret"), 100), 5, prefix="P24-train-2-3")[5]
+    game = ladder(Tower(EMERALD_ROOT, 100), 5, prefix="P24-train-2-3")[5]
     request = dict(games=[dict(game, team=team, ladder=True, trace=True)])
     result = json.loads(
         subprocess.check_output(

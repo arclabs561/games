@@ -1,15 +1,14 @@
 """Source integration checks for Emerald resource scarcity."""
 
-from pathlib import Path
-
 import pytest
 
 from pokemon.move_inventory import inventory
+from tests.frontier_paths import EMERALD_ROOT
 
 
 @pytest.fixture
 def resources():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not (root / "include/constants/tms_hms.h").exists():
         pytest.skip("pret pokeemerald checkout unavailable")
     return inventory(root)

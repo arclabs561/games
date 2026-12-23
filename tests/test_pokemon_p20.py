@@ -1,14 +1,14 @@
 import json
 import subprocess
-from pathlib import Path
 
 import pytest
 
 from pokemon.emerald_probe import WORKER
 from pokemon.p20 import Tower, ladder, streak
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
-ROOT = Path("/tmp/frontier-pret")
+SIM = SHOWDOWN_ROOT
+ROOT = EMERALD_ROOT
 
 
 @pytest.mark.skipif(not (SIM.exists() and ROOT.exists()), reason="Pinned fixture sources")

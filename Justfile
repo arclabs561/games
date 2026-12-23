@@ -129,3 +129,20 @@ review-history +args:
 [positional-arguments]
 review-relevance +args:
     uv run --locked --group tools python -m tools.review_relevance "$@"
+
+# Fetch and build pinned public battle dependencies in an external folder.
+[positional-arguments]
+frontier-setup deps:
+    uv run --locked --group pokemon python -m pokemon.frontier_setup "$1"
+
+# Verify the recorded battles and run the integration tests against those sources.
+[positional-arguments]
+frontier-check deps:
+    uv run --locked --group pokemon python -m pokemon.tower_story --sim "$1/showdown/dist/sim"
+    uv run --locked --group pokemon python -m pokemon.submission pokemon/submissions/emerald.json --deps "$1" > /dev/null
+    POKEEMERALD_SOURCE="$1/pokeemerald" SHOWDOWN_SIM="$1/showdown/dist/sim" uv run --locked --group pokemon python -m pytest -q -rs tests/test_pokemon*.py
+
+# Render the portable study pages and link them to the game papers.
+[positional-arguments]
+frontier-site deps: paper-site
+    uv run --locked --group pokemon python -m pokemon.scale_publish dist --portable --root "$1/pokeemerald"

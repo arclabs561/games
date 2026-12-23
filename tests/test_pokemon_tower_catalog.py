@@ -1,12 +1,11 @@
-from pathlib import Path
-
 import pytest
 
 from pokemon.tower_catalog import catalog
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def test_pinned_frontier_catalog():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Pinned Emerald source unavailable")
     sets, trainers = catalog(root)

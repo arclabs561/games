@@ -1,6 +1,5 @@
 import json
 import subprocess
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -8,8 +7,9 @@ import pytest
 from pokemon.emerald_probe import WORKER
 from pokemon.p21 import compare, rosters
 from pokemon.p21_net import Policy, pairs
+from tests.frontier_paths import SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 def test_pairing_and_sample_units():

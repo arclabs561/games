@@ -1,13 +1,13 @@
 import random
-from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
 from pokemon.emerald_streak import fixed_iv
 from pokemon.p20_tower import Tower
+from tests.frontier_paths import EMERALD_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
+ROOT = EMERALD_ROOT
 pytestmark = pytest.mark.skipif(not ROOT.exists(), reason="Pinned Emerald checkout required")
 
 

@@ -1,6 +1,5 @@
 import random
 from contextlib import ExitStack
-from pathlib import Path
 
 import pytest
 
@@ -9,9 +8,10 @@ from pokemon.p12_panel import TowerPanel
 from pokemon.p12_run import CAP, Fleet, Grid, evaluate, rerank, summary
 from pokemon.p12_sampling import FairBox
 from pokemon.p12_search import ARMS, Population, race
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+ROOT = EMERALD_ROOT
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not ROOT.exists(), reason="Requires pinned Emerald")

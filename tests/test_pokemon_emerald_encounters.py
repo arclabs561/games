@@ -1,12 +1,11 @@
 """Pinned-source land generation contract and RNG word-order checks."""
 
-from pathlib import Path
-
 import pytest
 
 from pokemon.emerald_encounters import _Rng, gift, gifts, roll, tables
+from tests.frontier_paths import EMERALD_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
+ROOT = EMERALD_ROOT
 
 
 def test_rng_words():

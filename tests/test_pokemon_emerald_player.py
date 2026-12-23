@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from tests.frontier_paths import SHOWDOWN_ROOT
+
 ROOT = Path(__file__).resolve().parents[1]
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")

@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from pokemon.tower_results import HERE, matchup_rows, report, validate_row
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def test_complete_plot_keys():
@@ -38,7 +39,7 @@ def test_all_validation_points_and_panel_weights():
     base = Path(os.environ["P11_ARCHIVE"])
     if not (base / "scale-run/results.json").exists():
         pytest.skip("P11 incomplete")
-    d = report(base, Path("/tmp/frontier-pret"))
+    d = report(base, EMERALD_ROOT)
     assert sum(n for _, n, _ in d["trios"]) == 40000
     assert sum(f for _, _, f in d["trios"]) == 40
     assert len(d["catalog"]) == 209

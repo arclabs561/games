@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 
 from pokemon.dome import SHOWDOWN_COMMIT, revision
+from tests.frontier_paths import SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="Pinned Showdown fixture unavailable")

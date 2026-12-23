@@ -1,16 +1,14 @@
 """Reachability tests use the pinned external pret source, never ROM data."""
 
-import os
-from pathlib import Path
-
 import pytest
 
 from pokemon.emerald_pool import pool
+from tests.frontier_paths import EMERALD_ROOT
 
 
 @pytest.fixture(scope="module")
 def source():
-    root = Path(os.environ.get("POKEEMERALD_SOURCE", "/tmp/frontier-pret"))
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Set POKEEMERALD_SOURCE to the pinned pret checkout")
     return root

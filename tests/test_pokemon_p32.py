@@ -1,13 +1,13 @@
 import random
-from pathlib import Path
 from threading import Lock
 
 import pytest
 
 from pokemon.p24 import starting_teams
 from pokemon.p32 import Builds, edits, generation, key
+from tests.frontier_paths import SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="local simulator")

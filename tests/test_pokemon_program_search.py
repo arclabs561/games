@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 
 from pokemon.program_search import ACTION, WHEN, breed
+from tests.frontier_paths import SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+SIM = SHOWDOWN_ROOT
 
 
 def test_breeding_stays_in_grammar():

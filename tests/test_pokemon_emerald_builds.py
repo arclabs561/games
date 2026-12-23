@@ -1,13 +1,13 @@
 import json
 import subprocess
-from pathlib import Path
 
 import pytest
 
 from pokemon.emerald_builds import options, validate
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+ROOT = EMERALD_ROOT
+SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(

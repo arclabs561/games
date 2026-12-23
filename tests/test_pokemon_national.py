@@ -1,12 +1,12 @@
 import random
-from pathlib import Path
 
 import pytest
 
 from pokemon.national import BANNED, CORE, LEVELS, catalog, dex, partners, team
 from pokemon.p12_panel import TowerPanel
+from tests.frontier_paths import EMERALD_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
+ROOT = EMERALD_ROOT
 
 
 @pytest.mark.skipif(not ROOT.exists(), reason="Pinned Emerald checkout required")

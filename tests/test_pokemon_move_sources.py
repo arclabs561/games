@@ -1,15 +1,14 @@
 """Regression checks against the pinned Emerald acquisition tables."""
 
-from pathlib import Path
-
 import pytest
 
 from pokemon.move_sources import load
+from tests.frontier_paths import EMERALD_ROOT
 
 
 @pytest.fixture(scope="module")
 def catalog():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.is_dir():
         pytest.skip("pret/pokeemerald checkout is not installed")
     return load(root)

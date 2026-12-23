@@ -1,11 +1,11 @@
 """Source-backed ordinary Tower sampling checks."""
 
 import random
-from pathlib import Path
 
 import pytest
 
 from pokemon.p12_panel import TowerPanel, display
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def test_showdown_name():
@@ -13,7 +13,7 @@ def test_showdown_name():
 
 
 def test_source_panel():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Pinned Emerald checkout unavailable")
     panel = TowerPanel(root)

@@ -121,6 +121,33 @@ def prefix_digest(path, count):
     return result.hexdigest()
 
 
+def portable_studies(root):
+    return {
+        "moves": move_gallery.gallery(root),
+        "story": tower_story.story(),
+        "audit": load(RESULTS / "scout-example.json"),
+    }
+
+
+def render_studies(out, studies, images):
+    extras = []
+    for name, study in studies.items():
+        raw = json.dumps(study, separators=(",", ":"), allow_nan=False)
+        body = json.dumps(
+            dict(study, images=dict(sorted(images.items())) if name != "moves" else {}),
+            separators=(",", ":"),
+            allow_nan=False,
+        ).replace("<", r"\u003c")
+        template = (HERE / (name + ".html")).read_text()
+        token = "__P24__" if name == "challenge" else "__DATA__"
+        verify(template.count(token) == 1, "Missing study data")
+        for suffix, content in [(".json", raw), (".html", template.replace(token, body))]:
+            path = out / (name + suffix)
+            scale_review.publish(path, content)
+            extras.append(path)
+    return extras
+
+
 def publish(base, root, rebuild=False, limit=None):
     run = base / "scale-run"
     out = base / "plot-review"
@@ -309,9 +336,7 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
-            "moves": move_gallery.gallery(root),
-            "story": tower_story.story(),
-            "audit": load(RESULTS / "scout-example.json"),
+            **portable_studies(root),
             "retest": dict(
                 load(RESULTS / "p40.json"),
                 earlier=load(RESULTS / "p39.json")["thresholds"],
@@ -335,18 +360,7 @@ def publish(base, root, rebuild=False, limit=None):
             ),
             "doubles": load(RESULTS / "p26.json"),
         }
-        for name, study in studies.items():
-            raw = json.dumps(study, separators=(",", ":"), allow_nan=False)
-            body = json.dumps(
-                dict(study, images=images), separators=(",", ":"), allow_nan=False
-            ).replace("<", r"\u003c")
-            template = (HERE / (name + ".html")).read_text()
-            token = "__P24__" if name == "challenge" else "__DATA__"
-            verify(template.count(token) == 1, "Missing study data")
-            for suffix, content in [(".json", raw), (".html", template.replace(token, body))]:
-                path = out / (name + suffix)
-                scale_review.publish(path, content)
-                extras.append(path)
+        extras.extend(render_studies(out, studies, images))
     training_report = p21_publish.available(base)
     if training_report is not None:
         training_raw, training_html = p21_publish.render(training_report, root)
@@ -476,7 +490,18 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--root", type=Path, required=True)
+    p.add_argument(
+        "--portable",
+        action="store_true",
+        help="Render the tracked walkthrough, audit and moves without local run archives",
+    )
     p.add_argument("--rebuild", action="store_true")
     p.add_argument("--steps", type=int, help="Freeze at a completed selection checkpoint")
     args = p.parse_args()
-    publish(args.folder.resolve(), args.root, args.rebuild, args.steps)
+    if args.portable:
+        args.folder.mkdir(parents=True, exist_ok=True)
+        render_studies(
+            args.folder, portable_studies(args.root), national_review.portraits(args.root)
+        )
+    else:
+        publish(args.folder.resolve(), args.root, args.rebuild, args.steps)

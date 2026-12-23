@@ -3,14 +3,15 @@
 Expected scores come from data/battle_ai_scripts.s, not from the interpreter.
 """
 
-import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
-SIM = Path(os.environ.get("SHOWDOWN_SIM", "/tmp/p3-dome/pokemon-showdown/dist/sim"))
-PRET = Path(os.environ.get("EMERALD_SOURCE", "/tmp/frontier-pret"))
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
+
+SIM = SHOWDOWN_ROOT
+PRET = EMERALD_ROOT
 HERE = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(
     not (SIM.exists() and PRET.exists()), reason="Pinned Showdown and Emerald unavailable"

@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+from tests.frontier_paths import SHOWDOWN_ROOT
+
+SIM = SHOWDOWN_ROOT
 HERE = Path(__file__).resolve().parents[1]
 
 

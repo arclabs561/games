@@ -6,6 +6,7 @@ from concurrent.futures import Future
 
 from pokemon.ecology_run import Evolution, order
 from pokemon.overnight import Box, Runner
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def test_original_draw_order_even_after_prior_sort():
@@ -45,12 +46,10 @@ def test_compact_wire_preserves_team_and_foe_order(monkeypatch):
 
 
 def test_complete_pair_with_fake_scores(tmp_path, monkeypatch):
-    import os
-    from pathlib import Path
 
     import pytest
 
-    root = Path(os.environ.get("POKEEMERALD_SOURCE", "/tmp/frontier-pret"))
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Requires pinned Emerald sources")
     job = Evolution.__new__(Evolution)

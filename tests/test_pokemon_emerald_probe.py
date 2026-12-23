@@ -1,6 +1,5 @@
 import subprocess
 from itertools import product
-from pathlib import Path
 
 import pytest
 
@@ -8,9 +7,10 @@ from pokemon.emerald_builds import options
 from pokemon.emerald_probe import LEADS, WORKER, paired, play_streak, roster, schedule, select
 from pokemon.emerald_streak import Streak
 from pokemon.overnight import Box, ask
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-ROOT = Path("/tmp/frontier-pret")
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
+ROOT = EMERALD_ROOT
+SIM = SHOWDOWN_ROOT
 
 
 def test_exact_pruning_and_earliest_tie():

@@ -1,14 +1,14 @@
 import random
-from pathlib import Path
 
 import pytest
 
 from pokemon.emerald_streak import Streak, fixed_iv
+from tests.frontier_paths import EMERALD_ROOT
 
 
 @pytest.fixture(scope="module")
 def tower():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Pinned Emerald source unavailable")
     return Streak(root)

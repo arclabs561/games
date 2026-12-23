@@ -1,5 +1,4 @@
 import random
-from pathlib import Path
 
 import pytest
 
@@ -7,9 +6,10 @@ from pokemon.emerald_streak import Streak
 from pokemon.p18 import ARMS, block_panel, race, spread
 from pokemon.p18_builds import Builds
 from pokemon.p18_search import Search, canonical
+from tests.frontier_paths import EMERALD_ROOT, SHOWDOWN_ROOT
 
-SIM = Path("/tmp/p3-dome/pokemon-showdown/dist/sim")
-ROOT = Path("/tmp/frontier-pret")
+SIM = SHOWDOWN_ROOT
+ROOT = EMERALD_ROOT
 
 
 def test_halving_and_bootstrap():

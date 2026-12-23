@@ -39,6 +39,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monos
 <div id="pick" role="group" aria-label="Predict which order won"></div>
 <p class="note">Trades allowed. Both orders reached battle 35. We set each order before battle one.</p>
 <button type="button" id="reveal">Show me both battles</button>
+<p><a href="#code" id="read-code">See the actual player code</a> · <a href="moves.html">Look up a move</a></p>
 <noscript>This article needs JavaScript to display the recorded battles.</noscript>
 <div id="rest" hidden>
 <div class="reel" id="choice" tabindex="-1">
@@ -147,4 +148,11 @@ $("averages").textContent="Our original question was how long the streak would l
 $("uncertainty").textContent="When we resampled whole pairs of attempts, the 95% interval for the gain in average streak length was "+d.primary.interval.map(x=>x.toFixed(1)).join(" to ")+" wins. It doesn’t cover errors in the trainer simulation.";
 $("search").textContent=d.runs+" of the five searches returned this exact order. We picked it for the comparison before playing these 128 attempts.";
 for(const m of d.orders[0]){const c=el("div",""),s=el("div","");c.className="combat";s.append(el("b",m.species+" · "+m.item),el("p",m.nature+" · "+m.ability),el("p",m.moves.join(" / ")));for(const k of ["ivs","evs"])s.append(el("p",k.toUpperCase()+" · "+["hp","atk","def","spa","spd","spe"].map(a=>m[k][a]).join(" / ")));c.append(portrait(m.species),s);$("stats").append(c)}
+function openCode(){
+  if ($("rest").hidden) $("reveal").click();
+  $("code").open=true;
+  $("code").scrollIntoView();
+}
+$("read-code").onclick=openCode;
+if(location.hash==="#code") openCode();
 </script></html>

@@ -6,6 +6,7 @@ import pytest
 
 from pokemon.emerald_eligibility import routes, validate
 from pokemon.emerald_pool import BANNED, pool
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def team():
@@ -48,7 +49,7 @@ def test_cartridge_ev_limits_and_clauses():
 
 
 def test_source_catalog_and_bans():
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Requires pinned Emerald source")
     actual = pool(root)

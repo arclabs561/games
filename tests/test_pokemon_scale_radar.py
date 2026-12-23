@@ -1,10 +1,9 @@
-from pathlib import Path
-
 import pytest
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 
 from pokemon.scale_policy_audit import summarize
 from pokemon.scale_radar import Box, dataset, draw, normalized, speed_table
+from tests.frontier_paths import EMERALD_ROOT
 
 
 def test_radius_fraction_not_team_relative():
@@ -32,7 +31,7 @@ def test_script_match_requires_order_and_preserves_caps():
 
 
 def test_pinned_roster_calculations(tmp_path, monkeypatch):
-    root = Path("/tmp/frontier-pret")
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Pinned Emerald source unavailable")
     box = Box(root, True)

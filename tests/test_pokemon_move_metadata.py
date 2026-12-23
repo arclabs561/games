@@ -1,16 +1,14 @@
 """Verify move facts against the local Emerald source checkout."""
 
-import os
-from pathlib import Path
-
 import pytest
 
 from pokemon.move_metadata import metadata
+from tests.frontier_paths import EMERALD_ROOT
 
 
 @pytest.fixture(scope="module")
 def moves():
-    root = Path(os.environ.get("POKEEMERALD_SOURCE", "/tmp/frontier-pret"))
+    root = EMERALD_ROOT
     if not root.exists():
         pytest.skip("Set POKEEMERALD_SOURCE to the pret checkout")
     return metadata(root)
