@@ -6,7 +6,7 @@ function choose(side, program) {
   if (!program.length || !req?.active || req.wait || req.forceSwitch)
     return player.choose(side);
   const me = side.active[0], foe = side.foe.active[0], battle = side.battle;
-  const hp = Math.ceil(100 * foe.hp / foe.maxhp);
+  const hp = battle.emeraldBar ? 100 * require("./policy_v2").visibleHPFraction(foe) : Math.ceil(100 * foe.hp / foe.maxhp);
   const weather = battle.field.weather;
   const conditions = {
     always: true,

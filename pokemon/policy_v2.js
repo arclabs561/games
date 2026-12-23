@@ -15,7 +15,9 @@ function knownAbility(pokemon, own = false) {
   return value;
 }
 function visibleHPFraction(pokemon) {
-  // Match the displayed percentage. Opponent damage estimates must use this.
+  // pret battle_interface.c GetScaledHPFraction for the P20 human policy.
+  if (pokemon.battle?.emeraldBar)
+    return pokemon.hp ? Math.max(1, Math.floor(48*pokemon.hp/pokemon.maxhp))/48 : 0;
   return Math.ceil((100 * pokemon.hp) / pokemon.maxhp) / 100;
 }
 function moveImmune(dex, move, defender, ownDefender = false) {

@@ -21,7 +21,7 @@ function actions(side) {
   if (req.forceSwitch?.some(Boolean)) return bench.length ? bench : ["pass"];
   const active = req.active[0];
   const moves = active.moves.flatMap((m,i)=>!m.disabled&&m.pp!==0?["move "+(i+1)]:[]);
-  return [...moves,...(!active.trapped&&!active.maybeTrapped?bench:[])];
+  return [...moves,...(!active.trapped&&!side.active[0].trapped?bench:[])];
 }
 function value(b) {
   if (b.ended) return b.winner==="p1"?10:b.winner==="p2"?-10:0;
@@ -44,6 +44,11 @@ function probe(q) {
       let total=0;
       for(let k=0;k<q.samples;k++){
         const fork=Battle.fromJSON(structuredClone(state));
+        fork.calculatePP=Frontier.prototype.calculatePP;
+        if (depth === q.depth && !nodes) {
+          const pp = game=>game.sides.map(s=>s.pokemon.map(m=>m.moveSlots.map(v=>[v.id,v.pp,v.maxpp])));
+          if (JSON.stringify(pp(fork))!==JSON.stringify(pp(b))) throw Error("PP changed during cloning");
+        }
         fork.prng=new PRNG(seed(path+"/"+k));
         try{
           if(++nodes>20000)throw Error("Node budget exceeded");

@@ -234,7 +234,7 @@ function suggest(side, style = "tactical") {
       choice: "move 1",
       reason: "Request supplies Struggle when moves are exhausted",
     };
-  const foeHP =
+  const foeHP = battle.emeraldBar ? estimate(foe, "hp") * v2.visibleHPFraction(foe) :
     (estimate(foe, "hp") * Math.ceil((100 * foe.hp) / foe.maxhp)) / 100;
   const weather = battle.field.weather;
   const speed = speedOf(foe, false, weather);
@@ -336,6 +336,7 @@ function choose(side) {
   return suggest(side).choice;
 }
 module.exports = {
+  noteSwitch: (side) => previousSwitch.set(side, side.battle.turn),
   choose,
   estimate,
   suggest,

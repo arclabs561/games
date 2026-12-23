@@ -28,7 +28,26 @@ function validate(teams) {
   }
   return teams.length;
 }
-function play({ team, trainer, rival, seed, aiSeed, trace, program }) {
+function checkParty(party, level) {
+  const species = new Set(), items = new Set();
+  const banned = new Set([150,151,249,250,251,382,383,384,385,386]);
+  if (party.length !== 3 || !Number.isInteger(level) || level<60 || level>100)
+    throw Error("Open Level singles requires three members");
+  for(const m of party) {
+    const {num}=dex.species.get(m.species);
+    const item=dex.items.get(m.item || "").id;
+    if (!(num>0 && num<=386) || banned.has(num) || species.has(num) ||
+        m.level!==level || !m.moves.length || m.moves.length>4 ||
+        (item && items.has(item))) throw Error("Invalid Open Level party "+m.species);
+    species.add(num);
+    items.add(item);
+  }
+}
+function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, ladder }) {
+  if (ladder || opening) {
+    checkParty(team,team[0]?.level);
+    checkParty(rival,team[0]?.level);
+  }
   for (const mon of rival) {
     if (
       !dex.species.get(mon.species).exists ||
@@ -45,6 +64,7 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program }) {
     p1: { name: "p1", team: structuredClone(team) },
     p2: { name: "p2", team: structuredClone(rival) },
   });
+  b.emeraldBar = Boolean(ladder);
   const commands = [];
   // Keep trainer choices on their own deterministic random stream.
   const rng = () =>
@@ -65,9 +85,12 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program }) {
     while (!b.ended && b.turn <= 1000) {
       if (commands.length > 4000) throw Error("Excessive requests");
       const choices = [
-        program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
-        opponent.choose(b.p2, rng, trainer),
+        opening && !commands.length ? opening :
+          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
+        (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
+      if (opening && !commands.length && opening.startsWith("switch "))
+        player.noteSwitch(b.p1);
       commands.push(choices);
       for (let i = 0; i < 2; i++) {
         if (choices[i] && !b.sides[i].choose(choices[i]))
@@ -100,6 +123,15 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program }) {
     b.destroy();
   }
 }
+function climb(request) {
+  const played = [];
+  for (const game of request.ladder) {
+    const b = play({...game,team:request.team,program:request.program,ladder:true});
+    played.push(b);
+    if (b.capped || b.winner !== "p1") break;
+  }
+  return played;
+}
 const input = require("node:readline").createInterface({
   input: process.stdin,
 });
@@ -107,7 +139,7 @@ input.on("line", (line) => {
   const request = JSON.parse(line);
   console.log(
     JSON.stringify(
-      request.check ? validate(request.check) : request.games.map(play),
+      request.ladder ? climb(request) : request.check ? validate(request.check) : request.games.map(play),
     ),
   );
 });
