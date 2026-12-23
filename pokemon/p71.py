@@ -6,6 +6,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
+from queue import Empty, Queue
 
 from pokemon.emerald_probe import schedule
 from pokemon.emerald_streak import Streak
@@ -30,15 +31,36 @@ FILES = (
 )
 
 
-def run(deps, out):
+def run(
+    deps,
+    out,
+    *,
+    sampler_type=Refinement,
+    study="P71",
+    workers_count=12,
+    timeout=1200,
+    max_starts=19950,
+    extra_files=(),
+):
+    verify(1 <= workers_count <= 64, "Workers must be between 1 and 64")
     out.mkdir()
     start = time.monotonic()
     try:
         root, sim, compiled = verified_inputs(deps)
         source = read(HERE / "results/p67.json")
         verify(source["engine"] == compiled and len(source["teams"]) == 210, "P67 drift")
-        hashes = {f: digest(HERE / f) for f in FILES}
-        manifest = dict(revision=revision(HERE), files=hashes, compiled=compiled, items=ITEMS)
+        hashes = {f: digest(HERE / f) for f in (*FILES, *extra_files)}
+        manifest = dict(
+            revision=revision(HERE),
+            files=hashes,
+            compiled=compiled,
+            items=ITEMS,
+            study=study,
+            workers=workers_count,
+            timeout=timeout,
+            max_starts=max_starts,
+        )
+        timings = {}
         atomic(out / "manifest.json", manifest)
         tower = Streak(root)
         with ExitStack() as stack:
@@ -54,23 +76,27 @@ def run(deps, out):
                 )
 
             verifier = node("p18_validate.js")
-            sampler = Refinement(root, verifier, source["species_pool"])
+            sampler = sampler_type(root, verifier, source["species_pool"])
             rows: list[dict] = [
                 dict(i=i, builds=[sampler.preset(t["team"])], counts={})
                 for i, t in enumerate(source["teams"])
             ]
-            workers = [node("emerald_worker.js") for _ in range(12)]
-            executor = stack.enter_context(ThreadPoolExecutor(12))
-            guard = Guard([verifier, *workers], out, max(1, 1200 - (time.monotonic() - start)))
+            workers = [node("emerald_worker.js") for _ in range(workers_count)]
+            executor = stack.enter_context(ThreadPoolExecutor(workers_count))
+            guard = Guard([verifier, *workers], out, max(1, timeout - (time.monotonic() - start)))
             stack.callback(guard.close)
 
             def panel(label, n):
-                schedules = [schedule(tower, f"P71-{label}-{i}", 70, True) for i in range(n)]
+                schedules = [schedule(tower, f"{study}-{label}-{i}", 70, True) for i in range(n)]
                 atomic(out / f"{label}-panel.json", schedules)
                 for proc in workers:
                     verify(ask(proc, dict(schedules=schedules)) == n, "Panel size")
 
             def evaluate(stage, candidates, n):
+                phase_start = time.monotonic()
+                pending = Queue()
+                for i in range(len(rows)):
+                    pending.put(i)
                 atomic(
                     out / "status.json",
                     dict(stage=stage, elapsed=time.monotonic() - start, rejected=sampler.rejected),
@@ -78,10 +104,14 @@ def run(deps, out):
 
                 def batch(k):
                     proc = workers[k]
-                    for i in range(k, len(rows), 12):
+                    while True:
+                        try:
+                            i = pending.get_nowait()
+                        except Empty:
+                            return
                         guard.check()
                         row = rows[i]
-                        ids = candidates[i]
+                        ids = list(dict.fromkeys(candidates[i]))
                         teams = [row["builds"][j]["team"] for j in ids]
                         results = ask(proc, dict(evaluateTeams=teams, buildAware=True))
                         verify(len(results) == len(ids), "Batch size")
@@ -105,7 +135,9 @@ def run(deps, out):
                         row["counts"][stage]["starts"] = len(teams) * n
                         atomic(out / f"row-{i}.json", row)
 
-                list(executor.map(batch, range(12)))
+                list(executor.map(batch, range(workers_count)))
+                timings[stage] = time.monotonic() - phase_start
+                atomic(out / "timings.json", timings)
                 guard.check()
                 atomic(out / f"{stage}.json", rows)
 
@@ -126,11 +158,12 @@ def run(deps, out):
             key: sum(v[key] for r in rows for v in r["counts"].values())
             for key in ("games", "caps", "starts")
         }
-        verify(totals["starts"] <= 19950 and totals["games"] <= 1396500, "Budget")
+        verify(totals["starts"] <= max_starts and totals["games"] <= 70 * max_starts, "Budget")
         record = dict(
             **manifest,
             **totals,
             rows=rows,
+            timings=timings,
             rejected=dict(sampler.rejected),
             seconds=time.monotonic() - start,
         )
