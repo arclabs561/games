@@ -25,12 +25,19 @@ function ability(foe, h, rng) {
   const choices = [...new Set(Object.values(foe.species.abilities).map(id))];
   return choices[Math.floor(rng() * choices.length)] || "";
 }
+function targetsFoe(move) {
+  return ["normal", "adjacentFoe", "allAdjacentFoes", "allAdjacent", "randomNormal"].includes(move.target);
+}
 function immune(dex,move,foe,known) {
-  if (!dex.getImmunity(move.type,foe.species)) return 10;
-  if ((known === "voltabsorb" && move.type === "Electric") ||
+  // The bad-move script bypasses attack-type checks for most status effects.
+  // Self recovery and field changes never test the opposing Pokémon's type.
+  if (!targetsFoe(move)) return 0;
+  const checksType = move.category !== "Status" || move.id === "thunderwave";
+  if (checksType && !dex.getImmunity(move.type,foe.species)) return 10;
+  if (move.category !== "Status" && ((known === "voltabsorb" && move.type === "Electric") ||
       (known === "waterabsorb" && move.type === "Water") ||
-      (known === "flashfire" && move.type === "Fire")) return 12;
-  if (known === "levitate" && move.type === "Ground") return 10;
+      (known === "flashfire" && move.type === "Fire"))) return 12;
+  if (checksType && known === "levitate" && move.type === "Ground") return 10;
   if (known === "wonderguard" && move.category !== "Status" && dex.getEffectiveness(move.type,foe.species) <= 0) return 10;
   if (known === "soundproof" && move.flags?.sound) return 10;
   return 0;
@@ -57,14 +64,19 @@ function scores(side,rng) {
   // Setup samples all four multipliers before evaluating scripts.
   const rolls=Array.from({length:4},()=>100-Math.floor(rng()*16));
   const moves=side.activeRequest.active[0].moves.map((r,i)=>({m:dex.moves.get(r.id),r,i})).filter(x=>!x.r.disabled && x.r.pp!==0);
-  const estimates=moves.map(({m,i})=>Math.floor(legacy.damage(side,me,foe,m)/.925*rolls[i]/100));
+  const estimates=moves.map(({m,i})=>{
+    const amount=legacy.damage(side,me,foe,m);
+    // Fixed damage does not include the legacy mean-roll multiplier.
+    if (m.damage === "level" || typeof m.damage === "number") return amount;
+    return Math.floor(amount/.925*rolls[i]/100);
+  });
   const best=Math.max(0,...estimates);
   return moves.map(({m,i},j)=>{
     let score=100;
     const bad=immune(dex,m,foe,ability(foe,h,rng));
     const d=bad?0:estimates[j];
     score-=bad;
-    if (m.status && foe.status) score-=10;
+    if (targetsFoe(m) && m.status && foe.status) score-=10;
     if (m.id==="dragondance" || m.id==="calmmind") {
       const [a,b]=m.id==="dragondance"?["atk","spe"]:["spa","spd"];
       if (me.boosts[a]>=6) score-=10;

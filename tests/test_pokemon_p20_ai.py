@@ -40,3 +40,30 @@ quake:ko[3],rock:ko[1],seen:h.moves[String(foe)],item:again.items[String(foe)]})
     assert d["rock"]["score"] >= 104
     assert d["quake"]["damage"] == 0 and d["quake"]["score"] <= 90
     assert d["seen"] == ["snatch"] and d["item"] == "lumberry"
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Pinned Showdown required")
+def test_self_field_and_status_targeting_and_fixed_damage():
+    script = r"""
+const {Battle}=require(process.argv[1]);
+const ai=require('./pokemon/p20_ai');
+function sample(foeSpecies, moves, status='') {
+ const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,4],
+ p1:{name:'A',team:[{species:'Alakazam',level:60,moves}]},
+ p2:{name:'B',team:[{species:foeSpecies,level:60,moves:['Strength']}]}});
+ b.p2.active[0].status=status;
+ const rows=ai.scores(b.p1,()=>.9);b.destroy();return rows;
+}
+console.log(JSON.stringify({
+ ghost:sample('Gengar',['Recover','Sunny Day','Growl','Rest'],'par'),
+ normal:sample('Snorlax',['Recover','Sunny Day','Growl','Rest']),
+ fixed:sample('Snorlax',['Seismic Toss','Night Shade','Sonic Boom','Dragon Rage']),
+ status:sample('Snorlax',['Thunder Wave','Toxic','Recover','Sunny Day'],'par'),
+ immune:sample('Gengar',['Seismic Toss','Strength','Recover','Sunny Day'])}));
+"""
+    d = json.loads(subprocess.check_output(["node", "-e", script, str(SIM)], cwd=ROOT))
+    assert [r["score"] for r in d["ghost"][:3]] == [100, 100, 100]
+    assert d["ghost"][3]["score"] == d["normal"][3]["score"]
+    assert [r["damage"] for r in d["fixed"]] == [60, 0, 20, 40]
+    assert [r["score"] for r in d["status"]] == [90, 90, 100, 100]
+    assert d["immune"][0]["damage"] == d["immune"][1]["damage"] == 0
