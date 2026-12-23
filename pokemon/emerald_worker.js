@@ -43,7 +43,7 @@ function checkParty(party, level) {
     items.add(item);
   }
 }
-function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, ladder }) {
+function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, ladder, controller }) {
   if (ladder || opening) {
     checkParty(team,team[0]?.level);
     checkParty(rival,team[0]?.level);
@@ -85,6 +85,7 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
     while (!b.ended && b.turn <= 1000) {
       if (commands.length > 4000) throw Error("Excessive requests");
       const choices = [
+        controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
           program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
         (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
@@ -139,6 +140,7 @@ input.on("line", (line) => {
   const request = JSON.parse(line);
   console.log(
     JSON.stringify(
+      request.batch ? require("./p21_policy").run(request,play,player) :
       request.ladder ? climb(request) : request.check ? validate(request.check) : request.games.map(play),
     ),
   );
