@@ -122,7 +122,7 @@ def run(deps, out):
                     guard.check()
                     row = dict(i=i, team=teams[i])
                     for a in ("old", "corrected"):
-                        q = dict(evaluateTeams=[teams[i]])
+                        q: dict = dict(evaluateTeams=[teams[i]])
                         if a == "corrected":
                             q["buildAware"] = True
                         values = ask(workers[k], q)
