@@ -1,5 +1,6 @@
 import random
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -48,4 +49,4 @@ def test_open_pool_and_reproducibility():
         tower.block(random.Random(0), 1)
     for bad in [0, 101, 60.5, True]:
         with pytest.raises(ValueError):
-            Tower(ROOT, bad)
+            Tower(ROOT, cast(Any, bad))
