@@ -116,6 +116,27 @@ class Gallery:
             return self.current
 
 
+def progress_bytes(store):
+    """Only public counters from the fixed replay panel may cross this boundary."""
+    path = store / "replay-progress.json"
+    try:
+        if path.is_symlink() or path.stat().st_size > 512:
+            return None
+        data = json.loads(path.read_bytes())
+        keys = {"done", "total", "alternatives", "rescues", "risks", "updated"}
+        if not isinstance(data, dict) or set(data) != keys | {"status"}:
+            return None
+        if any(type(data[k]) is not int or not 0 <= data[k] < 2**40 for k in keys):
+            return None
+        if data["status"] not in ("running", "complete", "stopped"):
+            return None
+        if not data["rescues"] + data["risks"] <= data["done"] <= data["total"] == 320:
+            return None
+        return json.dumps(data).encode()
+    except (OSError, ValueError):
+        return None
+
+
 def handler(gallery):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
@@ -132,6 +153,10 @@ def handler(gallery):
             route = path.removeprefix(MOUNT) if path.startswith(MOUNT) else path.removeprefix("/")
             version, files = gallery.get()
             item = files.get(route or "index.html")
+            if route == "replay-progress.json" and gallery.mirror:
+                progress = progress_bytes(gallery.base)
+                if progress is not None:
+                    item = ("application/json", progress, None)
             if item is None:
                 self.send_error(404)
                 return
