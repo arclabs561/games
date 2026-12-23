@@ -62,6 +62,8 @@ def summarize(team, paths):
         lengths=lengths,
         mean=float(np.mean(lengths)),
         median=float(np.median(lengths)),
+        faced35=sum(n >= 34 for n in lengths),
+        faced70=sum(n >= 69 for n in lengths),
         clear35=sum(n >= 35 for n in lengths),
         clear70=sum(n >= 70 for n in lengths),
         clear35_interval=interval(sum(n >= 35 for n in lengths), len(paths)),
