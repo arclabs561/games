@@ -15,6 +15,7 @@ from pokemon import (
     gallery_login,
     national_review,
     p18_results,
+    p21_publish,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -291,6 +292,12 @@ def publish(base, root, rebuild=False, limit=None):
             out / "national.json",
             out / "national.html",
         ]
+    training_report = p21_publish.available(base)
+    if training_report is not None:
+        training_raw, training_html = p21_publish.render(training_report, root)
+        scale_review.publish(out / "training.json", training_raw)
+        scale_review.publish(out / "training.html", training_html)
+        extras.extend([out / "training.json", out / "training.html"])
     files = [
         *extras,
         *outputs.glob("*.png"),
