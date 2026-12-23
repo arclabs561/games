@@ -1,0 +1,146 @@
+{
+  "p46": [
+    {
+      "generation": 1,
+      "differences": [
+        0,
+        4,
+        6,
+        14,
+        0
+      ],
+      "mean": 0.075,
+      "positive": 3,
+      "negative": 0,
+      "zero": 2,
+      "sign_p": 0.25,
+      "leave_one_out": [
+        0.09375,
+        0.078125,
+        0.0703125,
+        0.0390625,
+        0.09375
+      ],
+      "leave_one_out_range": [
+        0.0390625,
+        0.09375
+      ],
+      "holm_p": 0.75
+    },
+    {
+      "generation": 2,
+      "differences": [
+        -7,
+        17,
+        0,
+        1,
+        5
+      ],
+      "mean": 0.05,
+      "positive": 3,
+      "negative": 1,
+      "zero": 1,
+      "sign_p": 0.625,
+      "leave_one_out": [
+        0.08984375,
+        -0.00390625,
+        0.0625,
+        0.05859375,
+        0.04296875
+      ],
+      "leave_one_out_range": [
+        -0.00390625,
+        0.08984375
+      ],
+      "holm_p": 1.0
+    },
+    {
+      "generation": 3,
+      "differences": [
+        -3,
+        -5,
+        -7,
+        8,
+        16
+      ],
+      "mean": 0.028125,
+      "positive": 2,
+      "negative": 3,
+      "zero": 0,
+      "sign_p": 0.75,
+      "leave_one_out": [
+        0.046875,
+        0.0546875,
+        0.0625,
+        0.00390625,
+        -0.02734375
+      ],
+      "leave_one_out_range": [
+        -0.02734375,
+        0.0625
+      ],
+      "holm_p": 1.0
+    },
+    {
+      "generation": 4,
+      "differences": [
+        13,
+        7,
+        -7,
+        8,
+        21
+      ],
+      "mean": 0.13125,
+      "positive": 4,
+      "negative": 1,
+      "zero": 0,
+      "sign_p": 0.1875,
+      "leave_one_out": [
+        0.11328125,
+        0.13671875,
+        0.19140625,
+        0.1328125,
+        0.08203125
+      ],
+      "leave_one_out_range": [
+        0.08203125,
+        0.19140625
+      ],
+      "holm_p": 0.75
+    }
+  ],
+  "p42": {
+    "differences": [
+      0,
+      -3,
+      -6,
+      -1,
+      1
+    ],
+    "mean": -0.028125,
+    "positive": 1,
+    "negative": 3,
+    "zero": 1,
+    "sign_p": 0.375,
+    "leave_one_out": [
+      -0.03515625,
+      -0.0234375,
+      -0.01171875,
+      -0.03125,
+      -0.0390625
+    ],
+    "leave_one_out_range": [
+      -0.0390625,
+      -0.01171875
+    ]
+  },
+  "notes": [
+    "Post hoc sensitivity analysis. All 32 sign assignments are enumerated with inclusive two-sided ties.",
+    "Exact enumeration concerns the reference distribution only. Validity assumes independent paired seed differences whose signs are exchangeable under the null.",
+    "These algorithms were not randomly assigned to sides. Sign symmetry is an assumption, not a consequence of the experiment.",
+    "Holm covers the four P46 generation comparisons. P42 is a separate descriptive sensitivity check.",
+    "Five nonzero pairs have minimum two-sided p 0.0625. Zeros make the effective resolution coarser.",
+    "Omitting a seed gives a sensitivity range, not a confidence interval. Means are fractions of 64 test games per seed.",
+    "No correction here removes simulator error, opponent-pool bias, player limitations or post hoc hypothesis selection."
+  ]
+}
