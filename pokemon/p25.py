@@ -40,7 +40,8 @@ def variants(teams):
 def analyze(rows):
     base = np.asarray([r["lengths"] for r in rows[:6]])
     means = base.mean(axis=1)
-    indices = np.random.default_rng(0).integers(0, base.shape[1], (2000, base.shape[1]))
+    n = len(rows[0]["lengths"])
+    indices = np.random.default_rng(0).integers(0, n, (2000, n))
     for r in rows:
         delta = np.asarray(r["lengths"]) - base[r["base"]]
         r.update(
