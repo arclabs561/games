@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P69](p69.md) holds the P67 species and positions fixed while sampling
+moves, training, specimens and items. It compares 1,890 crossover
+children with 1,890 fresh draws from the same starting populations.
+Open builds.html to inspect the two parents and the mutation.
+
 [P66](p66.md) tests 240 trios with three players. [P67](p67.md)
 tests 210 level-50 Tower trios on fresh schedules. [P68](p68.md)
 checks whether predictors recover the spread on unseen teams.

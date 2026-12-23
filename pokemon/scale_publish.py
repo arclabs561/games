@@ -159,6 +159,7 @@ def portable_studies(root):
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
+        "builds": dict(load(RESULTS / "p69.json"), banner=picture(HERE / "tower-reference.png")),
         "landscape": dict(
             tower=load(RESULTS / "p67.json"),
             singles=load(RESULTS / "p66.json"),

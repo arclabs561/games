@@ -257,6 +257,14 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### What if I keep the species and change everything else?
+
+[Build evolution](results/p69.md) tested 4,620 different builds for
+210 fixed lineups. The strongest starting build usually beat the
+weakest on fresh schedules. Evolution and equal-budget random search
+finished almost level, behind the earlier presets. Open `dist/builds.html`
+to inspect every starting build, crossover and mutation.
+
 ### Can I play the Tower myself?
 
 After setup, run `just frontier-play "$DEPS"` and open
