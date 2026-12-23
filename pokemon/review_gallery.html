@@ -20,9 +20,10 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 @media(max-width:940px){article{display:block}article>.figure{position:static}article h3,article p,article dl.guide{margin:12px 0}}
 .figure{min-width:0;max-width:100%}.figure div{overflow:auto;max-height:67svh;background:#eef4e9;overscroll-behavior:contain}.figure div.zoom img{width:auto;max-width:none}.figure button,.figure a{display:inline-block;min-height:44px;margin:4px 10px 6px 0;padding:10px;font:600 15px system-ui}.figure button[aria-pressed=true]{background:#ffe67e;color:#142f39}
 @media(max-width:940px){.figure div{max-height:none}.figure div.zoom{max-height:60svh}.figure{position:static}.guide{padding:12px}}
+article{display:block}article>details{margin:8px 0}article>details>summary{padding:10px 0}article>.evidence{margin:12px 0}.evidence>div{padding:9px 0;border-bottom:1px solid #466486}.evidence strong{display:block;color:#9af3c6}.figure div:not(.zoom){max-height:none}article .limit{font-size:14px;margin-top:10px}
 </style></head><body>
 <header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Plot library</h1><div id="stamp"></div></div></header>
-<main>
+<main><nav><a href="p18.html">Latest Tower ladder</a><a href="#M1">Move tests</a><a href="#T4">Player evidence</a><a href="#S8">Convergence</a></nav>
 <nav><a id="results" href="index.html" hidden>← Final results</a>
 <label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
 <a href="#notes">Review notes</a></nav>
@@ -61,7 +62,7 @@ document.getElementById('results').hidden=!s.final;
 if(s.final)document.getElementById('seedCount').textContent='All 20 search seeds finished.';
 const groups=[
 ['training','00 / What was trained, and what was actually compared?',[
-['M1','Did the catalog handicap Salamence and Metagross?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The approximate opponent script incorrectly penalizes stat-lowering moves even when they could work. This pilot cannot rank species or identify the effect of one move.'],
+['M1','Did changing the lead’s moves help these two teams?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The approximate opponent script incorrectly penalizes stat-lowering moves even when they could work. This pilot cannot rank species or identify the effect of one move.'],
 ['T1','Where did the enhanced team spend EVs?','radar-0-'+s.step+'.png','Inspect','Current selection','Read each spoke from the center. Labels give raw values. Stat ceilings come from all 209 fixed specimens and eight goals. IVs use 31, EVs use 252.','A high IV can be irrelevant to the actual moves. Spokes show stats before item, ability and battle effects. A full HP bar on S3 can mean one HP.','radar.html','Compare any two builds'],
 ['T2','How does the baseline differ?','radar-1-'+s.step+'.png','Inspect','Current selection','Use the same scales as T1. A zero EV means no training there. In the explorer, the training gain compares the same specimen with zero EVs.','Polygon area depends on axis order. Two useful EV investments on opposite spokes can collapse to a line. A missed target is a training warning, not proof of a loss.','radar.html','Open the radar comparator'],
 ['T3','Who moves first at equal priority?','speed-'+s.step+'.png','Reference','Emerald · level 50','Count slower, tied and faster opponents from the viewpoint of each selected member. The late Tower reference weights each eligible template and IV pair once.','This is unmodified Speed. Weather, paralysis, priority and Quick Claw can reverse the order. The sets have unequal encounter probabilities and differ from the actual selection archive.','radar.json','View the numerical inputs'],
@@ -69,10 +70,10 @@ const groups=[
 ]],
 
 ['selection','01 / How does a team win selection?',[
-['S1','Where is the search losing ground?',s.paired,'Revise','Latest window','The paired gap is descriptive. The other panels plot distinct trios and capped games among entrants. Left-hand counts also show survivors and winner caps separately.','The selected lineup can change at each point. The diversity count includes mandatory immigrants. Neither a lead nor a smoothed line estimates performance against new teams. Caps include nonfinalists.'],
-['S2','How often does a shuffle decide the cut?','funnel.png','Keep','Seeds 1–3','Read across each row. Survivors keep prior wins and receive the next batch. A high bar means the last team in tied the first team out.','This bar hides how many slots actually depended on the shuffle. See R2 for full top ties. We cannot recover how eliminated candidates would have played in later rounds.'],
+['S1','How did selected scores vary in the latest window?',s.paired,'Revise','Latest window','The paired gap is descriptive. The other panels plot distinct trios and capped games among entrants. Left-hand counts also show survivors and winner caps separately.','The selected lineup can change at each point. The diversity count includes mandatory immigrants. Neither a lead nor a smoothed line estimates performance against new teams. Caps include nonfinalists.'],
+['S2','How often did an elimination cut split a tie?','funnel.png','Keep','Seeds 1–3','Read across each row. Survivors keep prior wins and receive the next batch. A high bar means the last team in tied the first team out.','This bar hides how many slots actually depended on the shuffle. See R2 for full top ties. We cannot recover how eliminated candidates would have played in later rounds.'],
 ['S7','Which species ever made a winning team?','variety-'+s.step+'.png','Inspect','Cumulative','Each portrait counts champion teams containing that species in any slot. A team contributes three appearances.','Even one early result earns a portrait. The survival counts include retirement and replacement.','variety.json','All species counts'],
-['S8','Does variety survive to the end?','convergence-'+s.step+'.png','Inspect','Complete seeds','Each seed has two points. Count species across the first 100 champions and across the last 100. Three means the same trio won every time in that window.','The same trio can change order, items, training and players. This measures species variety only.','variety.json','Read the paired counts'],
+['S8','How many species still appeared on winning teams?','convergence-'+s.step+'.png','Inspect','Complete seeds','Each seed has two points. Count species across the first 100 champions and across the last 100. Three means the same trio won every time in that window.','The same trio can change order, items, training and players. This measures species variety only.','variety.json','Read the paired counts'],
 ['S9','Which mating rule helped its children?','mating-'+s.step+'.png','Inspect','Complete seeds','Each dot summarizes all eligible sibling pairs in one seed. Each pair faced the same opponents. Right of zero favors the preferred child. The random row checks for asymmetry.','Only novel eligible sibling pairs count. Parents and child options differ by rule. This cannot rank the final teams.','variety.json','Inspect paired counts'],
 ['S5','What follows each lead?','branches-'+s.step+'.png','Inspect','Cumulative','Read left to right. Each fork gives counts and shares among winners with the preceding picks.','Only the leading branches fit. Repeated champions count again.','winners.html','Explore every branch'],
 ['S6','How often does each popular lead become champion?','leads-'+s.step+'.png','Inspect','Cumulative','The bar counts champion appearances per 100 entries. Purple marks 1 in 64. Rows rank by total champion count.','Teams return across generations. Differences can reflect the two teammates, player or opponents.','choices.html','Lock a species or a build'],
@@ -90,7 +91,7 @@ const groups=[
 ['E4','Which settings occupied the population?','../coverage/frequency.png','Revise','Cumulative','Items, EV goals and the stock-or-TM choice count member entries. Player counts teams. Mate preference and mutation rate count enhanced survivors.','Stock can already include a named move. These bars cannot measure actual move use. Persistent parents count repeatedly. A common trait need not help survival.','../coverage/variables.html','Filter by species and arm']
 ]],
 ['operations','04 / Is the machine doing useful work?',[
-['P1','Which worker schedule ran fastest?','history/emerald-speed.png','Reference','Timing pilot','The dots are three timed passes. The median selected 14 workers and a queue of about 16 games.','The best 14 and 16 worker medians differ by under 0.5%. Fixed worker-count order and load drift make a durable winner uncertain. This chart cannot predict live speed.']
+['P1','How close were the worker schedules?','history/emerald-speed.png','Reference','Timing pilot','The dots are three timed passes. The median selected 14 workers and a queue of about 16 games.','The best 14 and 16 worker medians differ by under 0.5%. Fixed worker-count order and load drift make a durable winner uncertain. This chart cannot predict live speed.']
 ]],
 ['archive','05 / What did earlier studies establish?',[
 ['H1','Did wider search pay off?','history/width.png','Keep','Study 6','The fresh scores show early gains then a plateau. Width 1,024 and random chose exactly the same teams.','The narrow 13.4–14 selection scale exaggerates tiny gaps. Overlapping lines conceal identical results. A perfect short panel stopped separating candidates.'],
@@ -128,12 +129,17 @@ for(const [key,title,src,verdict,scope,meaning,limit,link,action] of plots){
  zoom.setAttribute("aria-pressed","false");
  zoom.onclick=()=>{const big=pane.classList.toggle("zoom");zoom.setAttribute("aria-pressed",String(big));zoom.textContent=big?"Fit plot":"Zoom & pan";pane.scrollTo(0,0)};
  im.onload=()=>{im.width=im.naturalWidth;im.height=im.naturalHeight};
- im.src=src+'?step='+s.step;pane.append(im);fig.append(zoom,full,pane);a.append(fig,make("p",meaning));
+ im.src=src+'?step='+s.step;pane.append(im);fig.append(zoom,full,pane);const readings=s.readings?.[key];
+ const body=make("div");body.className="evidence";
+ if(readings){for(const [heading,...points] of readings){const block=make("div");block.append(make("strong",heading));for(const line of points)block.append(make("div",line));body.append(block)}}
+ else body.append(make("p",meaning));
+ const illustration=make("details");illustration.append(make("summary","Inspect original figure · "+key),fig);
+ a.append(body,illustration);
  const guide=s.guides[key],legend=make('dl');legend.className='guide';
  for(const [field,label] of [['axes','Axes & units'],['marks','Legend'],['sample','Sample'],['method','Method']]){
   legend.append(make('dt',label),make('dd',guide[field]))
  }
- a.append(legend);const critique=make("p",limit);critique.className="limit";a.append(critique);
+ const guideBox=make("details");guideBox.append(make("summary","Axes, legend, sample and method"));if(readings)guideBox.append(make("p",meaning));guideBox.append(legend);a.append(guideBox);const critique=make("p",limit);critique.className="limit";a.append(critique);
  if(link){const l=make('a',action+' ↗');l.href=link;a.append(l)}
  const details=make('details'),summary=make('summary','Review '+key),input=make('textarea');input.placeholder='Keep, change or remove? What decision should this support?';input.setAttribute("aria-label","Review "+key);input.value=drafts[key]?.text||'';
  input.oninput=()=>{drafts[key]={text:input.value,step:s.step};try{localStorage.setItem('towerPlotNotes',JSON.stringify(drafts))}catch{storage=false}preview()};

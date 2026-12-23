@@ -44,7 +44,7 @@
 <p>Each side chooses a move or a switch. That gives up to four moves and two reserves. A faint forces a replacement. Disabled moves and trapping restrict those options.</p>
 <p>Our player estimates damage, adds a bonus for a predicted knockout before the reply and sometimes switches to avoid a knockout. The rival uses a different scoring system and breaks ties randomly. Both scripts stay fixed.</p>
 <p class="call">A blind spot: the player scores Calm Mind explicitly but has no comparable rule for Dragon Dance. Teams that rely on setup can look weak here.</p>
-<p>These are the exact files from the run. The worker submits both commands to the local Showdown engine, which resolves the turn.</p><div id="source"></div>
+<p>These are the exact files from the run. The worker submits both commands to the local Showdown engine, which resolves the turn.</p><details><summary>Inspect the four original scripts</summary><div id="source"></div></details>
 </section>
 <section id="trace"><h2>First fresh battle</h2><p id="match"></p><p class="facts">Each row is a pair of requests. A forced replacement can add a row within a turn. Move numbers follow the active Pokémon’s move list. Switch numbers refer to the current party order. A dash means wait.</p>
 <table><thead><tr><th>Request</th><th>Our player</th><th>Trainer</th></tr></thead><tbody id="commands"></tbody></table>
@@ -77,6 +77,7 @@ function showBuild(){
 $("species").onchange=()=>pick($("species").value);$("preset").onchange=showBuild;
 function list(){
  const test=phase==="test",count=test?512:64;
+ $("guide").textContent=(test?"Only the 15 finalists received the same 512 fresh encounters.":"All 374 partners faced the same 64 screening encounters.")+" Each row uses one build. The fixed player has no Dragon Dance setup rule. Bars span 0–100% wins. Green is level 60 and purple is level 100. Tap a row for its build.";
  $("fresh").setAttribute("aria-pressed",test);$("screen").setAttribute("aria-pressed",!test);
  $("basis").textContent=(test?d.finalists.length+" finalists · 512 fresh games per team and level":"374 partners · 64 selection games per team and level")+". Sorted by level "+lv+" wins. Numbers are wins.";
  $("list").replaceChildren();
@@ -91,8 +92,10 @@ function draw(level){
  lv=level;for(const v of [60,100])$("lv"+v).setAttribute("aria-pressed",v===lv);
  const n=d.ranking[lv][0],r=d.rows[n],v=r.test[lv],x=d.examples[lv],ties=d.ranking[lv].filter(k=>d.rows[k].screen[lv]===r.screen[lv]).length;
  $("team").replaceChildren(...x.team.map(b=>{const a=el("div","");a.append(portrait(b.species),b.species);return a}));
- $("lead").textContent=n+" · "+pct(v/512)+" on fresh games";
+ $("lead").textContent="Screening pick · "+n+" · "+pct(v/512)+" fresh";
  $("score").textContent="The first pick at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" partners tied for first in selection. National Dex order broke the tie.":"");
+ const top=d.finalists.slice().sort((a,b)=>d.rows[b].test[lv]-d.rows[a].test[lv])[0];
+ $("score").textContent+=" "+top+" had the highest fresh count ("+d.rows[top].test[lv]+"/512). This small difference does not establish superiority.";
  $("limits").textContent="95% Wilson interval · "+d.interval[lv].map(pct).join(" to ")+". One fixed player and one fixed build per partner.";
  $("match").textContent="Trainer "+x.opponent.trainer+" · "+x.opponent.rival.map(m=>m.species).join(", ")+" · "+(x.battle.capped?"Capped":x.battle.winner==="p1"?"Win":x.battle.winner==="p2"?"Loss":"Draw");
  $("raw").textContent=JSON.stringify(x,null,2);$("commands").replaceChildren();

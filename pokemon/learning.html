@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to train a tournament player · Emerald</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#15363d;background:#edf2e8;font:17px/1.5 system-ui}main,nav{width:min(94%,740px);margin:auto}header{background:#153c43;border-bottom:4px solid #ffdf79}nav{padding:12px 0;display:flex;gap:14px;flex-wrap:wrap}nav a{color:#fff}a,summary{color:#00614d;font-weight:700}h1,h2{line-height:1.13;letter-spacing:-.04em;margin:.45em 0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:23px}p{margin:10px 0}section{background:#fffef6;border:1px solid #c4d6d0;border-radius:10px;padding:16px;margin:14px 0}summary{padding:12px 0;cursor:pointer}details{border-top:1px solid #c4d6d0}li{margin-bottom:10px}ul,ol{padding-left:21px}.tag{margin-top:18px;font:700 13px ui-monospace,monospace;color:#066a55}.case{background:#ffefbb;padding:12px;border-left:4px solid #dfaf3c}small{font-size:14px;color:#415964}footer{padding-bottom:28px}code{overflow-wrap:anywhere}section,details{scroll-margin-top:8px}
+</style>
+<header><nav><a href="p18.html">Tower results</a><a href="#research">Research</a><a href="#audit">Gallery audit</a></nav></header>
+<main><div class="tag">PLAYER RESEARCH · PROPOSED DESIGN</div>
+<h1>Which Pokémon do you need to keep alive?</h1>
+<p class="case">Your Tyranitar faces Swampert. Dragonite can switch into Earthquake for free. But what if Swampert uses Ice Beam? Dragonite takes four times the normal damage. Before switching, ask what you lose if Dragonite goes down.</p>
+<p>If Dragonite is your last answer to a threat in reserve, it may be worth sacrificing Tyranitar. If Swampert already revealed four moves without Ice Beam, the same switch looks much safer. This example illustrates a decision, not a recorded battle.</p>
+<section><h2>How experts narrow the problem</h2>
+<p>Competitive players describe scouting, recognizing a likely lineup, working backward from a way to win and deciding which risk they can afford. <a href="https://www.smogon.com/smog/issue1/introduction_to_prediction">Smogon’s prediction guide</a> explains how the opponent’s behavior changes that assessment. The <a href="https://www.smogon.com/forums/threads/adv-ou-cores.3557143/">ADV cores discussion</a> gives examples of removing a specific counter to make a later sweep possible.</p>
+<p>These are accounts of practice. We do not know that every expert thinks the same way. Research on <a href="https://doi.org/10.1111/j.1467-9280.1996.tb00666.x">expert chess</a> also suggests that pattern recognition helps players choose what to calculate under time pressure. That analogy is a hypothesis for Pokémon.</p>
+</section>
+<section id="research"><h2>Build a player that can change its mind</h2>
+<ol>
+<li><b>Remember the game.</b> Encode the public battle history, our private roster, legal commands, weather, status and damage ranges. Treat unknown moves and reserves as unknown. Test that altering unrevealed information cannot change a decision when the visible history and player random seed stay fixed.</li>
+<li><b>Estimate what is hidden.</b> In Emerald, start with the possible parties for the visible trainer. Weight them by the actual drawing rules. Update after each move, speed comparison, item activation and damage observation. Against humans, learn these probabilities from separate competitive replays.</li>
+<li><b>Learn from outcomes.</b> Train a small recurrent model to predict legal actions, opposing replies and eventual victory. Bootstrap from demonstrations, then play against varied teams, old versions and agents trained to exploit weaknesses. Keep the opponent’s private state available only as a training label. Use fresh training trajectories, excluding the published test panels.</li>
+<li><b>Search selectively.</b> Sample several plausible opposing sets. Evaluate both players’ choices together, including switches and chance outcomes. The same visible information must produce the same policy across hidden worlds. Use learned win probabilities at the leaves. Spend extra simulations where the best actions are close. Feed stronger search decisions back into training.</li>
+<li><b>Use evolution around the learner.</b> Maintain diverse styles and sparring partners. Select for transfer across unseen teams. Keep the game engine, information rules and evaluation opponents fixed when comparing player changes.</li>
+</ol>
+<details open><summary>Why start closer to AlphaZero?</summary>
+<p>We already have a transition simulator. Keep Showdown and learn which actions merit a look and how promising each position is. Ordinary AlphaZero assumes more information than Pokémon gives either player. A search must model simultaneous choices, hidden teams and randomness. The <a href="https://arxiv.org/abs/2007.13544">ReBeL paper</a> explains why a belief about private information matters. Its theoretical guarantees do not transfer automatically to this proposed approximation.</p>
+<p><a href="https://deepmind.google/blog/muzero-mastering-go-chess-shogi-and-atari-without-rules/">MuZero</a> learns dynamics for planning. Test that later if measured simulation cost prevents useful lookahead. First check whether a learned model preserves rare interactions such as immunity, trapping and forced replacements.</p></details>
+<details><summary>Which existing systems are worth trying?</summary>
+<p><b>Metamon</b> has the closest direct evidence. The <a href="https://arxiv.org/html/2504.04395v2">paper</a> reports two appearances in the top 300 in Gen III OU. Its <a href="https://github.com/UT-Austin-RPL/metamon">code</a> and <a href="https://huggingface.co/jakegrigsby/metamon">checkpoints</a> offer a first opponent and teacher. Start with CPU inference on its documented recurrent baseline. Check portability before downloading the larger datasets. The upstream installation targets Linux. Six-member OU and the three-member Frontier require separate evaluations.</p>
+<p><b>Jaxcalibur</b> is the closest architectural example. Its <a href="https://jaxcalibur.github.io/">author reports</a> a transformer with 8.5 million parameters, hidden-set sampling and simultaneous search, trained over nearly 100 million random battles on an H100. This is a different game format. The write-up is design evidence, not a verified local training budget.</p>
+<p><b>Foul Play</b> is a search baseline. Its <a href="https://pmariglia.github.io/posts/foul-play/">author explains</a> how it samples possible lineups. The <a href="https://arxiv.org/html/2603.15563v2">PokeAgent Challenge</a> reports its Gen IX OU tournament win and a different winner in Gen I. Benchmark any faster engine against Showdown before trusting tactical labels.</p></details>
+</section>
+<section><h2>What would count as superhuman?</h2>
+<p>Define the format first. Tower performance measures success against programmed trainers. Human competitive play requires an independent Gen III singles test against adapting experts.</p>
+<p>Freeze the model before play. Use matched teams with sides reversed, then allow independent team building. Hold out opposing players and team families, enforce a clock, prevent private-state access and report match-level uncertainty. Include opponents given time to study the agent. Compare the learned policy alone, the same policy with search and the best existing baselines.</p>
+<p>A sustained advantage over a specified elite field would be strong evidence. No finite panel proves superiority to every human. Even optimal play can lose a game through chance or a poor matchup.</p>
+</section>
+<section id="audit"><h2>What the phone audit found</h2>
+<small>Six independent AI reviewers examined 67 screenshots at a 390-pixel viewport across all eight prior pages. These are judgments from screenshots, not user tests with human experts. This page records the review before revisions.</small>
+<p>The biggest error was conflating a team that won selection often with one that wins fresh battles. The biggest design problem was putting a full page of explanation beneath an unreadable thumbnail.</p>
+<details><summary>Results, team building and player behavior</summary>
+<ul><li><b>Level 50 results.</b> Keep paired seed results and the opponent concentration warning. Separate frequency from difficulty. Show the paired sample units beside uncertainty.</li>
+<li><b>National Dex.</b> Separate the screening pick from the highest fresh count. A single scripted build can handicap a species. Raw slot numbers need battle context.</li>
+<li><b>Tower ladder.</b> Never compare maxima as though groups had equal starts. Label reference teams, distinguish reaching from beating Anabel and separate the three studies. Repeated rule text obscures the actual edits.</li>
+<li><b>Choices and winners.</b> Group species before showing build variants. Call the tree composition, not ancestry. Preserve rare frequencies and distinguish selection counts from win rates.</li>
+<li><b>Stat comparison.</b> Foreground equal stats, numerical differences and actual Speed. Radar area is not strength.</li>
+<li><b>Neighbors and variables.</b> Lead with matched outcomes and exposure denominators. A nearby build can play differently. Fix pale footer text and label search frequency separately from wins.</li></ul></details>
+<details><summary>Plot library · all 28 figures</summary>
+<ul>
+<li><b>M1</b> Keep the changed moves and paired gains. They apply to these lead builds.</li>
+<li><b>T1–T2</b> Favor side-by-side builds over repeated radar charts. <b>T3</b> Keep Speed comparisons and add named breakpoints. <b>T4</b> Keep the player coverage warning.</li>
+<li><b>S1</b> Changing panels obscure progress. <b>S2</b> Keep ties and distinguish their size from their frequency. <b>S3</b> Move reconstruction into the inspector. <b>S4</b> Show caps before throughput.</li>
+<li><b>S5</b> A prefix is not a lineage. <b>S6</b> Label sorting by count versus ranking by rate. <b>S7</b> Treat portraits as an inventory. <b>S8</b> Compare champion variety with retained variety. <b>S9</b> Keep matched siblings and identify the weighting.</li>
+<li><b>N1</b> Distance is descriptive. <b>N2</b> Keep paired outcomes with panel counts and exclusions.</li>
+<li><b>E1</b> Emphasize new teams per entry. <b>E2–E3</b> Demote saturated totals. <b>E4</b> Separate team choices from search controls.</li>
+<li><b>P1</b> Fixed-order timing is a diagnostic. <b>H1</b> Keep fresh width comparisons. <b>H2</b> Separate team and controller changes. <b>H3</b> Demote running maxima.</li>
+<li><b>H4</b> Name opponents in disagreements. <b>H5</b> Damage alone cannot diagnose a bad choice. <b>H6–H7</b> Keep other formats separate. Portraits do not establish contribution.</li>
+</ul></details>
+<p>Remaining gaps include full turn-by-turn explanations, named Speed thresholds, effect sizes for tie-breaking, independent tests of specific substitutions and mobile redraws of the remaining archived figures.</p></section>
+<footer><a href="p18.html">Back to the Tower ladder</a></footer></main></html>

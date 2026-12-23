@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib.style
 from matplotlib.ticker import MaxNLocator
 
-from pokemon import scale_radar
+from pokemon import p18_phone, scale_radar
 from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, Screen
 from pokemon.overnight import Box
 from pokemon.race_snapshot import draw
@@ -344,6 +344,7 @@ def build(base, root, limit=None, *, page_name="index.html"):
                     state,
                     previous=earlier,
                     pressure=pressure,
+                    readings=p18_phone.readings(out) if page_name == "plots.html" else {},
                     guides=json.loads((here / "plot_keys.json").read_bytes()),
                     final=page_name == "plots.html",
                 )

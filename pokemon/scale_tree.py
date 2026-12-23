@@ -45,7 +45,7 @@ def prefix_counts(rows):
 
 PAGE = r"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Winner branches · Emerald research</title>
+<title>Champion composition · Emerald research</title>
 <style>
 :root{color-scheme:light;--ink:#163f38;--green:#24785c;--paper:#faf6e8;--line:#a7bba5}
 *{box-sizing:border-box}body{margin:0;background:#e1eedb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
@@ -63,20 +63,20 @@ small{font-weight:400}#stats{font:700 18px ui-monospace,monospace;padding:18px 0
 nav{display:flex;align-items:center;gap:14px;margin-top:15px}#records:empty{display:none}
 </style>
 <header><a href="index.html">← Plot gallery</a><div>EMERALD · STUDY 11 · SELECTION ARCHIVE</div>
-<h1>Winner branches</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Follow a lead into its teammates. Branches count repeated generation champions. Their widths show the share within the parent branch.</p></header>
+<h1>Champion composition</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Follow a lead into its teammates. Branches count repeated generation champions. Their widths show the share within the parent branch.</p></header>
 <main><div class="controls">
 <label>Search<select id="arm"><option value="">Both searches</option><option value="evolution">Enhanced evolution</option><option value="control">Baseline control</option></select></label>
 <label>Seed<select id="seed"><option value="">All seeds</option></select></label>
 <label>Branch order<select id="sort"><option value="common">Most frequent first</option><option value="rare">Rarest first</option><option value="name">Alphabetical</option></select></label>
 <button id="expand">Expand all branches</button><button id="collapse">Collapse all branches</button></div>
-<p class="muted">Selection only. Frequencies measure how often the search retained a champion. They do not estimate win probability or independent evidence. The same roster can appear in many generations. Read each path as lead → second slot → third slot. Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p>
+<p class="muted">Selection only. Frequencies measure how often the search retained a champion. They do not estimate win probability or independent evidence. The same roster can appear in many generations. Read each path as lead → second slot → third slot. </p><details><summary>Training recipe guide</summary><p>Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p></details>
 <div id="stats" aria-live="polite"></div><section id="tree" aria-label="Winner prefix tree"></section>
 <section id="records" aria-label="Selected winning teams"></section></main>
 <script id="data" type="application/json">DATA_TOKEN</script>
 <script>
 const rows=JSON.parse(document.querySelector('#data').textContent);
 const el=id=>document.getElementById(id);
-const pct=(a,b)=>(b?100*a/b:0).toFixed(1)+'%';
+const pct=(a,b)=>a>0&&100*a/b<0.1?'<0.1%':(b?100*a/b:0).toFixed(1)+'%';
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 for(const s of [...new Set(rows.map(r=>r.seed))].sort((a,b)=>a-b)){const o=make('option',s);o.value=s;el('seed').append(o)}
 function showRecords(group,path,page=0){
@@ -102,7 +102,7 @@ const buckets=new Map();for(const r of group){const n=r.champion[depth][0];if(!b
 const entries=[...buckets].sort((a,b)=>el('sort').value==='name'?a[0].localeCompare(b[0]):(el('sort').value==='rare'?1:-1)*(a[1].length-b[1].length)||a[0].localeCompare(b[0]));
 for(const [name,rs] of entries){
 const d=make('details');d.open=depth===0 && entries.length<=6;const s=make('summary',name+' · '+rs.length.toLocaleString()+' appearances · '+pct(rs.length,group.length)+' of parent');
-s.style.setProperty('--share',pct(rs.length,group.length));d.append(s);
+s.style.setProperty('--share',100*rs.length/group.length+'%');d.append(s);
 if(depth<2)level(rs,depth+1,[...path,name],d);
 else{const b=make('button','Inspect '+rs.length+' winners');b.onclick=()=>{showRecords(rs,[...path,name]);el('records').scrollIntoView({behavior:'smooth'})};d.append(b)}
 parent.append(d)}

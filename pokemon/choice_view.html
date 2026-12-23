@@ -30,14 +30,14 @@ table{font:13px ui-monospace,monospace;width:100%;border-spacing:1px;text-align:
 <label>Search<select id="arm"><option value="">Both searches</option><option value="0">Enhanced evolution</option><option value="1">Baseline control</option></select></label>
 <label>Seed<select id="seed"><option value="">All</option></select></label>
 <label>Player<select id="player"><option value="">All scripts</option></select></label>
-<label>Group by<select id="mode"><option value="build">Exact build</option><option value="species">Species</option></select></label>
+<label>Group by<select id="mode"><option value="build">Exact build</option><option value="species" selected>Species</option></select></label>
 <label>Rank by<select id="sort"><option value="wins">Champion appearances</option><option value="entries">Entry count</option><option value="rate">Champions per entry</option></select></label>
 <label>Min. entries<input type="number" min="1" value="1" id="min" style="width:88px"></label>
 <label>Find in ranking<input id="find" type="search" placeholder="Species or item" style="width:165px"></label>
 </div>
 <div class="tabs"><h2 id="heading">Reading the selection archive…</h2><button id="reset">Clear picks</button></div>
 <div id="summary" aria-live="polite"></div>
-<details><summary>What does a high rank mean?</summary><p>Each generation has 64 entrants and one champion per search. The green bar shows a choice’s share of champion appearances after the locked picks and filters. Search text and minimum entries hide rows without changing the share. Ties share a rank. One race is one search in one generation. Seed counts show winning seeds divided by seeds with entries. Mean scores include only champions and use all four stages. Champions per entry divides appearances by first-round entries. Small samples can top this list. Try at least 100 entries.</p><p>These are repeated, related teams from P11 against a Latios-heavy archive. The results reflect the search, teammates and player. A higher rank cannot establish that replacing a member improves a team. Exact builds merge training recipes with identical EVs. Stats are before battle modifiers.</p></details>
+<p>These ranks count repeated generation winners in selection. They do not measure battle win rates.</p><details><summary>What does a high rank mean?</summary><p>Each generation has 64 entrants and one champion per search. The green bar shows a choice’s share of champion appearances after the locked picks and filters. Search text and minimum entries hide rows without changing the share. Ties share a rank. One race is one search in one generation. Seed counts show winning seeds divided by seeds with entries. Mean scores include only champions and use all four stages. Champions per entry divides appearances by first-round entries. Small samples can top this list. Try at least 100 entries.</p><p>These are repeated, related teams from P11 against a Latios-heavy archive. The results reflect the search, teammates and player. A higher rank cannot establish that replacing a member improves a team. Exact builds merge training recipes with identical EVs. Stats are before battle modifiers.</p></details>
 <div id="list"></div><div class="foot"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </main><script id="data" type="application/json">CHOICE_DATA</script>
 <script>
@@ -113,10 +113,10 @@ function show(){
  const metric=node('div',undefined,'metrics'),bar=node('div',undefined,'bar'),fill=node('div');
  fill.style.width=nWins?100*r.wins/nWins+'%':'0%';bar.append(fill);
  const bits=x=>x.toString(2).split('1').length-1;
- metric.append(node('b',fmt(r.wins)+' champs · '+pct(r.wins,nWins)),bar,
+ metric.append(node('b',fmt(r.wins)+' generation wins · '+pct(r.wins,nWins)),bar,
  node('div','n = '+fmt(r.entries)+' entries · '+pct(r.wins,r.entries)+' selected','sub'),
  node('div',fmt(r.races)+' races · '+bits(r.seeds)+'/'+bits(r.seen)+' seeds with a champion','sub'),
- node('div',r.wins?'Champion mean '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
+ node('div',r.wins?'Mean selection wins '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
  row.append(metric,actions);list.append(row)
  }
  $('prev').disabled=page===0;$('next').disabled=(page+1)*15>=shown.length;

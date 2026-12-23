@@ -235,11 +235,11 @@ def publish(base, root, rebuild=False, limit=None):
         and (run / "results.json").exists()
         and load(run / "progress.json")["status"] == "completed"
     )
-    scale_review.build(base, root, step, page_name="plots.html" if final else "index.html")
     winners = scale_tree.read_winners(run, step)
     variety = scale_variety.summarize(*scale_variety.load(run, coverage), step, winners)
     variety["mating"] = scale_variety.sibling_audit(run, step)
     write(out / "variety.json", variety)
+    scale_review.build(base, root, step, page_name="plots.html" if final else "index.html")
     with matplotlib.style.context("default"):
         scale_review.save(scale_variety.mating_plot(variety["mating"]), out / f"mating-{step}.png")
     with matplotlib.style.context("default"):
@@ -281,7 +281,9 @@ def publish(base, root, rebuild=False, limit=None):
         search_data, search_html = p18_results.render(root)
         scale_review.publish(out / "p18.json", search_data)
         scale_review.publish(out / "p18.html", search_html)
+        scale_review.publish(out / "learning.html", (HERE / "learning.html").read_text())
         extras = [
+            out / "learning.html",
             out / "p18.json",
             out / "p18.html",
             out / "validation.json",

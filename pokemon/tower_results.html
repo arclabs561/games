@@ -1244,7 +1244,7 @@
         (50 + 1000 * overview.difference) +
         '%"></i>';
       $("limits").textContent =
-        "95% interval from " +
+        "95% interval across 20 paired seeds and 28 opposing trios, from " +
         sign(lo) +
         " to " +
         sign(hi) +
@@ -1685,7 +1685,7 @@
             name = tag("div"),
             t = tag("div", undefined, "track"),
             bar = tag("i", undefined, m.gap > 0 ? "positive" : "negative");
-          name.append(tag("b", m.names), tag("small", " · " + fmt(m.n)));
+          name.append(tag("b", m.names), tag("small", " · " + fmt(m.n) + " games per method · " + sign(100*m.gap/m.n,2) + " points"));
           const w = (Math.abs(m.gap) / limit) * 50;
           bar.style.width = w + "%";
           bar.style.left = (m.gap < 0 ? 50 - w : 50) + "%";
@@ -1710,6 +1710,8 @@
           " against the other " +
           (D.matchups.length - 3) +
           " trios.";
+        const equal = sum(counts.map(m=>m.gap/m.n))/counts.length;
+        $("matchdetails").textContent += " Giving each of the 28 trios equal weight instead yields " + sign(equal*100,2) + " percentage points for enhanced minus control. This is a sensitivity check.";
       }
       balance();
       function opponents() {
