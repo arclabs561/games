@@ -44,7 +44,7 @@ function run(Battle, game) {
     b.emeraldBar=true;
     b.makeRequest('move');
     while(!b.ended && b.turn<=1000 && commands.length<4000) {
-      const choices=[player.choose(b.p1,{remember:true}),tables?script.choose(tables,b.p2,rng,{remember:true}):approximate.choose(b.p2,rng,game.trainer)];
+      const choices=[player.choose(b.p1,{remember:true,dynamicMoves:game.dynamicMoves}),tables?script.choose(tables,b.p2,rng,{remember:true}):approximate.choose(b.p2,rng,game.trainer)];
       commands.push(choices);
       choices.forEach((c,i)=>{if(c && !b.sides[i].choose(c)) throw Error(b.sides[i].choice.error)});
       if(!b.allChoicesDone()) throw Error('Missing endurance action');

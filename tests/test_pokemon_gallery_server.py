@@ -70,3 +70,22 @@ def test_registered_mirror_survives_restart(tmp_path):
     with pytest.raises(ValueError):
         sync(base, store)
     assert Gallery(store, mirror=True).get()[1]["index.html"][1].startswith(b"next")
+
+
+def test_live_board_serves_counters_only(tmp_path):
+    from pokemon.gallery_server import progress_bytes
+
+    file = tmp_path / "replay-progress.json"
+    expected = dict(
+        done=5, total=320, rescues=2, risks=1, alternatives=300, updated=1, status="running"
+    )
+    for invalid in (
+        dict(expected, path="private"),
+        dict(expected, risks=4),
+        dict(expected, status="other"),
+        dict(expected, done=True),
+    ):
+        file.write_text(json.dumps(invalid))
+        assert progress_bytes(tmp_path) is None
+    file.write_text(json.dumps(expected))
+    assert json.loads(progress_bytes(tmp_path)) == expected

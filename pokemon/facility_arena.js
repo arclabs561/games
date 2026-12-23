@@ -40,7 +40,7 @@ function run(Battle,game) {
         if(req.forceSwitch){moving=false;const index=side.pokemon.findIndex(p=>!p.fainted&&!p.isActive);return 'switch '+(index+1);}
         req.active[0].trapped=true;
         side.active[0].trapped=true;
-        let choice=i?opponent.choose(side,rng,game.trainer):player.choose(side);
+        let choice=i?opponent.choose(side,rng,game.trainer):player.choose(side,{dynamicMoves:game.dynamicMoves});
         if(choice?.startsWith('switch ')) {
           const index=req.active[0].moves.findIndex(m=>!m.disabled&&m.pp>0);
           choice='move '+(Math.max(0,index)+1);

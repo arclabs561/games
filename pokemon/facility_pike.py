@@ -100,7 +100,7 @@ def run(root, team, rng, battle):
     types = species_types(root)
     tower = Streak(root)
     party = deepcopy(team)
-    events = []
+    events: list[dict] = []
     battles = 0
     for number in range(1, 15):
         door, index = room(rng, party)

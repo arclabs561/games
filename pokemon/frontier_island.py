@@ -53,6 +53,7 @@ def visit(root, proc, name, team, seed):
             frontier=True,
             facility=kind,
             remember=True,
+            dynamicMoves=True,
             **kwargs,
         )
         (result,) = ask(proc, dict(games=[game]))
