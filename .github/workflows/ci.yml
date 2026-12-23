@@ -74,3 +74,32 @@ jobs:
           uv run --locked book/verify.py --self-test
       - name: The published files are current
         run: git diff --exit-code --stat -- '*.pdf' hanabi/figures/last-draw.svg book/book-index.json
+
+  frontier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.23.5"
+      - name: Build and verify pinned battle dependencies
+        run: uv run --locked --group pokemon python -m pokemon.frontier_setup "$RUNNER_TEMP/frontier"
+      - name: Replay the recorded Silver battles
+        run: uv run --locked --group pokemon python -m pokemon.tower_story --sim "$RUNNER_TEMP/frontier/showdown/dist/sim"
+      - name: Check the acquisition recipe against the simulator
+        run: uv run --locked --group pokemon python -m pokemon.submission pokemon/submissions/emerald.json --deps "$RUNNER_TEMP/frontier" > "$RUNNER_TEMP/submission.json"
+      - name: Run the Pokemon integration suite
+        env:
+          POKEEMERALD_SOURCE: ${{ runner.temp }}/frontier/pokeemerald
+          SHOWDOWN_SIM: ${{ runner.temp }}/frontier/showdown/dist/sim
+        run: uv run --locked --group pokemon python -m pytest -q -rs tests/test_pokemon*.py
