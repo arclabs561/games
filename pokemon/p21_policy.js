@@ -1,12 +1,19 @@
 // A shared scorer over legally available actions. No trainer internals or simulator RNG.
 "use strict";
-const {encode,names}=require("./p21_features");
+const {encode,names,legacyNames}=require("./p21_features");
 const id=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
 
 // Metamon MinimalActionSpace convention. Map back to the actual Showdown slot
 // only after scoring, since the party order changes with switches.
-function actions(side,last) {
-  const candidates=encode(side,last);
+function schema(model) {
+  if (!model) return names;
+  const fields = [names,legacyNames].find(v=>JSON.stringify(v)===JSON.stringify(model.names));
+  if (!fields || !model.out?.length || model.hidden?.length!==model.out.length ||
+      model.hidden.some(w=>w.length!==fields.length)) throw Error("Observation schema mismatch");
+  return fields;
+}
+function actions(side,last,legacy=false) {
+  const candidates=encode(side,last,legacy);
   if (!candidates.length) return [];
   const moves=side.activeRequest.active?.[0]?.moves || [];
   const indices=rows=>rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]).map(r=>r[1]);
@@ -33,11 +40,12 @@ function score(model,x) {
 }
 
 function controller(model,teacher,override,collect) {
+  const legacy=schema(model)===legacyNames;
   const records=[];
   let last=-10, decisions=0, applied=false;
   function choose(side) {
     if(!side.activeRequest||side.activeRequest.wait)return null;
-    const options=actions(side,last);
+    const options=actions(side,last,legacy);
     if(!options.length)throw Error("No legal choice "+side.battle.turn);
     let action;
     if (!model) action=teacher.choose(side);
@@ -65,7 +73,7 @@ function controller(model,teacher,override,collect) {
 
 function run(request,play,teacher){
   const {mode,model}=request;
-  if(model&&JSON.stringify(model.names)!==JSON.stringify(names))throw Error("Observation schema mismatch");
+  const fields=schema(model);
   if(!["demo","practice","test","base"].includes(mode)||Boolean(model)!==["practice","test"].includes(mode))
     throw Error("Missing or unexpected model");
   const games=request.batch.map(q=>{
@@ -91,6 +99,6 @@ function run(request,play,teacher){
     }
     return {games,caps,win:main.win,opening:main.opening,turn:main.turn,examples};
   });
-  return {games,names};
+  return {games,names:fields};
 }
 module.exports={actions,score,controller,run};

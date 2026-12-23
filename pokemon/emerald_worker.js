@@ -130,8 +130,6 @@ function climb(request) {
     let controller;
     if (request.model) {
       const net = require("./p21_policy");
-      if (JSON.stringify(require("./p21_features").names) !== JSON.stringify(request.model.names))
-        throw Error("Observation schema mismatch");
       controller = net.controller(request.model, null, null, false);
     }
     const b = play({...game,team:request.team,program:request.program,ladder:true,controller});

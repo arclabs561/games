@@ -59,3 +59,20 @@ def test_simulator_intervention_and_reproducibility():
     assert [o["index"] for o in r["options"]] == list(range(6))
     scores = np.tanh(np.array([o["x"] for o in r["options"]]) @ net.hidden.T) @ net.out
     assert r["options"][int(scores.argmax())]["action"] == b["opening"]
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Pinned Showdown required")
+def test_old_model_support_and_reordered_schema_rejection():
+    script = """
+const assert=require("node:assert/strict");
+const policy=require("./pokemon/p21_policy");
+const models=require("./pokemon/results/p21-models.json");
+const {legacyNames,names}=require("./pokemon/p21_features");
+assert.ok(names.length>legacyNames.length);
+for(const m of models){
+  assert.deepEqual(m.names,legacyNames);
+  policy.controller(m,null,null,false);
+  assert.throws(()=>policy.controller({...m,names:m.names.slice().reverse()},null,null,false),/schema/);
+}
+"""
+    subprocess.run(["node", "-e", script], cwd=WORKER.parent.parent, check=True)
