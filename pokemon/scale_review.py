@@ -265,6 +265,10 @@ def save(fig, path):
 
 
 def publish(out, text):
+    if out.suffix == ".html":
+        from pokemon.gallery_theme import theme
+
+        text = theme(text)
     temp = out.with_suffix(".part")
     temp.write_text(text)
     temp.replace(out)

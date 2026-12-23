@@ -5,11 +5,18 @@ from pathlib import Path
 
 from pokemon import gallery_login, national_review, p18_results
 from pokemon.gallery_server import digest, snapshot
+from pokemon.gallery_theme import theme
 
 HERE = Path(__file__).parent
 
 
 def render(report, root):
+    if report.get("tower") and report["tower"] == json.loads(
+        (HERE / "results/p22.json").read_bytes()
+    ):
+        report = dict(
+            report, replay=json.loads((HERE / "results/p23.json").read_bytes())["players"]
+        )
     raw = json.dumps(report, separators=(",", ":"), allow_nan=False) + "\n"
     template = (HERE / "training.html").read_text()
     if template.count("__P21__") != 1:
@@ -45,8 +52,8 @@ def publish(base: Path, root: Path, report: dict) -> None:
     _, teams = p18_results.render(root)
     changes = {
         "plot-review/training.json": raw.encode(),
-        "plot-review/training.html": page.encode(),
-        "plot-review/p18.html": teams.encode(),
+        "plot-review/training.html": theme(page).encode(),
+        "plot-review/p18.html": theme(teams).encode(),
     }
     # Check before mutating so a concurrent full publication cannot be silently
     # replaced by a receipt read before its completion.

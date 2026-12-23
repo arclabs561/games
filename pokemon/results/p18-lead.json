@@ -1,0 +1,640 @@
+{
+  "orders": [
+    [
+      "Heracross",
+      "Masquerain",
+      "Gardevoir"
+    ],
+    [
+      "Gardevoir",
+      "Masquerain",
+      "Heracross"
+    ]
+  ],
+  "rounds": [
+    {
+      "generation": 3,
+      "round": 1,
+      "games": [
+        {
+          "foes": [
+            "Meganium",
+            "Fearow",
+            "Aggron"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Milotic",
+            "Feraligatr",
+            "Rhydon"
+          ],
+          "wins": [
+            1,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Shiftry",
+            "Gardevoir",
+            "Xatu"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Aggron",
+            "Aerodactyl",
+            "Ursaring"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Snorlax",
+            "Tentacruel",
+            "Glalie"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Skarmory",
+            "Aggron",
+            "Metagross"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Blissey",
+            "Ludicolo",
+            "Whiscash"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Gyarados",
+            "Dodrio",
+            "Salamence"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "generation": 3,
+      "round": 2,
+      "games": [
+        {
+          "foes": [
+            "Jolteon",
+            "Flareon",
+            "Espeon"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Starmie",
+            "Alakazam",
+            "Latias"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Armaldo",
+            "Heracross",
+            "Electabuzz"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Medicham",
+            "Ludicolo",
+            "Walrein"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Starmie",
+            "Cloyster",
+            "Lanturn"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Tauros",
+            "Rapidash",
+            "Metagross"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Snorlax",
+            "Typhlosion",
+            "Venusaur"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Dragonite",
+            "Articuno",
+            "Regirock"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "generation": 3,
+      "round": 3,
+      "games": [
+        {
+          "foes": [
+            "Lanturn",
+            "Huntail",
+            "Wailord"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Miltank",
+            "Quagsire",
+            "Snorlax"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Porygon2",
+            "Houndoom",
+            "Raichu"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Shuckle",
+            "Armaldo",
+            "Ninjask"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Aggron",
+            "Scizor",
+            "Steelix"
+          ],
+          "wins": [
+            1,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Arcanine",
+            "Slaking",
+            "Jolteon"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Snorlax",
+            "Gyarados",
+            "Tyranitar"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Kangaskhan",
+            "Whiscash",
+            "Granbull"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Raichu",
+            "Manectric",
+            "Forretress"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Sceptile",
+            "Tentacruel",
+            "Lanturn"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Dusclops",
+            "Rhydon",
+            "Misdreavus"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Gengar",
+            "Magmar",
+            "Aerodactyl"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Swampert",
+            "Typhlosion",
+            "Charizard"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Claydol",
+            "Rapidash",
+            "Ludicolo"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Dewgong",
+            "Lapras",
+            "Wailord"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Nidoking",
+            "Cradily",
+            "Golem"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "generation": 4,
+      "round": 1,
+      "games": [
+        {
+          "foes": [
+            "Gyarados",
+            "Starmie",
+            "Machamp"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Lapras",
+            "Altaria",
+            "Flygon"
+          ],
+          "wins": [
+            1,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Raichu",
+            "Steelix",
+            "Mr. Mime"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Alakazam",
+            "Clefable",
+            "Manectric"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Breloom",
+            "Mr. Mime",
+            "Quagsire"
+          ],
+          "wins": [
+            1,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Glalie",
+            "Machamp",
+            "Lapras"
+          ],
+          "wins": [
+            1,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Ludicolo",
+            "Nidoqueen",
+            "Kangaskhan"
+          ],
+          "wins": [
+            0,
+            0
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        },
+        {
+          "foes": [
+            "Blastoise",
+            "Houndoom",
+            "Manectric"
+          ],
+          "wins": [
+            0,
+            1
+          ],
+          "caps": [
+            false,
+            false
+          ]
+        }
+      ]
+    }
+  ]
+}

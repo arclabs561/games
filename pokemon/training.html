@@ -24,7 +24,7 @@
 <p>Seven wins finish a round. Beat Anabel at battle 35 for Silver and again at 70 for Gold. The trainers get tougher as you climb.</p>
 <div class="scores"><div class="learned">Learned player<b id="netStreak"></b><small>average wins</small></div><div class="original">Original player<b id="baseStreak"></b><small>average wins</small></div></div>
 <p id="streakGap"></p><div id="silver"></div>
-<p class="note">Each lineup tried 16 fresh schedules per player. Five learned players shared the schedules with one original player. The 15 teams are fixed. These are simulated Level 100 Open Level battles, with approximate trainer behavior.</p>
+<p class="note">Each lineup tried 16 shared schedules per player. Five learned players shared the schedules with one original player. The 15 teams are fixed. These are simulated Level 100 Open Level battles, with approximate trainer behavior.</p>
 <label>See a team’s streaks<select id="ladderTeam"></select></label>
 <div id="ladderRoster" class="roster"></div><p id="ladderDetail"></p>
 <a href="p18.html#ladder">Explore all 17 earlier teams and milestones</a></section>
@@ -64,7 +64,8 @@ if(D.audit){
  $('branches').textContent=fmt(a.demonstrations)+' example decisions taught the starting player. Of '+fmt(a.positions)+' practice positions, '+fmt(a.decisive)+' produced both wins and losses when the action changed.';
 }
 if(D.tower){
- const t=D.tower;
+ const t=D.replay?.results||D.tower;
+ if(D.replay)$("streakGap").after(el("p","Replay with corrected trainer decisions. The same frozen networks used the earlier 43 inputs. The expanded player inputs still need a new training run."));
  $('tower').hidden=false;
  $('netStreak').textContent=t.learned.mean.toFixed(2);
  $('baseStreak').textContent=t.base.mean.toFixed(2);

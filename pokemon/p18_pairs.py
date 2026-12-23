@@ -3,11 +3,13 @@
 import argparse
 import gzip
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
 from pokemon.p18 import ARMS, spread
+from pokemon.p18_builds import Builds
 from pokemon.scale_audit import verify
 
 HERE = Path(__file__).parent
@@ -21,6 +23,52 @@ def contrast(a, b):
         lost=int((delta < 0).sum()),
         same=int((delta == 0).sum()),
         games=delta.size,
+    )
+
+
+def order_example(folder):
+    """Follow the first front/back swap in the structured finalist's family."""
+    trace = json.loads((HERE / "results/p18-flow.json").read_bytes())
+    branch = next(r["lineage"] for r in trace if r["arm"] == "structured" and r["seed"] == 1)
+    left, right = branch[:2]
+    verify(right["op"] == "order" and left["program"] == right["program"], "No order swap")
+    arms = [left["team"], right["team"]]
+    matched = []
+    with gzip.open(folder / "races.jsonl.gz", "rt") as f:
+        for line in f:
+            b = json.loads(line)
+            label = b["label"]
+            if label[:2] != [1, "structured"] or label[2] < right["gen"]:
+                continue
+            groups = defaultdict(dict)
+            for (team, program), scores in zip(b["entries"], b["rows"], strict=True):
+                names = [m["species"] for m in team]
+                if names not in arms or program != right["program"]:
+                    continue
+                key = tuple(sorted(map(Builds.key, team)))
+                groups[key][arms.index(names)] = scores
+            for k, g in groups.items():
+                if len(g) != 2:
+                    continue
+                matched.append(
+                    (
+                        k,
+                        label[2],
+                        label[3],
+                        [
+                            dict(
+                                foes=[m["species"] for m in e["rival"]],
+                                wins=[a[0], b2[0]],
+                                caps=[a[2], b2[2]],
+                            )
+                            for e, a, b2 in zip(b["panel"], g[0], g[1], strict=True)
+                        ],
+                    )
+                )
+    verify(len({m[0] for m in matched}) == 1, "Ambiguous build identity")
+    return dict(
+        orders=arms,
+        rounds=[dict(generation=g, round=j + 1, games=games) for _, g, j, games in matched],
     )
 
 

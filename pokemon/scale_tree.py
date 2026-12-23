@@ -122,6 +122,8 @@ def publish_tree(run: Path, step: int, out: Path):
     payload = json.dumps(rows, separators=(",", ":")).replace("<", r"\u003c")
     out.parent.mkdir(parents=True, exist_ok=True)
     temp = out.with_suffix(".part")
-    temp.write_text(PAGE.replace("DATA_TOKEN", payload))
+    from pokemon.gallery_theme import theme
+
+    temp.write_text(theme(PAGE.replace("DATA_TOKEN", payload)))
     temp.replace(out)
     return dict(step=min(step, 20000), appearances=len(rows), prefixes=len(prefix_counts(rows)))

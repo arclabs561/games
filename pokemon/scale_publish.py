@@ -16,6 +16,7 @@ from pokemon import (
     national_review,
     p18_results,
     p21_publish,
+    p30,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -292,6 +293,41 @@ def publish(base, root, rebuild=False, limit=None):
             out / "national.json",
             out / "national.html",
         ]
+        images = national_review.portraits(root)
+        confirmation = load(RESULTS / "p28.json")
+        challenge = load(RESULTS / "p24.json")
+        verify(
+            confirmation["teams"] == [challenge["teams"][i] for i in (0, challenge["nominee"], 3)],
+            "Confirmation entrants",
+        )
+        verify(
+            challenge["teams"][challenge["nominee"]] == challenge["teams"][0][::-1],
+            "Order comparison",
+        )
+        forecast = load(RESULTS / "p30.json")
+        studies = {
+            "challenge": dict(challenge, confirmation=confirmation),
+            "wiggle": dict(
+                natures=load(RESULTS / "p25.json"),
+                moves=load(RESULTS / "p27.json"),
+                pairs=load(RESULTS / "p29.json"),
+                forecast=forecast,
+                errors=p30.errors(forecast["rows"]),
+            ),
+            "doubles": load(RESULTS / "p26.json"),
+        }
+        for name, study in studies.items():
+            raw = json.dumps(study, separators=(",", ":"), allow_nan=False)
+            body = json.dumps(
+                dict(study, images=images), separators=(",", ":"), allow_nan=False
+            ).replace("<", r"\u003c")
+            template = (HERE / (name + ".html")).read_text()
+            token = "__P24__" if name == "challenge" else "__DATA__"
+            verify(template.count(token) == 1, "Missing study data")
+            for suffix, content in [(".json", raw), (".html", template.replace(token, body))]:
+                path = out / (name + suffix)
+                scale_review.publish(path, content)
+                extras.append(path)
     training_report = p21_publish.available(base)
     if training_report is not None:
         training_raw, training_html = p21_publish.render(training_report, root)

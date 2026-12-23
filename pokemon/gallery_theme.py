@@ -28,6 +28,10 @@ STYLE = """<style id="gallery-system-theme">
  .bar,.track,.survival-bar {background:#425955!important}
  .rail {background:linear-gradient(to right,#3b3152 49.5%,#cbdcd5 49.5% 50.5%,#254d41 50.5%)!important}
  .rail i {background:#e5f1eb!important}.rail b {background:#a4c7ff!important}
+ .learned,.learned b {color:#92e8c2!important}
+ .original,.original b {color:#d8bfff!important}
+ .survival-bar i {background:#83dfbb!important}
+ .track i {filter:brightness(1.8)}
  .count b {color:#edf5ef!important}
  /* Figures retain their authored palette and axes. Never invert portraits or plots. */
  .figure div,article img {background:#f4f6ed}

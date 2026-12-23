@@ -40,6 +40,19 @@ def forecasts():
     return rows
 
 
+def weight(panel, held):
+    deltas = np.array(
+        [
+            np.subtract(r["lengths"], panel[r["base"]]["lengths"])
+            for r in panel[6:]
+            if r["base"] != held
+        ]
+    )
+    noise = deltas.var(axis=1, ddof=1).mean() / deltas.shape[1]
+    signal = max(0.0, float(np.mean(deltas.mean(axis=1) ** 2) - noise))
+    return float(signal / (signal + noise)) if signal else 0.0
+
+
 def errors(rows):
     result = {}
     for kind in ("nature", "move"):
@@ -49,12 +62,23 @@ def errors(rows):
         if x.shape != (24, 32) or predictions.shape != (24, 6):
             raise ValueError("Incomplete panel")
 
-        def score(y):
+        source = 25 if kind == "nature" else 27
+        panel = json.loads((HERE / f"results/p{source}.json").read_bytes())["rows"]
+        weights = [weight(panel, i) for i in range(6)]
+        learned = [
+            v[3] + weights[r["base"]] * (v[0] - v[1])
+            for v, r in zip(predictions, subset, strict=True)
+        ]
+        predictions = np.column_stack((predictions, learned))
+
+        def score(y, predictions=predictions):
             return np.sqrt(np.mean((y[..., None] - predictions) ** 2, axis=-2))
 
         ids = np.random.default_rng(0).integers(32, size=(5000, 32))
         boot = score(x[:, ids].mean(axis=2).T)
         result[kind] = dict(
+            weights=weights,
+            vsAnchor=np.quantile(boot[:, 6] - boot[:, 3], [0.025, 0.975]).tolist(),
             rmse=score(x.mean(axis=1)).tolist(),
             interval=np.quantile(boot[:, 2] - boot[:, 0], [0.025, 0.975]).tolist(),
         )
