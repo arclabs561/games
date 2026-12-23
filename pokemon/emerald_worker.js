@@ -206,11 +206,33 @@ function climb(request) {
   }
   return played;
 }
+let schedules;
+function evaluateTeam(team){
+  let games=0,caps=0;
+  const lengths=schedules.map(panel=>{
+    const path=streak({team,streak:panel});
+    games+=path.length;
+    const last=path[path.length-1];
+    caps+=Number(last.capped);
+    return path.length-Number(last.capped||last.winner!=="p1");
+  });
+  return {games,caps,lengths};
+}
 const input = require("node:readline").createInterface({
   input: process.stdin,
 });
 input.on("line", (line) => {
   const request = JSON.parse(line);
+  if(request.schedules){
+    schedules=request.schedules;
+    if(!schedules.length||!schedules.every(panel=>panel.length===70))throw Error("Expected Tower schedules");
+    console.log(schedules.length);
+    return;
+  }
+  if(request.evaluateTeams){
+    console.log(JSON.stringify(request.evaluateTeams.map(evaluateTeam)));
+    return;
+  }
   console.log(
     JSON.stringify(
       request.fanout ? fanout(request.fanout) : request.streak ? streak(request) : request.batch ? require("./p21_policy").run(request,play,player) :
