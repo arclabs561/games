@@ -17,6 +17,11 @@ and [P45](p45.md) for later decisions. [P43](p43.md) prompted a corrected
 [P47](p47.md) separates survival from opponent difficulty.
 [P48](p48.md) tests direct matchups and [team mixtures](team-equilibrium.json).
 
+[P49](p49.md) holds the champions fixed while new opponents evolve.
+[P50](p50.md) compares time averages with independent paths.
+[P51](p51.md) changes one team member at a time and [P52](p52.md)
+checks whether changing reserve order can break the loop.
+
 ## Earlier studies
 
 | Study | Question | Recorded evidence |

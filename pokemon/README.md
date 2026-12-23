@@ -257,6 +257,27 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### How stable are those teams?
+
+Open `dist/challengers.html` to see the [256 paired searches](results/p49.md).
+The five champions per generation earned 79.84% against random starting
+trios, 56.99% against teams trained on fixed opponents and 55.94%
+against teams trained on evolving opponents. The last difference was
+−1.05 percentage points for champions (95% interval −4.77 to +2.81).
+All three scores use the original greedy players. The [longer runs](results/p50.md)
+ask a different question. Does the average over many populations describe
+the path of one population?
+
+In `dist/decisions.html#teams`, choose Generation I and the first search.
+The [smaller edits](results/p51.md) tell two stories. Redrawing Hypno’s
+inherited stats changed the win count by at most one game in 32, yet
+changed the rank four times in twelve. One move change cost up to five
+wins. [Changing only the reserves](results/p52.md) in team C also
+reversed the counterexample above. Its original order beat A 62 times
+in 64 new games. Tyranitar, Registeel and Swampert won 24 of 64.
+The three species were unchanged. The greedy player sends the first
+available reserve after a knockout.
+
 ### Run the simulations and check the evidence
 
 Run these commands in the games root after setup. Each output path must
