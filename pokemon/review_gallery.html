@@ -21,9 +21,21 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 .figure{min-width:0;max-width:100%}.figure div{overflow:auto;max-height:67svh;background:#eef4e9;overscroll-behavior:contain}.figure div.zoom img{width:auto;max-width:none}.figure button,.figure a{display:inline-block;min-height:44px;margin:4px 10px 6px 0;padding:10px;font:600 15px system-ui}.figure button[aria-pressed=true]{background:#ffe67e;color:#142f39}
 @media(max-width:940px){.figure div{max-height:none}.figure div.zoom{max-height:60svh}.figure{position:static}.guide{padding:12px}}
 article{display:block}article>details{margin:8px 0}article>details>summary{padding:10px 0}article>.evidence{margin:12px 0}.evidence>div{padding:9px 0;border-bottom:1px solid #466486}.evidence strong{display:block;color:#9af3c6}.figure div:not(.zoom){max-height:none}article .limit{font-size:14px;margin-top:10px}
+.questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.questions a{display:block;min-width:0;padding:18px;white-space:normal}.questions strong{display:block;font:700 19px/1.35 system-ui}.questions span{display:block;margin-top:8px;color:#c4d7e6;font:16px/1.45 system-ui}.archive-group{border-top:1px solid #567799;padding:16px 0}.archive-group>summary{font-size:18px;color:#87ebbe;padding:8px 0}.archive-group .grid{margin-top:16px}@media(max-width:600px){.questions{grid-template-columns:1fr}}
 </style></head><body>
-<header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Plot library</h1><div id="stamp"></div></div></header>
-<main><nav><a href="p18.html">Latest Tower ladder</a><a href="#M1">Move tests</a><a href="#T4">Player evidence</a><a href="#S8">Convergence</a></nav>
+<header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Build a better Tower team</h1><div id="stamp"></div></div></header>
+<main>
+<p>Choose a question to inspect the teams, the battles and the evidence. Each study names its player, opponents and sample size.</p>
+<nav class="questions" aria-label="Team questions">
+<a href="challenge.html"><strong>Can search beat our reference team?</strong><span>Compare consecutive wins against the same trainer schedules.</span></a>
+<a href="wiggle.html"><strong>How much does one nature change?</strong><span>Keep a trio fixed and inspect its sensitivity to small changes.</span></a>
+<a href="p18.html#how"><strong>Which Pokémon should go first?</strong><span>Follow an opening-slot change in one evolved team.</span></a>
+<a href="training.html#tower"><strong>Does the learned player win more?</strong><span>Compare players controlling the same teams.</span></a>
+<a href="doubles.html"><strong>What changes with two Pokémon active?</strong><span>Inspect the first doubles optimization pilot.</span></a>
+<a href="p18.html"><strong>Which other teams did well?</strong><span>Browse the full singles lineup and inspect each build.</span></a>
+</nav>
+<h2>Earlier plots and diagnostics</h2>
+<p>This archive records earlier selection studies. Open a group or jump to a specific plot to inspect its sample, limitations and review notes.</p>
 <nav><a id="results" href="index.html" hidden>← Final results</a>
 <label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
 <a href="#notes">Review notes</a></nav>
@@ -118,7 +130,7 @@ const drafts={};let storage=true;try{Object.assign(drafts,JSON.parse(localStorag
 function notes(){return Object.entries(drafts).filter(([_,v])=>v.text.trim()).map(([id,v])=>id+' · checkpoint '+v.step+'\n'+v.text).join('\n\n')}
 function preview(){get("reviewed").textContent=notes();if(!storage)get('feedback').textContent='Export before leaving. Browser storage unavailable.'}
 for(const [id,name,plots] of groups){
-const section=make("section");section.id=id;section.append(make("h2",name));const grid=make("div");grid.className="grid";section.append(grid);
+const section=make("details");section.className="archive-group";section.id=id;section.append(make("summary",name+" · "+plots.length+" plots"));const grid=make("div");grid.className="grid";section.append(grid);
 for(const [key,title,src,verdict,scope,meaning,limit,link,action] of plots){
  get('jump').add(new Option(key+' · '+title,key));
  const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;const badge=make('span',verdict.toUpperCase());badge.className="badge";row.append(ref,badge);a.append(row,make('h3',title));
@@ -150,6 +162,12 @@ get('jump').onchange=()=>{if(get('jump').value)location.hash=get('jump').value};
 preview();
 get("copy").onclick=async()=>{try{await navigator.clipboard.writeText(notes());get("feedback").textContent='Copied'}catch{get('feedback').textContent='Select the text below or export it.'}};
 get("save").onclick=()=>{const a=make("a");a.href=URL.createObjectURL(new Blob([notes()],{type:"text/plain"}));a.download='tower-review-'+s.step+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-if(location.hash){const item=document.getElementById(location.hash.slice(1));if(item?.closest('details'))item.closest('details').open=true;item?.scrollIntoView()}
+function revealHash(){
+ const item=document.getElementById(location.hash.slice(1));
+ if(!item)return;
+ for(let parent=item;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ item.scrollIntoView();
+}
+window.addEventListener('hashchange',revealHash);revealHash();
 if(!s.final)setInterval(()=>{if(storage&&!document.querySelector('details[open]')&&!document.hidden)location.reload()},180000);
 </script></body></html>
