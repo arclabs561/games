@@ -22,8 +22,16 @@ from pokemon.teams_showdown import seed
 ARMS = ("uniform", "donor", "credit", "combined")
 
 
-def stream(*parts):
-    return random.Random("-".join(map(str, ("P53", *parts))))
+def methods(study):
+    if study == 53:
+        return ARMS
+    if study == 54:
+        return ("uniform", "uniform_rotate", "combined", "combined_rotate")
+    raise ValueError(study)
+
+
+def stream(*parts, study=53):
+    return random.Random("-".join(map(str, (f"P{study}", *parts))))
 
 
 def weights(history):
@@ -47,7 +55,8 @@ def weights(history):
     return (0.25 / 3 + 0.75 * mass / mass.sum()).tolist()
 
 
-def proposals(history, pool, i, epoch, arm):
+def proposals(history, pool, i, epoch, arm, study=53):
+    arm = arm.removesuffix("_rotate")
     last = history[-1]
     teams = last["teams"]
     best = last["order"][:2]
@@ -59,7 +68,7 @@ def proposals(history, pool, i, epoch, arm):
         idx = best[parent]
         team = teams[idx]
         results = last["matrix"][idx]
-        r = stream("edit", i, epoch, k)
+        r = stream("edit", i, epoch, k, study=study)
         target = r.choice([j for j, s in enumerate(results) if s == min(results)])
         directed = r.random() < 0.5 and arm in ("donor", "combined")
         donors = {
@@ -113,25 +122,34 @@ def play(proc, teams, rivals, labels):
     return ["".join(p) for p in outcomes]
 
 
-def generate(proc, i, phase):
-    return ask(proc, dict(pool=True, gen=3, seed=53000 + i, phase=phase))
+def generate(proc, i, phase, study=53):
+    return ask(proc, dict(pool=True, gen=3, seed=study * 1000 + i, phase=phase))
 
 
-def train(proc, i, guard):
-    pool, bank = generate(proc, i, 1), generate(proc, i, 2)
-    rivals = [lineup(bank, t) for t in initial(bank, stream("practice", i))]
-    start = initial(pool, stream("initial", i))
+def practice(bank, i, study):
+    panels = [initial(bank, stream("practice", i, study=study))]
+    if study == 54:
+        panels.extend(initial(bank, stream("practice", i, e, study=study)) for e in range(1, 8))
+    return panels
+
+
+def train(proc, i, guard, study=53):
+    pool, bank = generate(proc, i, 1, study), generate(proc, i, 2, study)
+    panels = practice(bank, i, study)
+    start = initial(pool, stream("initial", i, study=study))
     arms = {}
-    for arm in ARMS:
+    for arm in methods(study):
         history = []
         teams, edits, chances = start, [], [1 / 3] * 3
         for epoch in range(8):
             guard.check()
+            panel = panels[epoch if arm.endswith("_rotate") else 0]
+            rivals = [lineup(bank, t) for t in panel]
             games = play(
                 proc,
                 [lineup(pool, t) for t in teams],
                 rivals,
-                [f"P53-train-{i}-{epoch}-{k}" for k in range(6)],
+                [f"P{study}-train-{i}-{epoch}-{k}" for k in range(6)],
             )
             scores = [sum(POINTS[v] for v in pair) for pair in games]
             matrix = [scores[j : j + 6] for j in range(0, 36, 6)]
@@ -149,30 +167,33 @@ def train(proc, i, guard):
                 )
             )
             if epoch < 7:
-                teams, edits, chances = proposals(history, pool, i, epoch, arm)
+                teams, edits, chances = proposals(history, pool, i, epoch, arm, study)
         arms[arm] = history
     if any(h[0] != arms["uniform"][0] for h in arms.values()):
         raise ValueError("Founder mismatch")
+    if study == 54:
+        return dict(i=i, pool=pool, bank=bank, panels=panels, arms=arms)
     return dict(i=i, pool=pool, rivals=rivals, arms=arms)
 
 
-def evaluate(proc, record):
+def evaluate(proc, record, study=53):
     i = record["i"]
-    bank = generate(proc, i, 3)
-    rivals = [lineup(bank, trio(stream("fresh", i, j), bank)) for j in range(64)]
+    bank = generate(proc, i, 3, study)
+    rivals = [lineup(bank, trio(stream("fresh", i, j, study=study), bank)) for j in range(64)]
     finalists = []
-    for arm in ARMS:
+    for arm in methods(study):
         last = record["arms"][arm][-1]
         finalists.append(lineup(record["pool"], last["teams"][last["order"][0]]))
-    games = play(proc, finalists, rivals, [f"P53-test-{i}-{k}" for k in range(64)])
+    games = play(proc, finalists, rivals, [f"P{study}-test-{i}-{k}" for k in range(64)])
     return dict(i=i, teams=finalists, outcomes=[games[j : j + 64] for j in range(0, 256, 64)])
 
 
-def run(deps, out):
+def run(deps, out, study=53):
     start = time.monotonic()
     out.mkdir()
     _, sim, compiled = verified_inputs(deps)
     source = dict(
+        study=study,
         revision=revision(HERE),
         compiled=compiled,
         files={
@@ -206,18 +227,21 @@ def run(deps, out):
                             guard.check()
                             path = out / f"train-{i}.json"
                             if phase == "train":
-                                atomic(path, train(procs[k], i, guard))
+                                atomic(path, train(procs[k], i, guard, study))
                             else:
                                 atomic(
                                     out / f"test-{i}.json",
-                                    evaluate(procs[k], json.loads(path.read_bytes())),
+                                    evaluate(procs[k], json.loads(path.read_bytes()), study),
                                 )
                     except Exception:
-                        guard.reason = "P53 failed"
+                        guard.reason = f"P{study} failed"
                         raise
 
                 list(executor.map(batch, range(14)))
                 guard.check()
+        for name, digest in source["files"].items():
+            if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"Source changed during run: {name}")
         atomic(out / "status.json", dict(phase="complete", seconds=time.monotonic() - start))
     except BaseException as e:
         atomic(out / "status.json", dict(phase="failed", reason=str(e)))
