@@ -21,7 +21,10 @@ def display(token):
 
 
 class TowerPanel:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, open_level: int | None = None):
+        if open_level is not None and (type(open_level) is not int or not 60 <= open_level <= 100):
+            raise ValueError("Open Level opponents require level 60 through 100")
+        self.open_level = open_level
         self.sets, self.trainers = catalog(root)
         self.natures = constants(root / "include/constants/pokemon.h")
         self.species = {}
@@ -56,7 +59,7 @@ class TowerPanel:
         used_species, used_items = set(), set()
         while len(selected) < 3:
             template = tickets[rng.getrandbits(16) % len(tickets)]
-            if template > 849:
+            if self.open_level is None and template > 849:
                 continue
             mon = self.sets[template]
             if mon["species"] in used_species or (
@@ -77,7 +80,7 @@ class TowerPanel:
             selected.append(
                 dict(
                     species=name(mon["species"]),
-                    level=50,
+                    level=self.open_level or 50,
                     nature=display(mon["nature"]),
                     ability=display(ability),
                     gender=gender,
