@@ -21,10 +21,16 @@ def checkout(path, url, commit):
             raise ValueError(f"Missing dependency {path}. Run just frontier-setup first.")
         run("git", "clone", "--no-checkout", url, str(path))
         run("git", "checkout", "--detach", commit, cwd=path)
+    top = Path(run("git", "rev-parse", "--show-toplevel", cwd=path)).resolve()
+    if top != path.resolve():
+        raise ValueError(f"Dependency must be a checkout root: {path}")
+    flags = run("git", "ls-files", "-v", cwd=path).splitlines()
+    if any(line[0].islower() or line.startswith("S ") for line in flags):
+        raise ValueError(f"Hidden index flags in {path}")
     if run("git", "rev-parse", "HEAD", cwd=path) != commit:
         raise ValueError(f"Wrong revision in {path}")
-    if run("git", "status", "--porcelain", "--untracked-files=no", cwd=path):
-        raise ValueError(f"Tracked dependency edits in {path}")
+    if run("git", "status", "--porcelain", "--untracked-files=all", cwd=path):
+        raise ValueError(f"Dependency edits or untracked files in {path}")
 
 
 def verify_engine(sim):
@@ -45,7 +51,7 @@ def setup(root):
     checkout(showdown, "https://github.com/smogon/pokemon-showdown.git", SHOWDOWN_COMMIT)
     checkout(emerald, "https://github.com/pret/pokeemerald.git", PRET_COMMIT)
     lock = hashlib.sha256((showdown / "package-lock.json").read_bytes()).hexdigest()
-    run("npm", "ci", "--ignore-scripts", cwd=showdown)
+    run("npm", "ci", "--ignore-scripts", "--include=dev", "--include=optional", cwd=showdown)
     run("node", "build", cwd=showdown)
     checkout(showdown, "", SHOWDOWN_COMMIT)
     sim = showdown / "dist/sim"
