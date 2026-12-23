@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3e8;color:#132f39;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}main,nav{width:min(94%,850px);margin:auto}header{background:#123943;border-bottom:5px solid #fdcf59}nav{display:flex;flex-wrap:wrap;gap:18px;padding:14px 0}nav a{color:white;text-decoration:none;font-weight:700}a,summary{color:#07664f;font-weight:700;cursor:pointer}section,details{min-width:0;background:#fffef6;border:1px solid #bccfc3;border-radius:9px;padding:14px;margin:12px 0}p{margin:8px 0}h1,h2{line-height:1.12;letter-spacing:-.04em;margin:8px 0}h1{font-size:clamp(26px,5vw,37px)}h2{font-size:23px}small,label,.tag{font:700 13px/1.5 ui-monospace,monospace;color:#16614d}.tag{margin-top:17px}.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(#96edcc 0 3px,#91e4c5 3px 5px);text-align:center;border-radius:8px;padding:8px 0;font-weight:750;font-size:clamp(13px,3vw,17px)}.team img{display:block;margin:auto;width:min(100%,136px);image-rendering:pixelated}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #89a9a4;border-radius:6px;padding:9px;max-width:100%;min-height:44px}button{cursor:pointer}button[aria-pressed=true]{color:white;background:#164856}#list button,.axis{display:grid;grid-template-columns: minmax(0,1fr) 25% 25%;text-align:left;align-items:center;width:100%;gap:4px;font-size:14px;padding:6px 1px;border:0;border-radius:0;background:transparent;border-bottom:1px solid #d5e2d8}#list button:hover{background:#fbf0c1}.axis{position:sticky;top:0;background:#fffef6;font-size:13px;font-weight:750}.bar{background:#e4e9e3;border-radius:3px;text-align:center;font:700 14px/1.7 ui-monospace,monospace}.bar i{display:block;height:6px;background:#08755b}.bar:last-child i{background:#6940a1}.mon{display:flex;align-items:center;overflow-wrap:anywhere;gap:2px}.mon img{width:32px;image-rendering:pixelated}.buttons{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}pre{background:#0e3038;color:#f1f8df;border-radius:6px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,monospace}summary{padding:5px 0}#guide{font-size:15px}#list{max-height:65svh;overflow:auto}.call{background:#ffefbc;border-left:4px solid #dda336;padding:10px}.facts{color:#435968;font-size:14px}#inspect{scroll-margin:8px}#source pre{max-height:70svh;overflow:auto}details details{padding:8px}table{width:100%;font-size:14px;text-align:right}th:first-child{text-align:left}td,th{padding:3px 0}footer{margin-bottom:36px}
 </style>
-<header><nav><a href="index.html">← Level 50</a><a href="#rank">Partners</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
+<header><nav><a href="index.html">← Level 50</a><a href="#rank">Partners</a><a href="#learn">Evolved AI</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
 <main>
 <div class="tag">EMERALD / NATIONAL DEX · STUDY 16</div>
 <h1>Who completes the trio?</h1>
@@ -19,6 +19,27 @@
 <section id="inspect"><h2>Frontier builds</h2><p>Inspect all 882 presets for 376 species. Each species keeps one imperfect specimen. The screen used one preset per partner.</p>
 <label>Pokémon <select id="species"></select></label> <label>Preset <select id="preset"></select></label>
 <div id="build"></div></section>
+<section id="learn">
+<small>STUDY 17 · LEVEL 100 · SEPARATE PILOT</small>
+<h2>Can we evolve the player?</h2>
+<p class="call" id="gain"></p>
+<p>We kept the Pokémon fixed and evolved short lists of rules. Training used Dragonite and Tyranitar with either Metagross or Starmie. Every frozen player then faced the same 128 encounters per new partner.</p>
+<table><thead><tr><th>Player</th><th>Latias</th><th>Kingdra</th><th>Net wins</th></tr></thead><tbody id="aiScores"></tbody></table>
+<p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across both partners. Five searches shared one test panel. These are different games from the partner comparison above.</p>
+<h3>Read the winning rules</h3>
+<p>Scan from the top. The first rule with a matching condition and a usable move wins. Otherwise the original player decides. A rule can override a switch. Forced replacements always use the original script.</p>
+<div id="programs"></div>
+<details><summary>What could the search learn?</summary>
+<p>Each of five independent starts used eight programs for four generations. Each generation played 16 encounters per program. The top four survived. Splicing two lists and inserting, replacing or deleting a rule created four children. Shorter programs won ties before the shuffle order.</p>
+<p>Rules use only predefined conditions and move selectors. They cannot invent new damage calculations, plan ahead or learn from the opponent during a battle. A repeated rule can waste space. The empty list preserves the base player.</p>
+<p id="aiBudget"></p><p>The interval resamples the five programs and shared test encounters 10,000 times. It leaves the two partners fixed. We need other teams and opponents to judge generality.</p></details>
+<div id="scripts"></div>
+<details><summary>Alternatives and research</summary>
+<p><a href="https://link.springer.com/chapter/10.1007/978-3-642-20525-5_13">Evolving behavior trees</a> offers a way to search a richer set of readable rules. This study used a smaller ordered list. The paper tested Mario agents.</p>
+<p><a href="https://pmariglia.github.io/posts/foul-play/">Foul Play</a> searches possible future turns across plausible opponent builds. That could help evaluate switches and setup, at a higher cost per decision.</p>
+<p><a href="https://arxiv.org/abs/2504.04395">Metamon</a> learned from competitive Pokémon replays. We would need to check how well those decisions transfer to three-member Emerald teams.</p>
+<p><a href="https://deepmind.google/blog/alphastar-grandmaster-level-in-starcraft-ii-using-multi-agent-reinforcement-learning/">AlphaStar’s league</a> trained against a range of strategies. It suggests testing past players and targeted challengers alongside the usual trainers.</p></details>
+</section>
 <section id="rules"><h2>How the player decides</h2>
 <p>Each side chooses a move or a switch. That gives up to four moves and two reserves. A faint forces a replacement. Disabled moves and trapping restrict those options.</p>
 <p>Our player estimates damage, adds a bonus for a predicted knockout before the reply and sometimes switches to avoid a knockout. The rival uses a different scoring system and breaks ties randomly. Both scripts stay fixed.</p>
@@ -78,6 +99,16 @@ function draw(level){
  x.battle.commands.forEach(([a,b],i)=>{const tr=el("tr","");tr.append(el("th",i+1),el("td",a||"—"),el("td",b||"—"));$("commands").append(tr)});
  list();pick(n,r.template)
 }
+const pilot=d.pilot,totals=pilot.wins.map(([a,b])=>a+b),avg=totals.slice(1).reduce((a,b)=>a+b,0)/5;
+$("gain").textContent="Average win rate "+pct(avg/256)+" vs "+pct(totals[0]/256)+" originally. Difference "+(pilot.difference*100).toFixed(2)+" percentage points. The 95% interval spans "+pilot.interval.map(v=>(100*v).toFixed(2)).join(" to ")+" points, so a gain remains uncertain.";
+$("aiBudget").textContent=pilot.games.toLocaleString()+" battles · "+pilot.caps+" capped.";
+const cond={hurt:"HP at most half",healthy:"HP above 75%",sand:"sandstorm",opening:"first turn",always:"always",finish:"foe HP at most 40%",faster:"predicted faster"};
+const act={reliable:"highest predicted damage among 100% accurate moves",damage:"highest predicted damage",power:"highest base power among damaging options",coverage:"largest type multiplier among damaging options",physical:"highest predicted physical damage",special:"highest predicted special damage",stab:"highest predicted same-type damage",knockout:"most accurate predicted knockout"};
+pilot.wins.forEach(([a,b],i)=>{
+ const tr=el("tr","");tr.append(el("th",i?"Run "+i:"Original"),el("td",a),el("td",b),el("td",i?(totals[i]>totals[0]?"+":"")+(totals[i]-totals[0]):"—"));$("aiScores").append(tr);
+ if(i){const box=el("details",""),p=pilot.programs[i-1];box.append(el("summary","Run "+i+" · "+(p.length?p.length+" rule"+(p.length>1?"s":""):"original player")),el("pre",JSON.stringify(p)),el("p",p.map(([c,a])=>cond[c]+" → "+act[a]).join(". ")||"No overrides."),el("small",pilot.opening_changes[i-1]+" of 256 opening decisions differed."));$("programs").append(box)}
+});
+for(const [file,code] of Object.entries(d.scripts)){const a=el("details","");a.append(el("summary",file),el("pre",code));$("scripts").append(a)}
 for(const [file,code] of Object.entries(d.code)){const a=el("details","");a.append(el("summary",file),el("pre",code));$("source").append(a)}
 $("total").textContent=d.games.toLocaleString()+" battles · "+d.caps+" capped. Simulator legality does not establish the cost or feasibility of obtaining all sets together.";
 $("lv60").onclick=()=>draw(60);$("lv100").onclick=()=>draw(100);$("fresh").onclick=()=>{phase="test";list()};$("screen").onclick=()=>{phase="screen";list()};$("search").oninput=list;draw(60)

@@ -98,9 +98,16 @@ def render(data, root):
         )
         for s in SOURCES
     }
-    raw = json.dumps(dict(data, images=images, code=code), separators=(",", ":")).replace(
-        "<", r"\u003c"
-    )
+    pilot = json.loads((HERE / "results/p17.json").read_bytes())
+    scripts = {
+        s: subprocess.check_output(
+            ["git", "show", pilot["revision"] + ":pokemon/" + s], cwd=HERE, text=True
+        )
+        for s in ("program_player.js", "program_search.py")
+    }
+    raw = json.dumps(
+        dict(data, images=images, code=code, pilot=pilot, scripts=scripts), separators=(",", ":")
+    ).replace("<", r"\u003c")
     return (HERE / "national.html").read_text().replace("__NATIONAL__", raw)
 
 
