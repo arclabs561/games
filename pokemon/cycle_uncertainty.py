@@ -27,7 +27,7 @@ def summary(generations):
     """
     if sorted(g["generation"] for g in generations) != [1, 2, 3, 4]:
         raise ValueError("Expected four generations")
-    edges = []
+    edges: list[dict] = []
     raw = {}
     for g in generations:
         gen = g["generation"]
