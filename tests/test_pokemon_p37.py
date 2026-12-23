@@ -32,3 +32,19 @@ def test_larger_panel_and_early_loss():
     assert result["primary"]["interval"] == [7.0, 7.0]
     assert result["primary"]["iqm"] == 7
     assert np.isclose(result["metrics"]["both"]["logLoss"], np.log(2))
+
+
+def test_recorded_choices_and_fresh_trios():
+    import json
+
+    from pokemon.overnight import HERE
+    from pokemon.p37_audit import check_scores
+
+    data = json.loads((HERE / "results/p37.json").read_bytes())
+    assert len(check_scores(data)) == 512
+    assert len(data["training"]["diagnostics"]["both"]) == 5
+    assert all(
+        0 < fit["steps"] <= 1200
+        for fits in data["training"]["diagnostics"].values()
+        for fit in fits
+    )

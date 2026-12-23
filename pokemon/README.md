@@ -177,6 +177,22 @@ The full model scored 2.30. This extra check reused the first panel.
 See the [model comparison](../experiments/plans/P35.md) and
 [disagreement protocol](../experiments/plans/P36.md).
 
+In a [larger repeat](results/p37.json) we started every model from
+scratch and allowed 1,200 steps each. The simpler model converged at
+634 steps. All 15 interaction fits reached the limit. The full and
+simpler models chose the same trio in 28 of 32 groups of eight.
+Over 32 fresh schedules, their picks averaged 22.92 and 22.97 wins.
+The difference was −0.05 wins (95% interval −0.35 to +0.21,
+detectable difference 0.17).
+
+We also screened 290 groups of four high-stat trios. In the first 64
+disagreements, each model picked the longer-lasting team 32 times.
+The full model gained 0.35 wins on average (95% interval −0.66 to
++1.36, detectable difference 1.22). The model with only opponent
+interactions had the lowest streak forecast error, 2.23 wins, but
+changed just one of the simpler model’s 32 main picks. See the
+[repeat protocol](../experiments/plans/P37.md).
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.

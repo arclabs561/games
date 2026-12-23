@@ -307,7 +307,11 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
-            "picks": dict(load(RESULTS / "p35.json"), disagreement=load(RESULTS / "p36.json")),
+            "picks": dict(
+                load(RESULTS / "p35.json"),
+                disagreement=load(RESULTS / "p36.json"),
+                repeat=load(RESULTS / "p37.json"),
+            ),
             "rings": p32_review.gallery(),
             "next": load(RESULTS / "p31.json"),
             "challenge": dict(challenge, confirmation=confirmation),
