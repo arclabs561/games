@@ -33,6 +33,9 @@ def selected(p11, p14):
         names.append("plot-review/radar.json")
         key = digest(p11 / "scale-run/manifest.json")
         names.append(f"coverage/builds-v1-{key}.bin")
+        names.append(f"coverage/retention-v1-{key}.bin")
+        width = json.loads((Path(__file__).parent / "results/width.json").read_bytes())
+        names.extend(f"emerald-art/{width['details'][n]['num']}.png" for n in sorted(width["sets"]))
         names.extend(
             f"scale-run/checkpoints/{step:012}/{name}"
             for step in range(20001, 20141)
