@@ -16,6 +16,16 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P72](p72.md) compares 61 builds per method. [P73](p73.md) uses the
+same opponents to compare four slots across 20 populations with
+16 slots across four populations. Both averaged about 12.4 wins
+before losing. Early gains shrank on new opponents.
+
+[P70](p70.md) tested corrections to the battle player with the teams
+held fixed. [P71](p71.md) used that player to compare 13 builds per
+method per lineup. Evolution averaged 0.116 more wins than independent
+edits, with an interval spanning zero.
+
 [P69](p69.md) holds the P67 species and positions fixed while sampling
 moves, training, specimens and items. It compares 1,890 crossover
 children with 1,890 fresh draws from the same starting populations.

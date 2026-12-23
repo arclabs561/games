@@ -152,12 +152,33 @@ def picture(path):
     return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+def confirmation_opponents(root):
+    from pokemon.emerald_probe import schedule
+    from pokemon.emerald_streak import Streak
+
+    tower = Streak(root)
+    return [
+        [
+            [b["trainer"], [m["species"] for m in b["rival"]]]
+            for b in schedule(tower, f"P71-test-{i}", 70, True)
+        ]
+        for i in range(12)
+    ]
+
+
 def portable_studies(root):
     return {
         "challengers": dict(
             load(RESULTS / "p49.json"),
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
+        ),
+        "refinement": dict(
+            player=load(RESULTS / "p70.json"),
+            search=load(RESULTS / "p71.json"),
+            opponents=confirmation_opponents(root),
+            width=load(RESULTS / "p73.json"),
+            banner=picture(HERE / "tower-reference.png"),
         ),
         "builds": dict(load(RESULTS / "p69.json"), banner=picture(HERE / "tower-reference.png")),
         "landscape": dict(
@@ -198,6 +219,9 @@ def render_studies(out, studies, images):
             allow_nan=False,
         ).replace("<", r"\u003c")
         template = (HERE / (name + ".html")).read_text()
+        if name in {"builds", "landscape", "refinement"}:
+            css = (HERE / "gallery_density.css").read_text()
+            template = template.replace("</style>", css + "</style>", 1)
         token = "__P24__" if name == "challenge" else "__DATA__"
         verify(template.count(token) == 1, "Missing study data")
         for suffix, content in [(".json", raw), (".html", template.replace(token, body))]:

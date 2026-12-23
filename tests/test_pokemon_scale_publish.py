@@ -26,3 +26,14 @@ def test_receipt_chain_rejects_step_mismatch_and_changes_on_edit(tmp_path):
     path.write_text('{"step":2}')
     with pytest.raises(ValueError, match="sequence"):
         receipt_chain(tmp_path, 1)
+
+
+def test_refinement_embeds_compact_styles_and_opponent_route(tmp_path):
+    from pokemon.scale_publish import render_studies
+
+    study = {"opponents": [[[53, ["Bellsprout", "Nincada", "Ariados"]]]]}
+    render_studies(tmp_path, {"refinement": study}, {})
+    html = (tmp_path / "refinement.html").read_text()
+    assert html.count(".delta-chart { max-width: 540px") == 1
+    assert 'id="route"' in html
+    assert '"opponents":[[[53,["Bellsprout","Nincada","Ariados"]]]]' in html

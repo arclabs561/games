@@ -265,11 +265,23 @@ weakest on fresh schedules. Evolution and equal-budget random search
 finished almost level, behind the earlier presets. Open `dist/builds.html`
 to inspect every starting build, crossover and mutation.
 
+[Player corrections](results/p70.md) changed move estimates on 210
+unchanged random teams. [Preset trials](results/p71.md) then used the
+corrected player to edit stronger starting builds. Open
+`dist/refinement.html` to compare the original and edited teams
+against each trainer in a saved attempt.
+
+[Bigger populations or more rounds?](results/p73.md) compares two ways
+to spend 61 builds per trio. The section on population size in
+`dist/refinement.html` shows how the early gains held up on new opponents.
+
 ### Can I play the Tower myself?
 
 After setup, run `just frontier-play "$DEPS"` and open
 [the local Tower](http://127.0.0.1:17435/). Pick a level-50 trio
-and choose the lead. Click a move or switch each turn. The trainer
+and choose the lead. For the 210 preset lineups you can play any of 22
+builds and choose one of 12 saved attempts. Keep the first Pokémon
+in front to match the study. Click a move or switch each turn. The trainer
 uses reconstructed Emerald scripts. Pokémon Showdown resolves battles.
 A new fight restores health and PP. Losses and draws end the attempt.
 The simulator stops after 70 wins. No ROM or account is needed.
