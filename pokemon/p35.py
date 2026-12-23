@@ -115,14 +115,7 @@ def report(frozen, rows, probs):
     return dict(metrics=metrics, primary=primary)
 
 
-def run(folder, root, sim, out):
-    out.mkdir()
-    start = time.monotonic()
-    rows, foes, indices, y = training(folder)
-    families = {r["family"] for r in rows}
-    print("training", len(rows), len(y), flush=True)
-    with Builds(sim, 100) as box:
-        teams = candidates(box, families)
+def type_lookup(sim):
     types = json.loads(
         subprocess.check_output(
             [
@@ -134,6 +127,18 @@ def run(folder, root, sim, out):
         )
     )
     types["Farfetch'd"] = types["Farfetch’d"]
+    return types
+
+
+def run(folder, root, sim, out):
+    out.mkdir()
+    start = time.monotonic()
+    rows, foes, indices, y = training(folder)
+    families = {r["family"] for r in rows}
+    print("training", len(rows), len(y), flush=True)
+    with Builds(sim, 100) as box:
+        teams = candidates(box, families)
+    types = type_lookup(sim)
     data = Design([r["team"] for r in rows], foes, types, indices)
     diagnostics = {}
     base, stats = fit(data, y, "additive", 0, np.zeros(data.count("additive")))

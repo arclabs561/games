@@ -97,7 +97,10 @@ def evaluate(root, sim, out, rows, prefix, starts, summary):
                     for i in range(k, len(rows), 6):
                         lengths = []
                         for j, panel in enumerate(panels):
-                            if (out / "STOP").exists():
+                            if (out / "STOP").exists() or (
+                                prefix in ("P35-test", "P36-test")
+                                and (out.parent / "STOP").exists()
+                            ):
                                 raise RuntimeError("STOP")
                             played = ask(proc, dict(ladder=panel, team=rows[i]["team"]))
                             lengths.append(streak(played))
