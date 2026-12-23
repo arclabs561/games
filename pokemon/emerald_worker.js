@@ -28,7 +28,7 @@ function validate(teams) {
   }
   return teams.length;
 }
-function play({ team, trainer, rival, seed, aiSeed, trace }) {
+function play({ team, trainer, rival, seed, aiSeed, trace, program }) {
   for (const mon of rival) {
     if (
       !dex.species.get(mon.species).exists ||
@@ -65,7 +65,7 @@ function play({ team, trainer, rival, seed, aiSeed, trace }) {
     while (!b.ended && b.turn <= 1000) {
       if (commands.length > 4000) throw Error("Excessive requests");
       const choices = [
-        player.choose(b.p1),
+        program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
         opponent.choose(b.p2, rng, trainer),
       ];
       commands.push(choices);
