@@ -61,10 +61,15 @@ def run(root, sim, out):
     out.mkdir()
     ref, donors = starting_teams()
     rows = variants([ref, *donors])
+    evaluate(root, sim, out, rows, "P25", 8, analyze)
+
+
+def evaluate(root, sim, out, rows, prefix, starts, summary):
     with Builds(sim, 100) as box:
         if not all(box.valid([r["team"] for r in rows])):
             raise ValueError("Illegal entrant")
-    panels = [ladder(Tower(root, 100), i, prefix="P25") for i in range(8)]
+    tower = Tower(root, 100)
+    panels = [ladder(tower, i, prefix=prefix) for i in range(starts)]
     meta = dict(
         revision=revision(HERE),
         source=revision(root),
@@ -72,7 +77,7 @@ def run(root, sim, out):
         level=100,
         workers=6,
         cost=0,
-        starts=8,
+        starts=starts,
         policy="original",
     )
     atomic(out / "manifest.json", dict(meta, rows=rows))
@@ -111,7 +116,7 @@ def run(root, sim, out):
         out / "results.json",
         dict(
             meta,
-            rows=analyze(rows),
+            rows=summary(rows),
             games=sum(c[0] for c in counts),
             caps=sum(c[1] for c in counts),
         ),
