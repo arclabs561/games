@@ -8,7 +8,7 @@ from pokemon.p47 import summarize
 
 
 def test_survivor_denominators_and_late_observations():
-    rows = [dict(i=i, wins=[1] * 70, caps=0) for i in range(64)]
+    rows: list[dict] = [dict(i=i, wins=[1] * 70, caps=0) for i in range(64)]
     rows[0]["wins"][0] = 0
     data = summarize(rows)
     first = data["rounds"][0]
