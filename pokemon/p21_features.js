@@ -1,6 +1,6 @@
 // Observable, bounded action features. No opponent private sets or future RNG.
 "use strict";
-const names = [
+const legacyNames = [
 "bias","switch","forced","turn","own_hp","foe_hp","own_status","foe_status",
 "own_remaining","own_team_hp","revealed_moves","previous_switch","rain","sun","sand","hail",
 "own_spikes","foe_spikes","physical","special","status_move","power","accuracy","priority",
@@ -10,7 +10,7 @@ const names = [
 ];
 const bound=x=>Math.max(-1,Math.min(1,Number.isFinite(x)?x:0));
 const stage=x=>x>=0?(2+x)/2:2/(2-x);
-function encode(side,previousSwitchTurn=-10){
+function legacyEncode(side,previousSwitchTurn=-10){
  const req=side.activeRequest;
  if(!req||req.wait)return [];
  const b=side.battle,dex=b.dex,me=side.active[0],actual=side.foe.active[0];
@@ -55,7 +55,7 @@ function encode(side,previousSwitchTurn=-10){
  revealed_damage_fraction:known.length?incoming/me.maxhp:0,
  };
  const result=[];
- function push(action,fields){const values={...shared,...fields};result.push({action,x:names.map(n=>bound(values[n]||0))})}
+ function push(action,fields){const values={...shared,...fields};result.push({action,x:legacyNames.map(n=>bound(values[n]||0))})}
  if(!shared.forced){
    const active=req.active?.[0];
    if(!active)return [];
@@ -80,4 +80,75 @@ function encode(side,previousSwitchTurn=-10){
  }
  return result;
 }
-module.exports={encode,names};
+
+// Schema two retains the original prefix and adds action identity and effects.
+const weatherNames=["raindance","sunnyday","sandstorm","hail"];
+const statNames=["atk","def","spa","spd","spe","accuracy","evasion"];
+const statuses=["brn","par","slp","psn","tox","frz"];
+const types=["Normal","Fire","Water","Electric","Grass","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel"];
+const extraNames=[
+ ...weatherNames.map(x=>"sets_"+x), "targets_self","targets_foe","targets_field",
+ ...statNames.map(x=>"own_change_"+x),...statNames.map(x=>"foe_change_"+x),
+ ...statuses.map(x=>"causes_"+x),...statuses.map(x=>"own_"+x),...statuses.map(x=>"foe_"+x),
+ ...types.map(x=>"move_type_"+x.toLowerCase()),
+ "sets_spikes","sets_reflect","sets_lightscreen","substitute","rest","sleep_talk","taunt","encore","disable","leech_seed","perish_song","phaze","baton_pass","trap","destiny_bond","heal_bell","safeguard","haze","known_immunity","effective_speed_edge",
+ ...statNames.map(x=>"foe_stage_"+x),
+];
+const names=[...legacyNames,...extraNames];
+const norm=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function encode(side,last=-10,legacy=false){
+ const rows=legacyEncode(side,last);
+ if(legacy||!rows.length)return rows;
+ const me=side.active[0],foe=side.foe.active[0],battle=side.battle,dex=battle.dex;
+ const publicAbilities={};
+ for(const line of battle.log){
+  const parts=line.split("|");
+  if(parts[1]==="-ability")publicAbilities[parts[2]]=norm(parts[3]);
+ }
+ const ability=p=>{
+  if(p.side===side)return p.ability;
+  const opts=[...new Set(Object.values(p.species.abilities).map(norm))];
+  return publicAbilities[String(p)]||(opts.length===1?opts[0]:"");
+ };
+ const speed=p=>{
+  if(p.side===side)return p.getStat("spe");
+  let v=(Math.floor((2*p.species.baseStats.spe+37)*p.level/100)+5)*stage(p.boosts.spe||0);
+  if(p.status==="par")v=Math.max(1,Math.floor(v/4));
+  const a=ability(p),w=battle.field.weather;
+  if(a==="swiftswim"&&w==="raindance"||a==="chlorophyll"&&w==="sunnyday")v*=2;
+  return v;
+ };
+ return rows.map(row=>{
+  const [kind,slot]=row.action.split(" "), actor=kind==="switch"?side.pokemon[Number(slot)-1]:me;
+  const extra={effective_speed_edge:bound((speed(actor)-speed(foe))/300)};
+  for(const k of statNames)extra["foe_stage_"+k]=(foe.boosts[k]||0)/6;
+  for(const k of statuses){extra["own_"+k]=Number(actor.status===k);extra["foe_"+k]=Number(foe.status===k)}
+  if(kind==="move"){
+   const m=dex.moves.get(side.activeRequest.active[0].moves[Number(slot)-1].id);
+   const self=["self","allySide","allyTeam"].includes(m.target), field=["all","foeSide"].includes(m.target);
+   extra.targets_self=Number(self);extra.targets_field=Number(field);extra.targets_foe=Number(!self&&!field);
+   for(const w of weatherNames)extra["sets_"+w]=Number(m.weather===w);
+   for(const k of statNames){
+    extra["own_change_"+k]=((self?m.boosts?.[k]:0)||m.self?.boosts?.[k]||0)/6;
+    extra["foe_change_"+k]=(!self?m.boosts?.[k]||0:0)/6;
+   }
+   for(const k of statuses)extra["causes_"+k]=Number(m.status===k);
+   for(const t of types)extra["move_type_"+t.toLowerCase()]=Number(m.type===t);
+   const ids={sets_spikes:"spikes",sets_reflect:"reflect",sets_lightscreen:"lightscreen",substitute:"substitute",rest:"rest",sleep_talk:"sleeptalk",taunt:"taunt",encore:"encore",disable:"disable",leech_seed:"leechseed",perish_song:"perishsong",baton_pass:"batonpass",destiny_bond:"destinybond",heal_bell:"healbell",safeguard:"safeguard",haze:"haze"};
+   for(const [k,id] of Object.entries(ids))extra[k]=Number(m.id===id);
+   extra.phaze=Number(Boolean(m.forceSwitch));extra.trap=Number(m.volatileStatus==="trapped"||m.volatileStatus==="partiallytrapped");
+   const a=ability(foe),attack=m.category!=="Status";
+   extra.known_immunity=Number(!self&&!field&&(
+    (attack&&!dex.getImmunity(m.type,foe.species))||
+    ((attack||m.id==="thunderwave")&&a==="levitate"&&m.type==="Ground")||
+    (attack&&((a==="voltabsorb"&&m.type==="Electric")||(a==="waterabsorb"&&m.type==="Water")||(a==="flashfire"&&m.type==="Fire")||(a==="wonderguard"&&dex.getEffectiveness(m.type,foe.species)<=0)))||
+    (m.status==="slp"&&["insomnia","vitalspirit"].includes(a))||
+    (m.status==="brn"&&(a==="waterveil"||foe.species.types.includes("Fire")))||
+    (m.status==="par"&&a==="limber")||
+    (["psn","tox"].includes(m.status)&&(a==="immunity"||foe.species.types.some(t=>["Poison","Steel"].includes(t))))
+   ));
+  }
+  return {action:row.action,x:[...row.x,...extraNames.map(n=>bound(extra[n]||0))]};
+ });
+}
+module.exports={encode,names,legacyNames};
