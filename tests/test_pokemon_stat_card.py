@@ -12,8 +12,8 @@ def test_early_stats_are_not_modern_evs():
     assert len(data["rows"]) == 20
     hypno = data["rows"][0]["arms"]["evolved"][0]
     assert hypno["species"] == "Hypno"
-    assert hypno["stats"] == dict(hp=353, atk=167, def=226, spe=218, spc=316)
-    assert hypno["dvs"] == dict(hp=5, atk=8, def=9, spe=8, spc=9)
+    assert hypno["stats"] == {"hp": 353, "atk": 167, "def": 226, "spe": 218, "spc": 316}
+    assert hypno["dvs"] == {"hp": 5, "atk": 8, "def": 9, "spe": 8, "spc": 9}
     assert hypno["moves"] == ["Psychic", "Thunder Wave", "Seismic Toss", "Hypnosis"]
     assert "spd" not in hypno["stats"]
     for row in data["rows"]:
