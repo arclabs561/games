@@ -1,0 +1,71 @@
+/** Replay both plugins to a decision. Report only the acting seat's perspective. */
+import { Environment } from "./env.ts";
+import { evaluate } from "./players/planner.ts";
+import type { Move } from "./types.ts";
+import { load, settings } from "./cli.ts";
+
+function describe(m: Move) {
+  return [
+    m.card,
+    m.subject,
+    m.source === -1 ? "" : `from ${m.source}`,
+    m.target === -1 ? "" : `at ${m.target}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+const { a, b, options, turn } = settings();
+if (!Number.isSafeInteger(turn) || turn < 1)
+  throw Error("Supply --turn with a positive number");
+const players = [(await load(a))(0), (await load(b))(1)] as const;
+const env = new Environment();
+try {
+  let state = await env.reset(options);
+  while (!state.done) {
+    const d = env.decision(state);
+    const v = d.view;
+    const actual = await players[v.player](d);
+    if (v.turn === turn && v.phase === "play") {
+      const plans = await d.plans();
+      const scores = evaluate(v, plans);
+      const ranked = scores
+        .map((score, i) => ({ score, i }))
+        .sort((x, y) => y.score - x.score);
+      const top = ranked.slice(0, 3);
+      if (!top.some((x) => x.i === actual))
+        top.push(ranked.find((x) => x.i === actual)!);
+      console.log(`Turn ${turn}, P${v.player} · ${v.hand.join(" ")}`);
+      console.table(
+        v.flags.map((f, i) => ({
+          flag: i,
+          owner: f.owner < 0 ? "open" : "P" + f.owner,
+          P0: f.sides[0].join(" "),
+          P1: f.sides[1].join(" "),
+          effects: f.environment.join(" "),
+        })),
+      );
+      console.table(
+        top.map(({ i, score }) => {
+          const plan = plans.options[i]!;
+          return {
+            move: describe(d.moves[i]!),
+            played: i === actual,
+            planner: i === ranked[0]!.i,
+            claims: plan.claims.join(" "),
+            opposing: plan.replies.join(" "),
+            evaluation: plan.win
+              ? "win"
+              : plan.danger
+                ? "danger"
+                : score.toFixed(2),
+          };
+        }),
+      );
+      break;
+    }
+    state = await env.step(actual);
+  }
+  if (state.done) throw Error(`Game ended before play on turn ${turn}`);
+} finally {
+  env.close();
+}

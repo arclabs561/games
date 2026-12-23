@@ -109,3 +109,8 @@ The scan gives no explicit procedure for removing Mud from a full
 four-card side, a short Scout draw or a forced-pass loop. The conventions
 above are local decisions. A moved card takes its new placement time.
 The tests cover these choices separately from the printed examples.
+
+The third method, `plans()`, returns the projected layout for each
+legal play and the [finishes available from hand](planner.md).
+A private ceiling can be lower than the opponent's public ceiling.
+Only the public ceiling can justify a claim.

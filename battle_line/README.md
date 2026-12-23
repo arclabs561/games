@@ -28,9 +28,16 @@ cd battle_line
 npm ci
 npm run check
 npm test
-npm run play -- ./ts/players/pressure.ts tactical --seed 2
+npm run play -- planner tactical --seed 2
+npm run inspect -- greedy greedy --seed 2 --turn 27
 npm run play -- probabilistic search --seed 7 --advanced --budget 16
 ```
+
+The inspector replays a related position with orange cards.
+Greedy plays the green 8 at flag 7. The planner spots
+that playing the orange 1 elsewhere wins flag 2 and the game.
+The inspector shows the board, the acting hand, the top three plays
+and the original choice. Scores are relative to that turn.
 
 Either seat accepts a built-in name or a path to a trusted TypeScript
 module. Plugins run as ordinary Node code with your local permissions.
@@ -66,7 +73,7 @@ The [cautious player](ts/players/cautious.ts) switches policies midgame.
 For manual stepping, import `Environment` from [ts/index.ts](ts/index.ts).
 Call `reset(options)`, then `decision(state)` and `step(index)` until
 `state.done`. Always call `close()` in a finally block. A decision expires
-on the next step. A plugin receives only its frozen observation and two
+on the next step. A plugin receives only its frozen observation and three
 methods. [Information and previews](docs/rules.md#what-a-player-knows)
 explains what they reveal.
 
@@ -74,6 +81,7 @@ explains what they reveal.
 
 | Name | How it chooses |
 | --- | --- |
+| [planner](ts/players/planner.ts) | Allocates cards across flags. Each card can finish just one formation. |
 | random | Samples legal plays and takes available claims. |
 | greedy | Scores the target flag and favors a formation it can finish from hand. |
 | tactical | Checks every flag for a win after each play. Weighs threats and the cost of using a card elsewhere. |
@@ -81,12 +89,18 @@ explains what they reveal.
 | search | Tries up to four moves with a greedy opponent and one more play of its own. |
 | learned | Adds a linear estimate of position value trained on exploratory self-play. |
 
-[Protocol](../experiments/plans/BL1.md) · [Results by deal](results/benchmark.json) · [Analysis](docs/players.md)
+The TypeScript planner won **86 of 128** standard games against tactical
+on 64 new deals. Advanced play was close at 15 wins in 32 games.
+See [how it allocates the hand](docs/planner.md) and [the paired results](results/planner.json).
+
+[Earlier protocol](../experiments/plans/BL1.md) · [Results by deal](results/benchmark.json) · [Analysis](docs/players.md)
 
 Tactical won **94 of 128** games against greedy on 64 fresh deals,
 playing both seats. The other comparisons used eight deals each.
 Search lost ten of its sixteen games against tactical at the small
-budget. Tactical remains the default.
+budget. The Python runner defaults to tactical against greedy.
+The TypeScript runner defaults to planner against tactical in standard
+play and tactical against greedy in advanced play.
 
 For batches, run these from the repository root.
 

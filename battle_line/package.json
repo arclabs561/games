@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "inspect": "node ts/inspect.ts",
     "play": "node ts/play.ts",
     "check": "tsc --noEmit",
     "test": "node --test ts/*.test.ts"

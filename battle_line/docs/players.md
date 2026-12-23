@@ -1,6 +1,7 @@
 # Which player should I use?
 
-Start with tactical. In the original greedy mirror match on deal 2,
+For standard play, see the newer [planner comparison](planner.md).
+This page covers the first benchmark. In the greedy mirror match on deal 2,
 turn 27, P0 can win by playing the orange 1 away from flag 2.
 The opponent has an orange 2 there. The orange 4 already lies elsewhere.
 Exposing the 1 rules out both possible orange Wedges. Three sixes
