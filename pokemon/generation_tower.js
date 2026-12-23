@@ -36,18 +36,7 @@ for(const t of teams){const errors=validator.validateTeam(t);if(errors)throw Err
 const seed=Array.from({length:4},()=>Math.floor(draw()*65536));
 const b=new Battle({formatid:"gen"+generation+"customgame",seed,p1:{name:"p1",team:structuredClone(teams[0])},p2:{name:"p2",team:structuredClone(teams[1])}});
 const commands=[];
-function choose(side){
- const req=side.activeRequest;
- if(!req||req.wait)return null;
- if(req.teamPreview)return "team 123";
- if(req.forceSwitch){const i=side.pokemon.findIndex(p=>!p.fainted&&!p.isActive);return "switch "+(i+1)}
- const legal=req.active[0].moves.map((m,i)=>({m,i})).filter(x=>!x.m.disabled&&x.m.pp>0);
- if(!legal.length)return "move 1";
- const foe=side.foe.active[0];
- const score=x=>{const m=dex.moves.get(x.m.id);return m.category==="Status"?0:(dex.getImmunity(m,foe.species)?1:0)*m.basePower*2**dex.getEffectiveness(m,foe.species)*(m.accuracy===true?1:m.accuracy/100)};
- legal.sort((a,z)=>score(z)-score(a)||a.i-z.i);
- return "move "+(legal[0].i+1);
-}
+const {choose}=require("./generation_policy");
 try{
  while(!b.ended&&b.turn<=200){
   const choices=b.sides.map(choose);
@@ -55,5 +44,5 @@ try{
   if(!b.allChoicesDone())throw Error("Incomplete turn");
   commands.push(choices);b.commitChoices();
  }
- console.log(JSON.stringify({generation,seed:initial,teams,winner:b.winner,turn:b.turn,capped:!b.ended||b.turn>200,commands,log:b.log.filter(x=>!x.startsWith("|t:")),limits:["Hypothetical three-on-three singles, one match","Same three species in both parties; randomized imperfect IVs, zero EVs, neutral nature, no held items","Generation-specific Showdown obtainability, without a cartridge acquisition witness","Greedy power/type/accuracy policy; no voluntary switching or generational transformation actions","Showdown PP defaults; no facility progression, rental, or cartridge trainer AI"]}));
+ console.log(JSON.stringify({generation,seed:initial,teams,winner:b.winner,turn:b.turn,capped:!b.ended||b.turn>200,commands,log:b.log.filter(x=>!x.startsWith("|t:")),limits:["Hypothetical three-on-three singles, one match","Same three species in both parties; randomized imperfect IVs, zero EVs, neutral nature, no held items","Generation-specific Showdown obtainability, without a cartridge acquisition witness","Greedy category/stat/type/accuracy policy; no voluntary switching or generational transformation actions","Showdown PP defaults; no facility progression, rental, or cartridge trainer AI"]}));
 }finally{b.destroy()}
