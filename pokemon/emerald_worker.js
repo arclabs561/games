@@ -185,7 +185,8 @@ function play(game) {
 function streak(request) {
   const played = [];
   for (const game of request.streak) {
-    const result = play({...game,team:request.team,frontier:true,remember:request.remember});
+    const controller = request.p64 ? require("./p64").controller(request.p64) : undefined;
+    const result = play({...game,team:request.team,frontier:true,remember:request.remember,controller});
     played.push(result);
     if (result.capped || result.winner !== "p1") break;
   }
