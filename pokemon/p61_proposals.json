@@ -54,5 +54,33 @@
       "The preservation child passed up 345 estimated finishes versus six for recovery plus finish. Reduce excess-damage discount and emphasize knockouts.",
       "Test whether moderate recovery retains health without the 1,322 healing selections seen at maximum weight. Discourage failed retries."
     ]
+  },
+  {
+    "input": "f4fc3d42573980be590d8cedc7684f403bb0f4b1339d13168147ae429a0b9267",
+    "model": "Codex / GPT-6",
+    "children": [
+      {
+        "repeat": 2,
+        "accuracy": 4
+      },
+      {
+        "preserve": 4,
+        "finish": 1
+      },
+      {
+        "switch": 2,
+        "repeat": 3
+      },
+      {
+        "setup": 4,
+        "heal": 3
+      }
+    ],
+    "why": [
+      "The strongest child group retried 239 failures versus 591 for the first parent. Combine its retry penalty with more weight on accuracy after 697 observed misses among retained players.",
+      "High preservation survives often, but leaders skipped 655 apparent knockouts. Add a small finishing bonus.",
+      "Test the more successful retry penalty with a lower switching threshold. The aggressive switch group switched 164 times but trailed the first parent.",
+      "Retain an exploratory alternative. Leaders set up only 12 times in 6,658 opportunities. Test a combination of setup and healing rather than a generic status bonus."
+    ]
   }
 ]
