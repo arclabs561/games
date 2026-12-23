@@ -42,6 +42,8 @@ from pathlib import Path
 from hanabi import dfs_solver
 from hanabi.humans_data import FILES, HumanGame, decode, load
 from hanabi.information import play_info_game
+from hanabi.intervals import bootstrap as bootstrap
+from hanabi.intervals import wilson as wilson
 from hanabi.rules import (
     Rules,
     State,
@@ -306,21 +308,6 @@ def run(cache, players: int, part: int, parts: int, out: Path, budgets=BUDGETS, 
 
 
 # --- the summary -------------------------------------------------------------------------
-
-
-def bootstrap(xs: list[float], n: int = 10_000, seed: int = 0) -> tuple[float, float]:
-    """95% percentile bootstrap interval of the mean, resampling games."""
-    rng = random.Random(seed)
-    k = len(xs)
-    means = sorted(sum(rng.choices(xs, k=k)) / k for _ in range(n))
-    return means[int(0.025 * n)], means[int(0.975 * n) - 1]
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    p = k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5 / (1 + z * z / n)
-    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def mean(xs) -> float:
