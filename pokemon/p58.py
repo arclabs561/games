@@ -34,8 +34,8 @@ MODES = ("random", "initial", "half", "final", "baseline")
 
 
 def build(proc, i, g, phase, n):
-    pool = ask(proc, dict(pool=True, gen=g, phase=phase, seed=58100 + i))
-    rng = random.Random(f"P58b-{i}-{g}-{phase}")
+    pool = ask(proc, dict(pool=True, gen=g, phase=phase, seed=58200 + i))
+    rng = random.Random(f"P58c-{i}-{g}-{phase}")
     seen = set()
     result = []
     while len(result) < n:
@@ -56,9 +56,9 @@ def pairs(proc, i, g, test):
             gen=g,
             team=t,
             rival=u,
-            seed=seed(f"P58b-{test}-{i}-{g}-{k}"),
+            seed=seed(f"P58c-{test}-{i}-{g}-{k}"),
             reverse=rev,
-            randomSeed=int(seed(f"P58b-action-{test}-{i}-{g}-{k}-{rev}")[-8:], 16),
+            randomSeed=int(seed(f"P58c-action-{test}-{i}-{g}-{k}-{rev}")[-8:], 16),
         )
         for k, (t, u) in enumerate(
             zip(build(proc, i, g, phase, n), build(proc, i, g, phase + 1, n), strict=True)
@@ -93,7 +93,7 @@ def summarize(rows):
     )
 
 
-def trial(i, procs, executor, guard, out):
+def trial(i, procs, executor, guard, out, generator):
     def dispatch(jobs):
         guard.check()
 
@@ -105,11 +105,13 @@ def trial(i, procs, executor, guard, out):
         return list(executor.map(job, range(len(jobs))))
 
     def banks(test):
-        return list(executor.map(lambda k: pairs(procs[k], i, k + 1, test), range(4)))
+        banks = [pairs(generator, i, g, test) for g in range(1, 5)]
+        atomic(out / f"panels-{i}-{int(test)}.json", banks)
+        return banks
 
     train = banks(False)
     dim = ask(procs[0], dict(probe=train[0][0]))["inputs"]
-    player = Player(dim, 58100 + i)
+    player = Player(dim, 58200 + i)
     weights = {"initial": player.weights()}
     outcomes = []
     frozen = weights["initial"]
@@ -177,13 +179,13 @@ def run(deps, out):
                         text=True,
                     )
                 )
-                for _ in range(8)
+                for _ in range(9)
             ]
             executor = stack.enter_context(ThreadPoolExecutor(8))
             guard = Guard(procs, out, 1800)
             stack.callback(guard.close)
             for i in range(5):
-                row = trial(i, procs, executor, guard, out)
+                row = trial(i, procs[:8], executor, guard, out, procs[8])
                 atomic(out / f"trial-{i}.json", row)
                 rows.append(row)
                 guard.check()
@@ -195,6 +197,7 @@ def run(deps, out):
                 rows=rows,
                 summary=summarize(rows),
                 model=digest(out / "model-0-64.json"),
+                panels={p.name: digest(p) for p in sorted(out.glob("panels-*.json"))},
             ),
         )
         atomic(out / "status.json", dict(phase="complete", seconds=time.monotonic() - start))
