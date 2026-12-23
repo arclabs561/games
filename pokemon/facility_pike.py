@@ -1,10 +1,11 @@
 """Playable Pike room proxy with persistent damage and explicit fidelity limits."""
 
+import re
 from copy import deepcopy
 from pathlib import Path
 
 from pokemon.dome import revision
-from pokemon.emerald_pool import PRET_COMMIT
+from pokemon.emerald_pool import PRET_COMMIT, name
 from pokemon.emerald_streak import Streak
 
 ROOMS = ("single", "heal_full", "npc", "status", "heal_part", "wild", "hard", "double")
@@ -22,7 +23,8 @@ LIMITS = [
     "First fourteen rooms only; Lucy and later challenges are not modeled.",
     "Battle opponents use the ordinary Tower bank; Pike trainer and wild tables are not used.",
     "Wild rooms force one battle; walking encounters, fleeing and overworld poison are omitted.",
-    "Status targeting is a proxy and does not reproduce cartridge immunity or ability checks.",
+    "Status targeting uses uniform shuffling and skips immune targets without cartridge redraws.",
+    "Double rooms use singles battle proxies.",
     "The fixed route always takes the hinted door; no hint strategy is optimized.",
     "Independent Python random draws replace cartridge RNG correlations.",
 ]
@@ -32,6 +34,7 @@ def heal(mon):
     if "maxhp" in mon:
         mon["hp"] = mon["maxhp"]
     mon.pop("status", None)
+    mon.pop("sleepTurns", None)
     mon.pop("pp", None)  # Omission requests fresh base PP from the battle adapter.
 
 
@@ -50,6 +53,41 @@ def room(rng, party):
     return door, index
 
 
+def species_types(root):
+    text = (root / "src/data/pokemon/species_info.h").read_text()
+    return {
+        name(species): re.findall(r"TYPE_(\w+)", body)
+        for species, body in re.findall(
+            r"\[SPECIES_(\w+)\]\s*=\s*\{.*?\.types\s*=\s*\{([^}]+)", text, re.S
+        )
+    }
+
+
+def eligible(mon, status, types):
+    """Pike DoesTypePreventStatus and DoesAbilityPreventStatus rules."""
+    blocked_types = {
+        "tox": {"STEEL", "POISON"},
+        "frz": {"ICE"},
+        "par": {"GROUND", "ELECTRIC"},
+        "brn": {"FIRE"},
+        "slp": set(),
+    }
+    blocked_abilities = {
+        "tox": {"immunity"},
+        "frz": {"magmaarmor"},
+        "par": {"limber"},
+        "brn": {"waterveil"},
+        "slp": {"insomnia", "vitalspirit"},
+    }
+    ability = re.sub(r"[^a-z]", "", mon.get("ability", "").lower())
+    return (
+        alive(mon)
+        and not mon.get("status")
+        and not blocked_types[status].intersection(types[mon["species"]])
+        and ability not in blocked_abilities[status]
+    )
+
+
 def run(root, team, rng, battle):
     root = Path(root)
     if revision(root) != PRET_COMMIT:
@@ -59,6 +97,7 @@ def run(root, team, rng, battle):
     source = (root / "include/constants/battle_pike.h").read_text()
     if "#define NUM_PIKE_ROOMS 14" not in source:
         raise ValueError("Pike room count changed")
+    types = species_types(root)
     tower = Streak(root)
     party = deepcopy(team)
     events = []
@@ -89,8 +128,10 @@ def run(root, team, rng, battle):
             indices = [i for i, m in enumerate(party) if alive(m) and not m.get("status")]
             rng.shuffle(indices)
             indices = indices[: 1 if number <= 4 else 2 if number <= 9 else 3]
+            indices = [i for i in indices if eligible(party[i], status, types)]
             for i in indices:
                 party[i]["status"] = status
+                party[i].pop("sleepTurns", None)
             event.update(status=status, affected=indices)
         elif index in (0, 5, 6, 7):
             trainer, rival = tower.draw(rng)
@@ -102,6 +143,7 @@ def run(root, team, rng, battle):
                 raise ValueError("Battle callback must return all three persistent party states")
             party = deepcopy(result["party"])
             event["battle"] = result
+            event["battle_mode"] = "singles"
             if result["capped"] or result["winner"] != "p1":
                 events.append(event)
                 break

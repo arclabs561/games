@@ -34,3 +34,19 @@ def test_loss_stops_and_carries_damage():
     assert result["party"][0]["hp"] == 0
     assert team[0]["hp"] == 100
     assert result["fidelity"] == "proxy"
+
+
+@pytest.mark.skipif(not EMERALD_ROOT.exists(), reason="Requires Emerald source")
+def test_source_status_immunities():
+    from pokemon.facility_pike import eligible, species_types
+
+    types = species_types(EMERALD_ROOT)
+    assert not eligible(dict(species="Metagross"), "tox", types)
+    assert not eligible(dict(species="Manectric"), "par", types)
+    assert not eligible(dict(species="Swampert"), "par", types)
+    assert not eligible(dict(species="Snorlax", ability="Immunity"), "tox", types)
+    assert eligible(dict(species="Snorlax", ability="Thick Fat"), "tox", types)
+    assert not eligible(dict(species="Vigoroth", ability="Vital Spirit"), "slp", types)
+    mon = dict(hp=10, maxhp=100, status="slp", sleepTurns=4)
+    heal(mon)
+    assert mon == dict(hp=100, maxhp=100)
