@@ -6,9 +6,9 @@
 <header><nav><a href="#leads">Tower leads</a><a href="scout.html#stability">Original replays</a><a href="plots.html">All studies</a></nav></header>
 <main><div class="tag">LEVEL 100 SINGLES · STUDY 40</div>
 <h1>Which choices held up?</h1>
-<p>Last time, we could skip about half the team changes and keep most of the wins. We fixed the rule before trying it against new trainers.</p>
-<section><h2>Should you switch for a small edge?</h2>
-<p>Suppose scouting gives your original team a 70% chance to win. With the five-point rule, you switch only if another team reaches 75%.</p>
+<p>When a prediction model sees an opposing team, it may recommend a different three-Pokémon team to enter. Our earlier experiment suggested ignoring small predicted gains. Here we test that rule on new teams and trainers.</p>
+<section><h2>When is changing the whole team worthwhile?</h2>
+<p>First choose a team using only the Tower round. After revealing the trainer’s complete opposing builds, forecast the win chance for each of four candidate teams. If the initial team now scores 70%, the five-point rule keeps it unless another scores at least 75%. This changes the team before battle. It is separate from switching an active Pokémon during battle.</p>
 <p id="verdict" class="answer"></p>
 <table id="rates"></table>
 <p class="note">Extra wins per 1,000 decisions compared with picking by round alone. “Always” takes the highest forecast after scouting. “Five points” ignores smaller advantages. Ordinary Tower play has no preview.</p>
@@ -16,9 +16,9 @@
 <details><summary>What happened in the close calls?</summary><p id="close"></p><p id="uncertainty"></p><p>Before the test we decided a loss of five wins per 1,000 decisions would matter. We compare the lower end of the interval with that limit. The model makes all predictions before battle. The player that picks attacks and switches never gets extra information.</p></details>
 <details><summary>Did the earlier estimate hold up?</summary><table id="repeat"></table><p class="note">The share of the gain kept divides the rule’s extra wins by the extra wins with unrestricted scouting. It can exceed 100% if avoiding small changes helps.</p><p id="roundNote"></p><table id="rounds"></table></details></section>
 <section id="leads"><h2>Would the same Pokémon still go first?</h2>
-<p>We tried each of three leads against 32 trainer schedules. We then kept the same Pokémon, builds and player, and ran all three against 32 new schedules.</p>
+<p>The second experiment changes only which Pokémon starts each battle. For each of 64 trios, all three possible starting members faced 32 trainer schedules. We kept the exact species, moves, items, stats and computer player, then tested the three orders on 32 new schedules. Each schedule supplies trainers and battle randomness for a complete attempt.</p>
 <p id="leadResult" class="answer"></p>
-<p>How often did the original winner stay first? Each bar covers one group of trios, from 0 to 100%.</p><div id="groups"></div>
+<p>How often did the starting member with the longest earlier average streak retain that rank? Each bar covers one group of trios, from 0 to 100%.</p><div id="groups"></div>
 <details><summary>How did we measure stability?</summary><p>For each trio we drew 32 of the original schedules with replacement 10,000 times. We used the same draw for all three leads. The original winner’s share of first places measures how sensitive its ranking was to the schedules. Tied leads split credit.</p>
 <p>We picked the first listed lead when original averages tied. In the fresh test, “stayed first” includes ties for first. The bars show observed counts in small groups. They do not estimate the probability that any one lead is best.</p></details>
 </section>
@@ -44,7 +44,7 @@ tr("rates",["Always",fmt(s.changes),per(s.full.difference)]);
 tr("rates",["Five points",fmt(s.kept),per(s.rule.difference)]);
 $("cost").textContent="The 95% interval for the difference runs from "+p.interval.map(per).join(" to ")+" wins per 1,000. "+(p.interval[0]>-.005?"That rules out a loss of five per 1,000 on this test.":"A loss of five per 1,000 is still plausible.");
 const skip=s.skippedRolls[0];
-$("close").textContent="The rule skipped "+fmt(s.changes-s.kept)+" switches. In eight paired replays each, only the original team won "+fmt(skip[0])+" times. Only the proposed team won "+fmt(skip[2])+" times. They had the same result "+fmt(skip[1])+" times.";
+$("close").textContent="The rule kept the initial team in "+fmt(s.changes-s.kept)+" decisions where unrestricted scouting would change it. In eight paired replays each, only the original team won "+fmt(skip[0])+" times. Only the proposed team won "+fmt(skip[2])+" times. They had the same result "+fmt(skip[1])+" times.";
 $("uncertainty").textContent="The middle half of groups averaged a difference of "+per(p.iqm)+" wins per 1,000. The estimated detectable difference at 80% power was "+(1000*p.detectable).toFixed(2)+".";
 tr("repeat",["Test","Changes skipped","Gain kept"],true);
 const past=d.earlier.find(x=>x.threshold===.05),all=d.earlier[0];

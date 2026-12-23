@@ -6,20 +6,20 @@
 <header><nav><a href="retest.html">Fresh test</a><a href="#stability">Replay results</a><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">LEVEL 100 SINGLES · STUDIES 38–39</div>
 <h1>Is scouting worth it?</h1>
-<p>Imagine you can inspect the opposing trio and its moves before picking one of four teams. Would that help you win?</p>
+<p>You have four prepared teams of three Pokémon. A prediction model chooses which team to enter. First it knows only the Tower round. Then we reveal the opposing team’s complete builds and let it choose again. Does the extra information help?</p>
 <p class="note">This first test allows full scouting. In the real Tower you commit to your team in advance. <a href="#tower">Jump to the fixed-lead test.</a></p>
-<section><h2 id="headline"></h2>
+<p>For example, the model might choose a team for round four in general, then choose a different one after seeing the specific trainer. We simulate both choices separately against that trainer, starting from the same random seed. The computer player making attacks and switches is identical in both battles. This is what a paired comparison means here.</p><section><h2 id="headline"></h2>
 <p class="answer" id="gain"></p><p id="change"></p>
 <div id="bars"></div><p class="note">Each bar spans 0–100% of the same 8,192 battles. The player making moves never sees extra information.</p>
 <details><summary>What changed across rounds?</summary><table id="rounds"></table><p>Each round contributes 32 trainers faced by 64 groups of four teams. Each cell counts wins out of 2,048. We sampled ordinary trainers from the first six battles in each round.</p></details>
-<details><summary>Could we just change the lead?</summary><p id="only"></p><p>This uses only the first trio in each group. The player can send any one of its three Pokémon out first, keeping the other two in reserve.</p></details></section>
+<details><summary>Could we change only the first Pokémon?</summary><p id="only"></p><p>This uses only the first trio in each group. The player can send any one of its three Pokémon out first, keeping the other two in reserve.</p></details></section>
 <section id="stability"><h2>Was it just luck?</h2>
-<p>We replayed every changed pick 16 times. The teams and trainers stayed fixed. Only battle luck and the trainer’s random decisions changed. Both choices faced the same starting random seed each time.</p>
+<p>For every matchup where revealing the opposing team changed our selection, we replayed both selected teams 16 times. The teams and trainers stayed fixed. Only battle luck and the trainer’s random decisions changed. Both choices faced the same starting random seed each time.</p>
 <p class="answer" id="repeat"></p>
 <p id="switches"></p>
-<label>What happened the first time?<select id="original"><option value="2">Scouting turned a loss into a win</option><option value="0">Scouting turned a win into a loss</option><option value="1">Both picks had the same outcome</option></select></label>
+<label>Filter by the original paired result<select id="original"><option value="2">Scouting turned a loss into a win</option><option value="0">Scouting turned a win into a loss</option><option value="1">Both picks had the same outcome</option></select></label>
 <p id="firstCount"></p><div id="reversals"></div>
-<p class="note">Full bar = 100% of fresh replays for the selected group. A matching outcome means both picks won or both failed. Each pick played the trainer separately.</p>
+<p class="note">These bars show only the group selected above. Full bar = all fresh replays in that group. A matching outcome means both picks won or both failed. Each pick played the trainer separately.</p>
 <details><summary>What did the experiment cover?</summary><p id="repeatScope"></p>
 <p>For each of the 8,192 decisions, we averaged the paired difference in wins over 16 trials. We resampled team groups and opponents within each round 10,000 times. The interval describes these frozen models and simulated opponents. It does not cover new model training.</p></details></section>
 <section id="margin"><h2>When is the choice close?</h2>
@@ -37,7 +37,7 @@
 <details><summary>How to read the predictions</summary><p>With only the round known, the model averages its win chances against 32 other trainers in that round. With scouting, it uses the actual opponent’s complete lineup. The highest chance determines the pick. The first Pokémon shown is the lead.</p></details>
 </section>
 <section id="tower"><h2>Can we pick a better lead before entering the Tower?</h2>
-<p>No preview here. For each of 64 trios the model chose one lead using 24 practice schedules. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
+<p>No preview here. For each of 64 fixed three-Pokémon builds, the model chose which member should start every battle using 24 practice schedules. A schedule is an ordered list of trainers and battle random seeds. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
 <p id="fixed" class="answer"></p><p id="silver"></p>
 <p class="note">One win means beating a whole trainer. Your team heals after each win. A loss, draw or turn limit ends the attempt. The simulation stops at 70 wins.</p>
 <label>Compare the three leads<select id="family"></select></label><div id="team"></div>

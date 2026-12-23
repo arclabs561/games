@@ -6,13 +6,13 @@
 <header><nav><a href="picks.html">Teammates and opponents</a><a href="rings.html">Random changes</a><a href="p18.html">Singles</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDY 31</div>
 <h1>Which team should we try next?</h1>
-<p>You have 6,500 trainer battles to find a strong trio. Is it worth predicting which teams to try, or should you just tweak the ones that win?</p>
-<section><h2 id="headline"></h2><p class="answer" id="answer"></p>
+<p>Suppose you can spend 6,500 simulated battles choosing a three-Pokémon team. Which way of spending that budget finds a team that wins longer streaks against new trainers?</p>
+<p>We compare three team-selection procedures. <b>Predict</b> uses earlier battle scores to forecast promising untested teams. <b>Tweak winners</b> changes a member’s build or the order of a successful trio. <b>Random</b> samples an untested candidate. All three use the same fixed computer player during battle. Here “search” means choosing teams to test.</p><section><h2 id="headline"></h2><p class="answer" id="answer"></p>
 <table id="summary"></table>
 <p class="note">Average wins before the first loss. Each method chose one team in each of 20 runs. We tested every finalist on the same 64 new trainer schedules. Higher is better.</p>
 <p id="incumbent"></p></section>
 <section><h2>How did we pick teams?</h2>
-<p>Each run offers 128 different trios. Each has four versions. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
+<p>Each of 20 independent runs offers 128 species trios, each with four fixed versions. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
 <p><b>Predict.</b> Learn which Pokémon and changes tend to work. Pick four teams at a time, favoring both high predictions and teams we know less about.</p>
 <p><b>Tweak winners.</b> Try another version of a top-eight team. Sometimes try a random team to keep exploring.</p>
 <p><b>Random.</b> Draw untested teams uniformly.</p>
@@ -25,12 +25,12 @@
 <p class="note">Each row compares one pair of finalists. Right means prediction got a longer average streak. Left favors tweaking winners. The center line is zero.</p>
 <div class="scale" id="scale"></div><div id="pairs"></div>
 <details><summary>How uncertain is the difference?</summary><p id="uncertainty"></p><p>We resampled runs and trainer schedules together 10,000 times, keeping each comparison paired. We chose the comparison before playing. The random teams and previous favorite provide context.</p></details></section>
-<section id="inspect"><h2>What teams did we find?</h2><p>All 60 finalists appear below, including repeats. The highest scores on this test may overstate future performance.</p>
+<section id="inspect"><h2>What teams did we find?</h2><p>Each of the three procedures returns one team per run, giving 60 finalists across 20 runs. All are listed below, including repeated builds. The highest scores on this test may overstate future performance.</p>
 <label>Order by average streak<select id="pick"></select></label>
 <div class="roster" id="roster"></div><p class="answer" id="record"></p><div id="builds"></div></section>
 <section><h2>Where did the battle budget go?</h2><p id="scope"></p><table id="breadth"></table>
 <p class="note">Per run, a trio counts once regardless of how many versions we tried. Builds count completed two-attempt tests. Long streaks spend the budget faster.</p>
-<p>Each method spends 5,000 battles comparing teams on two shared schedules. The top four split 1,500 more battles on new schedules. Only complete comparisons count toward selection. Partial attempts still cost battles.</p>
+<p>Each method spends 5,000 battles comparing teams on two shared schedules. The top four split 1,500 more battles on new schedules. A team comparison uses matched trainer schedules and starting random seeds. Only complete comparisons can affect which team is selected. An interrupted comparison still spends its battles.</p>
 <p>Beat a trainer and all three Pokémon heal. A loss, draw or turn limit ends the streak. We stop at 70 wins. Showdown simulates the fights. Opponent decisions approximate Emerald.</p>
 <details><summary>Speed and CPU profile</summary><p id="perf"></p><p id="cpu"></p><p id="cache"></p></details></section>
 <footer><a href="next.json">Results, predictions and timing</a> · <a href="plots.html">All studies</a></footer>
