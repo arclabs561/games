@@ -22,6 +22,13 @@ function run(Battle,game) {
   let state=game.aiSeed>>>0, pair=[],start=[],round=0,mp=[0,0],sp=[0,0];
   const rng=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
   const commands=[],judgments=[];
+  // Emerald adds Mind in HandleAction_UseMove before sleep/paralysis checks.
+  // Showdown calls runMove only after checking that the actor is alive and active.
+  const runMove=b.actions.runMove.bind(b.actions);
+  b.actions.runMove=(move,mon,target,options)=>{
+    if(!options?.externalMove) mp[mon.side.n]+=mind(b.dex.moves.get(move));
+    return runMove(move,mon,target,options);
+  };
   try {
     while(!b.ended&&commands.length<100) {
       const active=b.sides.map(s=>s.active[0]);
@@ -50,7 +57,7 @@ function run(Battle,game) {
         const f=line.split('|');
         if(f[1]==='move'){
           actor=f[2].startsWith('p1')?0:1;
-          mp[actor]+=mind(b.dex.moves.get(f[3]));sp[actor]++;
+          sp[actor]++;
         } else if(actor>=0) {
           if(f[1]==='-supereffective')sp[actor]++;
           if(f[1]==='-resisted')sp[actor]-=2;
@@ -67,7 +74,7 @@ function run(Battle,game) {
         if(!b.ended){b.checkFainted();b.makeRequest('switch');}
       }
     }
-    return {winner:b.winner||'',turn:b.turn,capped:!b.ended,commands,judgments,log:b.log.filter(l=>!l.startsWith('|t:')),fidelity:'prototype: event-derived Skill; ordinary PP defaults and approximate trainer; switching moves and phazing unverified'};
+    return {winner:b.winner||'',turn:b.turn,capped:!b.ended,commands,judgments,log:b.log.filter(l=>!l.startsWith('|t:')),fidelity:'prototype: event-derived Skill; PP supplied by Battle class (base PP in Frontier worker); approximate trainer; switching moves and phazing unverified'};
   }finally{b.destroy();}
 }
 module.exports={run,mind,verdict};
