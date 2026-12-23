@@ -1,0 +1,4754 @@
+{
+  "runs": 64,
+  "finalist_instances": 256,
+  "distinct_instances": 233,
+  "duplicate_instances": 23,
+  "comparisons": [
+    {
+      "before": "GG",
+      "after": "VG",
+      "comparisons": 322,
+      "reversal": 20,
+      "tie_change": 12,
+      "same": 290,
+      "replicated_reversals": 5,
+      "runs_with_reversal": 15,
+      "changed_leader_sets": 14,
+      "disjoint_leaders": 12,
+      "example": {
+        "run": 17,
+        "indices": [
+          0,
+          3
+        ],
+        "margins": [
+          20,
+          -20
+        ],
+        "halves": [
+          [
+            14,
+            -2
+          ],
+          [
+            6,
+            -18
+          ]
+        ],
+        "stable": true,
+        "scores": [
+          [
+            180,
+            160
+          ],
+          [
+            180,
+            200
+          ]
+        ],
+        "teams": [
+          [
+            {
+              "name": "Kingdra",
+              "species": "Kingdra",
+              "speciesId": "kingdra",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "icebeam",
+                "raindance",
+                "substitute",
+                "hydropump"
+              ],
+              "ability": "Swift Swim",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 19,
+                "atk": 16,
+                "def": 29,
+                "spa": 7,
+                "spd": 22,
+                "spe": 16
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Latios",
+              "species": "Latios",
+              "speciesId": "latios",
+              "gender": "M",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "dragonclaw",
+                "calmmind",
+                "refresh",
+                "recover"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 29,
+                "atk": 5,
+                "def": 13,
+                "spa": 20,
+                "spd": 5,
+                "spe": 12
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Gardevoir",
+              "species": "Gardevoir",
+              "speciesId": "gardevoir",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "psychic",
+                "calmmind",
+                "thunderbolt",
+                "firepunch"
+              ],
+              "ability": "Trace",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 15,
+                "atk": 4,
+                "def": 15,
+                "spa": 8,
+                "spd": 2,
+                "spe": 18
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            }
+          ],
+          [
+            {
+              "name": "Kangaskhan",
+              "species": "Kangaskhan",
+              "speciesId": "kangaskhan",
+              "gender": "F",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "rest",
+                "return",
+                "toxic",
+                "earthquake"
+              ],
+              "ability": "Early Bird",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 16,
+                "atk": 6,
+                "def": 30,
+                "spa": 20,
+                "spd": 18,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Fast Attacker"
+            },
+            {
+              "name": "Latios",
+              "species": "Latios",
+              "speciesId": "latios",
+              "gender": "M",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "dragonclaw",
+                "calmmind",
+                "refresh",
+                "recover"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 29,
+                "atk": 5,
+                "def": 13,
+                "spa": 20,
+                "spd": 5,
+                "spe": 12
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Solrock",
+              "species": "Solrock",
+              "speciesId": "solrock",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "rockslide",
+                "earthquake",
+                "protect"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 3,
+                "atk": 12,
+                "def": 18,
+                "spa": 7,
+                "spd": 21,
+                "spe": 0
+              },
+              "item": "",
+              "role": "Staller"
+            }
+          ]
+        ]
+      },
+      "runs": [
+        {
+          "run": 0,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 1,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 2,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 3,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 4,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 5,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 6,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 7,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 8,
+          "distinct": 3,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 9,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 10,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 11,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 12,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 13,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 14,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 15,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 16,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 17,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 18,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 19,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 20,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 21,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 22,
+          "distinct": 3,
+          "leaders": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 23,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 24,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 25,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 26,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 27,
+          "distinct": 4,
+          "leaders": [
+            [
+              2,
+              3
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 28,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 29,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 30,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 31,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 32,
+          "distinct": 4,
+          "leaders": [
+            [
+              1,
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 33,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 34,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 35,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 36,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 37,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 38,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 39,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 40,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 41,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 42,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 43,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 44,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 45,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 46,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 47,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 48,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 49,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 50,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 51,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 52,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 53,
+          "distinct": 2,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 54,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 55,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 56,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 57,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 58,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 59,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 60,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 61,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 62,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 63,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        }
+      ]
+    },
+    {
+      "before": "GV",
+      "after": "VV",
+      "comparisons": 322,
+      "reversal": 18,
+      "tie_change": 8,
+      "same": 296,
+      "replicated_reversals": 3,
+      "runs_with_reversal": 15,
+      "changed_leader_sets": 11,
+      "disjoint_leaders": 8,
+      "example": {
+        "run": 17,
+        "indices": [
+          0,
+          3
+        ],
+        "margins": [
+          28,
+          -16
+        ],
+        "halves": [
+          [
+            18,
+            -2
+          ],
+          [
+            10,
+            -14
+          ]
+        ],
+        "stable": true,
+        "scores": [
+          [
+            176,
+            148
+          ],
+          [
+            176,
+            192
+          ]
+        ],
+        "teams": [
+          [
+            {
+              "name": "Kingdra",
+              "species": "Kingdra",
+              "speciesId": "kingdra",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "icebeam",
+                "raindance",
+                "substitute",
+                "hydropump"
+              ],
+              "ability": "Swift Swim",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 19,
+                "atk": 16,
+                "def": 29,
+                "spa": 7,
+                "spd": 22,
+                "spe": 16
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Latios",
+              "species": "Latios",
+              "speciesId": "latios",
+              "gender": "M",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "dragonclaw",
+                "calmmind",
+                "refresh",
+                "recover"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 29,
+                "atk": 5,
+                "def": 13,
+                "spa": 20,
+                "spd": 5,
+                "spe": 12
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Gardevoir",
+              "species": "Gardevoir",
+              "speciesId": "gardevoir",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "psychic",
+                "calmmind",
+                "thunderbolt",
+                "firepunch"
+              ],
+              "ability": "Trace",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 15,
+                "atk": 4,
+                "def": 15,
+                "spa": 8,
+                "spd": 2,
+                "spe": 18
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            }
+          ],
+          [
+            {
+              "name": "Kangaskhan",
+              "species": "Kangaskhan",
+              "speciesId": "kangaskhan",
+              "gender": "F",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "rest",
+                "return",
+                "toxic",
+                "earthquake"
+              ],
+              "ability": "Early Bird",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 16,
+                "atk": 6,
+                "def": 30,
+                "spa": 20,
+                "spd": 18,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Fast Attacker"
+            },
+            {
+              "name": "Latios",
+              "species": "Latios",
+              "speciesId": "latios",
+              "gender": "M",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "dragonclaw",
+                "calmmind",
+                "refresh",
+                "recover"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 29,
+                "atk": 5,
+                "def": 13,
+                "spa": 20,
+                "spd": 5,
+                "spe": 12
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            },
+            {
+              "name": "Solrock",
+              "species": "Solrock",
+              "speciesId": "solrock",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "rockslide",
+                "earthquake",
+                "protect"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 3,
+                "atk": 12,
+                "def": 18,
+                "spa": 7,
+                "spd": 21,
+                "spe": 0
+              },
+              "item": "",
+              "role": "Staller"
+            }
+          ]
+        ]
+      },
+      "runs": [
+        {
+          "run": 0,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 1,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 2,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 3,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 4,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 5,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 6,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 7,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 8,
+          "distinct": 3,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 9,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 10,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 11,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 12,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 13,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 14,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 15,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 16,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 17,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 18,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 19,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 20,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 21,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 22,
+          "distinct": 3,
+          "leaders": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 23,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 24,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 25,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 26,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 27,
+          "distinct": 4,
+          "leaders": [
+            [
+              2,
+              3
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 28,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 29,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 30,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 31,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 32,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 33,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 34,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 35,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 36,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 37,
+          "distinct": 3,
+          "leaders": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 38,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 39,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 40,
+          "distinct": 4,
+          "leaders": [
+            [
+              1,
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 41,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 42,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 43,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 44,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 45,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 46,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 47,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 48,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 49,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 50,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 51,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 52,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 53,
+          "distinct": 2,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 54,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 55,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 56,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 57,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 58,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 59,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 60,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 61,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 62,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 63,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "before": "GG",
+      "after": "GV",
+      "comparisons": 322,
+      "reversal": 18,
+      "tie_change": 12,
+      "same": 292,
+      "replicated_reversals": 4,
+      "runs_with_reversal": 12,
+      "changed_leader_sets": 13,
+      "disjoint_leaders": 7,
+      "example": {
+        "run": 25,
+        "indices": [
+          0,
+          2
+        ],
+        "margins": [
+          -14,
+          20
+        ],
+        "halves": [
+          [
+            -12,
+            10
+          ],
+          [
+            -2,
+            10
+          ]
+        ],
+        "stable": true,
+        "scores": [
+          [
+            182,
+            196
+          ],
+          [
+            182,
+            162
+          ]
+        ],
+        "teams": [
+          [
+            {
+              "name": "Snorlax",
+              "species": "Snorlax",
+              "speciesId": "snorlax",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "bodyslam",
+                "sleeptalk",
+                "rest",
+                "curse"
+              ],
+              "ability": "Thick Fat",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 20,
+                "atk": 25,
+                "def": 12,
+                "spa": 2,
+                "spd": 1,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Bulky Support"
+            },
+            {
+              "name": "Blastoise",
+              "species": "Blastoise",
+              "speciesId": "blastoise",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "protect",
+                "surf",
+                "refresh"
+              ],
+              "ability": "Torrent",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 8,
+                "atk": 2,
+                "def": 21,
+                "spa": 7,
+                "spd": 27,
+                "spe": 3
+              },
+              "item": "",
+              "role": "Staller"
+            },
+            {
+              "name": "Metagross",
+              "species": "Metagross",
+              "speciesId": "metagross",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "meteormash",
+                "earthquake",
+                "explosion",
+                "agility"
+              ],
+              "ability": "Clear Body",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 10,
+                "atk": 28,
+                "def": 13,
+                "spa": 29,
+                "spd": 5,
+                "spe": 28
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            }
+          ],
+          [
+            {
+              "name": "Snorlax",
+              "species": "Snorlax",
+              "speciesId": "snorlax",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "bodyslam",
+                "sleeptalk",
+                "rest",
+                "curse"
+              ],
+              "ability": "Thick Fat",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 20,
+                "atk": 25,
+                "def": 12,
+                "spa": 2,
+                "spd": 1,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Bulky Support"
+            },
+            {
+              "name": "Solrock",
+              "species": "Solrock",
+              "speciesId": "solrock",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "earthquake",
+                "rockslide",
+                "protect"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 12,
+                "atk": 6,
+                "def": 18,
+                "spa": 19,
+                "spd": 18,
+                "spe": 31
+              },
+              "item": "",
+              "role": "Staller"
+            },
+            {
+              "name": "Quagsire",
+              "species": "Quagsire",
+              "speciesId": "quagsire",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "surf",
+                "sleeptalk",
+                "earthquake",
+                "rest"
+              ],
+              "ability": "Water Absorb",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 3,
+                "atk": 4,
+                "def": 1,
+                "spa": 29,
+                "spd": 9,
+                "spe": 9
+              },
+              "item": "Leftovers",
+              "role": "Bulky Attacker"
+            }
+          ]
+        ]
+      },
+      "runs": [
+        {
+          "run": 0,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 1,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 2,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 3,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 4,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 5,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 6,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 7,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 8,
+          "distinct": 3,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 9,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 10,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 11,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 12,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 13,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 14,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 15,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 16,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 17,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 18,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 19,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 20,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 21,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 22,
+          "distinct": 3,
+          "leaders": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 23,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 24,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 25,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 26,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 27,
+          "distinct": 4,
+          "leaders": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 28,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 29,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 30,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 31,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 32,
+          "distinct": 4,
+          "leaders": [
+            [
+              1,
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 33,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 34,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 35,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 36,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 37,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 38,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 39,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 40,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 41,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 42,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 43,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 44,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 45,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 46,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 47,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 48,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 49,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 50,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 51,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 52,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 53,
+          "distinct": 2,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 54,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 55,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 56,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 57,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 58,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 59,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 60,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 61,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 62,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 63,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "before": "VG",
+      "after": "VV",
+      "comparisons": 322,
+      "reversal": 22,
+      "tie_change": 12,
+      "same": 288,
+      "replicated_reversals": 2,
+      "runs_with_reversal": 17,
+      "changed_leader_sets": 13,
+      "disjoint_leaders": 9,
+      "example": {
+        "run": 25,
+        "indices": [
+          0,
+          2
+        ],
+        "margins": [
+          -38,
+          10
+        ],
+        "halves": [
+          [
+            -24,
+            4
+          ],
+          [
+            -14,
+            6
+          ]
+        ],
+        "stable": true,
+        "scores": [
+          [
+            182,
+            220
+          ],
+          [
+            182,
+            172
+          ]
+        ],
+        "teams": [
+          [
+            {
+              "name": "Snorlax",
+              "species": "Snorlax",
+              "speciesId": "snorlax",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "bodyslam",
+                "sleeptalk",
+                "rest",
+                "curse"
+              ],
+              "ability": "Thick Fat",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 20,
+                "atk": 25,
+                "def": 12,
+                "spa": 2,
+                "spd": 1,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Bulky Support"
+            },
+            {
+              "name": "Blastoise",
+              "species": "Blastoise",
+              "speciesId": "blastoise",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "protect",
+                "surf",
+                "refresh"
+              ],
+              "ability": "Torrent",
+              "evs": {
+                "hp": 85,
+                "atk": 0,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 8,
+                "atk": 2,
+                "def": 21,
+                "spa": 7,
+                "spd": 27,
+                "spe": 3
+              },
+              "item": "",
+              "role": "Staller"
+            },
+            {
+              "name": "Metagross",
+              "species": "Metagross",
+              "speciesId": "metagross",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "meteormash",
+                "earthquake",
+                "explosion",
+                "agility"
+              ],
+              "ability": "Clear Body",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 10,
+                "atk": 28,
+                "def": 13,
+                "spa": 29,
+                "spd": 5,
+                "spe": 28
+              },
+              "item": "",
+              "role": "Setup Sweeper"
+            }
+          ],
+          [
+            {
+              "name": "Snorlax",
+              "species": "Snorlax",
+              "speciesId": "snorlax",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "bodyslam",
+                "sleeptalk",
+                "rest",
+                "curse"
+              ],
+              "ability": "Thick Fat",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 20,
+                "atk": 25,
+                "def": 12,
+                "spa": 2,
+                "spd": 1,
+                "spe": 26
+              },
+              "item": "",
+              "role": "Bulky Support"
+            },
+            {
+              "name": "Solrock",
+              "species": "Solrock",
+              "speciesId": "solrock",
+              "gender": "N",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "toxic",
+                "earthquake",
+                "rockslide",
+                "protect"
+              ],
+              "ability": "Levitate",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 12,
+                "atk": 6,
+                "def": 18,
+                "spa": 19,
+                "spd": 18,
+                "spe": 31
+              },
+              "item": "",
+              "role": "Staller"
+            },
+            {
+              "name": "Quagsire",
+              "species": "Quagsire",
+              "speciesId": "quagsire",
+              "gender": "",
+              "shiny": false,
+              "level": 100,
+              "moves": [
+                "surf",
+                "sleeptalk",
+                "earthquake",
+                "rest"
+              ],
+              "ability": "Water Absorb",
+              "evs": {
+                "hp": 85,
+                "atk": 85,
+                "def": 85,
+                "spa": 85,
+                "spd": 85,
+                "spe": 85
+              },
+              "ivs": {
+                "hp": 3,
+                "atk": 4,
+                "def": 1,
+                "spa": 29,
+                "spd": 9,
+                "spe": 9
+              },
+              "item": "Leftovers",
+              "role": "Bulky Attacker"
+            }
+          ]
+        ]
+      },
+      "runs": [
+        {
+          "run": 0,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 1,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 2,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 3,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 4,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 5,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 6,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 7,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 8,
+          "distinct": 3,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 9,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 10,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 11,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 12,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 13,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 14,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 15,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 16,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "run": 17,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 18,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 19,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 20,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 21,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 22,
+          "distinct": 3,
+          "leaders": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 23,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 24,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 25,
+          "distinct": 4,
+          "leaders": [
+            [
+              2,
+              3
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 26,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 27,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 28,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 29,
+          "distinct": 1,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 30,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 31,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 32,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 33,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 34,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 35,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 36,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 37,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 38,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 39,
+          "distinct": 4,
+          "leaders": [
+            [
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 40,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 41,
+          "distinct": 4,
+          "leaders": [
+            [
+              0,
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 42,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 43,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 44,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 45,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 46,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 47,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 48,
+          "distinct": 3,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 49,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 50,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 51,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 52,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 53,
+          "distinct": 2,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 54,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "run": 55,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 56,
+          "distinct": 4,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 57,
+          "distinct": 3,
+          "leaders": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 58,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 59,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 60,
+          "distinct": 4,
+          "leaders": [
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 61,
+          "distinct": 4,
+          "leaders": [
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ],
+          "reversals": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "run": 62,
+          "distinct": 3,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        },
+        {
+          "run": 63,
+          "distinct": 4,
+          "leaders": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "reversals": []
+        }
+      ]
+    }
+  ],
+  "units": "Scores are integer half-points out of 256; halves are out of 128.",
+  "notes": [
+    "Retrospective comparisons among four preselected finalists per run. No new battles or policy selection.",
+    "Exact duplicate finalist builds collapse within each run; distinct repeats across runs remain separate observations.",
+    "Each half contains one side-swapped pair against every opponent. Both halves share the same 32 opponents.",
+    "Strict reversals require opposite nonzero margins. Tie changes are reported separately. Leader sets retain every tie.",
+    "The worked example maximizes the smaller absolute margin among stable reversals, when any exist. It was selected after seeing outcomes.",
+    "These counts do not establish population rank changes, and repeated comparisons are dependent."
+  ]
+}
