@@ -14,7 +14,7 @@ def test_recorded_interval_bytes():
         ([25, 24, 23, 25, 20], 1000, 17, (21.6, 24.8)),
         ([1.5, -2.0, 0.0, 3.75], 400, 51, (-1.125, 2.625)),
     ]:
-        assert intervals.bootstrap(values, n, seed) == expected
+        assert intervals.bootstrap([float(x) for x in values], n, seed) == expected
     for k, n, expected in [
         (0, 1, (0.0, 0.7934567085261071)),
         (1, 1, (0.20654329147389294, 1.0)),
