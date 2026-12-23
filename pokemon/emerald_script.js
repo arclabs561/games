@@ -3,7 +3,8 @@
 // Commands follow src/battle_ai_script_commands.c with BUGFIX undefined, so known
 // cartridge bugs are kept. Switching follows src/battle_ai_switch_items.c.
 // The AI sees the player's real HP and stats, as on the cartridge.
-// Not modeled: abilities and items revealed earlier in battle (it guesses from the
+// With remember enabled, explicit public ability announcements inform script checks.
+// Not modeled: other ability revelations and item history (it guesses from the
 // species each time), Enigma Berry, and the cartridge's shared random stream.
 "use strict";
 const fs = require("node:fs");
@@ -211,6 +212,7 @@ class Thinker {
   }
   guess(p) {
     // Cmd_get_ability. Trapping abilities are always known.
+    if (p === this.foe && this.revealed) return this.ability(this.revealed);
     const known = this.ability(p.ability);
     if (p === this.me || ["shadowtag", "magnetpull", "arenatrap"].includes(p.ability))
       return known;
@@ -218,6 +220,7 @@ class Thinker {
     return list.length > 1 ? list[this.random() & 1 ? 0 : 1] : list[0];
   }
   checkAbility(p, wanted) {
+    if (p === this.foe && this.revealed) return Number(this.ability(this.revealed) === wanted);
     let found = this.ability(p.ability);
     if (p === this.foe && !["shadowtag", "magnetpull", "arenatrap"].includes(p.ability)) {
       const list = Object.values(p.species.abilities).map((a) => this.ability(a));
@@ -735,10 +738,24 @@ function suitable(c, party) {
 }
 
 const memories = new WeakMap();
-function think(tables, side, rng) {
+// Public ability announcements apply to the current occupant of a battle slot.
+// Reset on switch so an outgoing member cannot lend its ability to the next.
+function revealedAbility(side) {
+  const slot = side.foe.id + "a:";
+  let ability = null;
+  for (const line of side.battle.log) {
+    const parts = line.split("|");
+    if (!parts[2]?.startsWith(slot)) continue;
+    if (["switch", "drag", "replace"].includes(parts[1])) ability = null;
+    if (parts[1] === "-ability") ability = id(parts[3]);
+  }
+  return ability;
+}
+function think(tables, side, rng, options = {}) {
   let memory = memories.get(side);
   if (!memory) memories.set(side, (memory = { party: [...side.pokemon], foe: null, used: [] }));
   const c = new Thinker(tables, side, rng, memory);
+  if (options.remember) c.revealed = revealedAbility(side);
   if (memory.foe !== c.foe) Object.assign(memory, { foe: c.foe, used: [] });
   const last = c.foe.lastMove?.id;
   if (last && tables.moves[last] && !memory.used.includes(last) && memory.used.length < 4)
@@ -752,11 +769,11 @@ function slotsOf(active, me) {
     pp: m.pp !== 0,
   }));
 }
-function choose(tables, side, rng) {
+function choose(tables, side, rng, options = {}) {
   const request = side.activeRequest;
   if (!request || request.wait) return null;
   const command = (p) => "switch " + (side.pokemon.indexOf(p) + 1);
-  const c = think(tables, side, rng);
+  const c = think(tables, side, rng, options);
   if (request.forceSwitch?.some(Boolean)) {
     if (!side.pokemon.some((p) => p.hp > 0 && !p.isActive)) return "pass";
     return command(suitable(c, c.memory.party));
@@ -779,8 +796,8 @@ function choose(tables, side, rng) {
 module.exports = {
   load,
   choose,
-  scores: (tables, side, rng) => {
-    const c = think(tables, side, rng);
+  scores: (tables, side, rng, options = {}) => {
+    const c = think(tables, side, rng, options);
     return c.scores(slotsOf(side.activeRequest.active[0], c.me));
   },
 };
