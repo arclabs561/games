@@ -21,3 +21,16 @@ def test_incomplete_depth_is_not_reported_as_depth_two():
     rows[0]["search"]["completedDepth"] = 1
     with pytest.raises(ValueError, match="complete"):
         summarize(rows)
+
+
+def test_p63_archive_matches_raw_pairs():
+    import json
+
+    from pokemon.overnight import HERE
+    from pokemon.p63 import render
+
+    result = json.loads((HERE / "results/p63.json").read_text())
+    assert result["summary"] == summarize(result["rows"])
+    assert result["config"]["arm_labels"] == dict(baseline="Depth one", oracle="Depth two")
+    assert result["games"] == 2 * len(result["rows"]) == 512
+    assert (HERE / "results/p63.md").read_text() == render(result)
