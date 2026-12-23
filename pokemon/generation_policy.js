@@ -32,7 +32,7 @@ function score(side,raw) {
  if(!b.dex.getImmunity(m.type,foe.species))return 0;
  if(m.damage==="level")return me.level;
  if(typeof m.damage==="number")return m.damage;
- const physical=m.category==="Physical", attack=me.getStat(physical?"atk":"spa");
+ const physical=m.category==="Physical", attack=me.getStat(physical?"atk":"spa",false,true);
  const defense=prior(foe,physical?"def":"spd");
  const boost=foe.boosts[physical?"def":"spd"]||0;
  const factor=boost>=0?(2+boost)/2:2/(2-boost);
