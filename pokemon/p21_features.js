@@ -127,7 +127,7 @@ function encode(side,last=-10,legacy=false){
    const m=dex.moves.get(side.activeRequest.active[0].moves[Number(slot)-1].id);
    const self=["self","allySide","allyTeam"].includes(m.target), field=["all","foeSide"].includes(m.target);
    extra.targets_self=Number(self);extra.targets_field=Number(field);extra.targets_foe=Number(!self&&!field);
-   for(const w of weatherNames)extra["sets_"+w]=Number(m.weather===w);
+   for(const w of weatherNames)extra["sets_"+w]=Number(norm(m.weather)===w);
    for(const k of statNames){
     extra["own_change_"+k]=((self?m.boosts?.[k]:0)||m.self?.boosts?.[k]||0)/6;
     extra["foe_change_"+k]=(!self?m.boosts?.[k]||0:0)/6;
