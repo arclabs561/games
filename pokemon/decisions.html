@@ -3,13 +3,14 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3e9;color:#16383a;font:17px/1.48 system-ui;font-variant-numeric:tabular-nums}main,nav{max-width:840px;margin:auto;padding:15px}header{background:#113c3b;border-bottom:4px solid #efbe50}nav{display:flex;flex-wrap:wrap;gap:8px 20px}nav a{color:white}a,summary{color:#075e50;font-weight:650}h1,h2{line-height:1.09;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px);margin:14px 0}h2{font-size:clamp(24px,4vw,33px);margin:9px 0 15px}h3{margin:10px 0}section{background:#fffef6;border:1px solid #bbcebd;padding:clamp(12px,3vw,26px);margin:20px 0;border-radius:9px}p{margin:10px 0}small,.hint{font-size:14px;line-height:1.5;display:block;color:#475e5d}summary{cursor:pointer;padding:10px 0}details{border-top:1px solid #a2bbaf;margin-top:10px}select,button{color:inherit;background:#fff;border:1px solid #709788;padding:9px;font:inherit;max-width:100%;border-radius:5px;min-height:44px}select{width:100%}button{cursor:pointer}button[aria-pressed=true]{color:white;background:#065c50}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{background:repeating-linear-gradient(#a1ebc9,#a1ebc9 3px,#97e4c1 4px);display:flex;justify-content:space-evenly;align-items:center;border-block:8px solid #285c50;color:#16383a;font-weight:800;text-align:center}.field img{width:clamp(68px,22vw,118px);image-rendering:pixelated;display:block;margin:auto}.field div{padding-bottom:6px}.rule{font:15px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;background:#e3eee5;padding:10px}.meter{display:flex;height:14px;background:#d3ddd7;border-radius:2px;overflow:hidden}.gain{background:#0c806d}.loss{background:#a54c33}.neutral{background:#ccd8d1}.legend,.spread{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;margin:6px 0}.legend{justify-content:flex-start}.legend i{display:inline-block;width:12px;height:12px;margin-right:4px}.chart{margin:16px 0}.chart b{font-size:16px}.case{padding:12px;background:#fff0bd;border-left:5px solid #d4a02d;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 3px;text-align:left;border-bottom:1px solid #9cb8b0}th{vertical-align:bottom}.pill{font:700 13px ui-monospace,monospace;letter-spacing:.04em}ol{padding-left:23px}li{margin-bottom:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}section,details{scroll-margin:10px}label{font-size:15px;font-weight:700;display:block;margin:9px 0}.swatch{display:flex;gap:6px;flex-wrap:wrap}.squad{display:flex;align-items:center;gap:10px}.squad img{width:54px;image-rendering:pixelated}.squad div{min-width:0;overflow-wrap:anywhere}.chart button{font-size:14px}@media(max-width:440px){main{padding:10px}body{font-size:16px}.pair{gap:6px}.spread{font-size:13px}td,th{font-size:13px}.pair h3{font-size:16px}}@media(prefers-color-scheme:dark){.hint{color:#bedad2}.rule{background:#183a37}.gain{background:#5ad6ad}.loss{background:#ff9c7b}.neutral,.meter{background:#485c5b}}
 .mini{display:flex;gap:6px;align-items:center}.mini img,.squad img,.field img{aspect-ratio:1;object-fit:cover;object-position:top center}.mini img{height:64px}.squad img{height:54px}.field img{height:clamp(68px,22vw,118px)}.mini img{width:64px;image-rendering:pixelated}.cycleRow{border-left:4px solid #478e80;margin:10px 0;padding-left:12px}.cycleRow strong{font-variant-numeric:tabular-nums}.inkBar{background:#38749b}.differences{display:flex;justify-content:space-between;gap:4px;margin:6px 0}.differences span{flex:1;text-align:center;border:1px solid #8eb1aa;border-radius:4px;padding:4px 0;font-weight:650;font-size:15px}@media(prefers-color-scheme:dark){.inkBar{background:#83c7ee}}
+.profile{border:2px solid #517773;border-radius:10px;overflow:hidden;margin:18px 0 5px}.profile .squad{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px;background:#e1f1df}.profile img{width:86px;height:86px;background:repeating-linear-gradient(#c2eddd,#c2eddd 3px,#b6e6d6 4px);border:2px solid #537676;border-radius:5px;padding:2px}.profile h3{margin:0;font-size:20px}.profile details{margin:0;padding:0 10px}.statBox{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;background:#cfc9ec;color:#152d3c}.statBox div{display:flex;flex-direction:column;background:#f3f3fc;align-items:center;padding:4px 0}.statBox b{font:700 18px ui-monospace,monospace}.statBox span{font-size:12px}.moveRow{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:7px;padding:5px 8px;font-size:15px;border-bottom:1px solid #abc1bd}.moveRow strong{font:700 12px ui-monospace,monospace;letter-spacing:.02em;padding:4px 0;text-align:center;border-radius:4px;color:white}.moveRow small{font-size:12px}.profile .cardLabel{color:#fff;background:#345769;padding:5px 9px;font:700 13px ui-monospace,monospace;letter-spacing:.045em}.profile .empty{display:none}@media(prefers-color-scheme:dark){.profile .squad{background:#1d433e}.statBox{background:#4d4e68}.statBox div{background:#263c42;color:white}}
 </style></head>
 <body><header><nav><a href="challengers.html">New challengers</a><a href="#openings">Openings</a><a href="#replay">Replays</a><a href="#teams">Teams</a><a href="#cycle">Counters</a><a href="#difficulty">Difficulty</a><a href="#player">Players</a><a href="#island">Facilities</a><a href="story.html">Silver battle</a></nav></header>
 <main>
 <div class="pill">EMERALD · LEVEL 50 · SINGLES</div>
 <h1>Would Reflect have saved the battle?</h1>
 <div class="field" id="match"></div>
-<p>Gardevoir faces Crobat. Both players see the same opening. One attacks. The other has a rule to put up Reflect while healthy.</p>
+<p>Two programs play Gardevoir against the same Crobat in separate battles. The original program attacks. The program selected by evolution tries Reflect while Gardevoir is healthy.</p>
 <div class="pair" id="clips"></div>
 <p>Reflect cuts ordinary physical damage. It does nothing against Giga Drain, a special attack, or Toxic. Crobat had time to poison Gardevoir in the second battle.</p>
 <details><summary>Read both battle logs</summary><p class="hint">Search seed 2, first test game. This example was chosen after seeing the result. Later choices and random outcomes can diverge.</p><div id="logs"></div></details>
@@ -33,7 +34,7 @@
 <p class="hint">Five searches per generation. Each bar runs from zero to 320 wins. Evolution can revisit a trio. The five boxes show extra wins for evolution in each search, out of 64. The interval estimates the difference in win percentage points by resampling the five searches.</p>
 <p class="case">Five searches are too few to declare a winner. Only the Generation I bootstrap interval excludes zero. Two of its five searches tied. None of the four comparisons passed a second check that swaps the sign of each paired difference and adjusts for four generations.</p><div id="generations"></div>
 <label>Game mechanics<select id="gen"></select></label>
-<label>Independent search<select id="rep"></select></label><div id="roster"></div>
+<label>Independent search<select id="rep"></select></label><p id="stability" class="case"></p><p>Open a Pokémon’s change panel to inspect what happens to the trio. The first score uses 64 test battles. The stability experiment uses a new set of 32, so it shows its own starting score.</p><div id="roster"></div>
 <p class="hint">Hypothetical level-100 singles using Showdown sets, imperfect stats and a fixed greedy player. These are individual games. No cartridge acquisition or Tower streak claim. A first trial allowed duplicate items and weak unevolved founders. The comparison above uses fully evolved species and distinct held items.</p>
 <details><summary>Why the game version matters</summary><p>In Emerald, type determines the attacking stat. From Diamond and Pearl onward each move has its own category. Physical uses Attack and Defense. Special uses Special Attack and Special Defense. Earlier generations also differ in their stats and types.</p><div id="split"></div><small>Base categories only. Hidden Power and Weather Ball can change during battle. A dash means the move was unavailable.</small></details>
 </section>
@@ -71,7 +72,7 @@
 </section>
 <section id="island"><div class="pill">07 / SEVEN FACILITIES</div><h2>What changes across the island?</h2><p>One seeded simulation per building. Open a row for the matchups and the rules still approximated. Different objectives and opponents make the counts unsuitable for ranking facilities.</p><div id="buildings"></div></section>
 <details><summary>Reading these plots</summary><p>Intervals resample the unit that varied. One whole search is the unit for team selection. For the opening comparison it is one matchup with all four repeats. Replaying a turn does not give us another independent opponent.</p><p>Design references include <a href="https://bmjopen.bmj.com/content/9/9/e030215">KMunicate on survivor counts</a> and <a href="https://doi.org/10.1057/palgrave.ivs.9500092">Ghoniem, Fekete and Castagliola on reading graphs</a>, and <a href="https://acclab.github.io/robust-statistical-visualization.html">DABEST on paired differences</a>.</p></details>
-<footer><a href="decisions.json">Download the plot data</a> · <a href="moves.html">Move catalog</a> · <a href="papers/pokemon.html">Paper</a><p class="hint">Studies P19, P21 and P41–46 · Simulated battles · Exploratory comparisons</p></footer>
+<footer><a href="decisions.json">Download the plot data</a> · <a href="moves.html">Move catalog</a> · <a href="papers/pokemon.html">Paper</a><p class="hint">Studies P19, P21, P41–48, P51 and P52 · Simulated battles · Exploratory comparisons</p></footer>
 </main><script id="data" type="application/json">__DATA__</script><script>
 const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent)
 const el=(tag,text,cl)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n}
@@ -152,6 +153,9 @@ for(const [i,g] of d.search.summary.entries()){
  $("generations").append(n)
 }
 for(let i=0;i<5;i++)opt("rep","Search "+(i+1)+" of 5",i)
+const sensitivity=d.synthesis.sensitivity
+$("stability").textContent="Across 20 finalists, the team stayed within two wins of its starting score after "+sensitivity.ivs.within_two+" of "+sensitivity.ivs.n+" stat redraws, "+sensitivity.move.within_two+" of "+sensitivity.move.n+" one-move edits and "+sensitivity.species.within_two+" of "+sensitivity.species.n+" whole Pokémon substitutions. These counts describe the edits we sampled. Different edits can share the same team and opponents."
+const typeColors={Psychic:"#a93773",Electric:"#835d06",Normal:"#5d6271",Flying:"#405f9c",Fire:"#aa402b",Water:"#275e9d",Grass:"#357142",Ghost:"#534a84",Ice:"#14697a",Dark:"#584936",Ground:"#876133",Poison:"#793e8d",Fighting:"#993e33",Rock:"#74602d"}
 const statNames={hp:"HP",atk:"Attack",def:"Defense",spe:"Speed",spa:"Sp. Attack",spd:"Sp. Defense",spc:"Special"}
 function statLine(values){return Object.entries(values).map(([key,v])=>(statNames[key]||key)+" "+v).join(" · ")}
 function wiggleCard(g,k,slot,original){
@@ -160,12 +164,12 @@ function wiggleCard(g,k,slot,original){
  if(!study){box.append(el("p","Sensitivity results are awaiting verification."));return box}
  const variants=study.variants.filter(v=>v.slot===slot)
  box.append(el("p","Original trio · "+study.base_wins+" / 32 on a fresh shared opponent panel."))
- const labels={ivs:"Different IVs",move:"One move changed",species:"Another Pokémon and build"}
+ const labels={ivs:g<=2?"Different DVs":"Different IVs",move:"One move changed",species:"Another Pokémon and build"}
  for(const kind of ["ivs","move","species"]){
   const v=variants.filter(v=>v.kind===kind)
-  if(!v.length)continue
+  if(!v.length){box.append(el("p",labels[kind]+" · No eligible alternatives in our sample. Stability is unknown."));continue}
   const low=Math.min(...v.map(x=>x.delta)),high=Math.max(...v.map(x=>x.delta))
-  box.append(el("b",labels[kind]),el("p",v.filter(x=>Math.abs(x.delta)<=2).length+" of "+v.length+" variants stayed within two wins. Change ranged from "+(low>0?"+":"")+low+" to "+(high>0?"+":"")+high+" wins."))
+  box.append(el("b",labels[kind]),el("p",v.filter(x=>Math.abs(x.delta)<=2).length+" of "+v.length+" variants stayed within two wins. Change ranged from "+(low>0?"+":"")+low+" to "+(high>0?"+":"")+high+" wins. Rank changed in "+v.filter(x=>x.rank!==x.base_rank).length+" of "+v.length+" edits."))
  }
  const select=el("select"),label=el("label","Inspect one change"),base=el("option","Original build")
  base.value="";select.append(base);label.append(select);box.append(label)
@@ -173,7 +177,7 @@ function wiggleCard(g,k,slot,original){
  const result=el("div"),reset=el("button","Reset to original");reset.type="button"
  function show(){result.replaceChildren();if(select.value===""){result.append(el("p","Original · "+study.base_wins+" / 32"));return}
  const v=variants[+select.value],mon=v.team[slot]
- result.append(el("b",mon.species+" · "+v.wins+" / 32"),el("p",(v.delta>0?"+":"")+v.delta+" wins; rank "+v.rank+" versus original rank "+v.base_rank+" among the five fixed teams and this edit."),el("p",mon.moves.join(" / ")),el("small","IV inputs · "+statLine(mon.ivs)))
+ result.append(el("b",mon.species+" · "+v.wins+" / 32"),el("p",(v.delta>0?"+":"")+v.delta+" wins. Rank "+v.rank+" instead of "+v.base_rank+" against the four unchanged finalists. Ties share a rank."),el("p",mon.moves.join(" / ")),el("small","IV inputs · "+statLine(mon.ivs)))
  }
  select.onchange=show;reset.onclick=()=>{select.value="";show()};box.append(result,reset);show()
  box.append(el("small","Each variant changes one member. A species replacement also changes its full build. These 32 battles share opponents and randomness. A two-win neighborhood is a descriptive choice, and small changes can be luck. New variants were not optimized on this panel."))
@@ -188,12 +192,27 @@ function roster(){
  a.open=j===2;a.append(el("p",team.map(t=>t.species).join(" · ")))
  for(const [slot,m] of team.entries()){
   const card=cards?.arms[type][slot],s=el("div",null,"squad"),text=el("div")
-  text.append(el("b",m.species+" · Lv. "+m.level),el("small",[m.item||"No item",g>=3?m.nature:"",g>=3?m.ability:""].filter(Boolean).join(" · ")),el("p",(card?.moves||m.moves).join(" / ")))
-  const stats=details("Battle stats and training")
+  const profile=el("div",null,"profile")
+  profile.append(el("div",["LEAD","FIRST RESERVE","SECOND RESERVE"][slot]+"  /  LV. "+m.level,"cardLabel"))
+  text.append(el("h3",m.species),el("small",card.types.join(" / ")),el("small",[m.item||"No item",g>=3?m.nature:"",g>=3?m.ability:""].filter(Boolean).join(" · ")))
+  s.append(pic(m.species),text);profile.append(s)
+  const statbox=el("div",null,"statBox")
+  for(const key of ["hp","atk","def","spc","spa","spd","spe"]){
+    if(card.stats[key]===undefined)continue
+    const val=el("div");val.append(el("span",statNames[key]),el("b",card.stats[key]));statbox.append(val)
+  }
+  profile.append(statbox,el("div","MOVES  /  BASE PP","cardLabel"))
+  card.moves.forEach((move,j)=>{
+    const info=card.moveInfo[j],r=el("div",null,"moveRow"),badge=el("strong",info.type.toUpperCase())
+    badge.style.background=typeColors[info.type]||"#465061"
+    const label=el("div",move);label.append(el("small",info.category))
+    r.append(badge,label,el("span",info.pp+" PP"));profile.append(r)
+  })
+  const stats=details("How training and inherited stats are encoded")
   if(card){stats.append(el("p",statLine(card.stats)));if(card.dvs)stats.append(el("p","DVs · "+statLine(card.dvs)));stats.append(el("small",card.training_model))}
   if(g<=2)stats.append(el("p","These generations use DVs and stat experience. The simulator’s six IV and EV inputs below are compatibility values. Generation I has one shared Special stat, and training is not subject to the later 510-EV total."))
   for(const kind of ["ivs","evs"])stats.append(el("small",(g<=2?"Simulator ":"")+kind.toUpperCase()+" · "+statLine(m[kind])))
-  text.append(stats);s.append(pic(m.species),text);a.append(s)
+  profile.append(stats);a.append(profile)
   if(type==="evolved")a.append(wiggleCard(g,k,slot,m))
  }
  n.append(a)
@@ -265,6 +284,39 @@ for(const t of d.rounds){
  if(t.brain_games)q.append(el("p","Anabel "+t.brain_wins+" / "+t.brain_games+". Other trainers "+t.ordinary_wins+" / "+t.ordinary_games+"."))
  $("rounds").append(q,n)
 }
+const foundations=$("foundations")
+const recalc=()=> {
+ const field=d.cross[2],e=d.synthesis.vulnerability
+ const scale=$("frequency"),t=+scale.value/100
+ const scores=e.baseline.map((a,i)=>(1-t)*a+t*field.matrix[i][12])
+ const order=scores.map((v,i)=>i).sort((a,b)=>scores[b]-scores[a])
+ $("changed").textContent="Team C now accounts for "+pct(t+(1-t)/15)+" of the field. First place goes to "+teamLabel(field.teams[order[0]])+"."
+ const table=$("fieldBars");table.replaceChildren()
+ for(const i of new Set([...order.slice(0,3),2,11,12])){
+  row(table,teamLabel(field.teams[i]),pct(scores[i]));bar(table,[[scores[i],i===2?"gain":"inkBar"]],1)
+ }
+}
+const extra=details("What if Tyranitar teams became more common?")
+extra.innerHTML+='<p>Start with all 15 teams equally likely, counting a mirror match as half a point. Replace a fraction of that field with C. Every bar below is the expected point share against the new field, from 0 to 100%.</p><label>Fraction replaced with C<input style="display:block;width:100%" id="frequency" type="range" min="0" max="100" value="6"></label><div id="changed" aria-live="polite"></div><div id="fieldBars"></div><p>At the first tie for the lead, C makes up 9/79 of the field, about 11.4%. Above this threshold, Golduck, Aipom and Gengar overtake A. This calculation changes the opponent mix and holds every measured matchup fixed.</p>'
+const source=d.cycleTest.rows.filter(r=>r.policy==="GG"&&r.edge[0]===12&&r.edge[1]===2&&r.orders[1].join()==="0,1,2")
+const ordered=details("Try the six orders of team C")
+ordered.open=true
+ordered.append(el("p","We replayed C against A on 32 new seeds, switching sides each time. Both teams used the greedy player. Team A kept its order. Each row below changes only who enters first or which reserve is sent out next."))
+for(const r of source){
+ const pts=r.outcomes.flat().reduce((n,x)=>n+(x==="W"?1:x==="L"?0:.5),0)
+ row(ordered,r.orders[0].map(i=>d.cross[2].teams[12].team[i].species).join(" → "),pts+" / 64")
+ bar(ordered,[[pts,"inkBar"]],64)
+}
+ordered.append(el("p","The first two rows keep Tyranitar first. Changing only the reserve order reverses the result. The greedy player sends out the first available reserve after a knockout. The loop belongs to these ordered teams and players."))
+foundations.append(ordered,extra)
+$("frequency").oninput=recalc;recalc()
+const mix=details("Why not choose A, B or C at random?")
+mix.append(el("p","Within the three-team loop, drawing each team one third of the time earns half the points against any of the three. You win one matchup, split the mirror match and lose one."))
+const counter=d.synthesis.vulnerability.counters.map(i=>teamLabel(d.cross[2].teams[i]))
+mix.append(el("p","Outside that loop, the very same mixture scores only 17/48, or 35.4%, against either of these teams."))
+for(const team of counter)mix.append(el("p",team,"rule"))
+mix.append(el("p","A ranking answers a question about a particular field. A counter answers a question about a particular opponent. A mixture protects against a specified set of possible replies, provided your actual pick stays secret."))
+foundations.append(mix)
 async function refresh(){
  if(document.hidden||location.protocol==="file:")return
  try{

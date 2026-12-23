@@ -57,7 +57,7 @@ $("generation").onchange=render;$("policy").onchange=render;render();$("status")
 if(data.aggregate){
  const a=data.aggregate;
  a.scores.forEach((v,i)=>{const n=node("div"),line=node("div");line.className="spread";line.append(node("b",arms[i]),node("span",pct(v[0])));const bar=node("div");bar.className="track";const fill=node("i");fill.style.width=100*v[0]+"%";bar.append(fill);n.append(line,bar);$("pooledScores").append(n)});
- const labels={training:"Champions against trained challengers versus their starting trios",coevolution:"Changing fixed practice opponents to evolving opponents",player:"Changing only the champion’s player to tactical"};
+ const labels={challenger_player:"Changing only the challenger to tactical play against greedy champions",joint:"Switching the champion and challenger from greedy to tactical play",training:"Champions against trained challengers versus their starting trios",coevolution:"Changing fixed practice opponents to evolving opponents",player:"Changing only the champion to tactical play against greedy challengers"};
  for(const [key,c] of Object.entries(a.contrasts))$("pooledEffects").append(node("p",labels[key]+" changed the champions’ share by "+delta(c.gain)+" percentage points (95% interval "+c.interval.map(delta).join(" to ")+")."));
 }else $("pooled").hidden=true;
 if(data.paths){
@@ -73,7 +73,7 @@ if(data.paths){
   const line=points=>points.map((v,k)=>(k?"L":"M")+X(k)+" "+Y(v)).join(" ");
   svg.append(svgNode("path",{d:line(p.summary.ensemble),fill:"none",stroke:"#c1814e","stroke-width":3}),svgNode("path",{d:line(values),fill:"none",stroke:"#168a76","stroke-width":2}));
   const read=k=>{const team=r.path[k].team.map(j=>p.pools[0][j]),box=$("pathReadout");box.replaceChildren(node("b","Run "+(r.run+1)+" · generation "+(k+1)*5),node("p","Challenger scored "+(values[k]*10).toFixed(1)+" / 10 points. The average across 32 runs was "+pct(p.summary.ensemble[k])+"."));for(const mon of team){const row=node("div");row.className="team";if(data.images?.[mon.species]){const image=node("img");image.src=data.images[mon.species];image.alt="";row.append(image)}row.append(node("b",mon.species));box.append(row)}};
-  values.forEach((v,k)=>{const dot=svgNode("circle",{cx:X(k),cy:Y(v),r:5,fill:"#168a76",stroke:"white","stroke-width":1,tabindex:0,role:"button","aria-label":"Generation "+(k+1)*5+", challenger "+pct(v)});dot.onmouseenter=dot.onfocus=dot.onclick=()=>read(k);dot.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();read(k)}};svg.append(dot)});
+  values.forEach((v,k)=>{const dot=svgNode("circle",{cx:X(k),cy:Y(v),r:7,fill:"#168a76",stroke:"white","stroke-width":1,tabindex:0,role:"button","aria-label":"Generation "+(k+1)*5+", challenger "+pct(v)});dot.onmouseenter=dot.onfocus=dot.onclick=()=>read(k);dot.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();read(k)}};svg.append(dot)});
   $("pathPlot").replaceChildren(svg);read(19);
   $("pathSummary").replaceChildren(node("p","This run averaged "+pct(p.summary.early[i])+" over generations 5–50 and "+pct(p.summary.late[i])+" over generations 55–100."),node("p","Across all 32 paths, the average change was "+delta(p.summary.gain)+" percentage points (95% whole-path interval "+p.summary.interval.map(delta).join(" to ")+"). Late time averages ranged from "+p.summary.range.map(pct).join(" to ")+"."),node("small","Each path contributed 20 checkpoints and 200 test games. Consecutive checkpoints are dependent. The final population winners included "+p.summary.distinct+" distinct ordered trios."));
  }

@@ -124,6 +124,11 @@ def prefix_digest(path, count):
 
 def portable_studies(root):
     return {
+        "challengers": dict(
+            load(RESULTS / "p49.json"),
+            aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
+            paths=load(RESULTS / "p50.json"),
+        ),
         "decisions": frontier_examples.gallery(),
         "moves": move_gallery.gallery(root),
         "story": tower_story.story(),

@@ -66,6 +66,10 @@ def gallery():
             raise ValueError("Mismatched opening and later replay")
     return dict(
         **read("island"),
+        statCards=read("stat-card"),
+        wiggle=read("p51"),
+        cycleTest=read("p52"),
+        synthesis=read("frontier-synthesis"),
         split=read("move-split"),
         uncertainty=read("uncertainty"),
         equilibrium=read("team-equilibrium"),

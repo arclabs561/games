@@ -9,7 +9,7 @@ function cards(gen,team){
    if(gen===1){stats.spc=stats.spa;delete stats.spa;delete stats.spd;}
    const dvs=gen<=2?Object.fromEntries(Object.entries(p.set.ivs).map(([k,v])=>[k,Math.floor(v/2)])):null;
    if(gen===1){dvs.spc=dvs.spa;delete dvs.spa;delete dvs.spd;}
-   return {species:p.species.name,level:p.level,stats,moves:p.set.moves.map(m=>b.dex.moves.get(m).name),ivs:p.set.ivs,evs:p.set.evs,dvs,training_model:gen<=2?'stat-experience bridge':'EV allocation'};
+   return {species:p.species.name,level:p.level,stats,types:p.species.types,moveInfo:p.set.moves.map(m=>{const move=b.dex.moves.get(m);return {type:move.type,category:move.category,pp:move.pp}}),moves:p.set.moves.map(m=>b.dex.moves.get(m).name),ivs:p.set.ivs,evs:p.set.evs,dvs,training_model:gen<=2?'stat-experience bridge':'EV allocation'};
   });
  }finally{b.destroy()}
 }
