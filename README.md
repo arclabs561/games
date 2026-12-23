@@ -19,6 +19,8 @@ In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used
 
 For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examples). For the proofs, see [papers and notebooks](#read-without-running-code).
 
+**[Battle Line](battle_line/)** · Your red 7–8–9 faces a blue 8–9. Why can you claim the flag after you play the blue 10 elsewhere, but not while you hold it?
+
 **[Boggle](boggle/)** · When you see TEA, check whether T touches A. If it does, the same cubes spell EAT and ATE. Can a board have all three words without a single such triangle?
 
 **[Cannonballs](cannonballs/)** · Stack 24 square layers and you get 4,900 balls. Lay them flat and they make a 70 by 70 square. Watson proved in 1918 that the only other square pile that does this is a single ball.

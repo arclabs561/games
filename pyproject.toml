@@ -118,7 +118,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
-module-name = ["boggle", "cannonballs", "chess_ratings", "codenames", "drive_ya_nuts", "egyptian_ratscrew", "ev_nova", "freecell", "hanabi", "maps", "mastermind", "peggle", "pokemon", "spot_it", "tenzi", "yahtzee", "yugioh"]
+module-name = ["battle_line", "boggle", "cannonballs", "chess_ratings", "codenames", "drive_ya_nuts", "egyptian_ratscrew", "ev_nova", "freecell", "hanabi", "maps", "mastermind", "peggle", "pokemon", "spot_it", "tenzi", "yahtzee", "yugioh"]
 
 [tool.ruff]
 line-length = 100
