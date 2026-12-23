@@ -15,12 +15,19 @@ from pokemon.scale_audit import verify
 
 
 def scores(pairs):
-    verify(len(pairs) == 64 and all(len(p) == 2 for p in pairs), "Missing paired outcomes")
+    verify(
+        isinstance(pairs, list)
+        and len(pairs) == 64
+        and all(isinstance(p, str) and len(p) == 2 and set(p) <= POINTS.keys() for p in pairs),
+        "Invalid paired outcomes",
+    )
     return sum(POINTS[x] for p in pairs for x in p)
 
 
 def summary(rows, study=53):
-    verify([r["i"] for r in rows] == list(range(64)), "Missing paired searches")
+    methods(study)
+    verify([r.get("i") for r in rows] == list(range(64)), "Missing paired searches")
+    verify(all(len(r["outcomes"]) == 4 for r in rows), "Missing method")
     a = np.array([[scores(pairs) for pairs in r["outcomes"]] for r in rows])
     verify(a.shape == (64, 4), "Missing method")
     draws = np.random.default_rng(study).integers(64, size=(10000, 64))
