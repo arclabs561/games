@@ -43,3 +43,14 @@ def test_all_seven_replay():
     if (deps / "showdown/dist/sim") != SHOWDOWN_ROOT.resolve():
         pytest.skip("Requires paired setup")
     assert json.loads(json.dumps(example(Path(deps)))) == read("island")
+
+
+def test_plot_board_pairs_each_match_to_the_same_game():
+    from pokemon.frontier_examples import gallery
+
+    data = gallery()
+    assert (data["inputs"], data["hidden"], data["weights"]) == (43, 32, 1408)
+    assert len(data["search"]["rows"]) == 20
+    assert len(data["later"]["rows"]) == 320
+    assert sum(len(g["branches"]) for g in data["later"]["rows"]) == 12491
+    assert data["split"]["audit"]["agreements"] == 354

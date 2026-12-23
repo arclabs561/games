@@ -56,8 +56,33 @@ def example(deps):
 def gallery():
     models = read("p21-models")
     model = models[0]
+    search = read("p46")
+    later = read("p45")
+    openings = read("p44")
+    for i, row in enumerate(later["rows"]):
+        seed, game = divmod(i, 64)
+        control = openings["panels"][seed]["rows"][game]["repeats"][0][2]
+        if (row["seed"], row["game"], row["win"]) != (seed, game, control):
+            raise ValueError("Mismatched opening and later replay")
     return dict(
         **read("island"),
+        split=read("move-split"),
+        uncertainty=read("uncertainty"),
+        equilibrium=read("team-equilibrium"),
+        rounds=read("p47")["summary"]["rounds"],
+        cross=[
+            {
+                k: g[k]
+                for k in ("matrix", "ancestors", "teams", "duplicate_pairs", "replicated_cycles")
+            }
+            for g in read("p48")["generations"]
+        ],
+        search=dict(
+            summary=search["summary"],
+            rows=[{key: r[key] for key in ("teams", "generation", "seed")} for r in search["rows"]],
+        ),
+        openings=openings,
+        later=later,
         support=read("p42"),
         lead=read("p41")["summary"],
         lookahead=read("p19")["summary"],

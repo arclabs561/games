@@ -12,6 +12,7 @@ import matplotlib.style
 
 from pokemon import (
     dome_figures,
+    frontier_examples,
     gallery_login,
     move_gallery,
     national_review,
@@ -123,6 +124,7 @@ def prefix_digest(path, count):
 
 def portable_studies(root):
     return {
+        "decisions": frontier_examples.gallery(),
         "moves": move_gallery.gallery(root),
         "story": tower_story.story(),
         "audit": load(RESULTS / "scout-example.json"),
