@@ -8,6 +8,9 @@ For the chapter alone, `just chapter maps` writes desktop spreads and a phone
 edition to `dist/chapters`. Replace `maps` with another game’s catalog slug.
 For one paper, `just paper maps` rebuilds its print, phone and HTML editions.
 It also builds any required standalone figure. Use `just papers` for the whole catalog.
+For HTML alone, run `just paper-html pokemon`. Run `just paper-site` to build
+the catalog at `dist/papers/index.html` with links to the tracked PDF editions.
+Only `just publish-papers PATH` copies it to a registered private gallery.
 For the full mathematical paper on sorting a bookcase, read
 [the desktop PDF](../maps/maps.pdf) or [the phone PDF](../maps/maps-phone.pdf).
 

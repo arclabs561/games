@@ -44,7 +44,9 @@ def snapshot(base, receipt):
     }
     for name, expected in json.loads(receipt)["outputs"].items():
         if not re.fullmatch(
-            r"(?:plot-review/(?:history/)?|coverage/)[a-zA-Z0-9_-]+\.(?:html|png|json|md|csv)", name
+            r"(?:(?:plot-review/(?:history/)?|coverage/)[a-zA-Z0-9_-]+\.(?:html|png|json|md|csv)"
+            r"|plot-review/papers/[a-z0-9_-]+\.(?:pdf|html))",
+            name,
         ):
             raise ValueError("Unexpected publication path")
         path = base / name

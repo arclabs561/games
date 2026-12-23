@@ -56,6 +56,20 @@ paper slug:
 papers:
     uv run --no-project book/catalog.py papers
 
+# Build HTML alone for one catalog entry.
+[positional-arguments]
+paper-html slug:
+    uv run --no-project -m book.paper_site --slug "$1"
+
+# Build the offline HTML library with links to the repository's standalone PDFs.
+paper-site:
+    uv run --no-project -m book.paper_site
+
+# Publish the built library to a registered private Pokémon gallery.
+[positional-arguments]
+publish-papers folder: paper-site
+    uv run --locked -m pokemon.paper_publish "$1"
+
 # Build both books and check their saved pages against the individual papers.
 book: papers
     uv run --locked book/build.py

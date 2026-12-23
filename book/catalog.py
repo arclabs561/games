@@ -83,7 +83,7 @@ def validate(root: Path, rows: list[Study]) -> None:
         row.check_location(root)
 
 
-def rebuild(rows: list[Study], *, booklets: bool = True) -> None:
+def rebuild(rows: list[Study], *, booklets: bool = True, html_only: bool = False) -> None:
     # Build the standalone drawing first. The Hanabi paper may include it.
     def compile_one(doc: Path, flag: str) -> None:
         subprocess.run(
@@ -95,9 +95,9 @@ def rebuild(rows: list[Study], *, booklets: bool = True) -> None:
     if any(row.slug == "hanabi" for row in rows):
         compile_one(ROOT / "hanabi/figures/last-draw.typ", "--svg")
     for row in rows:
-        compile_one(source(ROOT, row.slug), "--all")
+        compile_one(source(ROOT, row.slug), "--html-only" if html_only else "--all")
     for booklet in ("puzzles", "notebooks") if booklets else ():
-        compile_one(ROOT / "docs" / (booklet + ".typ"), "--all")
+        compile_one(ROOT / "docs" / (booklet + ".typ"), "--html-only" if html_only else "--all")
 
 
 def check_examples(entries: list[Study]) -> None:

@@ -113,9 +113,17 @@ def main():
     ap.add_argument("--packages", type=pathlib.Path, default=cache / "typst-vendored")
     ap.add_argument("--cache", type=pathlib.Path, default=cache / "typst-packages-git")
     ap.add_argument("--png", action="store_true")
-    ap.add_argument("--all", action="store_true", help="also build the phone PDF and the HTML page")
+    editions = ap.add_mutually_exclusive_group()
+    editions.add_argument(
+        "--all", action="store_true", help="also build the phone PDF and the HTML page"
+    )
+    editions.add_argument(
+        "--html-only", action="store_true", help="build the HTML page without writing PDFs"
+    )
     ap.add_argument("--svg", action="store_true", help="render a single-page diagram as SVG only")
     a = ap.parse_args()
+    if a.html_only and (a.png or a.svg):
+        ap.error("--html-only cannot be combined with --png or --svg")
     if a.svg and (a.png or a.all):
         ap.error("--svg cannot be combined with --png or --all")
     a.packages.mkdir(parents=True, exist_ok=True)
@@ -124,17 +132,18 @@ def main():
     # system's, so that a PDF comes out byte for byte the same on every machine.
     fonts = [str(f) for f in [a.doc.parent / "fonts"] if f.is_dir()]
     pkgs = str(a.packages)
-    output = a.doc.with_suffix(".svg" if a.svg else ".pdf")
-    typst.compile(
-        str(a.doc),
-        output=str(output),
-        format="svg" if a.svg else "pdf",
-        package_path=pkgs,
-        font_paths=fonts,
-        ignore_system_fonts=True,
-        root=str(ROOT),
-    )
-    print(f"wrote {output}")
+    if not a.html_only:
+        output = a.doc.with_suffix(".svg" if a.svg else ".pdf")
+        typst.compile(
+            str(a.doc),
+            output=str(output),
+            format="svg" if a.svg else "pdf",
+            package_path=pkgs,
+            font_paths=fonts,
+            ignore_system_fonts=True,
+            root=str(ROOT),
+        )
+        print(f"wrote {output}")
     if a.png:
         pattern = str(a.doc.with_name(a.doc.stem + "-{p}.png"))
         typst.compile(
@@ -160,6 +169,7 @@ def main():
             ignore_system_fonts=True,
         )
         print(f"wrote {phone}")
+    if a.all or a.html_only:
         html = a.doc.with_suffix(".html")
         typst.compile(
             str(a.doc),
