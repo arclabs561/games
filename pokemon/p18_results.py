@@ -13,7 +13,9 @@ def combined():
         return json.loads((HERE / "results" / (tag + ".json")).read_bytes())
 
     data = load("p18")
-    data.update(flow=load("p18-flow"), oracle=load("p19"), tower=load("p20"))
+    data.update(
+        pairs=load("p18-pairs"), flow=load("p18-flow"), oracle=load("p19"), tower=load("p20")
+    )
     for i, (r, f, o) in enumerate(
         zip(data["runs"], data["flow"], data["oracle"]["runs"], strict=True)
     ):

@@ -6,8 +6,16 @@
 .stage{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:5px;align-items:center;font:700 13px/1.6 ui-monospace,monospace;text-align:center;margin:5px 0}.stage span{background:#e8ece6;color:#15363d}.stage span:after{content:"";display:block;width:var(--w);height:6px;background:#0a7865}.stage span:nth-last-child(-n+2):after{background:#6844a5}.boss{background:#ffe499;padding-block:4px}.stage b:first-child{text-align:left}#ancestry li{margin-bottom:9px}#ancestry li div{font:13px/1.5 ui-monospace,monospace;color:#6844a5}td,th{overflow-wrap:anywhere}#paths table,#opening table,#summary{table-layout:fixed}#paths th:first-child{width:32%}#opening th:first-child{width:38%}#summary th:first-child{width:31%}#summary th:last-child{width:30%}details details{padding:8px}nav{gap:12px}#build p{font-size:14px}
 .survival-card{border-top:1px solid var(--line);padding:14px 0;position:relative}.survival-card h3{margin:0;font-size:18px;line-height:1.35}.survival-card p{margin:5px 0;font-size:15px}.survival-card p:last-child{font-size:13px;color:#4c6268}.survival-bar{height:14px;background:#e3e9e2;margin:10px 0 5px}.survival-bar i{display:block;height:100%;background:var(--green)}.survival-card strong{display:block;text-align:right;font-size:15px}.survival-scale{display:flex;justify-content:space-between;font-size:13px;margin-top:14px;color:#4c6268}.controls label{max-width:100%}#ladder select{width:100%}#references>h3{margin:18px 0 7px;font-size:20px}
 .team-example{display:block;width:100%;text-align:left;background:#fffef5;border:1px solid var(--line);margin:10px 0;padding:12px}.team-example>small{display:block;color:#49636a;font-size:13px}.example-mons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;margin:6px 0}.example-mons img{width:72px;max-width:100%;image-rendering:pixelated;display:block;margin:auto}.example-mons b{font-size:14px;overflow-wrap:anywhere}.team-example p{font-size:14px}.team-example:hover{border-color:var(--green)}
+.outcome{padding:13px 0;border-bottom:1px solid var(--line)}
+.outcome h3{display:flex;justify-content:space-between;gap:5px;margin:0;font-size:17px}
+.outcome .survival-bar{height:10px;margin:6px 0}
+#comparison select{width:100%;font-size:16px;margin:4px 0}
+#comparison .tag{margin:0 0 8px}
+#example .roster{margin:4px 0 12px;text-align:center;font-weight:bold;font-size:14px}
+#example .roster>div{min-width:0;overflow-wrap:anywhere}#example .roster>div:first-child{background:#ffe692;border-radius:5px}
+#example .roster img{margin:auto}#pairs table{table-layout:fixed}#pairs th{font-size:13px}
 </style>
-<header><nav><a href="training.html">Live training</a><a href="learning.html">Learning</a><a href="national.html">National Dex</a><a href="#comparison">Fresh games</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
+<header><nav><a href="training.html">Live training</a><a href="learning.html">Learning</a><a href="national.html">National Dex</a><a href="#comparison">How teams evolve</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
 <main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1>The race to 70 wins</h1>
 <section id="ladder">
 <p class="note">This test compares team lineups using rule-based players. <a href="training.html#tower">See the same teams with the learned player.</a></p>
@@ -33,12 +41,32 @@
 <table id="tiers"></table><p>IVs rise with trainer ID. Trainers 0–99 use 3 per stat. IDs 100–219 step up from 6 to 21 in groups of 20. IDs 220–299 use 31. The fixed boss parties use their own IVs.</p>
 <p>Each attempt starts on a fresh symbol challenge. The team heals after wins and restores held items. We model original move PP, a 48-pixel opposing HP bar and selected trainer rules for switching, replacements and move scoring. We exclude record mixing and apprentices. The trainer scripts and random number generation still differ from the cartridge.</p></details>
 </section>
-<div class="tag">SEPARATE STUDY · FRESH WIN RATES</div><h2>Did evolution find stronger teams?</h2><p id="description" class="note"></p><p id="verdict" class="call"></p>
-<section id="comparison"><h2>Does structure beat simpler search?</h2>
-<div class="controls"><label>Player <select id="condition"></select></label></div>
-<p class="note" id="sample"></p><div class="legend"><span>← Comparator leads</span><span>Structured leads →</span></div>
-<div class="axis"><span>Seed</span><div class="scale" id="ticks"></div><span>Gap</span></div><div id="pairs"></div>
-<p class="note">Horizontal position shows structured win rate minus the named comparison in percentage points. Every row uses the same scale. Zero means equal observed wins. Switching the player comparison holds each team fixed.</p>
+<section id="comparison">
+<div class="tag">TEAM BUILDING · LEVEL 100 SINGLES</div>
+<h2>Does keeping good teams help?</h2>
+<p>Each run starts with the same 64 teams for all three methods. A generation means testing one batch of 64 teams. Each method gets eight generations per run and 51,200 selection battles across five runs.</p>
+<label>Who plays the battles?<br><select id="condition"></select></label>
+<p id="sample" class="note"></p><div id="totals"></div>
+<label>Compare two ways of building teams<br><select id="versus">
+<option value="simple-random">Simple evolution vs random search</option>
+<option value="structured-simple">Structured vs simple evolution</option>
+<option value="structured-random">Structured vs random search</option>
+</select></label>
+<p id="verdict" class="call" aria-live="polite"></p>
+<div id="pairs"></div>
+<details><summary>How were the teams tested?</summary><p id="description"></p>
+<p>In each generation, 64 teams play eight battles. The best 32 play eight more, then 16 play another 16, and the last eight play 32 more. Wins accumulate. An initial shuffle breaks ties. We keep the generation winner with the most wins out of 64, taking the earliest in a tie.</p>
+<p>The interval resamples the five paired runs and 256 shared encounters 10,000 times. Comparing simple evolution with random search using the same player is a follow-up analysis. The original study compared structured with simple evolution using each team’s chosen script.</p></details>
+</section>
+<section id="how"><h2>How did Gardevoir get the first slot?</h2>
+<p>The lead is the first Pokémon you send out. The search can swap two positions, then test the new order in battle. Here’s one actual lineage from the first run of structured evolution.</p>
+<div id="example"></div>
+<p class="note">Gold marks the opening Pokémon. These are changes along one family line. The opponents changed between generations, so we cannot say how much any single edit helped.</p>
+<details><summary>How structured evolution chooses its next 32 teams</summary>
+<p>Keep the best 16. Give the next 16 places to different species combinations when possible, filling any remaining seats by rank.</p>
+<p>Build 128 possible challengers. Some inherit a whole Pokémon from another team. Others swap positions, change a move, edit a battle rule or keep a promising pair together.</p>
+<p>A model trained on earlier results estimates how well each challenger might do. Select 20 by prediction with a small bonus for uncertainty, eight for variety and four at random. Those 32 face the 32 survivors in real simulations. Predictions never count as wins.</p>
+<p>The model looks at which species did well together. It can mistake the benefit of a strong teammate for synergy. All of these changes were tested together.</p></details>
 </section>
 <section><h2>How much variety survived?</h2><p class="note">A sighting counts once for coverage. Survivor diversity asks whether different teams remained available to breed. These measure different things.</p><p class="note">Median distinct species trios among 32 parents across five seeds, ignoring slot order. Random search carries no parents.</p><table id="variety"></table><div id="coverage" class="tiles"></div><div id="history"></div>
 <p class="note" id="searchNote"></p></section>
@@ -49,13 +77,11 @@
 <footer><a href="p18.json">Experiment data</a> · <a href="national.html">Frontier presets and player source</a></footer></main>
 <script type="application/json" id="data">__P18__</script>
 <script>
-const d=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id),node=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e},fmt=n=>Number(n).toLocaleString(),sign=n=>(n>0?"+":"")+n.toFixed(2),pct=n=>(n*100).toFixed(1)+"%";
+const d=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id),node=(t,s,cls)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;if(cls)e.className=cls;return e},fmt=n=>Number(n).toLocaleString(),sign=n=>(n>0?"+":"")+n.toFixed(2),pct=n=>(n*100).toFixed(1)+"%";
 
 const runs=d.runs||[],seeds=[...new Set(runs.map(r=>r.seed))],labels={structured:"Structured",simple:"Simple",random:"Random"};let slot=0;
-$("description").textContent="Separate search experiment · Lv. "+d.level+" · "+fmt(d.games)+" simulated battles · "+d.caps+" capped. Three searches share the same founders and battle budget.";
-const c=d.comparisons?.simple;
-$("verdict").textContent=c?"Fresh win rate, structured minus simple evolution · "+sign(c.difference*100)+" points. Five paired searches × 256 shared encounters. Resampling both gives a 95% interval of "+c.interval.map(v=>sign(v*100)).join(" to ")+" points."+(c.interval[0]<=0&&c.interval[1]>=0?" The interval allows either search to lead.":""):"Fresh results pending.";
-[["wins","Selected programs"],["base","Original player"],["blocks","Seven-game sweeps"],["base_blocks","Sweeps · original player"],["stress","Mined difficult cases"]].forEach(([k,l])=>$("condition").add(new Option(l,k)));
+$("description").textContent="Each finalist faced the same 256 new late-Tower encounters. A draw or a battle reaching the turn limit earned no win. This measures separate battles, not consecutive wins. The tournament above uses a later trainer simulation.";
+[["base","Same tactical player for every team"],["wins","Each team’s selected script"],["base_blocks","Seven straight wins · same player"],["blocks","Seven straight wins · selected script"],["stress","Difficult past opponents · selected script"]].forEach(([k,l])=>$("condition").add(new Option(l,k)));
 seeds.forEach((v,i)=>$("seed").add(new Option("Seed "+v,i)));
 const ladder=d.tower,refs=["Latios","Metagross"],methods=["random","simple","structured"];
 function tabRow(tbl,items,header=false){const tr=node("tr");items.forEach((v,i)=>tr.append(node(header||i===0?"th":"td",v)));tbl.append(tr)}
@@ -133,12 +159,41 @@ tabRow($("variety"),["Generation","Simple","Structured"],true);
  for(let g=0;g<8;g++)tabRow($("variety"),[g+1,...["simple","structured"].map(a=>runs.filter(r=>r.arm===a).map(r=>r.history[g].retained).sort((x,y)=>x-y)[2])]);
  function run(seed,arm){return runs.find(r=>r.seed===seed&&r.arm===arm)}
 function denom(){return ["blocks","base_blocks","stress"].includes($("condition").value)?32:256}
+const strategies={random:["Random search","Try 64 new teams every generation. No team carries over."],simple:["Simple evolution","Keep the best 32 and generate 32 challengers, mostly by changing or combining survivors."],structured:["Structured evolution","Keep a mix of strong and different teams. Use previous battles to shortlist promising challengers."]};
+const stages=d.flow.find(r=>r.arm==="structured"&&r.seed===1).lineage;
+for(const [idx,e] of stages.entries()){
+ const roster=node("div");roster.className="roster";
+ const last=stages[idx-1],added=e.team.find(n=>!last?.team.includes(n)),gone=last?.team.find(n=>!e.team.includes(n));
+ const change=!last?"Assemble a trio from earlier builds":e.op==="order"?"Move "+e.team[0]+" to the front":added?"Replace "+gone+" with "+added:"Refine a build, keeping the same trio";
+ $("example").append(node("b","Generation "+e.gen+" · "+change));
+ for(const n of e.team){const box=node("div"),im=new Image();im.alt="";im.src=d.images[n];box.append(im,node("span",n));roster.append(box)}
+ $("example").append(roster)
+}
 function chart(){
-const key=$("condition").value,n=denom(),rows=seeds.flatMap(seed=>["simple","random"].map(arm=>({seed,arm,gap:100*(run(seed,"structured")[key]-run(seed,arm)[key])/n}))),limit=Math.max(1,Math.ceil(Math.max(...rows.map(r=>Math.abs(r.gap)))));
-$("ticks").replaceChildren(node("span","−"+limit),node("span","0"),node("span","+"+limit));$("pairs").replaceChildren();
-for(const r of rows){const tr=node("div"),track=node("div"),bar=node("i");tr.className="result";track.className="track";bar.style.width=Math.abs(r.gap)/limit*50+"%";bar.style.left=50+Math.min(0,r.gap)/limit*50+"%";bar.style.background=r.gap<0?"var(--purple)":"var(--green)";track.append(bar);tr.append(node("span",r.seed+(r.arm==="simple"?" E":" R")),track,node("b",sign(r.gap)));$("pairs").append(tr)}
-$("sample").textContent="E compares structured with simple evolution. R compares structured with random search. "+n+" "+(key.includes("blocks")?"seven-game blocks":"battles")+" per result. "+(key==="stress"?"Cases were deliberately mined for weaknesses and are not fresh validation.":key.includes("blocks")?"Fresh late Tower blocks start after 49 wins.":"Fresh paired encounters.")+" Shared test cases recur across seeds.";
-inspect()}
+ const key=$("condition").value,n=denom(),size=n*seeds.length,unit=key.includes("blocks")?"seven-battle rounds":"battles";
+ const [a,b]=$("versus").value.split("-"),first=strategies[a][0],second=strategies[b][0],rates={};
+ $("sample").textContent=key==="stress"?"32 deliberately difficult past opponents per finalist. These are not fresh tests.":key.includes("blocks")?"32 late rounds per finalist. Only winning all seven battles counts.":"Five finalists per method × 256 shared new opponents. Bars show the percentage won, from 0 to 100%.";
+ $("totals").replaceChildren();
+ for(const arm of methods){
+   const wins=total(seeds.map(i=>run(i,arm)[key]));rates[arm]=wins;
+   const card=node("div"),title=node("h3"),rail=node("div"),fill=node("i");card.className="outcome";rail.className="survival-bar";
+   title.append(node("span",strategies[arm][0]),node("span",pct(wins/size)));fill.style.width=100*wins/size+"%";rail.append(fill);
+   card.append(title,rail,node("b",fmt(wins)+" of "+fmt(size)+" "+unit+" won"),node("p",strategies[arm][1],"note"));$("totals").append(card);
+ }
+ const gap=rates[a]-rates[b],rows=seeds.map(i=>[i,run(i,a)[key],run(i,b)[key]]);
+ const count=rows.filter(([_,x,y])=>x>y).length;
+ $("verdict").textContent=first+" won "+Math.abs(gap)+(gap<0?" fewer":" more")+" "+unit+" than "+second.toLowerCase()+". It won more in "+count+" of the five runs.";
+ const tbl=node("table");tabRow(tbl,["Run",labels[a],labels[b],"Extra wins"],true);
+ for(const [i,x,y] of rows)tabRow(tbl,[i,x,y,(x>y?"+":"")+(x-y)]);
+ const box=$("pairs");box.replaceChildren(node("p","Wins out of "+n+" "+unit+" per finalist"),tbl);
+ const record=d.pairs[key]?.[$("versus").value];
+ if(record){
+   box.append(node("p",first+" alone won "+record.extra+". "+second+" alone won "+record.lost+". They had the same win outcome in "+record.same+"."));
+   box.append(node("p","Win-rate difference · "+sign(record.difference*100)+" percentage points. Exploratory 95% interval · "+record.interval.map(v=>sign(v*100)).join(" to ")+" points.","note"))
+ }
+ inspect()
+}
+$("versus").onchange=chart;
 function inspect(){
 const seed=seeds[+$("seed").value],arm=$("arm").value,r=run(seed,arm);if(!r)return;detailData(r);
 $("roster").replaceChildren();r.team.forEach((m,i)=>{const b=node("button"),im=node("img");im.alt="";if(d.images?.[m.species])im.src=d.images[m.species];b.append(im,node("span",m.species));b.setAttribute("aria-pressed",i===slot);b.onclick=()=>{slot=i;inspect()};$("roster").append(b)});

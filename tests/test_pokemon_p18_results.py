@@ -29,3 +29,17 @@ def test_recording_edits_does_not_change_rng():
         assert breed(p, a) == breed(p, b, trace=trace)
         operations.add(trace["action"])
     assert operations == {"delete", "insert", "replace"}
+
+
+def test_matched_comparisons():
+    data = combined()
+    for condition, contrasts in data["pairs"].items():
+        for key, c in contrasts.items():
+            a, b = key.split("-")
+
+            def wins(arm, condition=condition):
+                return [r[condition] for r in data["runs"] if r["arm"] == arm]
+
+            assert c["games"] == c["extra"] + c["lost"] + c["same"] == 1280
+            assert c["extra"] - c["lost"] == sum(wins(a)) - sum(wins(b))
+            assert c["paired"] == [(x - y) / 256 for x, y in zip(wins(a), wins(b), strict=True)]
