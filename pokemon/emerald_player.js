@@ -307,6 +307,7 @@ function suggest(side, style = "tactical") {
     })
     .sort((a, b) => b.value - a.value);
   if (
+    !me.trapped &&
     !req.active[0].trapped &&
     !req.active[0].maybeTrapped &&
     risk >= switchRisk * me.hp &&

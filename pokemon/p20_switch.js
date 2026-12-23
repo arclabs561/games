@@ -46,7 +46,7 @@ function chooseSwitch(side, rng) {
   };
   if(req.forceSwitch?.some(Boolean)) return replacement();
   if(!req.active?.[0])return null;
-  if(req.active[0].trapped||req.active[0].maybeTrapped||me.volatiles.ingrain||
+  if(me.trapped||req.active[0].trapped||req.active[0].maybeTrapped||me.volatiles.ingrain||
     foe.ability==="shadowtag"||foe.ability==="arenatrap"||
     (foe.ability==="magnetpull"&&types(me).includes("Steel")))return null;
   if(me.volatiles.perishsong?.duration===1)return replacement();

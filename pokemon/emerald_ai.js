@@ -87,7 +87,7 @@ function choose(side, rng, trainerId) {
     .map((m, i) => [dex.moves.get(m.id), i, m])
     .filter(([, , m]) => !m.disabled && m.pp !== 0);
   if (!moves.length) return "move 1"; // Showdown exposes Struggle as the legal request.
-  if (!active.trapped && bench.length) {
+  if (!active.trapped && !me.trapped && bench.length) {
     const perish = me.volatiles?.perishsong?.duration === 1;
     const cure =
       me.status === "slp" &&
