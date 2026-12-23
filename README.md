@@ -99,7 +99,7 @@ The [shared Erase page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0b
 The repository is a [uv](https://docs.astral.sh/uv/) project and needs Python 3.12 or later.
 
 ```bash
-uv sync --all-groups --no-group codenames-gpu --no-group hanabi-jax   # every game's packages, plus pytest, ruff and ty (the two groups left out are CUDA builds, for GPU jobs)
+uv sync --locked --all-groups --no-group codenames-gpu --no-group hanabi-jax   # every game's packages, plus pytest, ruff and ty (the two groups left out are CUDA builds, for GPU jobs)
 uv run pytest
 uv run ruff check
 TY_UV=scripts uv run ty check    # also checks each Erase script in its own environment
@@ -110,6 +110,11 @@ just ci                          # lint, formatting, types, tests and notebook r
 
 For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
 
+For HTML papers, `just paper-html pokemon` builds one paper. `just paper-site`
+builds the full library at `dist/papers/index.html`, including links to the
+tracked phone and print PDFs. The [book guide](book/README.md) describes the
+shared catalog and edition commands.
+
 To compare revisions at phone and desktop sizes, [review the rendered pages](docs/review.md). The reviewer saves the strongest version it has seen for each reader task.
 
 ### Replay the original records
@@ -118,7 +123,16 @@ The FreeCell and Hanabi checks need records outside a checkout of main. The ordi
 
 Fetch the [three FreeCell compute commits](freecell/README.md#data) or point `FREECELL_SURVEY_REPO` at a clone that has them. Follow the [Hanabi download instructions](hanabi/results/matched.md#reproduce) or set `AH2AC2` to the folder holding the four files. The defaults are this checkout and `data/ah2ac2`.
 
+The [Pokémon replay guide](pokemon/README.md#replay-an-emerald-battle-from-a-checkout)
+uses `just frontier-setup DEPS` to fetch and build pinned external dependencies,
+then `just frontier-check DEPS` to replay recorded battles and run the tests.
+It also explains which checks need separate historical archives.
+
 ### Run a study
+
+The [experiment index](experiments/README.md) links plans and results across
+games. For Pokémon, the [Frontier study index](pokemon/results/frontier-studies.md)
+tracks the later team, player and tournament experiments.
 
 Each game except Erase is a Python package. Run a module from the repository root:
 
