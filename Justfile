@@ -135,6 +135,11 @@ review-relevance +args:
 frontier-setup deps:
     uv run --locked --group pokemon python -m pokemon.frontier_setup "$1"
 
+# Serve the local level-50 Tower against the pinned trainer scripts.
+[positional-arguments]
+frontier-play deps:
+    uv run --locked --group pokemon python -m pokemon.tower_play --deps "$1" --port 17435
+
 # Verify the recorded battles and run the integration tests against those sources.
 [positional-arguments]
 frontier-check deps:
