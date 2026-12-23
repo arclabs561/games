@@ -312,6 +312,38 @@ Check the subtraction. Both orders get credit for the #both shared successes. On
 
 The search actually selected for average streak length. Five runs tried changing members, moves, training, items and order. We chose the challenger before playing the #dr.len() test pairs. Latios first averaged #calc.round(tries.primary.difference,digits:1) extra wins before a loss, with a 95% interval from #calc.round(tries.primary.interval.first(),digits:1) to #calc.round(tries.primary.interval.last(),digits:1) from resampling whole pairs. Only the order changed in this comparison. A player who remembers Anabel's moves might switch immediately and get a different answer.
 
+== Can the best team lose every time?
+
+#let cross = json("results/p48.json").generations.at(2)
+#let cert = json("results/team-equilibrium.json").at(2)
+#let cycle = (2, 11, 12)
+#assert(cert.corrected_cycles.contains(cycle))
+#assert(cert.leader == cycle.first() and cert.minimum == "1/2")
+#let trio(i) = cross.teams.at(i).team.map(m => m.species).join(", ")
+#for i in range(3) {
+  assert(cross.matrix.at(cycle.at(i)).at(cycle.at(calc.rem(i+1,3))) == 1)
+}
+
+Try picking one of these three teams. Someone who sees your choice gets to pick a different one.
+
+#figure(table(
+  columns: (auto,1fr), inset: 4pt, align:(left,left),
+  table.hline(),table.header([Team],[Lead and reserves]),table.hline(),
+  [A],[#trio(2)], [B],[#trio(11)], [C],[#trio(12)],table.hline(),
+), caption:[A beat B, B beat C and C beat A. Each arrow represents 32 wins in 32 games. We found this loop after playing the tournament.])
+
+Team A earned #calc.round(100 * cert.average,digits:1)% of the available points against the other 14 entries. That was the highest average. Yet C beat A every time. No single number can put A above B, B above C and C above A. This is called *nontransitivity*.
+
+These are level-100 Generation III singles under a fixed greedy player. We sampled sets from Showdown, gave them imperfect stats and required distinct species and held items. For each of five searches we kept the first random team, the best of 32 random trials and the winner of an equal-budget evolutionary search. These teams need not be obtainable on one Emerald save.
+
+For each pair we swapped sides on 16 random seeds. Of #cert.raw_cycles.len() majority loops in this generation, #cert.corrected_cycles.len() passed a stricter check. Each edge needed a two-sided sign test on the paired seeds, omitting tied seeds. We applied Holm's correction at 5% across 420 matchups in four generations. This exploratory check assumes independent seeds and equally likely directions under the null. The teams, opponents and player still limit the conclusion.
+
+Return to the type-chart game. Replace each type with a trio, and put its share of points against each opponent in the table. A draw earns half. For a random choice of team with probabilities $p_i$, the score against column $j$ is $sum_i p_i M_(i j)$. Can we make every column pay at least half?
+
+Yes, for this measured table. The same solver used for types found a distribution on #cert.weights.filter(x => x != "0").len() of the 15 entries. We checked every column with exact fractions. Since opposite entries sum to one, an opponent using the same distribution also holds us to half. The guarantee requires choosing in secret. It applies to the recorded scores, and a new opponent or a different player can break it.
+
+A different question asks whether the final team lost to its own starting team. Across all four generations none of the 20 finalists lost a majority to that particular opponent. Testing only those pairs would have missed the loop.
+
 = What to take to a team builder
 
 A cover answers whether a weakness can be reached. It does not answer whether the attacker survives, moves first, can enter safely or has room for the necessary move. A defense sum answers an average under specified attacks. It does not identify the attacks a real opponent will choose. An equilibrium protects against the modeled opponent pool and payoff, not against omitted teams or different battle policies.
@@ -332,4 +364,6 @@ Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectiv
 
 The Tower example uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
 
-The team search uses the double-oracle approach of McMahan, Gordon and Blum, “Planning in the presence of cost functions controlled by an adversary,” ICML 2003. #link("https://github.com/smogon/pokemon-showdown")[Pokémon Showdown] supplies the battle simulator. #link("https://github.com/PokeAPI/pokeapi")[PokeAPI] supplies recorded facts about typings, stats and moves. #link("https://www.smogon.com/stats/")[Smogon usage statistics] describe team inclusion rather than attacks received. The repository's data note distinguishes code licenses from the permissions for the underlying data.
+The three-team loop uses the P46 selections and P48 crossplay. The file `results/team-equilibrium.json` contains the exact weights and the multiple-comparison check. Rebuild it with `python -m pokemon.team_equilibrium`.
+
+The earlier six-member team search uses the double-oracle approach of McMahan, Gordon and Blum, “Planning in the presence of cost functions controlled by an adversary,” ICML 2003. #link("https://github.com/smogon/pokemon-showdown")[Pokémon Showdown] supplies the battle simulator. #link("https://github.com/PokeAPI/pokeapi")[PokeAPI] supplies recorded facts about typings, stats and moves. #link("https://www.smogon.com/stats/")[Smogon usage statistics] describe team inclusion rather than attacks received. The repository's data note distinguishes code licenses from the permissions for the underlying data.
