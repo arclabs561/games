@@ -14,3 +14,21 @@ def test_two_edit_ring():
             assert {k: v for k, v in before.items() if k != "nature"} == {
                 k: v for k, v in after.items() if k != "nature"
             }
+
+
+def test_interaction_uses_schedule_pairs():
+    from pokemon.p29 import interactions
+
+    originals = [dict(base=i, team=[i], lengths=[10, 20]) for i in range(6)]
+    single = dict(
+        rows=originals
+        + [
+            dict(base=0, slot=0, nature="Bold", lengths=[11, 22]),
+            dict(base=0, slot=1, nature="Timid", lengths=[12, 24]),
+        ]
+    )
+    row = dict(base=0, team=[7], edits=[[0, "Bold"], [1, "Timid"]], lengths=[14, 25])
+    result = interactions(originals + [row], single)[0]
+    assert result["interactionPaths"] == [1, -1]
+    assert result["interaction"] == 0
+    assert result["difference"] == 4.5
