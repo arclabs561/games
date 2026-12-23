@@ -23,6 +23,21 @@ def test_typed_editions_and_mirror(tmp_path):
     package(stage, site, entries)
     assert {p.name for p in site.iterdir()} == set(paths(entries))
     assert 'href="pokemon-phone.pdf"' in (site / "pokemon.html").read_text()
+    from html import escape
+
+    index = (site / "index.html").read_text()
+    for row in entries:
+        assert escape(row.condition) in index
+    # A corrupt final edition must leave the entire previous reader intact.
+    previous = {p.name: p.read_bytes() for p in site.iterdir()}
+    last = source(stage, entries[-1].slug)
+    last.with_suffix(".pdf").write_bytes(b"corrupt")
+    source(stage, entries[0].slug).with_suffix(".html").write_text(
+        "<html><head></head><body>changed first paper</body></html>"
+    )
+    with pytest.raises(ValueError, match="Unexpected edition"):
+        package(stage, site, entries)
+    assert {p.name: p.read_bytes() for p in site.iterdir()} == previous
     base = tmp_path.resolve() / "base"
     out = base / "plot-review"
     out.mkdir(parents=True)

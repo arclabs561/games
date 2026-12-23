@@ -31,7 +31,7 @@ def pdf_links(slug: str) -> str:
 
 
 def package(root: Path, dest: Path, rows: list[Study]) -> None:
-    dest.mkdir(parents=True, exist_ok=True)
+    payloads = {}
     articles = []
     for r in rows:
         doc = source(root, r.slug)
@@ -40,22 +40,26 @@ def package(root: Path, dest: Path, rows: list[Study]) -> None:
             raise ValueError(f"Unexpected Typst HTML for {r.slug}")
         nav = f'<nav class="editions" aria-label="Paper editions"><a href="index.html">All games</a>{pdf_links(r.slug)}</nav>'
         html = html.replace("</head>", NAV + "</head>", 1).replace("<body>", "<body>" + nav, 1)
-        (dest / f"{r.slug}.html").write_text(html)
+        payloads[f"{r.slug}.html"] = html.encode()
         for suffix in ("-phone.pdf", ".pdf"):
             data = doc.with_name(r.slug + suffix).read_bytes()
             if not data.startswith(b"%PDF-"):
                 raise ValueError(f"Unexpected edition for {r.slug}")
-            (dest / (r.slug + suffix)).write_bytes(data)
+            payloads[r.slug + suffix] = data
         articles.append(
-            f'<article><h2><a href="{r.slug}.html">{escape(r.name)}</a> · {escape(r.topic)}</h2><p>{escape(r.claim)}</p><nav>{pdf_links(r.slug)}</nav></article>'
+            f'<article><h2><a href="{r.slug}.html">{escape(r.name)}</a> · {escape(r.topic)}</h2><p>{escape(r.condition)}</p><p>{escape(r.claim)}</p><nav>{pdf_links(r.slug)}</nav></article>'
         )
-    (dest / "index.html").write_text(
+    payloads["index.html"] = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Games · Papers</title>'
         + STYLE
         + "</head><body><main><h1>Games</h1><p>Choose a game to read its paper in your browser. Each paper also has a narrow phone edition and a print edition.</p>"
         + "".join(articles)
         + "</main></body></html>"
-    )
+    ).encode()
+    # Validate the complete input set before replacing an existing reader.
+    dest.mkdir(parents=True, exist_ok=True)
+    for name, data in payloads.items():
+        (dest / name).write_bytes(data)
 
 
 if __name__ == "__main__":
