@@ -4,7 +4,7 @@ from collections import Counter
 
 
 def _paths(sources, species, seen=()):
-    if species in seen:
+    if species in seen or species not in sources:
         return []
     parents = [
         (s, method, param)
