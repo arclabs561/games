@@ -28,7 +28,7 @@ def split(root, sim):
 const {Dex}=require(process.argv[1]);
 const ids=JSON.parse(process.argv[2]);
 const row=(d,m)=>({id:m.id,num:m.num,type:m.type,category:m.category,generation:m.gen});
-console.log(JSON.stringify({all:Dex.mod('gen3').moves.all().filter(m=>m.num>0&&m.num<=354&&(!m.id.startsWith('hiddenpower')||m.id==='hiddenpower')).map(m=>row(null,m)), examples:ids.map(name=>({name,generations:[1,2,3,4].map(g=>{const d=Dex.mod('gen'+g),m=d.moves.get(name);return {generation:g,available:m.exists&&m.gen<=g,type:m.gen<=g?m.type:null,category:m.gen<=g?m.category:null}})}))}));
+console.log(JSON.stringify({all:Dex.mod('gen3').moves.all().filter(m=>m.num>0&&m.num<=354&&(!m.id.startsWith('hiddenpower')||m.id==='hiddenpower')).map(m=>row(null,Dex.mod('gen3').moves.get(m.id))), examples:ids.map(name=>({name,generations:[1,2,3,4].map(g=>{const d=Dex.mod('gen'+g),m=d.moves.get(name);return {generation:g,available:m.exists&&m.gen<=g,type:m.gen<=g?m.type:null,category:m.gen<=g?m.category:null}})}))}));
 """
     data = json.loads(
         subprocess.check_output(["node", "-e", code, str(sim), json.dumps(EXAMPLES)], text=True)
