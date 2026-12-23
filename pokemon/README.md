@@ -257,6 +257,12 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### Does winning in practice predict wins against new opponents?
+
+Open `dist/optimizer.html` to inspect every finalist in [P53 and P54](results/p53.md).
+Neither changing how we replace a Pokémon nor rotating practice opponents
+gave a clear gain against fresh teams.
+
 ### How stable are those teams?
 
 Open `dist/challengers.html` to see the [256 paired searches](results/p49.md).

@@ -192,14 +192,15 @@ def run(deps, out, study=53):
     start = time.monotonic()
     out.mkdir()
     _, sim, compiled = verified_inputs(deps)
+    files = {
+        name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+        for name in ["p53.py", "p49.js", "p49.py", "p46.js", "generation_policy.js"]
+    }
     source = dict(
         study=study,
         revision=revision(HERE),
         compiled=compiled,
-        files={
-            name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-            for name in ["p53.py", "p49.js", "p49.py", "p46.js", "generation_policy.js"]
-        },
+        files=files,
     )
     atomic(out / "manifest.json", source)
     try:
@@ -239,7 +240,7 @@ def run(deps, out, study=53):
 
                 list(executor.map(batch, range(14)))
                 guard.check()
-        for name, digest in source["files"].items():
+        for name, digest in files.items():
             if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
                 raise ValueError(f"Source changed during run: {name}")
         atomic(out / "status.json", dict(phase="complete", seconds=time.monotonic() - start))

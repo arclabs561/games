@@ -5,7 +5,6 @@ from pathlib import Path
 
 from pokemon.p53 import run
 
-
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--deps", type=Path, required=True)

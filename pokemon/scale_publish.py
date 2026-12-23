@@ -129,6 +129,7 @@ def portable_studies(root):
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
+        "optimizer": dict(first=load(RESULTS / "p53.json"), second=load(RESULTS / "p54.json")),
         "decisions": frontier_examples.gallery(),
         "moves": move_gallery.gallery(root),
         "story": tower_story.story(),

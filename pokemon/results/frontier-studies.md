@@ -21,6 +21,8 @@ and [P45](p45.md) for later decisions. [P43](p43.md) prompted a corrected
 [P50](p50.md) compares time averages with independent paths.
 [P51](p51.md) changes one team member at a time and [P52](p52.md)
 checks whether changing reserve order can break the loop.
+[P53 and P54](p53.md) test replacement rules and practice schedules
+against new opponents.
 
 ## Earlier studies
 

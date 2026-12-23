@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who should a team practice against?</title>
+<style>
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133639;--muted:#476062;--line:#9ab7ac;--a:#067461;--b:#65439b;--wash:#e2ece4}
+@media(prefers-color-scheme:dark){:root{--paper:#102829;--ink:#fffbea;--muted:#b9d2cf;--line:#638681;--a:#6ce5c1;--b:#ceb2ff;--wash:#274345}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui}main,nav{max-width:740px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68;color:white}nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4em}a{color:var(--a)}nav a{color:#fff2b8}b,small,nav,summary,label{font-weight:750}h1,h2{line-height:1.08;letter-spacing:-.035em;text-wrap:balance;margin:.45em 0}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.5rem}p{margin:.7em 0}section,footer{border-top:2px solid var(--line);margin-top:1.4rem;padding-top:1rem}small{color:var(--muted);font:700 .86rem/1.35 ui-monospace,monospace}summary{cursor:pointer;color:var(--a)}.bars{margin:.6em 0 1em}.bar{display:grid;grid-template-columns:5em 1fr 4em;gap:.4em;align-items:center;font-size:.94em;font-variant-numeric:tabular-nums}.bar strong{text-align:right}.track{background:var(--wash)}.track i{display:block;height:13px;background:var(--a)}.bar:first-child i{background:var(--b)}.read{padding:.65em .85em;border-left:5px solid #e8b735;background:var(--wash)}select,button{color:inherit;background:var(--paper);padding:.6em .4em;font:inherit;border:1px solid var(--line);border-radius:5px;min-height:44px;max-width:100%}button{cursor:pointer}#study{width:100%;margin:.4em 0}.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3em}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);text-align:center;color:#133943}.party div{min-width:0}.party img{display:block;margin:auto;width:min(95%,112px);aspect-ratio:1;object-fit:cover;object-position:top;image-rendering:pixelated}.party b{display:block;background:#f7f2d9;font-size:clamp(.71rem,3.55vw,1rem);padding:.3rem 0}.card{border:3px solid #153841;border-radius:9px;overflow:hidden;margin:.8em 0}.cap{background:#153841;color:white;padding:.4em .6em;display:flex;justify-content:space-between;gap:.4em;font-size:.93em}.cap strong{color:#ffe488}.card details{padding:.5em;font-size:.9em}footer{font-size:.92em;color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:.6em auto;max-width:420px}#grid button{font:700 .92em monospace;padding:0;min-height:36px;border-radius:3px;color:white}#grid [aria-pressed=true]{outline:3px solid #e7ac1a;outline-offset:1px}#tip{font-size:.93em;background:var(--wash);padding:.7em;min-height:7em}
+</style>
+<header><nav><a href="decisions.html">← Field guide</a> TEAM EXPERIMENTS</nav></header>
+<main>
+<small>GEN III · LEVEL 100 · THREE PER SIDE</small>
+<h1>Who should a team practice against?</h1>
+<p>Imagine picking a trio after watching it beat the same six teams all afternoon. How well would it do against strangers?</p>
+<div id="compare"></div>
+<details><summary>How did a trio earn its place?</summary>
+<p>Each run starts with six random trios drawn from 48 Pokémon builds. Each trio battles six opposing trios twice, switching sides. The two highest scorers stay. Each gets two copies with one Pokémon replaced. After eight rounds we take the highest scorer in the last round.</p>
+<p>We repeat this 64 times. Within each run the methods share the starting teams, first opponents and battle seeds. We freeze the finalists before drawing 64 test trios per run. Every finalist plays all 64 twice. A win earns one point, a draw or timeout half, a loss zero.</p>
+<p>Pokémon Showdown resolves the battles. The same fixed program chooses actions on each side. Only the team selection changes. The generated sets have random IVs. These are simulated singles, with no Tower streak or acquisition rules.</p></details>
+<section><small>02 / EDITING THE TEAM · P53</small><h2>Can a loss suggest a better replacement?</h2>
+<p>The baseline swaps a random member for a random eligible Pokémon. We tried borrowing from a trio that did better against a difficult opponent. We also tried changing positions that had paid off in earlier rounds more often.</p>
+<div id="edits"></div></section>
+<section><small>03 / THE ACTUAL FINALISTS</small><h2>Which Pokémon made the cut?</h2>
+<label for="study">Compare four ways to pick a team</label>
+<select id="study"><option value="second">P54 · Change practice opponents</option><option value="first">P53 · Change how we swap Pokémon</option></select>
+<p id="key"></p><div id="grid"></div><p id="tip" role="status"></p>
+<div class="controls"><button id="prev" aria-label="Previous run">◀</button><label>Run <select id="run"></select> of 64</label><button id="next" aria-label="Next run">▶</button></div>
+<p>Left to right, the first Pokémon enters battle and the other two wait in reserve. Each score covers 128 test battles against the same opponents in this run.</p>
+<div id="cards" aria-live="polite"></div></section>
+<footer>Each interval covers the middle 95% of 10,000 estimates obtained by resampling whole runs with the methods kept together. A range spanning zero leaves the direction uncertain. <a href="optimizer.json">Download all outcomes and team builds</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent);
+const pct=x=>(x*100).toFixed(1)+'%', signed=x=>(x>0?'+':'')+(x*100).toFixed(2).replace('-','−');
+function bars(study,j,label){
+ const practice=study.rows.reduce((sum,r)=>sum+r.diagnostics[j].training[7],0)/64;
+ return '<b>'+label+'</b><div class="bars">'+[['Practice',practice],['Test',study.summary.methods[j].mean]].map(([name,x])=>'<div class="bar">'+name+'<div class="track"><i style="width:'+100*x+'%"></i></div><strong>'+pct(x)+'</strong></div>').join('')+'</div>'
+}
+function result(s,j,title){
+ const a=s.summary.changes[j];
+ return '<p class="read"><b>'+title+' '+signed(a.mean)+' percentage points</b> on the test. The 95% interval runs from '+signed(a.interval[0])+' to '+signed(a.interval[1])+' points.</p><p>Across 64 runs the change helped in '+a.better+', hurt in '+a.worse+' and tied in '+a.tied+'.</p>'
+}
+$('compare').innerHTML='<small>01 / PRACTICE SCHEDULE · P54</small><p>We changed who the teams faced during practice. In each run we picked one finalist per schedule. Bars show the average share of points earned, from 0 to 100%.</p>'+bars(d.second,0,'Face the same six trios every round')+bars(d.second,1,'Redraw six trios each round')+result(d.second,1,'Redrawing opponents changed the score by')+'<p>Practice shows the 12 battles that decided the winner in the last round. Test shows 128 battles against newly drawn teams. A lucky practice round can earn a team first place. Only the test scores tell us how the two schedules compare on new matchups.</p>';
+const total=k=>d.first.rows.reduce((n,r)=>n+r.diagnostics[3][k],0);
+$('edits').innerHTML=bars(d.first,0,'Random replacement')+bars(d.first,3,'Borrow Pokémon and adapt position choices')+result(d.first,3,'Combining the two ideas changed the score by')+'<p>We found an eligible Pokémon to borrow on '+total('used')+' of '+total('attempts')+' attempts. The rest fell back to random replacement. All teams here practiced against the same six opponents within a run.</p>';
+for(let i=1;i<=64;i++)$('run').add(new Option(i,i-1));
+function drawGrid(){
+ const first=$('study').value==='first', j=first?3:1;
+ const names=first?['Random','Both edits']:['Fixed','Redraw'];
+ $('key').textContent='Each square is one run, in order from 1 to 64. A plus means '+names[1]+' scored higher than '+names[0]+'. A minus means it scored lower. An equals sign means a tie. Tap a square to compare the trios.';
+ $('grid').replaceChildren();
+ for(const row of d[$('study').value].rows){
+  const score=k=>Array.from(row.outcomes[k].join('')).reduce((n,x)=>n+({W:1,L:0,D:.5,C:.5})[x],0);
+  const diff=score(j)-score(0), b=document.createElement('button');
+  b.style.background=diff>0?'#067461':diff<0?'#65439b':'#526467';
+  b.textContent=diff>0?'+':diff<0?'−':'=';
+  b.title=['Run '+(row.i+1),...[0,j].map((k,n)=>names[n]+' '+score(k)+'/128 · '+row.teams[k].map(m=>m.species).join(', '))].join('\n');
+  b.setAttribute('aria-label',b.title);
+  b.onfocus=b.onmouseenter=()=>{$('tip').innerText=b.title};
+  b.onblur=b.onmouseleave=()=>{$('tip').innerText=$('grid').children[$('run').selectedIndex].title};
+  b.onclick=()=>{$('run').selectedIndex=row.i;display()};
+  $('grid').append(b);
+ }
+}
+function display(){
+ for(const b of $('grid').children)b.setAttribute('aria-pressed',String(b===$('grid').children[$('run').selectedIndex]));
+ $('tip').innerText=$('grid').children[$('run').selectedIndex].title;
+ const key=$('study').value,row=d[key].rows[$('run').selectedIndex], labels=key==='second'?['Random · fixed','Random · redraw','Both edits · fixed','Both edits · redraw']:['Random','Borrow only','Adapt positions only','Both edits'];
+ $('cards').innerHTML=row.teams.map((t,j)=>{
+ const games=row.outcomes[j].join(''),count=x=>games.split(x).length-1,score=count('W')+(count('D')+count('C'))/2;
+ return '<div class="card"><div class="cap"><b>'+labels[j]+'</b><strong>'+score+' / 128</strong></div><div class="party">'+t.map(m=>'<div><img alt="" src="'+d.images[m.species]+'"><b>'+m.species+'</b></div>').join('')+'</div><details><summary>Moves and results</summary><p>'+count('W')+' wins · '+count('D')+' draws · '+count('L')+' losses · '+count('C')+' timeouts</p>'+t.map(m=>'<p><b>'+m.species+'</b> · '+(m.item||'No item')+'<br>'+m.moves.join(' / ')+'</p>').join('')+'</details></div>'
+ }).join('')
+}
+$('run').onchange=display;
+$('study').onchange=()=>{drawGrid();display()};
+drawGrid();
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('run').selectedIndex=($('run').selectedIndex+step+64)%64;display()};
+display()
+</script></html>
