@@ -5,15 +5,15 @@
 </style>
 <header><nav><a href="p18.html">Singles</a><a href="#forecast">Forecasts</a><a href="#all">All builds</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">EMERALD · LEVEL 100</div><h1>How much can a team change?</h1>
-<p>Keep the same three Pokémon in order. Change a nature or replace a move. How often does the streak stay about the same?</p>
-<section><label>Original team<select id="team"></select></label><div class="roster" id="party"></div>
+<p>Take one of six fixed level-100 trios. Keep its species, order, abilities, held items, IVs and EVs. Change one nature, one move, or two natures, and replay the original trainer sequences. We ask whether the average number of wins before losing changes much.</p>
+<p>For example, if the original averages 35 wins, a tolerance of two counts edited teams averaging 33 through 37 as similar. A large improvement falls outside that band too. The handwritten battle player stays fixed. Each build gets eight paired attempts, so small differences remain uncertain.</p><section><label>Original team<select id="team"></select></label><div class="roster" id="party"></div>
 <label>Count as similar when the average changes by at most<select id="eps"><option value="0">0 wins</option><option value="1">1 win</option><option selected value="2">2 wins</option><option value="3">3 wins</option><option value="5">5 wins</option></select></label>
 <p id="original"></p><p class="note">Eight shared attempts per build. Bars show the percentage of edits within your tolerance, from 0 to 100%. Choose a row to see the edits.</p><div id="rings"></div>
 <p id="overall" class="note"></p></section>
 <section id="changes"><h2>Which edit mattered?</h2><label>Compare<select id="type"><option>One nature</option><option>One move</option><option>Two natures</option></select></label>
 <label>Exact change<select id="change"></select></label>
 <p class="answer" id="effect"></p><p id="range"></p><div id="paths"></div>
-<p class="note">Each row is one trainer schedule. Losing ends an attempt. The edited team takes the original’s place against the same five other teams. Equal scores share a rank.</p></section>
+<p class="note">Each row compares the original and edit on one trainer sequence. The first loss ends an attempt. The displayed rank compares their eight-attempt average with the other five fixed lineups. Those five are comparison entries, not their battle opponents. The edited team replaces its original in that ranking. Equal averages share a rank.</p></section>
 <section id="forecast"><h2>Can the original team predict an edit’s score?</h2>
 <p>We picked 24 nature changes and 24 move changes before running 32 new trainer schedules. Each number below measures how far forecasts missed the new average streak, in wins. Smaller is better.</p>
 <table id="errors"></table><p id="learned" class="answer"></p>

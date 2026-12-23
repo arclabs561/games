@@ -6,9 +6,9 @@
 <header><nav><a href="next.html">Team selection</a><a href="#similar">Learned matches</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDIES 32 &amp; 33</div>
 <h1>One change or several?</h1>
-<p>Take a winning team. You could replace one move, swap the lead or take a bigger chance and change three things at once. Which approach finds teams that last longer?</p>
-<section><h2 id="verdict"></h2><p class="answer" id="gap"></p><table id="totals"></table>
-<p class="note">Average wins before losing on 48 fresh schedules. Each method chose 20 finalists. Silver means beating 35 trainers in a row. The previous favorite played just 48 attempts.</p>
+<p>Suppose a trio already wins several Tower battles. Would changing one part at a time improve it more reliably than changing several parts together? Here a team includes the three species in order and each Pokémon’s moves, ability, item, nature, IVs and EVs. The lead is the Pokémon sent out first.</p>
+<p>We compare three ways to propose the next team. <b>Single</b> changes one part. <b>Mixed</b> randomly changes one, two or three. <b>Guided</b> proposes mixed changes, then a prediction model chooses which to simulate. All use the same battle-playing program and the same number of practice battles. Each method starts over independently twenty times and returns one finalist per run.</p><section><h2 id="verdict"></h2><p class="answer" id="gap"></p><table id="totals"></table>
+<p class="note">Mean wins is the number of trainer teams defeated before the first non-win, averaged over 48 fresh attempts for each of 20 finalists. Thus each method has 960 attempts. Silver counts attempts reaching 35 wins. The previous favorite is one fixed team with 48 attempts, so it has a different denominator.</p>
 <details><summary>What stayed the same?</summary>
 <p>Each run started with Latios / Tyranitar / Dragonite and three earlier finalists. For each batch we randomly chose one of the four strongest teams so far. We made eight new builds and played four of them.</p>
 <p>Single changes and mixed changes use the first four legal draws. Mixed draws choose one, two or three edits uniformly. Guided draws use the graph model to choose four of eight mixed proposals. The model considers the predicted streak and uncertainty.</p>
@@ -18,7 +18,7 @@
 <table id="check"></table><p id="fresh" class="answer"></p>
 <p>The original Tyranitar had Earthquake. The next version used Brick Break. The last also moved training from Special Attack to HP, with 252 HP, 252 Attack and 4 Special Defense EVs. Latios and Dragonite stayed the same.</p></section>
 <section><h2>How far can we move from a winning team?</h2>
-<p>One edit is one step away from the parent. Choose which changes to count. The bars show the percentage staying within two average wins on the two initial attempts.</p>
+<p>The parent is the team from which an edited team was made. One edit changes one field or replaces a whole member. The bars count edits whose average streak stayed within two wins of their parent on just two practice attempts. For example, a parent averaging 20 wins and an edit averaging 22 count as similar; an edit averaging 23 does not. This is a chosen tolerance on noisy practice results.</p>
 <label>Type of change<select id="kind"><option>All random mixed changes</option><option>Keep all three species</option><option>Replace at least one Pokémon</option></select></label>
 <div id="rings"></div><p class="note">Full bar = 100%. These are early scores against the trainers used to pick parents. Only the random mixed method is shown. Replacing a whole member counts as one step, just like changing a nature. Their effects need not be equally large.</p></section>
 <section id="similar"><h2>What does the model consider similar?</h2>
