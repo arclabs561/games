@@ -851,14 +851,14 @@
           <span class="ball"></span>EMERALD / BATTLE TOWER
         </div>
         <nav>
-          <a href="p18.html">Tower ladder</a><a href="national.html">National Dex · 60 / 100</a><a href="#result">Results</a><a href="#losses">Opponents</a
+          <a href="p18.html">Tower ladder</a><a href="national.html">Partners at Lv. 60 and 100</a><a href="#result">Results</a><a href="#losses">Opponents</a
           ><a href="#search">Diversity</a
           ><a href="plots.html">Library ↗</a>
         </nav>
       </div>
     </header>
     <main>
-      <p><a href="decisions.html">Latest plots · Replay decisions and compare generations I–IV</a></p>
+      <p><a href="decisions.html">Latest plots · Replay decisions and compare generations I–IV</a> · <a href="challengers.html">Test the champions against new challengers</a></p>
       <section class="hero" id="result">
         <div>
           <div class="kicker">
@@ -1211,11 +1211,11 @@
             fmt(Math.abs(diff)) +
             " more games across " +
             fmt(K * N) +
-            " paired encounters."
+            " matched test conditions per method."
           : " had more wins.") +
         " Each of the " +
         K +
-        " search seeds produced one finalist per method.";
+        " independent pairs of searches produced one finalist per method. Each pair began with the same founding teams.";
       $("summary").innerHTML = labels
         .map(
           (l, a) =>
@@ -1245,7 +1245,7 @@
         (50 + 1000 * overview.difference) +
         '%"></i>';
       $("limits").textContent =
-        "95% interval across 20 paired seeds and 28 opposing trios, from " +
+        "95% interval from resampling 20 pairs of searches and 28 opposing species trios, from " +
         sign(lo) +
         " to " +
         sign(hi) +

@@ -15,16 +15,16 @@
 #example .roster>div{min-width:0;overflow-wrap:anywhere}#example .roster>div:first-child{background:#ffe692;border-radius:5px}
 #example .roster img{margin:auto}#pairs table{table-layout:fixed}#pairs th{font-size:13px}
 </style>
-<header><nav><a href="next.html">Which team to try next</a><a href="challenge.html">New challengers</a><a href="wiggle.html">Change a nature</a><a href="doubles.html">Doubles</a><a href="#how">Lead choice</a><a href="#rank">Rank stability</a><a href="learning.html">Learning</a><a href="national.html">National Dex</a><a href="#comparison">How teams evolve</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
+<header><nav><a href="next.html">Which team to try next</a><a href="challenge.html">New challengers</a><a href="wiggle.html">Change a nature</a><a href="doubles.html">Doubles</a><a href="#how">Lead choice</a><a href="#rank">Rank stability</a><a href="learning.html">Learning</a><a href="national.html">Partners at Lv. 60 and 100</a><a href="#comparison">How teams evolve</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
 <main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1>The race to 70 wins</h1>
 <section id="ladder">
-<p class="note">One tactical player controls all 17 teams. How a team was found earns no points. <a href="training.html#tower">See the same teams with the learned player.</a></p>
+<p class="note">One fixed tactical program controls all 17 exact team builds. How a team was found earns no points. <a href="training.html#tower">See the same teams with the learned player.</a></p>
 <h2 id="milestoneTitle">How often did each team win 35 in a row?</h2>
 <p>One win means beating one trainer’s whole team. You bring three Pokémon and send out one at a time. After each win, your team heals and keeps going.</p>
 <p class="call"><b>What counts as a streak?</b> Beat 12 trainers and lose to trainer 13, and your streak ends at 12 wins. Your next attempt starts at zero.</p>
 <details><summary>How do rounds, Silver and Gold work?</summary>
 <p>Beat seven trainers to finish a round. You keep your streak across rounds. For example, four rounds give you 28 wins. Win the next six battles and you face Anabel at battle 35. Beat her to earn Silver. Win another 35 battles without losing to earn Gold.</p>
-<p>In this simulation, the same three level 100 Pokémon start each battle at full health, with their moves and held items restored. A draw or a battle that goes past 1,000 turns ends the attempt. We stop after 70 wins. These trainer decisions approximate Emerald.</p>
+<p>Within one attempt, species, order, moves, ability, nature, IVs, EVs and items stay fixed. The three level-100 Pokémon start each battle at full health, with their moves and held items restored. A draw or a battle that goes past 1,000 turns ends the attempt. We stop after 70 wins. These trainer decisions approximate Emerald.</p>
 <p id="worked"></p></details>
 <div class="controls"><label for="milestone">Consecutive wins needed<br><select id="milestone"><option value="7">7 wins</option><option value="14">14 wins</option><option value="21">21 wins</option><option value="28">28 wins</option><option value="35" selected>35 wins · Silver</option><option value="42">42 wins</option><option value="49">49 wins</option><option value="56">56 wins</option><option value="63">63 wins</option><option value="70">70 wins · Gold</option></select></label></div>
 <p id="headline" class="note" aria-live="polite"></p>
@@ -37,7 +37,7 @@
 <details><summary>Average streak lengths and player comparison</summary><table id="summary"></table><p id="playerEffect"></p></details>
 </details>
 <details><summary>What changes as the Tower gets harder?</summary>
-<p>The first six trainers in each round come from the ordinary column. The seventh comes from the harder column except at a boss fight. IDs start at zero. Trainers cannot repeat within a round.</p>
+<p>The first six trainers in each round come from the ordinary column. The seventh comes from the game’s higher trainer-ID range except at a boss fight. A higher ID does not guarantee a harder matchup for every team. IDs start at zero. Trainers cannot repeat within a round.</p>
 <table id="tiers"></table><p>IVs rise with trainer ID. Trainers 0–99 use 3 per stat. IDs 100–219 step up from 6 to 21 in groups of 20. IDs 220–299 use 31. The fixed boss parties use their own IVs.</p>
 <p>Each attempt starts on a fresh symbol challenge. The team heals after wins and restores held items. We model original move PP, a 48-pixel opposing HP bar and selected trainer rules for switching, replacements and move scoring. We exclude record mixing and apprentices. The trainer scripts and random number generation still differ from the cartridge.</p></details>
 </section>
@@ -50,7 +50,7 @@
 <section id="comparison">
 <div class="tag">TEAM BUILDING · LEVEL 100 SINGLES</div>
 <h2>Does keeping good teams help?</h2>
-<p>Each run starts with the same 64 teams for all three methods. A generation means testing one batch of 64 teams. Each method gets eight generations per run and 51,200 selection battles across five runs.</p>
+<p>Within each independent run, all three methods start with identical sets of 64 team builds. Different runs draw different founding sets. A generation means testing one batch of 64 teams. Each method gets eight generations per run and 51,200 selection battles across five runs.</p>
 <label>Who plays the battles?<br><select id="condition"></select></label>
 <p id="sample" class="note"></p><div id="totals"></div>
 <label>Compare two ways of building teams<br><select id="versus">

@@ -6,13 +6,15 @@
 <header><nav><a href="p18.html">Tower ladder</a><a href="index.html">← Level 50</a><a href="#rank">Partners</a><a href="#learn">Evolved AI</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
 <main>
 <div class="tag">EMERALD / NATIONAL DEX · STUDY 16</div>
-<h1>Who completes the trio?</h1>
+<h1>Who should join Dragonite and Tyranitar?</h1>
+<p>We tested each eligible third species with all Pokémon at level 60 and again at level 100. Emerald’s Open Level opponents match your highest-level entrant, with a minimum of 60. The buttons select those two test levels.</p>
+<p class="facts">The National Dex here covers the 386 species introduced in generations I–III. We allow trades and transferred specimens, then apply Emerald’s ten Frontier species bans. With Dragonite and Tyranitar fixed, 374 species remain for the third slot. We assume access to those specimens.</p>
 <div class="buttons"><button id="lv60">Level 60</button><button id="lv100">Level 100</button></div>
 <div id="team" class="team"></div>
 <section><h2 id="lead"></h2><p id="score"></p><p id="limits" class="facts"></p></section>
-<section id="rank"><h2>Same pair, different partner</h2>
+<section id="rank"><h2>Dragonite first, Tyranitar second, a different third Pokémon</h2>
 <p id="guide">Every team faced the same 64 opponents at each level. Bars run from 0 to 100% wins. Green shows level 60 and purple shows level 100. Choose a row to see the build.</p>
-<div class="buttons"><button id="fresh">Fresh games</button><button id="screen">All 374</button></div>
+<div class="buttons"><button id="fresh">15 finalists · new opponents</button><button id="screen">374 partners · selection games</button></div>
 <input type="search" id="search" placeholder="Find a partner" aria-label="Find a partner">
 <p class="facts" id="basis"></p>
 <div class="axis"><span>Third slot</span><span>Lv. 60</span><span>Lv. 100</span></div><div id="list"></div></section>
@@ -52,7 +54,7 @@
 <details><summary>What this comparison can tell us</summary>
 <p>Dragonite leads with template 855. Tyranitar follows with 861. Each partner uses the first compatible Frontier preset by ID. Eight partners had no compatible item, so they enter empty-handed. The ten Frontier bans remain in force. Trades are allowed.</p>
 <p>Both sides play at the selected level. These are fresh ordinary late Tower encounters against trainers 200–299. No Brains or streak history. Cartridge AI and random number generation are approximated. Each battle starts healthy with ordinary PP. A draw or a battle past turn 1,000 earns zero.</p>
-<p>The top twelve at each level advance, with ties settled by National Dex number. Their union plays 512 new paired games at both levels. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
+<p>The top twelve at each level advance, with ties settled by National Dex number. Together those selections contain 15 partners. Each plays the same 512 new opponent encounters at both levels. The displayed order follows scores in the selected panel and level. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
 <p id="total"></p></details><footer><a href="national.json">Results and inputs</a> · <a href="index.html">Level 50 study</a></footer>
 </main>
 <script type="application/json" id="dataset">__NATIONAL__</script>
