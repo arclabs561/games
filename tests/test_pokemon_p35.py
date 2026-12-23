@@ -28,3 +28,32 @@ def test_prediction_stops_at_first_loss_and_uses_disjoint_groups():
     assert expected(p).tolist() == [1.0]
     assert choose(np.arange(128)) == list(range(7, 128, 8))
     assert choose(np.zeros(128)) == list(range(0, 128, 8))
+
+
+def test_frozen_disagreements_are_distinct_and_scored_in_pairs():
+    import json
+
+    from pokemon.overnight import HERE
+    from pokemon.p18 import spread
+    from pokemon.p36 import family
+
+    a, b = [json.loads((HERE / f"results/p{k}.json").read_bytes()) for k in (35, 36)]
+    first = {family(r["team"]) for r in a["rows"]}
+    second = {family(t) for pick in b["picks"] for t in pick["teams"]}
+    assert len(first) == len(second) == 128 and first.isdisjoint(second)
+    for i, p in enumerate(b["picks"]):
+        assert p["chosen"]["additive"] != p["chosen"]["both"]
+        for j, k in enumerate(["additive", "both"]):
+            assert b["rows"][2 * i + j]["team"] == p["teams"][np.argmax(p["scores"][k])]
+    for d in (a, b):
+        lengths = np.array([r["lengths"] for r in d["rows"]])
+        if d is a:
+            for m, r in a["frozen"].items():
+                assert choose(np.array(r["predictions"])) == r["chosen"]
+                assert lengths[r["chosen"]].mean() == a["metrics"][m]["mean"]
+            delta = (
+                lengths[a["frozen"]["both"]["chosen"]] - lengths[a["frozen"]["additive"]["chosen"]]
+            )
+        else:
+            delta = lengths[1::2] - lengths[::2]
+        assert all(d["primary"][k] == v for k, v in spread(delta).items())

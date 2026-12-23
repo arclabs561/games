@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which trio would you pick? · Emerald Tower</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
+</style>
+<header><nav><a href="rings.html">Random changes</a><a href="p18.html">Singles</a><a href="#compare">Compare picks</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
+<main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDIES 35–36</div>
+<h1>Which trio would you pick?</h1>
+<p>One model adds up the strengths of the six Pokémon on the field and bench. The other also learns which teammates work well together and how they match up against specific opponents.</p>
+<section><h2 id="title"></h2><p class="answer" id="answer"></p>
+<p id="same"></p><p>Both models chose one team out of eight in each group. Then the same computer player took every team through 24 new Tower attempts. Beat a trainer and your team heals. The first loss ends the attempt. We stop at 70 wins.</p>
+<table id="results"></table>
+<p class="note">Mean wins is the average streak for the chosen trios. Higher is better. Forecast error measures how far the predicted streaks missed across all 128 teams, in wins. Lower is better.</p>
+<details><summary>Did extra training explain the gain?</summary><p id="more"></p><p>All fits reached their limit before the optimizer reported convergence. The interaction models started from the simpler model and trained for another 70 steps. We later gave the simpler model those extra steps too. This check reuses the first test.</p></details></section>
+<section id="compare"><h2>What if the models disagree?</h2>
+<p id="screen"></p><p id="second" class="answer"></p>
+<p id="balance"></p>
+<label>See one disagreement<select id="case"></select></label><div id="cards"></div>
+<details><summary>Compare all 32 decisions</summary><p>Each row shows the difference in average streak for a pair of recommended teams. Right favors the model with interactions. Left favors adding individual strengths. The center is zero.</p><div id="scale" class="scale"></div><div id="chart"></div></details>
+<p class="note">We deliberately selected disagreements among high-stat trios for this second test. It cannot tell us how much either model helps on a random group of teams.</p></section>
+<section><h2>How did the predictions work?</h2>
+<p id="training"></p>
+<p>The simpler model gives each Pokémon credit for its species, types, moves, ability, item, nature and training. It also sees whether the Pokémon opens the battle or waits in reserve, and which round it is.</p>
+<p>The other models learn sets of eight numbers for those features. Multiplying corresponding numbers and adding the products lets the score of one Pokémon depend on its teammates or its opponents. We tested each kind of interaction alone and both together.</p>
+<p>The models estimated a chance of winning each battle. To get the chance of reaching, say, three wins, we multiplied the first three chances. We summed those chances through win 70 to forecast streak length.</p>
+<p>Only the predictor saw complete opposing lineups on the practice schedules. The player choosing moves stayed fixed. The simulator approximates Emerald trainer behavior. Better forecasts alone cannot prove that two Pokémon cause each other to play better.</p>
+<details><summary>How reliable are the results?</summary><p id="power"></p><p>We averaged five fits for each interaction model. Intervals resample groups and schedules in matched pairs 10,000 times. They describe these fitted models. A new training sample could yield different choices.</p><table id="loss"></table><p class="note">Log loss penalizes confident wrong predictions for individual battles reached in the first study. Lower is better. Silver counts attempts reaching 35 wins among 384 starts per model.</p></details></section>
+<footer><a href="picks.json">Results and predictions</a> · <a href="plots.html">Study gallery</a></footer></main>
+<script id="data" type="application/json">__DATA__</script><script>
+const $=id=>document.getElementById(id),a=JSON.parse($("data").textContent),b=a.disagreement,el=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return n},avg=x=>x.reduce((u,v)=>u+v,0)/x.length,sg=x=>(x>0?"+":"")+x.toFixed(2),names=t=>t.map(m=>m.species).join(" / "),mean=r=>avg(r.lengths);
+function row(id,data,tag="td"){const tr=el("tr","");data.forEach(x=>tr.append(el(tag,x)));$(id).append(tr)}
+function gap(p){return "Difference · "+sg(p.difference)+" wins. Paired 95% interval from "+p.interval.map(sg).join(" to ")+"."}
+$("title").textContent="Better forecasts, little change in team choice";
+$("answer").textContent="The full model’s picks averaged "+a.metrics.both.mean.toFixed(2)+" wins before losing. The simpler model’s picks averaged "+a.metrics.additive.mean.toFixed(2)+". "+gap(a.primary);
+$("same").textContent="The models picked the same trio in "+a.frozen.both.chosen.filter((v,i)=>v===a.frozen.additive.chosen[i]).length+" of 16 groups.";
+row("results",["Model","Mean wins","Forecast error"],"th");row("loss",["Model","Log loss","Silver"],"th");
+for(const [k,label] of Object.entries({additive:"Individual",partners:"+ Teammates",opponents:"+ Matchups",both:"+ Both"})){
+ const s=a.metrics[k];row("results",[label,s.mean.toFixed(2),s.rmse.toFixed(2)]);row("loss",[label,s.logLoss.toFixed(4),s.silver])
+}
+const diag=b.diagnostic,err=Math.sqrt(avg(diag.predictions.map((v,i)=>(v-mean(a.rows[i]))**2)));
+$("more").textContent="Most of the apparent improvement in root mean squared error was also possible with longer training alone. The simpler model’s error fell from "+a.metrics.additive.rmse.toFixed(2)+" to "+err.toFixed(2)+" wins. Its revised picks averaged "+avg(diag.chosen.map(i=>mean(a.rows[i]))).toFixed(2)+" wins.";
+$("screen").textContent="We kept the same models and offered "+b.groups+" more groups of four trios. We took the first 32 disagreements and played both choices on 32 new schedules.";
+$("second").textContent="Full model "+b.means[1].toFixed(2)+" wins. Simpler model "+b.means[0].toFixed(2)+". "+gap(b.primary);
+const diff=b.primary.paired,max=Math.ceil(Math.max(...diff.map(Math.abs),1));
+$("balance").textContent="The full model’s choice lasted longer on average in "+diff.filter(x=>x>0).length+" groups. The simpler model led in "+diff.filter(x=>x<0).length+". Equal scores in "+diff.filter(x=>x===0).length+".";
+$("scale").append(el("span","−"+max),el("span","0"),el("span","+"+max+" wins"));
+diff.forEach((v,i)=>{const r=el("div",""),t=el("div",""),fill=el("i","");r.className="trial";t.className="track";fill.style.cssText="background:"+(v>0?"#08755e":"#6743a1")+";left:"+(50+50*Math.min(0,v)/max)+"%;width:"+50*Math.abs(v)/max+"%";t.append(fill);r.append(el("span","#"+(i+1)),t,el("b",sg(v)));$("chart").append(r);$("case").add(new Option("#"+(i+1)+" · "+sg(v)+" wins for the full model",i))});
+function show(){
+ const i=+$("case").value,p=b.picks[i];$("cards").replaceChildren();
+ for(const [j,k] of ["additive","both"].entries()){
+ const r=b.rows[2*i+j],box=el("div","");box.className="roster";
+ for(const m of r.team){const c=el("span",""),im=new Image();im.src=a.images[m.species];im.alt="";c.append(im,el("span",m.species));box.append(c)}
+ const det=el("details","");det.append(el("summary","Inspect the three builds"));
+ for(const m of r.team)det.append(el("b",m.species+" · "+m.nature),el("p",m.ability+" · "+(m.item||"No item")),el("p",m.moves.join(" / ")));
+ $("cards").append(el("h3",j?"Full model’s pick":"Simpler model’s pick"),box,el("p","Predicted "+p.scores[k][p.chosen[k]].toFixed(1)+" wins. Averaged "+mean(r).toFixed(1)+" on the new schedules."),det)
+ }
+}
+$("case").onchange=show;show();
+$("training").textContent="We trained on "+a.trainBattles.toLocaleString()+" recorded battles from "+a.trainBuilds.toLocaleString()+" builds. We excluded every training trio from testing, including different orders of the same species.";
+$("power").textContent="After removing the highest and lowest quarters of paired differences, the average gaps were "+sg(a.primary.iqm)+" and "+sg(b.primary.iqm)+" wins. Estimated detectable differences at 80% power were "+a.primary.detectable.toFixed(2)+" and "+b.primary.detectable.toFixed(2)+" wins respectively.";
+</script></html>

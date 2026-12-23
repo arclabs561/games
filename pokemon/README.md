@@ -154,6 +154,29 @@ The targets were two-attempt averages. Predictions can miss interactions
 between teammates. See the plans for [mutations](../experiments/plans/P32.md),
 [embeddings](../experiments/plans/P33.md) and [the retest](../experiments/plans/P34.md).
 
+## Does learning matchups change which team to bring?
+
+In [16 groups of eight new trios](results/p35.json), the two models
+picked the same team 14 times. The model that learned teammate pairs
+and opponent matchups averaged 22.73 wins before a loss. Adding up
+individual strengths gave 22.53. The paired gain was 0.20 wins
+(95% interval −0.55 to +1.12, detectable difference 1.05).
+We tested every team on 24 fresh schedules with the same tactical player.
+
+What if they disagree? We offered 153 new groups of four high-stat teams.
+In the [first 32 disagreements](results/p36.json), the full model led
+17 times. Its picks averaged 21.73 wins on 32 new schedules against
+21.56 for the simpler model. The paired gain was 0.17 wins (95% interval
+−1.44 to +1.81, detectable difference 2.10). Neither result establishes
+a reliable improvement in team selection.
+
+Each fit stopped at 70 steps before convergence. The full model began
+from the simpler fit. Giving the simpler model 70 more steps reduced
+its streak prediction error from 2.51 to 2.33 wins on the first panel.
+The full model scored 2.30. This extra check reused the first panel.
+See the [model comparison](../experiments/plans/P35.md) and
+[disagreement protocol](../experiments/plans/P36.md).
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.
