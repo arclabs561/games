@@ -45,6 +45,31 @@ function checkParty(party, level) {
     items.add(item);
   }
 }
+// Enumerate actual singles commands, including mandatory replacements and waits.
+// Use the engine's trap flag only for offline legality, never to score an action.
+function decision(side,at) {
+  const req=side.activeRequest, me=side.active[0];
+  const choices=[], moves=[];
+  const forced=Boolean(req?.forceSwitch?.[0]);
+  if (req && !req.wait) {
+    if (!forced) {
+      const active=req.active[0];
+      active.moves.forEach((move,i)=>{
+        moves.push(move.move);
+        if (!move.disabled && move.pp!==0) choices.push("move "+(i+1));
+      });
+      if (!choices.length) choices.push("move 1");
+    }
+    if (forced || (!req.active[0].trapped && !me.trapped))
+      side.pokemon.forEach((p,i)=>{if(!p.fainted && !p.isActive) choices.push("switch "+(i+1))});
+  }
+  return {at,turn:side.battle.turn,forced,choices,moves,active:me.species.name,
+    bench:side.pokemon.map(p=>p.species.name),foe:side.foe.active[0].species.name};
+}
+function fanout(game) {
+  const nodes=[];
+  return {base:play({...game,nodes}),nodes};
+}
 function play(game) {
   const { team, trainer, rival, seed, aiSeed: initialSeed, trace, program, opening,
           ladder, controller, frontier, remember, facility } = game;
@@ -96,15 +121,19 @@ function play(game) {
       }
     while (!b.ended && b.turn <= 1000) {
       if (commands.length > 4000) throw Error("Excessive requests");
+      const fork = game.branch?.at===commands.length;
+      const node = game.nodes || fork ? decision(b.p1,commands.length) : null;
+      if (game.nodes) game.nodes.push(node);
+      if (fork && !node.choices.includes(game.branch.choice)) throw Error("Illegal branch");
       const select = [
-        () => controller ? controller.choose(b.p1) :
+        () => fork ? game.branch.choice : controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
-          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember}),
+          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember,dynamicMoves:game.dynamicMoves}),
         () => tables ? script.choose(tables, b.p2, rng, {remember:frontier}) :
           (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
       const choices = select.map(fn => fn());
-      if (opening && !commands.length && opening.startsWith("switch "))
+      if ((fork && choices[0].startsWith("switch ")) || (opening && !commands.length && opening.startsWith("switch ")))
         player.noteSwitch(b.p1);
       commands.push(choices);
       for (let i = 0; i < 2; i++) {
@@ -132,8 +161,11 @@ function play(game) {
         }
       }
       if (!b.allChoicesDone()) throw Error("Missing choice " + seed);
+      if (node && choices[0] && !node.choices.includes(choices[0])) throw Error("Choice missing from branch set");
       b.commitChoices();
     }
+    if (game.branch && commands[game.branch.at]?.[0] !== game.branch.choice)
+      throw Error("Branch did not execute");
     const result = {
       winner: b.winner || "",
       turn: b.turn,
@@ -180,7 +212,7 @@ input.on("line", (line) => {
   const request = JSON.parse(line);
   console.log(
     JSON.stringify(
-      request.streak ? streak(request) : request.batch ? require("./p21_policy").run(request,play,player) :
+      request.fanout ? fanout(request.fanout) : request.streak ? streak(request) : request.batch ? require("./p21_policy").run(request,play,player) :
       request.ladder ? climb(request) : request.check ? validate(request.check) : request.games.map(play),
     ),
   );
