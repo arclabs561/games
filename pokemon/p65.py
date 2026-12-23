@@ -177,7 +177,7 @@ def run(deps, out):
                     banks.append(bank(gen, i, stage))
                 atomic(out / f"bank-{stage}.json", banks)
 
-                def batch(k):
+                def batch(k, stage=stage, banks=banks):
                     for i in range(k, 16, 6):
                         guard.check()
                         if stage == 4:
