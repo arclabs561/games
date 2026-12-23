@@ -25,16 +25,24 @@ def gene(rng):
     return rng.choice(WHEN), rng.choice(ACTION)
 
 
-def breed(parents, rng):
+def breed(parents, rng, *, trace=None):
     left, right = rng.choices(parents, k=2)
-    child = list(left[: rng.randrange(len(left) + 1)] + right[rng.randrange(len(right) + 1) :])[:5]
+    a, b = rng.randrange(len(left) + 1), rng.randrange(len(right) + 1)
+    child = list(left[:a] + right[b:])[:5]
+    if trace is not None:
+        trace.update(left=left, right=right, cuts=[a, b], before=child.copy())
     i = rng.randrange(len(child) + 1)
     if child and i < len(child) and rng.random() < 0.3:
+        action = "delete"
         child.pop(i)
     elif i < len(child) and rng.random() < 0.5:
+        action = "replace"
         child[i] = gene(rng)
     else:
+        action = "insert"
         child.insert(i, gene(rng))
+    if trace is not None:
+        trace.update(action=action, index=i, after=child[:5])
     return tuple(child[:5])
 
 

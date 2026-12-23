@@ -30,7 +30,8 @@ def diverse(order, entries, limit):
 
 
 class Search:
-    def __init__(self, box, seed, arm):
+    def __init__(self, box, seed, arm, *, observer=None):
+        self.observer = observer
         self.box = box
         self.rng = random.Random(f"P18-search-{seed}-{arm}")
         self.arm = arm
@@ -108,7 +109,10 @@ class Search:
         rng = self.rng
         rich = self.arm == "structured"
         if self.arm == "random" or rng.random() < 0.12:
-            return self.fresh(rng, False), "new"
+            child = self.fresh(rng, False)
+            if self.observer:
+                self.observer(child, "new", None, None, None)
+            return child, "new"
         parent = rng.choice(self.retained)
         if rich and rng.random() < 0.45:
             parent = rng.choice(list(self.archive.values()))[1]
@@ -119,6 +123,7 @@ class Search:
             ["build", "build", "replace", "cross", "order", "program"]
             + (["cooperate", "linked", "transfer", "reuse"] if rich else [])
         )
+        edit = {}
         if op == "replace":
             team[slot] = self.box.draw(rng)
         elif op == "build":
@@ -141,8 +146,17 @@ class Search:
         elif op == "reuse":
             program = self.tournament(self.players)
         else:
-            program = breed([program, donor[1]], rng)
-        return (team, canonical(program)), op
+            program = breed([program, donor[1]], rng, trace=edit)
+        child = (team, canonical(program))
+        if self.observer:
+            self.observer(
+                child,
+                op,
+                None if op == "cooperate" else parent,
+                donor if op in ("program", "linked", "cross") else None,
+                edit,
+            )
+        return child, op
 
     def next(self):
         rich = self.arm == "structured"

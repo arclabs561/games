@@ -14,6 +14,7 @@ from pokemon import (
     dome_figures,
     gallery_login,
     national_review,
+    p18_results,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -277,7 +278,12 @@ def publish(base, root, rebuild=False, limit=None):
         raw = (RESULTS / "p16.json").read_text()
         scale_review.publish(out / "national.json", raw)
         scale_review.publish(out / "national.html", national_review.render(json.loads(raw), root))
+        search_data, search_html = p18_results.render(root)
+        scale_review.publish(out / "p18.json", search_data)
+        scale_review.publish(out / "p18.html", search_html)
         extras = [
+            out / "p18.json",
+            out / "p18.html",
             out / "validation.json",
             out / "plots.html",
             out / "national.json",

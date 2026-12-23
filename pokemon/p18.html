@@ -1,12 +1,28 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emerald · Wider search</title>
+<title>Emerald · Tower ladder</title>
 <style>
 :root{--ink:#15363d;--green:#08705c;--purple:#6844a5;--paper:#fffef5;--line:#c6d6cb}*{box-sizing:border-box}body{margin:0;background:#edf2e8;color:var(--ink);font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}header{background:#153c43;color:white;border-bottom:5px solid #f5d66a}nav,main{width:min(94%,900px);margin:auto}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:var(--green);font-weight:700}h1,h2{line-height:1.13;letter-spacing:-.035em}h1{font-size:clamp(29px,5vw,42px);margin:10px 0}h2{font-size:24px;margin:5px 0 12px}p{margin:9px 0}.tag{font:700 13px ui-monospace,monospace;color:var(--green);margin-top:22px}section,details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:15px;margin:14px 0;min-width:0}.note{font-size:14px;color:#4c6268}.call{padding:12px;background:#fff0bd;border-left:4px solid #d5aa30}.axis,.result{display:grid;grid-template-columns:42px minmax(0,1fr) 68px;gap:8px;align-items:center}.axis{font-size:12px;font-weight:700}.scale{display:flex;justify-content:space-between}.result{font:600 14px ui-monospace,monospace;min-height:33px;border-bottom:1px solid #e0e7dc}.track{height:20px;position:relative;background:linear-gradient(90deg,#efe9f5 49.5%,#889b94 49.5% 50.5%,#e0f1e7 50.5%)}.track i{position:absolute;top:5px;height:10px}.result b{text-align:right;font-size:13px}.controls{display:flex;gap:10px;flex-wrap:wrap}select,button{font:inherit;color:inherit;max-width:100%;min-height:44px;padding:8px;background:white;border:1px solid #95b4a8;border-radius:6px}button,summary{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:white}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:repeating-linear-gradient(#9aebca 0 3px,#94e5c5 3px 5px);padding:8px;border-radius:7px}.roster button{border:0;background:transparent;min-width:0;padding:2px;font-size:14px;font-weight:700;overflow-wrap:anywhere}.roster button[aria-pressed=true]{background:#fff2b9;color:var(--ink)}.roster img{width:min(100%,128px);display:block;margin:auto;image-rendering:pixelated}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{padding:7px 2px;border-bottom:1px solid #e1e8dd}th:first-child,td:first-child{text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;background:#183a41;color:#f0f5dc;padding:12px;border-radius:6px}summary{padding:6px 0}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles strong{font-size:21px;display:block}.tiles span{font-size:12px}.coverage{height:8px;background:#e0e8df}.coverage i{height:100%;display:block;background:var(--green)}footer{margin:22px 0 40px}#build p{overflow-wrap:anywhere}.legend{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.legend span:first-child{color:var(--purple)}.legend span:last-child{color:var(--green)}@media(max-width:360px){section,details{padding:10px}.tiles{grid-template-columns:1fr}.tiles strong{display:inline;margin-right:9px}.roster button{font-size:12px}}
+.stage{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:5px;align-items:center;font:700 14px/1.6 ui-monospace,monospace;text-align:center;margin:5px 0}.stage span{background:#e8ece6;color:#15363d}.stage span:after{content:"";display:block;width:var(--w);height:6px;background:#0a7865}.stage span:nth-last-child(-n+2):after{background:#6844a5}.boss{background:#ffe499;padding-block:4px}.stage b:first-child{text-align:left}#ancestry li{margin-bottom:9px}#ancestry li div{font:13px/1.5 ui-monospace,monospace;color:#6844a5}td,th{overflow-wrap:anywhere}#paths table,#opening table,#summary{table-layout:fixed}#paths th:first-child{width:32%}#opening th:first-child{width:38%}#summary th:first-child{width:31%}#summary th:last-child{width:30%}details details{padding:8px}nav{gap:12px}#build p{font-size:14px}
 </style>
-<header><nav><a href="national.html">National Dex</a><a href="#comparison">Fresh games</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
-<main><div class="tag">EMERALD / STUDY 18</div><h1>Does a wider search find better teams?</h1>
-<p id="description"></p><p id="verdict" class="call"></p>
+<header><nav><a href="#ladder">Ladder</a><a href="national.html">National Dex</a><a href="#comparison">Fresh games</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
+<main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1>How far can a team climb?</h1>
+<section id="ladder">
+<h2>How far did each team get?</h2>
+<p id="headline" class="call"></p>
+<label>Battle program <select id="policy"><option value="chosen">Chosen by search</option><option value="original">Original script</option></select></label>
+<p class="note">Every row shows who survived from the original starts. A full bar means 100%. A loss ends that attempt. Trainers get harder in seven-battle rounds. Anabel appears at 35 and 70.</p>
+<div id="survival"></div>
+<p class="note" id="denominators"></p>
+<table id="summary"></table>
+<p id="playerEffect"></p>
+<details><summary>Who crossed each milestone?</summary><div id="paths"></div></details>
+<details><summary>What changes as the Tower gets harder?</summary>
+<p>The first six trainers in each round come from the ordinary column. The seventh comes from the harder column except at a boss fight. IDs start at zero. Trainers cannot repeat within a round.</p>
+<table id="tiers"></table><p>IVs rise with trainer ID. Trainers 0–99 use 3 per stat. IDs 100–219 step up from 6 to 21 in groups of 20. IDs 220–299 use 31. The fixed boss parties use their own IVs.</p>
+<p>Each attempt starts on a fresh symbol challenge. The team heals after wins and restores held items. We model original move PP, a 48-pixel opposing HP bar and selected trainer rules for switching, replacements and move scoring. We exclude record mixing and apprentices. The trainer scripts and random number generation still differ from the cartridge.</p></details>
+</section>
+<p id="description" class="note"></p><p id="verdict" class="call"></p>
 <section id="comparison"><h2>Does structure beat simpler search?</h2>
 <div class="controls"><label>Player <select id="condition"></select></label></div>
 <p class="note" id="sample"></p><div class="legend"><span>← Comparator leads</span><span>Structured leads →</span></div>
@@ -16,6 +32,8 @@
 <section><h2>How much variety survived?</h2><p class="note">A sighting counts once for coverage. Survivor diversity asks whether different teams remained available to breed. These measure different things.</p><div id="coverage" class="tiles"></div><div id="history"></div>
 <p class="note" id="searchNote"></p></section>
 <section id="inspect"><h2>What did the search build?</h2><div class="controls"><label>Seed <select id="seed"></select></label><label>Method <select id="arm"><option value="structured">Structured</option><option value="simple">Simple</option><option value="random">Random</option></select></label></div><p id="teamScore" class="note"></p><div id="roster" class="roster"></div><div id="build"></div><details><summary>Read the player program</summary><pre id="program"></pre></details><details><summary>Read the exact team data</summary><pre id="raw"></pre></details></section>
+<section><h2>Where did this player come from?</h2><p class="note">Follows the team and seed selected above. Generations mark the birth of a build, including an identical inherited script. Each rule tests one condition and chooses a move. If no rule fires the tactical player decides.</p><div id="ancestry"></div><p id="near" class="call"></p></section>
+<section id="probe"><h2>Can a player win by seeing both teams?</h2><p id="cheat"></p><p class="note">Study 19 · one opening per finalist. Both sides choose at once. We sampled two outcomes per move combination and looked ahead two decisions, including forced replacements. After the opening the original program resumed. Hindsight uses the actual outcome of every opening, which a player cannot know.</p><div id="opening"></div><p class="note">Worst is the lowest predicted board score across replies. One surviving member adds one point plus its HP fraction. Subtract the opponent’s total. A terminal win or loss scores +10 or −10. Mix gives the randomized strategy’s probability for each command. The result comes from playing the full battle against one trainer. These are estimates, not a ceiling for optimal play.</p></section>
 <details><summary>What was learned and what remains uncertain?</summary><div id="methods"></div><p>The model screens proposals using earlier battles. Its predictions do not establish strength. Fresh games evaluate frozen choices. A fixed opponent policy, a finite opponent pool and limited player rules can all shape which teams appear strong.</p><p>Preparation counts describe the acquisition model’s assumptions. They are not measured hours. Similar battle outcomes indicate a useful neighborhood, without proving two builds interchangeable.</p></details>
 <footer><a href="p18.json">Experiment data</a> · <a href="national.html">Frontier presets and player source</a></footer></main>
 <script type="application/json" id="data">__P18__</script>
@@ -23,11 +41,59 @@
 const d=JSON.parse(document.getElementById("data").textContent),$=id=>document.getElementById(id),node=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e},fmt=n=>Number(n).toLocaleString(),sign=n=>(n>0?"+":"")+n.toFixed(2),pct=n=>(n*100).toFixed(1)+"%";
 
 const runs=d.runs||[],seeds=[...new Set(runs.map(r=>r.seed))],labels={structured:"Structured",simple:"Simple",random:"Random"};let slot=0;
-$("description").textContent="National Dex · Lv. "+d.level+" · "+fmt(d.games)+" simulated battles · "+d.caps+" capped. Three searches share the same founders and battle budget.";
+$("description").textContent="Separate search experiment · Lv. "+d.level+" · "+fmt(d.games)+" simulated battles · "+d.caps+" capped. Three searches share the same founders and battle budget.";
 const c=d.comparisons?.simple;
 $("verdict").textContent=c?"Structured minus simple evolution · "+sign(c.difference*100)+" points. 95% interval "+c.interval.map(v=>sign(v*100)).join(" to ")+" points."+(c.interval[0]<=0&&c.interval[1]>=0?" The interval allows either search to lead.":""):"Fresh results pending.";
 [["wins","Selected programs"],["base","Original player"],["blocks","Seven-game sweeps"],["base_blocks","Sweeps · original player"],["stress","Mined difficult cases"]].forEach(([k,l])=>$("condition").add(new Option(l,k)));
 seeds.forEach((v,i)=>$("seed").add(new Option("Seed "+v,i)));
+const ladder=d.tower,refs=["Latios","Metagross"],methods=["random","simple","structured"];
+function tabRow(tbl,items,header=false){const tr=node("tr");items.forEach((v,i)=>tr.append(node(header||i===0?"th":"td",v)));tbl.append(tr)}
+const total=(arr)=>arr.reduce((a,b)=>a+b,0);
+function drawLadder(){
+ const policy=$("policy").value,groups=methods.map(a=>ladder.groups[a+"-"+policy]).concat(refs.map(n=>ladder.groups[n+"-original"])),titles=["Random","Simple","Structured","+ Latios","+ Metagross"];
+ const lead=groups[2],ref=groups[3];
+ $("headline").textContent="Dragonite, Tyranitar and Latios averaged "+ref.mean.toFixed(1)+" wins. The five structured teams averaged "+lead.mean.toFixed(1)+".";
+ $("survival").replaceChildren();$("summary").replaceChildren();
+ tabRow($("summary"),["Group","Mean","Best","Beat Anabel¹"],true);
+ const milestones=[7,14,21,28,35,42,49,56,63,70];
+ const h=node("div");h.className="stage";h.append(node("b","Wins"),...["R","S","E","+L","+M"].map(x=>node("b",x)));$("survival").append(h);
+ for(const w of milestones){
+  const line=node("div");line.className="stage"+(w%35===0?" boss":"");line.append(node("b",w));
+  for(const [i,g] of groups.entries()){
+   const z=g.clears[w/7],ratio=z/g.starts,c=node("span",ratio===0?"0":ratio<.01?"<1":ratio===1?"100":Math.min(99,Math.round(100*ratio)));
+   c.title=titles[i]+" · "+z+"/"+g.starts;c.style.setProperty("--w",ratio*100+"%");line.append(c)
+  }$("survival").append(line)
+ }
+ $("denominators").textContent="Percent surviving · R random, S simple, E structured. Each pools five teams × 64 starts. +L and +M add Latios or Metagross to Dragonite and Tyranitar. Each reference has 64 starts with the original player. All groups share the same 64 schedules.";
+ groups.forEach((g,i)=>tabRow($("summary"),[titles[i],g.mean.toFixed(1),g.best,g.bosses[0][1]+" / "+g.bosses[0][0]]));
+ $("playerEffect").textContent="¹ Wins against Anabel at 35 / attempts that reached her. Changing only the controller on structured teams added "+ladder.primary.difference.toFixed(2)+" wins per start on average. The 95% interval runs from "+ladder.primary.interval.map(x=>x.toFixed(2)).join(" to ")+" wins.";
+ const t=node("table");tabRow(t,["Team","7","21","35","49","70"],true);
+ for(const r of ladder.rows.filter(x=>!x.seed||x.policy===policy))tabRow(t,[r.seed?labels[r.arm]+" "+r.seed:"+"+r.arm,...[7,21,35,49,70].map(x=>r.lengths.filter(n=>n>=x).length)]);
+ $("paths").replaceChildren(node("p","Counts out of 64 starts per team. Numbers after the method identify the seed."),t)
+}
+tabRow($("tiers"),["Fights","Ordinary IDs","Seventh"],true);
+for(let i=0;i<10;i++)tabRow($("tiers"),[(7*i+1)+"–"+(7*i+7),ladder.ranges[0][Math.min(i,7)].join("–"),i===4||i===9?"Anabel":ladder.ranges[1][Math.min(i,7)].join("–")]);
+$("policy").onchange=drawLadder;drawLadder();
+const f=d.oracle;
+$("cheat").textContent="Out of "+f.runs.length+" openings the original finalists won "+f.summary.baseline+", pure minimax won "+f.summary.pure+" and randomized minimax won "+f.summary.mixed+". With hindsight, "+f.summary.hindsight+" were winnable by changing just the first command.";
+function detailData(r){
+ const i=runs.indexOf(r),flow=d.flow[i],birth=flow.firstAppearance,profile=d.clusters.alternatives[i],near=d.clusters.members[profile.nearest];
+ $("ancestry").replaceChildren(node("p","First observed in generation "+birth.gen+" via "+birth.op+". This list appeared on "+flow.teamCount+" distinct ordered species trios in this run."));
+ const seq=node("ol");
+ for(const e of flow.lineage){const li=node("li","Gen "+e.gen+" · "+e.op+" · "+e.team.join(" / "));li.append(node("div",e.program.map(([a,b])=>a+" → "+b).join(", ")||"Original script"));seq.append(li)}
+ $("ancestry").append(seq,node("p","A branch starts again when the search assembles a team from the member archive. The first occurrence of a script can precede this branch."));
+ if(birth.edit?.action)$("ancestry").append(node("pre",JSON.stringify(birth.edit,null,2)));
+ const m=flow.matched;
+ $("ancestry").append(node("p","Same builds with different scripts · "+m.pairs+" pairs on "+m.games+" matched selection games. Openings differed "+m.openings+" times. Win outcomes differed "+m.outcomes+" times. Repeated pairs are dependent."));
+ $("near").textContent="Closest finalist with the original player · "+near.species.join(" / ")+" ("+near.arm+", seed "+near.seed+"). The teams differed on "+profile.base_disagreements+" of 256 fresh win outcomes. Agreement on this panel does not prove equivalence.";
+ const o=f.runs[i],p=o.probe;
+ const explain=(a,t)=>{const [k,j]=a.split(" ");return k==="move"?t[0].moves[j-1]:"Switch to "+t[j-1].species};
+ const move=a=>explain(a,r.team),tb=node("table");
+ tabRow(tb,["Our opening","Worst","Mix","Result"],true);
+ p.actions.forEach((a,k)=>tabRow(tb,[move(a),Math.min(...p.matrix[k]).toFixed(2),Math.round(100*o.mixed.probabilities[k])+"%",o.outcomes[a].win?"Win":"No win"]));
+ $("opening").replaceChildren(node("p",r.team[0].species+" vs "+o.request.rival[0].species+". Chosen script · "+move(p.baseline)+". Pure search · "+move(p.choice)+". Mixed draw · "+move(o.mixed_choice)+"."),tb);
+}
+
 function run(seed,arm){return runs.find(r=>r.seed===seed&&r.arm===arm)}
 function denom(){return ["blocks","base_blocks","stress"].includes($("condition").value)?32:256}
 function chart(){
@@ -37,12 +103,12 @@ for(const r of rows){const tr=node("div"),track=node("div"),bar=node("i");tr.cla
 $("sample").textContent="E compares structured with simple evolution. R compares structured with random search. "+n+" "+(key.includes("blocks")?"seven-game blocks":"battles")+" per result. "+(key==="stress"?"Cases were deliberately mined for weaknesses and are not fresh validation.":key.includes("blocks")?"Fresh late Tower blocks start after 49 wins.":"Fresh paired encounters.")+" Shared test cases recur across seeds.";
 inspect()}
 function inspect(){
-const seed=seeds[+$("seed").value],arm=$("arm").value,r=run(seed,arm);if(!r)return;
+const seed=seeds[+$("seed").value],arm=$("arm").value,r=run(seed,arm);if(!r)return;detailData(r);
 $("roster").replaceChildren();r.team.forEach((m,i)=>{const b=node("button"),im=node("img");im.alt="";if(d.images?.[m.species])im.src=d.images[m.species];b.append(im,node("span",m.species));b.setAttribute("aria-pressed",i===slot);b.onclick=()=>{slot=i;inspect()};$("roster").append(b)});
 const m=r.team[slot],key=$("condition").value,n=denom();$("teamScore").textContent=labels[arm]+" · "+r[key]+"/"+n+" · "+pct(r[key]/n);$("build").replaceChildren(node("h3",m.species+" · Lv. "+m.level),node("p",m.nature+" · "+m.ability+" · "+(m.item||"No item")),node("p",m.moves.join(" · ")));
-const tab=node("table");for(const [label,vals] of [["Stat",["HP","Atk","Def","SpA","SpD","Spe"]],["IV",m.ivs],["EV",m.evs]]){const tr=node("tr");tr.append(node("th",label));for(const v of(Array.isArray(vals)?vals:["hp","atk","def","spa","spd","spe"].map(k=>vals?.[k]??"—")))tr.append(node("td",v));tab.append(tr)}$("build").append(tab);if(m._prep)$("build").append(node("p","Preparation assumptions · "+JSON.stringify(m._prep)));$("program").textContent=JSON.stringify(r.program,null,2);$("raw").textContent=JSON.stringify(r.team,null,2);
+const tab=node("table");for(const [label,vals] of [["Stat",["HP","Atk","Def","SpA","SpD","Spe"]],["IV",m.ivs],["EV",m.evs]]){const tr=node("tr");tr.append(node("th",label));for(const v of(Array.isArray(vals)?vals:["hp","atk","def","spa","spd","spe"].map(k=>vals?.[k]??"—")))tr.append(node("td",v));tab.append(tr)}$("build").append(tab);if(m._prep)$("build").append(node("p","Modeled specimen attempts · "+m._prep.attempts+" · Acquisition hours unknown."));$("program").textContent=JSON.stringify(r.program,null,2);$("raw").textContent=JSON.stringify(r.team,null,2);
 $("coverage").replaceChildren();const last=r.history.at(-1);for(const [label,v] of [["Species observed",last.species+" / 376"],["Ordered trios tried",fmt(last.coverage)],["Occupied niches",fmt(last.cells)]]){const box=node("div");box.append(node("strong",v),node("span",label));$("coverage").append(box)}
-$("searchNote").textContent="Seed "+seed+" · "+labels[arm]+". Species and trio counts are cumulative sightings. Niches group strategies using the implemented descriptors. None establishes thorough coverage of the full build space.";
+$("searchNote").textContent="Seed "+seed+" · "+labels[arm]+". Species and trio counts are cumulative sightings. Niches count fast species, physically inclined species, bulky species and whether the team used extra specimen draws. Only the structured method breeds from these niches. None establishes thorough coverage of the full build space.";
 const table=node("table");for(const row of [["Gen.","Entered","Retained","Best /64"],...r.history.map(h=>[h.gen,h.trios,h.retained,h.score])]){const tr=node("tr");row.forEach((v,i)=>tr.append(node(i?"td":"th",v)));table.append(tr)}$("history").replaceChildren(table);
 const cross=node("table");for(const a of ["random","simple","structured"]){const tr=node("tr");tr.append(node("th",labels[a]+" player"),node("td",r.cross[a]+"/256"));cross.append(tr)}const det=node("details");det.append(node("summary","Same team with other evolved players"),cross);$("build").append(det)
 }
@@ -50,7 +116,7 @@ for(const text of [
 "Random draws 64 fresh candidates each generation. Simple evolution retains elites and makes mutated or crossed descendants. Structured search adds member and program archives, strategy niches, novelty and an interaction model.",
 "Each race starts with 64 teams. Surviving halves play 8, 8, 16 and 32 additional games. All methods freeze their best 64-game generation winner across eight generations. Ties keep the earlier winner.",
 "Founders come from 882 Emerald Frontier templates spanning 376 eligible species. Trades are assumed. All specimens have imperfect IVs. The shared budget limits the breadth of this pilot.",
-"Primary intervals compare structured with simple evolution and random search. They resample paired seeds and shared encounters. The original-player condition helps expose dependence on a coevolved controller. Opponent decisions approximate cartridge trainers."
+"The primary interval compares structured with simple evolution. Random search is secondary. They resample paired seeds and shared encounters. The original-player condition helps expose dependence on a coevolved controller. Opponent decisions approximate cartridge trainers."
 ])$("methods").append(node("p",text));
 $("condition").onchange=chart;$("seed").onchange=$("arm").onchange=()=>{slot=0;inspect()};chart();
 </script></html>

@@ -78,7 +78,7 @@ def recount(folder, root):
     return d
 
 
-def render(data, root):
+def portraits(root):
     from pokemon.tower_catalog import catalog as templates
 
     species = {s["species"] for s in templates(root)[0].values()}
@@ -92,6 +92,11 @@ def render(data, root):
         )
         images[name(s)] = "data:image/png;base64," + base64.b64encode(sprite.read_bytes()).decode()
     verify(len(images) == 376, "portraits")
+    return images
+
+
+def render(data, root):
+    images = portraits(root)
     code = {
         s: subprocess.check_output(
             ["git", "show", data["revision"] + ":pokemon/" + s], cwd=HERE, text=True
