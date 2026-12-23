@@ -13,6 +13,7 @@ const names: readonly PolicyName[] = [
   "learned",
 ];
 async function load(name: string): Promise<Plugin> {
+  if (name === "planner") return (await import("./players/planner.ts")).default;
   if (names.includes(name as PolicyName)) return builtin(name as PolicyName);
   const plugin = (await import(pathToFileURL(resolve(name)).href)).default;
   if (typeof plugin !== "function")

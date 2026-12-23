@@ -3,6 +3,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import type {
   Decision,
+  Plans,
   Observation,
   Options,
   PolicyName,
@@ -92,8 +93,15 @@ export class Environment implements MatchEnvironment {
     };
     check();
     let previews: Promise<readonly Preview[]> | undefined;
+    let plans: Promise<Plans> | undefined;
     return Object.freeze({
       ...state,
+      plans: () => {
+        check();
+        if (state.view.phase !== "play")
+          throw Error("Plans require play phase");
+        return (plans ??= this.#request<Plans>({ op: "plans" }));
+      },
       preview: () => {
         check();
         if (state.view.phase !== "play")

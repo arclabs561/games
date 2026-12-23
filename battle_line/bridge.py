@@ -6,6 +6,7 @@ from dataclasses import asdict
 
 from .agent import Policy
 from .game import Game
+from .plans import plans
 from .sim import policy
 from .strategy import forecast_play
 
@@ -29,7 +30,7 @@ class Session:
                 flags=flags,
                 turns=min(self.limit, g.turn),
             )
-        return dict(done=False, view=asdict(g.view()), moves=[asdict(m) for m in g.legal()])
+        return dict(done=False, view=g.view(), moves=g.legal())
 
     def request(self, op: str, index: int = -1, name: str = ""):
         g = self.g
@@ -49,6 +50,8 @@ class Session:
                     weights = tuple(data["learned"]["runs"][0]["weights"])
                 self.policies[key] = policy(name, 90000 + g.player, self.budget, weights)
             return moves.index(self.policies[key](g.view(), moves))
+        if op == "plans" and g.phase == "play":
+            return plans(g.view(), moves)
         if op == "preview" and g.phase == "play":
             v = g.view()
             root = Game.public_position(v)
@@ -72,7 +75,7 @@ def serve():
                 raise ValueError("Reset first")
             else:
                 value = session.request(**req)
-            print(json.dumps({"value": value}), flush=True)
+            print(json.dumps({"value": value}, default=vars), flush=True)
         except (KeyError, ValueError, TypeError) as exc:
             print(json.dumps({"error": str(exc)}), flush=True)
 

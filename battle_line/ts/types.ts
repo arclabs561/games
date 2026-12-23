@@ -91,6 +91,7 @@ export interface Preview {
   readonly danger: boolean;
 }
 export interface Decision extends Observation {
+  plans(): Promise<Plans>;
   /** One preview per legal play. No draws or hidden cards are simulated. */
   preview(): Promise<readonly Preview[]>;
   recommend(name: PolicyName): Promise<number>;
@@ -119,4 +120,32 @@ export interface MatchEnvironment {
   step(index: number): Promise<State>;
   decision(state: Observation): Decision;
   close(): void;
+}
+
+/** Masks index the original hand. Exclude the played card before allocating. */
+export type Finish = readonly [
+  mask: number,
+  category: number,
+  sum: number,
+  tactics: number,
+  leaders: number,
+];
+export interface Position {
+  readonly ours: readonly Card[];
+  readonly theirs: readonly Card[];
+  readonly size: 3 | 4;
+  readonly fog: boolean;
+  /** Opponent's best Troop completion excluding our hand and known deck tops. */
+  readonly ceiling: readonly [number, number];
+  readonly finishes: readonly Finish[];
+}
+export interface Option extends Preview {
+  readonly line: Line<number>;
+  readonly spent: number;
+  readonly leader: boolean;
+  readonly allowance: number;
+}
+export interface Plans {
+  readonly table: readonly Position[];
+  readonly options: readonly Option[];
 }
