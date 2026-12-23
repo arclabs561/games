@@ -84,17 +84,29 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
       }
     while (!b.ended && b.turn <= 1000) {
       if (commands.length > 4000) throw Error("Excessive requests");
-      const choices = [
-        controller ? controller.choose(b.p1) :
+      const select = [
+        () => controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
           program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
-        (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
+        () => (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
+      const choices = select.map(fn => fn());
       if (opening && !commands.length && opening.startsWith("switch "))
         player.noteSwitch(b.p1);
       commands.push(choices);
       for (let i = 0; i < 2; i++) {
-        if (choices[i] && !b.sides[i].choose(choices[i]))
+        const side = b.sides[i];
+        const rejected = new Set();
+        while (choices[i] && !side.choose(choices[i])) {
+          // Imprison can reveal a disabled move only after submitting it.
+          const slot = /^move ([1-4])$/.exec(choices[i]);
+          if (slot && !rejected.has(slot[1]) &&
+              /^Can't move: .* is disabled$/.test(side.choice.error) &&
+              side.activeRequest.active[0].moves[Number(slot[1]) - 1]?.disabled) {
+            rejected.add(slot[1]);
+            choices[i] = select[i]();
+            continue;
+          }
           throw Error(
             JSON.stringify({
               seed,
@@ -104,6 +116,7 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
               error: b.sides[i].choice.error,
             }),
           );
+        }
       }
       if (!b.allChoicesDone()) throw Error("Missing choice " + seed);
       b.commitChoices();
