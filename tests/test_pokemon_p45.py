@@ -24,3 +24,14 @@ def test_alternatives_keep_game_denominator():
     assert result["games"] == 2 and result["alternatives"] == 2
     assert result["changed_games"] == 2
     assert result["groups"][0]["improved"] == 1 and result["groups"][0]["worsened"] == 1
+
+
+def test_recorded_all_turns():
+    import json
+    from pathlib import Path
+
+    data = json.loads(Path("pokemon/results/p45.json").read_bytes())
+    assert summarize(data["rows"]) == data["summary"]
+    assert data["summary"]["games"] == 320
+    assert data["summary"]["alternatives"] == 12491
+    assert data["summary"]["baseline_wins"] == 92
