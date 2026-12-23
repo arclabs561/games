@@ -3,7 +3,7 @@ from pokemon.p51 import rank, summarize
 
 def test_ties_and_local_rank():
     assert rank(20, [20, 21, 19, 0]) == 2
-    rows = [
+    rows: list[dict] = [
         dict(generation=1, seed=i, base_wins=10 + i, variants=[dict(slot=0, kind="ivs", wins=15)])
         for i in range(5)
     ]
