@@ -31,3 +31,34 @@ def test_scouting_and_fixed_order_recounts():
         sum(y - x for x, y in data["primary"]["rounds"])
         == data["primary"]["gained"] - data["primary"]["lost"]
     )
+
+
+def test_resampling_splits_tied_firsts():
+    from pokemon.p39_analysis import stability
+
+    a, b = stability([[[7, 7], [7, 7], [5, 5]], [[1, 1], [9, 9], [3, 3]]])
+    assert a["shares"] == [0.5, 0.5, 0] and a["ties"] == 10000
+    assert b["shares"] == [0, 1, 0] and b["ties"] == 0
+
+
+def test_changed_picks_have_fresh_paired_results():
+    import json
+
+    from pokemon.overnight import HERE
+    from pokemon.p39 import changes, jobs
+
+    d = json.loads((HERE / "results/p38.json").read_bytes())
+    r = json.loads((HERE / "results/p39.json").read_bytes())
+    pairs = changes(d)
+    assert len(pairs) == len(r["cases"]) == 3022
+    for (i, j, _, _), case in zip(pairs, r["cases"], strict=True):
+        assert case[:2] == [i, j] and sum(case[4:7]) == 16
+        assert case[6] - case[4] == case[8] - case[7]
+    assert [sum(row) for row in r["transition"]] == [374 * 16, 2126 * 16, 522 * 16]
+    assert np.isclose(sum(c[8] - c[7] for c in r["cases"]) / 16 / 8192, r["primary"]["difference"])
+    assert sum(r["votes"]) == 8192
+    assert sum(x["total"] for x in r["groups"]) == 8192
+    batch = list(jobs(d, pairs[0]))
+    assert len({g["seed"] for g in batch}) == 16
+    for x, y in zip(batch[::2], batch[1::2], strict=True):
+        assert x.pop("team") != y.pop("team") and x == y

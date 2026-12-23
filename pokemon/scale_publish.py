@@ -307,7 +307,7 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
-            "scout": load(RESULTS / "p38.json"),
+            "scout": dict(load(RESULTS / "p38.json"), replays=load(RESULTS / "p39.json")),
             "picks": dict(
                 load(RESULTS / "p35.json"),
                 disagreement=load(RESULTS / "p36.json"),

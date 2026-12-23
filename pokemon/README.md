@@ -211,6 +211,24 @@ wins and the chosen orders averaged 19.296 (difference +0.004 wins,
 and chosen orders 47 times. No reliable gain appeared in this
 [fixed-lead test](../experiments/plans/P38.md).
 
+## How often did luck change the better pick?
+
+We [replayed every changed pick](results/p39.json) 16 times with fresh
+battle randomness. Scouting gained wins in all 16 repeats. Across
+8,192 decisions the mean gain was 1.87 percentage points (paired 95%
+interval +0.88 to +2.91, detectable difference 1.44). In 1,175 of
+the 3,022 changed matchups, each choice won while the other lost
+at least once. We kept the same teams and opponents.
+
+Requiring a five-point predicted edge cut switches from 3,022 to 1,507
+and retained 146 of 153 net wins per repeat. This descriptive comparison
+uses the same matchups. It cannot establish the best cutoff.
+
+The [replay plan](../experiments/plans/P39.md) also checks fixed leads.
+We resampled the 32 original schedules together for all three orders.
+Only 13 of 64 trios had a lead ranking first in at least 90% of redraws,
+splitting ties equally. This checks sensitivity to the schedules sampled.
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.

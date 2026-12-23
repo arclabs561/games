@@ -3,8 +3,8 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
 </style>
-<header><nav><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
-<main><div class="tag">LEVEL 100 SINGLES · STUDY 38</div>
+<header><nav><a href="#stability">Replay results</a><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
+<main><div class="tag">LEVEL 100 SINGLES · STUDIES 38–39</div>
 <h1>Is scouting worth it?</h1>
 <p>Imagine you can inspect the opposing trio and its moves before picking one of four teams. Would that help you win?</p>
 <p class="note">This first test allows full scouting. In the real Tower you commit to your team in advance. <a href="#tower">Jump to the fixed-lead test.</a></p>
@@ -13,12 +13,27 @@
 <div id="bars"></div><p class="note">Each bar spans 0–100% of the same 8,192 battles. The player making moves never sees extra information.</p>
 <details><summary>What changed across rounds?</summary><table id="rounds"></table><p>Each round contributes 32 trainers faced by 64 groups of four teams. Each cell counts wins out of 2,048. We sampled ordinary trainers from the first six battles in each round.</p></details>
 <details><summary>Could we just change the lead?</summary><p id="only"></p><p>This uses only the first trio in each group. The player can send any one of its three Pokémon out first, keeping the other two in reserve.</p></details></section>
+<section id="stability"><h2>Was it just luck?</h2>
+<p>We replayed every changed pick 16 times. The teams and trainers stayed fixed. Only battle luck and the trainer’s random decisions changed. Both choices faced the same starting random seed each time.</p>
+<p class="answer" id="repeat"></p>
+<p id="switches"></p>
+<label>What happened the first time?<select id="original"><option value="2">Scouting turned a loss into a win</option><option value="0">Scouting turned a win into a loss</option><option value="1">Both picks had the same outcome</option></select></label>
+<p id="firstCount"></p><div id="reversals"></div>
+<p class="note">Full bar = 100% of fresh replays for the selected group. A matching outcome means both picks won or both failed. Each pick played the trainer separately.</p>
+<details><summary>What did the experiment cover?</summary><p id="repeatScope"></p>
+<p>For each of the 8,192 decisions, we averaged the paired difference in wins over 16 trials. We resampled team groups and opponents within each round 10,000 times. The interval describes these frozen models and simulated opponents. It does not cover new model training.</p></details></section>
+<section id="margin"><h2>When is the choice close?</h2>
+<p>We measured the gap between the two highest predicted win chances after scouting. For example, 72% versus 71% is a one-point gap.</p>
+<div id="agreement"></div><p class="note">Full bar = all five models agreed with the final pick every time. The final pick uses average predicted chances. Agreement measures how sensitive a choice is to training, not whether it wins.</p>
+<h3>Should we ignore small advantages?</h3>
+<label>Only switch if the new pick beats the old pick’s forecast by<select id="cut"></select></label><p class="answer" id="rule"></p>
+<p class="note">Here we compare the proposed team with the original team, which may rank below second. Both forecasts use the opponent’s full lineup. These rules reuse the same matchups. A new test would be needed to recommend a cutoff.</p></section>
 <section id="examples"><h2>When did scouting change the outcome?</h2>
-<label>Show decisions<select id="filter"><option>All changed picks</option><option>Loss became a win</option><option>Win became a loss</option><option>Both won or both lost</option></select></label>
+<label>Show decisions<select id="filter"><option>All changed picks</option><option>Loss became a win</option><option>Win became a loss</option><option>Both won or both lost</option><option>Each pick helped on different replays</option><option>Within one win over 16 replays</option></select></label>
 <label>Example<select id="example"></select></label>
 <h3 id="round"></h3><div id="rival"></div>
 <p class="note">Each team played this opponent once with the same starting random seed. The percentages are model predictions. The win or loss is what happened in that one battle.</p>
-<div id="choices"></div>
+<p class="answer" id="rematch"></p><div id="choices"></div>
 <details><summary>How to read the predictions</summary><p>With only the round known, the model averages its win chances against 32 other trainers in that round. With scouting, it uses the actual opponent’s complete lineup. The highest chance determines the pick. The first Pokémon shown is the lead.</p></details>
 </section>
 <section id="tower"><h2>Can we pick a better lead before entering the Tower?</h2>
@@ -27,6 +42,9 @@
 <p class="note">One win means beating a whole trainer. Your team heals after each win. A loss, draw or turn limit ends the attempt. The simulation stops at 70 wins.</p>
 <label>Compare the three leads<select id="family"></select></label><div id="team"></div>
 <table id="orders"></table><p id="reason"></p>
+<h3>Would the same lead stay first?</h3><p id="stableCount"></p>
+<label>Find an example<select id="jumpLead"><option>Use the trio above</option><option>Closest race</option><option>Most consistent leader</option></select></label>
+<div id="ranks"></div><p class="note">Each bar shows the share of 10,000 redraws in which that lead had the longest average streak. We sampled 32 of the original schedules with replacement each time, matching all three leads and splitting ties equally. These are reused attempts. The bars do not give the probability that a lead is truly best.</p>
 <p class="note">Practice shows the predicted streak. Test shows the average actual streak over 32 attempts. The player kept the chosen starting order throughout each attempt.</p>
 </section>
 <details><summary>How reliable are these results?</summary><p id="sample"></p>
@@ -49,18 +67,42 @@ for(const [name,n] of [["Round known",p.before],["Full scouting",p.after]]){
 row($("rounds"),["Round","Round known","Full scouting"],true);p.rounds.forEach((v,i)=>row($("rounds"),[i+4,...v]));
 const q=d.leadOnly;
 $("only").textContent="With a fixed trio, previewing the opponent changed the lead "+fmt(q.changed)+" times. Win rate moved from "+pct(q.before/q.n)+" to "+pct(q.after/q.n)+" ("+pp(q.difference)+" percentage points).";
+const replay=d.replays,rp=replay.primary;
+function bar(title,amount,subtitle){
+ const box=el("div",""),track=el("div",""),fill=el("div","");
+ track.style.cssText="height:11px;background:#94a9a755;margin:5px 0";fill.style.cssText="height:100%;background:#159475;width:"+100*amount+"%";
+ track.append(fill);box.style.margin="14px 0";box.append(el("b",title+" · "+pct(amount)),track,el("small",subtitle));return box
+}
+$("repeat").textContent="Scouting gained wins in "+rp.rolls.filter(x=>x>0).length+" of 16 repeats. Average gain across all decisions · "+pp(rp.difference)+" percentage points. The paired 95% interval runs from "+rp.interval.map(pp).join(" to ")+".";
+$("switches").textContent="The individual choice was less predictable. In "+fmt(replay.twoWay)+" of "+fmt(replay.cases.length)+" changed matchups, each pick won while the other lost at least once.";
+$("repeatScope").textContent=fmt(replay.games)+" fresh battles, including "+replay.caps+" at the turn limit. We gave the "+fmt(p.n-p.changed)+" unchanged choices zero difference. The original battle was excluded. Across repeats the overall gain ranged from "+pp(Math.min(...rp.rolls))+" to "+pp(Math.max(...rp.rolls))+" points.";
+function reversal(){
+ const v=replay.transition[+$("original").value],n=v.reduce((u,w)=>u+w,0);
+ $("firstCount").textContent=fmt(n/16)+" matchups × 16 fresh replays each.";
+ $("reversals").replaceChildren(...[2,1,0].map(i=>bar(["Only original won","Same outcome","Only scouted won"][i],v[i]/n,fmt(v[i])+" of "+fmt(n)+" replays")))
+}
+$("original").onchange=reversal;reversal();
+replay.groups.forEach((r,i)=>$("agreement").append(bar(["Under 2 points","2 to under 5","5 to under 10","10 points or more"][i],r.unanimous/r.total,fmt(r.unanimous)+" of "+fmt(r.total)+" decisions unanimous")));
+replay.thresholds.forEach((r,i)=>$("cut").add(new Option(i?"At least "+Math.round(100*r.threshold)+" percentage points":"Any predicted advantage",i)));
+function cutoff(){
+ const r=replay.thresholds[+$("cut").value],all=replay.thresholds[0];
+ $("rule").textContent=fmt(r.changed)+" switches ("+fmt(all.changed-r.changed)+" skipped). Average net gain · "+r.gain.toFixed(1)+" wins per 8,192 decisions, or "+pp(r.difference)+" percentage points. Switching every time gained "+all.gain.toFixed(1)+" wins."
+}
+$("cut").selectedIndex=2;$("cut").onchange=cutoff;cutoff();
 const cases=[];
 for(let i=0;i<64;i++)for(let j=0;j<128;j++){
  const a=d.blind[i][j>>5],b=d.scout[i][j];if(a===b)continue;
  const delta=d.wins[i][b][0][j]-d.wins[i][a][0][j];cases.push({i,j,a,b,delta})
 }
 function filter(){
- const k=$("filter").selectedIndex,list=document.createDocumentFragment();cases.forEach((c,id)=>{if(!k||c.delta===[0,1,-1,0][k])list.append(new Option("Group "+(c.i+1)+" · "+names(d.foes[c.j].rival),id))});
+ const k=$("filter").selectedIndex,list=document.createDocumentFragment();cases.forEach((c,id)=>{const r=replay.cases[id];if(!k||c.delta===[0,1,-1,0][k]||(k===4&&r[4]&&r[6])||(k===5&&Math.abs(r[8]-r[7])<=1))list.append(new Option("Group "+(c.i+1)+" · "+names(d.foes[c.j].rival),id))});
  $("example").replaceChildren(list);example()
 }
 function example(){
  const c=cases[+$("example").value];if(!c)return;
  const {i,j,a,b}=c,rival=d.foes[j].rival;$("round").textContent="Round "+(4+(j>>5))+" opponent";$("rival").replaceChildren(roster(rival),builds(rival));$("choices").replaceChildren();
+ const r=replay.cases[+$("example").value];
+ $("rematch").textContent="On 16 fresh replays the original pick won "+r[7]+" times and the scouted pick won "+r[8]+" times. Only the scouted team won in "+r[6]+", only the original in "+r[4]+". "+r[2]+" of five models favored the scouted pick.";
  for(const k of [a,b,...[0,1,2,3].filter(k=>k!==a&&k!==b)]){
  const t=d.teams[4*i+k],title=k===a?"Round-only pick":k===b?"Scouted pick":"Other team";
  $("choices").append(el("h3",title+" · "+(d.wins[i][k][0][j]?"Won":"Lost")),roster(t),el("p","Round only "+pct(d.prior[i][k][0][j>>5])+" · Scouted "+pct(d.known[i][k][0][j])),builds(t))
@@ -70,12 +112,16 @@ $("filter").onchange=filter;$("example").onchange=example;filter();
 $("fixed").textContent="The model changed "+f.changed+" of 64 leads. Original order averaged "+f.means[0].toFixed(2)+" wins. The chosen lead averaged "+f.means[1].toFixed(2)+". Change · "+f.difference.toFixed(3)+" wins. The 95% interval runs from "+f.interval.map(signed).join(" to ")+".";
 $("silver").textContent="Silver takes 35 straight wins. Original orders reached it "+fmt(f.silver[0])+" times and chosen orders "+fmt(f.silver[1])+" times in 2,048 attempts each.";
 d.lead.forEach((v,i)=>$("family").add(new Option(names(d.teams[i*4]),i)));
+const strength=replay.leads.map(r=>Math.max(...r.shares));
+$("stableCount").textContent="Across 64 trios, "+strength.filter(x=>x>=.9).length+" had a lead that ranked first at least 90% of the time. For "+strength.filter(x=>x<.6).length+" trios, no lead reached 60%.";
 function lead(){
  const i=+$("family").value,t=d.teams[i*4];$("team").replaceChildren(roster(t));$("orders").replaceChildren();row($("orders"),["Lead","Practice","Test"],true);
  t.forEach((m,k)=>row($("orders"),[m.species,d.forecast[i][k].toFixed(2),avg(d.lengths[i][k]).toFixed(2)]));
+ $("ranks").replaceChildren(...t.map((m,k)=>bar(m.species,replay.leads[i].shares[k],avg(d.lengths[i][k]).toFixed(2)+" average wins")));
  $("reason").textContent="Original lead · "+t[0].species+". Model pick · "+t[d.lead[i]].species+"."
 }
-$("family").selectedIndex=d.lead.findIndex(v=>v!==0);$("family").onchange=lead;lead();
+$("jumpLead").onchange=()=>{const k=$("jumpLead").selectedIndex;if(k){$("family").selectedIndex=strength.indexOf(k===1?Math.min(...strength):Math.max(...strength));lead()}};
+$("family").selectedIndex=strength.indexOf(Math.min(...strength));$("family").onchange=()=>{$("jumpLead").selectedIndex=0;lead()};lead();
 $("sample").textContent=fmt(d.games)+" battles, including "+fmt(d.caps[0]+d.caps[1])+" at the turn limit. The 8,192 decisions reuse opponents and teams.";
 $("errors").textContent="Across all 98,304 single battles, mean squared error of predicted win probabilities went from "+d.errors[0].brier.toFixed(3)+" to "+d.errors[1].brier.toFixed(3)+" with scouting. Log loss, which penalizes confident mistakes, went from "+d.errors[0].logLoss.toFixed(3)+" to "+d.errors[1].logLoss.toFixed(3)+". Lower is better for both.";
 $("uncertainty").textContent="The five individual fits changed win rate by "+pp(Math.min(...p.fits))+" to "+pp(Math.max(...p.fits))+" percentage points. The estimated detectable change at 80% power was "+pp(p.detectable)+" points.";
