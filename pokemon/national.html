@@ -18,7 +18,7 @@
 <input type="search" id="search" placeholder="Find a partner" aria-label="Find a partner">
 <p class="facts" id="basis"></p>
 <div class="axis"><span>Third slot</span><span>Lv. 60</span><span>Lv. 100</span></div><div id="list"></div></section>
-<section id="inspect"><h2>Frontier builds</h2><p>Inspect all 882 presets for 376 species. Each species keeps one imperfect specimen. The screen used one preset per partner.</p>
+<section id="inspect"><h2>Frontier builds</h2><p>The catalog contains 882 prescribed sets for 376 eligible species. A set specifies moves and training. Each species keeps one imperfect specimen. The partner comparison tested one set per species, so a low score can reflect that chosen set as well as the Pokémon.</p>
 <label>Pokémon <select id="species"></select></label> <label>Preset <select id="preset"></select></label>
 <div id="build"></div></section>
 <section id="learn">
@@ -27,7 +27,7 @@
 <p class="call" id="gain"></p>
 <p>We kept the Pokémon fixed and evolved short lists of rules. Training used Dragonite and Tyranitar with either Metagross or Starmie. Every frozen player then faced the same 128 encounters per new partner.</p>
 <table><thead><tr><th>Player</th><th>Latias</th><th>Kingdra</th><th>Net wins</th></tr></thead><tbody id="aiScores"></tbody></table>
-<p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across both partners. Five searches shared one test panel. These are different games from the partner comparison above.</p>
+<p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across both partners. Five searches shared one test panel. The two columns use Latias and Kingdra as previously untrained partners. These are different games from the partner comparison above.</p>
 <h3>Read the winning rules</h3>
 <p>Scan from the top. The first rule with a matching condition and a usable move wins. Otherwise the original player decides. A rule can override a switch. Forced replacements always use the original script.</p>
 <div id="programs"></div>
@@ -94,8 +94,8 @@ function draw(level){
  lv=level;for(const v of [60,100])$("lv"+v).setAttribute("aria-pressed",v===lv);
  const n=d.ranking[lv][0],r=d.rows[n],v=r.test[lv],x=d.examples[lv],ties=d.ranking[lv].filter(k=>d.rows[k].screen[lv]===r.screen[lv]).length;
  $("team").replaceChildren(...x.team.map(b=>{const a=el("div","");a.append(portrait(b.species),b.species);return a}));
- $("lead").textContent="Screening pick · "+n+" · "+pct(v/512)+" fresh";
- $("score").textContent="The first pick at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" partners tied for first in selection. National Dex order broke the tie.":"");
+ $("lead").textContent="Selected partner · "+n+" · "+pct(v/512)+" on new opponents";
+ $("score").textContent="The partner selected from the first 64 trials at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" partners tied for first in selection. National Dex order broke the tie.":"");
  const top=d.finalists.slice().sort((a,b)=>d.rows[b].test[lv]-d.rows[a].test[lv])[0];
  $("score").textContent+=" "+top+" had the highest fresh count ("+d.rows[top].test[lv]+"/512). This small difference does not establish superiority.";
  $("limits").textContent="95% Wilson interval · "+d.interval[lv].map(pct).join(" to ")+". One fixed player and one fixed build per partner.";

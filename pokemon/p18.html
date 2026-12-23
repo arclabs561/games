@@ -30,6 +30,7 @@
 <p id="headline" class="note" aria-live="polite"></p>
 <label for="teamOrder">Order teams by<br><select id="teamOrder"><option value="mean">Average streak</option><option value="milestone">Success at selected milestone</option></select></label><div id="references"></div>
 <details><summary>Compare the computer’s team-building methods</summary>
+<p>Team search means proposing teams, testing them in simulated battles and keeping a finalist. Random sampling keeps trying new teams. Simple evolution retains successful teams and makes altered descendants. Structured evolution also preserves different species combinations and uses a prediction model to choose which descendants to test. These names describe how a team was found. The battle player is the program choosing moves and switches after the team enters.</p>
 <label for="policy">Change the player for this method comparison only<br><select id="policy"><option value="chosen">Each team’s selected rule program</option><option value="original">The same original player for all teams</option></select></label>
 <p class="note">Each method produced five teams. The results below pool 64 attempts for each team, giving 320 attempts per method.</p>
 <div id="survival"></div><p class="note" id="denominators"></p>
@@ -49,7 +50,7 @@
 <p class="note">Each scale runs from 0 to 100%. Rank is one plus the number of strictly higher average streaks. Ties share a rank. A shorter list gives fewer rivals a chance to outrank you. Neither test includes undiscovered teams or new trainer types.</p></section>
 <section id="comparison">
 <div class="tag">TEAM BUILDING · LEVEL 100 SINGLES</div>
-<h2>Does keeping good teams help?</h2>
+<h2>Does retaining successful teams produce a stronger finalist?</h2>
 <p>Within each independent run, all three methods start with identical sets of 64 team builds. Different runs draw different founding sets. A generation means testing one batch of 64 teams. Each method gets eight generations per run and 51,200 selection battles across five runs.</p>
 <label>Who plays the battles?<br><select id="condition"></select></label>
 <p id="sample" class="note"></p><div id="totals"></div>
@@ -77,7 +78,7 @@
 </section>
 <section><details><summary>How much variety survived?</summary><p class="note">A sighting counts once for coverage. Survivor diversity asks whether different teams remained available to breed. These measure different things.</p><p class="note">Median distinct species trios among 32 parents across five seeds, ignoring slot order. Random search carries no parents.</p><table id="variety"></table><div id="coverage" class="tiles"></div><div id="history"></div>
 <p class="note" id="searchNote"></p></details></section>
-<section id="inspect"><h2>What did the search build?</h2><div class="controls"><label>Seed <select id="seed"></select></label><label>Method <select id="arm"><option value="structured">Structured</option><option value="simple">Simple</option><option value="random">Random</option></select></label></div><p id="teamScore" class="note"></p><div id="roster" class="roster"></div><div id="build"></div><details><summary>Read the player program</summary><pre id="program"></pre></details><details><summary>Read the exact team data</summary><pre id="raw"></pre></details></section>
+<section id="inspect"><h2>What did the search build?</h2><div class="controls"><label>Independent run <select id="seed"></select></label><label>Method <select id="arm"><option value="structured">Structured</option><option value="simple">Simple</option><option value="random">Random</option></select></label></div><p id="teamScore" class="note"></p><div id="roster" class="roster"></div><div id="build"></div><details><summary>Read the player program</summary><pre id="program"></pre></details><details><summary>Read the exact team data</summary><pre id="raw"></pre></details></section>
 <section><h2>Where did this player come from?</h2><p class="note">Follows the team and seed selected above. Generations mark the birth of a build, including an identical inherited script. Each rule tests one condition and chooses a move. If no rule fires the tactical player decides.</p><div id="ancestry"></div><p id="near" class="call"></p></section>
 <section id="probe"><h2>Can a player win by seeing both teams?</h2><p id="cheat"></p><p class="note">Study 19 · one opening per finalist. Both sides choose at once. We sampled two outcomes per move combination and looked ahead two decisions, including forced replacements. After the opening the original program resumed. Hindsight uses the actual outcome of every opening, which a player cannot know.</p><div id="opening"></div><p class="note">Worst is the lowest predicted board score across replies. One surviving member adds one point plus its HP fraction. Subtract the opponent’s total. A terminal win or loss scores +10 or −10. Mix gives the randomized strategy’s probability for each command. The result comes from playing the full battle against one trainer. These are estimates, not a ceiling for optimal play.</p></section>
 <details><summary>What was learned and what remains uncertain?</summary><div id="methods"></div><p>The model screens proposals using earlier battles. Its predictions do not establish strength. Fresh games evaluate frozen choices. A fixed opponent policy, a finite opponent pool and limited player rules can all shape which teams appear strong.</p><p>Preparation counts describe the acquisition model’s assumptions. They are not measured hours. Similar battle outcomes indicate a useful neighborhood, without proving two builds interchangeable.</p></details>
@@ -165,7 +166,7 @@ function rankPanel(){
 }
 $("focal").value="1";$("focal").onchange=rankPanel;rankPanel();
 const f=d.oracle;
-$("cheat").textContent="Out of "+f.runs.length+" openings the original finalists won "+f.summary.baseline+", pure minimax won "+f.summary.pure+" and randomized minimax won "+f.summary.mixed+". With hindsight, "+f.summary.hindsight+" were winnable by changing just the first command.";
+$("cheat").textContent="Out of "+f.runs.length+" openings the original finalists won "+f.summary.baseline+", pure minimax won "+f.summary.pure+" and randomized minimax won "+f.summary.mixed+". After trying every opening on the recorded random stream, "+f.summary.hindsight+" had a winning first command under the fixed continuation.";
 function detailData(r){
  const i=runs.indexOf(r),flow=d.flow[i],birth=flow.firstAppearance,profile=d.clusters.alternatives[i],near=d.clusters.members[profile.nearest];
  $("ancestry").replaceChildren(node("p","First observed in generation "+birth.gen+" via "+birth.op+". This list appeared on "+flow.teamCount+" distinct ordered species trios in this run."));
@@ -178,7 +179,7 @@ function detailData(r){
  for(const [c,a] of r.program)$("ancestry").append(node("p",meanings[c]+" → "+pick[a]));
  const m=flow.matched;
  $("ancestry").append(node("p","Same builds with different scripts · "+m.pairs+" pairs on "+m.games+" matched selection games. Openings differed "+m.openings+" times. Win outcomes differed "+m.outcomes+" times. Repeated pairs are dependent."));
- $("near").textContent="Closest finalist with the original player · "+near.species.join(" / ")+" ("+near.arm+", seed "+near.seed+"). The teams differed on "+profile.base_disagreements+" of 256 fresh win outcomes. Agreement on this panel does not prove equivalence.";
+ $("near").textContent="Finalist with the most similar recorded outcomes under the original player · "+near.species.join(" / ")+" ("+near.arm+", seed "+near.seed+"). The teams differed on "+profile.base_disagreements+" of 256 fresh win outcomes. Agreement on this panel does not prove equivalence.";
  const o=f.runs[i],p=o.probe;
  const explain=(a,t)=>{const [k,j]=a.split(" ");return k==="move"?t[0].moves[j-1]:"Switch to "+t[j-1].species};
  const move=a=>explain(a,r.team),tb=node("table");
