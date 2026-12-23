@@ -27,31 +27,34 @@ def orders(t):
     return [t, [t[1], t[0], t[2]], [t[2], t[1], t[0]]]
 
 
-def candidates(box, used):
+def candidates(box, used, *, prefix="P38", groups=64):
     previous = json.loads((HERE / "results/p37.json").read_bytes())
     used.update(family(r["team"]) for r in previous["rows"])
     used.update(family(t) for g in previous["disagreement"]["picks"] for t in g["teams"])
     teams = []
     for i in range(1, 17):
-        for t in pool(box, f"P38-{i}")[::8]:
+        for t in pool(box, f"{prefix}-{i}")[::8]:
             if family(t) in used:
                 continue
             used.add(family(t))
             teams.extend(orders(t))
-            if len(teams) == 768:
+            if len(teams) == groups * 12:
                 verify(all(box.valid(teams)), "entry")
                 return teams
     raise ValueError("Insufficient teams")
 
 
-def field(tower, prefix):
+def field(tower, prefix, per_round=32):
     return [
-        dict(ladder(tower, i, prefix=prefix)[7 * (3 + i // 32) + i % 32 % 6], ladder=True)
-        for i in range(128)
+        dict(
+            ladder(tower, i, prefix=prefix)[7 * (3 + i // per_round) + i % per_round % 6],
+            ladder=True,
+        )
+        for i in range(4 * per_round)
     ]
 
 
-def plan(folder, fit, root, sim, out):
+def predictor(folder, fit, sim):
     data, y, types, used = design(folder, sim)
     verify(
         data.vec.get_feature_names_out().tolist()
@@ -66,11 +69,6 @@ def plan(folder, fit, root, sim, out):
         w = np.load(fit / f"opponents-{row['seed']}.npy")
         np.testing.assert_allclose(data.compute(w, "opponents", y)[0], row["loss"], rtol=1e-10)
         weights.append(w)
-    with Builds(sim, 100) as box:
-        teams = candidates(box, used)
-    tower = Tower(root, 100)
-    test = field(tower, "P38-scout")
-    blind = field(tower, "P38-blind")
 
     def predict(entries, foes, rounds):
         ids = [(i, j, k) for i in range(len(entries)) for j, k in enumerate(rounds)]
@@ -78,6 +76,17 @@ def plan(folder, fit, root, sim, out):
         return np.stack(
             [x.compute(w, "opponents").reshape(len(entries), len(foes)) for w in weights]
         )
+
+    return predict, used
+
+
+def plan(folder, fit, root, sim, out):
+    predict, used = predictor(folder, fit, sim)
+    with Builds(sim, 100) as box:
+        teams = candidates(box, used)
+    tower = Tower(root, 100)
+    test = field(tower, "P38-scout")
+    blind = field(tower, "P38-blind")
 
     raw = predict(
         teams, [e["rival"] for e in test + blind], [3 + i % 128 // 32 for i in range(256)]

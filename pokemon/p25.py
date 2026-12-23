@@ -98,7 +98,8 @@ def evaluate(root, sim, out, rows, prefix, starts, summary, *, workers=6):
                         lengths = []
                         for j, panel in enumerate(panels):
                             if (out / "STOP").exists() or (
-                                prefix in ("P35-test", "P36-test", "P37-test", "P38-streak")
+                                prefix
+                                in ("P35-test", "P36-test", "P37-test", "P38-streak", "P40-streak")
                                 and (out.parent / "STOP").exists()
                             ):
                                 raise RuntimeError("STOP")
