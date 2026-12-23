@@ -193,6 +193,24 @@ interactions had the lowest streak forecast error, 2.23 wins, but
 changed just one of the simpler model’s 32 main picks. See the
 [repeat protocol](../experiments/plans/P37.md).
 
+## Would seeing the other team help?
+
+With full scouting, the [matchup model](results/p38.json) picked a
+winning trio 6,369 times in 8,192 decisions. With only the round known
+it won 6,221. The gain was 1.81 percentage points (paired 95% interval
++0.49 to +3.20, detectable change 1.95). Of 3,022 changed picks,
+522 turned losses into wins and 374 turned wins into losses.
+We used 64 groups of four trios and 128 trainers from rounds 4–7.
+All five frozen fits from P37 had reached their training limits.
+
+Ordinary Tower singles gives no such preview. In a separate test we
+chose a lead in advance for each of 64 trios and held the order fixed.
+Over 32 fresh schedules per trio, the original orders averaged 19.292
+wins and the chosen orders averaged 19.296 (difference +0.004 wins,
+95% interval −0.54 to +0.53). Original orders earned Silver 51 times
+and chosen orders 47 times. No reliable gain appeared in this
+[fixed-lead test](../experiments/plans/P38.md).
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.
