@@ -15,7 +15,7 @@ Pokémon battle using moves. Each move has a type, such as Fire or Water, and ea
 
 Can a collection of attack types find every defender's weakness? Seven suffice against the eighteen single types. But the same seven can fail against a creature with two types, and a chart-perfect attack collection need not belong to a useful team. This paper follows that gap from an exact covering problem to the practical question of what a team score measures.
 
-For the coverage proofs we use the Generation 6 chart. The Emerald battles near the end use Generation III rules. There we can watch Ice Punch knock out a Dragonite before its chosen move ever lands. Unless stated otherwise, abilities, move power, stats, items and battle state are absent. These omissions define the mathematical question. They are not harmless approximations to every question a player might ask.
+For the coverage proofs we use the Generation 6 chart and omit abilities, move power, stats, items and battle state. The later simulations add those battle details under their stated rules. The Emerald examples use Generation III mechanics, where move type determines whether damage uses Attack or Special Attack. There we can watch Ice Punch knock out a Dragonite before its chosen move ever lands.
 
 = Seven attacks, with a proof
 
@@ -158,7 +158,7 @@ The team study fixes forty frequently used Pokémon and chooses six without repe
 
 $ binom(40,6) = "3,838,380" $
 
-possible teams. Each species receives one fixed set. The comparison excludes items and Terastallization and uses four damaging moves. Those four moves overlap players' four most-used moves by only 1.25 on average. Recovery, hazards and setup are missing.
+possible teams. Each species receives one fixed set of moves, stats and ability. The comparison excludes items and Terastallization and uses four damaging moves. Those four moves overlap players' four most-used moves by only 1.25 on average. Recovery, hazards and setup are missing.
 
 Let $M(p,q)$ be the signed fraction of HP retained by the winner of an individual matchup, positive when $p$ wins. For teams $A$ and $B$ of six, define
 
@@ -191,7 +191,7 @@ Actual use supplies another check. Across 147 typings in pooled Gen 9 OU data, t
 
 #let dome = json("results/dome-summary.json")
 #assert(dome.wins.T49 == 74 and dome.wins.T30 == 64 and dome.battles == 96)
-A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")[Generation III pilot] gave both searches the same sixteen level 50 specimens with imperfect IVs. Split six into two trios. Each trio sees three opponents and picks two to fight. Score each roster on 48 battles. One search keeps the best two rosters and replaces one member per child. The other draws fresh rosters. Each tries 28, including four shared starters.
+A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")[Generation III pilot] gave both searches the same sixteen level 50 specimens with imperfect IVs. Choose six specimens and split them into two groups of three. Each group sees an opposing team of three Pokémon and selects two of its own members for the battle. Score each roster on 48 battles. One search keeps the best two rosters and replaces one member per child. The other draws fresh rosters. Each tries 28, including four shared starters.
 
 After six generations, the evolved roster won #dome.wins.T49 of #dome.battles fresh battles. The best random draw won #dome.wins.T30. Resampling the 48 opposing trios together with both results per roster gives a 95% interval of −2.1 to +22.9 percentage points for the difference (10,000 draws, seed 0). That interval allows a reversal even before varying the specimens or repeating the search. This exploratory comparison isolates a Dome selection decision. It leaves preparation time and elimination tournaments open.
 
@@ -230,15 +230,15 @@ In 20 separate streak attempts per team, revised Metagross defeated Silver Anabe
 #let gate = "risk >= switchRisk * me.hp"
 #assert(player.contains(gate))
 
-You have won 34 battles in a row in the Battle Tower. Your three Pokémon heal after every win. Anabel sends out Alakazam. One more win earns the Silver Symbol. Lose and you start over.
+You have won 34 consecutive trainer battles without losing. That is a streak of 34. Your three Pokémon heal between trainer battles, but damage and fainting persist while you fight one trainer’s team. Anabel sends out Alakazam. One more win earns the Silver Symbol. Lose and you start over.
 
 Earlier we multiplied two entries from the type chart. Here the multiplication might end a streak. Ice hits both Dragon and Flying for double damage. Dragonite takes four times the usual damage. Latios is Dragon and Psychic. It takes twice the usual damage. Which would you send out first?
 
-The catch is that you had to choose before the first trainer. In a simulation of Emerald's Battle Tower we tried Dragonite, Tyranitar and Latios in that order, then reversed it. We used level 100, allowed trades and kept the same imperfect specimens. Both orders reached Anabel on attempt #(turn + 1).
+The catch is that you had to choose before the first trainer. In a simulation of Emerald's Battle Tower we tried Dragonite, Tyranitar and Latios in that order, then reversed it. We used level 100 and allowed trades. Every Pokémon retained its moves, ability, nature, item, IVs and EVs when we reversed the order. The player program also stayed fixed. Both orders reached Anabel on attempt #(turn + 1).
 
-*What did the player know?* Our program could see Alakazam but had yet to see a move. In that case it assumes a #{opening.threat.basePower}-power attack of the opponent's own type. It expects a Psychic attack because Alakazam is Psychic. This Alakazam knew Thunder Punch, Fire Punch, Ice Punch and Disable. None was Psychic.
+*What did the player know?* Our program could see the opposing Alakazam’s species but had yet to see it use a move. In that case it assumes a #{opening.threat.basePower}-power attack of the opponent's own type. It expects a Psychic attack because Alakazam is Psychic. This Alakazam knew Thunder Punch, Fire Punch, Ice Punch and Disable. None was Psychic.
 
-*Whose estimate is it?* We wrote two programs, one for our player and one to approximate the trainer. Neither chooses moves for the other. We run Pokémon Showdown locally as the referee. Showdown knows the actual moves and stats of both sides. Our player estimates the opponent's stats from its species and level and uses only its last move to judge the incoming attack.
+*Whose estimate is it?* We wrote two decision programs, one controlling our trio and one approximating Anabel’s choices. Each submits its own move or switch. We run Pokémon Showdown locally as the battle engine. Showdown knows the actual moves and stats of both sides. The player used in this experiment estimates the active opponent’s stats from its species and level. Its threat estimate uses only the last revealed move, falling back to a type-based guess when none is available.
 
 #let level-factor = 2 * opening.level / 5 + 2
 #let risk = (level-factor * opening.threat.basePower * opening.attack / opening.defense / 50 + 2) * 1.5 * 0.925
@@ -294,9 +294,9 @@ The first line says that our active Pokémon (`p1a`) has zero hit points left. T
 
 Snorlax eventually knocked out Latios, ending the streak at #dr.at(turn).
 
-With Latios first, Alakazam tried Disable and missed. Latios survived the next turn's Ice Punch and knocked out Alakazam with its second Dragon Claw. Tyranitar finished the battle. That order won #la.at(turn) times before losing.
+With Latios first, Alakazam tried Disable and missed. Latios survived the next turn's Ice Punch and knocked out Alakazam with its second Dragon Claw. Tyranitar finished the battle. That order won #la.at(turn) consecutive trainer battles before its first loss.
 
-On attempt #(other + 1), Ice Punch knocked out Dragonite on the first turn again. This time Tyranitar stayed in for all three opponents and won. The order with Latios first lost to Snorlax. We chose these two examples because they disagree.
+On attempt #(other + 1), Ice Punch knocked out Dragonite on the first turn again. This time Tyranitar defeated all three Pokémon on Anabel’s team and won the battle. The order with Latios first lost to Snorlax. We chose these two examples because they disagree.
 
 #figure(table(
   columns: (1fr,auto), inset: 4pt, align:(left,right),
@@ -306,7 +306,7 @@ On attempt #(other + 1), Ice Punch knocked out Dragonite on the first turn again
   [Both orders],[#both],
   [Neither order],[#(dr.len() - plus - minus - both)],
   table.hline(),
-),caption:[Latios first earned Silver on #(plus - minus) more attempts. Each pair faced the same sequence of trainers with the same starting random seeds.])
+),caption:[Latios first earned Silver on #(plus - minus) more attempts. Within a pair, both orders faced identical trainer teams and starting random seeds at each battle. Different attempt pairs used different schedules.])
 
 Check the subtraction. Both orders get credit for the #both shared successes. Only the #plus and #minus one-sided results matter to the difference. In a second set of #again.lengths.first().len() new attempts, Latios first earned Silver #silver(again.lengths.at(1)) times and Dragonite first #silver(again.lengths.first()) times.
 
@@ -332,17 +332,17 @@ Try picking one of these three teams. Someone who sees your choice gets to pick 
   [A],[#trio(2)], [B],[#trio(11)], [C],[#trio(12)],table.hline(),
 ), caption:[A beat B, B beat C and C beat A. Each arrow represents 32 wins in 32 games. We found this loop after playing the tournament.])
 
-Team A earned #calc.round(100 * cert.average,digits:1)% of the available points against the other 14 entries. That was the highest average. Yet C beat A every time. No single number can put A above B, B above C and C above A. This is called *nontransitivity*.
+Team A, Alakazam with Nidoqueen and Heracross, earned #calc.round(100 * cert.average,digits:1)% of the available points against the other 14 teams. Each opponent team contributed equally to this average, which led the table. Team C, Tyranitar with Swampert and Registeel, nevertheless beat A in all 32 recorded battles. No single number can put A above B, B above C and C above A. This is called *nontransitivity*.
 
-These are level-100 Generation III singles under a fixed greedy player. We sampled sets from Showdown, gave them imperfect stats and required distinct species and held items. For each of five searches we kept the first random team, the best of 32 random trials and the winner of an equal-budget evolutionary search. These teams need not be obtainable on one Emerald save.
+These are level-100 Generation III singles, with three Pokémon per team and one active at a time. Both sides use the same fixed decision program, which usually chooses the move with the largest estimated immediate damage. We sampled sets from Showdown, gave them imperfect stats and required distinct species and held items. For each of five searches we kept the first random team, the best of 32 random trials and the winner of an equal-budget evolutionary search. These teams need not be obtainable on one Emerald save.
 
-For each pair we swapped sides on 16 random seeds. Of #cert.raw_cycles.len() majority loops in this generation, #cert.corrected_cycles.len() passed a stricter check. Each edge needed a two-sided sign test on the paired seeds, omitting tied seeds. We applied Holm's correction at 5% across 420 matchups in four generations. This exploratory check assumes independent seeds and equally likely directions under the null. The teams, opponents and player still limit the conclusion.
+For each pair of teams we ran 16 starting random seeds twice, swapping the two teams’ sides for the second battle. That gives 32 battles, grouped into 16 paired repetitions. Of #cert.raw_cycles.len() majority loops in this generation, #cert.corrected_cycles.len() passed a stricter check. Each edge needed a two-sided sign test on the paired seeds, omitting tied seeds. We applied Holm's correction at 5% across 420 matchups in four generations. This exploratory check assumes independent seeds and equally likely directions under the null. The teams, opponents and player still limit the conclusion.
 
 Return to the type-chart game. Replace each type with a trio, and put its share of points against each opponent in the table. A draw earns half. For a random choice of team with probabilities $p_i$, the score against column $j$ is $sum_i p_i M_(i j)$. Can we make every column pay at least half?
 
 Yes, for this measured table. The same solver used for types found a distribution on #cert.weights.filter(x => x != "0").len() of the 15 entries. We checked every column with exact fractions. Since opposite entries sum to one, an opponent using the same distribution also holds us to half. The guarantee requires choosing in secret. It applies to the recorded scores, and a new opponent or a different player can break it.
 
-A different question asks whether the final team lost to its own starting team. Across all four generations none of the 20 finalists lost a majority to that particular opponent. Testing only those pairs would have missed the loop.
+A different question asks whether the final team lost to its own starting team. Across all four generations none of the 20 finalists lost a majority to the first randomly drawn team from its own search. That starting team was the comparison reference and need not have been the finalist’s genetic ancestor. Testing only those pairs would have missed the loop.
 
 = What to take to a team builder
 
