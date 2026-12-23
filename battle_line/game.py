@@ -1,6 +1,7 @@
 """One decision at a time. A policy receives only a View and legal actions."""
 
 from collections.abc import Iterator
+from copy import copy
 from dataclasses import dataclass, replace
 from itertools import combinations
 from random import Random
@@ -38,6 +39,14 @@ class Move:
 
 
 @dataclass(frozen=True)
+class Event:
+    turn: int
+    player: int
+    phase: str
+    move: Move  # Draws and Scout returns identify only the pile.
+
+
+@dataclass(frozen=True)
 class View:
     player: int
     turn: int
@@ -51,6 +60,14 @@ class View:
     opponent_size: int
     advanced: bool
     placements: tuple[tuple[str, int, int], ...]
+
+    history: tuple[Event, ...] = ()
+    # Top first. Only the Scout player knows the returned faces.
+    tops: tuple[tuple[str, ...], ...] = ((), ())
+    known: tuple[str, ...] = ()
+    tactics: bool = True
+    remaining: int = 0
+    skip_draw: bool = False
 
     def unseen(self) -> tuple[str, ...]:
         visible = set(self.discards)
@@ -73,6 +90,10 @@ class Game:
         self.controller: dict[str, int] = {}
         self.skip_draw = False
         self.placed: dict[str, int] = {}
+        self.history: tuple[Event, ...] = ()
+        self.tops: list[list[list[str]]] = [[[], []], [[], []]]
+        self.known: list[set[str]] = [set(), set()]
+        self.tactics = tactics
         self.player = 0
         self.turn = 1
         self.advanced = advanced
@@ -95,10 +116,56 @@ class Game:
             len(self.hands[1 - self.player]),
             self.advanced,
             tuple((c, self.controller[c], self.placed[c]) for f in self.flags for c in f.cards()),
+            self.history,
+            tuple(tuple(stack) for stack in self.tops[self.player]),
+            tuple(sorted(self.known[self.player])),
+            self.tactics,
+            self.remaining,
+            self.skip_draw,
         )
+
+    @classmethod
+    def public_position(cls, v: View) -> "Game":
+        """Project a play without inventing private cards. No draws until sampled."""
+        g = cls.__new__(cls)
+        g.player, g.turn, g.phase = v.player, v.turn, v.phase
+        g.advanced, g.tactics = v.advanced, v.tactics
+        g.flags, g.discards = list(v.flags), list(v.discards)
+        g.leaders, g.played = list(v.leaders), list(v.played)
+        g.hands = [[], []]
+        g.hands[v.player] = list(v.hand)
+        g.decks = [[], []]
+        g.placed = {c: t for c, _, t in v.placements}
+        g.controller = {c: p for c, p, _ in v.placements}
+        g.stalled, g.winner = False, None
+        g.history = v.history
+        g.known = [set(), set()]
+        g.known[v.player] = set(v.known)
+        g.tops = [[[], []], [[], []]]
+        g.tops[v.player] = [list(stack) for stack in v.tops]
+        g.remaining, g.skip_draw = v.remaining, v.skip_draw
+        return g
+
+    def project(self, m: Move) -> "Game":
+        """Independent successor of a legal play, before claims and draws."""
+        g = copy(self)
+        g.flags = self.flags.copy()
+        g.discards = self.discards.copy()
+        g.placed = self.placed.copy()
+        g.controller = self.controller.copy()
+        g.played = self.played.copy()
+        g.leaders = self.leaders.copy()
+        g.hands = [h.copy() for h in self.hands]
+        g.known = [k.copy() for k in self.known]
+        g.decks = [d.copy() for d in self.decks]
+        g.tops = [[stack.copy() for stack in pair] for pair in self.tops]
+        g._apply(m)
+        return g
 
     def claims(self) -> Iterator[Move]:
         p = self.player
+        if not any(f.owner == -1 and len(f.sides[p]) == f.size for f in self.flags):
+            return
         pool = self.view().unseen()
         for i, f in enumerate(self.flags):
             mine, other = f.sides[p], f.sides[1 - p]
@@ -214,8 +281,28 @@ class Game:
     def step(self, m: Move) -> None:
         if m not in self.legal():
             raise ValueError(f"Illegal {self.phase} move: {m}")
+        self._apply(m)
+
+    def _apply(self, m: Move) -> None:
+        """Internal fast path for an already enumerated action."""
         p = self.player
         hand = self.hands[p]
+        public = m
+        if self.phase == "return":
+            pile = int(m.card in TACTICS)
+            self.tops[p][pile].insert(0, m.card)
+            public = Move(("troop", "tactic")[pile])
+        elif self.phase in ("draw", "scout"):
+            pile = int(m.card == "tactic")
+            for observer in (0, 1):
+                if self.tops[observer][pile]:
+                    card = self.tops[observer][pile].pop(0)
+                    if p != observer:
+                        self.known[observer].add(card)
+        elif self.phase == "play":
+            self.known[1 - p].discard(m.card)
+        if m.card != "done":
+            self.history += (Event(self.turn, p, self.phase, public),)
         c = m.card
         if self.phase == "claim":
             if c == "done":

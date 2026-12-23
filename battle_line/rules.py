@@ -1,7 +1,7 @@
 """Formation bounds using public evidence only. Troops are R1 through P10."""
 
 from collections.abc import Iterable
-from functools import cache
+from functools import cache, lru_cache
 from itertools import permutations
 
 COLORS = "RBGYOP"
@@ -32,6 +32,11 @@ def best(
     cards: tuple[str, ...], pool: Iterable[str] = (), size: int = 3, fog: bool = False
 ) -> Rank:
     """Strongest completion from distinct pool troops. Empty pool scores a full side."""
+    return _rank(cards, tuple(pool) if len(cards) < size else (), size, fog)
+
+
+@lru_cache(maxsize=16384)
+def _rank(cards: tuple[str, ...], pool: tuple[str, ...], size: int, fog: bool) -> Rank:
     need = size - len(cards)
     if need < 0:
         raise ValueError("Overfull side")

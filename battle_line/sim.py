@@ -4,6 +4,24 @@ import argparse
 
 from .agent import Policy, baseline, greedy
 from .game import Game
+from .search import learned, search, train
+from .strategy import probabilistic, tactical
+
+
+def policy(name: str, seed: int, budget: int, weights: tuple[float, ...]) -> Policy:
+    if name == "random":
+        return baseline(seed)
+    if name == "greedy":
+        return greedy
+    if name == "tactical":
+        return tactical
+    if name == "probabilistic":
+        return probabilistic(seed, budget)
+    if name == "search":
+        return search(seed, budget)
+    if name == "learned":
+        return learned(weights)
+    raise ValueError(name)
 
 
 def play(
@@ -43,15 +61,24 @@ def main() -> None:
     parser.add_argument("--advanced", action="store_true")
     parser.add_argument("--no-tactics", action="store_true")
     parser.add_argument("--trace", action="store_true")
-    for name, default in (("first", "greedy"), ("second", "random")):
-        parser.add_argument("--" + name, choices=("greedy", "random"), default=default)
+    parser.add_argument("--budget", type=int, default=8, help="samples or simulations per play")
+    parser.add_argument("--training-seed", type=int, default=0)
+    for name, default in (("first", "tactical"), ("second", "greedy")):
+        parser.add_argument(
+            "--" + name,
+            choices=("greedy", "random", "tactical", "probabilistic", "search", "learned"),
+            default=default,
+        )
     args = parser.parse_args()
     if args.games < 1:
         parser.error("Choose at least one game")
+    if args.budget < 1:
+        parser.error("Budget must be positive")
+    weights = train(args.training_seed) if "learned" in (args.first, args.second) else ()
     results = [0, 0, 0, 0]
     for seed in range(args.seed, args.seed + args.games):
-        first = greedy if args.first == "greedy" else baseline(2 * seed)
-        second = greedy if args.second == "greedy" else baseline(2 * seed + 1)
+        first = policy(args.first, 2 * seed, args.budget, weights)
+        second = policy(args.second, 2 * seed + 1, args.budget, weights)
         game = play(
             first,
             second,
