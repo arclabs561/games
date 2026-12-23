@@ -50,11 +50,13 @@ class SharedPaths:
         return task.result()
 
 
-def search(seed, arm, teams, panels, tower, proc, out, *, cache=None):
+def search(seed, arm, teams, panels, tower, proc, out, *, cache=None, mutator=None):
+    discovery, total = (2400, 3600) if mutator else (5000, 6500)
+    prefix = "P32" if mutator else "P31"
     panels = list(panels)
     start = time.monotonic()
     rng = random.Random(f"P31-search-{seed}")
-    initial = [4 * i for i in rng.sample(range(128), 16)]
+    initial = list(range(4)) if mutator else [4 * i for i in rng.sample(range(128), 16)]
     ids = initial.copy()
     seen = []
     scores = []
@@ -71,7 +73,7 @@ def search(seed, arm, teams, panels, tower, proc, out, *, cache=None):
             if (out / "STOP").exists():
                 raise RuntimeError("STOP")
             if j == len(panels):
-                extra = ladder(tower, j, prefix=f"P31-search-panel-{seed}")
+                extra = ladder(tower, j, prefix=f"{prefix}-search-panel-{seed}")
                 atomic(out / f"extra-{name}-{j}.json", extra)
                 panels.append(extra)
             panel = panels[j][: limit - spent]
@@ -93,38 +95,47 @@ def search(seed, arm, teams, panels, tower, proc, out, *, cache=None):
                 return None
             return streak(played)
 
-        while spent < 5000:
+        while spent < discovery:
             verify(bool(ids), "pool exhausted")
             for i in ids:
-                if spent >= 5000:
+                if spent >= discovery:
                     break
-                a = play(i, 0, 5000)
-                if spent == 5000:
+                a = play(i, 0, discovery)
+                if spent == discovery:
                     break
-                b = play(i, 1, 5000)
+                b = play(i, 1, discovery)
                 if a is not None and b is not None:
                     seen.append(i)
                     scores.append((a + b) / 2)
-            if spent < 5000:
+            if spent < discovery:
                 tick = time.monotonic()
-                ids, info = propose(arm, rng, graphs, seen, scores, len(teams))
+                ids, info = (
+                    mutator(teams, seen, scores)
+                    if mutator
+                    else propose(arm, rng, graphs, seen, scores, len(teams))
+                )
                 overhead += time.monotonic() - tick
                 batches.append(dict(spent=spent, ids=ids, **info))
         best = sorted(range(len(seen)), key=lambda k: -scores[k])[:4]
         shortlist = [seen[k] for k in best]
         rounds = []
-        while spent < 6500:
+        while spent < total:
             row = []
             for i in shortlist:
-                if spent == 6500:
+                if spent == total:
                     break
-                w = play(i, len(rounds) + 2, 6500)
+                w = play(i, len(rounds) + 2, total)
                 if w is not None:
                     row.append(w)
             if len(row) == 4:
                 rounds.append(row)
         winner = shortlist[int(np.argmax(np.sum(rounds, axis=0)))]
-    verify(spent == 6500 and len(seen) == len(set(seen)) and len(rounds) >= 5, "search accounting")
+    verify(
+        spent == total
+        and len(seen) == len(set(seen))
+        and len(rounds) >= (total - discovery) // 280,
+        "search accounting",
+    )
     result = dict(
         seed=seed,
         arm=arm,
@@ -136,7 +147,9 @@ def search(seed, arm, teams, panels, tower, proc, out, *, cache=None):
         rounds=rounds,
         winner=winner,
         team=teams[winner],
-        families=len({i // 4 for i in seen}),
+        families=len({tuple(sorted(m["species"] for m in teams[i])) for i in seen})
+        if mutator
+        else len({i // 4 for i in seen}),
         battles=spent,
         caps=caps,
         seconds=time.monotonic() - start,
