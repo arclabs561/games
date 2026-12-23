@@ -86,6 +86,20 @@ class Workers:
             for _ in range(n)
         ]
         self.pool = stack.enter_context(ThreadPoolExecutor(n))
+        # ExitStack unwinds in reverse order. Unblock readers before joining
+        # executor threads, including when the main thread receives SIGALRM.
+        stack.callback(self.abort_workers)
+
+    def abort_workers(self):
+        for proc in self.workers:
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in self.workers:
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=2)
 
     def play(self, mode, jobs, models):
         if self.games + len(jobs) * (6 if mode == "practice" else 1) > CAP:
