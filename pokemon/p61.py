@@ -1,7 +1,9 @@
 """Interactive, replayable evolution of tactical rules from training traces."""
 
 import argparse
+import hashlib
 import itertools
+import json
 import random
 import subprocess
 import time
@@ -172,6 +174,11 @@ def summarize(rows):
     )
 
 
+def feedback_digest(report):
+    canonical = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
 def run(deps, out, stage):
     start = time.monotonic()
     out.mkdir(exist_ok=True)
@@ -193,7 +200,7 @@ def run(deps, out, stage):
     proposal = edits[stage - 1] if 0 < stage < 4 else None
     if proposal:
         verify(
-            proposal["input"] == digest(out / f"feedback-{stage - 1}.json")
+            proposal["canonical_input"] == feedback_digest(read(out / f"feedback-{stage - 1}.json"))
             and len(proposal["children"]) == 4,
             "Wrong parent report",
         )

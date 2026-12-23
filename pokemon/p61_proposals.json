@@ -25,7 +25,8 @@
       "681 of 1,081 self-destruct choices occurred in losses. Discount self-sacrifice and excess damage together.",
       "1,016 immediate retries followed an apparent failure. Try alternatives and let stalled attackers switch.",
       "Test recovery at low health while retaining a strong preference for estimated knockouts."
-    ]
+    ],
+    "canonical_input": "4c7ac16e3d3eb216c9cd3f68bd1ea455f065dabf21747f6337d20c573cc796e3"
   },
   {
     "input": "e9f653a962774622e16a66f31099c0fef7f6cf57f45dd9b7e9df05303f7f8249",
@@ -53,7 +54,8 @@
       "Hold the strongest switch trigger. Test a softer self-sacrifice penalty without forcing a retry penalty.",
       "The preservation child passed up 345 estimated finishes versus six for recovery plus finish. Reduce excess-damage discount and emphasize knockouts.",
       "Test whether moderate recovery retains health without the 1,322 healing selections seen at maximum weight. Discourage failed retries."
-    ]
+    ],
+    "canonical_input": "28b7dcb32715e95776f5f2c2e959c370c6d18e82664eaaec5ec8746b2529abaa"
   },
   {
     "input": "f4fc3d42573980be590d8cedc7684f403bb0f4b1339d13168147ae429a0b9267",
@@ -81,6 +83,7 @@
       "High preservation survives often, but leaders skipped 655 apparent knockouts. Add a small finishing bonus.",
       "Test the more successful retry penalty with a lower switching threshold. The aggressive switch group switched 164 times but trailed the first parent.",
       "Retain an exploratory alternative. Leaders set up only 12 times in 6,658 opportunities. Test a combination of setup and healing rather than a generic status bonus."
-    ]
+    ],
+    "canonical_input": "7f786a0a25d6edb059a22060bf5920f3b954b451d60d3a4b5d099f3f5dbacb6c"
   }
 ]
