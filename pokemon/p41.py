@@ -4,9 +4,11 @@ import argparse
 import itertools
 import json
 import random
-import signal
 import subprocess
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +16,7 @@ import numpy as np
 from pokemon.emerald_pool import PRET_COMMIT
 from pokemon.emerald_probe import WORKER, schedule
 from pokemon.emerald_streak import Streak
-from pokemon.frontier_setup import checkout, verify_engine
+from pokemon.frontier_setup import verified_inputs
 from pokemon.overnight import HERE, ask, atomic, revision
 from pokemon.sources import SHOWDOWN_COMMIT
 from pokemon.submission import emerald
@@ -143,42 +145,89 @@ def summarize(rows):
     )
 
 
+class Guard:
+    """Cancel blocked workers before joining their executor threads."""
+
+    def __init__(self, workers, out, seconds=900):
+        self.workers, self.out = workers, out
+        self.deadline = time.monotonic() + seconds
+        self.done = threading.Event()
+        self.reason = None
+        self.thread = threading.Thread(target=self.watch, daemon=True)
+        self.thread.start()
+
+    def check(self):
+        if (self.out / "STOP").exists():
+            self.reason = "P41 STOP"
+        elif time.monotonic() >= self.deadline:
+            self.reason = "P41 deadline"
+        if self.reason:
+            raise InterruptedError(self.reason)
+
+    def terminate(self):
+        for proc in self.workers:
+            if proc.poll() is None:
+                proc.terminate()
+        for proc in self.workers:
+            try:
+                proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=2)
+
+    def watch(self):
+        while not self.done.wait(0.1):
+            try:
+                self.check()
+            except InterruptedError:
+                self.terminate()
+                return
+
+    def close(self):
+        self.done.set()
+        self.thread.join()
+        self.terminate()
+
+
 def run(deps, out):
     out.mkdir()
-    root, engine = deps.resolve() / "pokeemerald", deps.resolve() / "showdown"
-    checkout(root, "", PRET_COMMIT)
-    checkout(engine, "", SHOWDOWN_COMMIT)
-    sim = engine / "dist/sim"
-    source = dict(
-        revision=revision(HERE), sim=SHOWDOWN_COMMIT, compiled=verify_engine(sim), pret=PRET_COMMIT
-    )
+    root, sim, compiled = verified_inputs(deps)
+    source = dict(revision=revision(HERE), sim=SHOWDOWN_COMMIT, compiled=compiled, pret=PRET_COMMIT)
     atomic(out / "manifest.json", source)
+    with ExitStack() as stack:
+        workers = [
+            stack.enter_context(
+                subprocess.Popen(
+                    ["node", str(WORKER), str(sim), str(root)],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    text=True,
+                )
+            )
+            for _ in range(8)
+        ]
+        pool = stack.enter_context(ThreadPoolExecutor(8))
+        guard = Guard(workers, out)
+        stack.callback(guard.close)
 
-    def batch(offset):
-        tower = Streak(root)
-        rows = []
-        with subprocess.Popen(
-            ["node", str(WORKER), str(sim), str(root)],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            text=True,
-        ) as proc:
+        def batch(offset):
+            tower = Streak(root)
+            rows = []
             for i in range(offset, N, 8):
-                if (out / "STOP").exists():
-                    raise InterruptedError
+                guard.check()
                 if sum(r["games"] for r in rows) + 364 > 75264 // 8:
                     raise RuntimeError("Worker battle budget exhausted")
-                rows.append(study(root, proc, tower, i, out))
-        if proc.returncode:
-            raise RuntimeError("Worker failed")
-        return rows
+                rows.append(study(root, workers[offset], tower, i, out))
+            guard.check()
+            return rows
 
-    with ThreadPoolExecutor(8) as pool:
         rows = sorted(
             itertools.chain.from_iterable(pool.map(batch, range(8))), key=lambda r: r["i"]
         )
-    result = dict(**source, rows=rows, summary=summarize(rows))
-    atomic(out / "results.json", result)
+        guard.check()
+        result = dict(**source, rows=rows, summary=summarize(rows))
+        guard.check()
+        atomic(out / "results.json", result)
     print(result["summary"])
 
 
@@ -187,5 +236,4 @@ if __name__ == "__main__":
     cli.add_argument("--deps", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
     args = cli.parse_args()
-    signal.alarm(900)
     run(args.deps, args.out)
