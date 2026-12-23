@@ -104,6 +104,9 @@ function damage(
     (move.type === "Ground" && defender.species.name === "Flygon")
   )
     return 0;
+  const fixed = options.dynamicMoves
+    ? (move.damage === "level" ? attacker.level : typeof move.damage === "number" ? move.damage : null)
+    : null;
   const physical = move.category === "Physical";
   const atk = ownAttacker
     ? attacker.getStat(physical ? "atk" : "spa")
@@ -163,6 +166,11 @@ function damage(
     amount *= move.type === "Water" ? 1.5 : move.type === "Fire" ? 0.5 : 1;
   if (weather === "sunnyday")
     amount *= move.type === "Fire" ? 1.5 : move.type === "Water" ? 0.5 : 1;
+  if (options.dynamicMoves) {
+    if (fixed !== null) amount = fixed;
+    else if (move.id !== "brickbreak" && defender.side.sideConditions[physical ? "reflect" : "lightscreen"])
+      amount *= defender.side.active.filter(p => p && !p.fainted).length > 1 ? 2 / 3 : 1 / 2;
+  }
   let accuracy = move.accuracy === true ? 100 : move.accuracy;
   if (move.id === "thunder")
     accuracy =
