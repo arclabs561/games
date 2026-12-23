@@ -10,10 +10,16 @@
 <header><nav><a href="training.html">Live training</a><a href="learning.html">Learning</a><a href="national.html">National Dex</a><a href="#comparison">Fresh games</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
 <main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1>The race to 70 wins</h1>
 <section id="ladder">
+<p class="note">This test compares team lineups using rule-based players. <a href="training.html#tower">See the same teams with the learned player.</a></p>
 <h2 id="milestoneTitle">How often did each team win 35 in a row?</h2>
-<p>A run starts at battle one and ends at its first loss. Winning battle 35 earns the Silver Symbol. Battle 70 earns Gold.</p>
+<p>One win means beating one trainer’s whole team. You bring three Pokémon and send out one at a time. After each win, your team heals and keeps going.</p>
+<p class="call"><b>What counts as a streak?</b> Beat 12 trainers and lose to trainer 13, and your streak ends at 12 wins. Your next attempt starts at zero.</p>
+<details><summary>How do rounds, Silver and Gold work?</summary>
+<p>Beat seven trainers to finish a round. You keep your streak across rounds. For example, four rounds give you 28 wins. Win the next six battles and you face Anabel at battle 35. Beat her to earn Silver. Win another 35 battles without losing to earn Gold.</p>
+<p>In this simulation, the same three level 100 Pokémon start each battle at full health, with their moves and held items restored. A draw or a battle that goes past 1,000 turns ends the attempt. We stop after 70 wins. These trainer decisions approximate Emerald.</p>
+<p id="worked"></p></details>
 <div class="controls"><label for="milestone">Consecutive wins needed<br><select id="milestone"><option value="7">7 wins</option><option value="14">14 wins</option><option value="21">21 wins</option><option value="28">28 wins</option><option value="35" selected>35 wins · Silver</option><option value="42">42 wins</option><option value="49">49 wins</option><option value="56">56 wins</option><option value="63">63 wins</option><option value="70">70 wins · Gold</option></select></label></div>
-<p id="headline" class="call" aria-live="polite"></p>
+<p id="headline" class="note" aria-live="polite"></p>
 <label for="teamOrder">Order teams by<br><select id="teamOrder"><option value="mean">Average streak</option><option value="milestone">Success at selected milestone</option></select></label><div id="references"></div>
 <details><summary>Compare the computer’s team-building methods</summary>
 <label for="policy">Who controls the computer-built teams?<br><select id="policy"><option value="chosen">Each team’s selected rule program</option><option value="original">The same original player for all teams</option></select></label>
@@ -67,19 +73,22 @@ function drawLadder(){
  const groups=methods.map(a=>ladder.groups[a+"-"+policy]),references=refs.map(n=>ladder.groups[n+"-original"]);
  $("milestoneTitle").textContent="How often did each team win "+w+" in a row?";
  const all=ladder.rows.filter(r=>r.seed?r.policy===policy:true).map(r=>({...r,mean:total(r.lengths)/r.lengths.length,count:r.lengths.filter(n=>n>=w).length}));
+ const example=all.find(r=>r.arm==="structured"&&r.seed===4);
+ const atLeast=k=>example.lengths.filter(v=>v>=k).length;
+ $("worked").textContent="For example, "+example.team.map(m=>m.species).join(", ")+" started 64 attempts. "+atLeast(28)+" cleared four rounds. "+atLeast(34)+" made it to Anabel and "+atLeast(35)+" beat her. Only the last group earned Silver.";
  const metric=$("teamOrder").value;
  all.sort((a,b)=>(metric==="mean"?b.mean-a.mean:b.count-a.count)||b.mean-a.mean||a.seed-b.seed);
  const species=new Set(all.filter(r=>r.seed).flatMap(r=>r.team.map(m=>m.species)));
- $("headline").textContent="15 searched teams contain "+species.size+" different species. Two fixed reference teams are included for comparison. "+(w===70?"None reached 70 wins.":"All received the same 64 attempts.");
- $("references").replaceChildren(node("p","All 17 teams are shown. Order reflects this test and does not prove a strength ranking. Search kept diverse candidates, but winning teams can still share useful Pokémon."));
+ $("headline").textContent="15 teams from the search use "+species.size+" different species. Two more teams serve as references. "+(w===70?"None reached 70 wins.":"Each tried the same 64 trainer schedules.");
+ $("references").replaceChildren(node("p","Each bar shows the share of attempts that reached the goal. A full bar means all 64 succeeded. Tap a team to inspect it."));
  for(const [i,r] of all.entries()){
   const card=node("button");card.type="button";card.className="team-example";
   card.append(node("small",(i+1)+" · "+(r.seed?labels[r.arm]+" search · run "+r.seed:"Fixed reference")+" · mean "+r.mean.toFixed(1)+" wins"));
   const mons=node("div");mons.className="example-mons";
   for(const m of r.team){const mon=node("span"),im=node("img");im.src=d.images[m.species];im.alt="";mon.append(im,node("b",m.species));mons.append(mon)}card.append(mons);
-  card.append(node("p",r.count+" of 64 attempts won "+w+" in a row · "+pct(r.count/64)));
+  card.append(node("p",r.count+" of 64 attempts reached "+w+" wins · "+pct(r.count/64)));
   const bar=node("div"),fill=node("i");bar.className="survival-bar";fill.style.width=100*r.count/64+"%";bar.append(fill);card.append(bar,node("small",r.seed?"Inspect moves, training and player →":"Inspect reference build →"));
-  card.onclick=()=>{if(r.seed){$("seed").selectedIndex=seeds.indexOf(r.seed);$("arm").value=r.arm;slot=0;inspect();$("inspect").scrollIntoView()}else{location.href="national.html#inspect"}};
+  card.onclick=()=>{if(r.seed){$("seed").selectedIndex=seeds.indexOf(r.seed);$("arm").value=r.arm;slot=0;inspect();$("inspect").scrollIntoView()}else{location.href="national.html?partner="+encodeURIComponent(r.arm)+"#inspect"}};
   $("references").append(card)
  }
  $("survival").replaceChildren();

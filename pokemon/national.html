@@ -114,5 +114,5 @@ pilot.wins.forEach(([a,b],i)=>{
 for(const [file,code] of Object.entries(d.scripts)){const a=el("details","");a.append(el("summary",file),el("pre",code));$("scripts").append(a)}
 for(const [file,code] of Object.entries(d.code)){const a=el("details","");a.append(el("summary",file),el("pre",code));$("source").append(a)}
 $("total").textContent=d.games.toLocaleString()+" battles · "+d.caps+" capped. Simulator legality does not establish the cost or feasibility of obtaining all sets together.";
-$("lv60").onclick=()=>draw(60);$("lv100").onclick=()=>draw(100);$("fresh").onclick=()=>{phase="test";list()};$("screen").onclick=()=>{phase="screen";list()};$("search").oninput=list;draw(60)
+$("lv60").onclick=()=>draw(60);$("lv100").onclick=()=>draw(100);$("fresh").onclick=()=>{phase="test";list()};$("screen").onclick=()=>{phase="screen";list()};$("search").oninput=list;const partner=new URLSearchParams(location.search).get("partner");draw(partner?100:60);if(partner&&Object.hasOwn(d.rows,partner))pick(partner,d.rows[partner].template);
 </script></html>
