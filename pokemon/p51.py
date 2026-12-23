@@ -75,7 +75,7 @@ def run(deps, out):
         teams = [r["teams"]["evolved"] for r in prior if r["generation"] == gen]
         prepared.append(ask(dict(prepare=True, gen=gen, teams=teams)))
     atomic(out / "frozen.json", prepared)
-    jobs = []
+    jobs: list[tuple[dict, dict, list]] = []
     for gen, data in enumerate(prepared, 1):
         opponents = [trio(random.Random(f"P51-{gen}-{i}"), data["pool"]) for i in range(32)]
         for r in data["rows"]:
