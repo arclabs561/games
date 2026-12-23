@@ -2,7 +2,7 @@
 const {Battle}=require(process.argv[2]);
 const {pool,valid}=require('./p46');
 const baseline=require('./generation_policy').choose;
-const {encode}=require('./universal_obs');
+const {encode,publicWeather}=require('./universal_obs');
 function rng(seed){let x=seed>>>0;return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 function logits(observation,model){
  const {state,actions}=observation;
@@ -50,11 +50,11 @@ function play(q,model,opponentModel=null){
     const req=side.activeRequest;
     if(!req||req.wait)return null;
     if(i!==controlled){
-     if(!opponentModel)return baseline(side);
+     if(!opponentModel)return baseline(publicWeather(side));
      const o=encode(side);return o.actions[pick(logits(o,opponentModel),'sample',rivalDraw)].command;
     }
-    if(q.mode==='baseline')return baseline(side);
-    if(q.mode==='revised')return require('./generation_policy_v2').choose(side);
+    if(q.mode==='baseline')return baseline(publicWeather(side));
+    if(q.mode==='revised')return require('./generation_policy_v2').choose(publicWeather(side));
     const obs=encode(side);
     const scores=q.mode==='random'?obs.actions.map(()=>0):logits(obs,model);
     if(!scores.length)throw Error('No legal controlled actions');

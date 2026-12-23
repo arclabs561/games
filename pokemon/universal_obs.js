@@ -17,6 +17,12 @@ function own(p){
  return [1,p.species.num/493,p.hp/p.maxhp,p.level/100,Number(p.isActive),Number(p.fainted),hash(p.item),hash(p.ability),
  ...stats.map(s=>p.getStat(s,false,true)/800),...statuses.map(s=>Number(p.status===s)),...types.map(t=>Number(p.types.includes(t))),...boostKeys.map(s=>(p.boosts[s]||0)/6)];
 }
+// The engine resolves suppressed weather privately. Policy estimates only see the display.
+function publicWeather(side){
+ const {gen,dex,field}=side.battle;
+ return {battle:{gen,dex,field:{effectiveWeather:()=>field.weather}},active:side.active,
+    pokemon:side.pokemon,sideConditions:side.sideConditions,foe:side.foe,activeRequest:side.activeRequest};
+}
 function encode(side){
  const b=side.battle;
  if(![1,2,3,4].includes(b.gen))throw Error("Universal observation supports generations 1–4");
@@ -45,14 +51,14 @@ function encode(side){
  if(!forced&&req.active?.[0])req.active[0].moves.forEach((r,i)=>{
   if(r.disabled||r.pp===0)return;
   const raw=dex.moves.get(r.id);
-  const m=b.gen===3?require("./generation_policy_v2").resolved(side,raw):require("./generation_policy").resolved(side,raw);
+  const m=b.gen===3?require("./generation_policy_v2").resolved(publicWeather(side),raw):require("./generation_policy").resolved(publicWeather(side),raw);
   const self=m.target==="self";
   const ratio=a=>a?a[0]/a[1]:0;
   const eff=foe&&m.category!=="Status"?(m.id==="struggle"?1:dex.getImmunity(m.type,foe.species)?2**dex.getEffectiveness(m.type,foe.species):0):0;
   push("move "+(i+1),[1,0,0,(i+1)/6,hash(m.id),m.basePower/250,m.accuracy===true?1:Number(m.accuracy)/100,m.priority/6,Number(m.category==="Physical"),Number(m.category==="Special"),Number(m.category==="Status"),r.pp/64,Number(me.types.includes(m.type)),eff/4,ratio(m.heal),ratio(m.drain),ratio(m.recoil),Number(["protect","detect"].includes(m.id)),Number(m.id==="rest"),Number(m.id==="substitute"),Number(Boolean(m.forceSwitch)),Number(Boolean(m.selfSwitch)),...weather.map(w=>Number(norm(m.weather)===w)),...statuses.map(s=>Number(m.status===s)),...boostKeys.map(s=>((self?m.boosts?.[s]:m.self?.boosts?.[s])||0)/6),...boostKeys.map(s=>(!self?m.boosts?.[s]||0:0)/6),...types.map(t=>Number(m.type===t))]);
  });
  // Conservative use of public trapping uncertainty. An unavailable switch is never emitted.
- if(forced||req.active?.[0]&&!req.active[0].trapped&&!req.active[0].maybeTrapped&&!me.trapped){
+ if(forced||req.active?.[0]&&!req.active[0].trapped&&!req.active[0].maybeTrapped){
   side.pokemon.forEach((p,i)=>{
    if(p.fainted||p.isActive)return;
    const fields=actionNames.slice(0,-monNames.length).map(()=>0);
@@ -63,4 +69,4 @@ function encode(side){
  if(state.length!==stateNames.length)throw Error("State shape");
  return {state,actions};
 }
-module.exports={encode,stateNames,actionNames};
+module.exports={publicWeather,encode,stateNames,actionNames};

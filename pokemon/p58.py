@@ -34,8 +34,8 @@ MODES = ("random", "initial", "half", "final", "baseline")
 
 
 def build(proc, i, g, phase, n):
-    pool = ask(proc, dict(pool=True, gen=g, phase=phase, seed=58000 + i))
-    rng = random.Random(f"P58-{i}-{g}-{phase}")
+    pool = ask(proc, dict(pool=True, gen=g, phase=phase, seed=58100 + i))
+    rng = random.Random(f"P58b-{i}-{g}-{phase}")
     seen = set()
     result = []
     while len(result) < n:
@@ -56,9 +56,9 @@ def pairs(proc, i, g, test):
             gen=g,
             team=t,
             rival=u,
-            seed=seed(f"P58-{test}-{i}-{g}-{k}"),
+            seed=seed(f"P58b-{test}-{i}-{g}-{k}"),
             reverse=rev,
-            randomSeed=int(seed(f"P58-action-{test}-{i}-{g}-{k}-{rev}")[-8:], 16),
+            randomSeed=int(seed(f"P58b-action-{test}-{i}-{g}-{k}-{rev}")[-8:], 16),
         )
         for k, (t, u) in enumerate(
             zip(build(proc, i, g, phase, n), build(proc, i, g, phase + 1, n), strict=True)
@@ -109,7 +109,7 @@ def trial(i, procs, executor, guard, out):
 
     train = banks(False)
     dim = ask(procs[0], dict(probe=train[0][0]))["inputs"]
-    player = Player(dim, 58000 + i)
+    player = Player(dim, 58100 + i)
     weights = {"initial": player.weights()}
     outcomes = []
     frozen = weights["initial"]

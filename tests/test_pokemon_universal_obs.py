@@ -14,6 +14,19 @@ def test_generations_legal_shapes_and_privacy():
     script = """
 const {Battle}=require(process.argv[1]),f=require('./pokemon/universal_obs');
 const rows=[];
+const assert=require('node:assert/strict');
+for(const gen of [3,4]){
+ const b=new Battle({formatid:'gen'+gen+'customgame',seed:[1,2,3,4],
+ p1:{name:'a',team:[{species:'Castform',moves:['Weather Ball','Tackle']}]},
+ p2:{name:'b',team:[{species:'Golduck',ability:'Damp',moves:['Surf']}]}});
+ b.field.weather='raindance';
+ const before=f.encode(b.p1);
+ assert.equal(before.actions[0].features[5],0.4);
+ b.p2.active[0].ability='cloudnine';
+ assert.deepEqual(before,f.encode(b.p1));
+ assert.equal(f.publicWeather(b.p1).battle.field.effectiveWeather(),'raindance');
+ b.destroy();
+}
 for(let gen=1;gen<=4;gen++){
  const b=new Battle({formatid:'gen'+gen+'customgame',seed:[1,2,3,4],
  p1:{name:'a',team:[{species:'Starmie',moves:['Surf','Recover','Thunderbolt','Psychic']},{species:'Snorlax',moves:['Rest','Body Slam']}]},
