@@ -8,7 +8,7 @@ from pokemon.p61_trace import trace
 
 def completed():
     """Use real P61 offspring records with explicit synthetic outcome counters."""
-    history = []
+    history: list[dict] = []
     for stage in range(4):
         rows = []
         for i in range(8):
@@ -95,3 +95,19 @@ def test_duplicates_and_assignment_noops_have_distinct_denominators():
     mutated = report["generations"][2]
     assert mutated["mutation_assignments"] == mutated["unchanged_assignments"] == 64
     assert mutated["mutation_noop_children"] == 32
+
+
+def test_gallery_connects_frozen_programs_to_tower_and_replication():
+    from pokemon.p61 import score
+    from pokemon.scale_publish import evolution_data
+
+    data = evolution_data()
+    assert len(data["trace"]["ancestry"]) == 16
+    assert len(data["repeats"]) == 16
+    for row, expected in zip(data["repeats"], data["replication"]["per_seed"], strict=True):
+        assert score(row["test"]["guided"]) - score(row["test"]["random"]) == expected
+    for team in data["tower"]["teams"]:
+        for mode in team["modes"].values():
+            assert len(mode["lengths"]) == 200
+            assert mode["clear35"] == sum(n >= 35 for n in mode["lengths"])
+            assert mode["mean"] == sum(mode["lengths"]) / 200

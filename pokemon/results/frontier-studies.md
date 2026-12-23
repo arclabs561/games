@@ -14,6 +14,21 @@ compare rematches, player corrections and difficult opponents.
 Use its audited panel for the player benchmark. P53–57 retain
 historical rosters affected by the validator issue described in P55.
 
+## Can better decisions survive a new setting?
+
+[P59](p59.md) tried full-information opening search. Its budget only
+covered one decision layer. [P63](p63.md) completed a second layer
+and changed 117 opening choices without increasing total wins.
+[P60](p60.md) tried adding a learned action value to a frozen
+network. The estimate improved on average but remained uncertain.
+
+[P61](p61.md) evolved player rules from battle summaries. [P65](p65.md)
+equalized how many inherited settings actually changed. [P62](p62.md)
+tested four fixed trios in the level-50 Tower. [P64](p64.md) gave each
+of them five different players on the same schedules. The [gallery
+template](../evolution.html) shows both parents, every child and
+the evidence behind each model proposal.
+
 ## From one turn to a tournament
 
 The [reproduction guide](../README.md#run-the-simulations-and-check-the-evidence)

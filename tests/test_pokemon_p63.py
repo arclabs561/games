@@ -4,7 +4,7 @@ from pokemon.p63 import summarize
 
 
 def test_incomplete_depth_is_not_reported_as_depth_two():
-    rows = [
+    rows: list[dict] = [
         dict(
             panel=p,
             index=i,

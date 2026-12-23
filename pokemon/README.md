@@ -257,6 +257,14 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### Can a battle log tell us which player rule to change?
+
+Open `dist/evolution.html` for [program evolution](results/p61.md).
+The model proposed changes between rounds. In the [matched comparison](results/p65.md)
+we gave each random child the same number of actual changes. The
+advantage remained uncertain. The [Tower study](results/p64.md)
+also found no clear improvement in streak length.
+
 ### Does a better player change which team wins?
 
 The [player comparison](results/p55.md) found ranking reversals.

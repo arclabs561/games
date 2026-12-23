@@ -20,6 +20,7 @@ from pokemon import (
     p21_publish,
     p30,
     p32_review,
+    p61_trace,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -122,6 +123,30 @@ def prefix_digest(path, count):
     return result.hexdigest()
 
 
+def evolution_data():
+    study = load(RESULTS / "p61.json")
+    trace = p61_trace.trace(study)
+    tower = load(RESULTS / "p64.json")
+    verify(tower["policies"] == [r["winners"] for r in study["rows"]], "Tower policy drift")
+    verify(
+        [t["team"] for t in tower["teams"]]
+        == [t["team"] for t in load(RESULTS / "p62.json")["teams"]],
+        "Tower roster drift",
+    )
+    repeat = load(RESULTS / "p65.json")
+    return dict(
+        study=study,
+        repeats=[dict(winners=r["winners"], test=r["test"]) for r in repeat["rows"]],
+        trace=trace,
+        tower=tower,
+        code=(HERE / "p61_worker.js").read_text(),
+        replication=repeat["summary"],
+        probe=dict(summary=load(RESULTS / "p59.json")["summary"]),
+        deep=dict(summary=load(RESULTS / "p63.json")["summary"]),
+        value=load(RESULTS / "p60.json"),
+    )
+
+
 def portable_studies(root):
     return {
         "challengers": dict(
@@ -129,6 +154,7 @@ def portable_studies(root):
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
+        "evolution": evolution_data(),
         "optimizer": dict(
             first=load(RESULTS / "p53.json"),
             second=load(RESULTS / "p54.json"),
