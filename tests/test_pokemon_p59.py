@@ -25,3 +25,16 @@ def test_paired_summary_retains_match_denominator():
     assert result["interval"][0] <= 0.125 <= result["interval"][1]
     with pytest.raises(ValueError, match="256"):
         summarize(rows[:-1])
+
+
+def test_p59_archived_summary_and_prose_match_raw_pairs():
+    import json
+
+    from pokemon.overnight import HERE
+    from pokemon.p59 import render
+
+    result = json.loads((HERE / "results/p59.json").read_text())
+    assert result["summary"] == summarize(result["rows"])
+    assert result["games"] == 2 * len(result["rows"])
+    assert result["matches"] == len(result["rows"])
+    assert (HERE / "results/p59.md").read_text() == render(result)
