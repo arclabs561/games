@@ -72,8 +72,26 @@ function damage(
   move,
   ownAttacker = true,
   weather = battle.field.weather,
+  options = {},
 ) {
   const dex = battle.dex;
+  if (options.dynamicMoves && ownAttacker) {
+    let type = move.type, power = move.basePower;
+    if (move.id === "hiddenpower") {
+      type = attacker.hpType;
+      power = attacker.hpPower;
+    } else if (move.id === "weatherball") {
+      const suppressed = battle.getAllActive().some(p =>
+        ["airlock", "cloudnine"].includes(ability(p, p.side === attacker.side)));
+      if (!suppressed) {
+        type = {raindance:"Water",sunnyday:"Fire",sandstorm:"Rock",hail:"Ice"}[weather] || "Normal";
+        if (weather) power *= 2;
+      }
+    }
+    if (move.id === "hiddenpower" || move.id === "weatherball")
+      move = {...move,type,basePower:power,category:
+        ["Fire","Water","Grass","Electric","Ice","Psychic","Dragon","Dark"].includes(type) ? "Special" : "Physical"};
+  }
   if (
     move.id !== "struggle" &&
     p10 &&
@@ -162,6 +180,8 @@ function damage(
   return amount * Math.min(1, accuracy / 100);
 }
 function suggest(side, style = "tactical", options = {}) {
+  const predict = (battle, attacker, defender, move, own = true, weather = battle.field.weather) =>
+    damage(battle, attacker, defender, move, own, weather, options);
   if (p10 && !["tactical", "tactical-safe", "tactical-bold"].includes(style))
     throw Error("Unknown tactical style");
   const setupTurns =
@@ -220,13 +240,13 @@ function suggest(side, style = "tactical", options = {}) {
                   ...p.moveSlots.map((slot) => {
                     const attack = battle.dex.moves.get(slot.id);
                     return attack.category === category
-                      ? damage(battle, p, foe, attack)
+                      ? predict(battle, p, foe, attack)
                       : 0;
                   }),
                 )
               );
             }
-            return damage(battle, foe, p, m, false);
+            return predict(battle, foe, p, m, false);
           }),
         ),
       );
@@ -263,7 +283,7 @@ function suggest(side, style = "tactical", options = {}) {
     ["airlock", "cloudnine"].includes(ability(me, true)) ||
     ["airlock", "cloudnine"].includes(ability(foe, false));
   const risk = incoming(me) + (weatherSuppressed ? 0 : residual(me, weather));
-  const base = legal.map((x) => damage(battle, me, foe, x.m));
+  const base = legal.map((x) => predict(battle, me, foe, x.m));
   const bestDamage = Math.max(0, ...base);
   const foePriority = Math.max(0, ...threats.map((m) => m.priority || 0));
   const ranked = legal
@@ -285,7 +305,7 @@ function suggest(side, style = "tactical", options = {}) {
       ) {
         const after = Math.max(
           0,
-          ...legal.map((y) => damage(battle, me, foe, y.m, true, x.m.id)),
+          ...legal.map((y) => predict(battle, me, foe, y.m, true, x.m.id)),
         );
         const speedGain =
           speedOf(me, true, weather) <= speed &&
