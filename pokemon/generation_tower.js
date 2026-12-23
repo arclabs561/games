@@ -15,7 +15,18 @@ species,moves:[...moves],level:100,ability:generation>=3?ability:"",nature:"Hard
 ivs:Object.fromEntries(["hp","atk","def","spa","spd","spe"].map(k=>[k,2*Math.floor(draw()*16)])),
 evs:{hp:0,atk:0,def:0,spa:0,spd:0,spe:0}
 }));
+const options=process.argv[5]?JSON.parse(process.argv[5]):null;
 const teams=[team(),team()];
+if(options){
+ if(!Number.isInteger(options.round)||options.round<0||options.round>9)throw Error("Invalid round");
+ teams[0]=structuredClone(options.team);
+ const floor=Math.min(28,options.round*3);
+ for(const mon of teams[1]){
+  for(const key of Object.keys(mon.ivs))mon.ivs[key]=2*Math.floor((floor+Math.floor(draw()*(31-floor)))/2);
+ }
+ // A seeded Fisher-Yates shuffle changes the opponent lead without changing legality.
+ for(let i=2;i>0;i--){const j=Math.floor(draw()*(i+1));[teams[1][i],teams[1][j]]=[teams[1][j],teams[1][i]]}
+}
 if(generation<=2)for(const t of teams)for(const p of t){
  p.ivs.spd=p.ivs.spa;
  p.ivs.hp=2*((((p.ivs.atk/2)&1)<<3)|(((p.ivs.def/2)&1)<<2)|(((p.ivs.spe/2)&1)<<1)|((p.ivs.spa/2)&1));
