@@ -229,6 +229,24 @@ We resampled the 32 original schedules together for all three orders.
 Only 13 of 64 trios had a lead ranking first in at least 90% of redraws,
 splitting ties equally. This checks sensitivity to the schedules sampled.
 
+## Did the five-point rule hold up?
+
+On [32,768 new scouting decisions](results/p40.json), the rule cut
+team changes from 11,826 to 6,633. It kept 89% of the observed gain
+from scouting, down from 95% on the original panel. Per 1,000 decisions,
+always switching to the top pick gained 23.04 wins over no scouting.
+The five-point rule gained 20.55. The difference was −2.49 wins
+(95% interval −5.41 to +0.34, detectable difference 4.10).
+We could not rule out the [prespecified loss](../experiments/plans/P40.md)
+of five wins per 1,000. Full scouting is hypothetical in Tower singles.
+
+We also tested all three leads for each earlier trio on 32 new schedules.
+Only 29 of 64 original winners stayed first, including one tie.
+Among 13 leads that ranked first in at least 90% of the original redraws,
+eight stayed first. Moltres led 98% of redraws against the old schedules.
+On the new ones Snorlax averaged 18.97 wins, Articuno 18.50 and
+Moltres 17.84. The old schedules overstated how consistently Moltres led.
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.

@@ -16,3 +16,22 @@ def test_hurdle_compares_old_pick_not_runner_up():
     assert len(jobs) == 16 and len({r["seed"] for r in jobs}) == 8
     for a, b in zip(jobs[::2], jobs[1::2], strict=True):
         assert a.pop("team") != b.pop("team") and a == b
+
+
+def test_independent_cutoff_and_lead_summary():
+    from pokemon.p40 import analyze, leads, prior
+    from pokemon.p40_audit import verify_scout
+
+    data = prior(40)
+    d = data["scout"]
+    verify_scout(d)
+    cases = [
+        (i, j, 0, 1, g, g >= 0.05) for (i, j), g in zip(d["positions"], d["margin"], strict=True)
+    ]
+    result = analyze(cases, np.array(d["rolls"]))
+    assert all(d[k] == v for k, v in result.items())
+    for row, stored in zip(leads(data["fixed"]["lengths"]), data["fixed"]["rows"], strict=True):
+        assert all(stored[k] == v for k, v in row.items())
+        assert np.isclose(sum(stored["newSupport"]), 1)
+    assert d["games"] == 16 * d["changes"]
+    assert data["games"] == d["games"] + data["fixed"]["games"]

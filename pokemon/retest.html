@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which choices held up? · Emerald Tower</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
+</style>
+<header><nav><a href="#leads">Tower leads</a><a href="scout.html#stability">Original replays</a><a href="plots.html">All studies</a></nav></header>
+<main><div class="tag">LEVEL 100 SINGLES · STUDY 40</div>
+<h1>Which choices held up?</h1>
+<p>Last time, we could skip about half the team changes and keep most of the wins. We fixed the rule before trying it against new trainers.</p>
+<section><h2>Should you switch for a small edge?</h2>
+<p>Suppose scouting gives your original team a 70% chance to win. With the five-point rule, you switch only if another team reaches 75%.</p>
+<p id="verdict" class="answer"></p>
+<table id="rates"></table>
+<p class="note">Extra wins per 1,000 decisions compared with picking by round alone. “Always” takes the highest forecast after scouting. “Five points” ignores smaller advantages. Ordinary Tower play has no preview.</p>
+<p id="cost"></p>
+<details><summary>What happened in the close calls?</summary><p id="close"></p><p id="uncertainty"></p><p>Before the test we decided a loss of five wins per 1,000 decisions would matter. We compare the lower end of the interval with that limit. The model makes all predictions before battle. The player that picks attacks and switches never gets extra information.</p></details>
+<details><summary>Did the earlier estimate hold up?</summary><table id="repeat"></table><p class="note">The share of the gain kept divides the rule’s extra wins by the extra wins with unrestricted scouting. It can exceed 100% if avoiding small changes helps.</p><p id="roundNote"></p><table id="rounds"></table></details></section>
+<section id="leads"><h2>Would the same Pokémon still go first?</h2>
+<p>We tried each of three leads against 32 trainer schedules. We then kept the same Pokémon, builds and player, and ran all three against 32 new schedules.</p>
+<p id="leadResult" class="answer"></p>
+<p>How often did the original winner stay first? Each bar covers one group of trios, from 0 to 100%.</p><div id="groups"></div>
+<details><summary>How did we measure stability?</summary><p>For each trio we drew 32 of the original schedules with replacement 10,000 times. We used the same draw for all three leads. The original winner’s share of first places measures how sensitive its ranking was to the schedules. Tied leads split credit.</p>
+<p>We picked the first listed lead when original averages tied. In the fresh test, “stayed first” includes ties for first. The bars show observed counts in small groups. They do not estimate the probability that any one lead is best.</p></details>
+</section>
+<section id="detail"><h2>Inspect a trio</h2>
+<label>Original stability<select id="bucket"><option>All trios</option><option>Below 60%</option><option>60% to under 90%</option><option>90% or more</option></select></label>
+<label>Team, closest races first<select id="team"></select></label>
+<div id="roster" class="roster"></div><p id="summary"></p>
+<table id="orders"></table>
+<p class="note">Mean wins before a loss, by lead. A win means beating one whole team. The trio heals before the next trainer. A loss, draw or turn limit ends the streak. We stop at 70 wins.</p>
+<details><summary>How often did each lead rank first?</summary><table id="resamples"></table><p>Both columns use 10,000 redraws of their own 32 schedules. The second column of results uses only new battles.</p></details></section>
+<details><summary>Sample sizes and limits</summary><p id="budget"></p><p>We used five previously trained models and kept the same battle player. Those models reached their training limits. The scouting test uses groups of four high-stat teams and full opposing builds. The fixed-lead test uses one trio at a time with no preview.</p><p>For the scouting interval we resampled groups and trainers together 10,000 times, keeping rounds balanced. These are Pokémon Showdown simulations with approximate Emerald trainer behavior.</p></details>
+<footer><a href="retest.json">Recorded results</a> · <a href="scout.html">First experiment</a></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),s=d.scout,rows=d.fixed.rows,p=s.primary;
+const pct=x=>(x*100).toFixed(1)+"%",fmt=x=>x.toLocaleString("en-US"),per=x=>(x>0?"+":"")+(x*1000).toFixed(2),mean=xs=>xs.reduce((x,y)=>x+y,0)/xs.length;
+function el(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function tr(id,values,head=false){const row=el("tr","");values.forEach(x=>row.append(el(head?"th":"td",x)));$(id).append(row)}
+$("verdict").textContent=pct(1-s.kept/s.changes)+" fewer team changes. The five-point rule "+(p.difference>=0?"gained ":"cost ")+Math.abs(1000*p.difference).toFixed(2)+" wins per 1,000 decisions compared with always taking the top pick.";
+tr("rates",["Rule","Changes","Extra wins / 1,000"],true);
+tr("rates",["Always",fmt(s.changes),per(s.full.difference)]);
+tr("rates",["Five points",fmt(s.kept),per(s.rule.difference)]);
+$("cost").textContent="The 95% interval for the difference runs from "+p.interval.map(per).join(" to ")+" wins per 1,000. "+(p.interval[0]>-.005?"That rules out a loss of five per 1,000 on this test.":"A loss of five per 1,000 is still plausible.");
+const skip=s.skippedRolls[0];
+$("close").textContent="The rule skipped "+fmt(s.changes-s.kept)+" switches. In eight paired replays each, only the original team won "+fmt(skip[0])+" times. Only the proposed team won "+fmt(skip[2])+" times. They had the same result "+fmt(skip[1])+" times.";
+$("uncertainty").textContent="The middle half of groups averaged a difference of "+per(p.iqm)+" wins per 1,000. The estimated detectable difference at 80% power was "+(1000*p.detectable).toFixed(2)+".";
+tr("repeat",["Test","Changes skipped","Gain kept"],true);
+const past=d.earlier.find(x=>x.threshold===.05),all=d.earlier[0];
+tr("repeat",["Original",pct(1-past.changed/all.changed),pct(past.gain/all.gain)]);
+tr("repeat",["Fresh",pct(1-s.kept/s.changes),s.full.difference>0?pct(s.rule.difference/s.full.difference):"—"]);
+$("roundNote").textContent="Extra wins per 1,000 decisions by round, compared with no scouting.";
+tr("rounds",["Round","Always","Five points"],true);s.rounds.forEach((r,i)=>tr("rounds",[i+4,...r.map(per)]));
+const band=r=>r.support<.6?1:r.support<.9?2:3;
+const held=x=>x.filter(r=>r.still).length;
+$("leadResult").textContent=held(rows)+" of 64 original winners stayed first, including "+rows.filter(r=>r.still&&r.ties>1).length+" tied for first. The original winners averaged "+mean(rows.map(r=>r.shortfall)).toFixed(2)+" fewer wins than the best observed leads on the new schedules.";
+for(let i=1;i<=3;i++){
+ const x=rows.filter(r=>band(r)===i),ratio=held(x)/x.length,box=el("div",""),track=el("div",""),fill=el("div","");
+ track.style.cssText="height:12px;background:#98aaac66;margin:6px 0";fill.style.cssText="height:100%;background:#169979;width:"+100*ratio+"%";track.append(fill);
+ box.style.margin="17px 0";box.append(el("b",$("bucket").options[i].text+" stability"),track,el("div",held(x)+" of "+x.length+" stayed first ("+pct(ratio)+")"));$("groups").append(box)
+}
+function show(){
+ const i=+$("team").value,r=rows[i],a=r.team[r.pick].species,b=r.team.filter((m,j)=>r.new[j]===Math.max(...r.new)).map(m=>m.species).join(" and ");
+ $("roster").replaceChildren();$("orders").replaceChildren();$("resamples").replaceChildren();
+ tr("orders",["Lead","Original","Fresh"],true);tr("resamples",["Lead","Original","Fresh"],true);
+ r.team.forEach((m,j)=>{const c=el("span",""),im=new Image();im.src=d.images[m.species];im.alt="";c.append(im,el("span",m.species));$("roster").append(c);tr("orders",[m.species,r.old[j].toFixed(2),r.new[j].toFixed(2)]);tr("resamples",[m.species,pct(d.originalShares[i][j]),pct(r.newSupport[j])])});
+ $("summary").textContent=a+" ranked first in "+pct(r.support)+" of the original redraws. "+b+" finished first on the fresh schedules."
+}
+function filter(){
+ const k=$("bucket").selectedIndex;
+ $("team").replaceChildren();rows.map((r,i)=>i).filter(i=>!k||band(rows[i])===k).sort((a,b)=>rows[a].support-rows[b].support).forEach(i=>$("team").add(new Option(rows[i].team.map(m=>m.species).join(" / "),i)));show()
+}
+$("bucket").onchange=filter;$("team").onchange=show;filter();
+$("budget").textContent=fmt(d.games)+" simulated trainer battles. We tested 512 new trios across 128 groups and 256 opponents. Each of "+fmt(s.changes)+" changed choices got eight paired replays. Identical picks count as zero difference. The separate Tower test used 6,144 attempts. "+fmt(s.caps+d.fixed.caps)+" battles reached the turn limit.";
+</script></html>
