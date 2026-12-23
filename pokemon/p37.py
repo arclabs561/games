@@ -11,7 +11,13 @@ import numpy as np
 from scipy.optimize import minimize
 
 from pokemon.overnight import HERE, atomic, revision
-from pokemon.p35 import training, type_lookup
+from pokemon.p18 import spread
+from pokemon.p18_builds import Builds
+from pokemon.p20 import ladder
+from pokemon.p20_tower import Tower
+from pokemon.p25 import evaluate
+from pokemon.p31_gp import pool
+from pokemon.p35 import choose, expected, panel, report, training, type_lookup
 from pokemon.p35_model import MODES, Design
 from pokemon.p36 import family
 from pokemon.scale_audit import verify
@@ -83,11 +89,137 @@ def train(folder, sim, out):
     atomic(out / "fits.json", dict(meta, diagnostics=stats))
 
 
+def main_teams(box, used):
+    buckets = [[], []]
+    for s in range(1, 11):
+        for i, t in enumerate(pool(box, f"P37-main-{s}")[::4]):
+            k = family(t)
+            if k not in used and len(buckets[i % 2]) < 128:
+                used.add(k)
+                buckets[i % 2].append(t)
+        if min(map(len, buckets)) == 128:
+            return [t for pair in zip(*buckets, strict=True) for t in pair]
+    raise ValueError("insufficient main teams")
+
+
+def screen(box, used, predict, out):
+    picks = []
+    pending = []
+    groups = 0
+    for seed in range(1, 65):
+        if (out / "STOP").exists():
+            raise RuntimeError("STOP")
+        for t in pool(box, f"P37-extra-{seed}")[::8]:
+            if family(t) not in used:
+                pending.append(t)
+                used.add(family(t))
+        n = len(pending) // 4 * 4
+        if not n:
+            continue
+        teams, pending = pending[:n], pending[n:]
+        scores = {
+            k: expected(p.mean(axis=0)) for k, p in predict(teams, ("additive", "both")).items()
+        }
+        for i in range(0, n, 4):
+            groups += 1
+            chosen = {m: int(np.argmax(v[i : i + 4])) for m, v in scores.items()}
+            if chosen["both"] != chosen["additive"]:
+                picks.append(
+                    dict(
+                        group=groups,
+                        teams=teams[i : i + 4],
+                        chosen=chosen,
+                        scores={k: v[i : i + 4].tolist() for k, v in scores.items()},
+                    )
+                )
+            if len(picks) == 64:
+                return picks, groups
+        print("screen", seed, groups, len(picks), flush=True)
+    raise ValueError("insufficient disagreements")
+
+
+def score(folder, root, sim, out):
+    fit_meta = json.loads((out / "fits.json").read_bytes())
+    data, _, types, used = design(folder, sim)
+    verify(
+        data.vec.get_feature_names_out().tolist()
+        == json.loads((out / "vocabulary.json").read_bytes()),
+        "feature mismatch",
+    )
+    models = {
+        mode: [np.load(out / f"{mode}-{stats['seed']}.npy") for stats in results]
+        for mode, results in fit_meta["diagnostics"].items()
+    }
+    tower = Tower(root, 100)
+    practice = panel(tower, "P37-forecast")
+
+    def predict(teams, modes=MODES, foes=practice):
+        ids = [(i, j, j % 70 // 7) for i in range(len(teams)) for j in range(len(foes))]
+        x = Design(teams, foes, types, ids, data.vec)
+        return {
+            mode: np.array([x.compute(w, mode).reshape(len(teams), -1, 70) for w in models[mode]])
+            for mode in modes
+        }
+
+    frozen = {}
+    with Builds(sim, 100) as box:
+        teams = main_teams(box, used)
+        for mode, p in predict(teams).items():
+            values = expected(p.mean(axis=0))
+            frozen[mode] = dict(
+                predictions=values.tolist(),
+                chosen=choose(values),
+                individual=[choose(expected(x)) for x in p],
+            )
+        picks, groups = screen(box, used, predict, out)
+    extra = [p["teams"][p["chosen"][m]] for p in picks for m in ("additive", "both")]
+    atomic(out / "frozen.json", dict(teams=teams, frozen=frozen, picks=picks, groups=groups))
+    print("frozen", groups, flush=True)
+    foes = [g["rival"] for j in range(32) for g in ladder(tower, j, prefix="P37-test")]
+    probs = predict(teams, foes=foes)
+    path = out / "test"
+    path.mkdir()
+    evaluate(
+        root,
+        sim,
+        path,
+        [dict(team=t) for t in teams + extra],
+        "P37-test",
+        32,
+        lambda r: r,
+        workers=15,
+    )
+    result = json.loads((path / "results.json").read_bytes())
+    verify(result["games"] <= 860160, "budget")
+    rows = result["rows"]
+    x = np.array([r["lengths"] for r in rows[256:]]).reshape(64, 2, 32)
+    delta = x[:, 1] - x[:, 0]
+    primary = spread(delta)
+    primary["iqm"] = float(np.sort(delta.mean(axis=1))[16:48].mean())
+    disagreement = dict(
+        picks=picks,
+        groups=groups,
+        rows=rows[256:],
+        primary=primary,
+        means=x.mean(axis=(0, 2)).tolist(),
+    )
+    result.update(
+        rows=rows[:256],
+        frozen=frozen,
+        training=fit_meta,
+        disagreement=disagreement,
+        **report(frozen, rows[:256], probs, shape=(256, 32)),
+    )
+    atomic(out / "results.json", result)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("folder", "root", "sim", "out"):
         cli.add_argument("--" + name, type=Path, required=True)
-    cli.add_argument("--train-only", action="store_true")
+    stage = cli.add_mutually_exclusive_group()
+    stage.add_argument("--train-only", action="store_true")
+    stage.add_argument("--evaluate-only", action="store_true")
     args = cli.parse_args()
 
     def stop(*_):
@@ -95,4 +227,7 @@ if __name__ == "__main__":
 
     signal.signal(signal.SIGALRM, stop)
     signal.alarm(2400)
-    train(args.folder, args.sim, args.out)
+    if not args.evaluate_only:
+        train(args.folder, args.sim, args.out)
+    if not args.train_only:
+        score(args.folder, args.root, args.sim, args.out)

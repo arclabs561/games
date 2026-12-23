@@ -64,7 +64,7 @@ def run(root, sim, out):
     evaluate(root, sim, out, rows, "P25", 8, analyze)
 
 
-def evaluate(root, sim, out, rows, prefix, starts, summary):
+def evaluate(root, sim, out, rows, prefix, starts, summary, *, workers=6):
     with Builds(sim, 100) as box:
         if not all(box.valid([r["team"] for r in rows])):
             raise ValueError("Illegal entrant")
@@ -75,7 +75,7 @@ def evaluate(root, sim, out, rows, prefix, starts, summary):
         source=revision(root),
         engine=identity(sim),
         level=100,
-        workers=6,
+        workers=workers,
         cost=0,
         starts=starts,
         policy="original",
@@ -94,11 +94,11 @@ def evaluate(root, sim, out, rows, prefix, starts, summary):
         ) as proc:
             try:
                 with gzip.open(out / f"worker-{k}.jsonl.gz", "wt") as log:
-                    for i in range(k, len(rows), 6):
+                    for i in range(k, len(rows), workers):
                         lengths = []
                         for j, panel in enumerate(panels):
                             if (out / "STOP").exists() or (
-                                prefix in ("P35-test", "P36-test")
+                                prefix in ("P35-test", "P36-test", "P37-test")
                                 and (out.parent / "STOP").exists()
                             ):
                                 raise RuntimeError("STOP")
@@ -113,8 +113,8 @@ def evaluate(root, sim, out, rows, prefix, starts, summary):
                 proc.terminate()
         return count, caps
 
-    with ThreadPoolExecutor(6) as pool:
-        counts = list(pool.map(work, range(6)))
+    with ThreadPoolExecutor(workers) as pool:
+        counts = list(pool.map(work, range(workers)))
     atomic(
         out / "results.json",
         dict(

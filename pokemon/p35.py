@@ -77,7 +77,7 @@ def panel(tower, prefix):
 
 
 def choose(means):
-    return (np.argmax(means.reshape(16, 8), axis=1) + np.arange(16) * 8).tolist()
+    return (np.argmax(means.reshape(-1, 8), axis=1) + np.arange(len(means) // 8) * 8).tolist()
 
 
 def forecast(data, models):
@@ -91,9 +91,9 @@ def expected(p):
     return np.cumprod(p, axis=-1).sum(axis=-1).mean(axis=-1)
 
 
-def report(frozen, rows, probs):
+def report(frozen, rows, probs, *, shape=(128, 24)):
     lengths = np.array([r["lengths"] for r in rows])
-    verify(lengths.shape == (128, 24), "test panel")
+    verify(lengths.shape == shape, "test panel")
     k = np.arange(70)
     played = k <= lengths[:, :, None]
     y = k < lengths[:, :, None]
@@ -111,7 +111,8 @@ def report(frozen, rows, probs):
         )
     delta = lengths[frozen["both"]["chosen"]] - lengths[frozen["additive"]["chosen"]]
     primary = spread(delta)
-    primary["iqm"] = float(np.sort(delta.mean(axis=1))[4:12].mean())
+    q = len(delta) // 4
+    primary["iqm"] = float(np.sort(delta.mean(axis=1))[q:-q].mean())
     return dict(metrics=metrics, primary=primary)
 
 
