@@ -7,6 +7,13 @@ Start with this index when resuming the research. The [method](../../experiments
 sets the preregistration and reporting rules. The [field guide](frontier-cheat-sheet.md)
 answers the project questions.
 
+The [question tree](frontier-foundations.md) connects game rules,
+acquisition, player information and optimization. [P55–57](p55.md)
+compare rematches, player corrections and difficult opponents.
+[P58](p58.md) tests a single neural policy across four generations.
+Use its audited panel for the player benchmark. P53–57 retain
+historical rosters affected by the validator issue described in P55.
+
 ## From one turn to a tournament
 
 The [reproduction guide](../README.md#run-the-simulations-and-check-the-evidence)

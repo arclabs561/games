@@ -1,0 +1,59 @@
+# Can a model improve the battle player?
+
+A stronger trio and a stronger player are different experimental outcomes.
+To measure player improvement, keep the teams fixed and change only the
+program choosing moves and switches. To measure team improvement, keep that
+program fixed. Test their interaction separately by having each player use
+each set of teams.
+
+## What the research supports
+
+| Approach | What changes | Evidence and scope |
+|---|---|---|
+| LLM-guided evolution | A description of a heuristic and its executable implementation | [Liu et al., *Evolution of Heuristics*](https://proceedings.mlr.press/v235/liu24bs.html) evolve both natural-language ideas and executable heuristics for optimization. This motivates proposing player-program changes; it does not establish their value in Pokémon. |
+| LLM-assisted battle search | Action proposals, an opponent model and a position evaluation | [Karten et al., *PokéChamp*](https://proceedings.mlr.press/v267/karten25a.html) combine these components with minimax search in Generation IX OU. This is evidence for an LLM-assisted player architecture, not evidence that our Generation III player already has those capabilities. |
+| Learning from battle trajectories | Parameters of a learned policy | [Grigsby et al., *Metamon*](https://arxiv.org/abs/2504.04395) use reconstructed trajectories, imitation learning, offline reinforcement learning and self-play fine-tuning for the first four generations. This is the closest of these sources to learning a reusable player from battle experience. |
+
+These are different uses of a model. A model that writes a rule between
+generations does not necessarily run during a battle. A policy trained on
+trajectories does run during a battle. Neither description alone tells us how
+strong the resulting player is; that requires evaluation under the intended
+rules and information limits.
+
+## Recommendation: test constrained program mutation alongside RL
+
+The following is an untested proposal, not a reported result.
+
+Start with a fixed collection of legal trios and a frozen opponent collection.
+Let a local model propose player offspring between generations. Each proposal
+must use a small, typed instruction language: observable conditions, bounded
+expressions and scores for legal moves or switches. Do not execute arbitrary
+generated JavaScript. Validate each proposal before evaluating it, and retain
+the proposal, parent, model version, input and evaluation record.
+
+The instruction language determines what the player can express. A language
+limited to immediate damage and fixed bonuses cannot express an arbitrary
+multi-turn strategy. Any claim about discovering strategy must name those
+limits. Model-authored rules remain rules; selecting them by battle score is
+program evolution, not evidence that a neural battle policy learned them.
+
+Compare three players: the existing frozen player, a player evolved with
+random mutations in that same instruction language, and one evolved with
+model-proposed mutations. Separately evaluate a trajectory-trained policy
+using the Metamon approach where its assumptions and implementation fit.
+Keep simulator battles equal for the mutation comparison, and report model
+inference time, training time and total local compute separately. An equal
+battle count alone does not make the compute budgets equal.
+
+Freeze the resulting players before testing on unseen trios and fresh battle
+seeds. Give every player the same observations and legal actions. Compare
+players on the same test teams, opponents and seeds, including starting-side
+swaps. Report uncertainty across independent training runs and results against
+several fixed opponent players. A single changing opponent population cannot
+establish general improvement.
+
+Prefer trajectory learning as the main route to a broadly learned player;
+use constrained program evolution as a smaller, inspectable comparison. This
+recommendation would change if model-proposed rules repeatedly improved
+held-out performance at a competitive total compute cost. None of the three
+sources establishes that outcome for this project.

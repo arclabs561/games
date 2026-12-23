@@ -257,6 +257,14 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### Does a better player change which team wins?
+
+The [player comparison](results/p55.md) found ranking reversals.
+Our [shared neural player](results/p58.md) improved during training
+but trailed the original script in all five runs. See the
+[question tree](results/frontier-foundations.md) for the difference
+between team selection, battle planning and learning.
+
 ### Does winning in practice predict wins against new opponents?
 
 Open `dist/optimizer.html` to inspect every finalist in [P53 and P54](results/p53.md).

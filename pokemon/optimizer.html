@@ -1,53 +1,130 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Who should a team practice against?</title>
+<title>Who plays the team?</title>
 <style>
 :root{color-scheme:light dark;--paper:#fffdf3;--ink:#133639;--muted:#476062;--line:#9ab7ac;--a:#067461;--b:#65439b;--wash:#e2ece4}
 @media(prefers-color-scheme:dark){:root{--paper:#102829;--ink:#fffbea;--muted:#b9d2cf;--line:#638681;--a:#6ce5c1;--b:#ceb2ff;--wash:#274345}}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 system-ui}main,nav{max-width:740px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68;color:white}nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4em}a{color:var(--a)}nav a{color:#fff2b8}b,small,nav,summary,label{font-weight:750}h1,h2{line-height:1.08;letter-spacing:-.035em;text-wrap:balance;margin:.45em 0}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.5rem}p{margin:.7em 0}section,footer{border-top:2px solid var(--line);margin-top:1.4rem;padding-top:1rem}small{color:var(--muted);font:700 .86rem/1.35 ui-monospace,monospace}summary{cursor:pointer;color:var(--a)}.bars{margin:.6em 0 1em}.bar{display:grid;grid-template-columns:5em 1fr 4em;gap:.4em;align-items:center;font-size:.94em;font-variant-numeric:tabular-nums}.bar strong{text-align:right}.track{background:var(--wash)}.track i{display:block;height:13px;background:var(--a)}.bar:first-child i{background:var(--b)}.read{padding:.65em .85em;border-left:5px solid #e8b735;background:var(--wash)}select,button{color:inherit;background:var(--paper);padding:.6em .4em;font:inherit;border:1px solid var(--line);border-radius:5px;min-height:44px;max-width:100%}button{cursor:pointer}#study{width:100%;margin:.4em 0}.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3em}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);text-align:center;color:#133943}.party div{min-width:0}.party img{display:block;margin:auto;width:min(95%,112px);aspect-ratio:1;object-fit:cover;object-position:top;image-rendering:pixelated}.party b{display:block;background:#f7f2d9;font-size:clamp(.71rem,3.55vw,1rem);padding:.3rem 0}.card{border:3px solid #153841;border-radius:9px;overflow:hidden;margin:.8em 0}.cap{background:#153841;color:white;padding:.4em .6em;display:flex;justify-content:space-between;gap:.4em;font-size:.93em}.cap strong{color:#ffe488}.card details{padding:.5em;font-size:.9em}footer{font-size:.92em;color:var(--muted)}
 #grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:.6em auto;max-width:420px}#grid button{font:700 .92em monospace;padding:0;min-height:36px;border-radius:3px;color:white}#grid [aria-pressed=true]{outline:3px solid #e7ac1a;outline-offset:1px}#tip{font-size:.93em;background:var(--wash);padding:.7em;min-height:7em}
+pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem}td,th{text-align:right;padding:.45em .22em;border-bottom:1px solid var(--line)}th:first-child{text-align:left}thead{background:var(--wash)}#case{width:100%}.jump{display:flex;gap:1em;flex-wrap:wrap}#duel .cap{font-size:.85em}#duel .cap strong{white-space:nowrap}
 </style>
 <header><nav><a href="decisions.html">← Field guide</a> TEAM EXPERIMENTS</nav></header>
 <main>
-<small>GEN III · LEVEL 100 · THREE PER SIDE</small>
-<h1>Who should a team practice against?</h1>
-<p>Imagine picking a trio after watching it beat the same six teams all afternoon. How well would it do against strangers?</p>
+<small>LEVEL 100 · THREE PER SIDE</small>
+<h1>Does the best team depend on who plays it?</h1>
+<p>Keep the teams fixed to test the player. Keep the player fixed to test the teams. Then swap players to see which rankings survive.</p>
+<div class="jump"><a href="#learning">Neural player</a><a href="#player">Battle AI</a><a href="#replay">Rematches</a><a href="#practice">Practice</a><a href="#finalists">Trio gallery</a></div>
+<section id="learning"><small>P58 · GENERATIONS I–IV · LEVEL 100</small>
+<h2>Can the neural player beat our script?</h2>
+<p>We trained one network across four generations and repeated the training five times. Each copy started from random weights. It learned from 4,096 battles, half against our original player and half against earlier copies of itself.</p>
+<div id="learned"></div>
+<details><summary>How many different Pokémon and teams?</summary><div id="volume"></div><p>Each generation has five test collections of 48 builds per side. Each collection supplied 256 different ordered species trios. We count a species once per generation. A build includes its moves, item and stats. A trio here counts only ordered species, so a new move alone does not add another trio.</p></details>
+<details><summary>What changes when it learns?</summary>
+<p>Our code gives the network 310 numbers for the battle and 106 more for each candidate move or switch. These describe the generation, our party, publicly observed opponent details, weather and the action. It scores each choice using 32 hidden units. Training shifts 13,376 weights and biases according to the final score relative to a running average.</p>
+<p>At test time it takes the highest score. It has no search tree and forgets earlier opposing Pokémon when they leave the field. We excluded a run with a Weather Ball information leak and another with inconsistent roster generation. We retrained with new seeds, displayed weather and isolated roster generation. An independent redraw matched every saved panel.</p></details>
+</section>
+<details><summary>Which question comes first?</summary>
+<ol><li>What can I obtain and enter on this save?</li><li>Who controls my team, and what can they see?</li><li>Which trainers or opponents will I face?</li><li>Do I want the highest average, a long streak, or fewer disastrous matchups?</li><li>Does the answer survive changes in the player, moves, specimens and opponents?</li></ol>
+<p>These studies vary the player and the scoring rule. They use simulated singles and generated builds. They do not estimate a cartridge streak.</p>
+<p>AlphaZero searches with known rules. MuZero learns how to predict future values and rewards. Our player learns to score commands directly. A separate prototype searches with hidden sets exposed, deepening until it exhausts a fixed budget. Even then it samples luck and guesses the value of unfinished battles.</p></details>
+<section><small>HISTORICAL RESULTS · P53–57</small>
+<p class="read"><b>Roster audit.</b> A fresh Showdown validator rejected 3 of 256 P53 entries and 2 of 128 P57 entries for combining Drill Peck and Whirlwind on Skarmory. All 256 P54 finalists used in P55 and P56 passed. Older opponent pools may also be affected. These results describe simulated matchups and cannot establish cartridge legality.</p>
+<h2>Can we build a team with fewer bad matchups?</h2>
+<p>A trio that beats three opponents and loses every time to a fourth earns 75%. So does one that wins three games out of four against each opponent. Which would you trust?</p>
+</section><section><small>P57 · GEN III · 64 PAIRED RUNS</small><h2>Two ways to keep a team</h2>
+<p>Start with six trios. Keep the two that earned the most points against all 12 opponents, or keep the two that did best against their own toughest three. Replace one Pokémon in each of four copies and repeat for eight rounds.</p>
+<p>Test each winner against the same 32 new trios, eight games each. A win earns one point, a draw or timeout half. The toughest eight are the opponents that yielded the fewest points for that team.</p>
+<div id="risk"></div>
+<label for="case">Inspect a paired run</label><select id="case"></select><div id="duel"></div>
+<details><summary>How much does bad luck matter?</summary><p>Picking the eight lowest scores also picks unlucky games. We checked by identifying each team’s toughest eight opponents in four games each and scoring them on the other four. We then swapped halves and averaged the answers.</p><p id="split"></p></details>
+<p>These are generated singles battles. Each run offers 48 fully evolved builds drawn from Pokémon Showdown random battles, with randomized IVs and about half the items removed. Moves and training stay with each build. This test uses the revised player on both sides. It skips Tower progression and acquisition costs.</p></section>
+<section id="player"><small>P56 · SAME TEAMS, DIFFERENT PLAYERS</small><h2>Who actually chooses a move?</h2>
+<p>We wrote the hand-coded player. It scores legal moves and picks the highest score. Pokémon Showdown takes the commands, applies battle rules and reports the result. The player uses its own stats and estimates the opponent’s defenses from its species. It never switches voluntarily or plans a second turn.</p>
+<p>Our original player could choose Earthquake against Gengar, whose Levitate makes it immune. It also undervalued Return and ignored Choice Band’s Attack boost. We fixed these estimates and kept the original for comparison.</p>
+<div id="players"></div>
+<h2>Would you pick a different team?</h2><div id="rank"></div>
+<details><summary>Read the revised player’s actual code</summary><p>Start with <code>choose</code> at the bottom. It ranks moves using <code>score</code>. The numbers for healing and setup are hand-written guesses. They stay fixed as teams evolve.</p><pre id="source"></pre></details></section>
+<section id="replay"><small>P55 · REPLAY CHECK</small><h2>Was the winning round unusually lucky?</h2>
+<p>We took all four finalists from each of the 64 runs of P54 below. We kept each trio, its order, builds and original player fixed. Bars show the share of available points across 256 entries, including repeats, from 0 to 100%.</p>
+<div id="replayed"></div>
+<p>First we repeated the 12 battles used to choose each finalist. Then we replayed the same six opponents with fresh randomness, eight games each. Finally we played 32 new opposing trios eight times each. Selection can reward a lucky round, and a team can specialize against familiar opponents. These scores alone cannot separate the causes.</p>
+<p id="agreement"></p></section>
+<section id="practice"><h2>Who should a team practice against?</h2>
 <div id="compare"></div>
 <details><summary>How did a trio earn its place?</summary>
 <p>Each run starts with six random trios drawn from 48 Pokémon builds. Each trio battles six opposing trios twice, switching sides. The two highest scorers stay. Each gets two copies with one Pokémon replaced. After eight rounds we take the highest scorer in the last round.</p>
 <p>We repeat this 64 times. Within each run the methods share the starting teams, first opponents and battle seeds. We freeze the finalists before drawing 64 test trios per run. Every finalist plays all 64 twice. A win earns one point, a draw or timeout half, a loss zero.</p>
-<p>Pokémon Showdown resolves the battles. The same fixed program chooses actions on each side. Only the team selection changes. The generated sets have random IVs. These are simulated singles, with no Tower streak or acquisition rules.</p></details>
+<p>Pokémon Showdown resolves the battles. The same fixed program chooses actions on each side. Only the team selection changes. The generated sets have random IVs. These are simulated singles, with no Tower streak or acquisition rules.</p></details></section>
 <section><small>02 / EDITING THE TEAM · P53</small><h2>Can a loss suggest a better replacement?</h2>
 <p>The baseline swaps a random member for a random eligible Pokémon. We tried borrowing from a trio that did better against a difficult opponent. We also tried changing positions that had paid off in earlier rounds more often.</p>
 <div id="edits"></div></section>
-<section><small>03 / THE ACTUAL FINALISTS</small><h2>Which Pokémon made the cut?</h2>
+<section id="finalists"><small>03 / THE ACTUAL FINALISTS</small><h2>Which Pokémon made the cut?</h2>
 <label for="study">Compare four ways to pick a team</label>
 <select id="study"><option value="second">P54 · Change practice opponents</option><option value="first">P53 · Change how we swap Pokémon</option></select>
 <p id="key"></p><div id="grid"></div><p id="tip" role="status"></p>
 <div class="controls"><button id="prev" aria-label="Previous run">◀</button><label>Run <select id="run"></select> of 64</label><button id="next" aria-label="Next run">▶</button></div>
 <p>Left to right, the first Pokémon enters battle and the other two wait in reserve. Each score covers 128 test battles against the same opponents in this run.</p>
 <div id="cards" aria-live="polite"></div></section>
-<footer>Each interval covers the middle 95% of 10,000 estimates obtained by resampling whole runs with the methods kept together. A range spanning zero leaves the direction uncertain. <a href="optimizer.json">Download all outcomes and team builds</a></footer>
+<footer>Each interval covers the middle 95% of 10,000 estimates obtained by resampling whole runs with the methods kept together. A range spanning zero leaves the direction uncertain. <a href="optimizer.json">Download study data and finalist builds</a></footer>
 </main>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent);
 const pct=x=>(x*100).toFixed(1)+'%', signed=x=>(x>0?'+':'')+(x*100).toFixed(2).replace('-','−');
+function table(head,rows){
+ return '<table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([name,...values])=>'<tr><th scope="row">'+name+'</th>'+values.map(v=>'<td>'+pct(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const r=d.risk.summary,delta=r.difference;
+$('risk').innerHTML=table(['Keep by','All 32','Toughest 8'],r.rules.map((x,i)=>[i?'Toughest three':'All opponents',x.overall,x.tail]))+
+ '<p class="read">Selecting for difficult matchups changed the score against the toughest eight by <b>'+signed(delta.mean)+' percentage points</b> (95% interval '+signed(delta.interval[0])+' to '+signed(delta.interval[1])+'). The two rules picked different teams in '+r.changed+' of 64 runs.</p>';
+$('split').textContent='On separate games, the all-opponent rule earned '+pct(r.rules[0].crossfit)+' and the toughest-three rule earned '+pct(r.rules[1].crossfit)+'.';
+const value=s=>Array.from(s).reduce((a,x)=>a+({W:1,D:.5,C:.5,L:0})[x],0);
+function showPair(){
+ const row=d.risk.rows[$('case').selectedIndex];
+ $('duel').innerHTML=row.teams.map((team,j)=>{
+ const scores=row.test[j].map(value).sort((a,b)=>a-b);
+ return '<div class="card"><div class="cap"><b>'+(j?'Toughest three':'All opponents')+'</b><strong>'+value(row.test[j].join(''))+'/256 overall</strong></div><div class="party">'+team.map(m=>'<div><img alt="" src="'+d.images[m.species]+'"><b>'+m.species+'</b></div>').join('')+'</div><details><summary>Toughest eight · '+scores.slice(0,8).reduce((a,b)=>a+b,0)+'/64 points</summary><p>Points out of eight against each opponent, lowest first</p>'+scores.join(' · ')+'</details></div>'
+ }).join('')
+}
+for(const row of d.risk.rows)$('case').add(new Option('Run '+(row.i+1)+' · '+(JSON.stringify(row.teams[0])===JSON.stringify(row.teams[1])?'same trio and builds':'different finalists'),row.i));
+$('case').onchange=showPair;showPair();
+const ai=d.players.summary,m=ai.means;
+const losses=[];
+for(const row of d.players.rows)for(let j=0;j<4;j++){
+ const score=key=>value(row.outcomes[key][j].join(''));
+ if(score('VG')+score('VV')<score('GG')+score('GV'))losses.push(d.second.rows[row.i].teams[j].map(x=>x.species).join(', '));
+}
+$('players').innerHTML='<p>Read across a row to change only the player controlling the finalist. We used the same 256 entries from P54 and 32 new opponents per run. Each cell covers 32,768 battles.</p>'+table(['Opponent AI','Original','Revised'],[['Original',m.GG,m.VG],['Revised',m.GV,m.VV]])+
+ '<p class="read">The revised player gained <b>'+signed(ai.difference)+' percentage points</b> on average (95% interval '+signed(ai.interval[0])+' to '+signed(ai.interval[1])+').</p><p>The run average rose in '+ai.better+' runs and tied in '+ai.tied+'. Individual trios could still do worse. The trios that lost ground were '+losses.join(' and ')+'.</p>';
+$('source').textContent=d.playerCode;
+const ranks=d.ranks.comparisons[0],ex=ranks.example;
+$('rank').innerHTML='<p>With the opposing program fixed, changing our player reversed '+ranks.reversal+' of '+ranks.comparisons+' team comparisons. Only '+ranks.replicated_reversals+' reversals held in each half of the repeats. We removed duplicate entries within a run. Teams appear in several comparisons.</p>'+
+  table(['Trio','Original','Revised'],ex.teams.map((t,j)=>[t.map(m=>m.species).join(' · '),ex.scores[0][j]/256,ex.scores[1][j]/256]))+
+  '<p>One example chosen after reviewing the results. Each cell shows points earned as a percentage of 128 available against the same 32 opposing trios.</p>';
+const net=d.learning.summary,gens=['I','II','III','IV'];
+$('learned').innerHTML='<p>Each cell shows the percentage of available points earned against the same original opponent program. Every player faced the same 1,280 matchups per generation, twice each with sides reversed.</p>'+
+ table(['Player',...gens],[['Random','random'],['Untrained','initial'],['Halfway','half'],['Trained','final'],['Original','baseline']].map(([name,k])=>[name,...net.means.map(row=>row[k])]))+
+ '<p class="read">Across the four generations the trained player scored <b>'+signed(net.difference)+' percentage points</b> relative to the original. The 95% interval spans '+signed(net.interval[0])+' to '+signed(net.interval[1])+' points. It uses only five independent training runs.</p>'+
+ '<p>For Generation III we also tested the revised hand-written player on those same matchups. It earned '+pct(net.means[2].revised)+' against the trained player’s '+pct(net.means[2].final)+'. They each played the original opponent.</p>';
+$('volume').innerHTML='<table><thead><tr><th>Gen</th><th>Species</th><th>Builds</th><th>Trios</th></tr></thead><tbody>'+d.coverage.coverage.map((x,i)=>'<tr><th>'+gens[i]+'</th><td>'+x.species+'</td><td>'+x.builds+'</td><td>'+x.ordered+'</td></tr>').join('')+'</tbody></table>';
+const replay=d.replay.summary;
+$('replayed').innerHTML=[['Original','original'],['Rematch','rematch'],['New teams','test']].map(([name,key])=>'<div class="bar">'+name+'<div class="track"><i style="width:'+100*replay.averages[key]+'%"></i></div><strong>'+pct(replay.averages[key])+'</strong></div>').join('');
+$('agreement').textContent='We also asked which of the four finalists to take. On 24 separate opponents, choosing by the toughest six or by all 24 led to the same pick in '+(64-replay.changed)+' of 64 runs. That is why P57 changes selection earlier, while the teams are evolving.';
 function bars(study,j,label){
  const practice=study.rows.reduce((sum,r)=>sum+r.diagnostics[j].training[7],0)/64;
  return '<b>'+label+'</b><div class="bars">'+[['Practice',practice],['Test',study.summary.methods[j].mean]].map(([name,x])=>'<div class="bar">'+name+'<div class="track"><i style="width:'+100*x+'%"></i></div><strong>'+pct(x)+'</strong></div>').join('')+'</div>'
 }
 function result(s,j,title){
  const a=s.summary.changes[j];
- return '<p class="read"><b>'+title+' '+signed(a.mean)+' percentage points</b> on the test. The 95% interval runs from '+signed(a.interval[0])+' to '+signed(a.interval[1])+' points.</p><p>Across 64 runs the change helped in '+a.better+', hurt in '+a.worse+' and tied in '+a.tied+'.</p>'
+ return '<p class="read"><b>'+title+' '+signed(a.mean)+' percentage points</b> on the test. The 95% interval runs from '+signed(a.interval[0])+' to '+signed(a.interval[1])+' points.</p><p>Across 64 runs the revised method scored higher in '+a.better+', lower in '+a.worse+' and tied in '+a.tied+'.</p>'
 }
-$('compare').innerHTML='<small>01 / PRACTICE SCHEDULE · P54</small><p>We changed who the teams faced during practice. In each run we picked one finalist per schedule. Bars show the average share of points earned, from 0 to 100%.</p>'+bars(d.second,0,'Face the same six trios every round')+bars(d.second,1,'Redraw six trios each round')+result(d.second,1,'Redrawing opponents changed the score by')+'<p>Practice shows the 12 battles that decided the winner in the last round. Test shows 128 battles against newly drawn teams. A lucky practice round can earn a team first place. Only the test scores tell us how the two schedules compare on new matchups.</p>';
+$('compare').innerHTML='<small>01 / PRACTICE SCHEDULE · P54</small><p>Redrawing means forming six trios from the same 48 opposing builds each round. In this comparison both methods replace members at random. The two finalists face identical test trios from a separate collection, with matching battle seeds and starting sides. Bars show the average share of points earned, from 0 to 100%.</p>'+bars(d.second,0,'Face the same six trios every round')+bars(d.second,1,'Redraw six trios each round')+result(d.second,1,'Redrawing opponents changed the score by')+'<p>Practice shows the 12 battles that decided the winner in the last round. Test shows 128 battles against newly drawn teams. A lucky practice round can earn a team first place. Only the test scores tell us how the two schedules compare on new matchups.</p>';
 const total=k=>d.first.rows.reduce((n,r)=>n+r.diagnostics[3][k],0);
 $('edits').innerHTML=bars(d.first,0,'Random replacement')+bars(d.first,3,'Borrow Pokémon and adapt position choices')+result(d.first,3,'Combining the two ideas changed the score by')+'<p>We found an eligible Pokémon to borrow on '+total('used')+' of '+total('attempts')+' attempts. The rest fell back to random replacement. All teams here practiced against the same six opponents within a run.</p>';
 for(let i=1;i<=64;i++)$('run').add(new Option(i,i-1));
 function drawGrid(){
  const first=$('study').value==='first', j=first?3:1;
- const names=first?['Random','Both edits']:['Fixed','Redraw'];
+ const names=first?['Random replacement','Both edits']:['Fixed','Redraw'];
  $('key').textContent='Each square is one run, in order from 1 to 64. A plus means '+names[1]+' scored higher than '+names[0]+'. A minus means it scored lower. An equals sign means a tie. Tap a square to compare the trios.';
  $('grid').replaceChildren();
  for(const row of d[$('study').value].rows){
@@ -66,7 +143,7 @@ function drawGrid(){
 function display(){
  for(const b of $('grid').children)b.setAttribute('aria-pressed',String(b===$('grid').children[$('run').selectedIndex]));
  $('tip').innerText=$('grid').children[$('run').selectedIndex].title;
- const key=$('study').value,row=d[key].rows[$('run').selectedIndex], labels=key==='second'?['Random · fixed','Random · redraw','Both edits · fixed','Both edits · redraw']:['Random','Borrow only','Adapt positions only','Both edits'];
+ const key=$('study').value,row=d[key].rows[$('run').selectedIndex], labels=key==='second'?['Random · fixed','Random · redraw','Both edits · fixed','Both edits · redraw']:['Random replacement','Borrow only','Adapt positions only','Both edits'];
  $('cards').innerHTML=row.teams.map((t,j)=>{
  const games=row.outcomes[j].join(''),count=x=>games.split(x).length-1,score=count('W')+(count('D')+count('C'))/2;
  return '<div class="card"><div class="cap"><b>'+labels[j]+'</b><strong>'+score+' / 128</strong></div><div class="party">'+t.map(m=>'<div><img alt="" src="'+d.images[m.species]+'"><b>'+m.species+'</b></div>').join('')+'</div><details><summary>Moves and results</summary><p>'+count('W')+' wins · '+count('D')+' draws · '+count('L')+' losses · '+count('C')+' timeouts</p>'+t.map(m=>'<p><b>'+m.species+'</b> · '+(m.item||'No item')+'<br>'+m.moves.join(' / ')+'</p>').join('')+'</details></div>'
