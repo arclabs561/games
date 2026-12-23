@@ -41,3 +41,7 @@ def test_recorded_predictions_and_thirds():
         )
     rebuilt = analyze(data)
     assert rebuilt["rows"] == result["rows"] and rebuilt["models"] == result["models"]
+    for row in data["rows"]:
+        row["scores"]["guided"]["test"] = "W" * 64
+    changed = analyze(data)
+    assert [r["predictions"] for r in changed["rows"]] == [r["predictions"] for r in result["rows"]]
