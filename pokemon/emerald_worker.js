@@ -3,6 +3,8 @@
 // otherwise assumes three PP Ups, even for sets with no declared PP budget.
 const { Battle, Dex, TeamValidator } = require(process.argv[2]);
 const opponent = require("./emerald_ai");
+const script = process.argv[3] && require("./emerald_script");
+const tables = script && script.load(process.argv[3]);
 const player = require("./emerald_player");
 const dex = Dex.mod("gen3");
 class Frontier extends Battle {
@@ -88,7 +90,8 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
         () => controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
           program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
-        () => (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
+        () => tables ? script.choose(tables, b.p2, rng) :
+          (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
       const choices = select.map(fn => fn());
       if (opening && !commands.length && opening.startsWith("switch "))
