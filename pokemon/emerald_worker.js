@@ -45,7 +45,17 @@ function checkParty(party, level) {
     items.add(item);
   }
 }
-function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, ladder, controller }) {
+function play(game) {
+  const { team, trainer, rival, seed, aiSeed: initialSeed, trace, program, opening,
+          ladder, controller, frontier, remember, facility } = game;
+  let aiSeed = initialSeed;
+  if (frontier && !tables) throw Error("Missing Emerald trainer scripts");
+  if (facility) {
+    const run = {arena: () => require("./facility_arena"), palace: () => require("./facility_palace"),
+      endurance: () => require("./facility_endurance")};
+    if (!tables || !Object.hasOwn(run, facility)) throw Error("Unknown or unavailable facility");
+    return run[facility]().run(Frontier, {...game, root:process.argv[3]});
+  }
   if (ladder || opening) {
     checkParty(team,team[0]?.level);
     checkParty(rival,team[0]?.level);
@@ -66,7 +76,7 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
     p1: { name: "p1", team: structuredClone(team) },
     p2: { name: "p2", team: structuredClone(rival) },
   });
-  b.emeraldBar = Boolean(ladder);
+  b.emeraldBar = Boolean(ladder || frontier);
   const commands = [];
   // Keep trainer choices on their own deterministic random stream.
   const rng = () =>
@@ -89,8 +99,8 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
       const select = [
         () => controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
-          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1),
-        () => tables ? script.choose(tables, b.p2, rng) :
+          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember}),
+        () => tables ? script.choose(tables, b.p2, rng, {remember:frontier}) :
           (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
       const choices = select.map(fn => fn());
@@ -140,6 +150,15 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
     b.destroy();
   }
 }
+function streak(request) {
+  const played = [];
+  for (const game of request.streak) {
+    const result = play({...game,team:request.team,frontier:true,remember:request.remember});
+    played.push(result);
+    if (result.capped || result.winner !== "p1") break;
+  }
+  return played;
+}
 function climb(request) {
   const played = [];
   for (const game of request.ladder) {
@@ -161,7 +180,7 @@ input.on("line", (line) => {
   const request = JSON.parse(line);
   console.log(
     JSON.stringify(
-      request.batch ? require("./p21_policy").run(request,play,player) :
+      request.streak ? streak(request) : request.batch ? require("./p21_policy").run(request,play,player) :
       request.ladder ? climb(request) : request.check ? validate(request.check) : request.games.map(play),
     ),
   );
