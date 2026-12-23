@@ -78,6 +78,7 @@ def run(sim):
             policy="directed base-power/type heuristic; automatic forced switches",
             limitations=[
                 "Individual battles, no Tower schedule",
+                "Showdown default PP Ups",
                 "One search seed",
                 "Limited attack heuristic",
                 "Single mutation generation",
