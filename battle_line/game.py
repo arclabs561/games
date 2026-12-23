@@ -99,6 +99,8 @@ class Game:
         self.advanced = advanced
         self.phase = "claim" if advanced else "play"
         self.remaining = 0
+        self.forced_turns = 0
+        self.forced = True
         self.stalled = False
         self.winner: int | None = None
 
@@ -137,6 +139,8 @@ class Game:
         g.decks = [[], []]
         g.placed = {c: t for c, _, t in v.placements}
         g.controller = {c: p for c, p, _ in v.placements}
+        g.forced_turns = 0
+        g.forced = True
         g.stalled, g.winner = False, None
         g.history = v.history
         g.known = [set(), set()]
@@ -279,9 +283,16 @@ class Game:
             self.phase = "claim"
 
     def step(self, m: Move) -> None:
-        if m not in self.legal():
+        legal = self.legal()
+        if m not in legal:
             raise ValueError(f"Illegal {self.phase} move: {m}")
+        turn = self.turn
+        self.forced = self.forced and len(legal) == 1 and m.card in ("pass", "done")
         self._apply(m)
+        if self.turn != turn:
+            self.forced_turns = self.forced_turns + 1 if self.forced else 0
+            self.forced = True
+            self.stalled = self.forced_turns == 2
 
     def _apply(self, m: Move) -> None:
         """Internal fast path for an already enumerated action."""

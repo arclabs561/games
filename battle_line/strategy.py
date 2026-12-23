@@ -80,6 +80,29 @@ def housekeeping(v: View, moves: tuple[Move, ...]) -> Move:
     return max(moves, key=lambda m: scores[int(m.card == "tactic")])
 
 
+@dataclass(frozen=True)
+class Forecast:
+    claims: tuple[int, ...]
+    replies: tuple[int, ...]
+    win: bool
+    danger: bool
+
+
+def forecast_play(root: Game, m: Move) -> tuple[Game, Forecast]:
+    """Public consequences of a legal play. Advanced claims must wait a turn."""
+    p = root.player
+    g = root.project(m)
+    g.player = p
+    mine = tuple(x.target for x in g.claims())
+    g.player = 1 - p
+    theirs = tuple(x.target for x in g.claims())
+    g.player = p
+    owners = tuple(
+        p if i in mine else 1 - p if i in theirs else f.owner for i, f in enumerate(g.flags)
+    )
+    return g, Forecast(mine, theirs, not root.advanced and won(owners, p), won(owners, 1 - p))
+
+
 @dataclass
 class Candidate:
     move: Move
@@ -109,15 +132,9 @@ def candidates(v: View, moves: tuple[Move, ...]) -> list[Candidate]:
     original = [potential(f, troops) if f.owner == -1 else 0 for f in v.flags]
     choices = []
     for m in moves:
-        g = root.project(m)
-        g.player = p  # projection may have ended an advanced turn
-        mine = {x.target for x in g.claims()}
-        g.player = 1 - p
-        theirs = {x.target for x in g.claims()}
-        g.player = p
-        after = tuple(p if i in mine else 1 - p if i in theirs else o for i, o in enumerate(owners))
-        victory = not v.advanced and won(after, p)
-        danger = won(after, 1 - p)
+        g, forecast = forecast_play(root, m)
+        mine, theirs = forecast.claims, forecast.replies
+        victory, danger = forecast.win, forecast.danger
         if victory:
             return [Candidate(m, g, 0, True, False)]
         hand = tuple(c for c in troops if c != m.card)

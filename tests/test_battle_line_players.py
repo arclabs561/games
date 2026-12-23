@@ -123,3 +123,42 @@ def test_scout_short_deck_and_moved_tie():
     assert not list(g.claims())
     g.player = 1
     assert list(g.claims()) == [Move("claim", 0)]
+
+
+def test_committed_pair_statistics():
+    import json
+    from pathlib import Path
+    from statistics import fmean
+
+    from battle_line.benchmark import primary, score
+
+    data = json.loads(
+        (Path(__file__).parents[1] / "battle_line/results/benchmark.json").read_text()
+    )
+    assert data["primary"] == primary(data["tactical"]["pairs"])
+    for key in ("reference", "tactical", "probabilistic", "search"):
+        assert data[key]["score"] == fmean(map(score, data[key]["pairs"]))
+    for model in data["learned"]["runs"]:
+        assert model["score"] == fmean(map(score, model["pairs"]))
+        assert len(model["weights"]) == 7
+
+
+def test_mud_removal_tie_uses_retained_placements():
+    g = Game()
+    g.player = 1
+    for c in ("Mud", "R1", "R2", "R3"):
+        g._put(0, c)
+        g.turn += 1
+    g.player = 0
+    for c in ("B1", "B2", "B3"):
+        g._put(0, c)
+        g.turn += 1
+    g.player = 1
+    g._put(0, "Y7")
+    g.turn += 1
+    g.player = 0
+    g.hands[0] = ["Deserter"]
+    g.step(Move("Deserter", -1, 0, "Mud"))
+    assert "Y7" in g.discards and not list(g.claims())
+    g.player = 1
+    assert list(g.claims()) == [Move("claim", 0)]

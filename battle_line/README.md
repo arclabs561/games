@@ -18,49 +18,84 @@ by Reiner Knizia, © 2007 GMT Games. See pages 2–3 for formations and
 claims, and pages 3–4 for Tactics and the advanced rule. Clinton-Macomb
 Public Library hosts the scan. Redistribution terms are unknown.
 
-## Run a match
+## Run a TypeScript player
 
-From the repository root, watch the greedy player face a random opponent.
+Use Node 24 and Python 3.12 or later. Run these from the repository root.
+If needed, set `PYTHON` to the interpreter path.
 
 ```sh
-uv run python -m battle_line.sim --seed 7 --trace
-uv run python -m battle_line.sim --games 100 --first random --second greedy
-uv run python -m battle_line.sim --games 100 --second greedy --advanced
-uv run pytest tests/test_battle_line.py
+cd battle_line
+npm ci
+npm run check
+npm test
+npm run play -- ./ts/players/pressure.ts tactical --seed 2
+npm run play -- probabilistic search --seed 7 --advanced --budget 16
 ```
 
-P0 starts. Flags run from 0 to 8. A dot in the final line marks an open
-flag. Each game adds one to the seed. Use `--no-tactics` to play with
-Troops alone. The trace shows both players' actions, including private
-Scout returns. Keep it away from agents during play.
-
-[Rules and edge cases](docs/rules.md) · [Simulator](game.py) · [Policies](agent.py)
+Either seat accepts a built-in name or a path to a trusted TypeScript
+module. Plugins run as ordinary Node code with your local permissions.
+The [XState match](ts/match.ts) runs each player once per decision.
+The [environment](ts/env.ts) keeps a Python process alive for the deal.
+Both languages use [one rules engine](game.py).
 
 ## Write a player
 
-A player receives a frozen view and legal moves. It returns one move.
-The view includes your hand, the public layout, placement times and deck
-sizes. Your opponent's hand and the deck order stay hidden.
+Save this as `ts/players/mine.ts`. The host calls the factory once per
+seat per match. Keep private memory inside the factory.
 
-```python
-from battle_line.agent import greedy
-from battle_line.sim import play
+```ts
+import type { Plugin } from "../types.ts";
 
-
-def first_legal(view, moves):
-    return moves[0]
-
-
-game = play(first_legal, greedy, seed=7)
-print(game.winner, game.stalled)
+const mine: Plugin = (seat) => async (d) => {
+  if (d.view.phase === "play") {
+    const wins = (await d.preview()).findIndex((p) => p.win);
+    if (wins >= 0) return wins;
+  }
+  return d.recommend("greedy");
+};
+export default mine;
 ```
 
-For individual decisions, call `game.view()`, `game.legal()` and
-`game.step(move)` on a fresh `Game` from `battle_line.game`.
-The game rejects illegal moves before changing state.
+Return an index into the current legal moves. A move can play a card,
+claim a flag, end claims, draw, pass or return a card after Scout.
+The [types](ts/types.ts) distinguish a Troop from a Tactics card and
+a flag index from the missing target, −1. Flags run from 0 to 8.
+The [pressure player](ts/players/pressure.ts) scores moves itself.
+The [cautious player](ts/players/cautious.ts) switches policies midgame.
 
-The greedy player favors formations it can finish from hand. It gives
-extra weight to flags that would win the game for either side. It can
-miss a better move. For example, it scores the flag where it plays
-a Troop and can miss a claim that the play unlocks elsewhere. The random player
-takes available claims and avoids passing when it can play.
+For manual stepping, import `Environment` from [ts/index.ts](ts/index.ts).
+Call `reset(options)`, then `decision(state)` and `step(index)` until
+`state.done`. Always call `close()` in a finally block. A decision expires
+on the next step. A plugin receives only its frozen observation and two
+methods. [Information and previews](docs/rules.md#what-a-player-knows)
+explains what they reveal.
+
+## Compare players
+
+| Name | How it chooses |
+| --- | --- |
+| random | Samples legal plays and takes available claims. |
+| greedy | Scores the target flag and favors a formation it can finish from hand. |
+| tactical | Checks every flag for a win after each play. Weighs threats and the cost of using a card elsewhere. |
+| probabilistic | Compares up to five tactical choices on the same sampled opposing hands. |
+| search | Tries up to four moves with a greedy opponent and one more play of its own. |
+| learned | Adds a linear estimate of position value trained on exploratory self-play. |
+
+[Protocol](../experiments/plans/BL1.md) · [Results by deal](results/benchmark.json) · [Analysis](docs/players.md)
+
+Tactical won **94 of 128** games against greedy on 64 fresh deals,
+playing both seats. The other comparisons used eight deals each.
+Search lost ten of its sixteen games against tactical at the small
+budget. Tactical remains the default.
+
+For batches, run these from the repository root.
+
+```sh
+uv run python -m battle_line.sim --seed 2 --trace
+uv run python -m battle_line.sim --first tactical --second greedy --games 100
+uv run pytest tests/test_battle_line*.py
+```
+
+The trace includes private Scout returns. Keep it away from players.
+Use `--no-tactics` to deal Troops alone. A stall and a turn limit are
+separate outcomes. Neither awards a win.

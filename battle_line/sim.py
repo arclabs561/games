@@ -35,22 +35,13 @@ def play(
     limit: int = 200,
 ) -> Game:
     game = Game(seed, advanced=advanced, tactics=tactics)
-    forced_turns = 0
-    forced = True
-    while game.winner is None and game.turn <= limit:
+    while game.winner is None and not game.stalled and game.turn <= limit:
         v = game.view()
         moves = game.legal()
         move = (first, second)[v.player](v, moves)
-        forced = forced and len(moves) == 1 and move.card in ("pass", "done")
         if trace and move.card != "done":
             print(f"{v.turn:3} P{v.player} {v.phase:6} {move}")
         game.step(move)
-        if game.turn != v.turn:
-            forced_turns = forced_turns + 1 if forced else 0
-            forced = True
-            if forced_turns == 2:
-                game.stalled = True
-                break
     return game
 
 

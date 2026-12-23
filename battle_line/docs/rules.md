@@ -86,3 +86,26 @@ also stay visible. Scout returns stay private.
 - For a series scored at the table, the winner earns five points and
   starts next. The loser earns one per captured flag. The CLI runs
   independent deals with fixed seats instead.
+
+## What a player knows
+
+The public log records who acted, the turn and the move. It omits
+the routine end of claims. Draws and Scout returns show the pile alone.
+Your view includes the cards you returned, in top-first order. When
+your opponent draws one, it moves into your known opposing cards.
+It leaves that list on public play. A private fact never removes a
+Troop from the public proof pool.
+
+During play, TypeScript's `preview()` returns one forecast per move.
+Each lists your provable claims and the opposing claims available on
+that resulting layout. A standard win can involve several flags.
+Danger means the opponent has enough provable flags on this layout.
+Their next play could still change it. Advanced claims wait until the
+next turn, so a preview never declares an immediate advanced win.
+No preview looks at draws. The other method, `recommend(name)`, asks
+a built-in policy to choose from the same observation and legal moves.
+
+The scan gives no explicit procedure for removing Mud from a full
+four-card side, a short Scout draw or a forced-pass loop. The conventions
+above are local decisions. A moved card takes its new placement time.
+The tests cover these choices separately from the printed examples.

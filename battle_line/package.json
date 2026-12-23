@@ -1,0 +1,20 @@
+{
+  "name": "battle-line-env",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "play": "node ts/play.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test ts/*.test.ts"
+  },
+  "dependencies": {
+    "xstate": "5.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}
