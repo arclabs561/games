@@ -31,8 +31,8 @@ function value(b) {
 function probe(q) {
   if (![1,2].includes(q.depth) || !Number.isInteger(q.samples) || q.samples<1 || q.samples>4)
     throw Error("Expected depth 1–2 and 1–4 samples");
-  // Request battle seed is intentionally unused, including during initialization.
-  const root = new Frontier({formatid:"gen3customgame",seed:seed("initial"),
+  // Match initialization events, then replace every search fork RNG independently.
+  const root = new Frontier({formatid:"gen3customgame",seed:q.seed || seed("initial"),
     p1:{name:"p1",team:structuredClone(q.team)},
     p2:{name:"p2",team:structuredClone(q.rival)}});
   let nodes=0;
