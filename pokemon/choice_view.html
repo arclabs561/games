@@ -26,9 +26,9 @@ table{font:13px ui-monospace,monospace;width:100%;border-spacing:1px;text-align:
 <b>EMERALD / TOWER SINGLES / LV. 50</b><h1>Pick by pick</h1>
 <p>Keep a species or an exact build. Follow the next slot, or revisit an earlier pick to compare alternatives.</p>
 <div id="path"></div></div></header>
-<main><div class="filters">
-<label>Search<select id="arm"><option value="">Both searches</option><option value="0">Enhanced evolution</option><option value="1">Baseline control</option></select></label>
-<label>Seed<select id="seed"><option value="">All</option></select></label>
+<main><section><h2>Which Pokémon appeared in winning teams?</h2><p>Study 11 compared two ways to generate teams. Each method tested 64 team-and-player candidates per selection round and retained one round winner, called its champion. The simpler method used selection, crossover and mutation. The other added mate preferences, earlier winners as donors and retirement. Each numbered run restarted this process with a different random seed.</p><p>For example, lock Metagross in the first slot to ask which second Pokémon most often accompanied a winning Metagross team. You are filtering recorded teams. No new battle is played, and a popular partner can depend on the third Pokémon and its player.</p></section><div class="filters">
+<label>Search<select id="arm"><option value="">All entries from both methods</option><option value="0">Extra breeding rules</option><option value="1">Simpler breeding rules</option></select></label>
+<label>Independent run<select id="seed"><option value="">All</option></select></label>
 <label>Player<select id="player"><option value="">All scripts</option></select></label>
 <label>Group by<select id="mode"><option value="build">Exact build</option><option value="species" selected>Species</option></select></label>
 <label>Rank by<select id="sort"><option value="wins">Champion appearances</option><option value="entries">Entry count</option><option value="rate">Champions per entry</option></select></label>
@@ -85,7 +85,7 @@ function update(){
  ranking=[...counts.values()].sort((a,b)=>score(b)-score(a)||b.entries-a.entries||a.id-b.id);
  let rank=1;ranking.forEach((r,i)=>{if(i&&score(r)!==score(ranking[i-1]))rank=i+1;r.rank=rank});
  $('heading').textContent=slot===3?'Which scripts ran this trio?':labels[slot]+' · '+(species?'species':'builds across species');
- $('summary').textContent=fmt(nWins)+' champion appearances · '+fmt(total)+' entries in '+fmt(races)+' races · '+fmt(ranking.length)+' choices · checkpoint '+fmt(data.step);
+ $('summary').textContent=fmt(nWins)+' champion appearances · '+fmt(total)+' entries in '+fmt(races)+' selection rounds · '+fmt(ranking.length)+' choices · checkpoint '+fmt(data.step);
  show()
 }
 function stats(m){
@@ -113,10 +113,10 @@ function show(){
  const metric=node('div',undefined,'metrics'),bar=node('div',undefined,'bar'),fill=node('div');
  fill.style.width=nWins?100*r.wins/nWins+'%':'0%';bar.append(fill);
  const bits=x=>x.toString(2).split('1').length-1;
- metric.append(node('b',fmt(r.wins)+' generation wins · '+pct(r.wins,nWins)),bar,
+ metric.append(node('b',fmt(r.wins)+' round-winner appearances · '+pct(r.wins,nWins)),bar,
  node('div','n = '+fmt(r.entries)+' entries · '+pct(r.wins,r.entries)+' selected','sub'),
- node('div',fmt(r.races)+' races · '+bits(r.seeds)+'/'+bits(r.seen)+' seeds with a champion','sub'),
- node('div',r.wins?'Mean selection wins '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
+ node('div',fmt(r.races)+' selection rounds · '+bits(r.seeds)+'/'+bits(r.seen)+' seeds with a champion','sub'),
+ node('div',r.wins?'Winner’s mean battle wins '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
  row.append(metric,actions);list.append(row)
  }
  $('prev').disabled=page===0;$('next').disabled=(page+1)*15>=shown.length;
