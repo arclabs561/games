@@ -13,6 +13,7 @@ import matplotlib.style
 from pokemon import (
     dome_figures,
     gallery_login,
+    national_review,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -273,7 +274,15 @@ def publish(base, root, rebuild=False, limit=None):
         scale_review.publish(
             out / "index.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
         )
-        extras = [out / "validation.json", out / "plots.html"]
+        raw = (RESULTS / "p16.json").read_text()
+        scale_review.publish(out / "national.json", raw)
+        scale_review.publish(out / "national.html", national_review.render(json.loads(raw), root))
+        extras = [
+            out / "validation.json",
+            out / "plots.html",
+            out / "national.json",
+            out / "national.html",
+        ]
     files = [
         *extras,
         *outputs.glob("*.png"),
