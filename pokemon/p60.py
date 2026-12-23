@@ -31,20 +31,19 @@ def combine(original, model):
 
 
 def panel(proc, phase):
-    pools = [ask(proc, dict(pool=True, gen=3, seed=60000, phase=phase + j)) for j in range(2)]
-    rng = random.Random(f"P60-{phase}")
-    return [
+    pools = [ask(proc, dict(pool=True, gen=3, seed=60100, phase=phase + j)) for j in range(2)]
+    rng = random.Random(f"P60b-{phase}")
+    pairs = [
         dict(
             gen=3,
             team=lineup(pools[0], trio(rng, pools[0])),
             rival=lineup(pools[1], trio(rng, pools[1])),
-            seed=seed(f"P60-{phase}-{i}"),
+            seed=seed(f"P60b-{phase}-{i}"),
             randomSeed=i + phase * 10000,
-            reverse=rev,
         )
         for i in range(256)
-        for rev in [False, True]
     ]
+    return [dict(q, reverse=rev) for q in pairs for rev in [False, True]]
 
 
 def summarize(rows):
