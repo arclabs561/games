@@ -108,9 +108,9 @@ def proposals(history, pool, i, epoch, arm, study=53):
     return new, edits, chances
 
 
-def play(proc, teams, rivals, labels):
+def play(proc, teams, rivals, labels, policy="GG"):
     jobs = [
-        dict(gen=3, team=t, rival=u, seed=seed(labels[j]))
+        dict(gen=3, team=t, rival=u, seed=seed(labels[j]), policy=policy)
         for t in teams
         for j, u in enumerate(rivals)
     ]

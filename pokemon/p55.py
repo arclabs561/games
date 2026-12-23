@@ -23,9 +23,9 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def panel(proc, i, phase, n):
-    bank = generate(proc, i, phase, 55)
-    rng = stream("panel", i, phase, study=55)
+def panel(proc, i, phase, n, study=55):
+    bank = generate(proc, i, phase, study)
+    rng = stream("panel", i, phase, study=study)
     ordered = []
     while len(ordered) < n:
         rival = trio(rng, bank)
@@ -34,9 +34,11 @@ def panel(proc, i, phase, n):
     return [lineup(bank, t) for t in ordered]
 
 
-def games(proc, teams, rivals, pairs, label):
+def games(proc, teams, rivals, pairs, label, policy="GG"):
     repeated = [r for r in rivals for _ in range(pairs)]
-    outcomes = play(proc, teams, repeated, [f"{label}-{j}" for j in range(len(repeated))])
+    outcomes = play(
+        proc, teams, repeated, [f"{label}-{j}" for j in range(len(repeated))], policy=policy
+    )
     grouped = ["".join(outcomes[j : j + pairs]) for j in range(0, len(outcomes), pairs)]
     n = len(rivals)
     return [grouped[j : j + n] for j in range(0, len(grouped), n)]

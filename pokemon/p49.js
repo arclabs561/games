@@ -1,8 +1,8 @@
 "use strict";
 const {pool,play}=require("./p46");
-const controllers={G:require("./generation_policy").choose,T:require("./p49_policy").choose};
+const controllers={G:require("./generation_policy").choose,T:require("./p49_policy").choose,V:require("./generation_policy_v2").choose};
 function paired({gen,team,rival,seed,policy="GG"}){
-  if(!/^[GT]{2}$/.test(policy)) throw Error("Unknown policy pair");
+  if(!/^[GTV]{2}$/.test(policy)) throw Error("Unknown policy pair");
   const pilots=Array.from(policy,k=>controllers[k]);
   return [false,true].map(reverse=>{
     const result=play({gen,team:reverse?rival:team,rival:reverse?team:rival,seed,reportWinner:true},
