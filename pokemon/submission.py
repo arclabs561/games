@@ -12,7 +12,7 @@ from pokemon.emerald_eligibility import validate
 from pokemon.emerald_pool import BANNED, PRET_COMMIT, name
 from pokemon.emerald_probe import WORKER, schedule
 from pokemon.emerald_streak import Streak
-from pokemon.frontier_setup import checkout, verify_engine
+from pokemon.frontier_setup import verified_inputs
 from pokemon.sources import SHOWDOWN_COMMIT
 from pokemon.stat_goals import STATS
 
@@ -142,15 +142,12 @@ def emerald(root, team):
 
 
 def run_emerald(data, deps):
-    root, engine = deps.resolve() / "pokeemerald", deps.resolve() / "showdown"
-    checkout(root, "", PRET_COMMIT)
-    checkout(engine, "", SHOWDOWN_COMMIT)
-    compiled = verify_engine(engine / "dist/sim")
+    root, sim, compiled = verified_inputs(deps)
     result = emerald(root, data["team"])
     game = schedule(Streak(root), "submission-v1", 7, True)[0]
     jobs = [dict(check=[result["team"]]), dict(games=[dict(game, team=result["team"], trace=True)])]
     out = subprocess.check_output(
-        ["node", str(WORKER), str(engine / "dist/sim"), str(root)],
+        ["node", str(WORKER), str(sim), str(root)],
         text=True,
         input="".join(json.dumps(job) + "\n" for job in jobs),
         timeout=30,

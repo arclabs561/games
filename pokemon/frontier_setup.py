@@ -44,6 +44,15 @@ def verify_engine(sim):
     return actual
 
 
+def verified_inputs(deps):
+    """Return the checked Emerald tree, simulator directory and compiled fingerprint."""
+    root, engine = deps.resolve() / "pokeemerald", deps.resolve() / "showdown"
+    checkout(root, "", PRET_COMMIT)
+    checkout(engine, "", SHOWDOWN_COMMIT)
+    sim = engine / "dist/sim"
+    return root, sim, verify_engine(sim)
+
+
 def setup(root):
     root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=True)

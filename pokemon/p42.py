@@ -11,7 +11,7 @@ import numpy as np
 
 from pokemon.emerald_probe import WORKER, schedule
 from pokemon.emerald_streak import Streak
-from pokemon.frontier_setup import verify_engine
+from pokemon.frontier_setup import verified_inputs
 from pokemon.overnight import HERE, atomic, revision
 from pokemon.submission import emerald
 
@@ -43,8 +43,8 @@ def summarize(rows):
 def run(deps, out):
     out.mkdir()
     start = time.monotonic()
-    sim, root = deps / "showdown/dist/sim", deps / "pokeemerald"
-    receipt = dict(revision=revision(HERE), compiled=verify_engine(sim))
+    root, sim, compiled = verified_inputs(deps)
+    receipt = dict(revision=revision(HERE), compiled=compiled)
     recipe = json.loads((HERE / "submissions/emerald.json").read_text())["team"]
     recipe[2]["moves"] = ["PSYCHIC", "CALM_MIND", "TOXIC", "REFLECT"]
     prepared = emerald(root, recipe)
