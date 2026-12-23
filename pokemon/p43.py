@@ -2,6 +2,7 @@
 
 import argparse
 import random
+import signal
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -113,6 +114,7 @@ if __name__ == "__main__":
     cli.add_argument("--deps", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
     args = cli.parse_args()
+    signal.alarm(900)
     args.out.mkdir()
     _, sim, compiled = verified_inputs(args.deps)
     source = dict(revision=revision(HERE), compiled=compiled)
