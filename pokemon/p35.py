@@ -133,6 +133,7 @@ def run(folder, root, sim, out):
             ]
         )
     )
+    types["Farfetch'd"] = types["Farfetch’d"]
     data = Design([r["team"] for r in rows], foes, types, indices)
     diagnostics = {}
     base, stats = fit(data, y, "additive", 0, np.zeros(data.count("additive")))
