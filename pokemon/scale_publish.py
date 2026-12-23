@@ -13,6 +13,7 @@ import matplotlib.style
 from pokemon import (
     dome_figures,
     gallery_login,
+    move_gallery,
     national_review,
     p18_results,
     p21_publish,
@@ -36,6 +37,7 @@ from pokemon import (
     tower_probe_report,
     tower_report,
     tower_results,
+    tower_story,
     width_report,
 )
 from pokemon.overnight import Box, revision
@@ -307,6 +309,9 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
+            "moves": move_gallery.gallery(root),
+            "story": tower_story.story(),
+            "audit": load(RESULTS / "scout-example.json"),
             "retest": dict(
                 load(RESULTS / "p40.json"),
                 earlier=load(RESULTS / "p39.json")["thresholds"],
@@ -348,6 +353,19 @@ def publish(base, root, rebuild=False, limit=None):
         scale_review.publish(out / "training.json", training_raw)
         scale_review.publish(out / "training.html", training_html)
         extras.extend([out / "training.json", out / "training.html"])
+    # A full gallery refresh retains only explicitly published library files.
+    previous = out / "source.json"
+    if previous.is_file():
+        for name, h in load(previous)["outputs"].items():
+            if name.startswith("plot-review/papers/"):
+                path = base / name
+                verify(
+                    path.parent == out / "papers"
+                    and path.resolve() == path
+                    and digest(path.read_bytes()) == h,
+                    "paper publication changed",
+                )
+                extras.append(path)
     files = [
         *extras,
         *outputs.glob("*.png"),

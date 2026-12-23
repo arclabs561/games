@@ -15,7 +15,7 @@ Pokémon battle using moves. Each move has a type, such as Fire or Water, and ea
 
 Can a collection of attack types find every defender's weakness? Seven suffice against the eighteen single types. But the same seven can fail against a creature with two types, and a chart-perfect attack collection need not belong to a useful team. This paper follows that gap from an exact covering problem to the practical question of what a team score measures.
 
-The chart throughout is the Generation 6 chart, also used in the later generations considered here. Unless stated otherwise, abilities, move power, stats, items and battle state are absent. These omissions define the mathematical question. They are not harmless approximations to every question a player might ask.
+For the coverage proofs we use the Generation 6 chart. The Emerald battles near the end use Generation III rules. There we can watch Ice Punch knock out a Dragonite before its chosen move ever lands. Unless stated otherwise, abilities, move power, stats, items and battle state are absent. These omissions define the mathematical question. They are not harmless approximations to every question a player might ask.
 
 = Seven attacks, with a proof
 
@@ -207,6 +207,111 @@ A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p14.md")[
 
 In 20 separate streak attempts per team, revised Metagross defeated Silver Anabel five times and revised Salamence twice. Neither won Gold. These results depend on the chosen specimens and heuristic trainer behavior. They compare complete movesets and cannot assign the gains to one attack.
 
+== The 35th trainer
+
+#let tries = json("results/p24.json")
+#let again = json("results/p28.json")
+#let clips = json("results/silver-replays.json")
+#let opening = clips.first().battles.first().opening
+#let dr = tries.lengths.first()
+#let la = tries.lengths.at(1)
+#let silver = xs => xs.filter(x => x >= 35).len()
+#let only = (a,b) => a.enumerate().filter(p => p.at(1) >= 35 and b.at(p.first()) < 35).len()
+#let plus = only(la, dr)
+#let minus = only(dr, la)
+#let both = silver(la) - plus
+#assert(tries.teams.first().rev() == tries.teams.at(1))
+#assert(tries.teams.slice(0,2) == again.teams.slice(0,2))
+#assert(dr.len() == la.len() and silver(dr) == minus + both)
+#assert(clips.first().game.trainer == 1022 and opening.choice == "move 1")
+#let turn = clips.first().index
+#let other = clips.last().index
+#let player = read("emerald_player.js")
+#let gate = "risk >= switchRisk * me.hp"
+#assert(player.contains(gate))
+
+You have won 34 battles in a row in the Battle Tower. Your three Pokémon heal after every win. Anabel sends out Alakazam. One more win earns the Silver Symbol. Lose and you start over.
+
+Earlier we multiplied two entries from the type chart. Here the multiplication might end a streak. Ice hits both Dragon and Flying for double damage. Dragonite takes four times the usual damage. Latios is Dragon and Psychic. It takes twice the usual damage. Which would you send out first?
+
+The catch is that you had to choose before the first trainer. In a simulation of Emerald's Battle Tower we tried Dragonite, Tyranitar and Latios in that order, then reversed it. We used level 100, allowed trades and kept the same imperfect specimens. Both orders reached Anabel on attempt #(turn + 1).
+
+*What did the player know?* Our program could see Alakazam but had yet to see a move. In that case it assumes a #{opening.threat.basePower}-power attack of the opponent's own type. It expects a Psychic attack because Alakazam is Psychic. This Alakazam knew Thunder Punch, Fire Punch, Ice Punch and Disable. None was Psychic.
+
+*Whose estimate is it?* We wrote two programs, one for our player and one to approximate the trainer. Neither chooses moves for the other. We run Pokémon Showdown locally as the referee. Showdown knows the actual moves and stats of both sides. Our player estimates the opponent's stats from its species and level and uses only its last move to judge the incoming attack.
+
+#let level-factor = 2 * opening.level / 5 + 2
+#let risk = (level-factor * opening.threat.basePower * opening.attack / opening.defense / 50 + 2) * 1.5 * 0.925
+#assert(calc.abs(risk - opening.risk) < 0.00001)
+#block(breakable:false)[
+Try the arithmetic. Our player guessed #opening.attack for Alakazam's Special Attack and knew Dragonite's Special Defense was #opening.defense. Its level factor was #level-factor. It allowed a factor of 1.5 for an attack matching Alakazam's type and used 0.925 for the damage roll.
+
+$ (#level-factor times #opening.threat.basePower times #opening.attack / (#opening.defense times 50) + 2) times 1.5 times 0.925 approx #calc.round(risk). $
+]
+
+#block(breakable:false)[
+Here is one condition in the player's rule for switching out.
+
+#raw(gate, block: true, lang: "js")
+
+For this player, `switchRisk` is one. Dragonite had #opening.hp hit points. The program estimated that the incoming hit would cost about #calc.round(opening.risk). The condition failed. Dragonite stayed in.
+]
+
+#figure(table(
+  columns: (1fr,auto,auto), align: (left,right,right), inset: 4pt,
+  table.hline(), table.header([Attack],[Slot],[Estimated hit]),table.hline(),
+  ..opening.moves.map(m => ([#m.name], [#m.slot], [#calc.round(m.estimate,digits:1)])).flatten(),
+  table.hline(),
+),caption:[Dragon Claw ranked first. Each estimate is the damage in hit points the player expected to deal if Dragonite got to attack.])
+
+*Who chose Ice Punch?* We wrote the move selector in `p20_ai.js`. It starts each move at 100 points. Here it added four for a predicted knockout. These are two lines from the selector.
+
+#let trainer = read("p20_ai.js")
+#let tie = "const tied=rows.filter(r=>r.score===best);"
+#let high = "const best=Math.max(...rows.map(r=>r.score));"
+#assert(trainer.contains(high) and trainer.contains(tie))
+#block(breakable:false)[
+#set text(size: 10pt)
+#raw(high + "\n" + tie,block:true,lang:"js")
+]
+
+#let ai = clips.first().battles.map(b => b.trainer.rows)
+Ice Punch scored #ai.first().at(2).score against Dragonite. Against Latios, Ice Punch and Disable both scored #ai.last().at(2).score. The program draws at random among the highest scores. This time it chose Disable.
+
+*Who moved first?* The player submitted #raw(opening.choice), meaning the first move in its own list. Anabel's program submitted #raw(clips.first().battles.first().commands.first().last()), Ice Punch. Our battle loop passes the two choices to Showdown with `b.commitChoices();`. The engine resolves the turn under Generation III rules. Alakazam was faster.
+
+#let log = clips.first().battles.first().log
+#let hit = log.find(line => line.starts-with("|-damage|p1a: Dragonite|"))
+#let faint = log.find(line => line.starts-with("|faint|p1a: Dragonite"))
+#assert(hit.ends-with("0 fnt"))
+#block(breakable:false)[
+Here are two lines from Showdown's replay.
+
+#raw(hit + "\n" + faint, block:true)
+
+The first line says that our active Pokémon (`p1a`) has zero hit points left. The second records the faint. You can find Dragon Claw in our command list but you won't find Dragonite using it on this turn.
+]
+
+Snorlax eventually knocked out Latios, ending the streak at #dr.at(turn).
+
+With Latios first, Alakazam tried Disable and missed. Latios survived the next turn's Ice Punch and knocked out Alakazam with its second Dragon Claw. Tyranitar finished the battle. That order won #la.at(turn) times before losing.
+
+On attempt #(other + 1), Ice Punch knocked out Dragonite on the first turn again. This time Tyranitar stayed in for all three opponents and won. The order with Latios first lost to Snorlax. We chose these two examples because they disagree.
+
+#figure(table(
+  columns: (1fr,auto), inset: 4pt, align:(left,right),
+  table.hline(),table.header([Who earned Silver?],[Pairs]),table.hline(),
+  [Only Latios first],[#plus],
+  [Only Dragonite first],[#minus],
+  [Both orders],[#both],
+  [Neither order],[#(dr.len() - plus - minus - both)],
+  table.hline(),
+),caption:[Latios first earned Silver on #(plus - minus) more attempts. Each pair faced the same sequence of trainers with the same starting random seeds.])
+
+Check the subtraction. Both orders get credit for the #both shared successes. Only the #plus and #minus one-sided results matter to the difference. In a second set of #again.lengths.first().len() new attempts, Latios first earned Silver #silver(again.lengths.at(1)) times and Dragonite first #silver(again.lengths.first()) times.
+
+The search actually selected for average streak length. Five runs tried changing members, moves, training, items and order. We chose the challenger before playing the #dr.len() test pairs. Latios first averaged #calc.round(tries.primary.difference,digits:1) extra wins before a loss, with a 95% interval from #calc.round(tries.primary.interval.first(),digits:1) to #calc.round(tries.primary.interval.last(),digits:1) from resampling whole pairs. Only the order changed in this comparison. A player who remembers Anabel's moves might switch immediately and get a different answer.
+
 = What to take to a team builder
 
 A cover answers whether a weakness can be reached. It does not answer whether the attacker survives, moves first, can enter safely or has room for the necessary move. A defense sum answers an average under specified attacks. It does not identify the attacks a real opponent will choose. An equilibrium protects against the modeled opponent pool and payoff, not against omitted teams or different battle policies.
@@ -224,5 +329,7 @@ The repository's #link("https://github.com/arclabs561/games/tree/main/pokemon")[
 The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/score-sensitivity.md")[score sensitivity note] fixes the candidates and lists all six reference choices. The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/team-study.md")[team study] specifies sets, policies, exact certificates and simulation limitations. The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/usage-test.md")[usage comparison] gives the bootstrap design. These are archived analyses, not new experiments for this paper.
 
 Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/")[2021 type-game article] motivates the duel model. The repository reproduces its single-type equilibrium. His #link("https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/")[2023 typing extension] disagrees with the repository's dual-typing equilibrium despite matching the published damage examples. The cause remains open.
+
+The Tower example uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
 
 The team search uses the double-oracle approach of McMahan, Gordon and Blum, “Planning in the presence of cost functions controlled by an adversary,” ICML 2003. #link("https://github.com/smogon/pokemon-showdown")[Pokémon Showdown] supplies the battle simulator. #link("https://github.com/PokeAPI/pokeapi")[PokeAPI] supplies recorded facts about typings, stats and moves. #link("https://www.smogon.com/stats/")[Smogon usage statistics] describe team inclusion rather than attacks received. The repository's data note distinguishes code licenses from the permissions for the underlying data.
