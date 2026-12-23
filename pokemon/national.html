@@ -3,10 +3,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3e8;color:#132f39;font:16px/1.45 system-ui;font-variant-numeric:tabular-nums}main,nav{width:min(94%,850px);margin:auto}header{background:#123943;border-bottom:5px solid #fdcf59}nav{display:flex;flex-wrap:wrap;gap:18px;padding:14px 0}nav a{color:white;text-decoration:none;font-weight:700}a,summary{color:#07664f;font-weight:700;cursor:pointer}section,details{min-width:0;background:#fffef6;border:1px solid #bccfc3;border-radius:9px;padding:14px;margin:12px 0}p{margin:8px 0}h1,h2{line-height:1.12;letter-spacing:-.04em;margin:8px 0}h1{font-size:clamp(26px,5vw,37px)}h2{font-size:23px}small,label,.tag{font:700 13px/1.5 ui-monospace,monospace;color:#16614d}.tag{margin-top:17px}.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(#96edcc 0 3px,#91e4c5 3px 5px);text-align:center;border-radius:8px;padding:8px 0;font-weight:750;font-size:clamp(13px,3vw,17px)}.team img{display:block;margin:auto;width:min(100%,136px);image-rendering:pixelated}select,input,button{font:inherit;color:inherit;background:white;border:1px solid #89a9a4;border-radius:6px;padding:9px;max-width:100%;min-height:44px}button{cursor:pointer}button[aria-pressed=true]{color:white;background:#164856}#list button,.axis{display:grid;grid-template-columns: minmax(0,1fr) 25% 25%;text-align:left;align-items:center;width:100%;gap:4px;font-size:14px;padding:6px 1px;border:0;border-radius:0;background:transparent;border-bottom:1px solid #d5e2d8}#list button:hover{background:#fbf0c1}.axis{position:sticky;top:0;background:#fffef6;font-size:13px;font-weight:750}.bar{background:#e4e9e3;border-radius:3px;text-align:center;font:700 14px/1.7 ui-monospace,monospace}.bar i{display:block;height:6px;background:#08755b}.bar:last-child i{background:#6940a1}.mon{display:flex;align-items:center;overflow-wrap:anywhere;gap:2px}.mon img{width:32px;image-rendering:pixelated}.buttons{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}pre{background:#0e3038;color:#f1f8df;border-radius:6px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,monospace}summary{padding:5px 0}#guide{font-size:15px}#list{max-height:65svh;overflow:auto}.call{background:#ffefbc;border-left:4px solid #dda336;padding:10px}.facts{color:#435968;font-size:14px}#inspect{scroll-margin:8px}#source pre{max-height:70svh;overflow:auto}details details{padding:8px}table{width:100%;font-size:14px;text-align:right}th:first-child{text-align:left}td,th{padding:3px 0}footer{margin-bottom:36px}
 </style>
-<header><nav><a href="p18.html">Tower ladder</a><a href="index.html">← Level 50</a><a href="#rank">Partners</a><a href="#learn">Evolved AI</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
+<header><nav><a href="p18.html">Tower ladder</a><a href="index.html">← Level 50</a><a href="#rank">Third Pokémon</a><a href="#learn">Evolved AI</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
 <main>
-<div class="tag">EMERALD / NATIONAL DEX · STUDY 16</div>
+<div class="tag">CASE STUDY · TWO SLOTS FIXED · STUDY 16</div>
 <h1>Who should join Dragonite and Tyranitar?</h1>
+<p>This case study began with a reader’s example. Every team here keeps those two species. It answers which third Pokémon did well with that pair under these test conditions. The broader team-building experiments allow all three species to change.</p>
 <p>We tested each eligible third species with all Pokémon at level 60 and again at level 100. Emerald’s Open Level opponents match your highest-level entrant, with a minimum of 60. The buttons select those two test levels.</p>
 <p class="facts">The National Dex here covers the 386 species introduced in generations I–III. We allow trades and transferred specimens, then apply Emerald’s ten Frontier species bans. With Dragonite and Tyranitar fixed, 374 species remain for the third slot. We assume access to those specimens.</p>
 <div class="buttons"><button id="lv60">Level 60</button><button id="lv100">Level 100</button></div>
@@ -14,27 +15,27 @@
 <section><h2 id="lead"></h2><p id="score"></p><p id="limits" class="facts"></p></section>
 <section id="rank"><h2>Dragonite first, Tyranitar second, a different third Pokémon</h2>
 <p id="guide">Every team faced the same 64 opponents at each level. Bars run from 0 to 100% wins. Green shows level 60 and purple shows level 100. Choose a row to see the build.</p>
-<div class="buttons"><button id="fresh">15 finalists · new opponents</button><button id="screen">374 partners · selection games</button></div>
-<input type="search" id="search" placeholder="Find a partner" aria-label="Find a partner">
+<div class="buttons"><button id="fresh">15 finalists · new opponents</button><button id="screen">374 species · selection games</button></div>
+<input type="search" id="search" placeholder="Find a third Pokémon" aria-label="Find a third Pokémon">
 <p class="facts" id="basis"></p>
 <div class="axis"><span>Third slot</span><span>Lv. 60</span><span>Lv. 100</span></div><div id="list"></div></section>
-<section id="inspect"><h2>Frontier builds</h2><p>The catalog contains 882 prescribed sets for 376 eligible species. A set specifies moves and training. Each species keeps one imperfect specimen. The partner comparison tested one set per species, so a low score can reflect that chosen set as well as the Pokémon.</p>
+<section id="inspect"><h2>Frontier builds</h2><p>The catalog contains 882 prescribed sets for 376 eligible species. A set specifies moves and training. Each species keeps one imperfect specimen. This third-slot comparison tested one set per species, so a low score can reflect that chosen set as well as the Pokémon.</p>
 <label>Pokémon <select id="species"></select></label> <label>Preset <select id="preset"></select></label>
 <div id="build"></div></section>
 <section id="learn">
 <small>STUDY 17 · LEVEL 100 · SEPARATE PILOT</small>
 <h2>Can we evolve the player?</h2>
 <p class="call" id="gain"></p>
-<p>We kept the Pokémon fixed and evolved short lists of rules. Training used Dragonite and Tyranitar with either Metagross or Starmie. Every frozen player then faced the same 128 encounters per new partner.</p>
+<p>We kept the Pokémon fixed and evolved short lists of rules. Training used Dragonite and Tyranitar with either Metagross or Starmie. Every frozen player then faced the same 128 encounters with each new third Pokémon.</p>
 <table><thead><tr><th>Player</th><th>Latias</th><th>Kingdra</th><th>Net wins</th></tr></thead><tbody id="aiScores"></tbody></table>
-<p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across both partners. Five searches shared one test panel. The two columns use Latias and Kingdra as previously untrained partners. These are different games from the partner comparison above.</p>
+<p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across the Latias trio and the Kingdra trio. Five searches shared one test panel. The two columns use Latias and Kingdra as third Pokémon excluded from player training. These are different games from the third-slot comparison above.</p>
 <h3>Read the winning rules</h3>
 <p>Scan from the top. The first rule with a matching condition and a usable move wins. Otherwise the original player decides. A rule can override a switch. Forced replacements always use the original script.</p>
 <div id="programs"></div>
 <details><summary>What could the search learn?</summary>
 <p>Each of five independent starts used eight programs for four generations. Each generation played 16 encounters per program. The top four survived. Splicing two lists and inserting, replacing or deleting a rule created four children. Shorter programs won ties before the shuffle order.</p>
 <p>Rules use only predefined conditions and move selectors. They cannot invent new damage calculations, plan ahead or learn from the opponent during a battle. A repeated rule can waste space. The empty list preserves the base player.</p>
-<p id="aiBudget"></p><p>The interval resamples the five programs and shared test encounters 10,000 times. It leaves the two partners fixed. We need other teams and opponents to judge generality.</p></details>
+<p id="aiBudget"></p><p>The interval resamples the five programs and shared test encounters 10,000 times. It leaves Latias and Kingdra fixed in their respective trios. We need other teams and opponents to judge generality.</p></details>
 <div id="scripts"></div>
 <details><summary>Alternatives and research</summary>
 <p><a href="https://link.springer.com/chapter/10.1007/978-3-642-20525-5_13">Evolving behavior trees</a> offers a way to search a richer set of readable rules. This study used a smaller ordered list. The paper tested Mario agents.</p>
@@ -52,9 +53,9 @@
 <table><thead><tr><th>Request</th><th>Our player</th><th>Trainer</th></tr></thead><tbody id="commands"></tbody></table>
 <details><summary>Raw inputs, seeds and commands</summary><pre id="raw"></pre></details></section>
 <details><summary>What this comparison can tell us</summary>
-<p>Dragonite leads with template 855. Tyranitar follows with 861. Each partner uses the first compatible Frontier preset by ID. Eight partners had no compatible item, so they enter empty-handed. The ten Frontier bans remain in force. Trades are allowed.</p>
+<p>Dragonite leads with template 855. Tyranitar follows with 861. Each third Pokémon uses the first compatible Frontier preset by ID. Eight third-slot builds had no compatible item, so they enter empty-handed. The ten Frontier bans remain in force. Trades are allowed.</p>
 <p>Both sides play at the selected level. These are fresh ordinary late Tower encounters against trainers 200–299. No Brains or streak history. Cartridge AI and random number generation are approximated. Each battle starts healthy with ordinary PP. A draw or a battle past turn 1,000 earns zero.</p>
-<p>The top twelve at each level advance, with ties settled by National Dex number. Together those selections contain 15 partners. Each plays the same 512 new opponent encounters at both levels. The displayed order follows scores in the selected panel and level. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
+<p>The top twelve at each level advance, with ties settled by National Dex number. Together those selections contain 15 third-slot species. Each plays the same 512 new opponent encounters at both levels. The displayed order follows scores in the selected panel and level. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
 <p id="total"></p></details><footer><a href="national.json">Results and inputs</a> · <a href="index.html">Level 50 study</a></footer>
 </main>
 <script type="application/json" id="dataset">__NATIONAL__</script>
@@ -79,9 +80,9 @@ function showBuild(){
 $("species").onchange=()=>pick($("species").value);$("preset").onchange=showBuild;
 function list(){
  const test=phase==="test",count=test?512:64;
- $("guide").textContent=(test?"Only the 15 finalists received the same 512 fresh encounters.":"All 374 partners faced the same 64 screening encounters.")+" Each row uses one build. The fixed player has no Dragon Dance setup rule. Bars span 0–100% wins. Green is level 60 and purple is level 100. Tap a row for its build.";
+ $("guide").textContent=(test?"Only the 15 finalists received the same 512 fresh encounters.":"All 374 species faced the same 64 screening encounters.")+" Each row uses one build. The fixed player has no Dragon Dance setup rule. Bars span 0–100% wins. Green is level 60 and purple is level 100. Tap a row for its build.";
  $("fresh").setAttribute("aria-pressed",test);$("screen").setAttribute("aria-pressed",!test);
- $("basis").textContent=(test?d.finalists.length+" finalists · 512 fresh games per team and level":"374 partners · 64 selection games per team and level")+". Sorted by level "+lv+" wins. Numbers are wins.";
+ $("basis").textContent=(test?d.finalists.length+" finalists · 512 fresh games per team and level":"374 species · 64 selection games per team and level")+". Sorted by level "+lv+" wins. Numbers are wins.";
  $("list").replaceChildren();
  const names=(test?d.finalists.slice():d.ranking[lv].slice()).sort((a,b)=>d.rows[b][phase][lv]-d.rows[a][phase][lv]||d.numbers[a]-d.numbers[b]);
  for(const n of names.filter(n=>n.toLowerCase().includes($("search").value.trim().toLowerCase()))){
@@ -95,7 +96,7 @@ function draw(level){
  const n=d.ranking[lv][0],r=d.rows[n],v=r.test[lv],x=d.examples[lv],ties=d.ranking[lv].filter(k=>d.rows[k].screen[lv]===r.screen[lv]).length;
  $("team").replaceChildren(...x.team.map(b=>{const a=el("div","");a.append(portrait(b.species),b.species);return a}));
  $("lead").textContent="Selected partner · "+n+" · "+pct(v/512)+" on new opponents";
- $("score").textContent="The partner selected from the first 64 trials at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" partners tied for first in selection. National Dex order broke the tie.":"");
+ $("score").textContent="The third Pokémon selected from the first 64 trials at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" species tied for first in selection. National Dex order broke the tie.":"");
  const top=d.finalists.slice().sort((a,b)=>d.rows[b].test[lv]-d.rows[a].test[lv])[0];
  $("score").textContent+=" "+top+" had the highest fresh count ("+d.rows[top].test[lv]+"/512). This small difference does not establish superiority.";
  $("limits").textContent="95% Wilson interval · "+d.interval[lv].map(pct).join(" to ")+". One fixed player and one fixed build per partner.";
