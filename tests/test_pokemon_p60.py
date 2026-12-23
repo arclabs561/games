@@ -1,5 +1,6 @@
 import numpy as np
 from sklearn.neural_network import MLPRegressor
+
 from pokemon.p60 import combine, panel
 
 
