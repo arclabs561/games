@@ -20,7 +20,7 @@ def test_input_and_pairing():
 
 
 @pytest.mark.skipif(not os.getenv("SHOWDOWN_SIM"), reason="Requires pinned dependencies")
-def test_actual_opening_branches(tmp_path):
+def test_actual_opening_branches(tmp_path, monkeypatch):
     from pokemon.emerald_probe import schedule
     from pokemon.emerald_streak import Streak
 
@@ -29,7 +29,21 @@ def test_actual_opening_branches(tmp_path):
     game = dict(
         schedule(Streak(deps / "pokeemerald"), "P42-test-0", 1)[0], team=team, frontier=True
     )
-    result = run(deps, [game], tmp_path / "forks", workers=1, seconds=60)
+    import pokemon.replay_forks as module
+
+    launches = []
+    original = module.subprocess.Popen
+
+    def counted(*args, **kwargs):
+        launches.append(args)
+        return original(*args, **kwargs)
+
+    progress = []
+    monkeypatch.setattr(module.subprocess, "Popen", counted)
+    result = run(deps, [game], tmp_path / "forks", workers=1, seconds=60, progress=progress.append)
+    # Dependency checks also launch Git. Exactly two simulator workers suffice.
+    assert sum(str(args[0][0]) == "node" for args in launches) == 2
+    assert len(progress) == 1 and progress[0]["index"] == 0
     assert result["branches"] >= 6
     row = json.loads((tmp_path / "forks/game-0.json").read_bytes())
     assert {b["choice"] for b in row["branches"] if b["at"] == 0} == {

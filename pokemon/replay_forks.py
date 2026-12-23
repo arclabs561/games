@@ -39,7 +39,7 @@ def paired(base, result, at, choice):
         raise ValueError("Counterfactual changed the prefix or simultaneous reply")
 
 
-def run(deps, games, out, workers=4, seconds=600):
+def run(deps, games, out, workers=4, seconds=600, progress=None):
     if not 1 <= workers <= 16 or not 1 <= seconds <= 3600:
         raise ValueError("Workers 1–16, deadline 1–3600 seconds")
     games = inputs(games)
@@ -90,6 +90,16 @@ def run(deps, games, out, workers=4, seconds=600):
         game = dict(games[index], trace=True)
         fan = request(dict(fanout=game))
         base = fan["base"]
+        jobs = [
+            dict(game, branch=dict(at=node["at"], choice=choice))
+            for node in fan["nodes"]
+            for choice in node["choices"]
+            if choice != base["commands"][node["at"]][0]
+        ]
+        results = request(dict(games=jobs)) if jobs else []
+        if len(results) != len(jobs):
+            raise ValueError("Incomplete branch batch")
+        alternatives = iter(results)
         branches = []
         for node in fan["nodes"]:
             at = node["at"]
@@ -97,7 +107,7 @@ def run(deps, games, out, workers=4, seconds=600):
                 if choice == base["commands"][at][0]:
                     result = base
                 else:
-                    (result,) = request(dict(games=[dict(game, branch=dict(at=at, choice=choice))]))
+                    result = next(alternatives)
                 paired(base, result, at, choice)
                 name = f"game-{index}-decision-{at}-{choice.replace(' ', '-')}.json"
                 atomic(out / name, result)
@@ -126,6 +136,8 @@ def run(deps, games, out, workers=4, seconds=600):
             branches=branches,
         )
         atomic(out / f"game-{index}.json", row)
+        if progress is not None:
+            progress(row)
         return row
 
     try:
