@@ -29,7 +29,7 @@ def test_populations_have_unique_arm_budgets_and_reuse_cross_arm_builds():
     preset = deepcopy(source["rows"][0]["builds"][0])
 
     class Deterministic(WideRefinement):
-        def fresh(self, rng, builds, parents, seen):
+        def fresh(self, r, builds, parents, seen):
             b = deepcopy(builds[0])
             for value in range(256):
                 b["team"][0]["happiness"] = value
@@ -40,7 +40,7 @@ def test_populations_have_unique_arm_budgets_and_reuse_cross_arm_builds():
             return b
 
     sampler = Deterministic.__new__(Deterministic)
-    row = dict(i=0, builds=[preset])
+    row: dict = dict(i=0, builds=[preset])
     for stage in range(4):
         ids = sampler.populate(row, stage)
         for i in ids:

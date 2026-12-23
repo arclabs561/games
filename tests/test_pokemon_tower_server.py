@@ -69,3 +69,31 @@ def test_same_origin_and_path_allowlist(monkeypatch):
         finally:
             server.shutdown()
             thread.join()
+
+
+@pytest.mark.skipif(not SIM.exists() or not ROOT.exists(), reason="Pinned Tower sources required")
+def test_saved_build_and_schedule_replay():
+    from pokemon.emerald_probe import schedule
+    from pokemon.overnight import HERE
+    from pokemon.p53_report import read
+
+    sessions = Sessions(ROOT, SIM)
+    data = read(HERE / "results/p71.json")
+    assert len(sessions.variants) == 210
+    assert all(len(v) == 22 for v in sessions.variants.values())
+    for row in data["rows"]:
+        roster = sessions.variants[f"p67-{row['i']}"]
+        for index, b in enumerate(row["builds"]):
+            assert roster[index]["team"] == b["team"]
+            assert roster[index]["scores"] == row["test"].get(str(index))
+    for params in [dict(build=-1), dict(build=22), dict(trial=12), dict(build=True)]:
+        with pytest.raises(ValueError):
+            sessions.request("/api/start", dict(teamId="p67-0", **params))
+    state = sessions.request("/api/start", dict(teamId="p67-0", build=4, trial=2))
+    key = state["session"]
+    try:
+        assert sessions.sessions[key]["panel"] == schedule(sessions.tower, "P71-test-2", 70, True)
+        assert sessions.sessions[key]["team"] == data["rows"][0]["builds"][4]["team"]
+        assert state["state"]["choices"]
+    finally:
+        sessions.close(key)

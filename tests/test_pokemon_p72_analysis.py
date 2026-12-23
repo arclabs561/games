@@ -53,7 +53,7 @@ def fixture():
             pops[arm].append([previous[0], *ids])
     chosen = {a: [0, *top(builds, set(sum(pops[a], [])) - {0})[:2]] for a in pops}
     select = {str(i): [0] * 3 for ids in chosen.values() for i in ids}
-    row = dict(
+    row: dict = dict(
         i=0,
         builds=builds,
         births=births,
@@ -62,7 +62,7 @@ def fixture():
         winners=dict(evolved=0, random=0),
         test={"0": [0] * 12},
     )
-    panels = {"round-0": [b["rank"] for b in builds[:16]]}
+    panels: dict = {"round-0": [b["rank"] for b in builds[:16]]}
     for g in range(1, 4):
         panels[f"round-{g}"] = [builds[i]["rank"] for a in pops for i in pops[a][g][1:]]
     panels.update(select=list(select.values()), test=list(row["test"].values()))

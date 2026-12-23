@@ -3,12 +3,30 @@
 <title>Battle Tower · Emerald singles</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui;color:#16364c;background-color:#eef1df;background-image:linear-gradient(#4564550b 1px,transparent 1px),linear-gradient(90deg,#4564550b 1px,transparent 1px);background-size:18px 18px}main{max-width:680px;margin:auto;padding:14px}header{background:linear-gradient(90deg,#021f58d4,transparent 75%),url("__TOWER__") center 46%/cover;border-bottom:5px solid #e2be50;color:white;padding:26px max(18px,calc(50vw - 325px))}h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(2rem,7vw,3rem);line-height:1;letter-spacing:-.055em;margin:.28em 0}h2{font-size:1.23rem}small,.tag{font:700 .82rem/1.4 ui-monospace,monospace;letter-spacing:.03em}header small{color:#ffeb92}button,input,select{font:inherit;min-height:44px;border-radius:7px;border:2px solid #285063;padding:8px;color:inherit;background:#fffef3;max-width:100%}button{font-weight:700;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{outline:3px solid #eaad2b;outline-offset:1px}button:disabled{opacity:.6}button.primary{background:#085f57;color:white;box-shadow:inset 0 -4px #004b45;font-size:1.12rem;width:100%;padding:12px}label,summary{font-weight:700}summary{cursor:pointer}select{width:100%;margin:5px 0 14px}input{width:100%}details{margin:12px 0;background:#fffef3;padding:10px;border:1px solid #96afae;border-radius:6px}details p{margin:8px 0}img{image-rendering:pixelated;object-fit:cover;object-position:top;aspect-ratio:1;display:block;margin:auto}#party{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 15px}#party button{font-size:clamp(.72rem,3vw,1rem);min-width:0;padding:0 0 7px;overflow:hidden}#party img{width:100%;max-width:130px}#party .sprite{background:repeating-linear-gradient(#a4ebd1 0 2px,#99e6c7 2px 4px);margin-bottom:4px}#party span{display:block;font-size:.82em;color:#365968}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}.stage{position:relative;height:clamp(230px,65vw,350px);background:linear-gradient(#7fb7df,#d2f4ef 44%,#ade5c7 45%,#78bcb0);border:3px solid #1b435a;border-radius:12px;overflow:hidden}.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#11464a0a 3px 4px)}.stage img{position:absolute;width:40%;max-height:52%;object-fit:contain}.foePic{right:2%;top:1%;filter:drop-shadow(0 6px #274f6040)}.myPic{bottom:0;left:2%}.stage:before{content:"";position:absolute;top:36%;right:-4%;background:#eff5d3;width:49%;height:12%;border:6px double #579e8e;border-radius:100%}.plate{position:absolute;width:54%;border:3px solid #264251;border-radius:12px 4px;background:#fffde8;box-shadow:3px 4px #274e5277;padding:6px;font-size:clamp(.75rem,3vw,1rem);font-weight:800}.foe{top:7%;left:2%}.me{bottom:7%;right:2%}.hp{background:#43545e;height:11px;border:2px solid #43545e;border-radius:6px;margin:4px 0;overflow:hidden}.hp i{height:100%;display:block;background:#37b980}.plate small{font-size:.86em}.dialog{background:#123a51;color:white;border:4px double #fed47a;border-radius:8px;padding:9px 12px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 1px}.grid button{padding:8px 7px;line-height:1.2}.grid small{display:block;color:#385d78;font-size:.8em;margin-top:4px}#log{max-height:230px;overflow:auto}#error{color:#ac3529;font-weight:700}#meter{display:flex;gap:4px;margin:8px 0}#meter i{height:6px;background:#b2c6bd;flex:1;border-radius:4px}#meter i.w{background:#00796e}#meter i.now{background:#e4a32a}body.play header{padding-block:10px}body.play h1{font-size:1.35rem}body.play header p{display:none}#turns{font-variant-numeric:tabular-nums}.note{font-size:.91em;color:#415f70}#party .tag{font-size:.72rem;padding-top:4px}#options{margin:8px 0}#options button{font-size:.9rem}#end{font-size:.9rem} [hidden]{display:none!important}
+body{font-size:15px}header,body.play header{padding-block:8px;border-bottom-width:2px}
+header small{font-size:12px}header p{margin:0;font-size:14px}h1{font-size:26px;margin:3px 0}
+main{padding:10px 12px}h2{font-size:16px;margin:5px 0}select,input{font-size:16px;min-height:40px}
+select{margin:2px 0 7px}button,input,select,details,.stage,.plate{border-width:1px;border-radius:4px}
+.toolbar{margin-bottom:2px}.toolbar button{min-height:40px;padding:5px 9px;font-size:14px}
+button.primary{font-size:16px;box-shadow:none;padding:8px}details{margin:6px 0;padding:0 9px}summary{padding:10px 0}
+#party{margin:5px 0 8px}#party img{max-width:84px}#party button{padding-bottom:4px}
+.stage{height:clamp(202px,55vw,300px)}.plate{padding:5px;box-shadow:1px 2px #274e5255}
+.hp{height:8px;border-width:1px}.dialog{border:none;border-left:3px solid #e2be50;border-radius:2px;margin:6px 0;padding:7px 9px}
+.grid,#options{gap:5px;margin:6px 0}.grid button{padding:6px}.grid small{margin-top:2px}
+#meter{margin:5px 0}#meter i{height:4px}#error:empty{display:none}
 </style>
 <header><small>EMERALD / LEVEL 50 SINGLES</small><h1>Battle Tower</h1><p>Three Pokémon. Seven battles per round.</p></header>
 <main><p id="error" role="alert"></p>
 <section id="lobby">
 <div class="toolbar"><label for="teams">Choose your trio</label><button id="shuffle">Random team</button></div>
 <select id="teams" aria-label="Choose your trio"></select>
+<div id="variants" hidden>
+<label for="build">Moves and training</label>
+<select id="build"></select>
+<label for="trial">Opponents</label>
+<select id="trial"><option value="">New opponents</option></select>
+<p class="note" id="benchmark"></p>
+</div>
 <h2>Who goes first?</h2><div id="party"></div>
 <details><summary>Moves, items and training</summary><div id="builds"></div></details>
 <button id="start" class="primary" disabled>Enter the Tower</button>
@@ -26,7 +44,7 @@
 <small id="replay"></small></section></main>
 <script>
 const $=id=>document.getElementById(id);
-let catalog,lead=0,game,locked=false,runSeed,lines=[];
+let variants=[],lead=0,catalog,game,locked=false,runSeed,lines=[];
 const team=()=>catalog.teams[$('teams').selectedIndex];
 const sprite=(s,back=false)=>'<img alt="" class="'+(back?'myPic':'foePic')+'" src="'+((back&&catalog.backs?.[s])||catalog.portraits[s])+'">';
 async function request(path,payload){
@@ -37,12 +55,15 @@ async function request(path,payload){
 }
 async function busy(fn){
  if(locked)return;
- locked=true;$('error').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ locked=true;$('error').textContent='';document.querySelectorAll('button,select').forEach(b=>b.disabled=true);
  try{await fn()}catch(e){$('error').textContent=e.message}
- finally{locked=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);$('start').disabled=!catalog}
+ finally{locked=false;document.querySelectorAll('button,select').forEach(b=>b.disabled=false);$('start').disabled=!catalog;$('seed').disabled=!!$('trial').value}
 }
 function preview(){
- const roster=team().team;
+ const selected=variants[$('build').selectedIndex],roster=selected?.team||team().team;
+ const trial=$('trial').value;
+ $('seed').disabled=!!trial;
+ $('benchmark').textContent=!trial?'Choose a saved attempt to face the study’s trainers in order.':lead!==0?'You changed the lead. The original score used the first Pokémon.':selected?.scores?'The study player won '+selected.scores[Number(trial)]+' in a row on this schedule with this build.':'This build was screened but had no separate confirmation score.';
  $('party').innerHTML=roster.map((m,i)=>'<button aria-pressed="'+(i===lead)+'"><div class="sprite">'+sprite(m.species)+'</div>'+m.species+'<span>'+m.item+'</span><div class="tag">'+(i===lead?'LEAD':'RESERVE')+'</div></button>').join('');
  [...$('party').children].forEach((b,i)=>b.onclick=()=>{lead=i;preview()});
  $('builds').innerHTML=roster.map(m=>'<p><b>'+m.species+'</b> · '+m.nature+' · '+m.ability+'<br>'+m.moves.join(' / ')+'<br><small>HP / Atk / Def / SpA / SpD / Spe</small><br>'+['ivs','evs'].map(k=>k.toUpperCase()+' '+['hp','atk','def','spa','spd','spe'].map(s=>m[k][s]).join(' / ')).join('<br>')+'</p>').join('');
@@ -61,11 +82,13 @@ function message(line){
  case '-immune':return name(t)+' was immune.';
  case '-miss':return 'The attack missed.';
  case '-fail':return 'The move failed.';
- case '-status':return name(t)+' gained status '+u+'.';
+ case '-status':return name(t)+' '+({par:'was paralyzed',psn:'was poisoned',tox:'was badly poisoned',brn:'was burned',slp:'fell asleep',frz:'was frozen'}[u]||u)+'.';
+ case '-curestatus':return name(t)+' recovered from '+({par:'paralysis',psn:'poison',tox:'poison',brn:'its burn',slp:'sleep',frz:'freezing'}[u]||u)+'.';
+ case '-enditem':return name(t)+' used its '+u+'.';
  case 'cant':return name(t)+' could not act ('+u+').';
  case '-weather':return 'Weather · '+t;
  case '-boost':case '-unboost':return name(t)+' '+u+(kind==='-boost'?' +':' −')+v;
- case '-start':case '-end':case '-ability':case '-item':case '-enditem':return name(t)+' · '+u;
+ case '-start':case '-end':case '-ability':case '-item':return name(t)+' · '+u;
  case 'turn':return 'Turn '+t;
  default:return '';
  }
@@ -98,16 +121,34 @@ function draw(){
  }
  $('data').innerText=[...moves.map(c=>c.label+' · '+(c.description||c.type||'')),...s.own.map(p=>p.species+' · '+p.hp+'/'+p.maxhp+' '+p.status+' · '+p.moves.map(m=>m.name+' '+m.pp+'/'+m.maxpp).join(', '))].join('\n\n');
  $('next').hidden=!s.ended;$('next').textContent=game.finished?'Choose another team':game.winStreak%7===0?'Enter the next round':'Next trainer';
- $('replay').textContent='Schedule seed · '+runSeed;
+ $('replay').textContent=$('trial').value===''?'Schedule seed · '+runSeed:'P71 · Saved attempt '+(1+Number($('trial').value));
 }
 async function leave(){
  if(game)await request('close',{session:game.session}).catch(()=>{});
  game=null;document.body.classList.remove('play');$('battle').hidden=true;$('lobby').hidden=false;
 }
-$('teams').onchange=()=>{lead=0;preview()};
-$('shuffle').onclick=()=>{$('teams').selectedIndex=Math.floor(Math.random()*catalog.teams.length);lead=0;preview()};
-$('start').onclick=()=>busy(async()=>{lines=[];runSeed=$('seed').value.trim()||String(Date.now());game=await request('start',{teamId:team().id,lead,seed:runSeed});draw()});
+async function pickTeam(index=0){
+ lead=0;variants=[];$('build').replaceChildren();$('trial').selectedIndex=0;
+ $('variants').hidden=!team().variants;
+ if(team().variants){
+   variants=await request('builds/'+team().id);
+   for(const b of variants){
+     const labels=b.winners.map(a=>a==='random'?'independent pick':'evolution pick');
+     $('build').add(new Option(['B'+(b.index+1),b.op,...labels].join(' · '),b.index));
+   }
+   $('build').selectedIndex=Number.isInteger(index)&&index>=0&&index<variants.length?index:0;
+ }
+ preview()
+}
+for(let i=0;i<12;i++)$('trial').add(new Option('Saved attempt '+(i+1),i));
+$('teams').onchange=()=>busy(()=>pickTeam());
+$('trial').onchange=$('build').onchange=preview;
+$('shuffle').onclick=()=>{$('teams').selectedIndex=Math.floor(Math.random()*catalog.teams.length);busy(()=>pickTeam())};
+$('start').onclick=()=>busy(async()=>{lines=[];runSeed=$('seed').value.trim()||String(Date.now());game=await request('start',{teamId:team().id,lead,seed:runSeed,build:Number($('build').value),trial:$('trial').value===''?null:Number($('trial').value)});draw()});
 $('end').onclick=()=>busy(leave);
 $('next').onclick=()=>busy(async()=>{if(game.finished)return leave();lines=[];game=await request('next',{session:game.session});draw()});
-busy(async()=>{catalog=await request('teams');for(const t of catalog.teams)$('teams').add(new Option(t.team.map(m=>m.species).join(' / '),t.id));$('teams').value='p62-1';preview()});
+busy(async()=>{catalog=await request('teams');for(const t of catalog.teams)$('teams').add(new Option((t.variants?(Number(t.id.slice(4))+1)+'. ':'Classic · ')+t.team.map(m=>m.species).join(' / '),t.id));const link=new URLSearchParams(location.hash.slice(1));const id=link.get('team')||'p67-0';
+$('teams').value=catalog.teams.some(t=>t.id===id)?id:catalog.teams[0].id;await pickTeam(Number(link.get('build')));
+const attempt=Number(link.get('attempt'));
+if(variants.length && Number.isInteger(attempt) && attempt>=1 && attempt<=12){$('trial').selectedIndex=attempt;preview()}});
 </script></html>

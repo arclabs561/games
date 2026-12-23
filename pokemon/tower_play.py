@@ -19,6 +19,23 @@ from pokemon.national_review import portraits
 HERE = Path(__file__).parent
 
 
+def variants():
+    study = json.loads((HERE / "results/p71.json").read_bytes())
+    return {
+        f"p67-{r['i']}": [
+            dict(
+                team=b["team"],
+                op=b["op"],
+                index=j,
+                winners=[method for method, winner in r["winners"].items() if winner == j],
+                scores=r["test"].get(str(j)),
+            )
+            for j, b in enumerate(r["builds"])
+        ]
+        for r in study["rows"]
+    }
+
+
 def rosters():
     rows = []
     for study in ("p67", "p62"):
@@ -38,6 +55,12 @@ class Sessions:
     def __init__(self, root, sim):
         self.root, self.sim = root, sim
         self.teams = rosters()
+        self.variants = variants()
+        for row in self.teams:
+            choices = self.variants.get(row["id"])
+            if choices:
+                row["team"] = choices[0]["team"]
+                row["variants"] = len(choices)
         self.tower = Streak(root)
         self.sessions = {}
         self.lock = threading.RLock()
@@ -116,8 +139,20 @@ class Sessions:
                 ):
                     raise ValueError("Invalid lead or seed")
                 team = choices[q["teamId"]]["team"]
+                options = self.variants.get(q["teamId"])
+                build = q.get("build", 0)
+                if type(build) is not int or not 0 <= build < (len(options) if options else 1):
+                    raise ValueError("Unknown build")
+                if options:
+                    team = options[build]["team"]
+                trial = q.get("trial")
+                if trial is not None and (
+                    type(trial) is not int or trial not in range(12) or not options
+                ):
+                    raise ValueError("Invalid confirmation schedule")
                 order = [lead, *[i for i in range(3) if i != lead]]
-                panel = schedule(self.tower, "human-tower-" + seed, 70, streak=True)
+                label = "human-tower-" + seed if trial is None else f"P71-test-{trial}"
+                panel = schedule(self.tower, label, 70, streak=True)
                 p = subprocess.Popen(
                     ["node", str(HERE / "tower_play.js"), str(self.sim), str(self.root)],
                     stdin=subprocess.PIPE,
@@ -186,7 +221,14 @@ def handler(sessions, port):
             return (
                 host in allowed
                 and (origin is None or origin == "http://" + host)
-                and self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
+                and (
+                    self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
+                    or (
+                        self.command == "GET"
+                        and self.path == "/"
+                        and self.headers.get("Sec-Fetch-Mode") == "navigate"
+                    )
+                )
             )
 
         def send(self, data, status=200, kind="application/json"):
@@ -218,6 +260,11 @@ def handler(sessions, port):
                     ),
                     kind="text/html; charset=utf-8",
                 )
+            if self.path.startswith("/api/builds/"):
+                choices = sessions.variants.get(self.path.removeprefix("/api/builds/"))
+                if choices is None:
+                    return self.send(dict(error="Unknown lineup"), 404)
+                return self.send(choices)
             if self.path == "/api/teams":
                 return self.send(dict(teams=sessions.teams, portraits=pictures, backs=backs))
             self.send(dict(error="Not found"), 404)

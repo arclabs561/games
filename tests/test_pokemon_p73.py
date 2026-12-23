@@ -51,3 +51,36 @@ def test_narrow_population_has_sixty_one_distinct_candidates():
         assert set(row["populations"]) == {"evolved"}
     assert len(row["builds"]) == 61
     assert len({identity(b["team"]) for b in row["builds"]}) == 61
+
+
+def test_cache_audit_rejects_changed_scores_and_double_counted_battles():
+    import pytest
+
+    from pokemon.p73_analysis import check_panel
+
+    team = [{"moves": ["Surf"]}]
+    row: dict = dict(
+        builds=[dict(team=team, rank=[2, 5])],
+        counts={"round-0": dict(starts=0, reused_starts=2, games=0, caps=0)},
+    )
+    check_panel(row, "round-0", [0], {exact(team): [2, 5]}, 2)
+    with pytest.raises(ValueError, match="Cached outcomes"):
+        check_panel(row, "round-0", [0], {exact(team): [5, 2]}, 2)
+    row["counts"]["round-0"]["games"] = 9
+    with pytest.raises(ValueError, match="Panel accounting"):
+        check_panel(row, "round-0", [0], {exact(team): [2, 5]}, 2)
+
+
+def test_transfer_tracks_selected_build_and_excludes_presets():
+    from pokemon.p73_analysis import transfer
+
+    row: dict = dict(
+        winners={"evolved": 1},
+        builds=[{"rank": [1, 1]}, {"rank": [2, 4]}, {"rank": [70, 70]}],
+        select={"0": [2] * 3, "1": [3] * 3},
+        test={"0": [4] * 12, "1": [3] * 12},
+    )
+    stats = transfer([row, dict(row, winners={"evolved": 0})])
+    assert stats["changed"] == stats["worse"] == 1
+    assert stats["stage_gains"] == [2, 1, -1]
+    assert stats["screen_test_correlation"] is None
