@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How far should we change a team? · Emerald Tower</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
+</style>
+<header><nav><a href="next.html">Team selection</a><a href="#similar">Learned matches</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
+<main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDIES 32 &amp; 33</div>
+<h1>One change or several?</h1>
+<p>Take a winning team. You could replace one move, swap the lead or take a bigger chance and change three things at once. Which approach finds teams that last longer?</p>
+<section><h2 id="verdict"></h2><p class="answer" id="gap"></p><table id="totals"></table>
+<p class="note">Average wins before losing on 48 fresh schedules. Each method chose 20 finalists. Silver means beating 35 trainers in a row. The previous favorite played just 48 attempts.</p>
+<details><summary>What stayed the same?</summary>
+<p>Each run started with Latios / Tyranitar / Dragonite and three earlier finalists. For each batch we randomly chose one of the four strongest teams so far. We made eight new builds and played four of them.</p>
+<p>Single changes and mixed changes use the first four legal draws. Mixed draws choose one, two or three edits uniformly. Guided draws use the graph model to choose four of eight mixed proposals. The model considers the predicted streak and uncertainty.</p>
+<p>Each method spent 2,400 battles trying teams on two schedules and 1,200 more comparing four finalists. Only completed comparisons count. The same tactical player controls all builds. Emerald trainer decisions are approximate. Availability assumes trades and postgame resources.</p></details></section>
+<section><h2>Did the best Tyranitar build hold up?</h2>
+<p>We saw 39 wins per attempt for Latios, Tyranitar and Dragonite. That was the highest average among 60 finalists. We froze that team and replayed three versions on 256 new schedules.</p>
+<table id="check"></table><p id="fresh" class="answer"></p>
+<p>The original Tyranitar had Earthquake. The next version used Brick Break. The last also moved training from Special Attack to HP, with 252 HP, 252 Attack and 4 Special Defense EVs. Latios and Dragonite stayed the same.</p></section>
+<section><h2>How far can we move from a winning team?</h2>
+<p>One edit is one step away from the parent. Choose which changes to count. The bars show the percentage staying within two average wins on the two initial attempts.</p>
+<label>Type of change<select id="kind"><option>All random mixed changes</option><option>Keep all three species</option><option>Replace at least one Pokémon</option></select></label>
+<div id="rings"></div><p class="note">Full bar = 100%. These are early scores against the trainers used to pick parents. Only the random mixed method is shown. Replacing a whole member counts as one step, just like changing a nature. Their effects need not be equally large.</p></section>
+<section id="similar"><h2>What does the model consider similar?</h2>
+<p>Choose a finalist. Compare it to its actual parent and to a team that shares no species but looks similar to the model.</p>
+<label>Finalist by average streak<select id="pick"></select></label>
+<div id="team"></div><p id="record" class="answer"></p><div id="parent"></div>
+<h3>Closest team with no shared Pokémon</h3><div id="near"></div><p id="neighbor"></p>
+<details><summary>Compare individual builds</summary><div id="members"></div></details>
+<details><summary>Find similar species</summary><label>Species<select id="species"></select></label><div id="names"></div></details>
+<p class="note">We learned eight numbers for each build from earlier battle results. The match score compares the direction of those vectors. A score near 1 means similar direction. It does not guarantee the same win rate or a good substitution.</p></section>
+<section><h2>Did the learned numbers predict better?</h2><p id="sample"></p><table id="errors"></table>
+<p>Smaller errors are better. The eight-number model came close to the simpler weighted sum. It did not improve on it. These embeddings played no part in picking the finalists.</p>
+<details><summary>What went into these predictions?</summary><p>Each model sees species, order, moves, ability, item, nature and grouped IVs and EVs. The compressed model learns to predict 16 streak thresholds and keeps eight directions. Team features add together. This can miss combinations that work only together.</p>
+<p>We split the earlier runs into five groups. For each group we trained on the other four and excluded any trio in the test group, regardless of order. Errors compare predictions with the two-attempt averages on those held-out teams. The matches above use a final model fit on all earlier builds. Individual builds are compared as leads.</p></details></section>
+<footer><a href="rings.json">Results and matches</a> · <a href="plots.html">All studies</a></footer></main>
+<script type="application/json" id="data">__DATA__</script><script>
+const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.primary,avg=x=>x.reduce((a,b)=>a+b,0)/x.length,mean=r=>avg(r.lengths),el=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n},sign=x=>(x>0?"+":"")+x.toFixed(2);
+const labels={single:"Single",mixed:"Mixed",guided:"Guided",incumbent:"Previous favorite"},rows=d.rows.slice(0,60);
+function tr(id,arr,tag="td"){const r=el("tr","");for(const v of arr)r.append(el(tag,v));$(id).append(r)}
+$("verdict").textContent=p.interval[0]>0?"Mixed changes helped":p.interval[1]<0?"One change worked better":"No clear advantage for either distance";
+$("gap").textContent="Mixed minus single changes · "+sign(p.difference)+" wins per attempt. The paired 95% interval runs from "+p.interval.map(sign).join(" to ")+".";
+tr("totals",["Method","Mean wins","Silver"],"th");
+for(const [k,name] of Object.entries(labels)){
+ const g=d.rows.filter(r=>r.arm===k),x=g.flatMap(r=>r.lengths);
+ tr("totals",[name,avg(x).toFixed(2),x.filter(v=>v>=35).length+" / "+x.length])
+}
+function render(){
+ $("rings").replaceChildren();const mode=$("kind").selectedIndex;
+ for(let n=1;n<=3;n++){
+ const x=rows.filter(r=>r.arm==="mixed").flatMap(r=>r.changes.filter(c=>c.changes.length===n&&(!mode||c.changes.includes("species")===(mode===2))).map(c=>r.scores[c.child]-r.scores[c.parent]));
+ const close=x.filter(v=>Math.abs(v)<=2).length,bar=el("div",""),fill=el("div","");
+ bar.style.cssText="height:10px;background:#95aba956";fill.style.cssText="height:100%;background:#159778;width:"+100*close/x.length+"%";bar.append(fill);
+ $("rings").append(el("h3",n+(n===1?" edit":" edits")+" · "+close+" of "+x.length+" similar"),bar,el("p",x.filter(v=>v>2).length+" gained more than two wins. "+x.filter(v=>v< -2).length+" lost more than two."))
+ }
+}
+function roster(t){
+ const box=el("div","");box.className="roster";
+ for(const m of t){const c=el("span",""),im=new Image();im.alt="";im.src=d.images[m.species];c.append(im,el("span",m.species));box.append(c)}
+ return box
+}
+const names=t=>t.map(m=>m.species).join(" / ");
+rows.map((r,i)=>i).sort((a,b)=>mean(rows[b])-mean(rows[a])).forEach(i=>{const r=rows[i];$("pick").add(new Option(mean(r).toFixed(2)+" · "+names(r.team)+" · "+labels[r.arm]+" "+r.seed,i))});
+function describe(a,b){
+ const bits=[],byName=new Map(a.map(m=>[m.species,m]));
+ const evs=m=>Object.entries(m.evs).filter(([k,v])=>v>0).map(([k,v])=>k+" "+v).join(", ");
+ for(const n of b){
+  const m=byName.get(n.species);
+  if(!m){bits.push("Added "+n.species);continue}
+  for(const k of ["nature","ability","item"])if(m[k]!==n[k])bits.push(m.species+" · "+(m[k]||"None")+" → "+(n[k]||"None"));
+  for(let j=0;j<n.moves.length;j++)if(m.moves[j]!==n.moves[j])bits.push(m.species+" · "+m.moves[j]+" → "+n.moves[j]);
+  if(Object.keys(m.evs).some(k=>m.evs[k]!==n.evs[k]))bits.push(m.species+" EVs · "+evs(m)+" → "+evs(n))
+ }
+ if(a[0].species!==b[0].species)bits.push("Lead · "+a[0].species+" → "+b[0].species);
+ return bits.map(t=>el("p",t))
+}
+function show(){
+ const i=+$("pick").value,r=rows[i],s=d.matches[i];
+ $("team").replaceChildren(roster(r.team));
+ $("record").textContent=labels[r.arm]+" · run "+r.seed+" · "+mean(r).toFixed(2)+" wins per attempt.";
+ $("parent").replaceChildren(el("p","This finalist was one of the four original teams."));
+ if(r.parent){
+ const parent=d.rows[r.parentIndex],c=r.changes.find(v=>v.child===r.winner);
+ $("parent").replaceChildren(el("h3","Parent · "+mean(parent).toFixed(2)+" wins"),roster(parent.team),...describe(parent.team,r.team),el("p","Change on the fresh schedules · "+sign(mean(r)-mean(parent))+" wins."))
+ }
+ $("near").replaceChildren(roster(s.team));$("neighbor").textContent="Match score "+s.cosine.toFixed(3)+". This is a model suggestion. This pair has no head-to-head result here.";
+ $("members").replaceChildren();
+ for(const [j,a] of s.members.entries()){
+ const m=r.team[j];$("members").append(el("h3",m.species+" → "+a.mon.species+" · "+a.cosine.toFixed(3)));
+ for(const b of [m,a.mon])$("members").append(el("p",b.species+" · "+b.nature+" · "+b.ability+" · "+b.item+" · "+b.moves.join(" / ")))
+ }
+}
+const f=d.confirmation;
+tr("check",["Tyranitar","Mean wins","Silver / 256"],"th");
+["Original","Brick Break","Also train HP"].forEach((name,i)=>tr("check",[name,f.means[i].toFixed(2),f.silver[i]]));
+$("fresh").textContent="Both changes together · "+sign(f.difference)+" wins per attempt against the original on average. The 95% interval spans "+f.interval.map(sign).join(" to ")+".";
+const e=d.embedding;
+e.species.forEach((r,i)=>$("species").add(new Option(r.name,i)));
+function neighbors(){$("names").replaceChildren(...e.species[+$("species").value].neighbors.map(x=>el("p",x.name+" · "+x.cosine.toFixed(3))))}
+$("sample").textContent=e.records.toLocaleString()+" builds from "+e.families.toLocaleString()+" trios. Prediction errors are measured in wins.";
+tr("errors",["Forecast","Mean absolute","Root mean square"],"th");
+for(const [k,label] of [["mean","Overall mean"],["ridge","Weighted sum"],["embedding","Eight numbers"]])tr("errors",[label,e.errors[k].mae.toFixed(2),e.errors[k].rmse.toFixed(2)]);
+$("kind").onchange=render;$("species").onchange=neighbors;$("pick").onchange=show;render();show();neighbors();
+</script></html>

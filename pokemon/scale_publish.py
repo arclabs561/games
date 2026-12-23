@@ -17,6 +17,7 @@ from pokemon import (
     p18_results,
     p21_publish,
     p30,
+    p32_review,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -306,6 +307,7 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
+            "rings": p32_review.gallery(),
             "next": load(RESULTS / "p31.json"),
             "challenge": dict(challenge, confirmation=confirmation),
             "wiggle": dict(

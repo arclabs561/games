@@ -131,6 +131,29 @@ more than two initial streaks per build or a different candidate pool.
 See the [plan](../experiments/plans/P31.md) and [results](results/p31.json).
 The detectable difference was 1.11 wins. No earlier study used this test.
 
+## How far should we change a team?
+
+In [20 paired runs](results/p32.json), changing one thing at a time
+averaged 33.65 wins. Mixing one, two and three edits averaged 33.03.
+The paired difference was −0.62 wins (95% interval −2.41 to +1.21).
+We could detect about 2.23 wins. Model-guided mixed edits averaged 32.67.
+All three methods started with earlier finalists and had 3,600 battles
+per run to choose a team. We tested each on 48 fresh schedules.
+
+The best observed team changed Tyranitar’s Earthquake to Brick Break
+and shifted training from Special Attack to HP. On [256 new schedules](results/p34.json)
+the original averaged 35.50 wins. Brick Break alone averaged 36.13.
+Both edits averaged 36.62. The gain of 1.12 wins remains uncertain
+(95% interval −0.16 to +2.42, detectable difference 1.86).
+
+Can we predict results for unfamiliar trios? On [6,173 earlier builds](results/p33.json),
+an eight-dimensional representation had a root mean squared error of
+4.77 wins. A weighted sum scored 4.74 and the overall mean scored 7.79.
+Five folds held out entire runs and removed matching trios from training.
+The targets were two-attempt averages. Predictions can miss interactions
+between teammates. See the plans for [mutations](../experiments/plans/P32.md),
+[embeddings](../experiments/plans/P33.md) and [the retest](../experiments/plans/P34.md).
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.
