@@ -127,7 +127,14 @@ function play({ team, trainer, rival, seed, aiSeed, trace, program, opening, lad
 function climb(request) {
   const played = [];
   for (const game of request.ladder) {
-    const b = play({...game,team:request.team,program:request.program,ladder:true});
+    let controller;
+    if (request.model) {
+      const net = require("./p21_policy");
+      if (JSON.stringify(require("./p21_features").names) !== JSON.stringify(request.model.names))
+        throw Error("Observation schema mismatch");
+      controller = net.controller(request.model, null, null, false);
+    }
+    const b = play({...game,team:request.team,program:request.program,ladder:true,controller});
     played.push(b);
     if (b.capped || b.winner !== "p1") break;
   }

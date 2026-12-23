@@ -19,8 +19,8 @@ from pokemon.p20_tower import Tower
 from pokemon.scale_audit import verify
 
 
-def ladder(tower, start):
-    rng = random.Random(f"P20-ladder-{start}")
+def ladder(tower, start, *, prefix="P20"):
+    rng = random.Random(f"{prefix}-ladder-{start}")
     result = []
     for wins in range(0, 70, 7):
         for trainer, rival in tower.block(rng, wins):
@@ -28,7 +28,7 @@ def ladder(tower, start):
                 dict(
                     trainer=trainer,
                     rival=rival,
-                    seed=seed(f"P20-battle-{start}-{len(result)}"),
+                    seed=seed(f"{prefix}-battle-{start}-{len(result)}"),
                     aiSeed=rng.getrandbits(32),
                 )
             )
