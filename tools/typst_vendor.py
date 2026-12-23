@@ -29,9 +29,10 @@ that ship WASM plugins (diagraph, cetz >= 0.4, ...) work unchanged, because the
 """
 
 import argparse
+import hashlib
+import json
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
@@ -79,28 +80,57 @@ def entrypoint(pkg_dir):
     return pkg_dir / m.group(1)
 
 
+def package_files(directory):
+    files = {}
+    for path in sorted(directory.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"Package symlink {path}")
+        if path.is_file():
+            files[path.relative_to(directory).as_posix()] = hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+    return files
+
+
 def vendor(doc, cache, out):
-    if not (cache / ".git").exists():
-        git("clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", REPO, str(cache))
+    lock = json.loads((ROOT / "tools/typst-packages.json").read_text())
     todo, done = set(imports_in(doc)), set()
     while todo - done:
         wanted = sorted(todo - done)
-        missing = [(n, v) for n, v in wanted if not (out / "preview" / n / v).exists()]
-        if missing:
-            git(
-                "sparse-checkout",
-                "add",
-                *[f"packages/preview/{n}/{v}" for n, v in missing],
-                cwd=cache,
-            )
         for name, ver in wanted:
-            src = cache / "packages" / "preview" / name / ver
+            key = f"{name}/{ver}"
+            if key not in lock["packages"]:
+                raise ValueError(
+                    f"Unpinned Typst package {key}; review and update the package manifest"
+                )
+            expected = lock["packages"][key]
             dst = out / "preview" / name / ver
             if not dst.exists():
-                if not src.exists():
-                    sys.exit(f"{name}:{ver} is not in the registry")
-                shutil.copytree(src, dst)
-            print(f"  vendored {name}:{ver}")
+                if not (cache / ".git").exists():
+                    git("clone", "-q", "--filter=blob:none", "--sparse", REPO, str(cache))
+                if subprocess.run(
+                    ["git", "cat-file", "-e", lock["registry"] + "^{commit}"],
+                    cwd=cache,
+                    capture_output=True,
+                ).returncode:
+                    git("fetch", "origin", lock["registry"], cwd=cache)
+                # Read pinned blobs directly. Existing registry checkouts stay untouched.
+                payloads = {}
+                for relative, digest in expected.items():
+                    data = subprocess.check_output(
+                        ["git", "show", f"{lock['registry']}:packages/preview/{key}/{relative}"],
+                        cwd=cache,
+                    )
+                    if hashlib.sha256(data).hexdigest() != digest:
+                        raise ValueError(f"Pinned registry content differs for {key}/{relative}")
+                    payloads[relative] = data
+                for relative, data in payloads.items():
+                    target = dst / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(data)
+            if package_files(dst) != expected:
+                raise ValueError(f"Cached Typst package differs from manifest: {key}")
+            print(f"  verified {name}:{ver}")
             done.add((name, ver))
             todo |= imports_in(entrypoint(dst))
     return done
