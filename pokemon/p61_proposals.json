@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "input": "36cada05631aa0f24718e09021c9e0e44fa5c1b37a32e437ea02ea565574d034",
+    "model": "Codex / GPT-6",
+    "children": [
+      {
+        "setup": 4,
+        "status": 3
+      },
+      {
+        "preserve": 4,
+        "waste": 4
+      },
+      {
+        "switch": 4,
+        "repeat": 2
+      },
+      {
+        "heal": 4,
+        "finish": 2
+      }
+    ],
+    "why": [
+      "Setup was selected on only 150 of 6,567 opportunities. Try stronger setup and status preferences.",
+      "681 of 1,081 self-destruct choices occurred in losses. Discount self-sacrifice and excess damage together.",
+      "1,016 immediate retries followed an apparent failure. Try alternatives and let stalled attackers switch.",
+      "Test recovery at low health while retaining a strong preference for estimated knockouts."
+    ]
+  }
+]
