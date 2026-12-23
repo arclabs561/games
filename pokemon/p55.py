@@ -63,15 +63,20 @@ def selection(proc, row):
     return dict(i=i, original=original, rematch=rematch, select=select, picks=picks(select))
 
 
-def execute(deps, out, worker, phases, files):
+def execute(deps, out, worker, phases, files, frozen=True):
     out.mkdir()
     start = time.monotonic()
     _, sim, compiled = verified_inputs(deps)
     source = HERE / "results/p54.json"
-    base = read(source)
+    base = read(source) if frozen else dict(compiled=compiled, rows=[dict(i=i) for i in range(64)])
     verify(compiled == base["compiled"], "Simulator drift")
     hashes = {name: digest(HERE / name) for name in files}
-    manifest = dict(revision=revision(HERE), compiled=compiled, files=hashes, input=digest(source))
+    manifest = dict(
+        revision=revision(HERE),
+        compiled=compiled,
+        files=hashes,
+        input=digest(source) if frozen else None,
+    )
     atomic(out / "manifest.json", manifest)
     try:
         with ExitStack() as stack:
@@ -106,7 +111,7 @@ def execute(deps, out, worker, phases, files):
                 list(executor.map(batch, range(14)))
                 guard.check()
         verify(
-            digest(source) == manifest["input"]
+            (not frozen or digest(source) == manifest["input"])
             and all(digest(HERE / k) == v for k, v in hashes.items()),
             "Inputs changed",
         )

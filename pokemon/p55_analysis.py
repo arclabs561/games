@@ -7,10 +7,10 @@ import numpy as np
 POINTS = {"W": 1, "L": 0, "D": 0.5, "C": 0.5}
 
 
-def panel(value, opponents, repeats):
+def panel(value, opponents, repeats, arms=4):
     if (
         not isinstance(value, list)
-        or len(value) != 4
+        or len(value) != arms
         or any(not isinstance(a, list) or len(a) != opponents for a in value)
         or any(
             not isinstance(p, str) or len(p) != repeats or any(c not in POINTS for c in p)
@@ -69,27 +69,40 @@ def summarize(rows):
         for key in arrays:
             counts.update(c for arm in row[key] for p in arm for c in p)
         test = arrays["test"]
-        scores = test.mean(axis=2)
-        tail = np.sort(scores, axis=1)[:, :8].mean(axis=1)
-        cross = np.zeros(4)
-        for first, second in ((slice(0, 4), slice(4, 8)), (slice(4, 8), slice(0, 4))):
-            identifying = test[:, :, first].mean(axis=2)
-            measuring = test[:, :, second].mean(axis=2)
-            indices = np.argsort(identifying, axis=1, kind="stable")[:, :8]
-            cross += np.take_along_axis(measuring, indices, axis=1).mean(axis=1) / 2
-        rules.append([[scores[i].mean(), tail[i], cross[i]] for i in chosen])
+        rules.append(tail_scores(test, chosen))
+    return dict(
+        means={k: np.mean(v, axis=0).tolist() for k, v in means.items()},
+        averages={k: float(np.mean(v)) for k, v in means.items()},
+        changed=changed,
+        ties=ties,
+        counts={k: counts[k] for k in POINTS},
+        **compare(rules, 55),
+    )
+
+
+def tail_scores(test, chosen):
+    scores = test.mean(axis=2)
+    tail = np.sort(scores, axis=1)[:, :8].mean(axis=1)
+    cross = np.zeros(len(test))
+    for first, second in ((slice(0, 4), slice(4, 8)), (slice(4, 8), slice(0, 4))):
+        identifying = test[:, :, first].mean(axis=2)
+        measuring = test[:, :, second].mean(axis=2)
+        indices = np.argsort(identifying, axis=1, kind="stable")[:, :8]
+        cross += np.take_along_axis(measuring, indices, axis=1).mean(axis=1) / 2
+    return [[scores[i].mean(), tail[i], cross[i]] for i in chosen]
+
+
+def compare(rules, study):
     values = np.array(rules)
     differences = values[:, 1] - values[:, 0]
     delta = differences[:, 1]
-    draws = np.random.default_rng(55).integers(64, size=(10000, 64))
+    draws = np.random.default_rng(study).integers(64, size=(10000, 64))
     interval = np.quantile(delta[draws].mean(axis=1), [0.025, 0.975]).tolist()
-    flips = np.random.default_rng(550).choice([-1, 1], size=(49999, 64))
+    flips = np.random.default_rng(study * 10).choice([-1, 1], size=(49999, 64))
     p = (1 + int(np.sum(np.abs(flips @ delta) >= abs(delta.sum())))) / 50000
     mean = float(delta.mean())
     overall = float(differences[:, 0].mean())
     return dict(
-        means={k: np.mean(v, axis=0).tolist() for k, v in means.items()},
-        averages={k: float(np.mean(v)) for k, v in means.items()},
         rules=[
             dict(zip(("overall", "tail", "crossfit"), v, strict=True))
             for v in values.mean(axis=0).tolist()
@@ -102,8 +115,5 @@ def summarize(rows):
             overall=overall,
             crossfit=float(differences[:, 2].mean()),
         ),
-        changed=changed,
-        ties=ties,
-        counts={k: counts[k] for k in POINTS},
         advance=bool(mean >= 0.05 and interval[0] > 0 and p < 0.05 and overall >= -0.01),
     )
