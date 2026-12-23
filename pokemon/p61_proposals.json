@@ -26,5 +26,33 @@
       "1,016 immediate retries followed an apparent failure. Try alternatives and let stalled attackers switch.",
       "Test recovery at low health while retaining a strong preference for estimated knockouts."
     ]
+  },
+  {
+    "input": "e9f653a962774622e16a66f31099c0fef7f6cf57f45dd9b7e9df05303f7f8249",
+    "model": "Codex / GPT-6",
+    "children": [
+      {
+        "preserve": 4,
+        "repeat": 2
+      },
+      {
+        "switch": 4,
+        "preserve": 3
+      },
+      {
+        "finish": 3,
+        "waste": 1
+      },
+      {
+        "heal": 2,
+        "repeat": 3
+      }
+    ],
+    "why": [
+      "Combine the two best child patterns. The preservation child used 219 explosions and the switch child repeated 150 failures across eight panels.",
+      "Hold the strongest switch trigger. Test a softer self-sacrifice penalty without forcing a retry penalty.",
+      "The preservation child passed up 345 estimated finishes versus six for recovery plus finish. Reduce excess-damage discount and emphasize knockouts.",
+      "Test whether moderate recovery retains health without the 1,322 healing selections seen at maximum weight. Discourage failed retries."
+    ]
   }
 ]
