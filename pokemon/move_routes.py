@@ -19,14 +19,14 @@ def _paths(sources, species, seen=()):
     return paths
 
 
-def _arrival(path, learned):
-    level = 1
+def _arrival(path, learned, start=None):
+    level = start[1] if start else 1
     conditional = False
-    arrival = 1
+    arrival = level
     for i, (stage, method, param) in enumerate(path):
         if i:
             if method == "EVO_LEVEL":
-                level = max(level, arrival + (i > 1), int(param))
+                level = max(level, arrival + (i > 1 or start is not None), int(param))
             else:
                 conditional = True
                 if "LEVEL" in method:
@@ -36,12 +36,47 @@ def _arrival(path, learned):
     return level, conditional
 
 
-def routes(sources, inventory, species: str, level: int, moves: list[str]) -> list[dict]:
+def _validate(level, moves, start):
+    if type(level) is not int or not 1 <= level <= 100:
+        raise ValueError("Level must be an integer from 1 to 100")
+    if len(moves) > 4 or len(set(moves)) != len(moves):
+        raise ValueError("A moveset must contain at most four distinct moves")
+    if start is not None:
+        if len(start) != 2 or type(start[1]) is not int or not 1 <= start[1] <= level:
+            raise ValueError("Captured start must contain a species and level within the cap")
+
+
+def _origin_paths(sources, species, start):
+    paths = _paths(sources, species)
+    if start is None:
+        return paths
+    trimmed = []
+    for path in paths:
+        for i, (stage, _, _) in enumerate(path):
+            if stage == start[0]:
+                candidate = [(stage, None, None), *path[i + 1 :]]
+                if candidate not in trimmed:
+                    trimmed.append(candidate)
+    if not trimmed:
+        raise ValueError("Captured species is not an ancestor of the target")
+    return trimmed
+
+
+def routes(
+    sources,
+    inventory,
+    species: str,
+    level: int,
+    moves: list[str],
+    start: tuple[str, int] | None = None,
+) -> list[dict]:
     """Enumerate prior-stage teaching and delayed evolution within a level cap."""
+    _validate(level, moves, start)
+    paths = _origin_paths(sources, species, start)
     result = []
     for move in moves:
         options = []
-        for path in _paths(sources, species):
+        for path in paths:
             for stage, _, _ in path:
                 data = sources[stage]
                 candidates = []
@@ -51,11 +86,15 @@ def routes(sources, inventory, species: str, level: int, moves: list[str]) -> li
                 for key in ("machines", "tutors"):
                     if move in data.get(key, []):
                         resource = inventory.get(key, {}).get(move)
-                        candidates.append((key, 1, resource, resource is None))
-                if move in data.get("eggs", []):
+                        uncertain = resource is None or (
+                            "availability" in resource
+                            and not resource["availability"].startswith("verified")
+                        )
+                        candidates.append((key, 1, resource, uncertain))
+                if start is None and move in data.get("eggs", []):
                     candidates.append(("egg", 5, None, True))
                 for kind, learned, resource, conditional in candidates:
-                    minimum, evolution_condition = _arrival(path, {stage: learned})
+                    minimum, evolution_condition = _arrival(path, {stage: learned}, start)
                     if minimum > level:
                         continue
                     option = {
@@ -64,6 +103,7 @@ def routes(sources, inventory, species: str, level: int, moves: list[str]) -> li
                         "level": learned,
                         "minimum_level": minimum,
                         "path": path,
+                        "start": start,
                         "resource": resource,
                         "conditional": conditional or evolution_condition,
                         "notes": "Prior-stage moves require teaching before evolution."
@@ -93,21 +133,30 @@ def _compatible(selected, cap):
     learned = {}
     for route in selected:
         learned[route["stage"]] = max(learned.get(route["stage"], 1), route["level"])
-    return _arrival(longest, learned)[0] <= cap
+    return _arrival(longest, learned, selected[0]["start"])[0] <= cap
 
 
 def team_plan(
-    sources, inventory, team: list[tuple[str, int, list[str]]], copies: dict | None = None
+    sources,
+    inventory,
+    team: list[tuple[str, int, list[str]]],
+    copies: dict | None = None,
+    start: list[tuple[str, int] | None] | None = None,
 ) -> dict:
     """Find a joint direct route assignment, defaulting scarce resources to one."""
     copies = copies or {}
+    if any(type(count) is not int or count < 0 for count in copies.values()):
+        raise ValueError("Copy limits must be nonnegative integers")
+    starts = [None] * len(team) if start is None else start
+    if len(starts) != len(team):
+        raise ValueError("Provide one captured start per team member")
     members = [
         {
             "species": species,
             "level": level,
-            "moves": routes(sources, inventory, species, level, moves),
+            "moves": routes(sources, inventory, species, level, moves, starts[i]),
         }
-        for species, level, moves in team
+        for i, (species, level, moves) in enumerate(team)
     ]
     jobs = [(i, item) for i, member in enumerate(members) for item in member["moves"]]
     chosen = [[] for _ in team]
@@ -123,7 +172,10 @@ def team_plan(
                 continue
             resource = route["resource"]
             key = str(resource["id"]) if resource else None
-            scarce = resource is not None and not resource.get("repeatable", False)
+            scarce = resource is not None and (
+                not resource.get("repeatable", False)
+                or (key in copies and resource.get("consumed", route["kind"] == "machines"))
+            )
             if scarce and used[key] >= copies.get(key, 1):
                 continue
             chosen[member].append(route)

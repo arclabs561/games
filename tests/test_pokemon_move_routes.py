@@ -43,3 +43,85 @@ def test_copy_limit_and_conditional_egg_route():
     assert team_plan(sources, inventory, team, {"TM01": 2})["feasible"]
     assert routes(sources, inventory, "A", 50, ["EGG_MOVE"])[0]["status"] == "conditional"
     assert not team_plan(sources, inventory, [("A", 50, ["EGG_MOVE"])])["feasible"]
+
+
+def test_captured_bagon_needs_two_new_levels_but_metang_needs_one():
+    sources = {
+        "BAGON": source([(49, "DRAGON_CLAW")], [("EVO_LEVEL", "30", "SHELGON")]),
+        "SHELGON": source(evolves=[("EVO_LEVEL", "50", "SALAMENCE")]),
+        "SALAMENCE": source(machines=["FLY"]),
+        "METANG": source([(50, "METEOR_MASH")], [("EVO_LEVEL", "45", "METAGROSS")]),
+        "METAGROSS": source(),
+    }
+    assert (
+        routes(sources, {}, "SALAMENCE", 50, ["DRAGON_CLAW"], ("BAGON", 49))[0]["status"]
+        == "unavailable"
+    )
+    assert (
+        routes(sources, {}, "SALAMENCE", 51, ["DRAGON_CLAW"], ("BAGON", 49))[0]["status"]
+        == "direct"
+    )
+    assert (
+        routes(sources, {}, "METAGROSS", 50, ["METEOR_MASH"], ("METANG", 49))[0]["status"]
+        == "direct"
+    )
+    assert (
+        routes(sources, {}, "METAGROSS", 50, ["METEOR_MASH"], ("METANG", 50))[0]["status"]
+        == "unavailable"
+    )
+    assert (
+        routes(sources, {}, "SALAMENCE", 50, ["DRAGON_CLAW"], ("SALAMENCE", 50))[0]["status"]
+        == "unavailable"
+    )
+
+
+def test_explicit_consumed_repeatable_limit_and_uncertain_resources():
+    sources = {"A": source(machines=["EARTHQUAKE"])}
+    inventory = {
+        "machines": {
+            "EARTHQUAKE": {
+                "id": "TM26",
+                "repeatable": True,
+                "consumed": True,
+                "availability": "verified routes",
+            }
+        }
+    }
+    team = [("A", 50, ["EARTHQUAKE"])] * 2
+    assert team_plan(sources, inventory, team)["feasible"]
+    assert not team_plan(sources, inventory, team, {"TM26": 1})["feasible"]
+    assert team_plan(sources, inventory, team, {"TM26": 2})["resources"] == {"TM26": 2}
+    inventory["machines"]["EARTHQUAKE"]["availability"] = "uncertain"
+    assert routes(sources, inventory, "A", 50, ["EARTHQUAKE"])[0]["status"] == "conditional"
+    assert not team_plan(sources, inventory, team)["feasible"]
+
+
+def test_joint_prior_stage_moves_and_stone_evolution_conditions():
+    sources = {
+        "A": source([(49, "FIRST")], [("EVO_LEVEL", "20", "B")]),
+        "B": source([(50, "SECOND")], [("EVO_LEVEL", "30", "C")]),
+        "C": source(),
+        "STONE": source([(50, "FIRST")], [("EVO_ITEM", "ITEM_WATER_STONE", "FINAL")]),
+        "FINAL": source([(1, "SECOND")]),
+    }
+    assert team_plan(sources, {}, [("C", 50, ["FIRST", "SECOND"])])["feasible"]
+    assert not team_plan(sources, {}, [("C", 50, ["FIRST", "SECOND"])], start=[("A", 49)])[
+        "feasible"
+    ]
+    stone = routes(sources, {}, "FINAL", 50, ["FIRST", "SECOND"], ("STONE", 50))
+    assert all(item["status"] == "conditional" for item in stone)
+    assert all(r["minimum_level"] == 50 for item in stone for r in item["routes"])
+
+
+def test_invalid_movesets_levels_and_copy_counts():
+    import pytest
+
+    for level, moves in [(0, []), (101, []), (True, []), (50, ["A"] * 2), (50, list("ABCDE"))]:
+        with pytest.raises(ValueError):
+            routes({}, {}, "A", level, moves)
+    with pytest.raises(ValueError):
+        team_plan({}, {}, [], {"TM01": -1})
+    with pytest.raises(ValueError):
+        team_plan({}, {}, [("A", 50, [])], start=[])
+    with pytest.raises(ValueError):
+        routes({"A": source()}, {}, "A", 50, [], ("B", 1))
