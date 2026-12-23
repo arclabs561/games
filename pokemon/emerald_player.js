@@ -1,6 +1,27 @@
 // Gen III heuristic. Opponent stats use an explicit neutral 16-IV/84-EV prior.
 "use strict";
 const previousSwitch = new WeakMap();
+const observations = new WeakMap();
+function revealedAttacks(side) {
+  let memory = observations.get(side);
+  if (!memory) {
+    memory = {cursor: 0, active: null, moves: new Map()};
+    observations.set(side, memory);
+  }
+  const prefix = side.foe.id + "a: ";
+  const log = side.battle.log;
+  for (; memory.cursor < log.length; memory.cursor++) {
+    const fields = log[memory.cursor].split("|");
+    if (!fields[2]?.startsWith(prefix)) continue;
+    if (fields[1] === "switch" || fields[1] === "drag") memory.active = fields[2];
+    if (fields[1] !== "move") continue;
+    const move = side.battle.dex.moves.get(fields[3]);
+    if (!move.exists || move.category === "Status") continue;
+    if (!memory.moves.has(fields[2])) memory.moves.set(fields[2], new Set());
+    memory.moves.get(fields[2]).add(move.id);
+  }
+  return [...(memory.moves.get(memory.active) || [])].map(id => side.battle.dex.moves.get(id));
+}
 const v2 = require("./policy_v2");
 let p10 = true;
 function configurePolicy(options = {}) {
@@ -140,7 +161,7 @@ function damage(
   if (move.id === "solarbeam" && weather !== "sunnyday") amount *= 0.5;
   return amount * Math.min(1, accuracy / 100);
 }
-function suggest(side, style = "tactical") {
+function suggest(side, style = "tactical", options = {}) {
   if (p10 && !["tactical", "tactical-safe", "tactical-bold"].includes(style))
     throw Error("Unknown tactical style");
   const setupTurns =
@@ -162,7 +183,7 @@ function suggest(side, style = "tactical") {
     battle = side.battle;
   // Only the last revealed attack enters the threat estimate.
   const seen = foe.lastMove ? [battle.dex.moves.get(foe.lastMove.id)] : [];
-  const threats = seen.filter((m) => m.category !== "Status");
+  const threats = (options.remember ? revealedAttacks(side) : seen).filter((m) => m.category !== "Status");
   if (!threats.length)
     for (const type of foe.species.types)
       threats.push({
@@ -330,12 +351,13 @@ function suggest(side, style = "tactical") {
   };
 }
 // Estimates remain heuristic and use species priors and public revealed moves.
-function choose(side) {
+function choose(side, options = {}) {
   const request = side.activeRequest;
   if (!request || request.wait) return null;
-  return suggest(side).choice;
+  return suggest(side, "tactical", options).choice;
 }
 module.exports = {
+  revealedAttacks,
   noteSwitch: (side) => previousSwitch.set(side, side.battle.turn),
   choose,
   estimate,
