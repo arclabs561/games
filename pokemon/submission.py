@@ -41,6 +41,8 @@ def emerald(root, team):
         raise ValueError("Tower singles requires three members")
     for row in team:
         fields(row, "species catch map seed moves vitamins")
+        if any(not isinstance(row[k], str) for k in ("species", "catch", "map")):
+            raise ValueError("Expected species and location names")
         if name(row["species"]) in BANNED:
             raise ValueError("Banned species")
     if len({row["species"] for row in team}) != 3:
@@ -54,7 +56,7 @@ def emerald(root, team):
             key not in sources
             or not isinstance(attacks, list)
             or len(attacks) != 4
-            or any(m not in moves for m in attacks)
+            or any(not isinstance(m, str) or m not in moves for m in attacks)
         ):
             raise ValueError("Expected a source species and four Emerald moves")
         if not isinstance(vitamins, dict) or any(
@@ -99,19 +101,12 @@ def emerald(root, team):
     )
 
 
-FORMATS = {("emerald", "tower-singles-50"): emerald}
-
-
-def submit(data, deps):
-    fields(data, "version game format team")
-    adapter = FORMATS.get((data["game"], data["format"]))
-    if type(data["version"]) is not int or data["version"] != 1 or adapter is None:
-        raise ValueError("Unsupported submission version, game or format")
+def run_emerald(data, deps):
     root, engine = deps.resolve() / "pokeemerald", deps.resolve() / "showdown"
     checkout(root, "", PRET_COMMIT)
     checkout(engine, "", SHOWDOWN_COMMIT)
     compiled = verify_engine(engine / "dist/sim")
-    result = adapter(root, data["team"])
+    result = emerald(root, data["team"])
     game = schedule(Streak(root), "submission-v1", 7, True)[0]
     jobs = [dict(check=[result["team"]]), dict(games=[dict(game, team=result["team"], trace=True)])]
     out = subprocess.check_output(
@@ -132,6 +127,19 @@ def submit(data, deps):
         opponent=game,
         battle=battle,
     )
+
+
+FORMATS = {("emerald", "tower-singles-50"): run_emerald}
+
+
+def submit(data, deps):
+    fields(data, "version game format team")
+    if not isinstance(data["game"], str) or not isinstance(data["format"], str):
+        raise ValueError("Expected game and format names")
+    adapter = FORMATS.get((data["game"], data["format"]))
+    if type(data["version"]) is not int or data["version"] != 1 or adapter is None:
+        raise ValueError("Unsupported submission version, game or format")
+    return adapter(data, deps)
 
 
 if __name__ == "__main__":

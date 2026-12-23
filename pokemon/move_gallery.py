@@ -16,11 +16,24 @@ def gallery(root: Path) -> dict:
         raise ValueError("Wrong Emerald source revision")
     sources, resources, moves = load(root), inventory(root), metadata(root)
     rows = {}
+    resource_index = {}
     for species in sources:
         entries = []
         for move in moves:
             entry = routes(sources, resources, species, 50, [move])[0]
             if entry["status"] != "unavailable":
+                for route in entry["routes"]:
+                    resource = route.pop("resource")
+                    if resource:
+                        key = resource["id"]
+                        if resource_index.setdefault(key, resource) != resource:
+                            raise ValueError(f"Inconsistent teaching resource {key}")
+                        route["resource"] = key
+                    # The viewer reports stage and level. Full ancestry is in the planner.
+                    route.pop("path")
+                    route.pop("start")
+                    if route["kind"] != "level" and route["stage"] == species:
+                        route.pop("notes")
                 entries.append(entry)
         rows[species] = entries
-    return dict(level=50, source=PRET_COMMIT, species=rows, moves=moves)
+    return dict(level=50, source=PRET_COMMIT, species=rows, moves=moves, resources=resource_index)

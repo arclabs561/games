@@ -115,6 +115,88 @@ In a [Dome pilot](results/dome.md), six generations of replacements raised the b
 
 The viewer accepts optional local [PokeAPI portraits](https://github.com/PokeAPI/sprites) from Generation III Emerald. Artwork rights are separate from the code and no artwork is committed. The [Emerald source audit](results/frontier-rules.md) cites pret/pokeemerald for mechanics only. Data and art licenses are unknown.
 
+## Replay an Emerald battle from a checkout
+
+Why did Dragonite stay in against Ice Punch? In the [Silver replays](results/silver-replays.json),
+our player had seen no attack yet. [The player](emerald_player.js) reads
+`const seen = foe.lastMove ? [battle.dex.moves.get(foe.lastMove.id)] : [];`
+and falls back to an 80-power attack of each opposing type. Alakazam is
+Psychic. The player estimated 145 damage against 322 HP and chose Dragon Claw.
+[Our opponent](p20_ai.js) chose Ice Punch. The [worker](emerald_worker.js)
+passed both choices to Pokémon Showdown and called `b.commitChoices()`.
+Alakazam moved first and knocked Dragonite out. The estimate came from our
+code. The knockout came from the local Generation III simulator.
+
+From the games repository root, use Git, just, uv, Node and npm.
+We verified Node 22.23.5 and npm 10.9.9. Choose a dedicated folder outside
+the checkout. Setup fetches two pinned upstream repositories and runs
+`npm ci` there. It checks the built simulator against the rematch checksum.
+The worker extends Battle to use base PP. The upstream sources stay unchanged.
+
+```sh
+deps="$HOME/.cache/games-frontier"
+just frontier-setup "$deps"
+just frontier-check "$deps"
+just frontier-site "$deps"
+```
+
+Open `dist/story.html` for the four replays or `dist/moves.html` for the
+level-50 teaching catalog. The site includes the audit and the games papers.
+These pages need no private run folders. The [study index](results/frontier-studies.md)
+identifies larger historical archives kept separately. A passing replay
+check covers four battles. Three additional tests need historical traces.
+Set `P11_ARCHIVE` to the folder containing `scale-run` and `plot-review`.
+Set `P14_ARCHIVE` to the run folder containing `battles.jsonl.gz` and
+`frozen.json`. Then repeat `just frontier-check "$deps"`. The archives
+stay outside Git.
+
+For the [trainer rematch](results/p15-rematch.md), use a new output folder.
+This comparison uses two processes and checks every seed against the original
+15,047-game run. The opponent reads three trainer scripts from Emerald.
+Its interpreter still approximates revealed information and random draws.
+The original Silver experiment used our earlier hand-written opponent.
+
+```sh
+uv run --locked --group pokemon python -m pokemon.emerald_rematch \
+  --root "$deps/pokeemerald" --sim "$deps/showdown/dist/sim" \
+  --out "$deps/rematch-1" --verify
+```
+
+### Submit a team locally
+
+Copy the [example recipe](submissions/emerald.json) to change species,
+catch locations, seeds, move choices or vitamin counts. The command writes
+a receipt with every accepted encounter's random draws, the trained sets,
+teaching routes, rival, choices and battle log.
+
+```sh
+uv run --locked --group pokemon python -m pokemon.submission \
+  pokemon/submissions/emerald.json --deps "$deps" > "$deps/example.json"
+```
+
+The first matching Bagon appears on encounter three. Keep it unevolved
+through Crunch at 41 and Dragon Claw at 49, then evolve twice by 50.
+The recipe keeps the first matching Electrike too, even with a Speed IV of
+zero. Each encounter starts at a uniformly sampled RNG phase once the game
+triggers an encounter on land. That models ordinary uninterrupted H1 encounters.
+We have no measured distribution of human catch times. Picking favorable
+seeds can bias a comparison.
+
+Version 1 supports Emerald Tower singles at level 50. It assumes successful
+captures, maximum friendship from walking, Move Reminder access, repeatable
+Rare Candies from Pickup and no held items. The example needs 98 candies
+and 90 vitamins. This is an expensive training route. The planner allows
+one copy per TM and checks direct routes jointly. The Tower entry check
+rejects repeated species and bans Rayquaza even once. Showdown also checks
+the resulting sets. One fixed opening match tests the integration. It
+cannot establish team strength.
+
+New game and format pairs register a runner in [submission.py](submission.py).
+Each runner owns its acquisition rules, entry checks, opponent schedule
+and engine. Unknown pairs fail before battle. The move browser includes
+all 386 species, including ones outside this solo save. A teaching route
+alone cannot certify a whole team.
+
 ## Which Tower team should we try next?
 
 With 6,500 trainer battles per method, predicting promising teams did not
