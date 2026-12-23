@@ -27,6 +27,7 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <main>
 <p>Choose a question to inspect the teams, the battles and the evidence. Each study names its player, opponents and sample size.</p>
 <nav class="questions" aria-label="Team questions">
+<a href="challengers.html"><strong>How long do champions stay strong?</strong><span>Test evolving opponents across 64 searches per generation.</span></a>
 <a href="decisions.html"><strong>What if I had played a different move?</strong><span>Compare every legal opening and inspect later turns in 320 battles.</span></a>
 <a href="decisions.html#teams"><strong>Does evolution beat random sampling?</strong><span>Compare generations I–IV and open every finalist.</span></a>
 <a href="retest.html"><strong>Which choices held up?</strong><span>Test close calls and lead rankings against new trainers.</span></a>
@@ -47,8 +48,10 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <nav><a id="results" href="index.html" hidden>← Final results</a>
 <label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
 <a href="#notes">Review notes</a></nav>
-<p>Enhanced = Evolution (E). Control = Baseline (C). Both evolve teams. Colors vary by figure.</p>
-<details><summary>Last selection scores · one seed only</summary><div id="summary"></div></details>
+<p>Study 11 compares two procedures for building teams. The simpler procedure selects successful teams, crosses their builds and mutates them. The extra-rules procedure also evolves mate preferences, reuses archived donors and retires candidates. Older figures call these Control or Baseline (C), and Enhanced or Evolution (E). A green mark alone cannot identify a method because some earlier figures use different colors.</p>
+<p>A search is one complete attempt to build stronger teams. A generation is one round of proposing and selecting candidates within that attempt. A seed fixes the random draws so we can repeat the attempt. A player is the separate program that chooses moves and switches during a battle. A lead Pokémon is the first party member. When a result says one method “leads,” it means its team won more games.</p>
+<p>For each plot, first identify the teams being compared and what changed. Selection scores come from battles used to choose the winner. A fresh test uses opponents or random draws reserved until after that choice. A team with a higher selection score can lose its advantage on the fresh test.</p>
+<details><summary>Last selection scores · one attempt only</summary><div id="summary"></div></details>
 <details class="review"><summary>Earlier critiques and methods</summary><section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Review 03 · The winning player label is not a skill rating</b>
 <p>The search chooses whole teams with a script. Ridge predicts their joint score. The battle scripts never update their weights. In the first five seeds only 7 of 5,000 enhanced generation winners faced their first panel with all five scripts.</p>
 <details><summary>Read the training and player audit</summary><p>At checkpoint 5,020 Shedinja had Speed 53. With the same IVs and Attack, it could reach 85. Its 121 target was impossible. Across both methods and five seeds, 2,196 of 6,812 selected Shedinja entries invested in Special Attack despite having four physical moves.</p>
@@ -151,15 +154,22 @@ for(const [key,title,src,verdict,scope,meaning,limit,link,action] of plots){
  im.onload=()=>{im.width=im.naturalWidth;im.height=im.naturalHeight};
  im.src=src+'?step='+s.step;pane.append(im);fig.append(zoom,full,pane);const readings=s.readings?.[key];
  const body=make("div");body.className="evidence";
+ const context=s.guides[key];
+ body.append(make("p",meaning));
+ const before=make("div");before.className="guide";
+ for(const [label,text] of [["What was counted",context.sample],["How to read the marks",context.marks]]){
+ const block=make("p");block.append(make("strong",label+". "),document.createTextNode(text));before.append(block)
+ }
+ a.append(before);
  if(readings){for(const [heading,...points] of readings){const block=make("div");block.append(make("strong",heading));for(const line of points)block.append(make("div",line));body.append(block)}}
- else body.append(make("p",meaning));
+
  const illustration=make("details");illustration.append(make("summary","Inspect original figure · "+key),fig);
  a.append(body,illustration);
  const guide=s.guides[key],legend=make('dl');legend.className='guide';
  for(const [field,label] of [['axes','Axes & units'],['marks','Legend'],['sample','Sample'],['method','Method']]){
   legend.append(make('dt',label),make('dd',guide[field]))
  }
- const guideBox=make("details");guideBox.append(make("summary","Axes, legend, sample and method"));if(readings)guideBox.append(make("p",meaning));guideBox.append(legend);a.append(guideBox);const critique=make("p",limit);critique.className="limit";a.append(critique);
+ const guideBox=make("details");guideBox.append(make("summary","Axes, legend, sample and method"));guideBox.append(legend);a.append(guideBox);const critique=make("p",limit);critique.className="limit";a.append(critique);
  if(link){const l=make('a',action+' ↗');l.href=link;a.append(l)}
  const details=make('details'),summary=make('summary','Review '+key),input=make('textarea');input.placeholder='Keep, change or remove? What decision should this support?';input.setAttribute("aria-label","Review "+key);input.value=drafts[key]?.text||'';
  input.oninput=()=>{drafts[key]={text:input.value,step:s.step};try{localStorage.setItem('towerPlotNotes',JSON.stringify(drafts))}catch{storage=false}preview()};
