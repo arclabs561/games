@@ -32,21 +32,21 @@ footer{padding:14px 0;font-size:15px}summary{font-size:16px}
 <h1>What can we actually tell a player?</h1>
 <p><strong>Try changing the order before breeding a new team.</strong> We have a good example where it paid off. We still can’t tell you the strongest team you could raise on one Emerald save with a given number of hours.</p>
 <p>The old gallery put 12 questions at the front door. A reader had to work out which ones were about choosing Pokémon, which were about playing a battle, and which offered information the game never gives you.</p>
-<h2>One word, three decisions</h2>
+<h2>Three different decisions behind the results</h2>
 <p><b>Before the streak.</b> Pick three Pokémon and their order. The <a href="story.html">Dragonite and Latios story</a> changes the order and keeps the builds and the player fixed.</p>
-<p><b>During a battle.</b> The player chooses a move or sends in a reserve. It can be wrong. Our usual player judges danger from the last move it saw, or guesses from the opposing Pokémon’s type. It can forget a previously revealed Ice Beam.</p>
+<p><b>During a battle.</b> The player chooses a move or sends in a reserve. It can be wrong. The player used in the studies reviewed here judged danger from the last move it saw, or guesses from the opposing Pokémon’s type. That implementation could forget a previously revealed Ice Beam. Later studies test a player that retains revealed attacks.</p>
 <p><b>In a separate thought experiment.</b> Give a predictor the opponent’s whole team, moves, items and stats, then let it change which team enters. We called that “switching” too. You can’t do this in ordinary Tower singles.</p>
 <h2>Where did five points come from?</h2>
-<p>Here’s the first changed choice from the fresh scouting test. Four teams were available. The first forecast averages over 32 practice trainers from the same round. The second uses the specific opponent below.</p>
+<p>Suppose four complete trios are available before one battle. Which trio should enter? A fitted model forecasts each trio’s chance of winning with a fixed battle player. One forecast averages over 32 practice trainers from that Tower round. Another is allowed to inspect the particular opposing trio below. This preview is a hypothetical advantage unavailable in ordinary Tower singles.</p>
 <div id="foe" class="roster"></div>
 <table id="cases"></table>
-<p class="note">Each row names the lead and its two reserves. Both percentages predict a win. Bold labels show the highest forecast in each column.</p>
+<p class="note">Each row is a different candidate trio, listed in entry order. Each percentage forecasts that row’s chance of winning one battle. “Round only” uses practice trainers, while “Full preview” uses the displayed opponent. The highest forecast in a column determines that rule’s choice.</p>
 <p id="worked" class="answer"></p>
 <p id="actual"></p>
 <p>Five points was a rule we chose after looking at earlier results. It wasn’t a law the model learned. The model learned from previous battle outcomes. It issued two new forecasts for each team, and we applied the rule ourselves.</p>
 <details><summary>What happened across all 32,768 decisions?</summary>
-<p>Without the cutoff, the model changed its choice 11,826 times. With it, 6,633. A total of 5,193 choices differed between the rules. We played both alternatives eight times on each of those close calls.</p>
-<p>Only the original team won 5,070 times. Only the alternative won 5,724. The rest had the same outcome. Keeping the original cost 654 wins in those trials.</p>
+<p>Without the cutoff, the model changed its choice 11,826 times. With it, 6,633. A total of 5,193 choices differed between the rules. For each of those 5,193 cases we played the trio selected by the cutoff rule eight times and the trio selected without a cutoff eight times, pairing the opponent and random seed on each repetition.</p>
+<p>Across those paired repetitions, the cutoff rule’s trio alone won 5,070 times. The no-cutoff rule’s trio alone won 5,724 times. In the remaining repetitions the two selected trios either each won or each failed to win. The cutoff therefore lost 654 wins relative to choosing the highest preview forecast.</p>
 <p>Divide 654 by eight replays and then by all 32,768 decisions. That’s a loss of 2.49 wins per 1,000 decisions. Identical picks contribute zero difference by construction. We didn’t play them again, so these records alone cannot give an absolute win rate for the entire panel.</p>
 <p>The 95% interval ranged from losing 5.41 to gaining 0.34 wins per 1,000. A loss of five was our limit. We couldn’t rule it out. These are ordinary trainers from rounds four through seven, excluding the last battle of each round. <a href="retest.html">Inspect the full comparison</a>.</p></details>
 <h2>What the rankings leave out</h2>
@@ -58,7 +58,7 @@ footer{padding:14px 0;font-size:15px}summary{font-size:16px}
 <details><summary>Numbers and records we would relabel</summary>
 <p>Study 32 counted 396,560 battles against the methods’ budgets. Repeated teams shared results. After removing those duplicate evaluations we count 336,788 simulated battles. The paired comparisons can reuse identical outcomes, but the larger number overstates the work done by the simulator.</p>
 <p>Study 39’s 16 repeats reuse the same teams and opponents. They test battle luck. Study 40 is the separate check with fresh opponents. The intervals describe the fitted models and sample design. They do not include every way the trainer approximation might be wrong.</p>
-<p>Git holds the code and result summaries. Full logs and weights are local. Rebuilding every later study from source requires those inputs or a new training run. The current site builder is <code>pokemon/scale_publish.py</code>.</p></details>
+<p>Git holds the code and result summaries. Full battle logs require the recorded external archives. The P21 final network weights are tracked in Git. Rebuilding every later study from source requires those inputs or a new training run. The current site builder is <code>pokemon/scale_publish.py</code>.</p></details>
 <h2>What I’d cut from the first read</h2>
 <p>Keep one choice, one battle, the paired tally, and a second test. Put the player experiments, alternative formats and model comparisons in the archive. Bring a method back when it changes a decision a player can make.</p>
 <p>Give the next chapter a concrete constraint. You have one Earthquake TM. Does it go to Salamence or Metagross? That question brings us back to the reason for doing this.</p>
@@ -73,5 +73,5 @@ d.teams.forEach((t,i)=>{const row=el("tr","");row.append(el("td",t.map(m=>m.spec
 const lead=k=>d.teams[k][0].species;
 $("worked").textContent="The original pick was "+lead(d.original)+"’s team. With a preview, "+lead(d.favorite)+"’s team pulls ahead. Compare the two numbers in the last column. "+pct(d.after[d.favorite])+" minus "+pct(d.after[d.original])+" is only "+(100*(d.after[d.favorite]-d.after[d.original])).toFixed(2)+" percentage points. The five-point rule keeps "+lead(d.original)+".";
 const wins=i=>d.wins.filter((x,j)=>j%2===i&&x).length;
-$("actual").textContent="We tried both choices eight times. "+lead(d.original)+"’s team won "+wins(0)+" of eight. "+lead(d.favorite)+"’s won "+wins(1)+". Here the rule helped. Across all the close calls it cost wins.";
+$("actual").textContent="We replayed the selected trio from each rule eight times against that opposing team. "+lead(d.original)+"’s team won "+wins(0)+" of eight. "+lead(d.favorite)+"’s won "+wins(1)+". Here the rule helped. Across all the close calls it cost wins.";
 </script></html>
