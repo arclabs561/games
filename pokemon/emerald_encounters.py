@@ -31,7 +31,8 @@ def _data(root):
     maps = {
         e["map"]: e["land_mons"]["mons"]
         for e in group["encounters"]
-        if "land_mons" in e and not any(x in e["map"] for x in ("SAFARI", "BATTLE_"))
+        if "land_mons" in e
+        and not any(x in e["map"] for x in ("SAFARI", "BATTLE_", "UNUSED", "ALTERING_CAVE"))
     }
     info = (root / "src/data/pokemon/species_info.h").read_text()
     species = {}
@@ -117,4 +118,59 @@ def roll(root, location, state):
         species_info, entry["species"].removeprefix("SPECIES_"), level, pid, rng, state
     )
     result.update(location=location, slot=slot, method="H1")
+    return result
+
+
+@lru_cache(maxsize=8)
+def _gifts(root):
+    _data(str(root))
+    root = Path(root)
+    result = {}
+    sources = {
+        "MossdeepCity_StevensHouse": "Steven's postgame gift; once per save",
+        "Route119_WeatherInstitute_2F": "Weather Institute rescue; once per save",
+        "RustboroCity_DevonCorp_2F": "Requires the matching fossil; one of each per save",
+        "LittlerootTown_ProfessorBirchsLab": "Hoenn Pokedex completion; choose one Johto starter",
+    }
+    for location, condition in sources.items():
+        path = f"data/maps/{location}/scripts.inc"
+        for species, level, item in re.findall(
+            r"^\s*givemon SPECIES_(\w+), (\d+)(?:, ITEM_(\w+))?", (root / path).read_text(), re.M
+        ):
+            result[species] = dict(
+                level=int(level),
+                location=location,
+                source=path,
+                condition=condition,
+                held_item=item or "NONE",
+            )
+    starters = (root / "src/starter_choose.c").read_text()
+    block = re.search(r"sStarterMon\[STARTER_MON_COUNT\]\s*=\s*\{(.*?)\}", starters, re.S)[1]
+    for species in re.findall(r"SPECIES_(\w+)", block):
+        result[species] = dict(
+            level=5,
+            location="STARTER_CHOICE",
+            source="src/battle_setup.c:CB2_GiveStarter",
+            condition="Beginning of game; choose one Hoenn starter",
+            held_item="NONE",
+        )
+    return result
+
+
+def gifts(root):
+    """Return available gift species and source conditions, excluding eggs."""
+    return json.loads(json.dumps(_gifts(str(root))))
+
+
+def gift(root, species, state):
+    """Forward ScriptGiveMon creation from its entry RNG state, without interrupts.
+
+    CreateBoxMon draws PID low/high followed by two IV words; nature is PID
+    modulo 25, with no rejection. Receiving a gift still requires its story
+    conditions and party/PC capacity. This does not model those prerequisites.
+    """
+    entry = _gifts(str(root))[species]
+    rng = _Rng(state)
+    result = _finish(_data(str(root))[2], species, entry["level"], rng.pid(), rng, state)
+    result.update(location=entry["location"], method="gift", held_item=entry["held_item"])
     return result

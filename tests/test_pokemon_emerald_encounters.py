@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pokemon.emerald_encounters import _Rng, roll, tables
+from pokemon.emerald_encounters import _Rng, gift, gifts, roll, tables
 
 ROOT = Path("/tmp/frontier-pret")
 
@@ -44,3 +44,35 @@ def test_supported_maps_are_ordinary_land():
     assert not any("SAFARI" in name or "BATTLE_" in name for name in source)
     source["MAP_ROUTE101"].clear()
     assert len(tables(ROOT)["MAP_ROUTE101"]) == 12
+
+
+@pytest.mark.skipif(not ROOT.exists(), reason="Pinned Emerald source unavailable")
+def test_gifts_follow_create_box_mon_order():
+    catalog = gifts(ROOT)
+    assert set(catalog) == {
+        "TREECKO",
+        "TORCHIC",
+        "MUDKIP",
+        "BELDUM",
+        "CASTFORM",
+        "LILEEP",
+        "ANORITH",
+        "CYNDAQUIL",
+        "TOTODILE",
+        "CHIKORITA",
+    }
+    mon = gift(ROOT, "BELDUM", 0)
+    assert mon["level"] == 5
+    assert mon["gender"] == "N"
+    assert mon["ability"] == "CLEAR_BODY"
+    assert mon["pid"] == 59774 << 16
+    assert [d["purpose"] for d in mon["trace"]] == [
+        "pid_low",
+        "pid_high",
+        "ivs_hp_atk_def",
+        "ivs_spe_spa_spd",
+    ]
+    assert gift(ROOT, "CASTFORM", 0)["held_item"] == "MYSTIC_WATER"
+    assert not any("UNUSED" in m or "ALTERING_CAVE" in m for m in tables(ROOT))
+    with pytest.raises(KeyError):
+        gift(ROOT, "WYNAUT", 0)
