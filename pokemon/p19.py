@@ -46,7 +46,7 @@ def run(sim, root, frozen, out):
     if len(finalists) != 15:
         raise ValueError("Expected 15 frozen finalists")
     tower = TowerPanel(root, open_level=100)
-    record = dict(revision=revision(HERE), engine=identity(sim), runs=[], games=0, nodes=0)
+    record: dict = dict(revision=revision(HERE), engine=identity(sim), runs=[], games=0, nodes=0)
     atomic(out / "manifest.json", record)
     with ExitStack() as stack:
 
