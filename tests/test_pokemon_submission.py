@@ -63,3 +63,42 @@ def test_scripted_submission():
     result = submit(recipe(), deps)
     assert result["battle"]["winner"] == "p1"
     assert result["battle"]["commands"]
+
+
+@pytest.mark.skipif(not EMERALD_ROOT.is_dir(), reason="Requires Emerald source")
+def test_training_witness_keeps_bagon_until_both_attacks():
+    result = emerald(EMERALD_ROOT, recipe()["team"])
+    events = result["training"][0]
+    assert [(e["species"], e["level"]) for e in events if e["action"] == "evolve"] == [
+        ("SHELGON", 49),
+        ("SALAMENCE", 50),
+    ]
+    claw = next(i for i, e in enumerate(events) if e.get("move") == "DRAGON_CLAW")
+    evolution = next(i for i, e in enumerate(events) if e["action"] == "evolve")
+    assert claw < evolution
+    assert result["vitamins"] == 90
+    assert all(a["level"] <= b["level"] for a, b in zip(events, events[1:], strict=False))
+
+
+def test_caught_late_requires_two_distinct_evolution_levels():
+    from pokemon.submission import training_witness
+
+    allocation = [
+        dict(
+            move="BITE",
+            route=dict(
+                path=[
+                    ("BAGON", None, None),
+                    ("SHELGON", "EVO_LEVEL", "30"),
+                    ("SALAMENCE", "EVO_LEVEL", "50"),
+                ],
+                stage="BAGON",
+                level=5,
+                kind="level",
+            ),
+        )
+    ]
+    with pytest.raises(ValueError, match="level cap"):
+        training_witness(dict(level=49), allocation)
+    events = training_witness(dict(level=48), allocation)
+    assert [e["level"] for e in events if e["action"] == "evolve"] == [49, 50]

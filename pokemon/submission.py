@@ -36,6 +36,41 @@ def catch(root, maps, request):
     raise ValueError("Encounter budget exhausted")
 
 
+def training_witness(origin, allocation, cap=50):
+    """Schedule teaching before each ordinary level evolution, retaining four moves."""
+    path = max((r["route"]["path"] for r in allocation), key=len)
+    level = origin["level"]
+    events: list[dict] = []
+    arrival = level
+    for i, (stage, method, threshold) in enumerate(path):
+        if i:
+            if method != "EVO_LEVEL":
+                raise ValueError("Training witness requires ordinary level evolution")
+            level = max(level, arrival + 1, int(threshold))
+            events.append(dict(action="evolve", species=stage, level=level))
+        arrival = level
+        for row in sorted(
+            (r for r in allocation if r["route"]["stage"] == stage),
+            key=lambda r: r["route"]["level"],
+        ):
+            route = row["route"]
+            level = max(level, route["level"])
+            events.append(
+                dict(
+                    action="teach",
+                    species=stage,
+                    level=level,
+                    move=row["move"],
+                    method=route["kind"],
+                    reminder=route["kind"] == "level" and route["level"] <= arrival,
+                )
+            )
+    if level > cap:
+        raise ValueError("Teaching and evolution exceed the level cap")
+    events.append(dict(action="train", species=path[-1][0], level=cap))
+    return events
+
+
 def emerald(root, team):
     if not isinstance(team, list) or len(team) != 3:
         raise ValueError("Tower singles requires three members")
@@ -97,6 +132,11 @@ def emerald(root, team):
         team=party,
         origins=origins,
         teaching=plan["allocation"],
+        training=[
+            training_witness(mon, [r for r in plan["allocation"] if r["member"] == i])
+            for i, mon in enumerate(origins)
+        ],
+        vitamins=sum(sum(row["vitamins"].values()) for row in team),
         rare_candies=sum(50 - m["level"] for m in origins),
     )
 
