@@ -1,0 +1,66 @@
+"""Build pinned public dependencies for the Frontier studies in a chosen folder."""
+
+import argparse
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+from pokemon.emerald_pool import PRET_COMMIT
+from pokemon.sources import SHOWDOWN_COMMIT
+
+
+def run(*args, cwd=None):
+    return subprocess.check_output(args, cwd=cwd, text=True).strip()
+
+
+def checkout(path, url, commit):
+    """Fetch a fresh checkout or verify an existing clean pinned checkout."""
+    if not path.exists():
+        run("git", "clone", "--no-checkout", url, str(path))
+        run("git", "checkout", "--detach", commit, cwd=path)
+    if run("git", "rev-parse", "HEAD", cwd=path) != commit:
+        raise ValueError(f"Wrong revision in {path}")
+    if run("git", "status", "--porcelain", "--untracked-files=no", cwd=path):
+        raise ValueError(f"Tracked dependency edits in {path}")
+
+
+def setup(root):
+    root = Path(root).resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    showdown, emerald = root / "showdown", root / "pokeemerald"
+    checkout(showdown, "https://github.com/smogon/pokemon-showdown.git", SHOWDOWN_COMMIT)
+    checkout(emerald, "https://github.com/pret/pokeemerald.git", PRET_COMMIT)
+    lock = hashlib.sha256((showdown / "package-lock.json").read_bytes()).hexdigest()
+    run("npm", "ci", "--ignore-scripts", cwd=showdown)
+    run("node", "build", cwd=showdown)
+    checkout(showdown, "", SHOWDOWN_COMMIT)
+    sim = showdown / "dist/sim"
+    run(
+        "node",
+        "-e",
+        "const s=require(process.argv[1]); if(!s.Battle || !s.TeamValidator) process.exit(1)",
+        str(sim),
+    )
+    receipt = dict(
+        showdown=SHOWDOWN_COMMIT,
+        emerald=PRET_COMMIT,
+        package_lock_sha256=lock,
+        node=run("node", "--version"),
+        npm=run("npm", "--version"),
+        simulator=str(sim),
+        emerald_source=str(emerald),
+    )
+    (root / "setup.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, help="Dependency folder outside the source checkout")
+    args = parser.parse_args()
+    print(json.dumps(setup(args.root), indent=2))
+
+
+if __name__ == "__main__":
+    main()
