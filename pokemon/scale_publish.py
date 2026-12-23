@@ -1,6 +1,7 @@
 """Regenerate the local gallery from recorded data without running battles."""
 
 import argparse
+import base64
 import hashlib
 import json
 import subprocess
@@ -147,12 +148,22 @@ def evolution_data():
     )
 
 
+def picture(path):
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
+
+
 def portable_studies(root):
     return {
         "challengers": dict(
             load(RESULTS / "p49.json"),
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
+        ),
+        "landscape": dict(
+            tower=load(RESULTS / "p67.json"),
+            singles=load(RESULTS / "p66.json"),
+            models=load(RESULTS / "p68.json"),
+            banner=picture(HERE / "tower-reference.png"),
         ),
         "evolution": evolution_data(),
         "optimizer": dict(
@@ -166,7 +177,10 @@ def portable_studies(root):
             coverage=load(RESULTS / "p58-audit.json"),
             playerCode=(HERE / "generation_policy_v2.js").read_text(),
         ),
-        "decisions": frontier_examples.gallery(),
+        "decisions": dict(
+            frontier_examples.gallery(),
+            symbols=picture(Path(root) / "graphics/frontier_pass/medals.png"),
+        ),
         "moves": move_gallery.gallery(root),
         "story": tower_story.story(),
         "audit": load(RESULTS / "scout-example.json"),

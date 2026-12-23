@@ -257,6 +257,23 @@ we score a streak. The [difficulty diagnostic](results/p47.md) continued
 playing after losses so the later rounds still had all 64 trios.
 The first-loss curve alone ran out of observations before battle 29.
 
+### Can I play the Tower myself?
+
+After setup, run `just frontier-play "$DEPS"` and open
+[the local Tower](http://127.0.0.1:17435/). Pick a level-50 trio
+and choose the lead. Click a move or switch each turn. The trainer
+uses reconstructed Emerald scripts. Pokémon Showdown resolves battles.
+A new fight restores health and PP. Losses and draws end the attempt.
+The simulator stops after 70 wins. No ROM or account is needed.
+The server binds to loopback. Inactive sessions expire after 15 minutes.
+The banner comes from the supplied Tower reference.
+
+The [team comparison](results/p66.md) includes high, middle and low
+examples. In the [Tower](results/p67.md) those groups stayed separated
+on fresh schedules. The [predictors](results/p68.md) compressed the
+differences and overestimated scores. Open `dist/landscape.html`
+to see every sampled trio.
+
 ### Can a battle log tell us which player rule to change?
 
 Open `dist/evolution.html` for [program evolution](results/p61.md).

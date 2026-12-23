@@ -14,6 +14,13 @@ compare rematches, player corrections and difficult opponents.
 Use its audited panel for the player benchmark. P53–57 retain
 historical rosters affected by the validator issue described in P55.
 
+## How much do teams differ?
+
+[P66](p66.md) tests 240 trios with three players. [P67](p67.md)
+tests 210 level-50 Tower trios on fresh schedules. [P68](p68.md)
+checks whether predictors recover the spread on unseen teams.
+Open the generated landscape.html to inspect all three thirds.
+
 ## Can better decisions survive a new setting?
 
 [P59](p59.md) tried full-information opening search. Its budget only

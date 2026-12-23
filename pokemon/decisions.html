@@ -5,7 +5,7 @@
 .mini{display:flex;gap:6px;align-items:center}.mini img,.squad img,.field img{aspect-ratio:1;object-fit:cover;object-position:top center}.mini img{height:64px}.squad img{height:54px}.field img{height:clamp(68px,22vw,118px)}.mini img{width:64px;image-rendering:pixelated}.cycleRow{border-left:4px solid #478e80;margin:10px 0;padding-left:12px}.cycleRow strong{font-variant-numeric:tabular-nums}.inkBar{background:#38749b}.differences{display:flex;justify-content:space-between;gap:4px;margin:6px 0}.differences span{flex:1;text-align:center;border:1px solid #8eb1aa;border-radius:4px;padding:4px 0;font-weight:650;font-size:15px}@media(prefers-color-scheme:dark){.inkBar{background:#83c7ee}}
 .profile{border:2px solid #517773;border-radius:10px;overflow:hidden;margin:18px 0 5px}.profile .squad{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px;background:#e1f1df}.profile img{width:86px;height:86px;background:repeating-linear-gradient(#c2eddd,#c2eddd 3px,#b6e6d6 4px);border:2px solid #537676;border-radius:5px;padding:2px}.profile h3{margin:0;font-size:20px}.profile details{margin:0;padding:0 10px}.statBox{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px;background:#cfc9ec;color:#152d3c}.statBox div{display:flex;flex-direction:column;background:#f3f3fc;align-items:center;padding:4px 0}.statBox b{font:700 18px ui-monospace,monospace}.statBox span{font-size:12px}.moveRow{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:7px;padding:5px 8px;font-size:15px;border-bottom:1px solid #abc1bd}.moveRow strong{font:700 12px ui-monospace,monospace;letter-spacing:.02em;padding:4px 0;text-align:center;border-radius:4px;color:white}.moveRow small{font-size:12px}.profile .cardLabel{color:#fff;background:#345769;padding:5px 9px;font:700 13px ui-monospace,monospace;letter-spacing:.045em}.profile .empty{display:none}@media(prefers-color-scheme:dark){.profile .squad{background:#1d433e}.statBox{background:#4d4e68}.statBox div{background:#263c42;color:white}}
 </style></head>
-<body><header><nav><a href="optimizer.html">Team experiments</a><a href="challengers.html">New challengers</a><a href="#openings">Openings</a><a href="#replay">Replays</a><a href="#teams">Teams</a><a href="#cycle">Counters</a><a href="#difficulty">Difficulty</a><a href="#player">Players</a><a href="#island">Facilities</a><a href="story.html">Silver battle</a></nav></header>
+<body><header><nav><a href="landscape.html">Team rankings</a><a href="optimizer.html">Team experiments</a><a href="challengers.html">New challengers</a><a href="#openings">Openings</a><a href="#replay">Replays</a><a href="#teams">Teams</a><a href="#cycle">Counters</a><a href="#difficulty">Difficulty</a><a href="#player">Players</a><a href="#island">Facilities</a><a href="story.html">Silver battle</a></nav></header>
 <main>
 <div class="pill">EMERALD · LEVEL 50 · SINGLES</div>
 <h1>Would Reflect have saved the battle?</h1>
@@ -234,6 +234,13 @@ $("minimax").textContent="In 15 separate full-information opening tests, two dec
 for(const [name,v] of Object.entries(d.facilities)){
  const t=v.summary,s=name==="pike"?t.rooms+" rooms visited":name==="pyramid"?t.floors+" floors cleared":t.wins+" wins"
  const a=details(name[0].toUpperCase()+name.slice(1)+" · "+s)
+ const badge=document.createElement("span");
+ const slot=["tower","dome","palace","arena","factory","pike","pyramid"].indexOf(name.toLowerCase());
+ if(slot>=0){
+  badge.setAttribute("aria-hidden","true");
+  Object.assign(badge.style,{display:"inline-block",verticalAlign:"middle",marginRight:"9px",width:"32px",height:"32px",imageRendering:"pixelated",backgroundImage:"url("+d.symbols+")",backgroundSize:"32px 224px",backgroundPosition:"0 -"+32*slot+"px"});
+  a.querySelector("summary").prepend(badge);
+ }
  if(name==="dome")a.append(el("p","All bracket games are shown. The player is entrant zero."))
  for(const l of v.limits)a.append(el("small",l))
  for(const [i,g] of v.games.entries()){a.append(el("p",(i+1)+". "+g.team.join(" / ")+" vs "+g.foes.join(" / ")),el("small",g.capped?"Turn cap":g.winner==="p1"?"First side won":g.winner==="p2"?"Second side won":"Draw"))}

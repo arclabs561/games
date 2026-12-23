@@ -141,7 +141,7 @@ def run(deps, out):
             stack.callback(guard.close)
             seen = set()
             teams = [team for j in range(8) for team in draw(gen, 64000 + j, 30, 1, seen)]
-            rows = [
+            rows: list[dict] = [
                 dict(i=i, bank=i // 30, team=t, scores={k: {} for k in MODES})
                 for i, t in enumerate(teams)
             ]
