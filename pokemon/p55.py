@@ -1,11 +1,14 @@
 """Replay P54 finalists and test lower-tail selection on new opponent banks."""
 
 import argparse
+import gzip
 import hashlib
+import json
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from functools import cache
 from pathlib import Path
 
 from pokemon.frontier_setup import verified_inputs
@@ -13,7 +16,7 @@ from pokemon.overnight import HERE, atomic, revision
 from pokemon.p41 import Guard
 from pokemon.p46 import trio
 from pokemon.p49 import POINTS, lineup
-from pokemon.p53 import generate, methods, play, practice, stream
+from pokemon.p53 import generate, methods, play, stream
 from pokemon.p53_report import read
 from pokemon.p55_analysis import picks, summarize
 from pokemon.scale_audit import verify
@@ -44,13 +47,17 @@ def games(proc, teams, rivals, pairs, label, policy="GG"):
     return [grouped[j : j + n] for j in range(0, len(grouped), n)]
 
 
+@cache
+def archived_panels():
+    return json.loads(gzip.decompress((HERE / "results/p54-practice.json.gz").read_bytes()))
+
+
 def selection(proc, row):
     i = row["i"]
-    bank = generate(proc, i, 2, 54)
-    panels = practice(bank, i, 54)
+    panels = archived_panels()[i]
     original, rematch = [], []
     for j, key in enumerate(methods(54)):
-        rivals = [lineup(bank, t) for t in panels[7 if key.endswith("_rotate") else 0]]
+        rivals = panels[int(key.endswith("_rotate"))]
         teams = [row["teams"][j]]
         old = games(proc, teams, rivals, 1, f"P54-train-{i}-7")[0]
         verify(
@@ -137,7 +144,15 @@ def run(deps, out):
         out,
         "p49.js",
         [("select", selection), ("test", test)],
-        ["p55.py", "p55_analysis.py", "p53.py", "p49.js", "p46.js", "generation_policy.js"],
+        [
+            "p55.py",
+            "results/p54-practice.json.gz",
+            "p55_analysis.py",
+            "p53.py",
+            "p49.js",
+            "p46.js",
+            "generation_policy.js",
+        ],
     )
     result["summary"] = summarize(result["rows"])
     atomic(out / "p55.json", result)

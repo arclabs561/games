@@ -95,7 +95,13 @@ def experiment(sim, gen, seed, out):
                 random_winner=random_winner,
             ),
         )
-        test = ask(proc, dict(pool=True, gen=gen, seed=46000 + seed, phase=2))
+        with subprocess.Popen(
+            ["node", str(HERE / "p46.js"), str(sim)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        ) as generator:
+            test = ask(generator, dict(pool=True, gen=gen, seed=46000 + seed, phase=2))
         opponents = [trio(random.Random(f"P46-{gen}-{seed}-test-{i}"), test) for i in range(64)]
         outcomes = [evaluate(t, test, opponents, "test") for t in [baseline, random_winner, winner]]
         caps += sum(r["cap"] for games in outcomes for r in games)

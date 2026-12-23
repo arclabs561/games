@@ -34,11 +34,11 @@ def audit(deps, folder):
         text=True,
     ) as proc:
         for i in range(5):
-            for test in (False, True):
-                name = f"panels-{i}-{int(test)}.json"
+            for testing in (False, True):
+                name = f"panels-{i}-{int(testing)}.json"
                 verify(digest(folder / name) == data["panels"][name], "Panel digest")
                 verify(
-                    [pairs(proc, i, g, test) for g in range(1, 5)] == read(folder / name),
+                    [pairs(proc, i, g, testing) for g in range(1, 5)] == read(folder / name),
                     "Independent redraw",
                 )
         for g in range(1, 5):
