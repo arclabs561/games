@@ -75,6 +75,11 @@ function damage(
   options = {},
 ) {
   const dex = battle.dex;
+  // Friendship belongs to our own specimen. Never read the opponent's hidden value.
+  if (options.buildAware && ownAttacker && ["return", "frustration"].includes(move.id)) {
+    const friendship = move.id === "return" ? attacker.happiness : 255 - attacker.happiness;
+    move = {...move, basePower: Math.max(1, Math.floor(friendship * 10 / 25))};
+  }
   if (options.dynamicMoves && ownAttacker) {
     let type = move.type, power = move.basePower;
     if (move.id === "hiddenpower") {

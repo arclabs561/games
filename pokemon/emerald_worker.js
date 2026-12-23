@@ -128,7 +128,7 @@ function play(game) {
       const select = [
         () => fork ? game.branch.choice : controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
-          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember,dynamicMoves:game.dynamicMoves}),
+          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember,dynamicMoves:game.dynamicMoves || game.buildAware,buildAware:game.buildAware}),
         () => tables ? script.choose(tables, b.p2, rng, {remember:frontier}) :
           (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
@@ -186,7 +186,7 @@ function streak(request) {
   const played = [];
   for (const game of request.streak) {
     const controller = request.p64 ? require("./p64").controller(request.p64) : undefined;
-    const result = play({...game,team:request.team,frontier:true,remember:request.remember,controller});
+    const result = play({...game,team:request.team,frontier:true,remember:request.remember,buildAware:request.buildAware,controller});
     played.push(result);
     if (result.capped || result.winner !== "p1") break;
   }
@@ -207,10 +207,10 @@ function climb(request) {
   return played;
 }
 let schedules;
-function evaluateTeam(team){
+function evaluateTeam(team,buildAware){
   let games=0,caps=0;
   const lengths=schedules.map(panel=>{
-    const path=streak({team,streak:panel});
+    const path=streak({team,streak:panel,buildAware});
     games+=path.length;
     const last=path[path.length-1];
     caps+=Number(last.capped);
@@ -230,7 +230,7 @@ input.on("line", (line) => {
     return;
   }
   if(request.evaluateTeams){
-    console.log(JSON.stringify(request.evaluateTeams.map(evaluateTeam)));
+    console.log(JSON.stringify(request.evaluateTeams.map(team=>evaluateTeam(team,request.buildAware))));
     return;
   }
   console.log(

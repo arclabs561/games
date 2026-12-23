@@ -64,3 +64,34 @@ console.log(JSON.stringify({choice,ok,counter,wrong}));
     assert result["choice"].startswith("move ")
     assert result["counter"] > 0
     assert result["wrong"] == 0
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
+def test_friendship_and_hidden_power_use_known_build_and_preserve_legacy():
+    script = r"""
+const {Battle}=require(process.argv[1]);
+const assert=require('node:assert/strict'),p=require('./pokemon/emerald_player');
+const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,4],
+ p1:{team:[{species:'Snorlax',moves:['Return','Frustration','Strength','Hidden Power'],level:50}]},
+ p2:{team:[{species:'Blissey',moves:['Tackle'],level:50}]}});
+const me=b.p1.active[0],foe=b.p2.active[0],options={buildAware:true,dynamicMoves:true};
+const score=(m,own=true)=>p.damage(b,own?me:foe,own?foe:me,m,own,'',options);
+const friendship=['Return','Frustration'].map(name=>b.dex.moves.get(name));
+for(let h=0;h<=255;h++){
+ me.happiness=h;
+ for(const m of friendship)assert.equal(score(m),score({...m,id:'strength',basePower:m.basePowerCallback(me)}));
+}
+me.happiness=255;
+assert.equal(p.choose(b.p1),'move 3');
+assert.equal(p.choose(b.p1,options),'move 1');
+me.happiness=0;
+assert.equal(p.choose(b.p1,options),'move 2');
+const hidden=b.dex.moves.get('hiddenpower');
+assert.equal(score(hidden),score({...hidden,id:'mock',type:me.hpType,category:'Special',basePower:me.hpPower}));
+const original=score(friendship[0],false);
+foe.happiness=0;
+assert.equal(score(friendship[0],false),original);
+assert.equal(friendship[0].basePower,0);
+b.destroy();
+"""
+    subprocess.run(["node", "-e", script, str(SIM)], cwd=ROOT, check=True, timeout=15)
