@@ -1,0 +1,146 @@
+"""Build a team from a versioned preparation recipe and replay one fixed Tower match."""
+
+import argparse
+import json
+import random
+import subprocess
+from pathlib import Path
+
+from pokemon import emerald_encounters as encounters
+from pokemon import move_inventory, move_metadata, move_routes, move_sources
+from pokemon.emerald_eligibility import validate
+from pokemon.emerald_pool import BANNED, PRET_COMMIT, name
+from pokemon.emerald_probe import WORKER, schedule
+from pokemon.emerald_streak import Streak
+from pokemon.frontier_setup import checkout, verify_engine
+from pokemon.sources import SHOWDOWN_COMMIT
+from pokemon.stat_goals import STATS
+
+
+def fields(obj, keys):
+    if not isinstance(obj, dict) or set(obj) != set(keys.split()):
+        raise ValueError(f"Expected exactly {keys}")
+
+
+def catch(root, maps, request):
+    location, target, seed = request["map"], request["catch"], request["seed"]
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError("Expected a uint32 sampling seed")
+    if not any(s["species"] == "SPECIES_" + target for s in maps.get(location, [])):
+        raise ValueError("No ordinary land encounter here")
+    rng = random.Random(seed)
+    for count in range(1, 10001):
+        mon = encounters.roll(root, location, rng.getrandbits(32))
+        if mon["species"] == target:
+            return dict(mon, encounters=count)
+    raise ValueError("Encounter budget exhausted")
+
+
+def emerald(root, team):
+    if not isinstance(team, list) or len(team) != 3:
+        raise ValueError("Tower singles requires three members")
+    for row in team:
+        fields(row, "species catch map seed moves vitamins")
+        if name(row["species"]) in BANNED:
+            raise ValueError("Banned species")
+    if len({row["species"] for row in team}) != 3:
+        raise ValueError("Duplicate species")
+    sources, inventory = move_sources.load(root), move_inventory.inventory(root)
+    moves, maps = move_metadata.metadata(root), encounters.tables(root)
+    origins, party, requests = [], [], []
+    for row in team:
+        key, attacks, vitamins = row["species"], row["moves"], row["vitamins"]
+        if (
+            key not in sources
+            or not isinstance(attacks, list)
+            or len(attacks) != 4
+            or any(m not in moves for m in attacks)
+        ):
+            raise ValueError("Expected a source species and four Emerald moves")
+        if not isinstance(vitamins, dict) or any(
+            k not in STATS or type(n) is not int or not 0 <= n <= 10 for k, n in vitamins.items()
+        ):
+            raise ValueError("Use zero to ten vitamins per stat")
+        mon = catch(root, maps, row)
+        origins.append(mon)
+        requests.append((key, 50, attacks))
+        party.append(
+            dict(
+                species=name(key),
+                level=50,
+                item="",
+                gender=mon["gender"],
+                nature=mon["nature"],
+                ability=encounters.evolved_ability(root, key, mon["ability_slot"])
+                .replace("_", " ")
+                .title(),
+                moves=[moves[m]["name"] for m in attacks],
+                ivs=mon["ivs"],
+                evs={k: 10 * vitamins.get(k, 0) for k in STATS},
+                happiness=255,
+            )
+        )
+    validate(party)
+    copies = {r["id"]: 1 for r in inventory["machines"].values() if r["consumed"]}
+    plan = move_routes.team_plan(
+        sources,
+        inventory,
+        requests,
+        copies=copies,
+        start=[(m["species"], m["level"]) for m in origins],
+    )
+    if not plan["feasible"]:
+        raise ValueError("No joint teaching plan under one copy per TM")
+    return dict(
+        team=party,
+        origins=origins,
+        teaching=plan["allocation"],
+        rare_candies=sum(50 - m["level"] for m in origins),
+    )
+
+
+FORMATS = {("emerald", "tower-singles-50"): emerald}
+
+
+def submit(data, deps):
+    fields(data, "version game format team")
+    adapter = FORMATS.get((data["game"], data["format"]))
+    if type(data["version"]) is not int or data["version"] != 1 or adapter is None:
+        raise ValueError("Unsupported submission version, game or format")
+    root, engine = deps.resolve() / "pokeemerald", deps.resolve() / "showdown"
+    checkout(root, "", PRET_COMMIT)
+    checkout(engine, "", SHOWDOWN_COMMIT)
+    compiled = verify_engine(engine / "dist/sim")
+    result = adapter(root, data["team"])
+    game = schedule(Streak(root), "submission-v1", 7, True)[0]
+    jobs = [dict(check=[result["team"]]), dict(games=[dict(game, team=result["team"], trace=True)])]
+    out = subprocess.check_output(
+        ["node", str(WORKER), str(engine / "dist/sim"), str(root)],
+        text=True,
+        input="".join(json.dumps(job) + "\n" for job in jobs),
+        timeout=30,
+    )
+    count, (battle,) = map(json.loads, out.splitlines())
+    if count != 1 or battle["capped"]:
+        raise ValueError("Incomplete submission check")
+    return dict(
+        recipe=data,
+        compiled=compiled,
+        emerald=PRET_COMMIT,
+        showdown=SHOWDOWN_COMMIT,
+        **result,
+        opponent=game,
+        battle=battle,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("recipe", type=Path)
+    parser.add_argument("--deps", type=Path, required=True)
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            submit(json.loads(args.recipe.read_bytes()), args.deps), sort_keys=True, indent=2
+        )
+    )

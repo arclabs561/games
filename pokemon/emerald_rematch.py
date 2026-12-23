@@ -132,6 +132,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "sim", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Compare all seed counts and summaries with the recorded rematch",
+    )
     args = parser.parse_args()
     result = run(args.root.resolve(), args.sim.resolve(), args.out)
+    if args.verify:
+        recorded = json.loads((HERE / "results/p15-rematch.json").read_bytes())
+        if result["source"]["compiled"] != recorded["source"]["compiled"]:
+            raise ValueError("Compiled Showdown differs")
+        for key in ("series", "moves", "opponents", "streaks", "games", "caps"):
+            if result[key] != recorded[key]:
+                raise ValueError(f"Rematch differs in {key}")
     print(json.dumps({k: result[k] for k in ("moves", "opponents", "streaks", "games", "caps")}))

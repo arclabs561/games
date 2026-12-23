@@ -17,12 +17,25 @@ def run(*args, cwd=None):
 def checkout(path, url, commit):
     """Fetch a fresh checkout or verify an existing clean pinned checkout."""
     if not path.exists():
+        if not url:
+            raise ValueError(f"Missing dependency {path}. Run just frontier-setup first.")
         run("git", "clone", "--no-checkout", url, str(path))
         run("git", "checkout", "--detach", commit, cwd=path)
     if run("git", "rev-parse", "HEAD", cwd=path) != commit:
         raise ValueError(f"Wrong revision in {path}")
     if run("git", "status", "--porcelain", "--untracked-files=no", cwd=path):
         raise ValueError(f"Tracked dependency edits in {path}")
+
+
+def verify_engine(sim):
+    """Match the compiled simulator, data, config and library to the recorded run."""
+    from pokemon.emerald_probe import identity
+
+    recorded = json.loads((Path(__file__).parent / "results/p15-rematch.json").read_bytes())
+    actual = identity(sim)["compiled"]
+    if actual != recorded["source"]["compiled"]:
+        raise ValueError("Compiled Showdown differs from the recorded rematch")
+    return actual
 
 
 def setup(root):
@@ -46,6 +59,7 @@ def setup(root):
         showdown=SHOWDOWN_COMMIT,
         emerald=PRET_COMMIT,
         package_lock_sha256=lock,
+        compiled=verify_engine(sim),
         node=run("node", "--version"),
         npm=run("npm", "--version"),
         simulator=str(sim),

@@ -150,7 +150,7 @@ def team_plan(
     starts = [None] * len(team) if start is None else start
     if len(starts) != len(team):
         raise ValueError("Provide one captured start per team member")
-    members = [
+    members: list[dict] = [
         {
             "species": species,
             "level": level,

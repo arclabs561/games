@@ -43,7 +43,10 @@ def _data(root):
             value = gender[1].strip()
             ratio = {"MON_MALE": 0, "MON_FEMALE": 254, "MON_GENDERLESS": 255}.get(value)
             if ratio is None:
-                ratio = min(254, int(float(re.search(r"[\d.]+", value)[0]) * 255 / 100))
+                match = re.search(r"[\d.]+", value)
+                if match is None:
+                    raise ValueError(f"Unknown gender ratio {value}")
+                ratio = min(254, int(float(match[0]) * 255 / 100))
             species[name] = (ratio, abilities.groups())
     return maps, rates, species
 
@@ -145,7 +148,10 @@ def _gifts(root):
                 held_item=item or "NONE",
             )
     starters = (root / "src/starter_choose.c").read_text()
-    block = re.search(r"sStarterMon\[STARTER_MON_COUNT\]\s*=\s*\{(.*?)\}", starters, re.S)[1]
+    starter_table = re.search(r"sStarterMon\[STARTER_MON_COUNT\]\s*=\s*\{(.*?)\}", starters, re.S)
+    if starter_table is None:
+        raise ValueError("Missing Emerald starter table")
+    block = starter_table[1]
     for species in re.findall(r"SPECIES_(\w+)", block):
         result[species] = dict(
             level=5,
@@ -174,3 +180,9 @@ def gift(root, species, state):
     result = _finish(_data(str(root))[2], species, entry["level"], rng.pid(), rng, state)
     result.update(location=entry["location"], method="gift", held_item=entry["held_item"])
     return result
+
+
+def evolved_ability(root, species, slot):
+    """Evolution retains the stored ability bit, with fallback to slot zero."""
+    abilities = _data(str(root))[2][species][1]
+    return abilities[slot] if abilities[slot] != "NONE" else abilities[0]

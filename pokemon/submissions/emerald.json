@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "game": "emerald",
+  "format": "tower-singles-50",
+  "team": [
+    {"species":"SALAMENCE", "catch":"BAGON", "map":"MAP_METEOR_FALLS_B1F_2R", "seed":201, "moves":["DRAGON_CLAW","CRUNCH","EARTHQUAKE","FLAMETHROWER"], "vitamins":{"hp":10,"spa":10,"spe":10}},
+    {"species":"MANECTRIC", "catch":"ELECTRIKE", "map":"MAP_ROUTE110", "seed":202, "moves":["THUNDERBOLT","BITE","THUNDER_WAVE","QUICK_ATTACK"], "vitamins":{"hp":10,"spa":10,"spe":10}},
+    {"species":"GARDEVOIR", "catch":"RALTS", "map":"MAP_ROUTE102", "seed":203, "moves":["PSYCHIC","CALM_MIND","DOUBLE_TEAM","REFLECT"], "vitamins":{"hp":10,"spa":10,"spe":10}}
+  ]
+}
