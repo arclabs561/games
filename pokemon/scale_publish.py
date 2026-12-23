@@ -306,6 +306,7 @@ def publish(base, root, rebuild=False, limit=None):
         )
         forecast = load(RESULTS / "p30.json")
         studies = {
+            "next": load(RESULTS / "p31.json"),
             "challenge": dict(challenge, confirmation=confirmation),
             "wiggle": dict(
                 natures=load(RESULTS / "p25.json"),

@@ -115,6 +115,22 @@ In a [Dome pilot](results/dome.md), six generations of replacements raised the b
 
 The viewer accepts optional local [PokeAPI portraits](https://github.com/PokeAPI/sprites) from Generation III Emerald. Artwork rights are separate from the code and no artwork is committed. The [Emerald source audit](results/frontier-rules.md) cites pret/pokeemerald for mechanics only. Data and art licenses are unknown.
 
+## Which Tower team should we try next?
+
+With 6,500 trainer battles per method, predicting promising teams did not
+clearly beat tweaking winners. Across 20 paired runs the finalists averaged
+27.09 and 26.89 wins before losing. The difference was +0.20 wins
+(95% interval −0.77 to +1.16). Random picks averaged 26.60.
+The earlier Latios, Tyranitar and Dragonite lineup averaged 34.17 on
+the same 64 fresh schedules. It was tested separately.
+
+These are simulated level 100 singles with one fixed player. Each run
+offered 128 trios with four builds each. Seven runs picked identical
+builds for prediction and tweaking. A larger gain could emerge with
+more than two initial streaks per build or a different candidate pool.
+See the [plan](../experiments/plans/P31.md) and [results](results/p31.json).
+The detectable difference was 1.11 wins. No earlier study used this test.
+
 ## Does a wider Tower search win more?
 
 The widest search and random sampling selected the same five trios and players. All five won every selection game before mutation began. In [Tower singles](results/frontier.md), each search tested 2,048 combinations from 209 species at level 50. Width 1,024 averaged 51.4 wins in 56 fresh games against 42.2 at width 16. The paired 95% interval for the difference runs from +2.5 to +32.5 percentage points. The 14-game selection panel could no longer separate candidates after a perfect score.

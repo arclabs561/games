@@ -6,10 +6,11 @@ import random
 import signal
 import subprocess
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 from queue import Queue
+from threading import Lock
 
 import numpy as np
 
@@ -27,7 +28,30 @@ ARMS = ("gp", "local", "random")
 SEEDS = range(1, 21)
 
 
-def search(seed, arm, teams, panels, proc, out):
+class SharedPaths:
+    """One cache per fixed pool, schedule seed and player. Never share scores of unseen teams."""
+
+    def __init__(self):
+        self.pending = {}
+        self.lock = Lock()
+
+    def resolve(self, key, simulate):
+        with self.lock:
+            owner = key not in self.pending
+            if owner:
+                self.pending[key] = Future()
+            task = self.pending[key]
+        if owner:
+            try:
+                task.set_result(simulate())
+            except BaseException as exc:
+                task.set_exception(exc)
+                raise
+        return task.result()
+
+
+def search(seed, arm, teams, panels, tower, proc, out, *, cache=None):
+    panels = list(panels)
     start = time.monotonic()
     rng = random.Random(f"P31-search-{seed}")
     initial = [4 * i for i in rng.sample(range(128), 16)]
@@ -46,8 +70,20 @@ def search(seed, arm, teams, panels, proc, out):
             nonlocal caps, spent
             if (out / "STOP").exists():
                 raise RuntimeError("STOP")
+            if j == len(panels):
+                extra = ladder(tower, j, prefix=f"P31-search-panel-{seed}")
+                atomic(out / f"extra-{name}-{j}.json", extra)
+                panels.append(extra)
             panel = panels[j][: limit - spent]
-            played = ask(proc, dict(team=teams[i], ladder=panel))
+
+            def simulate():
+                return ask(proc, dict(team=teams[i], ladder=panel))
+
+            played = (
+                cache.resolve((i, j), simulate)
+                if cache is not None and len(panel) == 70
+                else simulate()
+            )
             verify(0 < len(played) <= len(panel), "bad length")
             spent += len(played)
             caps += int(played[-1]["capped"])
@@ -153,10 +189,10 @@ def run(root, sim, out):
 
         stack.callback(stop)
 
-        def job(fn, *args):
+        def job(fn, *args, **kwargs):
             proc = procs.get()
             try:
-                return fn(*args, proc, out)
+                return fn(*args, proc, out, **kwargs)
             finally:
                 procs.put(proc)
 
@@ -176,8 +212,11 @@ def run(root, sim, out):
                 with gzip.open(out / f"panels-{seed}.gz", "xt", compresslevel=1) as f:
                     print(dump(panels), file=f)
                 setup += time.monotonic() - begin
+                cache = SharedPaths()
                 for arm in ARMS:
-                    futures.append(executor.submit(job, search, seed, arm, teams, panels))
+                    futures.append(
+                        executor.submit(job, search, seed, arm, teams, panels, tower, cache=cache)
+                    )
         rows = [f.result() for f in futures]
         rows.append(
             dict(team=starting_teams()[0][::-1], arm="incumbent", seed=0, battles=0, caps=0)

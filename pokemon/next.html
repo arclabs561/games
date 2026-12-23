@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which team should we try next? · Emerald Tower</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
+</style>
+<header><nav><a href="p18.html">Singles</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
+<main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDY 31</div>
+<h1>Which team should we try next?</h1>
+<p>You have 6,500 trainer battles to find a strong trio. Is it worth predicting which teams to try, or should you just tweak the ones that win?</p>
+<section><h2 id="headline"></h2><p class="answer" id="answer"></p>
+<table id="summary"></table>
+<p class="note">Average wins before the first loss. Each method chose one team in each of 20 runs. We tested every finalist on the same 64 new trainer schedules. Higher is better.</p>
+<p id="incumbent"></p></section>
+<section><h2>How did we pick teams?</h2>
+<p>Each run offers 128 different trios. Each has four versions. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
+<p><b>Predict.</b> Learn which Pokémon and changes tend to work. Pick four teams at a time, favoring both high predictions and teams we know less about.</p>
+<p><b>Tweak winners.</b> Try another version of a top-eight team. Sometimes try a random team to keep exploring.</p>
+<p><b>Random.</b> Draw untested teams uniformly.</p>
+<p>Only the team choices change. The same rule-based player decides every attack and switch.</p>
+<details><summary>How does the graph GP make predictions?</summary>
+<p>Think of two teams as connected when one detail changes. A Gaussian process uses those connections to share evidence. A lead counts twice as much as either reserve in the part that scores individual Pokémon. Another part scores how closely the entire lineup matches.</p>
+<p>Each batch fits four ways of weighting nature and other edits to the scores so far. The next picks maximize predicted streak plus 1.5 times the model’s uncertainty, spreading a batch across trios where possible. This uncertainty guides choices. It is not a confidence interval on the final score.</p>
+<p>All 512 builds are fixed before play. Half the trios draw from 60 species with high base stat totals and half from the full eligible pool. We require every version to pass the legality check. These are imperfect specimens with trades and postgame resources assumed.</p></details></section>
+<section><h2>Did prediction help consistently?</h2><p id="pair"></p>
+<p class="note">Each row compares one pair of finalists. Right means prediction got a longer average streak. Left favors tweaking winners. The center line is zero.</p>
+<div class="scale" id="scale"></div><div id="pairs"></div>
+<details><summary>How uncertain is the difference?</summary><p id="uncertainty"></p><p>We resampled runs and trainer schedules together 10,000 times, keeping each comparison paired. We chose the comparison before playing. The random teams and previous favorite provide context.</p></details></section>
+<section id="inspect"><h2>What teams did we find?</h2><p>All 60 finalists appear below, including repeats. The highest scores on this test may overstate future performance.</p>
+<label>Order by average streak<select id="pick"></select></label>
+<div class="roster" id="roster"></div><p class="answer" id="record"></p><div id="builds"></div></section>
+<section><h2>Where did the battle budget go?</h2><p id="scope"></p><table id="breadth"></table>
+<p class="note">Per run, a trio counts once regardless of how many versions we tried. Builds count completed two-attempt tests. Long streaks spend the budget faster.</p>
+<p>Each method spends 5,000 battles comparing teams on two shared schedules. The top four split 1,500 more battles on new schedules. Only complete comparisons count toward selection. Partial attempts still cost battles.</p>
+<p>Beat a trainer and all three Pokémon heal. A loss, draw or turn limit ends the streak. We stop at 70 wins. Showdown simulates the fights. Opponent decisions approximate Emerald.</p>
+<details><summary>Speed and CPU profile</summary><p id="perf"></p><p id="cpu"></p><p id="cache"></p></details></section>
+<footer><a href="next.json">Results, predictions and timing</a> · <a href="plots.html">All studies</a></footer>
+</main><script id="data" type="application/json">__DATA__</script><script>
+const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.primary,avg=x=>x.reduce((a,b)=>a+b,0)/x.length,fmt=x=>x.toLocaleString("en-US"),sign=x=>(x>0?"+":"")+x.toFixed(2),el=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
+const labels={gp:"Predict",local:"Tweak winners",random:"Random"},rows=d.rows.slice(0,-1),mean=r=>avg(r.lengths);
+function tr(id,arr,tag="td"){const r=el("tr","");for(const v of arr)r.append(el(tag,v));$(id).append(r)}
+$("headline").textContent=p.interval[0]>0?"Prediction found longer streaks":p.interval[1]<0?"Tweaking winners did better":"No clear winner between prediction and tweaking";
+$("answer").textContent="Prediction minus tweaking · "+sign(p.difference)+" wins per attempt. The 95% interval runs from "+p.interval.map(sign).join(" to ")+" wins.";
+tr("summary",["Method","Mean wins","Silver / 1,280"],"th");
+tr("breadth",["Method","Mean trios","Mean builds"],"th");
+for(const [a,name] of Object.entries(labels)){
+ const group=rows.filter(r=>r.arm===a);
+ tr("summary",[name,avg(group.map(mean)).toFixed(2),group.flatMap(r=>r.lengths).filter(x=>x>=35).length]);
+ tr("breadth",[name,avg(group.map(r=>r.families)).toFixed(1),avg(group.map(r=>r.seen.length)).toFixed(1)])
+}
+$("incumbent").textContent="Silver takes 35 consecutive wins. Our previous favorite, Latios / Tyranitar / Dragonite, averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
+const delta=p.paired,max=Math.ceil(Math.max(1,...delta.map(Math.abs)));
+$("pair").textContent="Prediction led in "+delta.filter(x=>x>0).length+" runs, tweaking in "+delta.filter(x=>x<0).length+". They scored equally in "+delta.filter(x=>x===0).length+".";
+$("scale").append(el("span","−"+max),el("span","0"),el("span","+"+max+" wins"));
+delta.forEach((v,i)=>{const r=el("div",""),t=el("div",""),b=el("i","");r.className="trial";t.className="track";b.style.cssText="background:"+(v>0?"#08755e":"#6743a1")+";left:"+(50+50*Math.min(0,v)/max)+"%;width:"+50*Math.abs(v)/max+"%";t.append(b);r.append(el("span","Run "+(i+1)),t,el("b",sign(v)));$("pairs").append(r)});
+$("uncertainty").textContent="After dropping the highest and lowest quarter of paired differences, the average gap was "+sign(p.iqm)+" wins. With the observed variation, a gap of about "+p.detectable.toFixed(2)+" wins would be detectable with 80% power.";
+const sorted=rows.slice().sort((a,b)=>mean(b)-mean(a));
+sorted.forEach((r,i)=>$("pick").add(new Option(mean(r).toFixed(2)+" · "+r.team.map(m=>m.species).join(" / ")+" · "+labels[r.arm]+" "+r.seed,i)));
+function show(){
+ const r=sorted[+$("pick").value];$("roster").replaceChildren();$("builds").replaceChildren();
+ for(const m of r.team){
+ const im=new Image(),c=el("span",""),box=el("details","");im.src=d.images[m.species];im.alt="";c.append(im,el("span",m.species));$("roster").append(c);
+ box.append(el("summary",m.species+" · "+(m.item||"No item")),el("p",m.nature+" · "+m.ability),el("p",m.moves.join(" / ")));
+ for(const k of ["ivs","evs"])box.append(el("small",k.toUpperCase()+" · "+["hp","atk","def","spa","spd","spe"].map(s=>s+" "+m[k][s]).join(" · ")+" "));$("builds").append(box)
+ }
+ $("record").textContent=labels[r.arm]+" · run "+r.seed+". Average "+mean(r).toFixed(2)+" wins. Silver on "+r.lengths.filter(x=>x>=35).length+" of 64 attempts. Best streak "+Math.max(...r.lengths)+".";
+}
+$("pick").onchange=show;show();
+$("scope").textContent=fmt(d.families)+" distinct trios were available across 20 runs, covering "+d.species+" species. Each method spent 130,000 trainer battles.";
+const f=d.profile;
+$("perf").textContent=fmt(d.games)+" battles in "+d.seconds.toFixed(1)+" seconds on 15 workers, including setup and final testing. "+Math.round(d.games/d.seconds)+" battles per second. "+d.rows.reduce((a,b)=>a+b.caps+b.testCaps,0)+" reached the turn limit.";
+$("cpu").textContent="We replayed "+fmt(f.games)+" battles and matched every recorded command. Showdown’s battle.js accounted for "+(100*f.sources.find(x=>x[0]==="battle.js")[1]/f.samples).toFixed(1)+"% of sampled JavaScript worker time. The model’s median time to choose four teams was "+f.proposalMS[0].toFixed(2)+" ms on the first run.";
+$("cache").textContent=fmt(d.audit.reusable)+" repeated training battles had identical commands and outcomes. Future runs can reuse those results while still charging each method for the full battle count.";
+</script></html>
