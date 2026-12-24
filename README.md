@@ -35,7 +35,7 @@ For a decision at the table, try the [worked examples](QUESTIONS.md#worked-examp
 
 **[Egyptian Ratscrew](egyptian_ratscrew/)** · Give the next slap to whoever holds fewer cards. Now try giving it to whoever holds more. In [one nine-card deal](egyptian_ratscrew/nine-cards.md), each player gets half the slaps either way. The gap between slaps changes from 35 cards to 57.
 
-**[Erase](erase/)** · Play the same five deals twice against someone who takes hand pairs first. Switching from center matches to hand pairs first turns [15.29% of matches](erase/classroom.md#which-matches-does-the-rule-change) from a loss into a win.
+**[Erase](erase/)** · You hold a 1 and a 9, and there’s another 9 in the center. Use your own 9. Taking hand pairs first improves the result of [17.09% of matches](erase/classroom.md#which-matches-does-the-rule-change) for a player who had been picking any legal pair.
 
 **[EV Nova](ev_nova/)** · A round trip between Port Kane and Altia pays 217 credits per ton per jump. Trading between two stations in the same system earns 334 per ton without a jump. How much time does a landing cost?
 

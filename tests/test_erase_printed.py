@@ -99,9 +99,16 @@ def test_changing_policy_on_the_same_deals_recovers_both_marginals():
         assert abs(before - row[reverse]) < 1e-12
     passage = (Path(printed_match.__file__).parent / "classroom.md").read_text()
     for old_name, new_name in (("loss", "win"), ("loss", "tie"), ("tie", "win")):
-        rate = paired["probabilities"][old_name + " to " + new_name]
-        assert f"| {old_name.title()} | {new_name.title()} | {100 * rate:.2f}% |" in passage
-    assert f"| Same result | Same result | {100 * (1 - paired['improved']):.2f}% |" in passage
+        change = old_name + " to " + new_name
+        rates = f"{100 * paired['probabilities'][change]:.2f}% | {100 * casual[change]:.2f}%"
+        assert f"| {old_name.title()} | {new_name.title()} | {rates} |" in passage
+    improved = [saved[k]["improved"] for k in ("printed_policy_change", "printed_random_change")]
+    same = " | ".join(f"{100 * (1 - p):.2f}%" for p in improved)
+    assert f"| Same result | Same result | {same} |" in passage
+    assert all(f"{100 * p:.2f}%" in " ".join(passage.split()) for p in improved)
+    means = saved["printed_cards_left"]
+    assert all(f"{means[k]:.2f}" in passage for k in ("optimal", "random", "center"))
+    assert f"{100 - saved['pairs']['zero']['percent']:.2f}%" in passage
     assert set(weights) == {
         "loss to loss",
         "loss to tie",

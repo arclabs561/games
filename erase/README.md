@@ -2,11 +2,27 @@
 
 <!-- shared:summary -->
 
-Erase is a make-ten card game for classrooms, Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling. The companion instructions add four reusable center cards and score the number of cards left. The original teacher page uses seven dice or cards, no center, and scores the sum left. We analyze the companion version here.
+You hold **1, 2, 3, 4, 7, 8, 9**. The center shows **6, 7, 8, 9**. Two cards in your hand that make ten both come out. A center card can make ten with one of yours, but only yours comes out. The center card stays for anyone to use again. The player with fewer cards left wins.
 
-You win by leaving fewer cards than your opponent. Take pairs from your hand before using the center. On the same five deals against an opponent who takes hand pairs first, replacing center-first play with this rule improves the match outcome in 31.01% of cases. The [paired calculation](classroom.md#which-matches-does-the-rule-change) counts losses turned into ties or wins and ties turned into wins. These are specified policies, with no observations of children.
+Play your 1. Both nines make ten with it. Should you use your own 9 or the one in the center?
 
-Clearing every card is a different question. Even with perfect play, 96.02% of deals under the printed rules leave cards behind. Allow any number of cards to be added and that share drops to 71.10%. A lower rate alone cannot tell us which version makes a better classroom game.
+Use your own. Then take 2 + 8 and 3 + 7, and let the center 6 erase your 4. Nothing is left. Use the center 9 instead and your own 9 is stranded, because it needed your only 1. Take every center match first and you finish holding 7, 8 and 9.
+
+**Take pairs from your hand before using the center.** No other order of play leaves fewer cards, whatever the deal ([why](classroom.md#why-hand-pairs-first-minimizes-the-score)). The center cards are what make this a choice. Without them, as in the original version of the game, every order of pairing leaves you the same cards.
+
+How much is the rule worth? Play the same five deals twice against someone who takes hand pairs first, once with an old habit and once with the rule.
+
+| How you play | Cards left per hand | Matches that go better with the rule |
+|---|---:|---:|
+| Hand pairs first | 2.71 | — |
+| Any legal pair, at random | 2.94 | 17.09% |
+| Every center match first | 3.25 | 31.01% |
+
+All three keep going until no pair is left. No order of play leaves more cards than taking center matches first, so 31.01% is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
+
+Erase is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling, written for classrooms. We analyze the companion instructions, which add the four center cards and score the number of cards left. The original teacher page uses seven dice or cards and scores the sum left.
+
+Clearing every card is a different question. Even with perfect play, 96.02% of deals under the printed rules leave cards behind. Let any number of hand cards add to 10, with at most one center card at a time, and that share drops to 71.10%. With no limit on center cards it is 65.08%. A lower rate alone cannot tell us which version makes a better classroom game.
 
 Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. Every other deal can be cleared in one group.
 
@@ -14,10 +30,11 @@ Now allow subtraction and multiplication too. A zero can take any spare cards wi
 
 ![Two deals of seven hand cards and four center cards. The first, hand 4 4 5 5 6 8 9 with center 1 5 7 8, clears, with its groups that make 10 listed beside it. The second, hand 0 4 4 4 8 8 8 with center 0 3 7 9, cannot be cleared.](figures/deals.svg)
 
-*Two deals and what `erase.py` finds for them. The center cards (shaded) can be used again; the hand cards are erased.*
+*Two deals under the puzzle version, with +, − and ×, and what `erase.py` finds for them. The shaded center cards can be used again.*
 
-[Should I take the obvious pair?](classroom.md) gives the printed-rule strategy,
-a five-round comparison, and the rule change that lets a zero absorb spare cards.
+[Should I take the obvious pair?](classroom.md) explains the strategy, the five-round
+comparison, and what changes when more arithmetic is allowed. The [proof notes](proof-notes.md)
+show why some deals can never clear.
 
 [Paper](paper/erase.pdf) · [Phone edition](paper/erase-phone.pdf) · [Earlier editions and changelog](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU)
 
@@ -25,23 +42,25 @@ a five-round comparison, and the rule change that lets a zero absorb spare cards
 
 <!-- shared:rules -->
 
-- **Deck.** The sheet asks for a "0-10 deck of cards": four of each value from 0 to 10, 44 cards. Some classrooms use cards 1 to 10 instead.<!--raw-typst  @prop-oneten covers that deck.-->
-- **Players.** Two to four.
+- **Deck.** Four of each value from 0 to 10, 44 cards. The sheet says only "0-10 deck of cards." The original teacher page allows playing cards with aces as 1 and queens as 0, which gives four of each. We also count a deck of 1 to 10.<!--raw-typst  See @prop-oneten.-->
+- **Players.** Two to four. The sheet sets no order of play. Nobody can take your cards or use up a center card, so the order does not matter.
 - **Deal.** Each player gets seven cards. Four more go face up in the middle as *center cards*, shared by everyone.
-- **Erase.** Two of your own cards that make 10 are both erased. One of your cards and a center card that make 10 erase only your card. The center card stays, and anyone may use it again.
-- **Score.** The number of cards you have left. All cards are reshuffled and dealt again each round, and after five rounds the lowest total wins.
+- **Erase.** Two of your own cards that make 10 are both erased. One of your cards and a center card that make 10 erase only your card. The center card stays, and anyone may use it again. A 10 needs a 0.
+- **Score.** The number of cards you have left. After five rounds the lowest total wins. We reshuffle all the cards for each round. The sheet says only to deal new ones.
 
 <!-- /shared -->
 
 <!-- shared:reading -->
 
-The sheet lists a variation: "Players may use more than 2 cards to make a 10." It does not say which operations are allowed. The sheet files Erase under addition and subtraction facts, and the authors' teacher page calls it a strategy game for addition, so adding (and perhaps subtracting) is the likely intent. The results here are mainly for a more generous reading that allows +, − and ×.<!--raw-typst  @tab-readings compares the others.--> A move is then: choose some of your cards, with or without one center card, that make 10 when combined with +, − and ×, each card used once. Your cards in it are erased, and the center card stays. Such a set of cards is called a *group*.
+The sheet lists a variation: "Players may use more than 2 cards to make a 10." It does not say which operations are allowed, or how many center cards a ten may use. The sheet files Erase under addition and subtraction facts, and the authors' teacher page calls it a strategy game for addition, so adding (and perhaps subtracting) is the likely intent. The results here are mainly for a puzzle version that allows +, − and × but only one center card at a time.<!--raw-typst  @tab-readings compares the others.--> A move is then: choose some of your cards, with or without one center card, that make 10 when combined with +, − and ×, each card used once. Your cards in it are erased, and the center card stays. Such a set of two or more cards is called a *group*.
 
 <!-- /shared -->
 
 ## Results
 
-All results are exact. A row that names no reading of the rules is for the generous one, with +, − and ×.
+All results are exact. A deal is *stuck* when no way of playing erases all seven of your cards. Under the printed rules you can usually still erase some of them. With +, − and ×, a stuck deal lets you erase none.
+
+A row that names no version of the rules is for the puzzle version, with +, − and × and at most one center card in a group. The *theorem on big hands* says that seven or more nonzero cards always make 10 together, apart from two kinds of hand that never do and one odd exception. The [open question](#open-questions) below lists them. The last four rows are about other targets and other games.
 
 <!-- shared:results -->
 
@@ -49,13 +68,14 @@ All results are exact. A row that names no reading of the rules is for the gener
 |---|---|---|
 | Deals stuck under the printed rules (pairs that sum to 10) | 96.02% | proved by hand<!--raw-typst  (@prop-pairs)-->, then counted over every deal (`count.py --pairs`) |
 | Deals stuck with addition only | 71.10% | exact count (`count.py --addition`) |
+| The same, with any number of center cards in a group | 65.08% | exact count (`exact_variants.py`) |
 | **Deals stuck with +, − and ×** | **12,362,536 of 2,530,881,913,560, about 1 in 204,722** | brute-force count (`count.py`); the classification<!--raw-typst  (@thm-class)--> is proved using the theorem on big hands, by induction from the seven-card base |
 | Groups needed to clear a deal | one: the whole hand plus at most one center card | proved<!--raw-typst  (@thm-single)--> using the theorem on big hands<!--raw-typst  (@thm-big)-->, with 10,855 classified seven-card cases |
 | Stuck hands without a 0 | caught by a remainder argument, mod 3 or mod 4 | proved<!--raw-typst  (@thm-class)--> using the theorem on big hands |
 | Cards 1 to 10 only (40 cards) | 51,840 of 762,894,475,200 deals stuck, about 1 in 14.7 million | brute-force count (`count.py --no-zero`), and proved<!--raw-typst  (@prop-oneten)--> using the theorem on big hands |
 | With the four kings as wild cards | 12,362,536 of 7,456,416,121,440 deals stuck, about 1 in 603,146 | proved by hand: a deal with a wild card clears in one group<!--raw-typst  (@prop-wild)--> |
 | Deals stuck with addition and subtraction | 101,040,164,560 of 2,530,881,913,560 | exact over all hand partitions and centers |
-| Of 2,530,869,551,024 solvable deals, how many does each rule lose? | Best hand pair if possible, 1,025,994,696. All hand pairs, 103,393,546,540. All hand pairs then all center matches, 606,004,356,804. | Exact counts with optimal play afterward. Each count includes the preceding losses.<!--raw-typst  See @sec-play.--> |
+| With +, − and ×, how many of the 2,530,869,551,024 solvable deals does each habit lose? | Best hand pair if possible, 1,025,994,696. All hand pairs, 103,393,546,540. All hand pairs then all center matches, 606,004,356,804. | Exact counts with optimal play afterward. Each count includes the preceding losses.<!--raw-typst  See @sec-play.--> |
 | Solvable deals that need brackets | 17,592 with zeros, 0 without | full arithmetic compared with running totals on every deal |
 | Targets 1 to 30: the hand size from which every hand that cannot make t is blocked by a remainder | 7, 8 or 9; 8 for 20 of the targets | verified through 40 cards, with independent base counts and expression certificates through 11<!--raw-typst  (@sec-targets)--> |
 | First target with whole-hand threshold ten | 131 | exhaustive check from target 1 through 131; one nine-card exception |
@@ -72,7 +92,7 @@ All results are exact. A row that names no reading of the rules is for the gener
 - `count.py` and `exact_play.py` independently count stuck deals under the printed rules, with addition, and with full arithmetic. The latter also scores running totals, capped group sizes and three ways of taking pairs on every legal hand and center. It checks the physical deal weights against the deck totals. `simulate.py` preserves five seeded comparisons.
 - `exact_variants.py` counts the hand-size and division rows, checks the congruence shapes against their residue tests, and produces the list of missed hands. `smt/z3_lemmas.py` checks the induction steps for the hand proofs. `smt/z3_programs.py` checks the ten impossible six-card hands.
 - For targets 1–30, `verify_targets.py` independently evaluates the original expression certificates through eleven cards. The C++20 counter in `deck_targets.cpp` reproduces those rows, then checks targets 1–131 through all 40 cards. Every larger hand either inherits a construction or has a modular obstruction.
-- `report.py` writes the computed tables to `results.json`. CI regenerates the base witnesses and new table sections, runs the tests and lemma checks, and rebuilds the print and phone PDFs. The README also gives the commands to generate and verify the original certificates for thirty targets.
+- `report.py` writes the computed tables to `results.json`. CI regenerates the base witnesses and the quick table sections, runs the tests and lemma checks, and rebuilds the print and phone PDFs. The README’s Usage section has the commands that generate and verify the certificates for thirty targets.
 
 <!-- /shared -->
 
@@ -97,7 +117,7 @@ The paper gives the full references.
 
 <!-- shared:open -->
 
-- Can the seven-card base of the big-hands theorem<!--raw-typst  (@thm-big)--> be proved by hand? Find a short reason why seven nonzero cards outside the two families make 10 using all their cards, apart from 1 6 6 7 7 7 7. The induction handles sizes eight through forty from the seven-card base alone.
+- Can the last computer-checked step be proved by hand? Two kinds of hand never make 10: hands of 3s, 6s and 9s, and hands of 4s and 8s with at most one odd card. Any other seven nonzero cards make 10 using every card, apart from 1 6 6 7 7 7 7. We know this only by checking 10,855 hands. A hand argument then covers eight through forty cards.<!--raw-typst  See @thm-big.-->
 
 <!-- /shared -->
 
@@ -112,6 +132,9 @@ python3 erase/count.py          # 12362536 2530881913560 1 in 204,722 (about 35 
 python3 erase/count.py --pairs  # 2430260556960 2530881913560 96.02% (a second)
 python3 erase/count.py --addition   # 1799426861128 2530881913560 71.10% (about 2 min)
 python3 erase/count.py --alone  # 42060 38320568 1 in 911: hands with no center cards (about 10 s)
+python3 erase/printed_match.py  # match results for the printed rules, written to printed_match.json
+python3 erase/printed_check.py  # the same matches with dealt cards, 50,000 of them
+python3 erase/printed_scores.py # mean cards left for three ways of playing
 python3 erase/make_certs.py     # seven-card base and eight-card cross-check
 python3 -O erase/verify_certs.py  # all 32,939 cases certified
 python3 erase/simulate.py       # seeded comparison runs, 30,000 deals each (about 4 min)
@@ -140,8 +163,12 @@ Build the paper with `typst compile --root . --ignore-system-fonts --font-path e
 |---|---|
 | `erase.py` | Solver: target-directed search for an expression, and the hand-clearing search |
 | `count.py` | Brute-force count of stuck deals; also the counts under the printed rules, with addition only, and with no center cards |
+| `printed_match.py`, `printed_match.json` | Two-player matches under the printed rules: exact results, and how many change with the hand-pairs rule |
+| `printed_scores.py`, `printed_check.py` | Mean cards left for each way of playing, and a check with dealt cards |
+| `classroom.md`, `proof-notes.md` | How to play and teach it; why some deals can never clear |
 | `make_certs.py` | Writes the certificates for the theorem on big hands (`certificates.jsonl.gz`, generated locally) |
 | `verify_certs.py` | Independent checker for the certificates |
+| `hand_constructions.py` | A second way to build the seven-card expressions, checked by `verify_certs.py` |
 | `exact_play.py`, `exact_variants.py` | Count legal moves and partitions, division, hand sizes and congruence shapes, with physical deal weights |
 | `deck_study.py`, `deck_targets.cpp` | Verify thresholds through forty cards and compare the base with the published target table |
 | `simulate.py` | Seeded simulations: addition only, + and −, pairs first, small groups, no brackets |
@@ -152,5 +179,5 @@ Build the paper with `typst compile --root . --ignore-system-fonts --font-path e
 | `report.py`, `results.json` | Computed tables used by the paper and README; `results.json` is what `report.py` writes |
 | `docs/` | The sections the README and the paper share, with placeholders for the numbers in `results.json` |
 | `smt/` | z3 checks of the lemmas and of the impossible cases, plus a state-space search |
-| `paper/` | Typst source, print and phone PDFs, and build script |
+| `paper/` | Typst source, print and phone PDFs, and the font for one word |
 | `figures.py`, `figures/` | This README's figure, as SVG; a test checks it is current |
