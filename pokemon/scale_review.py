@@ -468,11 +468,19 @@ def build(base, root, limit=None, *, page_name="index.html"):
         (here / "review_gallery.html")
         .read_text()
         .replace(
+            "__ORDER_TRENDS__",
+            (here / "order_trends.html").read_text() if page_name == "plots.html" else "",
+        )
+        .replace(
             "__STATE__",
             json.dumps(
                 dict(
                     state,
                     streaks=gallery_teams(root) if page_name == "plots.html" else None,
+                    sensitivity=json.loads((here / "results/p83.json").read_bytes()),
+                    policy=json.loads((here / "results/p84.json").read_bytes()),
+                    budget=json.loads((here / "results/p85.json").read_bytes()),
+                    runtime=json.loads((here / "results/p82.json").read_bytes()),
                     previous=earlier,
                     pressure=pressure,
                     readings=p18_phone.readings(out) if page_name == "plots.html" else {},

@@ -167,6 +167,11 @@ frontier-sources folder:
 frontier-island deps out seed="1":
     uv run --locked --group pokemon python -m pokemon.frontier_island --deps "$1" --out "$2" --seed "$3"
 
+# Run the P82 batch worker. Feed newline-delimited Tower requests on stdin.
+[positional-arguments]
+frontier-batch deps:
+    node --max-semi-space-size=32 pokemon/emerald_worker.js "$1/showdown/dist/sim" "$1/pokeemerald"
+
 # Replay the whole P42 panel, updating counters on the registered private gallery.
 [positional-arguments]
 frontier-live deps out:

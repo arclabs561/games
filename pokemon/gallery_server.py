@@ -7,6 +7,8 @@ import json
 import mimetypes
 import re
 import threading
+import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -176,6 +178,104 @@ def census_progress_bytes(store):
         return None
 
 
+def order_trends_bytes(store):
+    """Expose only aggregate counts from complete consecutive order blocks."""
+    path = store / "order-trends.json"
+    try:
+        if path.is_symlink() or path.stat().st_size > 512 * 1024:
+            return None
+        raw = path.read_bytes()
+        if len(raw) > 512 * 1024:
+            return None
+        data = json.loads(raw)
+        if not isinstance(data, dict) or set(data) != {"updated", "blocks", "totals"}:
+            return None
+        if type(data["updated"]) is not int or not 0 <= data["updated"] < 2**40:
+            return None
+        blocks, totals = data["blocks"], data["totals"]
+        if not isinstance(blocks, list) or not 1 <= len(blocks) <= 1465:
+            return None
+        for i, row in enumerate(blocks):
+            n = (i + 1) * 1499784 // 1465 - i * 1499784 // 1465
+            if (
+                not isinstance(row, list)
+                or len(row) != 3
+                or any(type(x) is not int for x in row)
+                or row[0] != n
+                or not 0 <= row[1] <= 6 * n
+                or not 0 <= row[2] <= 3 * n
+            ):
+                return None
+        if (
+            not isinstance(totals, list)
+            or len(totals) != 360
+            or any(type(x) is not int or not 0 <= x <= 10**12 for x in totals)
+        ):
+            return None
+        return json.dumps(data).encode()
+    except (OSError, ValueError):
+        return None
+
+
+class CensusRates:
+    """Sample only the approved counters. Elapsed time includes idle periods."""
+
+    def __init__(self, store):
+        self.store = store
+        self.samples = deque(maxlen=61)
+        self.latest = None
+
+    def tick(self, now):
+        if self.samples and 0 <= now - self.samples[-1][0] < 15:
+            return
+        raw = census_progress_bytes(self.store)
+        data = json.loads(raw) if raw else None
+        if (
+            not data
+            or data["stage"] not in {"screen", "retest", "test"}
+            or not 0 <= now - data["updated"] <= 600
+        ):
+            self.samples.clear()
+            self.latest = None
+            return
+        if self.samples:
+            last, prev = self.samples[-1]
+            if (
+                not 0 < now - last <= 60
+                or any(data[k] != prev[k] for k in ("field", "stage", "total"))
+                or any(data[k] < prev[k] for k in ("done", "games", "updated"))
+            ):
+                self.samples.clear()
+        self.samples.append((now, data))
+        while now - self.samples[0][0] > 900:
+            self.samples.popleft()
+        start, base = self.samples[0]
+        seconds = now - start
+        self.latest = None
+        if seconds >= 180:
+            self.latest = json.dumps(
+                dict(
+                    stage=data["stage"],
+                    field=data["field"],
+                    asof=now,
+                    seconds=seconds,
+                    attempts=data["done"] - base["done"],
+                    games=data["games"] - base["games"],
+                    done=data["done"],
+                )
+            ).encode()
+
+
+class GalleryServer(ThreadingHTTPServer):
+    def __init__(self, address, gallery):
+        self.rates = CensusRates(gallery.base) if gallery.mirror else None
+        super().__init__(address, handler(gallery))
+
+    def service_actions(self):
+        if self.rates is not None:
+            self.rates.tick(int(time.time()))
+
+
 def handler(gallery):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
@@ -199,6 +299,13 @@ def handler(gallery):
             if route == "census-progress.json":
                 progress = census_progress_bytes(gallery.base) if gallery.mirror else None
                 item = ("application/json", progress, None) if progress is not None else None
+            if route == "order-trends.json":
+                trends = order_trends_bytes(gallery.base) if gallery.mirror else None
+                item = ("application/json", trends, None) if trends is not None else None
+            if route == "census-rates.json":
+                rates = getattr(self.server, "rates", None) if gallery.mirror else None
+                latest = rates.latest if rates else None
+                item = ("application/json", latest, None) if latest else None
             if item is None:
                 self.send_error(404)
                 return
@@ -236,8 +343,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=18472)
     parser.add_argument("--mirror", action="store_true")
     args = parser.parse_args()
-    with ThreadingHTTPServer(
-        ("127.0.0.1", args.port), handler(Gallery(args.base, args.mirror))
-    ) as server:
+    with GalleryServer(("127.0.0.1", args.port), Gallery(args.base, args.mirror)) as server:
         print("Serving verified gallery on", server.server_address, flush=True)
         server.serve_forever()

@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[Which Pokémon should go first?](p83.md) measures how often a swap
+changes a streak, how much a player can predict from species alone
+and how to spend three practice attempts. [Worker measurements](p82.md)
+record the separate runtime comparison.
+
 [P81](p81.md) treats the lead and both reserve positions as part of
 the team. It extends P80 from one order per species set to all six.
 The first example compares Metagross, Latios and Ursaring over 256

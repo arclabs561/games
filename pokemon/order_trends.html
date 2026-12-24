@@ -1,0 +1,170 @@
+<style>
+#patterns{font-variant-numeric:tabular-nums}
+#patterns h2{font:750 clamp(21px,4vw,26px)/1.15 system-ui;letter-spacing:-.02em;margin:12px 0 7px;text-wrap:balance}
+#patterns p{max-width:70ch;margin:8px 0}
+#patterns summary{font:650 15px system-ui;color:#a3ecd6;padding:10px 0}
+#patterns details{border-top:1px solid #456480}
+#patterns .context{color:#c3d7e9;font-size:14px}
+#patterns .trial{display:grid;align-items:start;gap:12px}
+#patterns .measure{background:#173858;border-left:3px solid #91e8c4;padding:9px 12px}
+#patterns .rate{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#patterns .rate b{font-size:20px}
+#patterns .rail83{height:8px;background:#385876;margin:2px 0 6px}
+#patterns .rail83 i{display:block;height:100%;background:#91e8c4}
+#patterns .rail83 i.bench{background:#ffe67e}
+#patterns table{font-size:14px;width:100%;border-collapse:collapse}
+#patterns th,#patterns td{padding:5px 2px;text-align:right;border-bottom:1px solid #456480}
+#patterns th:first-child,#patterns td:first-child{text-align:left}
+#patterns .math83{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;background:#102742;padding:10px}
+#patterns svg{display:block;width:100%;max-width:590px;margin:auto}
+#patterns input{width:100%;accent-color:#ffe67e;min-height:30px}
+#patterns .swatch{color:#91e8c4}#patterns .gold{color:#ffe67e}
+@media(min-width:760px){#patterns .trial{grid-template-columns:1fr 1fr;gap:28px}}
+</style>
+<div id="patterns">
+<div class="trial">
+<div>
+<h2>Which swap changes a streak?</h2>
+<p>Keep all three Pokémon, their moves and their items. Switch who starts, or just reverse the two waiting on the bench. How often does the number of wins change?</p>
+<p id="population" class="context"></p>
+<div class="measure">
+<div class="rate">Change the lead <b id="leadRate"></b></div>
+<div class="rail83"><i id="leadBar"></i></div>
+<div class="rate">Swap the reserves <b id="benchRate"></b></div>
+<div class="rail83"><i class="bench" id="benchBar"></i></div>
+<small>Full bar = 100% of swaps. A change can go either way.</small>
+</div>
+<p id="patternVerdict"></p>
+</div>
+<div>
+<h2>Can you pick the better lead in advance?</h2>
+<p id="holdout"></p>
+<table><thead><tr><th>How we chose the lead</th><th>Average wins</th></tr></thead><tbody id="forecasts"></tbody></table>
+<p id="gain83"></p>
+<p class="context">The last row picks a lead after seeing every result. It sets an upper limit for this test. A player entering the Tower cannot see those results.</p>
+</div>
+</div>
+<h2>If you can try three orders, which three?</h2>
+<p id="budget83"></p>
+<table><thead><tr><th>Three attempts per trio</th><th>Missed the best streak</th><th>Wins missed on average</th></tr></thead><tbody id="subsets"></tbody></table>
+<p id="cost83"></p>
+<details>
+<summary>How did we check every choice of three orders?</summary>
+<p>Imagine that only the two orders starting with A clear the first round. Trying each lead guarantees you see A. If you pick three orders at random, four of the twenty choices miss A entirely.</p>
+<p>There is a counterexample. Suppose each lead clears the round in just one of its two orders. The chance of missing all three good orders is then 1 in 8 if you try each lead, versus 1 in 20 if you choose freely.</p>
+<p id="exact83"></p>
+</details>
+<details open>
+<summary>When did a swap make the difference between clearing a round and losing?</summary>
+<p>A team that wins six battles and then loses misses the first round by one win. A new order that wins eight clears it. The same swap makes no difference to a target of ten.</p>
+<p class="context">Each point counts swaps where exactly one order reached the target. All swaps count, even if the team lost early.</p>
+<div><b class="swatch">━ Change lead</b> · <b class="gold">┄ Swap reserves</b></div>
+<div id="thresholdChart"></div>
+<label for="milestone83">Target · <b id="k83"></b> consecutive wins</label>
+<input id="milestone83" type="range" min="1" max="70" value="7">
+<p id="flipReadout"></p><p class="context" id="reachable"></p>
+</details>
+<details>
+<summary>Did the pattern hold against different trainers?</summary>
+<p id="cohorts"></p>
+<p class="context">Each group faced a different trainer sequence. Each line shows the cumulative percentage of swaps that changed streak length, starting with the first group. The order of groups was fixed before the battles.</p>
+<div><b class="swatch">━ Change lead</b> · <b class="gold">┄ Swap reserves</b></div>
+<div id="history83"></div><p id="fixedGap"></p>
+</details>
+<details>
+<summary>How much did order matter for the typical trio?</summary>
+<p id="spread83"></p>
+<table><thead><tr><th>Best minus worst</th><th>Trios</th><th>Share</th></tr></thead><tbody id="spreadTable"></tbody></table>
+<p class="context">These six streaks use one trainer sequence per trio. Once an action changes, later luck may change too. The spread is what happened on that attempt. It cannot tell us how much a better strategy would gain against new trainers.</p>
+</details>
+<details>
+<summary>Check the counts and the math</summary>
+<p>For a trio A, B, C there are six orders. ABC versus BAC swaps the first two slots. ABC versus CBA swaps the first and third. ABC versus ACB keeps A first. Counting each pair once gives three comparisons for each swap.</p>
+<table><thead><tr><th>Slots</th><th>Changed / tried</th><th>Mean |Δ|</th></tr></thead><tbody id="edges83"></tbody></table>
+<p>Mean |Δ| counts the average number of wins gained or lost, ignoring the sign. If two streaks finish at six and eight, only targets seven and eight separate them. Summing all 70 points on a curve as fractions gives that swap’s mean absolute change.</p>
+<p class="math83">|x − y| = Σₖ |1[x ≥ k] − 1[y ≥ k]|</p>
+<p id="variance83"></p>
+<p>For each trio, let y be a streak, m the average of that lead’s two orders and g the average of all six. The two parts add exactly because deviations from m sum to zero for each lead.</p>
+<p class="math83">Σ(y − g)² = Σ(m − g)² + Σ(y − m)²</p>
+<p>All six orders contribute to each sum. We add the sums across trios before taking shares. This gives more weight to large differences. It describes variation on these trainer sequences and cannot isolate the effects of player decisions and luck.</p>
+</details>
+<details>
+<summary>How did the computer learn which Pokémon to send first?</summary>
+<p id="fit83"></p>
+<p>We gave each species credit for how far its streak as lead rose above or fell below the average for its own trio. We averaged over both orders of the reserves. A Pokémon that happened to have strong teammates got no automatic credit for the whole team’s record.</p>
+<p class="math83">Lead score = mean over training trios of<br>(mean wins leading − mean wins in all six orders)</p>
+<p>For each new trio the program chose the species with the highest score. Equal scores split the choice. The random baseline averages all six orders exactly. Neither choice uses information about the next trainer.</p>
+<p id="limits83"></p>
+</details>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const el=id=>document.getElementById(id),text=(id,x)=>el(id).textContent=x;
+ const fmt=n=>n.toLocaleString('en-US'),pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—';
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ const row=(id,values)=>{const tr=document.createElement('tr');for(const v of values){const node=document.createElement('td');node.textContent=v;tr.append(node)}el(id).append(tr)};
+ const {sensitivity,policy,budget}=JSON.parse(el('state').textContent);
+ const p=policy.primary;
+ text('budget83','We went back to the first '+fmt(budget.trios)+' trios. Imagine testing only three of the six orders on the same trainers. How often would all three fall short of the best streak we actually saw?');
+ for(const [label,option] of [['Any three at random',budget.random],['One per lead',budget.leads]])row('subsets',[label,pct(option.counts.miss,option.total),option.shortfall.toFixed(3)]);
+ text('cost83','Trying each lead left fewer wins on the table in '+budget.improved+' of '+budget.gains.length+' groups. This measures what a cheaper screen would have missed on those trainers. It cannot tell you which order to take into a new battle.');
+ text('exact83','For each trio we checked all '+budget.random.subsets+' ways to choose three orders and all '+budget.leads.subsets+' ways to try each lead once. Matching the best score counts even when several orders tied. This follow-up was prompted by the first results. The full experiment still tests all six orders.');
+ const margin=policy.hindsight_mean-policy.baseline_mean;
+
+ text('holdout','We used earlier teams to learn which species to send out first. Then we tried the rule on '+fmt(policy.test_trios)+' different trios against '+policy.test_blocks+' new sequences of trainers.');
+ for(const [name,value] of [['Random order',policy.baseline_mean],['Pick by species',policy.selected_mean],['Best lead in hindsight',policy.hindsight_mean]])row('forecasts',[name,value.toFixed(3)]);
+ text('gain83','Choosing by species '+(p.mean<0?'cost ':'added ')+Math.abs(p.mean).toFixed(3)+' wins per attempt on average. It helped in '+policy.improved_blocks+' of '+policy.test_blocks+' groups. The 95% interval for the change was '+p.interval.map(v=>v.toFixed(3)).join(' to ')+' wins.'+(margin>0?' That is '+pct(p.mean,margin)+' of the possible gain with hindsight.':''));
+ text('fit83','We divided '+policy.training_blocks+' groups of teams among '+policy.rule_gains.length+' separate copies of the rule. Each copy learned from different teams. All faced the same test groups. This fixed comparison stays separate from the growing sample above.');
+ text('limits83','Across the five rules, the gains ranged from '+Math.min(...policy.rule_gains).toFixed(3)+' to '+Math.max(...policy.rule_gains).toFixed(3)+' wins. The chance of clearing seven battles changed by '+(100*policy.seven_gain).toFixed(2)+' percentage points. The interval resamples rules and whole groups of trainers, keeping the paired scores together. There are only '+policy.test_blocks+' test groups. This measures a rule for choosing leads with the same battle program and fixed builds.');
+ const f=sensitivity.summary;
+ text('fixedGap','In the first '+sensitivity.blocks.length+' groups ('+fmt(f.trios)+' trios), the lead change rate minus the reserve change rate was '+f.gap.toFixed(2)+' percentage points. The 95% interval was '+f.interval.map(x=>x.toFixed(2)).join(' to ')+'. We resampled whole groups 10,000 times because trios in one group share opponents. This interval applies only to that fixed sample.');
+ function plot(id,a,b,label,cursor){
+  const w=el(id).clientWidth<400?325:500,h=161,left=38,right=w-15,top=10,bottom=119;
+  const high=Math.max(10,Math.ceil(10*Math.max(...a,...b))*10);
+  const x=i=>left+(right-left)*i/Math.max(1,a.length-1),y=v=>bottom-(bottom-top)*v*100/high;
+  let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'"><g font-size="12" fill="currentColor" font-family="system-ui">';
+  for(const tick of [0,high/2,high]){const v=y(tick/100);svg+='<path stroke="#56728c" d="M'+left+' '+v+' H'+right+'"/><text x="'+(left-4)+'" text-anchor="end" y="'+(v+4)+'">'+tick+'%</text>'}
+  for(const k of (cursor?[1,7,14,21,28,35,49,70]:[1,Math.ceil(a.length/2),a.length]))svg+='<text text-anchor="middle" x="'+x(k-1)+'" y="135">'+k+'</text>';
+  for(const [i,v] of [a,b].entries())svg+='<polyline fill="none" stroke="'+(i?'#ffe67e':'#91e8c4')+'" stroke-width="2.6" '+(i?'stroke-dasharray="5 3"':'')+' points="'+v.map((t,j)=>x(j)+','+y(t)).join(' ')+'"/>';
+  if(cursor)svg+='<path stroke="#fff" stroke-width="1.2" d="M'+x(cursor-1)+' '+top+' V'+bottom+'"/>';
+  el(id).innerHTML=svg+'<text text-anchor="middle" x="'+((right+left)/2)+'" y="156">'+label+'</text></g></svg>';
+ }
+ let current;
+ function draw(data){
+  current=data;
+  const t=data.totals,points=data.blocks,n=sum(points.map(r=>r[0])),a=sum(points.map(r=>r[1])),b=sum(points.map(r=>r[2]));
+  const span=t.slice(0,71),lf=t.slice(71,141),le=t.slice(141,211),rf=t.slice(211,281),re=t.slice(281,351);
+  const [la,ra,any,between,within,x1,x2,m1,m2]=t.slice(351);
+  text('population',fmt(n)+' trios · '+fmt(n*6)+' orders · '+points.length+' trainer sequences. '+(data.updated?'Updated '+new Date(data.updated*1000).toLocaleTimeString()+'.':'Fixed sample.')+' Each trio faced one sequence in all six orders. Only complete groups count.');
+  text('leadRate',pct(a,n*6));text('benchRate',pct(b,n*3));
+  el('leadBar').style.width=pct(a,n*6);el('benchBar').style.width=pct(b,n*3);
+  text('patternVerdict','Changing the lead moved the streak by '+(la/(6*n)).toFixed(2)+' wins on average in either direction. Swapping the reserves moved it by '+(ra/(3*n)).toFixed(3)+' wins.');
+  let total=0,l=0,r=0;const lead=[],reserve=[];
+  for(const [size,v,u] of points){total+=size;l+=v;r+=u;lead.push(l/(6*total));reserve.push(r/(3*total))}
+  text('cohorts','Changing the lead affected more streaks in '+points.filter(([,v,u])=>v>2*u).length+' of '+points.length+' groups. A reserve swap affected at least one streak in '+fmt(any)+' trios ('+pct(any,n)+').');
+  plot('history83',lead,reserve,'Trainer groups included');
+  el('edges83').replaceChildren();
+  for(const [name,x,m] of [['1 ↔ 2',x1,m1],['1 ↔ 3',x2,m2],['2 ↔ 3',b,ra]])row('edges83',[name,fmt(x)+' / '+fmt(3*n),(m/(3*n)).toFixed(3)]);
+  text('variance83',between+within?'Differences between leads account for '+pct(between,between+within)+' of the variation in streak length within trios. The remaining '+pct(within,between+within)+' comes from the two ways of ordering the reserves behind each lead.':'Every order gave the same streak for each trio.');
+  text('spread83','For '+pct(sum(span.slice(7)),n)+' of trios, the best and worst orders finished at least seven wins apart. All six scores matched for '+pct(span[0],n)+'.');
+  el('spreadTable').replaceChildren();
+  for(const [lo,hi] of [[0,0],[1,2],[3,6],[7,13],[14,70]]){const v=sum(span.slice(lo,hi+1));row('spreadTable',[lo===hi?'0 wins':lo+'–'+hi+' wins',fmt(v),pct(v,n)])}
+  function milestone(){
+   const k=+el('milestone83').value,i=k-1;
+   text('k83',k);plot('thresholdChart',lf.map(v=>v/(6*n)),rf.map(v=>v/(3*n)),'Wins needed',k);
+   const rate=(v,d)=>v&&v/d<.0001?'<0.01%':pct(v,d);
+   text('flipReadout','At '+k+' wins, a new lead changed success into failure or vice versa in '+fmt(lf[i])+' of '+fmt(n*6)+' swaps ('+rate(lf[i],6*n)+'). Reversing the reserves did so in '+fmt(rf[i])+' of '+fmt(n*3)+' ('+rate(rf[i],3*n)+').');
+   text('reachable',le[i]?fmt(le[i])+' lead comparisons reached this target in at least one order. Among those, '+pct(lf[i],le[i])+' reached it in just one order. Rare targets leave few comparisons.':'Neither order reached this target in any lead comparison. Zero differences here cannot establish that order is unimportant.');
+  }
+  el('milestone83').oninput=milestone;milestone();
+ }
+ draw(sensitivity.trend);
+ async function refresh(){
+  if(document.hidden||location.protocol==='file:')return;
+  try{const r=await fetch('order-trends.json',{cache:'no-store'});if(!r.ok)return;
+   const d=await r.json();if(d.blocks.length>=current.blocks.length&&d.updated>current.updated)draw(d);
+  }catch{}
+ }
+ refresh();setInterval(refresh,30000);
+});
+</script>

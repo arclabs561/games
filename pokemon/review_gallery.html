@@ -62,14 +62,21 @@ header h1{font:800 clamp(23px,4vw,32px)/1.14 system-ui;margin-top:4px}
 #orderRows p{padding:5px 0;border-bottom:1px solid #456479;font-size:14px}
 #orderTest{margin-bottom:15px;border-bottom:1px solid #5e7ead;padding-bottom:12px}
 </style></head><body>
-<header><div><small>POKÉMON EMERALD · BATTLE TOWER</small><h1>Which three Pokémon would you bring?</h1></div></header>
+<header><div><small>POKÉMON EMERALD · BATTLE TOWER</small><h1>How much does your lead matter?</h1></div></header>
 <main>
 <details id="census" hidden><summary id="censusTitle"></summary>
-<p id="censusStep"></p><progress id="progress"></progress>
+<p id="censusStep"></p><progress id="progress" aria-label="New attempts completed in this stage"></progress>
+<p id="speed" aria-live="polite"></p>
+<p id="estimate"></p>
+<details id="runtime" hidden><summary>How fast was the simulator in a separate test?</summary>
+<p id="memory"></p><div id="rates"></div>
+<p>Each row averages all timed battles with one active worker. Each setting used the same teams and trainer sequences. Warmup battles are excluded. The live run above uses the original settings.</p>
+</details>
 <p>We count all six orders of each set of three species. Each Pokémon keeps its moves, stats and item when it changes slots. The total includes the original order tested earlier. A bad opening matchup can eliminate a strong team.</p>
 <p>The eight strongest species combinations in each group advance. We try all six orders again on 16 fresh attempts, then test all six orders of each finalist and the earlier winner on 1,024 new attempts.</p>
 <small id="censusTime"></small></details>
-<div id="orderTest" hidden>
+__ORDER_TRENDS__
+<details id="orderTest" hidden><summary>Worked example · try all six orders of one trio</summary>
 <h2>Who should go first?</h2>
 <p id="orderSetup"></p>
 <div class="trio" id="orderSprites"></div>
@@ -79,7 +86,7 @@ header h1{font:800 clamp(23px,4vw,32px)/1.14 system-ui;margin-top:4px}
 <p id="swapAnswer"></p><div id="orderRows"></div>
 <p>Each row uses the same trainer sequences. A forced switch or a tie between replacements can make reserve order matter. We check every order separately.</p>
 </details>
-</div>
+</details>
 <div id="matchup" hidden><h2>Which lineups reached your goal?</h2>
 <p>How often can you beat Anabel? You need 35 wins in a row for Silver and 70 for Gold. Pick a goal to see which teams got there.</p>
 <p id="field"></p><p id="confirm" class="reading" hidden></p>
@@ -215,6 +222,38 @@ const groups=[
 ['H7','Did width help six-on-six?','history/singles.png','Relabel','Study 7','This compares search methods within six-on-six. The width contrast has a broad paired interval.','It cannot measure transfer between formats. The panels differ. A pictured Wurmple may have contributed nothing. Test its replacement directly.']
 ]]];
 const get=id=>document.getElementById(id), make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
+if(s.runtime){
+ const {records,summary,flags,width}=s.runtime;
+ get('runtime').hidden=false;
+ const faster=summary.speedup>=1;
+ const change=(Math.abs(summary.speedup-1)*100).toFixed(1);
+ get('memory').textContent='We changed how much space Node can use for short-lived objects. The larger setting ran '+change+'% '+(faster?'faster':'slower')+' across '+records.length+' paired batches. All '+(records.length*width).toLocaleString()+' streaks matched. Peak worker memory changed from '+Math.round(summary.peak_mib.default)+' to '+Math.round(summary.peak_mib.larger)+' MiB.';
+ const maximum=Math.max(...Object.values(summary.games_per_second));
+ for(const [name,rate] of Object.entries(summary.games_per_second)){
+  const label=name==='default'?'Default':flags[name][0].split('=').at(-1)+' MiB per semi-space';
+  const bar=make('div');bar.style.cssText='height:8px;margin:3px 0 7px;background:#91e8c4;width:'+100*rate/maximum+'%';
+  get('rates').append(make('span',label+' · '+rate.toFixed(1)+' battles/s'),bar);
+ }
+}
+async function showSpeed(c,age){
+ const rate=get('speed'), estimate=get('estimate');
+ rate.textContent='';estimate.textContent='';
+ if(!['screen','test','retest'].includes(c.stage)||age>600)return;
+ rate.textContent='Waiting for at least three minutes of progress in this stage.';
+ try{
+  const res=await fetch('census-rates.json',{cache:'no-store'});
+  if(!res.ok)return;
+  const r=await res.json();
+  if(r.stage!==c.stage||r.field!==c.field||r.done>c.done||Date.now()/1000-r.asof>90)return;
+  const minutes=Math.round(r.seconds/60);
+  rate.textContent='Last '+minutes+' minutes · '+Math.round(r.games/r.seconds).toLocaleString()+' battles per second · '+Math.round(r.attempts*60/r.seconds).toLocaleString()+' new attempts per minute.';
+  if(!r.attempts){
+   estimate.textContent='No new checkpoints in this window. A time estimate needs another completed batch.';return;
+  }
+  const hours=(c.total-c.done)*r.seconds/r.attempts/3600;
+  if(hours>0)estimate.textContent='At this pace, about '+(hours>=1?hours.toFixed(1)+' hours':Math.ceil(hours*60)+' minutes')+' remain in this stage alone. Checkpoints arrive in batches, so the estimate can move.';
+ }catch{rate.textContent='Recent speed unavailable.'}
+}
 async function refreshCensus(){
  if(location.protocol==='file:'||document.hidden)return;
  try{
@@ -227,7 +266,7 @@ async function refreshCensus(){
   get('progress').max=c.total;get('progress').value=c.done;
   get('censusStep').textContent=(c.stage==='queued'?'The field is ready. Waiting for another local study to finish. ':status+' · '+fmt(c.done)+' of '+fmt(c.total)+' attempts in this stage. ')+fmt(c.games)+' new battles recorded.';
   get('censusTime').textContent='Updated '+new Date(c.updated*1000).toLocaleString();
-  get('census').hidden=false;
+  get('census').hidden=false;await showSpeed(c,age);
  }catch{get('census').hidden=true}
 }
 if(s.final){refreshCensus();setInterval(refreshCensus,20000)}
