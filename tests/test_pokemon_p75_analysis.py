@@ -6,7 +6,7 @@ from pokemon.p75_analysis import shortlist, summarize
 
 
 def test_shortlist_ties_favor_earlier_draw_within_each_group():
-    screen = [dict(names=[f"a{i}", "B", "C"], score=7) for i in range(20000)]
+    screen: list[dict] = [dict(names=[f"a{i}", "B", "C"], score=7) for i in range(20000)]
     for start in range(0, 20000, 4000):
         for j in range(start, start + 120):
             screen[j]["retest"] = [10] * 5
