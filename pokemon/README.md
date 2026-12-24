@@ -301,6 +301,8 @@ To shortlist trios, [add up scores for their members](results/p90.md). That
 set won 6.41 more battles per attempt than one chosen by each trio's own
 streaks. The best teams still [lose one battle in four](results/p91.md) late
 in a run, and [planning the first turn](results/p92.md) showed no clear gain.
+A search that [copies good members](results/p93.md) beat one that mates
+winning teams by 3.42 wins, each with 600 attempts.
 
 ### Can a battle log tell us which player rule to change?
 
