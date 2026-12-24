@@ -19,7 +19,17 @@ from pokemon.tournament_opponents import native, reader
 HERE = Path(__file__).parent
 ENTRIES = HERE / "tournaments/entries"
 # "~20" replaces 20% of a player's commands with random legal ones.
-PLAYERS = ("estimate", "estimate~20", "gen3", "plan", "plan~20", "search")
+# Kakuna is a trained model in its own environment; see results/player-research.md.
+PLAYERS = (
+    "estimate",
+    "estimate~20",
+    "gen3",
+    "plan",
+    "plan~20",
+    "search",
+    "kakuna",
+    "kakuna-top",
+)
 
 
 class Worker:

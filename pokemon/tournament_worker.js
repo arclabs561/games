@@ -8,6 +8,9 @@ const PLAYERS = {
   plan: () => require("./plan_player").choose,
   search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
   estimate: () => require("./generation_policy").choose,
+  // Kakuna draws from its own probabilities, as its authors run it. "kakuna-top" takes the likeliest.
+  kakuna: q => require("./outside_player").player({seed: q.aiSeed}),
+  "kakuna-top": q => require("./outside_player").player({seed: q.aiSeed, sample: false}),
   gen3: () => side => require("./emerald_player").choose(side, {remember: true, dynamicMoves: true, buildAware: true}),
 };
 // "plan~20" is the plan player with 20% of its commands replaced by a random legal one.

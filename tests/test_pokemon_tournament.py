@@ -2,6 +2,7 @@ import copy
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -209,7 +210,9 @@ def test_players_remember_exactly_what_was_announced(worker):
     team, heard = entry("emerald-core", spec), dict(items=0, abilities=0)
     for k in range(12):
         rival = worker.ask(job="generated", rules=rules, banned=banned, seed=[k, 5, 6, 7], level=50)
-        out = worker.ask(job="told", rules=rules, team=team, rival=rival, seed=[k, 1, 1, 1], turns=30)
+        out = worker.ask(
+            job="told", rules=rules, team=team, rival=rival, seed=[k, 1, 1, 1], turns=30
+        )
         truth = {m["name"]: m for m in out["truth"]}
         # Trace, Skill Swap, Transform and item theft can rightly change these.
         odd = {"trace", "synchronize", "colorchange"}
@@ -220,3 +223,34 @@ def test_players_remember_exactly_what_was_announced(worker):
         heard["items"] += len(out["items"])
         heard["abilities"] += len(out["abilities"])
     assert heard["items"] > 5 and heard["abilities"] > 0
+
+
+def test_outside_player_hears_only_its_own_side():
+    log = [
+        "|debug|secret roll",
+        "|split|p1",
+        "|switch|p1a: Mew|Mew, L50|175/175",
+        "|switch|p1a: Mew|Mew, L50|100/100",
+        "|split|p2",
+        "|switch|p2a: Ditto|Ditto, L50|122/123 par",
+        "|switch|p2a: Ditto|Ditto, L50|122/123 par",
+        "|move|p2a: Ditto|Transform|p1a: Mew",
+        "|split|p2",
+        "|-damage|p2a: Ditto|0 fnt",
+        "|-damage|p2a: Ditto|0 fnt",
+    ]
+    code = (
+        "const {heard} = require(process.argv[1]);"
+        "console.log(JSON.stringify(heard(JSON.parse(process.argv[2]), 'p1')))"
+    )
+    script = Path(__file__).parents[1] / "pokemon/outside_player.js"
+    out = subprocess.run(
+        ["node", "-e", code, str(script), json.dumps(log)], capture_output=True, check=True
+    )
+    assert json.loads(out.stdout) == [
+        "|switch|p1a: Mew|Mew, L50|175/175",
+        # One point short of full health still reads 99%, as on Pokemon Showdown.
+        "|switch|p2a: Ditto|Ditto, L50|99/100 par",
+        "|move|p2a: Ditto|Transform|p1a: Mew",
+        "|-damage|p2a: Ditto|0 fnt",
+    ]
