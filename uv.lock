@@ -1372,6 +1372,7 @@ pokemon = [
     { name = "scikit-learn" },
     { name = "scipy" },
     { name = "seaborn" },
+    { name = "typst" },
 ]
 tenzi = [
     { name = "matplotlib" },
@@ -1482,6 +1483,7 @@ pokemon = [
     { name = "scikit-learn", specifier = ">=1.9" },
     { name = "scipy", specifier = ">=1.18" },
     { name = "seaborn", specifier = ">=0.13.2" },
+    { name = "typst", specifier = "==0.15.2" },
 ]
 tenzi = [
     { name = "matplotlib", specifier = ">=3.11" },

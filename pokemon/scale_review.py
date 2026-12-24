@@ -10,7 +10,7 @@ from pathlib import Path
 import matplotlib.style
 from matplotlib.ticker import MaxNLocator
 
-from pokemon import p18_phone, scale_radar, selection_readings
+from pokemon import figure_book, p18_phone, scale_radar, selection_readings
 from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, Screen
 from pokemon.overnight import Box
 from pokemon.race_snapshot import draw
@@ -508,14 +508,17 @@ def build(base, root, limit=None, *, page_name="index.html", archive=None):
     publish(out / "pressure.json", json.dumps(pressure, indent=2) + "\n")
     readings = p18_phone.readings(out) if page_name == "plots.html" else {}
     guides = json.loads((here / "plot_keys.json").read_bytes())
+    plates = {}
     if archive is not None:
-        readings.update(archive(rows))
+        additional, plates = archive(rows)
+        readings.update(additional)
         verify(
             set(readings) == set(guides) and all(readings.values()), "Every plot needs a reading"
         )
     page = (
         (here / "review_gallery.html")
         .read_text()
+        .replace("__FIGURE_NAV__", figure_book.navigation() if plates else "")
         .replace(
             "__ORDER_TRENDS__",
             (here / "lead_advice.html").read_text() + (here / "order_trends.html").read_text()
@@ -537,6 +540,7 @@ def build(base, root, limit=None, *, page_name="index.html", archive=None):
                     previous=earlier,
                     pressure=pressure,
                     readings=readings,
+                    plates=plates,
                     guides=guides,
                     final=page_name == "plots.html",
                 )

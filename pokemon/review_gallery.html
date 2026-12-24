@@ -140,6 +140,7 @@ __ORDER_TRENDS__
 </nav>
 </details>
 <h2 id="figures">What did the team-building experiments find?</h2>
+__FIGURE_NAV__
 <details class="archive-group"><summary>Case studies with preselected Pokémon</summary>
 <p>These studies answer questions about particular teams. Their fixed species restrict the comparisons.</p>
 <p><a href="national.html">Who joins Dragonite and Tyranitar?</a> Study 16 keeps those two species and compares the third slot at levels 60 and 100.</p>
@@ -187,8 +188,8 @@ if(s.final)document.getElementById('seedCount').textContent='All 20 runs finishe
 const groups=[
 ['training','Moves, training and the player',[
 ['M1','Can a better moveset rescue this lead?','p14.png','Fixed P14 pilot','Try changing the attacks before replacing a Pokémon. Each pair below keeps the same teammates, held items, stats and player.','Each change replaces a complete set of moves. It cannot tell us the value of any one move. The simulated trainer sometimes penalized stat reductions that could have worked.'],
-['T1','Where did the team chosen by the extra rules spend its training points?','radar-0-'+s.step+'.png','Final practice round','Match the attacks to the stats they use. In Emerald, attack type determines whether Attack or Special Attack matters.','A long spoke can represent a stat that none of the four moves uses. Ability, item and battle effects are absent.','radar.html','Compare any two builds'],
-['T2','How did the basic rules train their winning trio?','radar-1-'+s.step+'.png','Final practice round','An effort value (EV) is a training point. A stat omitted from the list received zero. Compare these choices with the extra rules in T1.','A larger polygon need not mean a stronger Pokémon. Changing the order of the axes can change its area.','radar.html','Open the radar comparator'],
+['T1','Where did the team chosen by the extra rules spend its training points?','radar-0-'+s.step+'.png','Final practice round','Match the attacks to the stats they use. In Emerald, attack type determines whether Attack or Special Attack matters.','A high stat may be useless to the four moves this Pokémon knows. The table excludes ability, item and battle effects.','radar.html','Compare any two builds'],
+['T2','How did the basic rules train their winning trio?','radar-1-'+s.step+'.png','Final practice round','An effort value (EV) is a training point. A stat omitted from the list received zero. Compare these choices with the extra rules in T1.','Gain measures the stat points bought with training. A larger increase does not guarantee a longer streak.','radar.html','Open the radar comparator'],
 ['T3','Which Pokémon might benefit from more Speed?','speed-'+s.step+'.png','Emerald · level 50','A tie is a place to check whether an extra stat point could buy the first attack. The opponents here are catalog entries, each counted once.','A real trainer can be more likely to bring some sets than others. Priority moves, weather, paralysis and Quick Claw can also change who attacks first.','radar.json','View the numerical inputs'],
 ['T4','Did the player make the team look good?','policy.png','Runs 1–5','To isolate the program that chooses moves, compare several programs with exactly the same Pokémon, order and opponents. How often could we make the full comparison?','Giving a team a different player after selection cannot show which teams that player would have found.']
 ]],
@@ -201,8 +202,8 @@ const groups=[
 ['S9','Did a preferred second parent help?','mating-'+s.step+'.png','Completed runs','Start with one team and replace the same slot twice. One replacement comes from the preferred donor and one from a random alternative. Compare wins on the same 15 opponents.','Only eligible new pairs enter the comparison. Different rules had different donors available. This comparison cannot rank the final teams.','variety.json','Inspect paired counts'],
 ['S5','Which teammates kept appearing with the most common lead?','branches-'+s.step+'.png','Cumulative','Follow the most frequent choice at each slot. The first count includes every winner. Each later count keeps only teams with the preceding names in the same order.','This path need not be the most common complete trio. A team that kept winning appears repeatedly.','winners.html','Explore every branch'],
 ['S6','Did the most frequent winner also win at the highest rate?','leads-'+s.step+'.png','Cumulative','For each lead setup, count how often its team finished first among 64 entrants. Compare that count with how often the setup entered.','A commonly tried setup has more chances to win. This is a rate of finishing first in practice, not a battle win rate.','choices.html','Lock a species or a build'],
-['S3','What did the final practice winner actually use?',s.card,'Snapshot','Read the moves and item beside each Pokémon. Then compare the two programs and their scores in the same round.','The card shows only the extra-rule winner. Its HP bars show starting health. They say nothing about how much health remained.','winners.html','Browse all selection winners'],
-['S4','Could the 100-turn limit change who advanced?','history/emerald-audit.png','First 1,400 pairs','An unfinished battle earned zero wins. The disproportionate number of timeouts against just two opponents makes the cutoff consequential.','We do not know who would have won the unfinished battles. A slowdown coinciding with longer games does not establish its cause.']
+['S3','What did the final practice winner actually use?',s.card,'Snapshot','Read the moves and item beside each Pokémon. Then compare the two programs and their scores in the same round.','The original card shows only the extra-rule winner. Its HP bars show starting health. They say nothing about how much health remained.','winners.html','Browse all selection winners'],
+['S4','Could the 100-turn limit change who advanced?','history/emerald-audit.png','First 1,400 pairs','An unfinished battle earned zero wins. We asked whether crediting unfinished games as wins could change who passed a cut.','We do not know who would have won the unfinished battles. A slowdown coinciding with longer games does not establish its cause.']
 ]],
 ['neighborhoods','Substitutions',[
 ['N1','Did we try new teammates as thoroughly as new setups?','radius.png','Runs 1–3','Keep Metagross. Try one change to its most common setup or replace one teammate from its most common pair of teammates. The two starting points can come from different teams.','A single appearance counts as tried. The number of edits tells us little about how much a battle would change.','neighbors.html','Explore all 209 species'],
@@ -422,8 +423,11 @@ function preview(){get("reviewed").textContent=notes();if(!storage)get('feedback
 for(const [id,name,plots] of groups){
 const section=make("details");section.className="archive-group";section.id=id;section.append(make("summary",name+" · "+plots.length+(plots.length===1?" plot":" plots")));const grid=make("div");grid.className="grid";section.append(grid);
 for(const [key,title,src,scope,meaning,limit,link,action] of plots){
- get('jump').add(new Option(key+' · '+title,key));
- const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;row.append(ref);a.append(row,make('h3',title));
+ const plate=s.plates?.[key];
+ const question=plate?.title||title;
+ get('jump').add(new Option(key+' · '+question,key));
+ const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;row.append(ref);a.append(row,make('h3',question));
+ if(plate)a.insertAdjacentHTML('beforeend',plate.html);
  const fig=make("div");fig.className="figure";
  const zoom=make("button","Zoom & pan"),full=make("a","Open PNG ↗"),pane=make("div"),im=make("img");
  full.href=src;full.target="_blank";full.rel="noopener";im.alt=title;im.loading="lazy";
@@ -434,15 +438,18 @@ for(const [key,title,src,scope,meaning,limit,link,action] of plots){
  im.src=src+'?step='+s.step;pane.append(im);fig.append(zoom,full,pane);const readings=s.readings?.[key];
  const body=make("div");body.className="evidence";
  const context=s.guides[key];
- a.append(make("p",meaning));
- const sample=make("p",context.sample);sample.className="sample";a.append(sample);
+ const evidence=make("details");evidence.className="interpret";
+ evidence.append(make("summary","Study design and supporting counts"));
+ const target=plate?evidence:a;
+ target.append(make("p",meaning));
+ const sample=make("p",context.sample);sample.className="sample";if(!plate)target.append(sample);
  if(readings){for(const [heading,...points] of readings){
   const block=make("div");block.append(make("strong",heading));
   for(const line of points)block.append(make("div",line));
   body.append(block)
  }}
- a.append(body);
- const caveat=make("p",limit);caveat.className="limit";a.append(caveat);
+ target.append(body);
+ const caveat=make("p",limit);caveat.className="limit";target.append(caveat);
  const illustration=make("details"),legend=make("dl");legend.className="guide";
  for(const [field,label] of [["axes","Axes and units"],["marks","How to read the marks"],["method","How we counted"]]){
   legend.append(make("dt",label),make("dd",context[field]))
@@ -451,8 +458,9 @@ for(const [key,title,src,scope,meaning,limit,link,action] of plots){
   legend.append(make("dt","Which rules?"),make("dd","Basic (control) and extra (enhanced) both copy successful teams and edit them. The extra rules also favor certain pairings, bring back past winners and retire older teams. One generation is one round of choosing teams. The champion is the practice winner of that round."));
  }
  im.alt=title+' '+context.axes;
- illustration.append(make("summary","View plot, axes and method"),fig,legend);
- a.append(illustration);
+ illustration.append(make("summary",plate?"Original figure and its reading key":"View plot, axes and method"),fig,legend);
+ target.append(illustration);
+ if(plate)a.append(evidence);
  if(link){const l=make('a',action+' ↗');l.href=link;a.append(l)}
  const details=make('details'),summary=make('summary','Review '+key),input=make('textarea');input.placeholder='Keep, change or remove? What decision should this support?';input.setAttribute("aria-label","Review "+key);input.value=drafts[key]?.text||'';
  input.oninput=()=>{drafts[key]={text:input.value,step:s.step};try{localStorage.setItem('towerPlotNotes',JSON.stringify(drafts))}catch{storage=false}preview()};

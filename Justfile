@@ -149,8 +149,12 @@ frontier-check deps:
 
 # Render the portable study pages and link them to the game papers.
 [positional-arguments]
-frontier-site deps: paper-site
-    uv run --locked --group pokemon python -m pokemon.scale_publish dist --portable --root "$1/pokeemerald"
+frontier-site deps: (frontier-editions deps)
+
+# Rebuild all Pokémon editions and recorded plots; omit folder for the portable site.
+[positional-arguments]
+frontier-editions deps folder="":
+    uv run --locked --group pokemon --group tools python -m pokemon.edition_build "$1" "$2"
 
 # List archived checks, or require the named checks to execute without skips.
 [positional-arguments]

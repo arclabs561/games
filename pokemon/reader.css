@@ -190,3 +190,27 @@ html body main[data-study=index] :is(table,math,pre){max-width:100%}
 #plots .guide{font:.94rem/1.5 var(--ui)}
 #plots .guide dt{color:var(--link)!important}
 #plots article .figure{position:static}
+
+/* The chart is drawn at the width of the text in the phone paper. */
+main[data-study=plots] .plate {max-width:27rem;margin:1rem auto .55rem;
+  border-top:1px solid var(--text);padding:.8rem 0 0}
+main[data-study=plots] .plate img {display:block;width:100%;height:auto;max-width:none;
+  background:transparent!important;image-rendering:auto!important}
+main[data-study=plots] .plate figcaption {border-top:1px solid var(--text);margin-top:.55rem;
+  font:1.03rem/1.4 var(--book);padding:.65rem 0 .15rem;color:var(--text)!important}
+@media screen and (prefers-color-scheme:dark){
+  main[data-study=plots] .plate img {filter:invert(1) hue-rotate(180deg)}
+}
+#plots article .plate+.sample,.pilot .sample {max-width:27rem;margin:.4rem auto .75rem;
+  color:var(--secondary)!important;font:.91rem/1.4 var(--book)}
+html body main .figure-editions{display:flex;flex-wrap:wrap;gap:.45rem 1rem;
+  font:.94rem/1.45 var(--ui);border-bottom:1px solid var(--rule)}
+html body main .figure-editions a{padding:.5rem 0}
+#plots article>details,main .pilot>details{margin:0;padding:0;border:0;border-top:1px solid var(--rule)}
+#plots article>details>summary,main .pilot>details>summary {padding:.63rem 0;font:500 .94rem/1.45 var(--ui)}
+main .figure-values p{font:1rem/1.4 var(--book);margin:.4rem 0}
+main article.pilot{border-top:1px solid var(--rule);padding:.5rem 0 1rem}
+#plots article .interpret .evidence>div{padding:.6rem 0}
+#plots .interpret .evidence strong{display:block}
+#plots .archive-group article:target{outline:0}
+#plots .archive-group article:target .id{color:var(--link)!important}

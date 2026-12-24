@@ -71,6 +71,21 @@ SECTIONS = (
         ),
     ),
 )
+# Experiments inherit a paper section from their directory group. Adding a study
+# to SECTIONS updates both directions without changing the manuscript.
+SECTION_TOPICS = {
+    "Start with a battle": "The 35th trainer",
+    "Choose a team": "Should your fastest Pokémon go first?",
+    "Test changes to a team": "What to take to a team builder",
+    "Build stronger teams": "Can one replacement beat a fresh draw?",
+    "Change the player or the opponent": "Whole battles are a different experiment",
+}
+
+
+def topic_anchor(title):
+    return title.lower().replace(" ", "-")
+
+
 CHAPTERS = {
     "Two types change the problem": ("moves", "Look up the attacks one Pokémon can actually learn"),
     "Whole battles are a different experiment": (
@@ -149,13 +164,21 @@ def contents(available):
         '<h1>Battle studies</h1><p class="subtitle">Pokémon</p>',
         "<p>Choose a question. For a Tower streak, one loss ends the attempt. In an individual battle test, a loss costs only that game. A team can lead one ranking and lose the other.</p>",
     ]
+    if "plots" in available:
+        parts.append(
+            '<p class="reader-related">'
+            + link("plots.html#figures", "Browse the figures and download the PDF editions →")
+            + "</p>"
+        )
     for title, entries in SECTIONS:
         items = []
         for slug, label in entries:
             if slug in available:
                 items.append(f"<li>{link(path(slug), label)}</li>")
         if items:
-            parts.append(f'<h2>{title}</h2><ol class="study-list">{"".join(items)}</ol>')
+            parts.append(
+                f'<h2 id="{topic_anchor(title)}">{title}</h2><ol class="study-list">{"".join(items)}</ol>'
+            )
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battle studies · Pokémon</title></head><body><main>'
         + "".join(parts)
@@ -196,7 +219,10 @@ def frame(page, slug, available):
     label = next((key for key, group in SECTIONS if slug in dict(group)), "")
     bar = f'<div id="reader-nav" role="navigation" aria-label="Pokémon study">{nav}</div>'
     if label:
-        bar += f'<div class="reader-topic">{escape(label)}</div>'
+        topic = SECTION_TOPICS[label]
+        related = link(prefix + "studies.html#" + topic_anchor(label), label)
+        back = link(prefix + "index.html#paper-" + topic_anchor(label), topic)
+        bar += f'<div class="reader-topic">{related} · {back}</div>'
     original = re.search(r"<header>(.*?)</header>", page, re.S)
     if original:
         jumps = re.findall(r'<a\b[^>]*href="(#[^"]+)"[^>]*>([^<]*)</a>', original[1])
@@ -252,6 +278,13 @@ def paper_page(doc, inputs, available):
                 heading += (
                     '<div class="reader-related">' + link(path(target), caption + " →") + "</div>"
                 )
+        for group, entries in SECTIONS:
+            if title == SECTION_TOPICS[group] and "studies" in available:
+                heading = f'<span id="paper-{topic_anchor(group)}"></span>' + heading
+                count = sum(k in available for k, _ in entries)
+                if count:
+                    jump = link("studies.html#" + topic_anchor(group), group + f" ({count}) →")
+                    heading += f'<div class="reader-related">{jump}</div>'
         return heading
 
     doc = re.sub(r"<h([23])>([\d.]+) ([^<]+)</h[23]>", chapter, doc)
@@ -265,6 +298,8 @@ def paper_page(doc, inputs, available):
     doc = doc.replace(
         '<p class="subtitle">Pokémon</p>', '<p class="subtitle">Pokémon</p>' + mark, 1
     )
+    if "plots" in available:
+        doc = doc.replace("</nav>", '<a href="plots.html#figures">Figures</a></nav>', 1)
     start = doc.index("</p>", doc.index("</details>") + len("</details>")) + 4
     # Put the question before the example when the manuscript opens with definitions.
     question = "Can a collection of attack types find every defender"

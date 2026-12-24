@@ -11,14 +11,8 @@ from pokemon.gallery_login import STORE, atomic, sync
 from pokemon.gallery_server import digest, snapshot
 
 
-def publish(base: Path, site: Path = SITE, store: Path = STORE):
-    base = base.resolve()
-    if (store / "source-path").read_text() != str(base):
-        raise ValueError("Not the registered gallery")
-    receipt = base / "plot-review/source.json"
-    previous = receipt.read_bytes()
-    snapshot(base, previous)
-    data = json.loads(previous)
+def editions(site: Path = SITE) -> dict[str, bytes]:
+    """Validate and collect catalog editions before changing a publication."""
     prefix = "plot-review/papers/"
     additions = {}
     for name in paths(catalog()):
@@ -29,6 +23,19 @@ def publish(base: Path, site: Path = SITE, store: Path = STORE):
         if not body.startswith(b"%PDF-" if name.endswith(".pdf") else b"<!"):
             raise ValueError(f"Invalid edition {name}")
         additions[prefix + name] = body
+    return additions
+
+
+def publish(base: Path, site: Path = SITE, store: Path = STORE):
+    base = base.resolve()
+    if (store / "source-path").read_text() != str(base):
+        raise ValueError("Not the registered gallery")
+    receipt = base / "plot-review/source.json"
+    previous = receipt.read_bytes()
+    snapshot(base, previous)
+    data = json.loads(previous)
+    prefix = "plot-review/papers/"
+    additions = editions(site)
     if "plot-review/reader-data.json" in data["outputs"]:
         available = {Path(n).stem for n in data["outputs"] if n.endswith(".html")}
         inputs = json.loads((base / "plot-review/reader-data.json").read_bytes())
@@ -41,7 +48,7 @@ def publish(base: Path, site: Path = SITE, store: Path = STORE):
     if directory.resolve() != directory:
         raise ValueError("Unexpected paper directory")
     directory.mkdir(exist_ok=True)
-    outputs = {n: h for n, h in data["outputs"].items() if not n.startswith(prefix)}
+    outputs = dict(data["outputs"])
     for name, body in additions.items():
         atomic(base / name, body)
         outputs[name] = digest(body)

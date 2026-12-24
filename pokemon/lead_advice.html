@@ -24,7 +24,15 @@
 #leadAdvice table{width:100%;border-collapse:collapse;font-size:14px}
 #leadAdvice th,#leadAdvice td{padding:6px 2px;border-bottom:1px solid #456480;text-align:right}
 #leadAdvice :is(td,th):first-child{text-align:left}
-#leadAdvice .share87{display:flex;height:14px;margin:4px 0}
+#leadAdvice .share87{display:grid;gap:10px;margin:12px 0}
+#leadAdvice .risk87{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font:14px/1.4 var(--ui,system-ui)}
+#leadAdvice .risk87 .track87{height:12px;background:var(--soft,#e7ecec);border:1px solid var(--rule,#bbc4c7)}
+#leadAdvice .risk87 i{display:block;height:100%;background:var(--text,#191c20)}
+#leadAdvice .risk87:nth-child(2) i{background:repeating-linear-gradient(90deg,var(--secondary,#505c64) 0 2px,transparent 2px 5px)}
+#leadAdvice .risk87:nth-child(3) i{background:var(--good,#096349)}
+#leadAdvice .risk87 b{text-align:right;font-weight:600}
+#leadAdvice .risk-scale87{display:flex;justify-content:space-between;margin-left:calc(4.5em + 8px);margin-right:calc(3.5em + 8px);font:12px var(--ui,system-ui);color:var(--secondary,#505c64)}
+#leadAdvice .row87>strong{font-family:var(--book,Georgia,serif);font-size:18px}
 #leadAdvice .bars87{display:grid;grid-template-columns:repeat(3,1fr);font-size:14px;gap:3px}
 #leadAdvice .bars87 b{display:block;font-size:21px;line-height:1.25}
 #leadAdvice .bars87 span:nth-child(2){text-align:center}
@@ -65,7 +73,7 @@
 <button id="every87" aria-pressed="true">All starts</button><button id="moved87" aria-pressed="false">Only actual swaps</button>
 </div>
 <p id="base87" class="muted87"></p>
-<p class="muted87">Each bar totals 100% of the selected starts. Longer and shorter describe any change in wins, not necessarily clearing or missing a seven-win round.</p>
+<p class="muted87">Each rule divides the selected starts into shorter, unchanged and longer streaks. The three percentages total 100%. Every bar uses the same 0–100% scale. A change in wins need not clear or miss a seven-win round.</p>
 <div class="pair87" id="risks87" aria-live="polite"></div>
 <details><summary>How much can one bad pick cost?</summary>
 <p>Each row uses the starts selected above. A full round is seven wins. Losing seven wins from a streak is different from missing the first round by a single win. The first five rows divide all selected starts. The last two describe crossings of the seven-win target and overlap those rows.</p>
@@ -132,13 +140,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   el('risks87').replaceChildren();el('tails87').replaceChildren();
   const percent=(n,r)=>(100*n/(r.units-(only?r.no_swap:0))).toFixed(1)+'%';
   for(const [label,r] of rules){
-   const box=node('div'),bar=node('div'),key=node('div');bar.className='share87';key.className='bars87';box.className='row87';
-   for(const [word,n,color] of [['Shorter',r.shorter,'#ffac85'],['Same',r.equal-(only?r.no_swap:0),'#bdd2e5'],['Longer',r.longer,'#91e8c4']]){
-    const piece=node('i'),caption=node('span'),amount=percent(n,r);piece.style.flex=String(n);piece.style.background=color;caption.style.color=color;
-    caption.append(node('b',amount),word);key.append(caption);bar.append(piece);
+   const box=node('div'),bar=node('div'),scale=node('div');bar.className='share87';box.className='row87';scale.className='risk-scale87';
+   scale.setAttribute('aria-hidden','true');scale.append(node('span','0%'),node('span','100%'));
+   for(const [word,n] of [['Shorter',r.shorter],['Same',r.equal-(only?r.no_swap:0)],['Longer',r.longer]]){
+    const item=node('div'),track=node('span'),piece=node('i'),amount=percent(n,r);item.className='risk87';track.className='track87';
+    track.setAttribute('aria-hidden','true');piece.style.width=amount;track.append(piece);
+    item.append(node('span',word),track,node('b',amount));bar.append(item);
    }
    const total=r.units-(only?r.no_swap:0),per100=x=>(100*x/total).toFixed(1);
-   box.append(node('strong',label),bar,key,node('p','Per 100 '+(only?'swaps':'starts')+', longer streaks added '+per100(r.gained)+' wins and shorter ones cost '+per100(r.lost)+'. Net '+signed(100*(r.gained-r.lost)/total,1)+' wins.'));
+   box.append(node('strong',label),scale,bar,node('p','Per 100 '+(only?'swaps':'starts')+', longer streaks added '+per100(r.gained)+' wins and shorter ones cost '+per100(r.lost)+'. Net '+signed(100*(r.gained-r.lost)/total,1)+' wins.'));
    el('risks87').append(box);
   }
   const sum=a=>a.reduce((x,y)=>x+y,0);

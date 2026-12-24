@@ -15,6 +15,7 @@ import matplotlib.style
 from pokemon import (
     dome_figures,
     edit_budget,
+    figure_book,
     frontier_examples,
     gallery_login,
     move_gallery,
@@ -25,6 +26,7 @@ from pokemon import (
     p32_review,
     p61_trace,
     p86,
+    paper_publish,
     reader,
     scale_alternates,
     scale_audit_plot,
@@ -271,7 +273,7 @@ def render_studies(out, studies, images):
     return extras
 
 
-def publish(base, root, rebuild=False, limit=None):
+def publish(base, root, rebuild=False, limit=None, *, site=None):
     run = base / "scale-run"
     out = base / "plot-review"
     out.mkdir(exist_ok=True)
@@ -291,7 +293,7 @@ def publish(base, root, rebuild=False, limit=None):
     code = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
-        if p.suffix in {".py", ".html", ".js", ".css"} or p.match("expert_*.json")
+        if p.suffix in {".py", ".html", ".js", ".css", ".typ"} or p.match("expert_*.json")
     }
     inputs = fixed_inputs(base)
     cache = out / "fixed-inputs.json"
@@ -400,8 +402,13 @@ def publish(base, root, rebuild=False, limit=None):
     def selection():
         return scale_choices.dataset(base, step)
 
+    supplements = []
+
     def archive(rounds):
-        return selection_readings.series(out, rounds, winners, selection())
+        sheets = figure_book.collect(out, rounds, winners, selection())
+        plates, files = figure_book.render(out, sheets)
+        supplements.extend(files)
+        return selection_readings.series(out, rounds, winners, selection()), plates
 
     scale_review.build(
         base,
@@ -434,7 +441,7 @@ def publish(base, root, rebuild=False, limit=None):
     scale_review.publish(
         out / "choices.html", template.replace("CHOICE_DATA", choices.replace("<", r"\u003c"))
     )
-    extras = []
+    extras = list(supplements)
     if final:
         report = tower_results.report(base, root)
         report["portraits"] = data["portraits"]
@@ -507,9 +514,16 @@ def publish(base, root, rebuild=False, limit=None):
         extras.extend([out / "training.json", out / "training.html"])
     # A full gallery refresh retains only explicitly published library files.
     previous = out / "source.json"
-    if previous.is_file():
+    if site is not None:
+        if not final:
+            raise ValueError("Paper integration requires final results")
+        for name, body in paper_publish.editions(site).items():
+            path = base / name
+            gallery_login.atomic(path, body)
+            extras.append(path)
+    elif previous.is_file():
         for name, h in load(previous)["outputs"].items():
-            if name.startswith("plot-review/papers/"):
+            if name.startswith("plot-review/papers/") and base / name not in supplements:
                 path = base / name
                 verify(
                     path.parent == out / "papers"
@@ -599,6 +613,8 @@ def publish(base, root, rebuild=False, limit=None):
                 "p92-summary.json",
                 "p93-summary.json",
                 "p14.json",
+                "dome-summary.json",
+                "width-summary.json",
                 "p11-player-audit.json",
                 "p11-training-audit.json",
                 "width.json",
@@ -635,7 +651,9 @@ def publish(base, root, rebuild=False, limit=None):
     )
     write(out / f"source-{step}.json", receipt)
     write(out / "source.json", receipt)
-    gallery_login.sync(base)
+    synced = gallery_login.sync(base)
+    if site is not None and not synced:
+        raise RuntimeError("No registered gallery")
 
 
 if __name__ == "__main__":
@@ -675,7 +693,9 @@ if __name__ == "__main__":
             + (HERE / "lead_advice.html").read_text()
             + '<script type="application/json" id="state">'
             + advice
-            + "</script></main></body></html>",
+            + "</script>"
+            + figure_book.portable(args.folder.resolve())
+            + "</main></body></html>",
         )
         pages.append(lead)
         reader.finish(args.folder, pages, images, portable=True)

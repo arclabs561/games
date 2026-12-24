@@ -98,6 +98,7 @@ pokemon = [
     "scikit-learn>=1.9",
     "scipy>=1.18",
     "seaborn>=0.13.2",
+    "typst==0.15.2",
 ]
 tenzi = [
     "matplotlib>=3.11",
