@@ -97,12 +97,14 @@ def fill(text: str, data: dict, where: str) -> str:
 
 
 def games() -> list[str]:
-    """Folders with a README and Markdown fragments in docs/."""
+    """Folders with Markdown in docs/ and a README that shares sections. Without a shared
+    marker, the files in docs/ are ordinary pages."""
     return sorted(
         {
             p.parent.parent.name
             for p in ROOT.glob("*/docs/*.md")
-            if (p.parent.parent / "README.md").exists()
+            if (readme := p.parent.parent / "README.md").exists()
+            and "<!-- shared:" in readme.read_text()
         }
     )
 

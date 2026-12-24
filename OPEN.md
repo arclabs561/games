@@ -11,6 +11,8 @@ Each status comes from the question's wording, by the rules in the script's docs
 | partly answered | 6 |
 | open | 61 |
 
+No open-questions section: [Battle Line](battle_line/README.md).
+
 | Game | Question | Status |
 |---|---|---|
 | [Common Words in Boggle](boggle/README.md) | **Findability and cancellation.** Whether a player finds a word, and whether an opponent finds it too, needs an experiment with people; the post describes one. | blocked on data |

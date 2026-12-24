@@ -3,7 +3,7 @@
 import importlib.util
 from pathlib import Path
 
-from book.catalog import catalog
+from book.catalog import NOT_IN_BOOK, catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("open_questions", ROOT / "tools/open_questions.py")
@@ -13,7 +13,7 @@ _spec.loader.exec_module(oq)
 
 
 def test_question_index_covers_exactly_the_studies_in_the_book():
-    assert {folder.name for folder in oq.games()} == {row.slug for row in catalog()}
+    assert {folder.name for folder in oq.games()} == {row.slug for row in catalog()} | NOT_IN_BOOK
 
 
 def test_open_md_is_current():

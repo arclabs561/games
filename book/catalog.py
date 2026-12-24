@@ -11,6 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# Studies in the README's index that have no paper or chapter yet.
+NOT_IN_BOOK = {"battle_line"}
+
+
 @dataclass(frozen=True)
 class Study:
     slug: str
@@ -49,6 +53,7 @@ def catalog(root: Path = ROOT) -> list[Study]:
 def validate(root: Path, rows: list[Study]) -> None:
     index = (root / "README.md").read_text()
     studies = re.findall(r"^\*\*\[[^\]]+\]\(([a-z0-9_]+)/\)\*\*", index, re.M)
+    studies = [s for s in studies if s not in NOT_IN_BOOK]
     slugs = {row.slug for row in rows}
     if len(rows) != len(slugs) or len(studies) != len(rows) or slugs != set(studies) or not rows:
         raise ValueError("Catalog and study index must have the same games exactly once")
