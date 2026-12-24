@@ -48,6 +48,7 @@ from pokemon import (
     tower_report,
     tower_results,
     tower_story,
+    trio_guide,
     trio_space,
     width_report,
 )
@@ -270,6 +271,8 @@ def render_studies(out, studies, images):
             path = out / (name + suffix)
             scale_review.publish(path, content)
             extras.append(path)
+    if "moves" in studies:
+        extras.extend(trio_guide.publish(out, images, studies["moves"]["moves"]))
     return extras
 
 
@@ -293,7 +296,9 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
     code = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
-        if p.suffix in {".py", ".html", ".js", ".css", ".typ"} or p.match("expert_*.json")
+        if p.suffix in {".py", ".html", ".js", ".css", ".typ"}
+        or p.match("expert_*.json")
+        or p.name == "trio_notes.json"
     }
     inputs = fixed_inputs(base)
     cache = out / "fixed-inputs.json"
@@ -525,7 +530,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
             extras.append(path)
     elif previous.is_file():
         for name, h in load(previous)["outputs"].items():
-            if name.startswith("plot-review/papers/") and base / name not in supplements:
+            if name.startswith("plot-review/papers/") and base / name not in supplements + extras:
                 path = base / name
                 verify(
                     path.parent == out / "papers"
@@ -678,7 +683,7 @@ if __name__ == "__main__":
         images = national_review.portraits(args.root)
         studies = portable_studies(args.root)
         # The portable copy only offers destinations present without private logs.
-        available = set(studies) | {"plots", "studies", "index", "identity"}
+        available = set(studies) | {"plots", "studies", "index", "identity", "trios"}
         for group in studies["guide"]["groups"]:
             for question in group["questions"]:
                 url = question.get("link", "").split("#")[0]

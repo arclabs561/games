@@ -3,7 +3,7 @@
 #let web = sys.inputs.edition == "svg"
 #let phone = sys.inputs.edition != "print"
 #let ink = rgb("#191c20")
-#let blue = rgb("#006998")
+#let blue = rgb("#00725f")
 #let gray = rgb("#455663")
 #let faint = rgb("#86949c")
 #let red = rgb("#9a432b")
@@ -106,7 +106,9 @@
   if web {
     block(width:100%,inset:(x:1pt,y:3pt),chart(f))
   } else {
-    text(10pt,fill:gray, "Pokémon   /   " + f.topic + "   ·   " + f.id)
+    grid(columns:(42pt, 1fr),align:horizon,
+      block(width:100%,inset:4pt,fill:rgb("#ffcf53"),align(center,text(10.5pt,weight:"bold",fill:rgb("#123845"),f.id))),
+      block(width:100%,inset:4pt,fill:rgb("#123845"),text(10.5pt,weight:"bold",fill:white,"Pokémon   /   "+f.topic)))
     v(8pt)
     heading(numbering:none, level:1, text(15pt,weight:"bold",f.title))
     v(10pt)

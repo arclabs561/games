@@ -23,6 +23,7 @@ SECTIONS = (
     (
         "Choose a team",
         (
+            ("trios", "Fifty Tower trios, with sprites and stat charts"),
             ("plots", "Should the fastest Pokémon go first? Compare all six orders"),
             ("guide", "Find a team by species and explore player questions"),
             ("finalists", "How far apart were the finalists after changing one move or item?"),
@@ -264,6 +265,21 @@ def frame(page, slug, available):
     return page + tail
 
 
+def podium(ranked, images):
+    rows = []
+    for row in ranked["teams"][:3]:
+        faces = "".join(
+            f'<span><img alt="" src="{escape(images[m["species"]])}">{escape(m["species"])}</span>'
+            for m in row["members"]
+        )
+        rows.append(f"<div><b>№ {row['rank']}</b>{faces}<b>{row['mean']}</b></div>")
+    return (
+        '<div class="podium"><div><b>Lv. 50</b><span>Lead</span><span>Second</span><span>Third</span><b>Wins</b></div>'
+        + "".join(rows)
+        + '</div><a href="trios.html">Browse the top 50 and inspect their stat charts →</a>'
+    )
+
+
 def paper_page(doc, inputs, available):
     """Carry the manuscript and its math through unchanged. Add links at headings."""
     doc = doc.replace('href="index.html"', 'href="papers/index.html"').replace(
@@ -303,12 +319,19 @@ def paper_page(doc, inputs, available):
     doc = doc.replace(
         '<p class="subtitle">Pokémon</p>', '<p class="subtitle">Pokémon</p>' + mark, 1
     )
+    if "trios" in available:
+        doc = doc.replace("</nav>", '<a href="trios.html">Top 50</a></nav>', 1)
     if "plots" in available:
         doc = doc.replace("</nav>", '<a href="plots.html#figures">Figures</a></nav>', 1)
+    if "podium" in inputs and "trios" in available:
+        # The printed table and the illustrated edition share the same P80 rows.
+        position = doc.index("<figure>", doc.index('id="tower-podium"'))
+        end = doc.index("</figure>", position) + len("</figure>")
+        header = doc[position : doc.index("</figcaption>", position) + len("</figcaption>")]
+        doc = doc[:position] + header + inputs["podium"] + "</figure>" + doc[end:]
     start = doc.index("</p>", doc.index("</details>") + len("</details>")) + 4
     # Put the question before the example when the manuscript opens with definitions.
-    question = "Can a collection of attack types find every defender"
-    if doc.startswith("<p>" + question, start):
+    if doc.startswith("<p>Pick seven attack types", start):
         start = doc.index("</p>", start) + 4
     doc = doc[:start] + example(inputs) + doc[start:]
     if "validation" in available:
@@ -327,6 +350,9 @@ def finish(out, files, images, *, portable=False):
     available = set(pages) | {"studies", "index"}
     paper = out / "papers/pokemon.html"
     inputs = data(images)
+    if out / "trios.json" in files:
+        ranked = json.loads((out / "trios.json").read_bytes())
+        inputs["podium"] = podium(ranked, images)
     extra = out / "reader-data.json"
     atomic(extra, json.dumps(inputs).encode())
     files.append(extra)

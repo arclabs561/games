@@ -167,6 +167,13 @@ and round. The full build checks every entry against the original selection
 archive. These exploratory counts describe practice winners. They do not
 test whether any one change helped a team win.
 
+Open `dist/trios.html` for the [illustrated Tower guide](trio_guide.py).
+Compare the 50 leading trios by average streak, or rank all entries
+by how often they reached Silver. The browser, phone PDF and print
+spreads use the same recorded teams and [radar drawing](trio_radar.typ).
+The [visual reference notes](VISUALS.md) describe the artwork sources,
+layout and checks for future edits.
+
 Open `dist/studies.html` for the experiment directory, `dist/story.html`
 for the four replays or `dist/moves.html` for the level-50 teaching catalog.
 The portable site includes the audit and the games papers.

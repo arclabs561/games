@@ -214,3 +214,24 @@ main article.pilot{border-top:1px solid var(--rule);padding:.5rem 0 1rem}
 #plots .interpret .evidence strong{display:block}
 #plots .archive-group article:target{outline:0}
 #plots .archive-group article:target .id{color:var(--link)!important}
+
+main[data-study=index] .podium{max-width:32rem;margin:.7rem auto;line-height:1.25;color:#123845}
+main[data-study=index] .podium>div{display:grid;grid-template-columns:2.65rem repeat(3,minmax(0,1fr)) 3.25rem;align-items:center;font:600 .94rem/1.3 var(--book);background:repeating-linear-gradient(#acf0ce 0 3px,#a6ebca 3px 5px);padding-block:.5rem;border-bottom:2px solid #297667}
+main[data-study=index] .podium>div:first-child{background:#123845;color:white;font:600 .82rem/1.4 var(--ui)}
+main[data-study=index] .podium img{image-rendering:pixelated;width:min(5rem,100%);aspect-ratio:1;display:block;margin:auto}
+main[data-study=index] .podium b:first-child{background:#ffcf53;color:#123845;padding:.3rem 0}
+main[data-study=index] .podium b:last-child{font-variant-numeric:tabular-nums}
+main[data-study=index] figure:has(.podium) {overflow:visible}
+@media(max-width:480px){
+  main[data-study=index] .podium>div{grid-template-columns:2rem repeat(3,minmax(0,1fr)) 2.75rem;font-size:clamp(.76rem,3.5vw,.92rem)}
+  main[data-study=index] .podium>div:first-child{font-size:.72rem}
+}
+main[data-study=index] :is(h2,h3){color:var(--good)!important}
+main[data-study=index] thead th{background:#acf0ce;color:#123845}
+main[data-study=index] tbody tr:nth-child(2n){background:var(--soft)}
+main[data-study=index] figure svg {max-width:100%;height:auto!important}
+
+#plots .archive-group article .row:first-child{background:#123845;padding:.3rem .65rem;border-left:1.5rem solid #ffcf53}
+#plots .archive-group article .row:first-child a.id{font:600 .83rem/1.4 var(--ui);color:#fff!important;letter-spacing:.025em}
+main[data-study=index] figure:has(svg){margin-inline:0}
+main[data-study=index] figure svg{background:#fffdf3;padding:.18rem}

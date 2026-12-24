@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fifty trios · Emerald Battle Tower</title>
+<style>
+#field{--deep:#123845;--green:#006757;--gold:#ffcf53;--foam:#f7faf1;--mint:#acf0ce;max-width:37rem;margin:auto}
+#field *{box-sizing:border-box}
+#field .running{display:flex;align-items:center;color:#fff;background:var(--deep);border-bottom:3px solid var(--gold);font:bold .81rem/1.35 var(--ui);letter-spacing:.09em;margin:.9rem 0}
+#field .running b{color:var(--deep);background:var(--gold);padding:.36rem .65rem;margin-right:.7rem}
+#field .running span{margin-left:auto;padding:.25rem .5rem}
+#field h1{font-size:clamp(2rem,7vw,2.7rem)!important;margin:.5rem 0!important}
+#field .g-intro{max-width:31rem;text-align:center;margin:.4rem auto .9rem;line-height:1.35}
+#field .download{font:.93rem/1.4 var(--ui);text-align:center;margin:.7rem auto}
+#field .download a{margin:.1rem .45rem;display:inline-block}
+#field button,#field select{font:600 .94rem/1.25 var(--ui);min-height:42px;color:var(--text);background:var(--page);border:1px solid var(--rule);padding:.35rem .5rem;cursor:pointer}
+#field .seg{display:flex;gap:0;margin:.5rem 0}
+#field .seg button{flex:1;min-width:0;border-radius:0}
+#field .seg button+button{border-left:0}
+#field .seg button[aria-pressed=true]{color:#fff;background:var(--green);box-shadow:inset 0 -3px 0 var(--gold)}
+#field .filters{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:.65rem}
+#field .filters label{flex:1 1 8rem;min-width:0;font:.9rem/1.55 var(--ui);color:var(--secondary)}
+#field .filters select{display:block;width:100%;padding:.3rem}
+#field #overview{border-left:.25rem solid var(--gold);padding-left:.7rem;line-height:1.36;margin:.7rem 0 1.05rem}
+#field article{padding:0;box-shadow:none;margin:0 0 1.65rem;border:0}
+#field .rank{display:flex;align-items:stretch;background:var(--deep);color:white;font:bold 1.03rem/1.25 var(--book)}
+#field .rank span{padding:.34rem .55rem;white-space:nowrap}
+#field .rank .place{min-width:3.15rem;text-align:center;background:var(--gold);color:var(--deep)}
+#field .rank span:last-child{margin-left:auto;background:var(--green)}
+#field .party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(0deg,#aeefcf 0 3px,#a7ebca 3px 5px);border-bottom:3px solid var(--deep)}
+#field .party button{position:relative;border:none;background:none;border-radius:0;min-height:0;padding:.4rem .1rem .45rem;display:grid;justify-items:center;align-content:end;font:bold clamp(.89rem,4vw,1.13rem)/1.15 var(--book);color:var(--deep)}
+#field .party button:hover,#field .party button:focus-visible,#field .party button[aria-pressed=true]{background:#fff5bda6;outline-offset:-4px}
+#field .party img{height:auto;width:min(100%,6.6rem);display:block;image-rendering:pixelated;aspect-ratio:1}
+#field .party small{font:600 .69rem/1.45 var(--ui);letter-spacing:.06em;color:#315557!important;margin-top:.25rem}
+#field .party button:first-child small{color:white!important;background:var(--deep);padding:0 .45rem}
+#field .flavor{font:1.05rem/1.38 var(--book);margin:.55rem 0 .25rem}
+#field .open{width:100%;border:0;border-bottom:1px solid var(--rule);color:var(--link);padding-inline:0;text-align:left;background:none}
+#field .profile{border-bottom:1px solid var(--rule);padding:.2rem 0 .8rem}
+#field .profile[hidden]{display:none}
+#field .loadout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:1rem}
+#field .wheel{width:100%;height:auto;display:block;max-width:17rem;margin:auto}
+#field .profile h3{margin:.5rem 0;font-size:1.35rem}
+#field .summary{font:1.03rem/1.45 var(--book);margin:.35rem 0}
+#field .move{display:flex;gap:.45rem;align-items:center;padding:.3rem 0;border-top:1px solid var(--rule);font:1rem/1.3 var(--book)}
+#field .move b{font:700 .7rem/1.5 var(--ui);text-align:center;width:4.25rem;color:white!important;background:var(--badge);text-transform:uppercase;border-radius:2px;flex:none}
+#field .move small{margin-left:auto;font:.82rem var(--ui)}
+#field .sub{font:.92rem/1.4 var(--ui);color:var(--secondary);margin:.5rem 0}
+#field .g-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font: .88rem/1.2 var(--ui);text-align:center;margin:.7rem 0}
+#field .g-bars span{display:block}
+#field .g-bars i{display:block;background:var(--link);height:100%}
+#field .g-bars .meter{height:.5rem;background:var(--rule);margin:.25rem 0}
+#field .g-bars span:last-child i{background:var(--good)}
+#field .toplink{display:block;text-align:right;font: .87rem var(--ui);margin-top:.4rem}
+@media(max-width:520px){
+ #field .loadout{grid-template-columns:1fr;gap:.4rem}
+ #field .rank span{font-size:.93rem;padding:.4rem .35rem}
+ #field .party img{width:min(100%,5.65rem)}
+ #field .seg button{padding:.3rem .15rem;font-size:.89rem}
+}
+</style></head><body><main>
+<div id="field">
+<div class="running"><b>EMERALD</b> BATTLE TOWER <span>Lv. 50</span></div>
+<h1>Fifty trios</h1>
+<p class="g-intro">Which team would you take to the Tower? The first Pokémon opens each battle. Tap a sprite to see its stats and moves.</p>
+<p class="download"><a href="papers/tower-50-phone.pdf">Phone guide</a><a href="papers/tower-50.pdf">Print spreads</a><a href="#sample">How we ranked</a></p>
+<div class="seg" id="size" aria-label="Entries to show" role="group">
+<button value="10" aria-pressed="true">Top 10</button><button value="20" aria-pressed="false">Top 20</button><button value="50" aria-pressed="false">Top 50</button><button value="0" aria-pressed="false">All</button>
+</div>
+<div class="filters">
+<label>Rank by<select id="sort"><option value="rank">Mean streak</option><option value="srank">Reach Silver</option></select></label>
+<label>Show<select id="filter"><option value="">Every trio</option><option value="pair">Exclude the pair</option><option>Without Latios</option><option>Without Metagross</option></select></label>
+</div>
+<p id="overview" aria-live="polite"></p>
+<div id="teams"></div>
+<details id="sample"><summary>How we ranked the teams</summary>
+<p id="study"></p>
+<p>The computer played one Pokémon at a time. It healed the party between trainers. A loss, draw or timeout ended that attempt. We stopped counting at 70 wins. Silver means beating Anabel at battle 35.</p>
+<p>We rank by the unrounded number of wins across all attempts, or by how many attempts reached Silver. Equal totals share a place. The list includes ties at the cutoff. Two entries can show the same mean after rounding. Filtering keeps each entry’s rank in the full test.</p>
+<p>These are exploratory results for specific moves, training, order and one computer player. The leaders may have had some good luck. All teams were chosen before these trainer lists were played. Only the first challenger’s comparison with the previous champion was specified in advance. Its gain fell short of the one-win target.</p>
+<p>Pokémon Showdown resolved the battles. Our trainer rules approximate Emerald. A move in a recorded set does not prove a player can obtain the entire trio on one save. The notes point out possibilities in the moves and abilities. They do not establish which action won a battle.</p>
+<p>Each radar starts at zero. HP sits at the top, followed clockwise by Attack, Defense, Speed, Special Defense and Special Attack. The rings split the radius into fifths. Stats use the level 50 values before ability, item or field effects. Polygons show the distribution of values. Area is not a strength score.</p>
+<p>Sprites come from the local Emerald source checkout. <a href="trios.json">Download the ranking data</a> · <a href="identity.html">What counts as a different team?</a></p>
+</details>
+</div>
+<script type="application/json" id="field-data">__GUIDE__</script>
+<script>
+(()=>{
+const d=JSON.parse(document.getElementById('field-data').textContent);
+const get=id=>document.getElementById(id),el=(tag,txt,cn)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cn)x.className=cn;return x};
+const fmt=n=>n.toLocaleString('en-US');
+const pct=n=>(100*n/d.n).toFixed(1)+'%';
+const levels={stats:['Stats','50 per ring, up to 250.'],ivs:['IVs','Inherited points. The rim is 31.'],evs:['EVs','Training points. The rim is 252.']};
+const colors={Fire:'#aa3c24',Water:'#2454a0',Grass:'#237144',Ice:'#146c77',Psychic:'#aa3059',Electric:'#795400',Dragon:'#544db1',Ground:'#8b4a21',Flying:'#485a94',Bug:'#536e15',Poison:'#7e448d',Rock:'#77552a',Steel:'#455e70',Fighting:'#9b3927',Normal:'#585962',Ghost:'#5f4b82',Dark:'#403643'};
+let limit=10;
+function card(t,primary){
+ const art=el('article');art.id='team-'+t.index;
+ const header=el('div',undefined,'rank');
+ const mean=t.mean+' wins', silver='Silver '+pct(t.silver);
+ header.append(el('span','№ '+t[primary],'place'),el('span',primary==='rank'?mean:silver),el('span',primary==='rank'?silver:mean));
+ art.setAttribute('aria-label','Rank '+t[primary]+' · '+t.members.map(m=>m.species).join(', '));
+ const party=el('div',undefined,'party'),panel=el('div',undefined,'profile'),open=el('button','＋ Stats, moves and streaks','open');
+ panel.hidden=true;panel.id='profile-'+t.index;open.setAttribute('aria-controls',panel.id);open.setAttribute('aria-expanded','false');
+ let selected=0,mode='stats';
+ const pick=(i,show=true)=>{
+   selected=i;panel.hidden=!show;open.textContent=show?'− Close details':'＋ Stats, moves and streaks';open.setAttribute('aria-expanded',String(show));
+   [...party.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(show&&i===j)));
+   if(!show)return;
+   const m=t.members[i];panel.replaceChildren();
+   panel.append(el('h3',m.species+' · Lv. '+m.level),el('p',m.nature+' · '+m.ability+' · '+(m.item||'No item'),'summary'));
+   const buttons=el('div',undefined,'seg'),chart=el('img',undefined,'wheel'),key=el('p',undefined,'sub'),loadout=el('div',undefined,'loadout'),moves=el('div');
+   const plot=k=>{
+    mode=k;chart.src=d.wheels[m.wheel[k]];key.textContent=levels[k][1];
+    chart.alt=m.species+' '+levels[k][0]+'. '+['HP','Attack','Defense','Special Attack','Special Defense','Speed'].map((x,j)=>x+' '+m[k][j]).join(', ');
+    [...buttons.children].forEach(b=>b.setAttribute('aria-pressed',String(b.value===k)));
+   };
+   for(const [k,[name]]of Object.entries(levels)){const b=el('button',name);b.value=k;b.onclick=()=>plot(k);buttons.append(b)}
+   for(const move of m.moves){const meta=d.moves[move],row=el('div',undefined,'move'),type=el('b',meta.type);type.style.setProperty('--badge',colors[meta.type]);row.append(type,el('span',move),el('small',meta.category));moves.append(row)}
+   loadout.append(chart,moves);panel.append(buttons,loadout,key);plot(mode);
+   panel.append(el('h3','How far did this trio get?'),el('p','Attempts reaching each target out of '+fmt(d.n)+'. Each full bar means 100%.','sub'));
+   const bars=el('div',undefined,'g-bars');
+   for(let j=0;j<5;j++){const unit=el('span',(j+1)*7+' wins'),meter=el('span',undefined,'meter'),fill=el('i');fill.style.width=100*t.rounds[j]/d.n+'%';meter.append(fill);unit.append(meter,el('b',fmt(t.rounds[j])));bars.append(unit)}
+   panel.append(bars,el('p','Mean rank '+t.rank+' · Silver rank '+t.srank+' of '+d.teams.length+'.','sub'));
+ };
+ t.members.forEach((m,i)=>{const b=el('button'),image=el('img');image.src=d.pictures[m.species];image.alt='';b.append(image,el('span',m.species),el('small',i?'RESERVE '+i:'LEAD'));b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-pressed','false');b.onclick=()=>pick(i);party.append(b)});
+ open.onclick=()=>pick(selected,panel.hidden);
+ art.append(header,party,el('p',t.note,'flavor'),open,panel);
+ return art
+}
+function render(){
+ const sort=get('sort').value,q=get('filter').value,filter=t=>!q||(q==='pair'?!t.pair:!t.members.some(m=>q==='Without '+m.species));
+ const all=d.teams.filter(filter).sort((a,b)=>a[sort]-b[sort]||a.rank-b.rank);
+ const last=all[Math.min(limit||all.length,all.length)-1]?.[sort];
+ const shown=all.filter(t=>t[sort]<=last);
+ const pair=shown.filter(t=>t.pair).length;
+ const population=q?'Ranks stay global. '+fmt(all.length)+' entries qualify. ':(pair===shown.length?'All '+pair:pair+' of these '+shown.length)+' teams include both Metagross and Latios. ';
+ get('overview').textContent=population+(q==='pair'?'Each omits Metagross, Latios or both. ':'')+'Each team tried the same '+fmt(d.n)+' trainer lists. Silver takes 35 wins in a row.';
+ const list=get('teams');list.replaceChildren();
+ shown.forEach((t,i)=>{list.append(card(t,sort));if((i+1)%10===0){const a=el('a','Back to ranking options ↑','toplink');a.href='#size';list.append(a)}});
+ for(const b of get('size').children)b.setAttribute('aria-pressed',String(+b.value===limit))
+}
+get('study').textContent='Study P80 tested '+d.teams.length+' complete entries against '+fmt(d.n)+' shared trainer lists each. Earlier screening tried one order per species trio in a catalog of 209 species. These finalists cover only part of that field.';
+get('sort').onchange=get('filter').onchange=render;
+for(const b of get('size').children)b.onclick=()=>{limit=+b.value;render()};
+render();
+get('field').querySelector('a[href="#sample"]').onclick=()=>get('sample').open=true;
+if(location.hash==='#sample')get('sample').open=true;
+})();
+</script></main></body></html>
