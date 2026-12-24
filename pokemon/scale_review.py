@@ -322,10 +322,62 @@ def streak_gallery(finalists, repeat, portraits):
     return dict(teams=teams, pictures=pictures, level=level)
 
 
+def order_panel(data):
+    """Pair orders by lead, requiring the same three intact builds on every row."""
+    from itertools import permutations
+
+    teams, scores = data["teams"], data["scores"]
+    verify(len(teams) == len(scores) == 6 and len(teams[0]) == 3, "Order field")
+    names = [m["species"] for m in teams[0]]
+    verify(
+        len(set(names)) == 3 and teams == [list(t) for t in permutations(teams[0])],
+        "Order identity",
+    )
+    n = len(scores[0])
+    verify(
+        n > 0
+        and all(
+            len(row) == n and all(type(x) is int and 0 <= x <= 70 for x in row) for row in scores
+        ),
+        "Order scores",
+    )
+    return dict(names=names, scores=scores, items=[m["item"] for m in teams[0]])
+
+
+def ordered_finalists(data, pictures):
+    from itertools import permutations
+
+    from pokemon.p81_analysis import summarize
+
+    scores = data["scores"]
+    result = summarize(scores, data["picks"])
+    entries = []
+    for i, base in enumerate(data["originals"]):
+        for k, party in enumerate(permutations(base)):
+            entries.append(dict(team=list(party), seed=i, arm=k))
+    inventory = [dict(index=i, seed=r["seed"], arm=r["arm"]) for i, r in enumerate(entries)]
+    rows = [dict(i=i, scores=list(col)) for i, col in enumerate(zip(*scores, strict=True))]
+    group = streak_gallery(entries, dict(rows=rows, summary=dict(teams=inventory)), pictures)
+    return dict(**group, study="P81", primary=result["primary"], picks=data["picks"])
+
+
 def gallery_teams(root):
     from pokemon.national_review import portraits
 
     results = Path(__file__).parent / "results"
+    order_file = results / "p81-orders.json"
+    demo = order_panel(json.loads(order_file.read_bytes())) if order_file.exists() else None
+    verified = results / "p81-verified.json"
+    if verified.exists():
+        from pokemon.p55 import digest
+
+        report = results / "p81.json"
+        verify(
+            json.loads(verified.read_bytes())["sha256"] == digest(report), "Ordered study receipt"
+        )
+        return dict(
+            **ordered_finalists(json.loads(report.read_bytes()), portraits(root)), demo=demo
+        )
     if (results / "p80.json").exists():
         from pokemon.p80_analysis import summarize
 
@@ -340,7 +392,7 @@ def gallery_teams(root):
         group = streak_gallery(
             entries, dict(rows=rows, summary=dict(teams=inventory)), portraits(root)
         )
-        return dict(**group, study="P80", primary=summary["primary"])
+        return dict(**group, study="P80", primary=summary["primary"], demo=demo)
     return streak_gallery(
         json.loads((results / "p76.json").read_bytes())["finalists"],
         json.loads((results / "p78.json").read_bytes()),

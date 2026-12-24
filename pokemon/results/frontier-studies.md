@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P81](p81.md) treats the lead and both reserve positions as part of
+the team. It extends P80 from one order per species set to all six.
+The first example compares Metagross, Latios and Ursaring over 256
+shared attempts per order.
+
 [P80](p80.md) tests one setup for every unordered trio in the 209-species
 catalog. The gallery separates coverage from completed battles and ranks
 finalists only after their independent rematches.

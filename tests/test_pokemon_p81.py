@@ -32,3 +32,27 @@ def test_reuse_only_complete_matched_scores(tmp_path):
     assert checkpoint(tmp_path, "block", "a", lambda: pytest.fail("replayed"), 1, 1) == rows
     with pytest.raises(ValueError):
         checkpoint(tmp_path, "block", "b", lambda: rows, 1, 1)
+
+
+def test_gallery_rejects_an_item_left_in_its_slot():
+    from pokemon.scale_review import order_panel
+
+    trial = read(HERE / "results/p81-orders.json")
+    panel = order_panel(trial)
+    assert panel["scores"] == trial["scores"]
+    assert panel["items"] == [m["item"] for m in trial["teams"][0]]
+    trial["teams"][1][2]["item"] = trial["teams"][0][2]["item"]
+    with pytest.raises(ValueError, match="Order identity"):
+        order_panel(trial)
+
+
+def test_screen_archive_accounts_for_all_prior_games():
+    import gzip
+    import json
+
+    archive = json.loads(gzip.decompress((HERE / "results/p81-screen.json.gz").read_bytes()))
+    counts = read(HERE / "results/p80.json")["totals"]["screen"]
+    blocks = archive["blocks"]
+    assert sum(len(b["streaks"]) for b in blocks) == FIELD
+    assert sum(len(b["capped"]) for b in blocks) == counts["caps"]
+    assert sum(min(v + 1, 70) for b in blocks for v in b["streaks"]) == counts["games"]
