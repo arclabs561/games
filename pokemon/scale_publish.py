@@ -183,6 +183,8 @@ def portable_studies(root):
             mating,
             coverage=coverage,
             adaptive=adaptive,
+            transmission=load(RESULTS / "p76-transmission.json"),
+            replication=load(RESULTS / "p78.json"),
             banner=picture(HERE / "tower-reference.png"),
         ),
         "finalists": dict(

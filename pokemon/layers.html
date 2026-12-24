@@ -18,6 +18,7 @@ th:first-child,td:first-child{text-align:left}
 #example small{display:block}#example p{margin:4px 0}
 #scores td{padding-block:3px}
 @media(min-width:750px){.spread{display:grid;grid-template-columns:1fr 1fr;gap:26px}}
+.math{margin:12px 0;padding:8px;border:1px solid var(--line);overflow-wrap:anywhere}.math p{margin:8px 0}.math .eq{font:14px/1.6 ui-monospace,monospace;white-space:normal;background:var(--wash);padding:8px}.math code{white-space:normal}.math dt{font-weight:700}.math dd{margin:0 0 8px}
 </style>
 <header><nav><a href="refinement.html">← Fixed trios</a><a href="#inspect">Inspect builds</a><a href="finalists.html">Top teams</a></nav></header>
 <main>
@@ -29,17 +30,40 @@ th:first-child,td:first-child{text-align:left}
 <p>32 starting trios, each tested on 12 fresh lists of opponents. Every win heals the party. A loss, draw or timeout ends the attempt at once.</p>
 <table id="means" aria-label="Average streak length"></table>
 <p id="gap"></p>
+<details class="math"><summary>Score, pairing and uncertainty</summary>
+<p>Let Y(s,a,j) be the wins before failure for run s, method a and opponent list j. There are S = 32 runs and J = 12 final lists per run. A list has up to 70 opponents. If the first failure occurs at battle k, Y = k − 1. If all 70 battles are wins, Y = 70. Draws and turn caps count as failures.</p>
+<p class="eq">Mean(a) = (1 / 384) Σₛ Σⱼ Y(s,a,j)<br>D(s) = (1 / 12) Σⱼ [Y(s,joint,j) − Y(s,roster,j)]<br>Δ = (1 / 32) Σₛ D(s)</p>
+<p>The primary comparison asks whether allowing short player rules improves the whole optimization procedure. Each run pairs the methods on the same starting trio and opponent lists. Proposal paths diverge after initialization. Final lists are independent across runs and shared within a run.</p>
+<p>We resample the 32 values D(s) with replacement 10,000 times using NumPy seed 74. The displayed 95% interval is the 2.5th and 97.5th percentiles of those resampled means. It conditions on this catalog and protocol. The 384 attempts are clustered in 32 independent optimization runs.</p>
+<p id="inference"></p><p>We also multiply each D(s) by independent random ±1 signs in 100,000 draws and compare absolute sums with the observed absolute sum. The plus-one corrected p-value assumes exchangeability under a symmetric null. The preregistered decision required Δ &gt; 0.5 wins, a positive lower confidence bound and p &lt; 0.05. Failure to pass does not establish equivalence.</p>
+</details>
 </div><div>
 <h2>Swap the players</h2>
 <p>Keep the winning builds from each method intact. Play both teams with the usual player, then with the rules chosen alongside the last team.</p>
 <table id="swap"><thead><tr><th>Chosen team</th><th>Usual player</th><th>Adapted</th></tr></thead><tbody></tbody></table>
 <p id="rules"></p>
-<details><summary>What can the player learn?</summary><p>Up to three rules can take priority over our usual battle program. For example, on the opening turn a rule can favor Reflect. The first rule with a usable move decides. Otherwise the usual program takes over. It still handles forced switches. The rules cannot learn new damage calculations or plan several turns ahead.</p></details>
+<details class="math"><summary>What the player swap identifies</summary>
+<p>For each run, Tᵣ is the team chosen by the roster method, Tⱼ the team chosen jointly with rules, π₀ the usual player and πⱼ the jointly chosen player. Define R(T,π) as the mean streak on that run’s twelve final lists.</p>
+<p class="eq">Player effect on joint team = R(Tⱼ,πⱼ) − R(Tⱼ,π₀)<br>Player effect on roster team = R(Tᵣ,πⱼ) − R(Tᵣ,π₀)<br>Team difference with usual player = R(Tⱼ,π₀) − R(Tᵣ,π₀)</p>
+<p id="swap-math"></p>
+<p>These quantities are descriptive paired interventions on selected teams. The original joint-versus-roster gap also includes different paths through the team space. A rule found on one team may interact with its moves or items. Copying a successful rule to another team is a test of transfer. A rule’s frequency among winners alone cannot show that it caused their success.</p></details>
+<details class="math"><summary>What can the player learn?</summary><p>Up to three rules can take priority over our usual battle program. For example, on the opening turn a rule can favor Reflect. The first rule with a usable move decides. Otherwise the usual program takes over. It still handles forced switches. The rules cannot learn new damage calculations or plan several turns ahead.</p>
+<p>A program is an ordered list P = [(c₁,q₁), …, (cₗ,qₗ)] with 0 ≤ l ≤ 3. Conditions are always, opening, healthy, hurt, unboosted, unstatused and finish. The six priorities are setup, Reflect, Toxic, recovery, estimated damage and knockout. For example, healthy means own HP exceeds 75%, hurt means at most 50%, and finish means the opponent’s visible HP estimate is at most 40%.</p>
+<p class="eq">For the first true condition cᵢ with maxₘ qᵢ(m) &gt; 0, choose argmaxₘ qᵢ(m) among usable moves.</p>
+<p>Move-slot order breaks a tie. If no rule has a positive usable score, the usual player chooses. It also handles waiting and forced replacement. Our JavaScript player supplies damage estimates and guard conditions. Showdown resolves the resulting command.</p>
+<p>Rule reproduction takes a prefix of parent one and suffix of parent two, truncates to three rules, and then inserts, replaces or deletes a rule. A nonempty program has 42 possible condition-priority pairs at each position, giving 1 + 42 + 42² + 42³ = 75,895 syntactic programs of length at most three. Many behave identically, or never trigger on their team.</p></details>
 </div></div>
 <section id="counts"><h2>How many different teams?</h2>
 <p>A <b>trio</b> names three species. A <b>build</b> specifies one Pokémon’s level, ability, nature, item, moves, innate stats (IVs), training (EVs), gender and friendship. A <b>team build</b> combines three such builds in battle order.</p>
 <table><thead><tr><th>Distinct</th><th>Builds</th><th>+ Species</th><th>+ Rules</th></tr></thead><tbody id="coverage"></tbody></table>
 <p id="total"></p>
+<details class="math"><summary>Identity, genotype and battle phenotype</summary>
+<p>A member genome contains species, level, nature, ability, gender, friendship, item, moves and six IV/EV pairs. An ordered team genome is G = (g₁,g₂,g₃). The player program is another inherited component. The battle phenotype is the realized team statistics and behavior produced by G, the player and the current battle state.</p>
+<p class="eq">Unordered trio key = sort(species₁, species₂, species₃)<br>Ordered trio key = (species₁, species₂, species₃)<br>Team-build key = ordered member fields, with each move list sorted<br>Team-player key = (team-build key, ordered rule list)</p>
+<p>Build identity ignores move-slot order and acquisition metadata. This is an explicit approximation because tied move scores can depend on slot order. The evaluator reuses work only when the ordered full team data and program match exactly within the same run and opponent panel.</p>
+<p>Each method contains 8 + 4 × 7 = 36 unique team builds per run, so 32 × 36 = 1,152 per method. Population occupancy is 5 × 8 = 40 because four winners survive once more. Across methods, the eight founders are shared. The pooled count removes these and any later duplicates. Counting individual Pokémon builds deduplicates across teammates and slots.</p>
+<p>For a stat with base value B, innate value I, training E and level L, define c = floor((2B + I + floor(E/4))L/100). HP = c + L + 10, except Shedinja’s HP is one. Every other stat is floor((c + 5)n), where the nature multiplier n is 0.9, 1 or 1.1. Here L = 50, 0 ≤ I ≤ 31, 0 ≤ E ≤ 255 and the sum of EVs is at most 510. Discrete rounding means different IV/EV genomes can produce identical battle stats. Our build counts still distinguish those genomes.</p>
+<p>The pool contains 108 species represented in an earlier 210-trio sample. It omits Breloom by sampling history. Its species-only ceiling is C(108,3) = 204,156 unordered trios before resource constraints. The counts here cover a restricted pool, not all National Dex possibilities. Training and innate traits expand the configuration space further.</p></details>
 <details><summary>Why don’t the counts add up?</summary>
 <p>Every method tries 36 team builds per starting trio. The first eight are identical across methods. Each of four updates keeps a winner and adds seven new builds. We count the winner once, even if it stays for several rounds. We ignore move order when counting builds. Different rule lists can still choose identical moves.</p>
 <p>Only the 108 species represented in our starting archive can enter by replacement. Each replacement keeps the outgoing item. This sample cannot estimate coverage of all legal Emerald builds.</p></details>
@@ -48,14 +72,17 @@ th:first-child,td:first-child{text-align:left}
 <label for="seed">Starting trio</label><select id="seed"></select>
 <label for="arm">What can change?</label><select id="arm"><option value="2">Builds, species, order and player rules</option><option value="1">Builds, species and order</option><option value="0">Builds only</option></select>
 <label for="candidate">All 36 candidates · numbers are local to this run</label><select id="candidate"></select>
-<div id="example"></div>
+<details class="math"><summary>Read one actual selection decision</summary><p id="worked"></p><p>A candidate ID belongs only to this run and method. Parents refer to earlier candidate IDs. Parent labels record transmission before mutation. Shared attributes may be identical in both parents, so two labels do not prove two distinct contributions.</p></details><div id="example"></div>
 <details><summary>Finalists on each of the 12 fresh lists</summary>
 <p>Each row starts at opponent one. A team with eight wins stopped at battle nine. Only the final choices and original enter this test.</p>
 <table id="scores"><thead><tr><th>List</th><th>Original</th><th>Builds</th><th>+ Species</th><th>+ Rules</th></tr></thead><tbody></tbody></table></details>
 </section>
 <footer>
-<details><summary>How we chose each team</summary>
+<details class="math"><summary>Initialization, mating, mutation and survival</summary>
 <p>Each method starts with the same eight builds. In each round all eight face the same three new opponent lists. Draw three candidates, take the best average and repeat without that parent. Combine the parents and change one part. The last method also mixes and mutates short move rules.</p>
+<p>We sample 32 original lineups without replacement from P67’s 210 using a separate P74 random stream. Each gets seven valid one-edit founders. At each update one winner survives and seven distinct builds replace the rest. Every current candidate is evaluated on three new lists before ranking. In each size-three contest the sample is uniform without replacement and ties favor the earliest birth. Excluding the first winner leaves seven possible entrants for the second contest.</p>
+<p>For matching species, each of four blocks independently chooses a parent with probability 1/2. The blocks are the linked specimen (nature, gender, ability and IVs), the move list, held item and EV allocation. For different species we copy the whole member. Shared species are aligned to the first parent before crossover. We require both donor labels outside the edited slot.</p>
+<p>With species changes enabled, proposed edits replace species with probability 1/3, swap the lead with probability 1/12, or use a local edit with probability 7/12. Inside a local edit, moves have probability 1/2 and items, training and specimens each 1/6. Species replacement retains the outgoing item. Move edits fill an empty slot before replacing one. Legality, shared resources, no-change and duplicate rejection alter the accepted proportions. The build-only method uses the local edit distribution throughout.</p>
 <p>The five round winners and original face four new lists. The best average wins, with ties going to the earlier build. Only then do we draw 12 more lists for the final test. We use the same lists across methods within each run. The 95% interval resamples all 32 runs as pairs.</p>
 <p>Pokémon Showdown resolves battles. Our code selects actions and interprets Emerald trainer scripts. We stop at 70 victories. We omit record mixing and apprentices. We check move and item constraints but cannot certify every original specimen’s acquisition history.</p></details>
 <a href="layers.json">Experiment data</a> · <a href="refinement.html#width">Population size</a></footer></main>
@@ -74,11 +101,15 @@ $('swap').querySelector('tbody').innerHTML=[['+ Species',m.roster,m.roster_joint
 $('rules').textContent='In '+summary.rules_selected+' of 32 runs, the chosen player had extra rules. In the rest it used the usual program unchanged.';
 $('coverage').innerHTML=[['Species trios','unordered_species_trios'],['Ordered trios','ordered_species_trios'],['Pokémon builds','pokemon_builds'],['Team builds','team_builds'],['Players','player_genomes']].map(([label,k])=>'<tr><th>'+label+'</th>'+arms.map(a=>'<td>'+summary.diversity[a][k]+'</td>').join('')+'</tr>').join('');
 $('total').textContent='Across all three methods, '+summary.pooled.team_builds.toLocaleString()+' distinct team builds covered '+summary.pooled.unordered_species_trios+' species trios.';
+$('inference').textContent='Observed Δ = '+signed(gap.mean)+' wins. Middle-half mean = '+signed(gap.middle)+'. Random-sign p = '+gap.p.toFixed(4)+'. Decision rule passed = '+String(gap.advance)+'.';
+$('swap-math').textContent='Using unrounded scores, the player changed the joint teams by '+signed(m.joint-m.joint_fixed)+' wins and the roster teams by '+signed(m.roster_joint-m.roster)+'. The team gap with the usual player was '+signed(m.joint_fixed-m.roster)+' wins.';
 function card(b,label){
  return '<article class="card"><div class="cap">'+label+'</div><div class="party">'+b.team.map(x=>'<div><img alt="" src="'+d.images[x.species]+'"><strong>'+x.species+'</strong></div>').join('')+'</div><div class="body">'+b.team.map(x=>'<p><b>'+x.species+'</b> · '+x.nature+' · '+(x.item||'No item')+'<small>'+x.moves.join(' / ')+'</small></p>').join('')+'<p>Player · '+(b.program?b.program.map(v=>v.join(' → ')).join(', '):'Usual rules')+'</p><details><summary>Level 50 · ability, stats and training</summary><p>HP / Attack / Defense / Special Attack / Special Defense / Speed</p>'+b.team.map((x,j)=>'<p><b>'+x.species+'</b> · '+x.ability+' · '+x.gender+' · friendship '+x.happiness+'</p>'+[b.stats[j],x.ivs,x.evs].map((v,i)=>'<small>'+['Stats','IVs','EVs'][i]+' · '+['hp','atk','def','spa','spd','spe'].map(k=>v[k]).join(' / ')+'</small>').join('')).join('')+'</details></div></article>';
 }
 function show(){
  const i=+$('seed').value,r=d.rows[i][+$('arm').value],j=+$('candidate').value,b=r.candidates[j],t=d.tests[i];
+ const sel=r.selection,chosen=sel.winner;
+$('worked').textContent='Run '+(i+1)+' used four fresh selection lists. '+sel.ids.map(k=>'B'+(k+1)+' scored ['+sel.scores[k].join(', ')+'], mean '+num(mean(sel.scores[k]))).join('. ')+'. B'+(chosen+1)+' won. Its final twelve streaks were ['+t[r.arm].join(', ')+'], mean '+num(mean(t[r.arm]))+'. These final results did not choose the winner.';
  const score=j===r.selection.winner?num(mean(t[r.arm]))+' wins on fresh lists':j===0?num(mean(t.original))+' wins on fresh lists':'No final test for this candidate';
  $('example').innerHTML='<p>'+score+'. '+(b.parents.length?'Parents · '+b.parents.map(n=>'B'+(n+1)).join(' + '):'Starting build')+'</p><div class="spread">'+card(b,'B'+(j+1)+' · '+b.op)+(j?card(r.candidates[0],'B1 · original'):'')+'</div>';
  $('scores').querySelector('tbody').innerHTML=t.original.map((v,k)=>'<tr><td>'+(k+1)+'</td>'+['original',...arms].map(a=>'<td>'+t[a][k]+'</td>').join('')+'</tr>').join('');

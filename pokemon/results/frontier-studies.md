@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P78](p78.md) retested every P76 finalist on 200 new opponent lists.
+Mating still led by 2.72 wins. The old leader placed seventh.
+Open mating.html#repeat for the paired comparisons and mating.html#spread
+for the species inheritance calculation.
+
 [P77](p77.md) compares inherited, redrawn and fixed mutation settings.
 The three latest samples together cover 33,624 unordered species trios
 out of 1,499,784. Open mating.html#space for the counting rule.

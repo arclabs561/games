@@ -233,3 +233,75 @@ Five MLPRegressor fits used 6,234 chosen decisions from the same
 512 battles to predict final return. The predictions adjusted a
 frozen policy’s action scores. We have no observed return for the
 other choices at those same turns. This limits causal interpretation.
+
+## Did a successful parent actually pass on a species?
+
+The [P76 transmission table](p76-transmission.json) reconstructs all
+209 species, both methods and all five updates from recorded masks.
+The arithmetic separates the popularity of a parent from which parts
+were copied, a distinction also useful in cultural evolution.
+
+For a species, give each team an indicator x equal to one when present.
+A is the sum in the old population. For each accepted descendant,
+credit a retained team or sole parent its x. For a two-parent child
+credit (x₁ + x₂)/2. P is the sum of these credits. M counts actual
+teams carrying the species after aligned crossover and before editing.
+B counts those after editing. Survivors enter all three new sums.
+
+```text
+B − A = (P − A) + (M − P) + (B − M)
+        selection   mixing    editing
+```
+
+In the last mating update for Latios the four values were 333, 486.5,
+493 and 449. The increase of 116 teams equals 153.5 + 6.5 − 44.
+Divide by 28 × 64 for a frequency change. A half is parent credit,
+never a fractional Pokémon. Each contribution sums to zero across
+species because every population keeps exactly three species per team.
+
+This retrospective decomposition includes feasibility filtering.
+It does not treat copies as independent observations or estimate
+Latios’s causal contribution to winning. A useful member can carry
+a neutral teammate along with it. In particular, the conformity rule
+in the accompanying interactive example is a binary illustration.
+The optimizer does not copy a team in proportion to how often it occurs.
+
+```sh
+python -m pokemon.transmission run76 --out recount-transmission.json
+```
+
+## What would DEAP or PyGAD change?
+
+For a follow-up on specialist selection, use [DEAP’s operators](https://deap.readthedocs.io/en/master/api/tools.html)
+inside an explicit evaluation loop. An automatic epsilon-lexicase
+selector could consume a vector of scores on multiple matched lists.
+The order in which cases are considered would vary across draws.
+Two cases per generation give little resolution. First compare at a
+larger common case budget and charge every extra battle to both
+methods. Keep an independent final evaluation and the existing
+per-slot inheritance records. A genealogy by itself cannot say
+which traits survived the last edit.
+
+DEAP’s [tournament implementation](https://deap.readthedocs.io/en/master/_modules/deap/tools/selection.html)
+uses repeated random choice. Three draws from 64 contain a repeat
+with probability 1 − (63/64)(62/64), about 4.64%. Our contests
+sample without replacement and exclude the first parent from the
+second contest. Swapping the selector silently changes the experiment.
+The usual [invalid-fitness pattern](https://deap.readthedocs.io/en/master/examples/ga_onemax.html)
+also needs explicit invalidation of unchanged survivors whenever
+the opponent lists change.
+
+[PyGAD](https://pygad.readthedocs.io/en/latest/pygad.html) offers
+batched evaluation, gene constraints and custom variation. It is
+a plausible fit for a vector of mutation weights. Its
+[fitness reuse rules](https://pygad.readthedocs.io/en/latest/fitness_calculation.html)
+can retain scores for elites or parents from a previous generation.
+Disabling automatic retention also changes survival. A matched test
+must preserve the intended survivors while recomputing scores on
+new lists. A per-gene constraint cannot by itself certify the joint
+use of scarce teaching resources across three Pokémon.
+
+We did not add either dependency to the recorded trials. Before
+adopting one, require exact agreement on stored setup identity, legal
+moves, parent eligibility, accepted births and fresh scores for a
+small fixed fixture. Then test the new selector as the only change.

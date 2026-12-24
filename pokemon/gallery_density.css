@@ -43,3 +43,28 @@ summary { padding-block: 8px }
 #width-example td, #width-example th { padding: 4px; text-align: right; border-bottom: 1px solid var(--line) }
 #width-example :first-child:is(th,td) { text-align: left }
 article .party strong { color: #133943 !important }
+details.math {
+  margin: 6px 0;
+  padding: 0 10px;
+  border-inline-start: 2px solid var(--line);
+  font-size: .94rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+details.math[open] { border-color: var(--green); padding-bottom: 6px }
+details.math summary { line-height: 1.32; text-wrap: pretty }
+details.math p, details.math li { max-width: 69ch; line-height: 1.53 }
+details.math li + li { margin-top: .45em }
+details.math ol, details.math ul { padding-inline-start: 1.3em }
+details.math :is(.eq,.equation), .equation {
+  font: 1rem/1.55 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  padding: .42em .65em;
+  background: var(--wash);
+  border-inline-start: 2px solid var(--blue);
+  overflow-wrap: anywhere;
+}
+details.math code { white-space: normal; overflow-wrap: anywhere }
+details.math input[type=range] { width: 100%; accent-color: var(--green) }
+details.math output { font-weight: 700; color: var(--green) }
+@media print { details.math > :not(summary) { display: block } }
