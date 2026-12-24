@@ -5,7 +5,7 @@
 </style>
 <header><nav><a href="next.html">Team selection</a><a href="#similar">Similar teams</a><a href="wiggle.html">Small changes</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDIES 32 &amp; 33</div>
-<h1>One change or several?</h1>
+<h1>One change or several?</h1><p id="practical"></p>
 <p>Suppose a trio already wins several Tower battles. Would changing one part at a time improve it more reliably than changing several parts together? Changing a part could mean giving one Pokémon a different move or nature, or replacing it with another species. We record the three species in order and each Pokémon’s moves, ability, item, nature, IVs and EVs. The lead is the Pokémon sent out first.</p>
 <p>We compare three ways to propose the next team. <b>Single</b> changes one part. <b>Mixed</b> randomly changes one, two or three. <b>Guided</b> proposes mixed changes, then a prediction model chooses which to simulate. All use the same battle-playing program and the same number of practice battles. We restart each method twenty times. Each restart ends by choosing one team for a separate test against new trainers. We call that chosen team a finalist.</p><section><h2 id="verdict"></h2><p class="answer" id="gap"></p><table id="totals"></table>
 <p class="note">Mean wins is the number of trainer teams defeated before the first non-win, averaged over 48 fresh attempts for each of 20 finalists. Thus each method has 960 attempts. Silver counts attempts reaching 35 wins. The previous favorite is one fixed team with 48 attempts, so it has a different denominator.</p>
@@ -17,20 +17,20 @@
 <p>We separately retested three recorded versions of Latios / Tyranitar / Dragonite. The scores below come from new trainer sequences.</p>
 <table id="check"></table><p id="fresh" class="answer"></p>
 <p>The original Tyranitar had Earthquake. The next version used Brick Break. The last also moved training from Special Attack to HP, with 252 HP, 252 Attack and 4 Special Defense EVs. Latios and Dragonite stayed the same.</p></section>
-<section><h2>How far can we move from a winning team?</h2>
+<section><h2>How often did larger edits preserve the practice score?</h2>
 <p>The parent is the team from which an edited team was made. One edit changes one field or replaces a whole member. The bars count edits whose average streak stayed within two wins of their parent on just two practice attempts. For example, a parent averaging 20 wins and an edit averaging 22 count as similar; an edit averaging 23 does not. This is a chosen tolerance on noisy practice results.</p>
 <label>Type of change<select id="kind"><option>All random mixed changes</option><option>Keep all three species</option><option>Replace at least one Pokémon</option></select></label>
-<div id="rings"></div><p class="note">Full bar = 100%. These are early scores against the trainers used to pick parents. Only the random mixed method is shown. Replacing a whole member counts as one step, just like changing a nature. Their effects need not be equally large.</p></section>
-<section id="similar"><h2>Which different Pokémon might play a similar role?</h2>
-<p>Choose one team below. The first comparison shows the earlier team it was edited from. The second shows a team with no shared species that the prediction model rates as similar. This gives us candidates for future tests of replacements.</p>
+<div id="rings"></div><p class="note">Full bar = 100%. These are early scores against the trainers used to pick parents. Only the random mixed method is shown. Replacing a whole member counts as one step, just like changing a nature. Their effects need not be equally large. A lower green fraction can mean more gains or more losses. Read the counts beside it. These selected two-attempt results cannot tell you how many edits your own team can safely absorb.</p></section>
+<section id="similar"><h2>Which teams does the prediction model place nearby?</h2>
+<p>Choose one team below. The first comparison shows the earlier team it was edited from. The second shows a team with no shared species that the prediction model rates as similar. These are untested leads for replacement trials. A high match score alone gives no reason to spend resources building the suggested team.</p>
 <label>Finalist by average streak<select id="pick"></select></label>
 <div id="team"></div><p id="record" class="answer"></p><div id="parent"></div>
 <h3>Closest team with no shared Pokémon</h3><div id="near"></div><p id="neighbor"></p>
-<details><summary>Compare individual builds</summary><div id="members"></div></details>
+<details><summary>Compare individual builds</summary><p class="note">These are separate nearest matches for each member, treated as a lead. They need not be members of the whole-team match above, or work together as a trio.</p><div id="members"></div></details>
 <details><summary>Find similar species</summary><label>Species<select id="species"></select></label><div id="names"></div></details>
 <p class="note">We learned eight numbers for each build from earlier battle results. The match score compares the direction of those vectors. A score near 1 means similar direction. It does not guarantee the same win rate or a good substitution.</p></section>
 <section><h2>Did the learned numbers predict better?</h2><p id="sample"></p><table id="errors"></table>
-<p id="prediction-result"></p><p>We made these predictions after the study. They had no influence on which teams advanced.</p>
+<p id="prediction-result"></p><p class="note">“Overall mean” predicts the same average for every team. “Weighted sum” fits a separate contribution for each recorded feature. “Eight numbers” compresses those features. Mean absolute error is the average size of a miss. Root mean square error gives large misses more influence. Compare both columns with the weighted sum before crediting the compression.</p><p>We made these predictions after the study. They had no influence on which teams advanced.</p>
 <details><summary>What went into these predictions?</summary><p>Each model sees species, order, moves, ability, item, nature and grouped IVs and EVs. The compressed model learns to predict 16 streak thresholds and keeps eight directions. Team features add together. This can miss combinations that work only together.</p>
 <p>We split the earlier runs into five groups. For each group we trained on the other four and excluded any trio in the test group, regardless of order. Errors compare predictions with the two-attempt averages on those held-out teams. The matches above use a final model fit on all earlier builds. Individual builds are compared as leads.</p></details></section>
 <footer><a href="rings.json">Results and matches</a> · <a href="plots.html">All studies</a></footer></main>
@@ -39,6 +39,7 @@ const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.
 const labels={single:"One change",mixed:"One to three changes",guided:"Model picks changes",incumbent:"Previous favorite"},rows=d.rows.slice(0,60);
 function tr(id,arr,tag="td"){const r=el("tr","");for(const v of arr)r.append(el(tag,v));$(id).append(r)}
 $("verdict").textContent=p.interval[0]>0?"Mixed changes helped":p.interval[1]<0?"One change worked better":"Changing several things at once showed no clear advantage";
+$("practical").textContent=p.interval[0]<=0&&p.interval[1]>=0?"Start with a change you can explain and test. At equal search budgets, mixing one to three edits did not clearly beat one edit: the interval allows "+Math.abs(p.interval[0]).toFixed(2)+" fewer to "+p.interval[1].toFixed(2)+" more wins per attempt. This compares automated search methods, not the safety of a particular edit.":"Compare the fresh-attempt result below before choosing how broadly to change a team. This is an automated-search comparison, not a guarantee for a particular edit.";
 $("gap").textContent="Changing one to three parts, compared with changing exactly one · "+sign(p.difference)+" wins per attempt. The paired 95% interval runs from "+p.interval.map(sign).join(" to ")+".";
 tr("totals",["How edits were chosen","Average streak","Attempts reaching 35 wins"],"th");
 for(const [k,name] of Object.entries(labels)){
@@ -50,7 +51,7 @@ function render(){
  for(let n=1;n<=3;n++){
  const x=rows.filter(r=>r.arm==="mixed").flatMap(r=>r.changes.filter(c=>c.changes.length===n&&(!mode||c.changes.includes("species")===(mode===2))).map(c=>r.scores[c.child]-r.scores[c.parent]));
  const close=x.filter(v=>Math.abs(v)<=2).length,bar=el("div",""),fill=el("div","");
- bar.style.cssText="height:10px;background:#95aba956";fill.style.cssText="height:100%;background:#159778;width:"+100*close/x.length+"%";bar.append(fill);
+ bar.style.cssText="height:10px;background:#95aba956";fill.style.cssText="height:100%;background:#159778;width:"+(x.length?100*close/x.length:0)+"%";bar.append(fill);
  $("rings").append(el("h3",n+(n===1?" edit":" edits")+" · "+close+" of "+x.length+" similar"),bar,el("p",x.filter(v=>v>2).length+" gained more than two wins. "+x.filter(v=>v< -2).length+" lost more than two."))
  }
 }
@@ -93,9 +94,10 @@ function show(){
 const f=d.confirmation;
 tr("check",["Tyranitar","Mean wins","Silver / "+f.starts],"th");
 ["Original","Brick Break","Also train HP"].forEach((name,i)=>tr("check",[name,f.means[i].toFixed(2),f.silver[i]]));
-$("fresh").textContent="Both changes together · "+sign(f.difference)+" wins per attempt against the original on average. The 95% interval spans "+f.interval.map(sign).join(" to ")+".";
+$("fresh").textContent="Both changes together · "+sign(f.difference)+" wins per attempt against the original on average. The 95% interval spans "+f.interval.map(sign).join(" to ")+"."+(f.interval[0]<=0&&f.interval[1]>=0?" It includes no gain: keep the original as a viable choice, and treat Brick Break plus HP training as a candidate to retest rather than an established upgrade.":" This comparison concerns the combined change. It does not isolate the value of HP training.");
 const e=d.embedding;
 $("prediction-result").textContent="The eight-number prediction has average absolute error "+e.errors.embedding.mae.toFixed(2)+" wins, compared with "+e.errors.ridge.mae.toFixed(2)+" for the weighted sum. Lower error means closer predictions on this recorded test.";
+$("prediction-result").textContent+=(e.errors.embedding.mae>=e.errors.ridge.mae&&e.errors.embedding.rmse>=e.errors.ridge.rmse)?" The compressed model did not improve either reported error over the weighted sum. Its attractive matches therefore have no demonstrated predictive advantage here.":" The matches still need replacement trials. Forecast error does not validate interchangeability.";
 e.species.forEach((r,i)=>$("species").add(new Option(r.name,i)));
 function neighbors(){$("names").replaceChildren(...e.species[+$("species").value].neighbors.map(x=>el("p",x.name+" · "+x.cosine.toFixed(3))))}
 $("sample").textContent=e.records.toLocaleString()+" builds from "+e.families.toLocaleString()+" trios. Prediction errors are measured in wins.";

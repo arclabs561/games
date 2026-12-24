@@ -6,12 +6,12 @@
 <header><nav><a href="picks.html">Teammates and opponents</a><a href="rings.html">Random changes</a><a href="p18.html">Singles</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDY 31</div>
 <h1>Which team should we try next?</h1>
-<p>Should the computer predict promising teams, tweak teams that already win, or keep trying random ones? Each method had 6,500 practice battles to choose a trio.</p>
+<p>A computer has a budget of 6,500 simulated trainer battles to find one three-Pokémon team. Should it predict promising candidates, tweak successful teams, or sample randomly? We compare the finalists on new Tower attempts, with the same computer player choosing every move.</p>
 <section><h2 id="headline"></h2><p class="answer" id="answer"></p>
 <table id="summary"></table>
 <p class="note">Average wins before the first loss. Each method chose one team in each of 20 runs. We tested every finalist on the same 64 new trainer schedules. Higher is better.</p>
-<p id="incumbent"></p></section>
-<section><h2>How did we pick teams?</h2><p>We compare three team-selection procedures. <b>Predict</b> uses earlier battle scores to forecast promising untested teams. <b>Tweak winners</b> changes a member’s build or the order of a successful trio. <b>Random</b> samples an untested candidate. All three use the same fixed computer player during battle. Here “search” means choosing teams to test.</p>
+<p id="incumbent"></p><p>This test gives no clear reason to pay for the prediction method solely to improve streak length over tweaking. It leaves room for benefits or harms of about a win per attempt. It does not establish equality.</p></section>
+<section><h2>How did we pick teams?</h2><p>We compare three procedures for selecting teams. <b>Predict</b> uses earlier battle scores to forecast promising untested teams. <b>Tweak winners</b> changes a member’s build or the order of a successful trio. <b>Random</b> samples an untested candidate. All three use the same fixed computer player during battle. Here “search” means choosing teams to test.</p>
 <p>We restarted the experiment 20 times with new choices of teams. Each restart offered 128 different combinations of three Pokémon, with four versions of each combination. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
 <p><b>Predict.</b> Learn which Pokémon and changes tend to work. Pick four teams at a time, favoring both high predictions and teams we know less about.</p>
 <p><b>Tweak winners.</b> Try another version of a top-eight team. Sometimes try a random team to keep exploring.</p>
@@ -22,17 +22,17 @@
 <p>Before choosing the next four teams, the model tries four ways of assigning importance to changes in nature and other details, using the scores already measured. It scores an untested team by its predicted streak plus 1.5 times the uncertainty in that prediction. This gives uncertain teams a chance to be tested. Where possible, the four choices include different species combinations. This uncertainty guides choices. It is not a confidence interval on the final score.</p>
 <p>All 512 versions are fixed before any battle. A version specifies the Pokémon order, moves, items, nature and training. Half the trios draw from 60 species with high base stat totals and half from the full eligible pool. We require every version to pass the legality check. These are imperfect specimens with trades and postgame resources assumed.</p></details></section>
 <section><h2>Did prediction help consistently?</h2><p id="pair"></p>
-<p class="note">Each row compares one pair of finalists. Right means prediction got a longer average streak. Left favors tweaking winners. The center line is zero.</p>
+<p class="note">Each row is one restart: prediction-selected finalist minus tweak-selected finalist, in average trainer wins per attempt over 64 shared test schedules. Right favors prediction. Left favors tweaking. Zero means equal measured averages. The variation across restarts explains why the small overall advantage is uncertain. These bars are differences, not confidence intervals.</p>
 <div class="scale" id="scale"></div><div id="pairs"></div>
 <details><summary>How uncertain is the difference?</summary><p id="uncertainty"></p><p>To estimate uncertainty, we repeatedly sampled the recorded restarts and trainer sequences with replacement 10,000 times. Each sample kept the competing methods’ results together. We chose the comparison before playing. The random teams and previous favorite provide context.</p></details></section>
-<section id="inspect"><h2>What teams did we find?</h2><p>Each of the three procedures returns one team per run, giving 60 finalists across 20 runs. All are listed below, including repeated builds. The highest scores on this test may overstate future performance.</p>
+<section id="inspect"><h2>What teams did we find?</h2><p>Each of the three procedures returns one team per run, giving 60 finalists across 20 runs. All are listed below, including repeated builds. The highest scores on this test may overstate future performance. Use the selector to inspect a concrete build, not to declare the top displayed team a proven winner. Pokémon appear in battle order. The first is the lead.</p>
 <label>Order by average streak<select id="pick"></select></label>
 <div class="roster" id="roster"></div><p class="answer" id="record"></p><div id="builds"></div></section>
 <section><h2>Where did the battle budget go?</h2><p id="scope"></p><table id="breadth"></table>
-<p class="note">Per run, a trio counts once regardless of how many versions we tried. Builds count completed two-attempt tests. Long streaks spend the budget faster.</p>
+<p class="note">Both columns are averages per restart. A trio counts once regardless of versions. Builds count candidates whose two test attempts both finished. Long streaks spend the battle budget faster. Testing fewer candidates can therefore mean spending longer on strong teams, not doing less work. Equal budgets compare battle cost, not equal numbers of candidates.</p>
 <p>Each method spends 5,000 battles comparing teams on two shared schedules. The top four split 1,500 more battles on new schedules. A team comparison uses matched trainer schedules and starting random seeds. Only complete comparisons can affect which team is selected. An interrupted comparison still spends its battles.</p>
 <p>Beat a trainer and all three Pokémon heal. A loss, draw or turn limit ends the streak. We stop at 70 wins. Showdown simulates the fights. Opponent decisions approximate Emerald.</p>
-<details><summary>Speed and CPU profile</summary><p id="perf"></p><p id="cpu"></p><p id="cache"></p></details></section>
+<details><summary>Can we afford larger searches?</summary><p>These timings describe this simulator run and worker setup. They help plan another experiment. They do not measure how quickly a person could build or play the teams. Replaying commands checks repeatability, not Emerald accuracy.</p><p id="perf"></p><p id="cpu"></p><p id="cache"></p></details></section>
 <footer><a href="next.json">Results, predictions and timing</a> · <a href="plots.html">All studies</a></footer>
 </main><script id="data" type="application/json">__DATA__</script><script>
 const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.primary,avg=x=>x.reduce((a,b)=>a+b,0)/x.length,fmt=x=>x.toLocaleString("en-US"),sign=x=>(x>0?"+":"")+x.toFixed(2),el=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
@@ -47,12 +47,12 @@ for(const [a,name] of Object.entries(labels)){
  tr("summary",[name,avg(group.map(mean)).toFixed(2),group.flatMap(r=>r.lengths).filter(x=>x>=35).length]);
  tr("breadth",[name,avg(group.map(r=>r.families)).toFixed(1),avg(group.map(r=>r.seen.length)).toFixed(1)])
 }
-$("incumbent").textContent="Silver takes 35 consecutive wins. The separately tested team, "+d.rows.at(-1).team.map(m=>m.species).join(" / ")+", averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
+$("incumbent").textContent="Silver takes 35 consecutive wins. The separately tested team, "+d.rows.at(-1).team.map(m=>m.species).join(" / ")+", averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was a pre-existing reference team, not a finalist discovered under the 6,500-battle budget. Its higher score shows that the search results are not a ceiling on team quality.";
 const delta=p.paired,max=Math.ceil(Math.max(1,...delta.map(Math.abs)));
 $("pair").textContent="Prediction led in "+delta.filter(x=>x>0).length+" runs, tweaking in "+delta.filter(x=>x<0).length+". They scored equally in "+delta.filter(x=>x===0).length+".";
 $("scale").append(el("span","−"+max),el("span","0"),el("span","+"+max+" wins"));
 delta.forEach((v,i)=>{const r=el("div",""),t=el("div",""),b=el("i","");r.className="trial";t.className="track";b.style.cssText="background:"+(v>0?"#08755e":"#6743a1")+";left:"+(50+50*Math.min(0,v)/max)+"%;width:"+50*Math.abs(v)/max+"%";t.append(b);r.append(el("span","Run "+(i+1)),t,el("b",sign(v)));$("pairs").append(r)});
-$("uncertainty").textContent="After dropping the highest and lowest quarter of paired differences, the average gap was "+sign(p.iqm)+" wins. With the observed variation, a gap of about "+p.detectable.toFixed(2)+" wins would be detectable with 80% power.";
+$("uncertainty").textContent="After dropping the highest and lowest quarter of paired differences, the average gap was "+sign(p.iqm)+" wins. With the observed variation, a gap of about "+p.detectable.toFixed(2)+" wins would be detectable with 80% power. Smaller effects may remain unresolved.";
 const sorted=rows.slice().sort((a,b)=>mean(b)-mean(a));
 sorted.forEach((r,i)=>$("pick").add(new Option(mean(r).toFixed(2)+" · "+r.team.map(m=>m.species).join(" / ")+" · "+labels[r.arm]+" "+r.seed,i)));
 function show(){

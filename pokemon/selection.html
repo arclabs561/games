@@ -34,7 +34,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p class="eyebrow">EMERALD · BATTLE TOWER SINGLES · LEVEL 50</p>
 <h1>Which team would you build on?</h1>
 <p id="decision"></p>
-<p>Each team tried the same four sequences of Tower trainers. The table shows wins in a row, with each team named for the Pokémon it sent out first.</p>
+<p>The computer is choosing a team whose species and build details it will copy into a new candidate, combine with a second team, then edit. This is a search in software, not Day Care breeding.<br><br>Each row below is a three-Pokémon team, named for its lead. Each numbered column is one attempt against a sequence of trainers. Eight wins then a loss scores eight. All three teams faced the same four sequences.</p>
 <table><caption>Wins in a row on each attempt</caption><thead><tr><th>First out</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="opening"></tbody></table>
 <p id="contrast"></p>
 <details><summary>What if a different attempt counted first?</summary>
@@ -46,14 +46,14 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <details><summary>Did the new trio do better?</summary><p id="follow"></p></details><a href="#contest">See every team and replay the decision ↓</a>
 <section id="outcome"><h2>Which rule built stronger teams?</h2>
 <p>We tried two ways to choose the teams to copy. <b>Best average</b> counts all four practice streaks equally. <b>One set at a time</b> starts with a random set, drops teams too far behind the best score and checks another set only if several teams remain.</p>
-<p>We started with 12 teams and let each rule build new trios from them. The same computer player made every battle decision. We repeated this with 28 different groups of 12.</p>
+<p>We started both rules with the same 12 teams, then gave each rule 30 new candidates to make over three updates. Only the rule for picking parents changed. The same computer player made every battle decision. Both methods kept survivors and chose finalists by average score. We repeated this with 28 different starting groups.</p>
 <p>Each rule picked one final trio per group. We gave every finalist the same 24 new sets of trainers. Here’s how long their streaks lasted on average.</p>
-<div class="results" id="results"></div><p id="effect"></p>
+<div class="results" id="results"></div><p id="effect"></p><p>This gives no reason to replace best-average selection at this budget. It also leaves room for a useful benefit from checking one set at a time. Choosing different parents is not enough: the descendants must win more against new trainers.</p>
 <figure><b id="split"></b>
 <div class="high" id="upperGap"></div>
 <div id="gaps"></div>
 <div class="low" id="lowerGap"></div>
-<figcaption>Each bar represents one starting group, numbered 1–28 from left to right. Its height shows the difference in average streak length. The center line means a tie. Tap a bar to see the teams.</figcaption>
+<figcaption>Each bar is one starting group, numbered 1–28 from left to right. Above the center line favors one set at a time. Below favors best average. Height is the gap between the two finalists’ means over the same 24 attempts. The center line is zero. Large gains in a few groups can outweigh more frequent small losses. Tap a bar to inspect that pair.</figcaption>
 <p id="tip" aria-live="polite"></p><a href="#teams">Compare these trios on all 24 sets ↓</a></figure>
 <details class="math"><summary>How did 12 teams become one finalist?</summary>
 <p>We tested the 12 teams on four sets of trainers. We kept the two with the best averages and filled the ten empty places with new trios. To make each trio, we drew three teams at random and used the rule to pick one. We repeated the draw without the first pick to find a second team.</p>
@@ -68,8 +68,8 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p id="uncertainty"></p>
 <p>For the two-sided test we randomly flipped the signs of the 28 group differences 100,000 times and used a plus-one correction. This assumes symmetry if neither rule helps and treats the 24 sets as fixed. Both calculations used seed 79.</p></details></section>
 <section id="power"><h2>Should we try more teams or more trainers?</h2>
-<p>Suppose a rule really did add one win to the average streak. How often would we spot that advantage if we repeated the experiment? The bars show estimates, with 100% meaning every time.</p>
-<p>Each group adds 12 new starting teams. Each extra set of trainers gives every finalist one more attempt.</p>
+<p>Suppose a rule really added one win to the average streak. The bars estimate how often a future two-sided 5% test would reject zero difference. A full-length bar means 100% of repeated studies under this planning model. These percentages do not measure the chance of passing our full rule for switching methods, which also requires an observed gain above one win.</p>
+<p>Adding a group means running both searches again from 12 new starting teams. Adding a trainer set means giving existing finalists one more attempt. Under the estimated noise, new searches help much more than repeated tests of the same finalists. These options have different costs: a new search also needs all its practice and finalist-selection battles.</p>
 <div id="powerRows"></div>
 <p id="powerNote"></p>
 <details><summary>How much should we trust these projections?</summary>
@@ -78,7 +78,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p>We estimated noise after seeing these results. The projections assume independent new groups and sets, a normal approximation and one two-sided test at 5%. They cannot tell us the probability that a method works. The original rule also required the measured gain to exceed one. At a true gain of exactly one, only half the estimates clear that threshold under this model.</p>
 </details></section>
 <section id="contest"><h2>Try choosing a team to copy</h2>
-<p>Here are three teams the program considered. Each faced the same four sets of trainers. The opening example is the first recorded decision where the rules disagree, or the first decision if they always agree. We put examples where the rules disagree first.</p>
+<p>Choose a recorded contest, predict the parent from the average column, then change the order of the four sets. The steps show which teams survive each cutoff. Bold scores mark the recorded pick. Changing the menu replays this decision only. It does not generate new descendants or new battles. Examples where the rules disagree appear first, so this menu is not a random sample of decisions.</p>
 <label for="example">Pick a recorded decision</label><select id="example"></select>
 <p id="context"></p>
 <div id="choices"></div>
@@ -96,7 +96,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 </section>
 <section><h2>How often would we copy a different team?</h2>
 <p id="different"></p>
-<p id="sensitive"></p>
+<p id="sensitive"></p><p>These counts explain how the rules can produce different family trees. They measure changed choices on recorded scores, not extra wins. The fresh-trainer comparison above is the test of whether those choices helped.</p>
 <details class="math"><summary>How did we count different choices?</summary>
 <p>In each starting group we made ten new trios per round for three rounds. We picked two teams to copy for each new trio. That gives 28 × 10 × 3 × 2 = 1,680 recorded contests per method. When picking the second team we excluded the first pick. In our replay we kept the three candidates for the second pick fixed even if the other rule would have changed the first pick.</p>
 <p>We tried all 4! = 24 orders for every recorded three-team contest, or 80,640 decisions. The fraction choosing a given team is its exact selection probability for a uniform random order of these lists. These are repeated calculations on the same data. They add no new battles. We never change the recorded descendants.</p>
@@ -109,7 +109,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p>In the Tower we rescore survivors every generation because the lists change. This diagnostic replaces only the two survivors’ scores with their previous scores while holding all other teams fixed. It cannot tell us what later generations would have become.</p>
 </details></section>
 <section id="teams"><h2>Which trios did we end up with?</h2>
-<p>Pick one starting group to see the team each rule produced. The first Pokémon enters battle first. The numbers above the teams are their average streaks over 24 new sets of trainers.</p>
+<p>Pick one starting group to compare its two finalists against the same 24 new trainer sets. The default shows the largest observed advantage for one set at a time, not a typical result. The first Pokémon leads. Inspect moves, items and training as well as species before trying a build: the displayed mean belongs to that full setup and our battle program.</p>
 <label for="run">Starting group</label><select id="run"></select><p id="paired"></p><div class="pair" id="finalists"></div>
 <details><summary>See wins in a row on each of the 24 sets</summary><p>The last column subtracts the first streak from the second. Positive numbers favor one set at a time.</p><table><thead><tr><th>Set</th><th>Best average</th><th>One set at a time</th><th>Difference</th></tr></thead><tbody id="attempts"></tbody></table></details>
 </section>
@@ -227,7 +227,7 @@ const plan=d.power||{},percent=x=>Math.round(100*x)+'%';
 const powerDesigns=[...(plan.panels||[]),plan.nominal].filter(Boolean);
 $('powerRows').innerHTML=powerDesigns.map(x=>'<div style="margin:.6rem 0">'+x.runs+' groups × '+x.lists+' sets <b style="float:right">'+percent(x.one)+'</b><div style="background:var(--wash)"><div style="height:10px;background:var(--green);width:'+100*x.one+'%"></div></div></div>').join('');
 const pilot=plan.panels?.[0];
-$('powerNote').textContent=pilot?'If the better rule really added one win per attempt, a study this size would spot it about '+percent(pilot.one)+' of the time.':'No estimate available.';
+$('powerNote').textContent=pilot?'At a true gain of one win, the modeled 5% test would reject zero about '+percent(pilot.one)+' of the time at the current sample size. That is detection power, not the probability the rule is better.':'No estimate available.';
 $('budget').textContent=plan.nominal&&plan.stressed_nominal?'For '+plan.nominal.runs+' starting groups and '+plan.nominal.lists+' sets, our estimate drops from '+percent(plan.nominal.one)+' to '+percent(plan.stressed_nominal.one)+' if the scores vary more than expected.':'We do not have enough data to recommend a study size.';
 const diag=summary.diagnostics,sens=summary.sensitivity,probe=d.frameworks;
 $('different').textContent='We went back to all '+diag.cases.contests.toLocaleString()+' decisions made one set at a time. Choosing the best average instead would have changed '+diag.cases.disagreements+' picks. Starting with the other rule and switching would have changed '+diag.mean.disagreements+' of '+diag.mean.contests.toLocaleString()+' picks.';

@@ -6,18 +6,18 @@
 <header><nav><a href="p18.html">Singles</a><a href="#forecast">Forecasts</a><a href="#all">All builds</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">EMERALD · LEVEL 100</div><h1>Would changing one move or nature ruin this team?</h1>
 <p>We changed one move or nature on six trios and replayed the same eight Tower attempts. How much did the number of wins before losing change?</p>
-<p class="answer" id="opening"></p>
+<p class="answer" id="opening"></p><p>Use this page to identify an edit worth retesting before rebuilding your team. A small average change on eight attempts does not show that an edit is safe on a long streak.</p>
 <details><summary>What stayed fixed?</summary><p>Species, order, abilities, held items, IVs, EVs and the computer player stay the same. We also test two nature changes together. Each attempt uses the same trainers for the original and edited team. Eight attempts leave small differences uncertain.</p><p>The tolerance below defines “similar.” With a tolerance of two, an original averaging 35 wins counts edits averaging 33 through 37 as similar. A large improvement is outside that band too.</p></details><section><label>Original team<select id="team"></select></label><div class="roster" id="party"></div>
 <label>Count as similar when the average changes by at most<select id="eps"><option value="0">0 wins</option><option value="1">1 win</option><option selected value="2">2 wins</option><option value="3">3 wins</option><option value="5">5 wins</option></select></label>
 <p id="original"></p><p class="note">Eight shared attempts per build. Bars show the percentage of edits within your tolerance, from 0 to 100%. Choose a row to see the edits.</p><div id="rings"></div>
 <p id="overall" class="note"></p></section>
 <section id="changes"><h2>Which edit mattered?</h2><label>Compare<select id="type"><option>One nature</option><option>One move</option><option>Two natures</option></select></label>
-<label>Exact change<select id="change"></select></label>
+<p class="note">Edits are sorted from largest observed loss to largest gain. The first shown is the worst observed edit in this group, not a typical change.</p><label>Exact change<select id="change"></select></label>
 <p class="answer" id="effect"></p><p id="range"></p><div id="paths"></div>
 <p class="note">Each row compares the original and edit on one trainer sequence. The first loss ends an attempt. The displayed rank compares their eight-attempt average with the other five fixed lineups. Those five are comparison entries, not their battle opponents. The edited team replaces its original in that ranking. Equal averages share a rank.</p></section>
 <section id="forecast"><h2>Can we estimate an edited team’s streak before testing it extensively?</h2>
 <p>We chose 24 nature changes and 24 move changes, then tested them on 32 new sequences of trainers. Each number below measures how far forecasts missed the new average streak, in wins. Smaller is better.</p>
-<table id="errors"></table><p id="learned" class="answer"></p>
+<p class="note">Errors are root mean squared errors (RMSE): square each forecast error, average, then take the square root. Large misses count more. “Edit alone” and “Original alone” use their eight-attempt averages; “Midpoint” averages those two. The remaining rows start from the original’s 64-attempt average and add the named share of the eight-attempt difference. Compare rows with the same information budget.</p><table id="errors"></table><p id="forecast-verdict"></p><p id="learned" class="answer"></p>
 <p>Start with the original’s average over 64 attempts. Compare the edit and original on eight shared attempts. Add a fraction of that difference to the original’s 64-attempt score.</p>
 <p id="worked"></p><p id="uncertainty" class="note"></p>
 <details><summary>What did the model learn?</summary>
@@ -26,10 +26,10 @@
 <p>Errors are root mean squared errors. The first three forecasts use only the eight-schedule test. The remaining forecasts have extra information from 64 earlier starts. The fixed midpoint was the planned comparison. The learned weight was added after simulation, before inspecting errors.</p></details></section>
 <section id="all"><h2>Do the same three Pokémon fill the top spots?</h2>
 <p id="concentration"></p><label>List<select id="view"><option>All builds, including repeated trios</option><option>Highest observed build per trio</option></select></label>
-<p class="note">Six originals and all tested single edits. Ordered by mean streak on the same eight schedules. Ranks count all builds with a higher mean, even when grouped. This small test exaggerates the apparent advantage of winners.</p>
+<p class="note">Six originals and all tested single edits. Ordered by mean streak on the same eight schedules. Ranks count all builds with a higher mean, even when grouped. This small test exaggerates the apparent advantage of winners. Switch to one build per trio before choosing a different team family; a long list of near-identical winners is not independent evidence.</p>
 <div id="list" style="max-height:560px;overflow:auto"></div></section>
 <details><summary>How many changes can leave performance similar?</summary>
-<p>Distance counts edits. One nature or one move costs one edit. For each distance and edit type we count the fraction within your tolerance of the original mean. A strict radius requires every legal build up to that distance to stay inside the band.</p>
+<p>Distance counts edits. One nature or one move costs one edit. For each distance and edit type we count the fraction within your tolerance of the original mean. A strict radius would require every legal build up to that distance to stay inside the band. The sampled move and two-nature edits cannot establish such a radius.</p>
 <p>For nature changes, we tried every alternative one Pokémon at a time. We tested all 24 alternatives per Pokémon, one legal replacement per move position from a restricted pool and 24 of 1,728 two-nature pairs per trio. A big gain falls outside the band just like a big loss. These fractions depend on how we sample edits.</p>
 <p>All trials used the same tactical player and eight simulated Tower schedules. Intervals resample those eight paired results separately for each edit. They cannot establish equivalence or certify a winner after searching many edits. Neutral natures may produce identical stats. Changing nature assumes a different specimen with the same IVs. Acquisition costs are unknown.</p></details>
 <footer><a href="wiggle.json">Recorded outcomes</a> · <a href="p18.html#rank">Does the choice of rivals change rank?</a></footer></main>
@@ -66,6 +66,7 @@ function render(){
  button.style.cssText="display:block;text-align:left;width:100%;padding:10px 6px;background:transparent;color:inherit;font:inherit;border:0;cursor:pointer";
  const bar=el("div",""),fill=el("div","");bar.style.cssText="background:#9baea766;height:10px;margin:5px 0";fill.style.cssText="height:100%;background:#159778;width:"+100*count/x.length+"%";bar.append(fill);button.append(bar);
  if(k!==2)button.append(el("small",b.team.map((m,i)=>m.species+" "+x.filter(r=>r.slot===i&&ok(r)).length+"/"+x.filter(r=>r.slot===i).length).join(" · ")));
+ button.append(el("small",x.filter(r=>r.difference>+$("eps").value).length+" above the band; "+x.filter(r=>r.difference< -Number($("eps").value)).length+" below it. Similar counts are descriptive, not a safety guarantee."));
  button.onclick=()=>{$("type").selectedIndex=k;choices();$("changes").scrollIntoView()};$("rings").append(button);
  });
  $("overall").textContent="Across all six teams, "+sets.map((s,k)=>s.filter(ok).length+"/"+s.length+" similar for "+$("type").options[k].text.toLowerCase()).join(", ")+".";
@@ -82,12 +83,13 @@ const e=d.errors;
 for(const [i,name] of ["Forecast","Edit alone","Original alone","Midpoint","64-start original","Plus half the change","Plus full change","Plus learned share"].entries()){
  const tr=el("tr","");for(const t of [name,...(i?[e.nature,e.move].map(a=>a.rmse[i-1].toFixed(2)):["Nature","Move"])])tr.append(el(i?"td":"th",t));$("errors").append(tr)
 }
+$("forecast-verdict").textContent="Learned-share RMSE versus the 64-attempt original: "+e.nature.rmse[6].toFixed(2)+" versus "+e.nature.rmse[3].toFixed(2)+" wins for natures; "+e.move.rmse[6].toFixed(2)+" versus "+e.move.rmse[3].toFixed(2)+" for moves. "+([e.nature,e.move].every(a=>a.vsAnchor[0]<=0&&a.vsAnchor[1]>=0)?"Both uncertainty intervals include no improvement. These results do not establish that learning a weight beats keeping the original score.":"Read the intervals below before treating the smaller error as a repeatable improvement.");
 const span=a=>[Math.min(...a.weights),Math.max(...a.weights)].map(x=>Math.round(100*x)+"%").join("–");
 $("learned").textContent="To avoid trusting a noisy eight-attempt result too much, the prediction kept "+span(e.nature)+" of the observed nature change and "+span(e.move)+" of the move change, depending on which original trio was being predicted.";
 const example=d.forecast.rows.find(r=>r.kind==="move"&&Math.abs(r.predict[0]-r.predict[1])>=2)||d.forecast.rows.find(r=>r.kind==="move"),v=example.predict,w=e.move.weights[example.base];
 const match=sets[1].find(r=>JSON.stringify(r.team)===JSON.stringify(example.team));
 $("worked").textContent=edit(match)+". The original averaged "+v[3].toFixed(2)+" wins over 64 starts. The short test suggested a change of "+signed(v[0]-v[1])+". Keeping "+(100*w).toFixed(1)+"% gave a forecast of "+(v[3]+w*(v[0]-v[1])).toFixed(2)+". The fresh average was "+(example.lengths.reduce((a,b)=>a+b,0)/example.lengths.length).toFixed(2)+".";
-$("uncertainty").textContent="Compare the prediction error with simply using the original team’s score. The 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. We resampled schedules, keeping these builds fixed.";
+$("uncertainty").textContent="Compare the prediction error with simply using the original team’s score. The 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. Negative differences favor the learned share. Zero means equal error. We resampled schedules, keeping these builds fixed.";
 const lead=all[0],other=all.find(r=>r.base!==lead.base);
 $("concentration").textContent=all.filter(r=>r.mean>other.mean).length+" builds of "+names(lead)+" scored above the best other trio. This counts variants of one family, including builds with identical battle stats.";
 $("view").onchange=list;$("team").onchange=()=>{render();choices()};$("eps").onchange=render;$("type").onchange=choices;$("change").onchange=detail;render();choices();list();

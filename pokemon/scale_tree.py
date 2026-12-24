@@ -63,13 +63,13 @@ small{font-weight:400}#stats{font:700 18px ui-monospace,monospace;padding:18px 0
 nav{display:flex;align-items:center;gap:14px;margin-top:15px}#records:empty{display:none}
 </style>
 <header><a href="index.html">← Plot gallery</a><div>EMERALD · STUDY 11 · SELECTION ARCHIVE</div>
-<h1>Which Pokémon kept appearing together?</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Open the first Pokémon to see its teammates. Each branch counts how often those Pokémon appeared in the computer’s chosen teams.</p></header>
-<main><p>In each selection round, each team-building method tested 64 three-Pokémon teams with their battle players and retained one winner. A champion here means that round’s winner. The same team can win many rounds. Each numbered run restarts the whole experiment with a different random seed.</p><p>Both methods made teams by combining existing teams and making random changes. The second also changed which teams could combine, reused earlier winners and removed older teams. The menu lets you inspect either method or combine their recorded winners.</p><p>Example reading of a branch: open Metagross to see the second Pokémon in teams that started with Metagross. A child branch’s percentage divides by the number of appearances under its parent. It is a composition count, not a chance of winning a battle.</p><div class="controls">
+<h1>Which Pokémon kept appearing together?</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Open the first Pokémon to see its teammates. Each branch counts how often those Pokémon appeared in the computer’s chosen teams. Use it to find recurring lineups, then inspect their builds and battle scripts.</p></header>
+<main><details><summary>How a team became a round winner</summary><p>In each selection round, each team-building method tested 64 three-Pokémon teams with their battle players and retained one winner. A champion here means that round’s winner. The same team can win many rounds. Each numbered run restarts the whole experiment with a different random seed.</p><p>Both methods made teams by combining existing teams and making random changes. The second also changed which teams could combine, reused earlier winners and removed older teams. The menu lets you inspect either method or combine their recorded winners.</p></details><p>Example reading of a branch: open Metagross to see the second Pokémon in teams that started with Metagross. A child branch’s percentage divides by the number of appearances under its parent. A large share can come from one team winning repeatedly; select a single run to see how much the pattern depends on that run. It is a composition count, not a chance of winning a battle.</p><div class="controls">
 <label>Team-building method<select id="arm"><option value="">Winners from both methods</option><option value="evolution">Extra breeding rules</option><option value="control">Simpler breeding rules</option></select></label>
 <label>Independent run<select id="seed"><option value="">All seeds</option></select></label>
 <label>Branch order<select id="sort"><option value="common">Most frequent first</option><option value="rare">Rarest first</option><option value="name">Alphabetical</option></select></label>
 <button id="expand">Expand all branches</button><button id="collapse">Collapse all branches</button></div>
-<p class="muted">A team chosen in ten rounds contributes ten appearances, even if it never changes. The percentages count appearances. They cannot tell you the chance of winning a battle. Read each path as the Pokémon sent out first → second teammate → third teammate. </p><details><summary>Training recipe guide</summary><p>Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p></details>
+<p class="muted">A team chosen in ten rounds contributes ten appearances, even if it never changes. The percentages count appearances. They cannot tell you the chance of winning a battle. Read each path as the Pokémon sent out first → second teammate → third teammate. The bench slots do not guarantee switch-in order. Different moves, items, training and scripts share the same species path.</p><details><summary>Training recipe guide</summary><p>Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p></details>
 <div id="stats" aria-live="polite"></div><section id="tree" aria-label="Winner prefix tree"></section>
 <section id="records" aria-label="Selected winning teams"></section></main>
 <script id="data" type="application/json">DATA_TOKEN</script>
@@ -81,10 +81,10 @@ const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)
 for(const s of [...new Set(rows.map(r=>r.seed))].sort((a,b)=>a-b)){const o=make('option',s);o.value=s;el('seed').append(o)}
 function showRecords(group,path,page=0){
 const root=el('records');root.replaceChildren(make('h2',path.join(' → ')));
-root.append(make('p',group.length+' winner appearances. Each score is wins out of 233 selection games.'));
+root.append(make('p',group.length+' round-winner appearances, including repeated teams. Each score is wins out of 233 selection games, not a Tower streak or an independent retest. Records are shown by latest run and round first.'));
 const sorted=[...group].sort((a,b)=>b.seed-a.seed||b.generation-a.generation||a.arm.localeCompare(b.arm));
 for(const r of sorted.slice(page*12,page*12+12)){
-const c=make('article');c.className='card';c.append(make('strong',r.arm+' · Seed '+r.seed+' · Generation '+r.generation+' · '+r.wins+'/233 · Player '+r.champion[3]));
+const c=make('article');c.className='card';c.append(make('strong',({evolution:'Extra breeding rules',control:'Simpler breeding rules'}[r.arm]||r.arm)+' · Run '+r.seed+' · Round '+r.generation+' · '+r.wins+'/233 · Player '+r.champion[3]));
 const mons=make('div');mons.className='mons';
 for(const g of r.champion.slice(0,3)){const m=make('div');m.className='mon';m.append(make('strong',g[0]),make('div','Item · '+(g[2]||'None')),make('div','Training recipe · '+g[1]),make('div','Fourth move · '+(g[3]||'Stock moves')));mons.append(m)}
 c.append(mons);root.append(c)}
@@ -101,10 +101,10 @@ function level(group,depth,path,parent){
 const buckets=new Map();for(const r of group){const n=r.champion[depth][0];if(!buckets.has(n))buckets.set(n,[]);buckets.get(n).push(r)}
 const entries=[...buckets].sort((a,b)=>el('sort').value==='name'?a[0].localeCompare(b[0]):(el('sort').value==='rare'?1:-1)*(a[1].length-b[1].length)||a[0].localeCompare(b[0]));
 for(const [name,rs] of entries){
-const d=make('details');d.open=depth===0 && entries.length<=6;const s=make('summary',name+' · '+rs.length.toLocaleString()+' appearances · '+pct(rs.length,group.length)+' of parent');
+const d=make('details');d.open=depth===0 && entries.length<=6;const s=make('summary',name+' · '+rs.length.toLocaleString()+' appearances · '+pct(rs.length,group.length)+(depth===0?' of filtered winners':' of this parent branch'));
 s.style.setProperty('--share',100*rs.length/group.length+'%');d.append(s);
 if(depth<2)level(rs,depth+1,[...path,name],d);
-else{const b=make('button','Inspect '+rs.length+' winners');b.onclick=()=>{showRecords(rs,[...path,name]);el('records').scrollIntoView({behavior:'smooth'})};d.append(b)}
+else{const b=make('button','Inspect '+rs.length.toLocaleString()+' recorded appearances');b.onclick=()=>{showRecords(rs,[...path,name]);el('records').scrollIntoView({behavior:'smooth'})};d.append(b)}
 parent.append(d)}
 }
 level(rowsNow,0,[],el('tree'));

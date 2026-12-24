@@ -24,9 +24,9 @@ table{font:13px ui-monospace,monospace;width:100%;border-spacing:1px;text-align:
 </style>
 <header><div><nav><a href="winners.html">Species tree</a>　<a href="index.html">Gallery</a></nav>
 <b>EMERALD / TOWER SINGLES / LV. 50</b><h1>Pick by pick</h1>
-<p>Choose the Pokémon that opens a battle. Then see which teammates appeared beside it in teams the computer selected. You can keep just the species, or keep its exact moves, item and training too.</p>
+<p>Choose the Pokémon that opens a battle. Then see which teammates appeared beside it in teams the computer selected. Use this to shortlist partners for testing. You can keep just the species, or keep its exact moves, item and training too.</p>
 <div id="path"></div></div></header>
-<main><section><h2>Which Pokémon appeared in winning teams?</h2><p>Study 11 compared two ways to generate teams. In each round, the computer tested 64 teams, each with a program that chose its battle actions. It kept the highest-scoring team. To make more teams, it combined parts of existing teams and made random changes. The second method also changed which teams could combine, reused earlier winners and removed older teams. A numbered run starts this whole process again with new random choices.</p><p>For example, lock Metagross in the first slot to ask which second Pokémon most often accompanied a winning Metagross team. You are filtering recorded teams. No new battle is played, and a popular partner can depend on the third Pokémon and its player.</p></section><div class="filters">
+<main><section><h2>Which partners are worth a closer look?</h2><details><summary>How these teams were selected</summary><p>Study 11 compared two ways to generate teams. In each round, the computer tested 64 teams, each with a program that chose its battle actions. It kept the highest-scoring team. To make more teams, it combined parts of existing teams and made random changes. The second method also changed which teams could combine, reused earlier winners and removed older teams. A numbered run starts this whole process again with new random choices.</p></details><p>For example, lock Metagross in the first slot to ask which second Pokémon most often accompanied a winning Metagross team. You are filtering recorded teams. No new battle is played, and a popular partner can depend on the third Pokémon and its player.</p></section><div class="filters">
 <label>Team-building method<select id="arm"><option value="">All entries from both methods</option><option value="0">Extra breeding rules</option><option value="1">Simpler breeding rules</option></select></label>
 <label>Independent run<select id="seed"><option value="">All</option></select></label>
 <label>Player<select id="player"><option value="">All scripts</option></select></label>
@@ -37,8 +37,8 @@ table{font:13px ui-monospace,monospace;width:100%;border-spacing:1px;text-align:
 </div>
 <div class="tabs"><h2 id="heading">Loading the recorded teams…</h2><button id="reset">Clear picks</button></div>
 <div id="summary" aria-live="polite"></div>
-<p>A team that wins ten rounds contributes ten appearances here, even if its three Pokémon never change. The ranking tells you what the computer kept choosing.</p><details><summary>What does a high rank mean?</summary><p>Each generation has 64 entrants and one champion per search. The green bar shows a choice’s share of appearances among round winners after the locked picks and filters. Search text and minimum entries hide rows without changing the share. Ties share a rank. One contest is one round in one run. Run counts show how many runs produced a winner with this choice, divided by how many runs tried it. The mean score uses only teams that won their round, after all four stages of testing. Round wins per entry divides appearances by first-round entries. Small samples can top this list. Try at least 100 entries.</p><p>These are repeated, related teams from P11 against a Latios-heavy archive. The results reflect the search, teammates and player. A higher rank cannot establish that replacing a member improves a team. Exact builds merge training recipes with identical EVs. Stats are before battle modifiers.</p></details>
-<div id="list"></div><div class="foot"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+<p>A team that wins ten rounds contributes ten appearances here, even if its three Pokémon never change. The ranking tells you what the computer kept choosing. After three picks, compare the battle scripts used with that trio.</p><details><summary>What does a high rank mean?</summary><p>Each generation has 64 entrants and one champion per search. The green bar shows a choice’s share of appearances among round winners after the locked picks and filters. Search text and minimum entries hide rows without changing the share. Ties share a rank. One contest is one round in one run. Run counts show how many runs produced a winner with this choice, divided by how many runs tried it. The mean score uses only teams that won their round, after all four stages of testing. Round wins per entry divides appearances by first-stage entries. Small samples can top this list. Try at least 100 entries.</p><p>These are repeated, related teams from P11 against a Latios-heavy archive. The results reflect the search, teammates and player. A higher rank cannot establish that replacing a member improves a team. Exact builds merge training recipes with identical EVs. Stats are before battle modifiers.</p></details>
+<p id="ranknote" aria-live="polite"></p><div id="list"></div><div class="foot"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </main><script id="data" type="application/json">CHOICE_DATA</script>
 <script>
 const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent), builds=data.builds;
@@ -97,6 +97,7 @@ function stats(m){
 function show(){
  const list=$('list'),query=$('find').value.trim().toLowerCase(),min=Math.max(1,Number($('min').value)),species=$('mode').value==='species';
  const shown=ranking.filter(r=>r.entries>=min&&(!query||(slot===3?r.key:builds[r.id].name+(species?'':' '+(builds[r.id].item||'No item'))).toLowerCase().includes(query)));
+ $('ranknote').textContent=({wins:'Ranked by appearances in round winners.',entries:'Ranked by entries into testing. Frequent entry need not mean frequent selection.',rate:'Ranked by round-winner appearances divided by entries. Rare choices can lead on very little evidence.'}[$('sort').value])+' Green bars always show the share of filtered round-winner appearances, regardless of ranking. Missing choices were not observed under these filters.';
  list.replaceChildren();if(!shown.length)list.append(node('div','No matching entries. Clear picks or widen the filters.','empty'));
  for(const r of shown.slice(page*15,page*15+15)){
  const row=node('article',undefined,'row'),actions=node('div',undefined,'actions');
@@ -115,8 +116,8 @@ function show(){
  const bits=x=>x.toString(2).split('1').length-1;
  metric.append(node('b',fmt(r.wins)+' round-winner appearances · '+pct(r.wins,nWins)),bar,
  node('div','n = '+fmt(r.entries)+' entries · '+pct(r.wins,r.entries)+' selected','sub'),
- node('div',fmt(r.races)+' selection rounds · '+bits(r.seeds)+'/'+bits(r.seen)+' seeds with a champion','sub'),
- node('div',r.wins?'Winner’s mean battle wins '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
+ node('div',fmt(r.races)+' selection rounds · '+bits(r.seeds)+'/'+bits(r.seen)+' runs with a round winner','sub'),
+ node('div',r.wins?'Winning teams’ mean score '+(r.sum/r.wins).toFixed(1)+' / 233':'No champion score','sub'));
  row.append(metric,actions);list.append(row)
  }
  $('prev').disabled=page===0;$('next').disabled=(page+1)*15>=shown.length;

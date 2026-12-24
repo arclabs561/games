@@ -24,12 +24,12 @@ th:first-child,td:first-child{text-align:left}
 <main>
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P74</p>
 <h1>What helps a trio win more battles?</h1>
-<p>Suppose your team keeps losing. Should you change its moves and training, replace a Pokémon, or change how you play? We let the computer try all three approaches.<br><br>The first approach keeps the species fixed and changes their setups. The second can also replace species. The third can also change up to three instructions used by our battle program, such as trying Reflect on the opening turn. Each comparison starts with the same teams.</p>
+<p>Allowing species and lead changes found stronger teams than editing moves, items and stats alone in this small search. Adding short battle instructions did not establish a further gain. This compares what a search may change, under a budget of 36 candidate builds per method per starting trio.<br><br>We tried three nested methods. <b>Builds only</b> keeps the three species and their order fixed. <b>+ Species and order</b> can also replace a Pokémon or change the lead. <b>+ Player rules</b> can also add up to three instructions, such as trying Reflect on the opening turn. All start from the same eight candidate builds. The battle program chooses every move and switch. No human player is tested.</p>
 <div class="spread"><div>
 <h2>Wins before the first loss</h2>
 <p>We repeated the comparison from 32 starting trios. Each approach chose a team, then that team made 12 attempts against new sequences of Tower trainers. Eight victories followed by a loss scores eight. Every victory heals the party. A loss, draw or timeout ends the attempt, and we stop at 70 wins.</p>
 <table id="means" aria-label="Average streak length"></table>
-<p id="gap"></p>
+<p id="gap"></p><p>The bars start at zero and show mean streaks, not the chance of earning a Symbol. The original trio is a reference with no search. Read the three search methods as equal candidate budgets: a larger menu of possible changes has the same number of chances to find a winner. These results do not show what a longer search would find.</p>
 <details class="math"><summary>Score, pairing and uncertainty</summary>
 <p>Let Y(s,a,j) be the wins before failure for run s, method a and opponent list j. There are S = 32 runs and J = 12 final lists per run. A list has up to 70 opponents. If the first failure occurs at battle k, Y = k − 1. If all 70 battles are wins, Y = 70. Draws and turn caps count as failures.</p>
 <p class="eq">Mean(a) = (1 / 384) Σₛ Σⱼ Y(s,a,j)<br>D(s) = (1 / 12) Σⱼ [Y(s,joint,j) − Y(s,roster,j)]<br>Δ = (1 / 32) Σₛ D(s)</p>
@@ -39,9 +39,9 @@ th:first-child,td:first-child{text-align:left}
 </details>
 </div><div>
 <h2>Does the new battle program help another team?</h2>
-<p>Take the team chosen when only Pokémon setups could change, and the team chosen when battle instructions could change too. Have each team try both battle programs against the same opponents. This helps us see whether an improvement came from the team, the program, or their combination.</p>
+<p>Take the team chosen with species and lead changes allowed, and the team chosen with extra battle instructions allowed. Have each team try both battle programs against the same opponents. Read across a row to change only the player. Read down a column to compare teams using the same player. The adapted player is the one selected in that run, not one shared program for all teams.</p>
 <table id="swap"><thead><tr><th>Chosen team</th><th>Usual player</th><th>Adapted</th></tr></thead><tbody></tbody></table>
-<p id="rules"></p>
+<p id="rules"></p><p>The row values barely change when the players swap. Most of the observed gap remains in the chosen teams. That suggests checking the teams found by this search before attributing its lower score to bad battle instructions. It does not show that better instructions are impossible.</p>
 <details class="math"><summary>What the player swap identifies</summary>
 <p>For each run, Tᵣ is the team chosen by the roster method, Tⱼ the team chosen jointly with rules, π₀ the usual player and πⱼ the jointly chosen player. Define R(T,π) as the mean streak on that run’s twelve final lists.</p>
 <p class="eq">Player effect on joint team = R(Tⱼ,πⱼ) − R(Tⱼ,π₀)<br>Player effect on roster team = R(Tᵣ,πⱼ) − R(Tᵣ,π₀)<br>Team difference with usual player = R(Tⱼ,π₀) − R(Tᵣ,π₀)</p>
@@ -56,7 +56,7 @@ th:first-child,td:first-child{text-align:left}
 <section id="counts"><h2>How many different teams?</h2>
 <p>A <b>trio</b> names three species. A <b>build</b> specifies one Pokémon’s level, ability, nature, item, moves, innate stats (IVs), training (EVs), gender and friendship. A <b>team build</b> combines three such builds in battle order.</p>
 <table><thead><tr><th>Distinct</th><th>Builds</th><th>+ Species</th><th>+ Rules</th></tr></thead><tbody id="coverage"></tbody></table>
-<p id="total"></p>
+<p id="total"></p><p>These are search coverage counts, not scores. Read down a column to see what one method explored. More species trios means a wider roster search. More player programs can include rules that never trigger. Neither count establishes why a method won.</p>
 <details class="math"><summary>Identity, genotype and battle phenotype</summary>
 <p>A member genome contains species, level, nature, ability, gender, friendship, item, moves and six IV/EV pairs. An ordered team genome is G = (g₁,g₂,g₃). The player program is another inherited component. The battle phenotype is the realized team statistics and behavior produced by G, the player and the current battle state.</p>
 <p class="eq">Unordered trio key = sort(species₁, species₂, species₃)<br>Ordered trio key = (species₁, species₂, species₃)<br>Team-build key = ordered member fields, with each move list sorted<br>Team-player key = (team-build key, ordered rule list)</p>
@@ -69,6 +69,7 @@ th:first-child,td:first-child{text-align:left}
 <p>Only the 108 species represented in our starting archive can enter by replacement. Each replacement keeps the outgoing item. This sample cannot estimate coverage of all legal Emerald builds.</p></details>
 </section>
 <section id="inspect"><h2>Inspect a team and the changes that produced it</h2>
+<p>Choose a starting trio, then a method and candidate. Compare the selected build with its original to see exactly what changed. Candidate scores from different rounds used different opponents. Use the twelve final lists below for a matched comparison of the chosen teams.</p>
 <label for="seed">Starting trio</label><select id="seed"></select>
 <label for="arm">What can change?</label><select id="arm"><option value="2">Builds, species, order and player rules</option><option value="1">Builds, species and order</option><option value="0">Builds only</option></select>
 <label for="candidate">All 36 candidates · numbers are local to this run</label><select id="candidate"></select>
