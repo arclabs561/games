@@ -30,7 +30,8 @@ npm run check
 npm test
 npm run play -- planner tactical --seed 2
 npm run inspect -- greedy greedy --seed 2 --turn 27
-npm run play -- probabilistic search --seed 7 --advanced --budget 16
+npm run play -- sentinel planner --advanced --seed 7
+npm run inspect -- planner tactical --advanced --seed 18206 --turn 37
 ```
 
 The inspector replays a related position with orange cards.
@@ -38,6 +39,9 @@ Greedy plays the green 8 at flag 7. The planner spots
 that playing the orange 1 elsewhere wins flag 2 and the game.
 The inspector shows the board, the acting hand, the top three plays
 and the original choice. Scores are relative to that turn.
+
+In advanced play, the inspector also shows [which replies can stop a win](docs/replies.md).
+Use `node ts/inspect.ts` with the same arguments and `--json` for all moves.
 
 Either seat accepts a built-in name or a path to a trusted TypeScript
 module. Plugins run as ordinary Node code with your local permissions.
@@ -73,7 +77,7 @@ The [cautious player](ts/players/cautious.ts) switches policies midgame.
 For manual stepping, import `Environment` from [ts/index.ts](ts/index.ts).
 Call `reset(options)`, then `decision(state)` and `step(index)` until
 `state.done`. Always call `close()` in a finally block. A decision expires
-on the next step. A plugin receives only its frozen observation and three
+on the next step. A plugin receives only its frozen observation and four
 methods. [Information and previews](docs/rules.md#what-a-player-knows)
 explains what they reveal.
 
@@ -82,6 +86,7 @@ explains what they reveal.
 | Name | How it chooses |
 | --- | --- |
 | [planner](ts/players/planner.ts) | Allocates cards across flags. Each card can finish just one formation. |
+| [sentinel](ts/players/sentinel.ts) | Checks which replies could overturn a delayed claim. |
 | random | Samples legal plays and takes available claims. |
 | greedy | Scores the target flag and favors a formation it can finish from hand. |
 | tactical | Checks every flag for a win after each play. Weighs threats and the cost of using a card elsewhere. |
@@ -92,6 +97,9 @@ explains what they reveal.
 The TypeScript planner won **86 of 128** standard games against tactical
 on 64 new deals. Advanced play was close at 15 wins in 32 games.
 See [how it allocates the hand](docs/planner.md) and [the paired results](results/planner.json).
+
+Sentinel won 67 of 128 advanced games against planner. The [paired interval](docs/replies.md#advanced-benchmark)
+includes zero, so tactical remains the advanced default.
 
 [Earlier protocol](../experiments/plans/BL1.md) · [Results by deal](results/benchmark.json) · [Analysis](docs/players.md)
 

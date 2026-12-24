@@ -27,6 +27,7 @@ export function settings() {
     allowPositionals: true,
     options: {
       turn: { type: "string" },
+      json: { type: "boolean" },
       seed: { type: "string", default: "0" },
       budget: { type: "string", default: "8" },
       advanced: { type: "boolean" },
@@ -41,6 +42,7 @@ export function settings() {
     a,
     b,
     turn: Number(values.turn),
+    json: !!values.json,
     options: {
       seed: Number(values.seed),
       budget: Number(values.budget),

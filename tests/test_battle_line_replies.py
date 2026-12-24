@@ -91,3 +91,41 @@ def test_scout_and_hidden_cards():
     for seed in range(3):
         h = sample(v, Random(seed))
         assert plans(h.view(), h.legal(), replies=True) == expected
+
+
+def test_redeploy_reopens_run():
+    # Dropping the off-color 10 leaves B9 free to form a higher Wedge.
+    g = pending()
+    g.player = 1
+    g.hands[1] = ["Redeploy"]
+    g.phase = "play"
+    move = Move("Redeploy", -1, 2, "G10")
+    assert move in g.legal()
+    assert list(g.claims()) == []
+    g.player = 0
+    assert list(g.claims()) == [Move("claim", 2)]
+    g.player = 1
+    g.step(move)
+    g.step(Move("troop"))
+    assert g.player == 0
+    assert not list(g.claims())
+    assert best(("B8", "B9", "B10")) > best(g.flags[2].sides[0])
+
+
+def test_bl3_summary_recomputed_from_pairs():
+    import json
+    from collections import Counter
+    from pathlib import Path
+    from statistics import fmean
+
+    from battle_line.benchmark import primary, score
+    from battle_line.replies_benchmark import DESIGN
+
+    data = json.loads((Path(__file__).parents[1] / "battle_line/results/replies.json").read_text())
+    for r, spec in zip(data["series"], DESIGN, strict=True):
+        pairs = r["pairs"]
+        assert (r["opponent"], r["mode"], r["start"], len(pairs)) == spec
+        assert all(len(pair) == 2 and set(pair) <= set("WLST") for pair in pairs)
+        assert Counter("".join(pairs)) == Counter(r["counts"])
+        assert fmean(map(score, pairs)) == r["score"]
+    assert primary(data["series"][0]["pairs"]) == data["primary"]

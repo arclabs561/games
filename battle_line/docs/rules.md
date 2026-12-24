@@ -114,3 +114,7 @@ The third method, `plans()`, returns the projected layout for each
 legal play and the [finishes available from hand](planner.md).
 A private ceiling can be lower than the opponent's public ceiling.
 Only the public ceiling can justify a claim.
+
+During an advanced play decision, `replies()` adds [counterplay estimates](replies.md)
+to the plan table. It uses only what the acting player can know. A
+risk estimate cannot authorize a claim.

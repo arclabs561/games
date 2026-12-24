@@ -15,7 +15,7 @@ function describe(m: Move) {
     .filter(Boolean)
     .join(" ");
 }
-const { a, b, options, turn } = settings();
+const { a, b, options, turn, json } = settings();
 if (!Number.isSafeInteger(turn) || turn < 1)
   throw Error("Supply --turn with a positive number");
 const players = [(await load(a))(0), (await load(b))(1)] as const;
@@ -40,6 +40,34 @@ try {
       const pick = adjustedScores?.indexOf(Math.max(...adjustedScores));
       if (pick !== undefined && !top.some((x) => x.i === pick))
         top.push(ranked.find((x) => x.i === pick)!);
+      if (json) {
+        console.log(
+          JSON.stringify({
+            view: v,
+            played: actual,
+            planner: ranked[0]!.i,
+            sentinel: pick,
+            actions: d.moves.map((move, i) => {
+              const result = plans.options[i]!;
+              const reply = analysis?.options[i];
+              return {
+                move,
+                plannerScore: scores[i],
+                sentinelScore: adjustedScores?.[i],
+                claims: result.claims,
+                replies: result.replies,
+                win: result.win,
+                danger: result.danger,
+                threat: reply?.threat,
+                risks: reply?.risks,
+                stoppers: reply?.stoppers,
+                stop: reply?.stop,
+              };
+            }),
+          }),
+        );
+        break;
+      }
       console.log(`Turn ${turn}, P${v.player} · ${v.hand.join(" ")}`);
       console.table(
         v.flags.map((f, i) => ({
