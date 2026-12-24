@@ -51,6 +51,9 @@
 <h2>How far apart were the scores?</h2>
 <table><thead><tr><th>Average gap in wins</th><th>Lead swap</th><th>Reserve swap</th></tr></thead><tbody id="gaps83"></tbody></table>
 <p id="patternVerdict"></p>
+<details><summary>How can many scores differ if a random swap gains nothing?</summary>
+<p id="directions83"></p>
+<p>Start with each of the six orders equally often. Pick either reserve with equal probability to swap with the lead. Every swap that takes a streak from six wins to thirteen has an equally likely reverse swap from thirteen to six. The two gaps are both seven. The gains cancel.</p></details>
 <details><summary>See the division for each average</summary><p id="divideLead"></p><p id="divideBench"></p>
 <p>These are separate simulations with the same starting conditions. Each trio had just one trainer list. We cannot tell which differences would persist on another list or with a different player.</p></details>
 </div></div>
@@ -176,6 +179,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    text(id,fmt(hits)+' of '+fmt(count)+' pairs differed · '+fmt(count-hits)+' tied');
    text('divide'+title,title+' swaps. Add up the gaps to get '+fmt(total)+' wins. Divide by '+fmt(count)+' for all pairs'+(hits?' or by '+fmt(hits)+' for unequal pairs only.':'. There were no unequal pairs.'));
   }
+  text('directions83','Counting both directions of each lead swap, '+pct(a,12*n)+' of swaps improve the streak, '+pct(a,12*n)+' shorten it and '+pct(6*n-a,6*n)+' leave it unchanged. This is a consequence of how we counted. Choosing the lead deliberately is a different test.');
   text('patternVerdict','Reserve swaps gave identical scores in '+pct(3*n-b,3*n)+' of pairs. The first row includes all those zeros. Reversing the swap reverses the gain. If you start at random and swap at random, your expected gain is zero.');
   let total=0,l=0,r=0;const lead=[],reserve=[];
   for(const [size,v,u] of points){total+=size;l+=v;r+=u;lead.push(l/(6*total));reserve.push(r/(3*total))}
