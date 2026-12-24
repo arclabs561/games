@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What changed in the Tower?</title>
+<style>
+
+
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133943;--muted:#48636a;--line:#a8bcb5;--green:#08775f;--blue:#286da0;--middle:#8b691c;--wash:#e6efe8}
+@media(prefers-color-scheme:dark){:root{--paper:#10282a;--ink:#fffbea;--muted:#c0d4cd;--line:#557876;--green:#66dcb4;--blue:#8fc5fa;--middle:#e5c674;--wash:#203c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui}main,nav{max-width:900px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:#fff2b8}a{color:var(--green)}h1,h2{line-height:1.1;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}p{margin:.8rem 0}small,.eyebrow{color:var(--muted)}.eyebrow{font:700 .85rem ui-monospace,monospace}section{margin:1.8rem 0;border-top:2px solid var(--line);padding-top:1rem}label{display:block;font-weight:700;margin:.7rem 0 .3rem}select,button{min-height:44px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.5rem;max-width:100%}select{width:100%}.callout{border-left:5px solid #e7b63a;padding:.7rem 1rem;background:var(--wash)}.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-weight:700}.legend span:before{content:'●';margin-right:.35rem}.low{color:var(--blue)}.middle{color:var(--middle)}.high{color:var(--green)}figure{margin:1rem 0}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px system-ui}.axis{stroke:var(--line)}.point{cursor:pointer;stroke:var(--paper);stroke-width:1;opacity:.75}.point:focus,.point.selected{outline:none;stroke:var(--ink);stroke-width:3;opacity:1}figcaption{font-size:.94rem;color:var(--muted)}.cards{display:grid;gap:1rem}.card{border:2px solid #315a60;border-radius:8px;overflow:hidden}.cap{background:#153841;color:#fffbea;padding:.5rem .7rem}.cap b{color:#ffe488}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);color:#133943;text-align:center}.party img{display:block;width:88px;max-width:100%;height:88px;object-fit:contain;margin:auto;image-rendering:pixelated}.party strong{display:block;background:#f7f2d9;font-size:.85rem;padding:.4rem .1rem;overflow-wrap:anywhere}.body{padding:.7rem}.body p{margin:.3rem 0}.card details{margin-top:.6rem}summary{cursor:pointer;font-weight:700;color:var(--green)}.build{border-top:1px solid var(--line);padding:.6rem 0;font-size:.91rem;overflow-wrap:anywhere}.build dl{display:grid;grid-template-columns:4.3rem 1fr;margin:.3rem 0;gap:.2rem}.build dt{font-weight:700}.build dd{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:.86rem}.metrics strong{display:block;font-size:1.2rem}.model{border-top:1px solid var(--line);padding:.7rem 0}.model h3{margin:.2rem 0}#selection:empty{display:none}footer{border-top:2px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards .party img{height:70px;width:70px}}
+header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}header nav{padding-top:76px;background:linear-gradient(transparent,#072452dd)}header nav a{color:white}body{background-image:linear-gradient(#679c9a0a 1px,transparent 1px),linear-gradient(90deg,#679c9a0a 1px,transparent 1px);background-size:19px 19px}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}.tiers b{font-size:1.25rem;display:block}.tiers div{padding:.5rem .1rem;border-top:4px solid currentColor;font-size:.9rem}.tiers small{display:block;color:var(--ink)}.plotnote{font-size:.92rem}#plot text{font-size:15px}#examples .body{overflow-wrap:anywhere}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:5px 2px}
+th:first-child,td:first-child{text-align:left}
+#means td{width:55%}#means i{display:block;height:6px;background:var(--green)}
+#means tr:first-child i{background:var(--muted)}
+#means strong{float:right}#means td:has(i){padding-right:3.5em}#means td i{margin-top:.5em}#means td strong{margin-right:-3.5em}
+#example .card{margin:9px 0}#example .body{overflow-wrap:anywhere}
+#example small{display:block}#example p{margin:4px 0}
+#scores td{padding-block:3px}
+@media(min-width:750px){.spread{display:grid;grid-template-columns:1fr 1fr;gap:26px}}
+</style>
+<header><nav><a href="refinement.html">← Fixed trios</a><a href="#inspect">Inspect builds</a><a href="#counts">Counts</a></nav></header>
+<main>
+<p class="eyebrow">EMERALD TOWER · LEVEL 50 · P74</p>
+<h1>What helps a trio win more battles?</h1>
+<p>A build is one Pokémon’s exact setup. Give it a different move or item and you have another build. We tried changing builds alone, then the Pokémon themselves, then the rules for picking moves.</p>
+<div class="spread"><div>
+<h2>Wins before the first loss</h2>
+<p>32 starting trios, each tested on 12 fresh lists of opponents. Every win heals the party. A loss, draw or timeout ends the attempt at once.</p>
+<table id="means" aria-label="Average streak length"></table>
+<p id="gap"></p>
+</div><div>
+<h2>Swap the players</h2>
+<p>Keep the winning builds from each method intact. Play both teams with the usual player, then with the rules chosen alongside the last team.</p>
+<table id="swap"><thead><tr><th>Chosen team</th><th>Usual player</th><th>Adapted</th></tr></thead><tbody></tbody></table>
+<p id="rules"></p>
+<details><summary>What can the player learn?</summary><p>Up to three rules can take priority over our usual battle program. For example, on the opening turn a rule can favor Reflect. The first rule with a usable move decides. Otherwise the usual program takes over. It still handles forced switches. The rules cannot learn new damage calculations or plan several turns ahead.</p></details>
+</div></div>
+<section id="counts"><h2>How many different teams?</h2>
+<p>A <b>trio</b> names three species. A <b>build</b> specifies one Pokémon’s level, ability, nature, item, moves, innate stats (IVs), training (EVs), gender and friendship. A <b>team build</b> combines three such builds in battle order.</p>
+<table><thead><tr><th>Distinct</th><th>Builds</th><th>+ Species</th><th>+ Rules</th></tr></thead><tbody id="coverage"></tbody></table>
+<p id="total"></p>
+<details><summary>Why don’t the counts add up?</summary>
+<p>Every method tries 36 team builds per starting trio. The first eight are identical across methods. Each of four updates keeps a winner and adds seven new builds. We count the winner once, even if it stays for several rounds. We ignore move order when counting builds. Different rule lists can still choose identical moves.</p>
+<p>Only the 108 species represented in our starting archive can enter by replacement. Each replacement keeps the outgoing item. This sample cannot estimate coverage of all legal Emerald builds.</p></details>
+</section>
+<section id="inspect"><h2>What changed on my team?</h2>
+<label for="seed">Starting trio</label><select id="seed"></select>
+<label for="arm">What can change?</label><select id="arm"><option value="2">Builds, species, order and player rules</option><option value="1">Builds, species and order</option><option value="0">Builds only</option></select>
+<label for="candidate">All 36 candidates · numbers are local to this run</label><select id="candidate"></select>
+<div id="example"></div>
+<details><summary>Finalists on each of the 12 fresh lists</summary>
+<p>Each row starts at opponent one. A team with eight wins stopped at battle nine. Only the final choices and original enter this test.</p>
+<table id="scores"><thead><tr><th>List</th><th>Original</th><th>Builds</th><th>+ Species</th><th>+ Rules</th></tr></thead><tbody></tbody></table></details>
+</section>
+<footer>
+<details><summary>How we chose each team</summary>
+<p>Each method starts with the same eight builds. In each round all eight face the same three new opponent lists. Draw three candidates, take the best average and repeat without that parent. Combine the parents and change one part. The last method also mixes and mutates short move rules.</p>
+<p>The five round winners and original face four new lists. The best average wins, with ties going to the earlier build. Only then do we draw 12 more lists for the final test. We use the same lists across methods within each run. The 95% interval resamples all 32 runs as pairs.</p>
+<p>Pokémon Showdown resolves battles. Our code selects actions and interprets Emerald trainer scripts. We stop at 70 victories. We omit record mixing and apprentices. We check move and item constraints but cannot certify every original specimen’s acquisition history.</p></details>
+<a href="layers.json">Experiment data</a> · <a href="refinement.html#width">Population size</a></footer></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const d=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
+const summary=d.summary,m=summary.means, gap=summary.primary;
+const num=x=>x.toFixed(2), signed=x=>(x>0?'+':'')+num(x), mean=a=>a.reduce((v,w)=>v+w,0)/a.length;
+const names=b=>b.team.map(x=>x.species).join(' / '), opt=(name,i)=>new Option(name,i);
+const arms=['build','roster','joint'], labels=['Original','Builds only','+ Species and order','+ Player rules'];
+document.querySelector('header').style.backgroundImage='url('+d.banner+')';
+const limit=Math.ceil(Math.max(...Object.values(m))/5)*5;
+$('means').innerHTML=['original',...arms].map((k,i)=>'<tr><th>'+labels[i]+'</th><td><strong>'+num(m[k])+'</strong><i style="width:'+100*m[k]/limit+'%"></i></td></tr>').join('')+'<tr><td>Bar scale</td><td>0 to '+limit+' wins</td></tr>';
+$('gap').textContent='Allowing player rules changed the average by '+signed(gap.mean)+' wins compared with changing builds and species alone. The 95% interval runs from '+signed(gap.interval[0])+' to '+signed(gap.interval[1])+'.';
+$('swap').querySelector('tbody').innerHTML=[['+ Species',m.roster,m.roster_joint],['+ Rules',m.joint_fixed,m.joint]].map(([label,a,b])=>'<tr><th>'+label+'</th><td>'+num(a)+'</td><td>'+num(b)+'</td></tr>').join('');
+$('rules').textContent='In '+summary.rules_selected+' of 32 runs, the chosen player had extra rules. In the rest it used the usual program unchanged.';
+$('coverage').innerHTML=[['Species trios','unordered_species_trios'],['Ordered trios','ordered_species_trios'],['Pokémon builds','pokemon_builds'],['Team builds','team_builds'],['Players','player_genomes']].map(([label,k])=>'<tr><th>'+label+'</th>'+arms.map(a=>'<td>'+summary.diversity[a][k]+'</td>').join('')+'</tr>').join('');
+$('total').textContent='Across all three methods, '+summary.pooled.team_builds.toLocaleString()+' distinct team builds covered '+summary.pooled.unordered_species_trios+' species trios.';
+function card(b,label){
+ return '<article class="card"><div class="cap">'+label+'</div><div class="party">'+b.team.map(x=>'<div><img alt="" src="'+d.images[x.species]+'"><strong>'+x.species+'</strong></div>').join('')+'</div><div class="body">'+b.team.map(x=>'<p><b>'+x.species+'</b> · '+x.nature+' · '+(x.item||'No item')+'<small>'+x.moves.join(' / ')+'</small></p>').join('')+'<p>Player · '+(b.program?b.program.map(v=>v.join(' → ')).join(', '):'Usual rules')+'</p><details><summary>Level 50 · ability, stats and training</summary><p>HP / Attack / Defense / Special Attack / Special Defense / Speed</p>'+b.team.map((x,j)=>'<p><b>'+x.species+'</b> · '+x.ability+' · '+x.gender+' · friendship '+x.happiness+'</p>'+[b.stats[j],x.ivs,x.evs].map((v,i)=>'<small>'+['Stats','IVs','EVs'][i]+' · '+['hp','atk','def','spa','spd','spe'].map(k=>v[k]).join(' / ')+'</small>').join('')).join('')+'</details></div></article>';
+}
+function show(){
+ const i=+$('seed').value,r=d.rows[i][+$('arm').value],j=+$('candidate').value,b=r.candidates[j],t=d.tests[i];
+ const score=j===r.selection.winner?num(mean(t[r.arm]))+' wins on fresh lists':j===0?num(mean(t.original))+' wins on fresh lists':'No final test for this candidate';
+ $('example').innerHTML='<p>'+score+'. '+(b.parents.length?'Parents · '+b.parents.map(n=>'B'+(n+1)).join(' + '):'Starting build')+'</p><div class="spread">'+card(b,'B'+(j+1)+' · '+b.op)+(j?card(r.candidates[0],'B1 · original'):'')+'</div>';
+ $('scores').querySelector('tbody').innerHTML=t.original.map((v,k)=>'<tr><td>'+(k+1)+'</td>'+['original',...arms].map(a=>'<td>'+t[a][k]+'</td>').join('')+'</tr>').join('');
+}
+function pick(){
+ const r=d.rows[+$('seed').value][+$('arm').value];
+ $('candidate').replaceChildren(...r.candidates.map((b,i)=>opt('B'+(i+1)+(r.selection.winner===i?' · selected':'')+' · '+b.op+' · '+names(b),i)));
+ $('candidate').value=r.selection.winner;show();
+}
+$('seed').replaceChildren(...d.rows.map((g,i)=>opt((i+1)+'. '+names(g[0].candidates[0]),i)));
+$('seed').onchange=$('arm').onchange=pick;$('candidate').onchange=show;pick();
+</script></html>

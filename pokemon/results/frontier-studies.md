@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P74](p74.md) opens the species and player choices. Changing species
+and order improved 26 of 32 runs over editing builds alone. Swapping
+the players left most of the difference between selected teams intact.
+Open layers.html to inspect each candidate and its rules.
+
 [P72](p72.md) compares 61 builds per method. [P73](p73.md) uses the
 same opponents to compare four slots across 20 populations with
 16 slots across four populations. Both averaged about 12.4 wins

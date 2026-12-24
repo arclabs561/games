@@ -42,3 +42,4 @@ summary { padding-block: 8px }
 #width-example table { width: 100%; border-collapse: collapse; font-size: 14px }
 #width-example td, #width-example th { padding: 4px; text-align: right; border-bottom: 1px solid var(--line) }
 #width-example :first-child:is(th,td) { text-align: left }
+article .party strong { color: #133943 !important }
