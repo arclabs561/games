@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What if Gardevoir used Reflect? · Battle Frontier</title>
+<title>Should Gardevoir open with Reflect? · Battle Frontier</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3e9;color:#16383a;font:17px/1.48 system-ui;font-variant-numeric:tabular-nums}main,nav{max-width:840px;margin:auto;padding:15px}header{background:#113c3b;border-bottom:4px solid #efbe50}nav{display:flex;flex-wrap:wrap;gap:8px 20px}nav a{color:white}a,summary{color:#075e50;font-weight:650}h1,h2{line-height:1.09;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px);margin:14px 0}h2{font-size:clamp(24px,4vw,33px);margin:9px 0 15px}h3{margin:10px 0}section{background:#fffef6;border:1px solid #bbcebd;padding:clamp(12px,3vw,26px);margin:20px 0;border-radius:9px}p{margin:10px 0}small,.hint{font-size:14px;line-height:1.5;display:block;color:#475e5d}summary{cursor:pointer;padding:10px 0}details{border-top:1px solid #a2bbaf;margin-top:10px}select,button{color:inherit;background:#fff;border:1px solid #709788;padding:9px;font:inherit;max-width:100%;border-radius:5px;min-height:44px}select{width:100%}button{cursor:pointer}button[aria-pressed=true]{color:white;background:#065c50}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{background:repeating-linear-gradient(#a1ebc9,#a1ebc9 3px,#97e4c1 4px);display:flex;justify-content:space-evenly;align-items:center;border-block:8px solid #285c50;color:#16383a;font-weight:800;text-align:center}.field img{width:clamp(68px,22vw,118px);image-rendering:pixelated;display:block;margin:auto}.field div{padding-bottom:6px}.rule{font:15px/1.4 ui-monospace,monospace;overflow-wrap:anywhere;background:#e3eee5;padding:10px}.meter{display:flex;height:14px;background:#d3ddd7;border-radius:2px;overflow:hidden}.gain{background:#0c806d}.loss{background:#a54c33}.neutral{background:#ccd8d1}.legend,.spread{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:14px;margin:6px 0}.legend{justify-content:flex-start}.legend i{display:inline-block;width:12px;height:12px;margin-right:4px}.chart{margin:16px 0}.chart b{font-size:16px}.case{padding:12px;background:#fff0bd;border-left:5px solid #d4a02d;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 3px;text-align:left;border-bottom:1px solid #9cb8b0}th{vertical-align:bottom}.pill{font:700 13px ui-monospace,monospace;letter-spacing:.04em}ol{padding-left:23px}li{margin-bottom:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}section,details{scroll-margin:10px}label{font-size:15px;font-weight:700;display:block;margin:9px 0}.swatch{display:flex;gap:6px;flex-wrap:wrap}.squad{display:flex;align-items:center;gap:10px}.squad img{width:54px;image-rendering:pixelated}.squad div{min-width:0;overflow-wrap:anywhere}.chart button{font-size:14px}@media(max-width:440px){main{padding:10px}body{font-size:16px}.pair{gap:6px}.spread{font-size:13px}td,th{font-size:13px}.pair h3{font-size:16px}}@media(prefers-color-scheme:dark){.hint{color:#bedad2}.rule{background:#183a37}.gain{background:#5ad6ad}.loss{background:#ff9c7b}.neutral,.meter{background:#485c5b}}
 .mini{display:flex;gap:6px;align-items:center}.mini img,.squad img,.field img{aspect-ratio:1;object-fit:cover;object-position:top center}.mini img{height:64px}.squad img{height:54px}.field img{height:clamp(68px,22vw,118px)}.mini img{width:64px;image-rendering:pixelated}.cycleRow{border-left:4px solid #478e80;margin:10px 0;padding-left:12px}.cycleRow strong{font-variant-numeric:tabular-nums}.inkBar{background:#38749b}.differences{display:flex;justify-content:space-between;gap:4px;margin:6px 0}.differences span{flex:1;text-align:center;border:1px solid #8eb1aa;border-radius:4px;padding:4px 0;font-weight:650;font-size:15px}@media(prefers-color-scheme:dark){.inkBar{background:#83c7ee}}
@@ -7,43 +7,43 @@
 </style></head>
 <body><header><nav><a href="landscape.html">Team rankings</a><a href="optimizer.html">Team experiments</a><a href="challengers.html">New challengers</a><a href="#openings">Openings</a><a href="#replay">Replays</a><a href="#teams">Teams</a><a href="#cycle">Counters</a><a href="#difficulty">Difficulty</a><a href="#player">Players</a><a href="#island">Facilities</a><a href="story.html">Silver battle</a></nav></header>
 <main>
-<div class="pill">EMERALD · LEVEL 50 · SINGLES</div>
-<h1>Would Reflect have saved the battle?</h1>
+<div class="pill">SIMULATED SINGLES · LEVEL AND RULES VARY BY SECTION</div>
+<h1>Should Gardevoir open with Reflect?</h1>
 <div class="field" id="match"></div>
-<p>Two programs play Gardevoir against the same Crobat in separate battles. The original program attacks. The second program was made by repeatedly editing battle rules and keeping versions that won more practice battles. It tries Reflect while Gardevoir is healthy.</p>
+<p>In level-50 Emerald singles, two programs play Gardevoir against the same Crobat in separate battles. The original program attacks. The second program was made by repeatedly editing battle rules and keeping versions that won more practice battles. It tries Reflect while Gardevoir is healthy.</p>
 <div class="pair" id="clips"></div>
-<p>Reflect cuts ordinary physical damage. It does nothing against Giga Drain, a special attack, or Toxic. Crobat had time to poison Gardevoir in the second battle.</p>
+<p>Reflect cuts ordinary physical damage. It does nothing against Giga Drain, a special attack, or Toxic. Crobat had time to poison Gardevoir in the second battle. These are two complete players, so this example alone cannot isolate the cost of Reflect. The next test changes only the opening command.</p>
 <details><summary>Read both battle logs</summary><p class="hint">Search seed 2, first test game. This example was chosen after seeing the result. Later choices and random outcomes can diverge.</p><div id="logs"></div></details>
 <section id="openings"><div class="pill">01 / ONE COMMAND CHANGES</div>
 <h2>Which openings helped most often?</h2>
-<p>We replayed the opening against the same 320 opponents, trying each of the six available commands in turn. After that first decision the original player took over. Each matchup ran four times with different luck.</p>
-<p class="hint">Each bar spans 320 matchups. Left to right, count how often the new opening won more, equally many or fewer of the four battles than the original player.</p>
+<p>We replayed the opening against the same 320 opponents, trying each of the six available commands in turn. After that first decision the original player took over. Each matchup ran four times with different luck: 1,280 battles per command. Gardevoir leads Salamence and Manectric at level 50. All six commands are choices for that trio, not general move recommendations.</p>
+<p class="hint">The baseline is the original player’s own opening against each opponent. Each bar spans 320 matchups. Left to right, count how often the new opening won more, equally many or fewer of the four battles than the original player. Bar segments count matchups, not extra wins. The percentage-point difference below each bar uses all 1,280 battles; +1 point means 1 extra win per 100 battles.</p>
 <div class="legend"><span><i class="gain"></i>More wins</span><span><i class="neutral"></i>Equal</span><span><i class="loss"></i>Fewer wins</span></div>
 <div id="bars"></div><div class="case" id="reflect"></div>
 <p>Psychic and Calm Mind won the same total. The player usually picks Psychic already. Calm Mind changes the outcome much more often, in both directions.</p>
 <details><summary>Win totals and uncertainty</summary><p id="basis"></p><div id="intervals"></div></details>
 </section>
 <section id="replay"><div class="pill">02 / ONE BATTLE AT A TIME</div><h2>Where could a loss have turned?</h2>
-<div id="progress" class="case" hidden></div><p id="later"></p><p>Choose a trainer matchup. Each alternative starts from the original game at that decision. The rows are separate experiments. You cannot string them together into one winning route.</p>
+<div id="progress" class="case" hidden></div><p id="later"></p><p>Choose a trainer matchup. Each alternative starts from the original game at that decision. The rows are separate experiments. You cannot string them together into one winning route. A reversal identifies a move worth testing again, not a move you could know was best during play.</p>
 <label>Show games<select id="filter"><option value="all">All games</option><option value="rescue">Losses reversed</option><option value="fragile">Wins reversed</option><option value="none">Losses unchanged</option></select></label>
 <label>Panel · game · opposing lead<select id="game"></select></label><div id="turns"></div>
 <details><summary>How reliable is a reversal?</summary><p>Only openings were repeated. Later decisions use one random stream. A move that succeeds once might be a poor bet. A switch may change which Pokémon is hit and which random draws are used. A lost game with no rescue here might require changing several decisions together.</p></details>
 </section>
-<section id="teams"><div class="pill">03 / GENERATIONS I–IV</div><h2>Does evolution beat trying random trios?</h2>
-<p>We compared two ways of finding a team. Each tried 32 trios against 16 practice opponents. One repeatedly kept the two teams with the most wins, copied them and replaced one Pokémon in each copy. The other generated a new random trio every time. Each method then sent its best practice team against the same 64 new opponents. We repeated the whole comparison from different starting teams.</p>
-<p class="hint">Five searches per generation. Each bar runs from zero to 320 wins. Evolution can revisit a trio. The five boxes show extra wins for evolution in each search, out of 64. The interval estimates the difference in win percentage points by resampling the five searches.</p>
+<section id="teams"><div class="pill">03 / LEVEL 100 · GENERATIONS I–IV</div><h2>Does keeping winners beat trying random trios?</h2>
+<p>Here “evolution” means keeping successful teams and editing copies. It does not mean a Pokémon evolving. We compared two ways of finding a team. Each tried 32 trios against 16 practice opponents. One repeatedly kept the two teams with the most wins, copied them and replaced one Pokémon in each copy. The other generated a new random trio every time. Each method then sent its best practice team against the same 64 new opponents. We repeated the whole comparison from different starting teams.</p>
+<p class="hint">Five searches per generation. Each bar runs from zero to 320 wins. Evolution can revisit a trio. The five boxes show extra wins for evolution in each search, out of 64. The interval estimates the difference in win percentage points by resampling the five searches. Zero means no advantage over random search. This asks whether the search method helps within the same trial budget.</p>
 <p class="case">Five searches are too few to declare a winner. Only the Generation I bootstrap interval excludes zero. Two of its five searches tied. None of the four comparisons passed a second check that swaps the sign of each paired difference and adjusts for four generations.</p><div id="generations"></div>
 <label>Game mechanics<select id="gen"></select></label>
-<label>Choose a repeated team-building experiment<select id="rep"></select></label><p id="stability" class="case"></p><p>Open a Pokémon’s change panel to inspect what happens to the trio. The first score uses 64 test battles. The stability experiment uses a new set of 32, so it shows its own starting score.</p><div id="roster"></div>
+<label>Choose a repeated team-building experiment<select id="rep"></select></label><p id="stability" class="case"></p><p>The cards show the exact team behind each score. Species names alone do not specify moves, items or stats. Open a Pokémon’s change panel to inspect what happens to the trio. The first score uses 64 test battles. The stability experiment uses a new set of 32, so it shows its own starting score.</p><div id="roster"></div>
 <p class="hint">Hypothetical level-100 singles using Showdown sets, imperfect stats and a fixed greedy player. These are individual games. No cartridge acquisition or Tower streak claim. A first trial allowed duplicate items and weak unevolved founders. The comparison above uses fully evolved species and distinct held items.</p>
 <details><summary>Why the game version matters</summary><p>In Emerald, type determines the attacking stat. From Diamond and Pearl onward each move has its own category. Physical uses Attack and Defense. Special uses Special Attack and Special Defense. Earlier generations also differ in their stats and types.</p><div id="split"></div><small>Base categories only. Hidden Power and Weather Ball can change during battle. A dash means the move was unavailable.</small></details>
 </section>
-<section id="cycle"><div class="pill">04 / HEAD TO HEAD</div>
-<h2>Can the best team lose every time?</h2>
-<p>Alakazam, Nidoqueen and Heracross (A) led the 15-team Generation III tournament by average score. But Tyranitar, Swampert and Registeel (C) beat A in all 32 games. Why didn’t C lead the table? Look at what happened against B.</p>
+<section id="cycle"><div class="pill">04 / LEVEL 100 · HEAD TO HEAD</div>
+<h2>Can the top-ranked team have a perfect counter?</h2>
+<p>Alakazam, Nidoqueen and Heracross (A) led the 15-team Generation III tournament by average score. But Tyranitar, Swampert and Registeel (C) beat A in all 32 sampled games. That is a result in this sample, not a guarantee for the next battle. Why didn’t C lead the table? Look at what happened against B. These teams play one another, not Tower trainers. Average score weights each of the other 14 entries equally; a win earns one point, a draw half and a loss zero.</p>
 <div id="loop"></div><div id="foundations"></div>
 <p class="hint">An arrow means the team on the left beat the team on the right. Follow the arrows back to A. We chose this example after inspecting 420 pairs. Each pair used 16 random seeds with both starting sides. All three matchup directions held up in both halves of this sample.</p>
-<label>Choose a tournament<select id="crossGen"></select></label>
+<label>Choose a tournament (bars show points, including draws)<select id="crossGen"></select></label>
 <div id="loopCount" class="case"></div>
 <label>Choose a team to see its opponents<select id="pickTeam"></select></label>
 <p id="teamName"></p>
@@ -54,15 +54,15 @@
 <details><summary>Did the original teams beat their descendants?</summary><p>None of the 20 finalists lost a majority to the first team from its own search. That first team need not be a genetic parent. The loops only appeared when we compared a wider field.</p><div id="family"></div></details>
 <details><summary>How many comparisons did we make?</summary><p>Across the four game generations, we tested all 420 pairs of selected teams. Some selected teams were identical. We counted the direction of each non-tied pair of side-swapped battles and used two-sided sign tests. Holm’s adjustment limits the chance of false positives across this family under the test assumptions. We kept a loop only when all three edges passed. We chose this analysis after seeing the results. A missing loop does not prove a single ranking works.</p></details>
 </section>
-<section id="difficulty"><div class="pill">05 / SURVIVOR BIAS</div>
+<section id="difficulty"><div class="pill">05 / LEVEL 50 · AFTER A LOSS</div>
 <h2>Did the Tower get harder, or did we just run out of teams?</h2>
 <p>We simulated 64 fresh catches of each species. Each attempt used Salamence first, then Manectric and Gardevoir, all level 50. We kept their moves, training, empty item slots and player fixed. IVs, nature, gender and available ability slots came from each catch. Each attempt had its own trainer schedule. Every streak ended before battle 29. To measure later rounds, each set of three continued after losing, healed before every battle.</p>
 <p class="hint">Each row covers seven trainers. The arrow counts attempts still unbeaten at the start and end. The bar counts wins across all 448 battles, including the extra games after a loss. Open a round to see how the denominators differ.</p>
 <div id="rounds"></div>
-<p>Round six produced more wins than round five. Anabel appears in rounds five and ten. The opponents change, and some matchups suit this trio better. These scores measure this player and team against each round.</p>
+<p>Round six produced more wins than round five. Anabel appears in rounds five and ten. The opponents change, and some matchups suit this trio better. These scores measure this player and team against each round. Continuing after a loss makes later rounds comparable on the same 64 trios. It cannot count toward a real streak or a Symbol.</p>
 </section>
 <section id="player"><div class="pill">06 / WHAT CHANGED?</div><h2>Which player made that decision?</h2>
-<h3>Handwritten tactics</h3><p>Our JavaScript estimates damage and the risk of staying in. Showdown resolves the commands. The earlier estimator missed the protection from screens. We preserved it for these comparisons.</p>
+<p>A team score also measures whoever chooses its moves. These tests ask whether changing the player helps. Their different opponents and levels prevent a direct ranking of all four approaches.</p><h3>Handwritten tactics</h3><p>Our JavaScript estimates damage and the risk of staying in. Showdown resolves the commands. The earlier estimator missed the protection from screens. We preserved it for these comparisons.</p>
 <div id="memory"></div>
 <h3>Evolution of short rules</h3><div class="rule">if healthy → try Reflect<br>otherwise → use handwritten tactics</div>
 <p id="support"></p>
@@ -70,7 +70,7 @@
 <h3>Neural action ranking</h3><p id="neural"></p>
 <h3>Looking ahead</h3><p id="minimax"></p>
 </section>
-<section id="island"><div class="pill">07 / SEVEN FACILITIES</div><h2>What changes across the island?</h2><p>We ran one recorded simulation of each building, with fixed starting random numbers so it can be replayed. Open a row for the matchups and the rules still approximated. Different objectives and opponents make the counts unsuitable for ranking facilities.</p><div id="buildings"></div></section>
+<section id="island"><div class="pill">07 / SEVEN FACILITIES</div><h2>What changes across the island?</h2><p>We ran one recorded simulation of each building, with fixed starting random numbers so it can be replayed. Open a row for the matchups and the rules still approximated. Different objectives and opponents make the counts unsuitable for ranking facilities. Use these records to see what the simulator implements. A single run provides no reliable success rate or recommended team.</p><div id="buildings"></div></section>
 <details><summary>Reading these plots</summary><p>Intervals resample the unit that varied. One whole search is the unit for team selection. For the opening comparison it is one matchup with all four repeats. Replaying a turn does not give us another independent opponent.</p><p>Design references include <a href="https://bmjopen.bmj.com/content/9/9/e030215">KMunicate on survivor counts</a> and <a href="https://doi.org/10.1057/palgrave.ivs.9500092">Ghoniem, Fekete and Castagliola on reading graphs</a>, and <a href="https://acclab.github.io/robust-statistical-visualization.html">DABEST on paired differences</a>.</p></details>
 <footer><a href="decisions.json">Download the plot data</a> · <a href="moves.html">Move catalog</a> · <a href="papers/pokemon.html">Paper</a><p class="hint">Studies P19, P21, P41–48, P51 and P52 · Simulated battles · Exploratory comparisons</p></footer>
 </main><script id="data" type="application/json">__DATA__</script><script>
@@ -97,7 +97,7 @@ for(const [j,[key,g]] of entries.entries()){
  const n=el("div",null,"chart")
  row(n,actions[j],g.helped+" more · "+g.unchanged+" equal · "+g.hurt+" fewer")
  bar(n,[[g.helped,"gain"],[g.unchanged,"neutral"],[g.hurt,"loss"]],g.matches)
- n.append(el("small",pp(g.gain)+" points · 95% interval "+ci(g.interval)))
+ n.append(el("small",pp(g.gain)+" percentage points · 95% interval "+ci(g.interval)))
  $("bars").append(n)
  row($("intervals"),actions[j],g.wins[1]+" wins · "+pp(g.gain)+" points")
  $("intervals").append(el("small","95% interval "+ci(g.interval)+" points"))
@@ -146,7 +146,7 @@ for(const [i,g] of d.search.summary.entries()){
  const count=g.counts.reduce((s,v)=>s+v[j],0)
  row(n,j===1?"Random search":"Evolution",count+" / 320")
  bar(n,[[count,j===1?"inkBar":"gain"]],320)}
- n.append(el("small","Evolution "+pp(g.gain)+" points · 95% interval "+ci(g.interval)))
+ n.append(el("small","Evolution "+pp(g.gain)+" percentage points · 95% interval "+ci(g.interval)))
  const u=d.uncertainty.p46[i],dots=el("div",null,"differences")
  u.differences.forEach(x=>dots.append(el("span",(x>0?"+":"")+x)))
  n.append(dots,el("small","Leave one search out · "+ci(u.leave_one_out_range)+" points. Adjusted p = "+u.holm_p.toFixed(2)+"."))
@@ -230,7 +230,7 @@ const total=key=>d.support.rows.reduce((n,r)=>n+r[key].wins,0)
 $("support").textContent="The five evolved programs won "+total("evolved")+" of 320 paired battles versus "+total("baseline")+" for the original. Difference "+pp(d.support.difference)+" percentage points (95% interval "+ci(d.support.interval)+")."
 $("neural").textContent="A separate level-100 experiment trained "+d.weights.toLocaleString("en-US")+" weights per network. Each action gets "+d.inputs+" input values and "+d.hidden+" hidden units. Training first copied examples, then scored winning actions above losing alternatives. At play time the network simply chooses the highest score. On held-out level-100 lineups it trailed the earlier player by "+Math.abs(d.neural.difference*100).toFixed(1)+" percentage points (95% interval "+ci(d.neural.interval)+")."
 const h=d.lookahead
-$("minimax").textContent="In 15 separate full-information opening tests, two decisions of lookahead won "+h.pure+" games using the best worst-case opening, "+h.mixed+" using a randomized strategy and "+h.baseline+" using the ordinary player. All three used the same continuation. This tiny test cannot establish an optimal policy."
+$("minimax").textContent="In 15 separate full-information opening tests, two decisions of lookahead won "+h.pure+" games using the best worst-case opening, "+h.mixed+" using a randomized strategy and "+h.baseline+" using the ordinary player. All three used the same continuation. Full information reveals hidden opponent choices a normal Tower player cannot inspect. This tiny test cannot establish an optimal policy."
 for(const [name,v] of Object.entries(d.facilities)){
  const t=v.summary,s=name==="pike"?t.rooms+" rooms visited":name==="pyramid"?t.floors+" floors cleared":t.wins+" wins"
  const a=details(name[0].toUpperCase()+name.slice(1)+" · "+s)
@@ -268,12 +268,12 @@ function opponents(){
 }
 function cross(){
  const k=+$("crossGen").value,x=d.cross[k],c=d.equilibrium[k]
- $("loopCount").textContent=c.raw_cycles.length+" majority loops. "+x.replicated_cycles.length+" repeated in both halves. "+c.corrected_cycles.length+" passed the stricter statistical check. "+x.duplicate_pairs.length+" duplicate team pairs among 15 entries."
+ $("loopCount").textContent=c.raw_cycles.length+" three-team cycles, each team beating the next more often than it loses. "+x.replicated_cycles.length+" repeated in both halves. "+c.corrected_cycles.length+" passed the stricter statistical check. "+x.duplicate_pairs.length+" duplicate team pairs among 15 entries."
  $("pickTeam").replaceChildren()
  x.teams.forEach((t,j)=>opt("pickTeam",kindLabel(t)+" · "+t.team[0].species,j))
  $("pickTeam").value=c.leader;opponents()
  $("equilibrium").replaceChildren()
- add("equilibrium","Pick secretly using these probabilities. On the measured table this mixture scores at least half against every listed team. The guarantee is exact for that table.")
+ add("equilibrium","Pick secretly using these probabilities. On the measured table this mixture scores at least half against every listed team. The guarantee is exact for that table, not for future battles. A fraction such as 1/4 means choose that complete trio in one quarter of games. Do not switch trios during a battle.")
  c.weights.forEach((w,j)=>{if(w!=="0"){row($("equilibrium"),kindLabel(x.teams[j]),w);$("equilibrium").append(el("small",teamLabel(x.teams[j])))}})
  add("equilibrium","Now fit the mixture on half the seeds and test it against the toughest counter in the other half. Reverse the halves and repeat. The two worst scores were "+c.halves.map(h=>pct(h.mixture)).join(" and ")+". This stress test reuses the same teams. It cannot rule out a stronger outside counter.")
  $("family").replaceChildren()
@@ -308,7 +308,7 @@ extra.innerHTML+='<p>Start with all 15 teams equally likely, counting a mirror m
 const source=d.cycleTest.rows.filter(r=>r.policy==="GG"&&r.edge[0]===12&&r.edge[1]===2&&r.orders[1].join()==="0,1,2")
 const ordered=details("Try the six orders of team C")
 ordered.open=true
-ordered.append(el("p","We replayed C against A on 32 new seeds, switching sides each time. Both teams used the greedy player. Team A kept its order. Each row below changes only who enters first or which reserve is sent out next."))
+ordered.append(el("p","We replayed C against A on 32 new seeds, switching sides each time. Both teams used the greedy player. Team A kept its order. Each row below changes only who enters first or which reserve is sent out next. Bars run from 0 to 64 points (32 seeds × two sides). Draws count as half."))
 for(const r of source){
  const pts=r.outcomes.flat().reduce((n,x)=>n+(x==="W"?1:x==="L"?0:.5),0)
  row(ordered,r.orders[0].map(i=>d.cross[2].teams[12].team[i].species).join(" → "),pts+" / 64")

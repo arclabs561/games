@@ -35,14 +35,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monos
 <h1>The 35th trainer</h1>
 <p>An attempt starts with three Pokémon and ends when they lose a battle. Win 34 consecutive battles, healing after each victory, and Anabel is trainer 35. Defeat her to earn the Silver Symbol. A loss means starting a new streak at zero.</p>
 <p>We wanted to know how far you could get with Pokémon you could actually raise. Before asking you to breed a better Dragonite, we tried something that costs nothing.</p>
-<p><strong>What if you just changed who goes first?</strong></p>
-<p id="hint">Tyranitar stays in the middle. Which order do you think beat Anabel?</p>
+<p><strong>What if you changed the entry order?</strong></p>
+<p id="hint">Tyranitar stays in the middle. Which order do you think beat Anabel in this recorded example?</p>
 <div id="pick" role="group" aria-label="Predict which order won"></div>
-<p class="note">We compare Dragonite → Tyranitar → Latios with Latios → Tyranitar → Dragonite. Both orders use the exact same Pokémon, including moves, level, nature, ability, held item, IVs and EVs. The same computer program chooses moves and switches. Trades are allowed. In the example below, each order reached battle 35. Its order was set before battle one.</p>
+<p class="note">We compare Dragonite → Tyranitar → Latios with Latios → Tyranitar → Dragonite. Both orders use the exact same Pokémon, including moves, level, nature, ability, held item, IVs (inherited stats) and EVs (training). The same computer program chooses moves and switches. Trades are allowed. In the example below, each order reached battle 35. Its order was set before battle one. Swapping first and last also changes the reserve order. This is a test of the complete order, not the lead alone.</p>
 <button type="button" id="reveal">Show me both battles</button>
 <p><a href="#code" id="read-code">See the actual player code</a> · <a href="moves.html">Look up a move</a></p>
 <noscript>This article needs JavaScript to display the recorded battles.</noscript>
-<div id="rest" hidden>
+<div id="rest">
 <div class="reel" id="choice" tabindex="-1">
 <div class="tag" id="number"></div>
 <h2 id="winner"></h2>
@@ -75,20 +75,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monos
 <h2>Was Latios just lucky?</h2>
 <p id="reverse"></p>
 <p>We chose these two examples after inspecting the battles because they have different winners. To decide which order to use, we need to count the runs where neither team even met Anabel, too.</p>
-<h2>Two orders, 128 attempts each</h2>
-<p>We generated 128 routes through the Tower. Each route specifies the trainers, their Pokémon and the random numbers used to start each battle. For each sequence we ran one attempt with Dragonite first and another with Latios first. Each square compares those two attempts. D means only the Dragonite-first attempt earned Silver. L means only the Latios-first attempt earned it. A plus means each attempt earned Silver, and a dot means neither did.</p>
+<h2>Which order earned Silver more often?</h2>
+<p>We generated 128 routes through the Tower. Each route specifies the trainers, their Pokémon and the random numbers used to start each battle. For each sequence we ran one attempt with Dragonite first and another with Latios first. Each square compares those two attempts: 128 squares represent 256 attempts, not 128 individual battles. D means only the Dragonite-first attempt earned Silver. L means only the Latios-first attempt earned it. A plus means each attempt earned Silver, and a dot means neither did.</p>
 <div id="grid" aria-hidden="true"></div><div id="key"></div>
 <p id="pass"></p><p id="repeat"></p>
 <details><summary>How did we get from a battle to a number?</summary>
 <p id="count"></p>
 <p id="averages"></p>
-<p>We stopped at the first loss, draw or turn limit, or after 70 wins. Every new opponent faced a healed team. We kept the action-selection program and each Pokémon’s moves, level, nature, ability, item, IVs and EVs fixed. The two orders used the same starting battle seeds for each trainer. Different moves can use that randomness differently.</p>
+<p>We stopped at the first loss, draw or turn limit, or after 70 wins. Every new opponent faced a healed team. We kept the action-selection program and each Pokémon’s moves, level, nature, ability, item, IVs (inherited stats) and EVs (training) fixed. The two orders used the same starting battle seeds for each trainer. Different moves can use that randomness differently.</p>
 <p id="uncertainty"></p></details>
 <details><summary>Where did that order come from?</summary>
 <p>We ran the team-building procedure five times from different random starting streams. Each run began with this trio and five other teams. Each search tried 16 lineups at a time, kept four promising challengers and made new ones by swapping positions, replacing Pokémon or editing their builds. We kept the original available throughout.</p>
 <p id="search"></p><p>One program proposed lineups. A separate player chose moves and switches. Pokémon Showdown resolved the battles under Generation III rules. We approximated the Tower trainer scripts. No learned model picked moves in this comparison.</p></details>
 <details><summary>See the three Pokémon we actually tested</summary><div id="stats"></div>
-<p>These are level 100 Pokémon with imperfect IVs. We allowed trades and postgame items. Dragonite and Tyranitar require access beyond a solo Emerald save. This test does not tell us how long the three would take to raise.</p></details>
+<p>Stats below are listed in this order: HP, Attack, Defense, Special Attack, Special Defense, Speed. These are level 100 Pokémon with imperfect IVs. We allowed trades and postgame items. Dragonite and Tyranitar require access beyond a solo Emerald save. This test does not tell us how long the three would take to raise.</p></details>
 <div id="final"><h2>Would you do it again?</h2>
 <p>For these three, I’d put Latios first. For somebody else’s team, I’d want another test.</p>
 <p>We tried all three leads for 64 other trios. One looked especially convincing. Moltres came out ahead in 98% of redraws of the original opponents. When we brought in new trainers, it finished behind both Snorlax and Articuno.</p>
@@ -123,7 +123,7 @@ $("turnLog").textContent=one.battles[0].log.filter(v=>v.startsWith("|move|p2a: A
 function portrait(name){const im=new Image();im.src=d.images[name];im.alt="";return im}
 function show(i){
  buttons.forEach((button,j)=>button.setAttribute("aria-pressed",i===j));
- $("winner").textContent="Latios first earned Silver.";
+ $("winner").textContent="Latios first earned Silver in this example.";
  $("verdict").textContent=["Dragonite went down before it could attack. The rest of the team almost pulled it off.","You picked the winning order. Watch what Alakazam does differently.","The same player chose Dragon Claw both times. Only one Pokémon got to use it."][i];
  $("rest").hidden=false;$("reveal").hidden=true;$("choice").focus({preventScroll:true});$("choice").scrollIntoView({block:"start"});
 }
@@ -142,6 +142,8 @@ $("reverse").textContent="On attempt "+(two.index+1)+", Alakazam knocked Dragoni
 const labels=["Neither earned Silver","Dragonite first only","Latios first only","Each earned Silver"],classes=["neither","dra","lat","both"],symbols=["·","D","L","+"],counts=[0,0,0,0];
 a.forEach((v,i)=>{const k=Number(v>=35)+2*Number(b[i]>=35),n=el("span",symbols[k]);n.className=classes[k];n.title="Attempt "+(i+1)+" · Dragonite first "+v+" wins, Latios first "+b[i];$("grid").append(n);counts[k]++});
 for(const k of [2,1,3,0]){const item=el("div","");item.append(el("i",symbols[k]),el("span",labels[k]+" · "+counts[k]));item.firstChild.className=classes[k];$("key").append(item)}
+$("winner").textContent="Compare the recorded outcomes";
+$("verdict").textContent="Make a prediction above, or read both outcomes below.";
 $("pass").textContent="Latios first earned Silver "+silver(b)+" times. Dragonite first earned it "+silver(a)+" times. That’s "+(silver(b)-silver(a))+" extra Silver finishes in "+a.length+" tries.";
 $("repeat").textContent="We tried "+d.repeat[0].length+" new trainer sequences. Latios first earned Silver "+silver(d.repeat[1])+" times. Dragonite first earned it "+silver(d.repeat[0])+" times.";
 $("count").textContent="On attempt "+(one.index+1)+", the two streaks were "+a[one.index]+" and "+b[one.index]+" wins. Only the second reached 35. That’s one L square.";
