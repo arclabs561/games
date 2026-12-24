@@ -8,6 +8,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+from book.catalog import NOT_IN_BOOK
 from tools import review_model
 from tools.review_pages import atomic_write, obj
 
@@ -56,6 +57,7 @@ def inventory(root):
     entries = {
         m[2]: (m[1], m[0])
         for m in re.finditer(r"^\*\*\[([^\]]+)\]\(([a-z0-9_]+)/\)\*\*[^\n]*", index, re.M)
+        if m[2] not in NOT_IN_BOOK
     }
     blocks = {}
     for block in re.split(r"(?m)(?=^## )", (root / "QUESTIONS.md").read_text()):

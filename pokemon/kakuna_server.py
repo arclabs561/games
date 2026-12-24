@@ -10,6 +10,7 @@ HOME holds metamon-kakuna/, cache/ and kakuna-run/.
 import json
 import os
 import sys
+from importlib import import_module
 from pathlib import Path
 
 home, source, sink = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
@@ -28,8 +29,9 @@ sys.stdout = sys.stderr
 
 import logging  # noqa: E402
 
-import torch  # noqa: E402  # ty: ignore[import-not-found]
-from amago.nets import transformer  # noqa: E402  # ty: ignore[import-not-found]
+# These belong to Metamon's environment.
+torch = import_module("torch")
+transformer = import_module("amago.nets.transformer")
 
 torch.set_num_threads(int(os.environ.get("KAKUNA_THREADS", "2")))
 
@@ -66,10 +68,11 @@ def attention(self, qkv, key_cache=None, val_cache=None, cache_seqlens=None):
 transformer.flash_attn = True
 transformer.FlashAttention.forward = attention
 
-from metamon.backend.replay_parser.exceptions import ForwardException  # noqa: E402  # ty: ignore[import-not-found]
-from metamon.env.metamon_battle import MetamonBackendBattle  # noqa: E402  # ty: ignore[import-not-found]
-from metamon.interface import UniversalAction, UniversalState  # noqa: E402  # ty: ignore[import-not-found]
-from metamon.rl.pretrained import Kakuna  # noqa: E402  # ty: ignore[import-not-found]
+ForwardException = import_module("metamon.backend.replay_parser.exceptions").ForwardException
+MetamonBackendBattle = import_module("metamon.env.metamon_battle").MetamonBackendBattle
+UniversalAction = import_module("metamon.interface").UniversalAction
+UniversalState = import_module("metamon.interface").UniversalState
+Kakuna = import_module("metamon.rl.pretrained").Kakuna
 
 
 class Local(Kakuna):

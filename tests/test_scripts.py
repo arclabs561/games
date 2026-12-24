@@ -63,7 +63,9 @@ def test_every_script_block_parses():
     for path in tracked_python_files():
         meta = script_metadata(path)
         if meta is not None:
-            assert meta["requires-python"] == project["requires-python"], path
+            # A script with pinned packages may also set an upper limit.
+            floor = meta["requires-python"].split(",")[0]
+            assert floor == project["requires-python"], path
             assert isinstance(meta.get("dependencies", []), list), path
 
 
