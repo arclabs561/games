@@ -187,9 +187,10 @@ if __name__ == "__main__":
             f"{game}-climb",
             lambda g=game, e=lineup: play(f"{g}-climb", e, 32, deps, args.workers),
         )
-        league = game in ("blue", "gold")
+        # The found teams have no League version, and Emerald's repeats an item.
+        absent = game in ("blue", "gold", "emerald")
         lineup = [
-            (t, p) for t in teams(game) if not (league and t.endswith("found")) for p in cheap
+            (t, p) for t in teams(game) if not (absent and t.endswith("found")) for p in cheap
         ]
         data["native"][game] = part(
             args.out,
