@@ -116,5 +116,27 @@ score like ours. We read through its section on convergence.
 stored numbers and plays Generations 1 to 4 and 9. Its authors estimate that it
 would beat a random Showdown ladder player 82% of the time in Generation 1, 70%
 in 2, 63% in 3 and 64% in 4. Those figures are for six Pokémon and the ladder's
-rules. Our climbs use three at level 50 with other sets, so its strength here is
-unknown until it plays.
+rules. Our climbs use three at level 50 with other sets.
+
+It now plays in our tournaments as `kakuna`. A first look at six Emerald climbs,
+the same six for every player:
+
+| Mean wins | `kakuna` | `plan` | `estimate` |
+|---|---:|---:|---:|
+| `iridescence` | 24.5 | 17.0 | 9.8 |
+| `core` | 26.2 | 24.7 | 20.8 |
+
+Six climbs are too few to rank players, and the lead with `core` is small.
+Kakuna had never trained on teams of three. We give it the true count of
+opponents left, because Metamon always counts from six. It draws each command
+from its own probabilities, as its authors run it.
+
+To run it, set `KAKUNA_HOME` to a folder holding `metamon-kakuna/` (checkpoint
+34 at revision `ac8e88e7`) and `metamon-env/`, a Python 3.11 environment with
+Metamon `0a00a759`, AMAGO `0974781a` and Metamon's poke-env `e1268d27`. A
+decision takes about 0.2 seconds on an Apple processor.
+
+```sh
+KAKUNA_HOME="$models" uv run --locked --group pokemon python -m pokemon.tournament_run \
+  emerald-climb --team emerald-core --player kakuna --runs 6 --workers 3 --deps "$deps"
+```
