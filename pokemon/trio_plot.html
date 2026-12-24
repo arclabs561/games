@@ -1,0 +1,73 @@
+<style>
+#trio-map{margin:1.1rem 0 1.6rem;border-block:1px solid var(--rule);padding:.8rem 0;color:var(--text)}
+#trio-map h2{margin:.15rem 0 .4rem;font-size:1.4rem}
+#trio-map p{font:.94rem/1.4 var(--ui);margin:.4rem 0}
+#trio-map .tm-legend{display:flex;gap:.9rem;flex-wrap:wrap;font:.85rem var(--ui)}
+#trio-map .tm-legend span{display:inline-flex;align-items:center;gap:.35rem}
+#trio-map .tm-dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--tm-mark)}
+#trio-map{--tm-mark:#007b66;--tm-other:#a8b5b4;--tm-picked:#df9200}
+#trio-map .tm-svg{display:block;width:100%;height:auto;touch-action:pan-y;margin:.5rem 0}
+#trio-map .tm-grid{stroke:var(--rule);stroke-width:.7}
+#trio-map .tm-axis{fill:var(--secondary);font:13px var(--ui)}
+#trio-map .tm-label{fill:var(--text);font:14px var(--ui)}
+#trio-map .tm-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:.3rem;align-items:center}
+#trio-map .tm-controls button{padding:.2rem;min-height:44px}
+#trio-map .tm-controls select{width:100%;font-size:.85rem;min-height:44px}
+#trio-map .tm-card{border-left:3px solid var(--tm-picked);padding:.65rem .6rem;background:var(--soft);margin:.5rem 0}
+#trio-map .tm-members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;font:600 .95rem/1.25 var(--book)}
+#trio-map .tm-members img{display:block;width:64px;height:64px;max-width:100%;margin:auto;object-fit:cover;object-position:top;image-rendering:pixelated}
+#trio-map .tm-members small{display:block;font:.68rem var(--ui);margin:.2rem 0 .6rem}
+#trio-map .tm-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;font:.9rem/1.35 var(--ui)}
+#trio-map .tm-values strong{display:block;font:700 1.5rem var(--book)}
+#trio-map .tm-values small{display:block;font:.8rem/1.35 var(--ui);color:var(--secondary)}
+#trio-map .tm-link{display:block;margin-top:.55rem;font:.9rem var(--ui)}
+@media(prefers-color-scheme:dark){#trio-map{--tm-mark:#8ce3bf;--tm-other:#647572;--tm-picked:#ffcf53}}
+</style>
+<section id="trio-map" aria-labelledby="tm-title">
+<h2 id="tm-title">Longer streaks or more Silver wins?</h2>
+<p id="tm-intro"></p>
+<div class="tm-legend"><span><i class="tm-dot"></i><span id="tm-highlight"></span></span><span><i class="tm-dot" style="background:var(--tm-other)"></i>Other tested trios</span><span><i class="tm-dot" style="background:var(--tm-picked)"></i>Inspected</span></div>
+<svg id="tm-svg" class="tm-svg" viewBox="0 0 360 278" role="img" tabindex="0" aria-label="Average streak against share earning Silver. Use left and right arrows to inspect trios in rank order."></svg>
+<p>Tap a dot to see its three Pokémon. Use the arrows or list to separate nearby dots.</p>
+<div class="tm-controls"><button id="tm-prev" aria-label="Inspect previous trio">←</button><select id="tm-select" aria-label="Trio to inspect"></select><button id="tm-next" aria-label="Inspect next trio">→</button></div>
+<div id="tm-card" class="tm-card" aria-live="polite"></div>
+<p>These finalists all used one battle program. Silver requires 35 consecutive wins, so both axes depend on the same attempts. Earlier eliminations are missing from this field.</p>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const data=JSON.parse(document.getElementById('field-data').textContent),teams=[...data.teams].sort((a,b)=>a.rank-b.rank||a.index-b.index);
+ const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+ const html=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+ const svg=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};
+ const plot=$('tm-svg'),select=$('tm-select');let selected=0,visible=new Set();
+ const xmin=2*Math.floor(Math.min(...teams.map(t=>t.total/data.n))/2);
+ const xmax=Math.max(xmin+2,Math.ceil(Math.max(...teams.map(t=>t.total/data.n))/2)*2),ymax=Math.max(5,Math.ceil(Math.max(...teams.map(t=>100*t.silver/data.n))/5)*5);
+ const X=v=>44+294*(v-xmin)/(xmax-xmin),Y=v=>226-190*v/ymax;
+ const fmt=v=>v.toLocaleString('en-US');
+ const example=teams.findIndex(t=>t.srank===2),featured=teams[example];
+ $('tm-intro').textContent='Each dot is one of '+teams.length+' ordered trios with its recorded moves, stats and items. Each faced the same '+fmt(data.n)+' trainer lists.'+(featured?' The team led by '+featured.members[0].species+' ranked '+featured.rank+' by average streak and '+featured.srank+' by Silver wins.':'');
+ teams.forEach((t,i)=>{const o=html('option','№ '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));o.value=i;select.append(o)});
+ function draw(){
+  plot.replaceChildren(svg('text',{x:44,y:17,class:'tm-label'},'Attempts earning Silver (%)'));
+  for(let n=0;n<=ymax;n+=5){plot.append(svg('line',{x1:44,y1:Y(n),x2:338,y2:Y(n),class:'tm-grid'}),svg('text',{x:36,y:Y(n)+4,'text-anchor':'end',class:'tm-axis'},n+'%'))}
+  for(let n=xmin;n<=xmax;n+=2){plot.append(svg('line',{x1:X(n),y1:36,x2:X(n),y2:226,class:'tm-grid'}),svg('text',{x:X(n),y:247,'text-anchor':'middle',class:'tm-axis'},n))}
+  plot.append(svg('text',{x:191,y:271,'text-anchor':'middle',class:'tm-label'},'Average wins in a row'));
+  teams.forEach(t=>{const c=svg('circle',{cx:X(t.total/data.n),cy:Y(100*t.silver/data.n),r:visible.has(t.index)?3.7:3,fill:visible.has(t.index)?'var(--tm-mark)':'var(--tm-other)',opacity:visible.has(t.index)?1:.8,'pointer-events':'none'});c.append(svg('title',{},'№ '+t.rank+' · '+t.members.map(m=>m.species).join(', ')));plot.append(c)});
+  const t=teams[selected];plot.append(svg('circle',{cx:X(t.total/data.n),cy:Y(100*t.silver/data.n),r:6,fill:'var(--tm-picked)',stroke:'var(--text)','stroke-width':1.5,'pointer-events':'none'}));
+ }
+ function inspect(i){
+  selected=(i+teams.length)%teams.length;select.value=String(selected);const t=teams[selected],card=$('tm-card');card.replaceChildren();
+  const members=html('div',undefined,'tm-members');t.members.forEach((m,j)=>{const member=html('div'),img=html('img');img.src=data.pictures[m.species];img.alt='';member.append(img,html('span',m.species),html('small',j?'RESERVE '+j:'LEAD'));members.append(member)});
+  const values=html('div',undefined,'tm-values'),mean=html('div'),silver=html('div');
+  mean.append(html('strong',(t.total/data.n).toFixed(2)),html('span','average wins in a row'),html('small','Rank '+t.rank+' of '+teams.length));
+  silver.append(html('strong',(100*t.silver/data.n).toFixed(1)+'%'),html('span',fmt(t.silver)+' / '+fmt(data.n)+' earned Silver'),html('small','Silver rank '+t.srank+' of '+teams.length));
+  values.append(mean,silver);const link=html('a','Inspect the complete setup ↓','tm-link');link.href='#team-'+t.index;card.append(members,values,link);draw();
+ }
+ function refresh(){visible=new Set([...document.querySelectorAll('#teams article')].map(e=>Number(e.id.slice(5))));$('tm-highlight').textContent=visible.size+' in the current list';draw()}
+ select.addEventListener('change',()=>inspect(Number(select.value)));$('tm-prev').onclick=()=>inspect(selected-1);$('tm-next').onclick=()=>inspect(selected+1);
+ plot.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();inspect(selected+(e.key==='ArrowRight'?1:-1))}});
+ function pick(e){const box=plot.getBoundingClientRect(),x=(e.clientX-box.left)*360/box.width,y=(e.clientY-box.top)*278/box.height;let closest=-1,dist=Infinity;teams.forEach((t,i)=>{const d=Math.hypot(X(t.total/data.n)-x,Y(100*t.silver/data.n)-y);if(d<dist){dist=d;closest=i}});if(dist<19&&closest!==selected)inspect(closest)}
+ plot.addEventListener('click',pick);plot.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e)});
+ new MutationObserver(refresh).observe(document.getElementById('teams'),{childList:true});refresh();inspect(Math.max(0,example));
+});
+</script>

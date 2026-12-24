@@ -114,12 +114,15 @@ def test_printed_field_guide(tmp_path: Path):
     assert data["moves"]["Feint Attack"] == {"type": "Dark", "category": "Special"}
     assert reader.podium(data, pics).count("<img") == 9
     assert "__GUIDE__" not in html.read_text()
+    for key in ("practice", "trio-map", "tm-svg"):
+        assert html.read_text().count(f'id="{key}"') == 1
+    assert data["opponent_test"]["request"]["repeats"] == 2048
     # Walrein's source contains four stacked squares. The first one holds the portrait.
     entry = next(t for t in data["teams"] if t["members"][2]["species"] == "Walrein")
     payload = guide.sheet_inputs(dict(data, teams=[entry]), pics)
     page = Image.open(io.BytesIO(guide.compile_guide(payload, "phone", "png"))).convert("RGB")
     portrait = page.crop(
-        (page.width * 0.72, page.height * 0.08, page.width * 0.92, page.height * 0.195)
+        (page.width * 0.72, page.height * 0.06, page.width * 0.92, page.height * 0.15)
     )
     rgb = portrait.tobytes()
     blue = sum(b > r + 70 for r, b in zip(rgb[::3], rgb[2::3], strict=True))

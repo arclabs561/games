@@ -83,6 +83,7 @@
 <h1>Fifty trios</h1>
 <p class="g-intro">Which team would you take to the Tower? The first Pokémon opens each battle. Tap a sprite to see its stats and moves.</p>
 <p class="download"><a href="papers/tower-50-phone.pdf">Phone guide</a><a href="papers/tower-50.pdf">Print spreads</a><a href="#sample">How we ranked</a></p>
+__PRACTICE__
 <details id="compare">
 <summary>Compare two trios</summary>
 <p class="sub">Choose from the full list, numbered by average streak. The first Pokémon leads.</p>
@@ -102,6 +103,7 @@
 <label>Show<select id="filter"><option value="">Every trio</option><option value="pair">Exclude the pair</option><option>Without Latios</option><option>Without Metagross</option></select></label>
 </div>
 <p id="overview" aria-live="polite"></p>
+__PLOT__
 <div id="teams"></div>
 <details id="sample"><summary>How we ranked the teams</summary>
 <p id="study"></p>
@@ -235,6 +237,14 @@ get('study').textContent='Study P80 tested '+d.teams.length+' complete entries a
 get('sort').onchange=get('filter').onchange=render;
 for(const b of get('size').children)b.onclick=()=>{limit=+b.value;render()};
 render();
+function openTeam(){
+ if(!/^#team-\d+$/.test(location.hash))return;
+ const id=location.hash.slice(1);
+ if(!get(id)){limit=0;get('filter').value='';get('sort').value='rank';render()}
+ const team=get(id);if(!team)return;
+ team.querySelector('.party button').click();team.scrollIntoView()
+}
+openTeam();window.addEventListener('hashchange',openTeam);
 get('field').querySelector('a[href="#sample"]').onclick=()=>get('sample').open=true;
 if(location.hash==='#sample')get('sample').open=true;
 })();

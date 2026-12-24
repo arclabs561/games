@@ -48,6 +48,7 @@ These keep teams fixed and change the player, or cross the two.
 - P96 · [Does a trained judge of positions make a better player?](p96.md)
 - P55 · [Is a trio good because of the team, the player or the matchup?](p55.md)
 - P91 · [Where did the simulated Tower teams lose?](p91.md)
+- P95 · [Would a different opponent program change which team I take?](p95.md)
 - P92 · [Would a smarter first turn win longer streaks?](p92.md)
 - P70 · [Correcting the estimates helps modestly on the same broad builds](p70.md)
 - P63 · [One versus two completed search layers](p63.md)

@@ -7,7 +7,9 @@ const estimate = require("./generation_policy").choose;
 const id = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function commands(side) {
-  const req = side.activeRequest, out = [], forced = Boolean(req.forceSwitch?.[0]);
+  const req = side.activeRequest, out = [];
+  if (!req || req.wait) return out;
+  const forced = Boolean(req.forceSwitch?.[0]);
   if (!forced) {
     req.active[0].moves.forEach((m, i) => { if (!m.disabled && m.pp !== 0) out.push("move " + (i + 1)); });
     if (!out.length) out.push("move 1");
@@ -45,14 +47,14 @@ function relabel(p, rng) {
   }
   if (p.volatiles.confusion?.time) p.volatiles.confusion.time = 1 + Math.floor(rng() * 4);
 }
-function guessTeam(b, m, sets, rng) {
+function guessTeam(b, m, sets, rng, enemy) {
   const pick = list => list[Math.floor(rng() * list.length)];
-  const foes = b.p2.pokemon, seenNames = new Set();
+  const foes = enemy.pokemon, seenNames = new Set();
   for (const p of foes) if (m.appeared.has(p.position0)) seenNames.add(p.species.baseSpecies);
   const taken = new Set(seenNames);
   for (const p of foes) {
     const seen = m.appeared.has(p.position0);
-    const key = "p2a: " + p.name, uses = m.seen.get(key) || new Map();
+    const key = enemy.id + "a: " + p.name, uses = m.seen.get(key) || new Map();
     const item = m.items.get(key), ability = m.abilities.get(key);
     let set;
     if (seen) {
@@ -66,6 +68,7 @@ function guessTeam(b, m, sets, rng) {
       if (!set.moves.length) set.moves = ["return"];
       set.gender = p.gender;
     } else {
+      if (!sets.some(s => !taken.has(b.dex.species.get(s.species).baseSpecies))) throw Error("Too few distinct species in opponent prior");
       do set = pick(sets); while (taken.has(b.dex.species.get(set.species).baseSpecies));
       taken.add(b.dex.species.get(set.species).baseSpecies);
     }
@@ -74,10 +77,10 @@ function guessTeam(b, m, sets, rng) {
     if (ability) p.ability = p.baseAbility = ability;
   }
 }
-function value(b, name) {
+function value(b, name, seat) {
   if (b.ended) return b.winner === name ? 1 : 0;
   const part = side => side.pokemon.reduce((n, p) => n + (p.fainted ? 0 : 0.4 + 0.6 * p.hp / p.maxhp), 0) / side.pokemon.length;
-  return Math.min(0.95, Math.max(0.05, 0.5 + 0.5 * (part(b.p1) - part(b.p2))));
+  return Math.min(0.95, Math.max(0.05, 0.5 + 0.5 * (part(b.sides[seat]) - part(b.sides[seat].foe))));
 }
 // `depth` is how many turns each trial plays; `judge` then gives this side's chance from there.
 function player(Battle, {pool, seed, samples, depth = 40, judge}) {
@@ -88,10 +91,11 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
     const b = side.battle, req = side.activeRequest;
     if (!req || req.wait) return null;
     const usual = plan.choose(side);
-    b.p2.pokemon.forEach((p, i) => { p.position0 ??= i; });
-    appeared.add(b.p2.active[0].position0);
+    const seat = side.n, enemy = side.foe;
+    enemy.pokemon.forEach((p, i) => { p.position0 ??= i; });
+    appeared.add(enemy.active[0].position0);
     const options = commands(side);
-    if (options.length < 2 || req.teamPreview || b.p2.active[0].transformed || side.active[0].transformed) return usual;
+    if (options.length < 2 || req.teamPreview || enemy.active[0].transformed || side.active[0].transformed) return usual;
     const log = b.log, input = b.inputLog;
     b.log = []; b.inputLog = [];
     const state = b.toJSON();
@@ -104,20 +108,23 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
       let g = w.guess;
       const draw = () => (g = (Math.imul(1664525, g) + 1013904223) >>> 0) / 4294967296;
       try {
-        c.p2.pokemon.forEach(p => { p.position0 = b.p2.pokemon[c.p2.pokemon.indexOf(p)].position0; });
-        guessTeam(c, m, pool, draw);
+        const own = c.sides[seat], rival = own.foe;
+        rival.pokemon.forEach((p, i) => { p.position0 = enemy.pokemon[i].position0; });
+        guessTeam(c, m, pool, draw, rival);
         for (const x of c.sides) for (const p of x.pokemon) relabel(p, draw);
         c.resetRNG(w.luck.join(","));
         // The opponent's request lists its real moves, so rebuild it from the guess.
         c.makeRequest(c.requestState);
-        plan.adopt(c.p1, side);
+        plan.adopt(own, side);
         const stop = b.turn + depth, foe = w.tough ? plan.choose : estimate;
         for (let n = 0; !c.ended && c.turn < stop && n < 200; n++) {
-          const picks = [n ? plan.choose(c.p1) : choice, foe(c.p2)];
+          const picks = [];
+          picks[seat] = n ? plan.choose(own) : choice;
+          picks[1 - seat] = foe(rival);
           for (let i = 0; i < 2; i++) if (picks[i] && c.sides[i].activeRequest && !c.sides[i].activeRequest.wait && !c.sides[i].choose(picks[i])) c.sides[i].choose("default");
           c.commitChoices();
         }
-        return judge && !c.ended ? judge(c, c.p1) : value(c, side.name);
+        return judge && !c.ended ? judge(c, own) : value(c, side.name, seat);
       } finally { c.destroy(); }
     };
     const base = worlds.map(w => trial(usual, w));

@@ -37,11 +37,11 @@ PLAYERS = (
 class Worker:
     """One simulator process. Requests and replies are single JSON lines."""
 
-    def __init__(self, deps):
+    def __init__(self, deps, *, node="node"):
         deps = Path(deps).expanduser().resolve()
         self.process = subprocess.Popen(
             [
-                "node",
+                node,
                 str(HERE / "tournament_worker.js"),
                 str(deps / "showdown/dist/sim"),
                 str(deps / "pokeemerald"),
