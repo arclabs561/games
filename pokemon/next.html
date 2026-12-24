@@ -6,25 +6,25 @@
 <header><nav><a href="picks.html">Teammates and opponents</a><a href="rings.html">Random changes</a><a href="p18.html">Singles</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">TOWER SINGLES · LEVEL 100 · STUDY 31</div>
 <h1>Which team should we try next?</h1>
-<p>Suppose you can spend 6,500 simulated battles choosing a three-Pokémon team. Which way of spending that budget finds a team that wins longer streaks against new trainers?</p>
-<p>We compare three team-selection procedures. <b>Predict</b> uses earlier battle scores to forecast promising untested teams. <b>Tweak winners</b> changes a member’s build or the order of a successful trio. <b>Random</b> samples an untested candidate. All three use the same fixed computer player during battle. Here “search” means choosing teams to test.</p><section><h2 id="headline"></h2><p class="answer" id="answer"></p>
+<p>Should the computer predict promising teams, tweak teams that already win, or keep trying random ones? Each method had 6,500 practice battles to choose a trio.</p>
+<section><h2 id="headline"></h2><p class="answer" id="answer"></p>
 <table id="summary"></table>
 <p class="note">Average wins before the first loss. Each method chose one team in each of 20 runs. We tested every finalist on the same 64 new trainer schedules. Higher is better.</p>
 <p id="incumbent"></p></section>
-<section><h2>How did we pick teams?</h2>
-<p>Each of 20 independent runs offers 128 species trios, each with four fixed versions. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
+<section><h2>How did we pick teams?</h2><p>We compare three team-selection procedures. <b>Predict</b> uses earlier battle scores to forecast promising untested teams. <b>Tweak winners</b> changes a member’s build or the order of a successful trio. <b>Random</b> samples an untested candidate. All three use the same fixed computer player during battle. Here “search” means choosing teams to test.</p>
+<p>We restarted the experiment 20 times with new choices of teams. Each restart offered 128 different combinations of three Pokémon, with four versions of each combination. Start with the original, switch the lead, change one nature or change a move, item or training. All methods start with the same 16 teams.</p>
 <p><b>Predict.</b> Learn which Pokémon and changes tend to work. Pick four teams at a time, favoring both high predictions and teams we know less about.</p>
 <p><b>Tweak winners.</b> Try another version of a top-eight team. Sometimes try a random team to keep exploring.</p>
 <p><b>Random.</b> Draw untested teams uniformly.</p>
 <p>Only the team choices change. The same rule-based player decides every attack and switch.</p>
-<details><summary>How does the graph GP make predictions?</summary>
+<details><summary>How does the prediction model use similar teams?</summary>
 <p>Think of two teams as connected when one detail changes. A Gaussian process uses those connections to share evidence. A lead counts twice as much as either reserve in the part that scores individual Pokémon. Another part scores how closely the entire lineup matches.</p>
-<p>Each batch fits four ways of weighting nature and other edits to the scores so far. The next picks maximize predicted streak plus 1.5 times the model’s uncertainty, spreading a batch across trios where possible. This uncertainty guides choices. It is not a confidence interval on the final score.</p>
-<p>All 512 builds are fixed before play. Half the trios draw from 60 species with high base stat totals and half from the full eligible pool. We require every version to pass the legality check. These are imperfect specimens with trades and postgame resources assumed.</p></details></section>
+<p>Before choosing the next four teams, the model tries four ways of assigning importance to changes in nature and other details, using the scores already measured. It scores an untested team by its predicted streak plus 1.5 times the uncertainty in that prediction. This gives uncertain teams a chance to be tested. Where possible, the four choices include different species combinations. This uncertainty guides choices. It is not a confidence interval on the final score.</p>
+<p>All 512 versions are fixed before any battle. A version specifies the Pokémon order, moves, items, nature and training. Half the trios draw from 60 species with high base stat totals and half from the full eligible pool. We require every version to pass the legality check. These are imperfect specimens with trades and postgame resources assumed.</p></details></section>
 <section><h2>Did prediction help consistently?</h2><p id="pair"></p>
 <p class="note">Each row compares one pair of finalists. Right means prediction got a longer average streak. Left favors tweaking winners. The center line is zero.</p>
 <div class="scale" id="scale"></div><div id="pairs"></div>
-<details><summary>How uncertain is the difference?</summary><p id="uncertainty"></p><p>We resampled runs and trainer schedules together 10,000 times, keeping each comparison paired. We chose the comparison before playing. The random teams and previous favorite provide context.</p></details></section>
+<details><summary>How uncertain is the difference?</summary><p id="uncertainty"></p><p>To estimate uncertainty, we repeatedly sampled the recorded restarts and trainer sequences with replacement 10,000 times. Each sample kept the competing methods’ results together. We chose the comparison before playing. The random teams and previous favorite provide context.</p></details></section>
 <section id="inspect"><h2>What teams did we find?</h2><p>Each of the three procedures returns one team per run, giving 60 finalists across 20 runs. All are listed below, including repeated builds. The highest scores on this test may overstate future performance.</p>
 <label>Order by average streak<select id="pick"></select></label>
 <div class="roster" id="roster"></div><p class="answer" id="record"></p><div id="builds"></div></section>
@@ -47,7 +47,7 @@ for(const [a,name] of Object.entries(labels)){
  tr("summary",[name,avg(group.map(mean)).toFixed(2),group.flatMap(r=>r.lengths).filter(x=>x>=35).length]);
  tr("breadth",[name,avg(group.map(r=>r.families)).toFixed(1),avg(group.map(r=>r.seen.length)).toFixed(1)])
 }
-$("incumbent").textContent="Silver takes 35 consecutive wins. Our previous favorite, Latios / Tyranitar / Dragonite, averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
+$("incumbent").textContent="Silver takes 35 consecutive wins. The separately tested team, "+d.rows.at(-1).team.map(m=>m.species).join(" / ")+", averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
 const delta=p.paired,max=Math.ceil(Math.max(1,...delta.map(Math.abs)));
 $("pair").textContent="Prediction led in "+delta.filter(x=>x>0).length+" runs, tweaking in "+delta.filter(x=>x<0).length+". They scored equally in "+delta.filter(x=>x===0).length+".";
 $("scale").append(el("span","−"+max),el("span","0"),el("span","+"+max+" wins"));
@@ -62,7 +62,7 @@ function show(){
  box.append(el("summary",m.species+" · "+(m.item||"No item")),el("p",m.nature+" · "+m.ability),el("p",m.moves.join(" / ")));
  for(const k of ["ivs","evs"])box.append(el("small",k.toUpperCase()+" · "+["hp","atk","def","spa","spd","spe"].map(s=>s+" "+m[k][s]).join(" · ")+" "));$("builds").append(box)
  }
- $("record").textContent=labels[r.arm]+" · run "+r.seed+". Average "+mean(r).toFixed(2)+" wins. Silver on "+r.lengths.filter(x=>x>=35).length+" of 64 attempts. Best streak "+Math.max(...r.lengths)+".";
+ $("record").textContent=labels[r.arm]+" · run "+r.seed+". Average "+mean(r).toFixed(2)+" wins. Silver on "+r.lengths.filter(x=>x>=35).length+" of "+r.lengths.length+" attempts. Best streak "+Math.max(...r.lengths)+".";
 }
 $("pick").onchange=show;show();
 $("scope").textContent=fmt(d.families)+" distinct trios were available across 20 runs, covering "+d.species+" species. Each method spent 130,000 trainer battles.";

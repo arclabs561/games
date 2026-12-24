@@ -13,12 +13,12 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 <header><nav><a href="builds.html">Build evolution</a><a href="landscape.html">Team rankings</a><a href="optimizer.html">← Earlier player tests</a> BATTLE LAB · GEN III</nav></header>
 <main><small>P61 / PLAYER EVOLUTION</small>
 <h1>Can a battle log teach us which rule to change?</h1>
-<p>Our player kept using moves that had just failed. Should it try another move, switch Pokémon or stick with its choice? We let six versions compete, kept the best two and combined their rules to make four children.</p>
+<p>Can a language model improve our battle program by reading its mistakes? We compared its suggested rule changes with random changes, using the same Pokémon matchups.</p><p class="read" id="openingResult"></p><details><summary>How did the programs change?</summary><p>Our computer player sometimes repeated a move that had just failed. Could changing its decision rules help it win? We tested six versions of the program, kept the two that scored best, and copied settings from them into four new versions. We call those two source programs parents and the new versions children.</p>
 <p>In one population a language model read summaries of the battles and proposed two changes per child. The other population changed two settings at random. The same simulator played every turn. Neither player called a language model during battle.</p>
-<div class="jump"><a href="#family">Trace a child</a><a href="#tower">Tower streaks</a><a href="#depth">Lookahead</a><a href="#value">Neural estimates</a></div>
+</details><div class="jump"><a href="#family">Follow a changed player</a><a href="#tower">Tower streaks</a><a href="#depth">Lookahead</a><a href="#value">Neural estimates</a></div>
 <section><small>01 / AFTER FOUR ROUNDS · LEVEL 100</small>
-<h2>Which players won more points?</h2>
-<div id="test"></div>
+<h2>Did the edited programs win more battles?</h2>
+<p>All programs receive Pokémon teams to control. They choose moves and switches. A win earns one point, a draw or turn limit earns half, and a loss earns zero. The table reports points as a percentage of battles played. The two opponent columns use different programs to control the opposing team.</p><div id="test"></div>
 <details><summary>What did identical conditions mean?</summary><p>Each of eight runs started with identical players across methods. All survivors and children played the same 128 team matchups twice per round, reversing sides. A win earned one point and a draw or timeout half. The next round used new trios. Parents passed each of ten settings independently to each child. The random choices of which parent supplied each setting matched across methods.</p>
 <p>After four rounds we froze each population’s best player. The final comparison used 256 fresh matchups per run against each of two hand-written opponents. All methods faced the same teams, side assignments and battle seeds. The original opponent estimates damage. The revised opponent also accounts for effects such as Levitate and Choice Band. The starting player was the revised script.</p>
 <p>We resampled the eight paired runs together 10,000 times. They share a single authoring session. This interval measures variability across sampled runs given those proposals. It cannot predict the result of asking a different model to start over.</p></details>
@@ -27,7 +27,7 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 <p>Each bar is one run. The center line means a tie. Bars above it favor the model, bars below it favor random edits. Both rows use the same scale from −6 to +6 percentage points between the dotted lines. Tap a run to see the scores.</p>
 <div id="gaps"></div><div class="read" id="reading" aria-live="polite"></div></details>
 </section>
-<section id="family"><small>02 / FROM TRACE TO OFFSPRING</small>
+<section id="family"><small>02 / FROM RECORDED DECISIONS TO CHANGED RULES</small>
 <h2>What did the model change?</h2>
 <p>Choose a child to see its parents, inherited rules and proposed edits. Every child in a round received a pairing of two assignments. The language model used training results only and shared the same four proposals across eight runs. Its notes pool decisions across runs. The tables below show your selected family.</p>
 <div class="controls"><label>Run <select id="run"></select></label><label>Round <select id="round"></select></label><label>Child <select id="child"></select></label></div>
@@ -40,7 +40,7 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 <div id="traces"></div>
 </section>
 <section id="tower"><small>03 / EMERALD TOWER · LEVEL 50</small>
-<h2>How far did the players get with the same team?</h2>
+<h2>How many Tower trainers could each program beat with this trio?</h2>
 <p>Choose a team. Each player started 200 attempts on the same trainer schedules. A win adds one to the streak. The team heals between battles. The first loss, draw or timeout ends the attempt. The test stops at 70 wins.</p>
 <label for="team">Starting trio, lead first</label>
 <select id="team"></select>
@@ -59,7 +59,8 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 const d=JSON.parse(document.getElementById('data').textContent),$=x=>document.getElementById(x),pct=x=>(x*100).toFixed(2)+'%',pts=x=>(x>0?'+':'')+(x*100).toFixed(2).replace('-','−'),num=x=>x.toLocaleString('en-US');
 const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([h,...cells])=>'<tr><th scope="row">'+h+'</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const s=d.study.summary,m=s.scores,interval=x=>pts(x.interval[0])+' to '+pts(x.interval[1]);
-$('test').innerHTML='<p>Each cell shows the share of points earned over 4,096 fresh battles. Read down a column to hold the opposing player fixed.</p>'+table(['Player','Original foe','Revised foe'],[['Starting script','base'],['Random edits','random'],['Model edits','guided']].map(([name,k])=>[name,pct(m[k+'G']),pct(m[k+'V'])]).concat([['Neural player',pct(m.networkG),'Untested']]))+'<p class="read"><b>'+pts(s.mean)+' percentage points</b> for model edits over random edits, averaging the two opponents. The 95% interval was '+interval(s)+' points. The average fell short of our two-point target.</p>';
+$('openingResult').textContent='The model’s changes shifted the share of battle points by '+pts(s.mean)+' percentage points relative to random changes. The 95% interval was '+interval(s)+' points. '+(s.mean>=.02?'The average reached our two-point target.':'The average fell short of our two-point target.')+' These results come from '+d.study.history[0].rows.length+' repeated experiments.';
+$('test').innerHTML='<p>Each cell shows the share of points earned over 4,096 fresh battles. Read down a column to hold the opposing player fixed.</p>'+table(['Player','Original foe','Revised foe'],[['Starting script','base'],['Random edits','random'],['Model edits','guided']].map(([name,k])=>[name,pct(m[k+'G']),pct(m[k+'V'])]).concat([['Neural player',pct(m.networkG),'Untested']]))+'<p class="read"><b>'+pts(s.mean)+' percentage points</b> for model edits over random edits, averaging the two opponents. The 95% interval was '+interval(s)+' points. '+(s.mean>=.02?'The average reached our two-point target.':'The average fell short of our two-point target.')+'</p>';
 const keys=['immune','finish','preserve','switch','repeat','heal','setup','status','accuracy','waste'];
 const labels=['Avoid immunity','Finish a KO','Save Explosion','Try switching','Avoid retries','Heal','Set up','Status moves','Accuracy','Avoid excess damage'];
 const reward=t=>Array.from(t).reduce((v,c)=>v+({W:1,L:0,D:.5,C:.5})[c],0);
@@ -78,9 +79,9 @@ function show(){
 }
 for(const id of ['run','round','child'])$(id).onchange=show;show();
 const depth=d.deep.summary,probe=d.probe.summary;
-$('oracle').innerHTML='<p>The first test ran out of budget after one layer in every case. It won '+probe.oracle_wins+' of 256 battles versus '+probe.baseline_wins+' for the unmodified script. We then made sure both depths completed on 256 new matchups.</p>'+table(['Completed search','Wins','Out of'],[['One layer',depth.baseline_wins,256],['Two layers',depth.oracle_wins,256]])+'<p class="read">Deeper search changed '+depth.changed_openings+' openings. It turned '+depth.helped+' failures into wins and '+depth.hurt+' wins into failures. The 95% interval for the gap spans '+interval(depth)+' percentage points.</p>';
+$('oracle').innerHTML='<p>The first test ran out of budget after one layer in every case. It won '+probe.oracle_wins+' of 256 battles versus '+probe.baseline_wins+' for the unmodified script. We then made sure both depths completed on 256 new matchups.</p>'+table(['Opening analysis','Wins','Out of'],[['One round ahead',depth.baseline_wins,256],['Two rounds ahead',depth.oracle_wins,256]])+'<p class="read">Deeper search changed '+depth.changed_openings+' openings. It turned '+depth.helped+' failures into wins and '+depth.hurt+' wins into failures. The 95% interval for the gap spans '+interval(depth)+' percentage points.</p>';
 const v=d.value.summary;
-$('network').innerHTML='<p>We trained five small networks on the same '+num(d.value.training.decisions)+' decisions from 512 games. Each network estimated the final return from a chosen action. We added that estimate to the neural player’s score for each possible command.</p>'+table(['On 256 new matchups','Points earned'],[['Frozen neural player',pct(v.means.original)],['With value estimate',pct(v.means.original+v.difference)],['Revised script',pct(v.means.revised)]])+'<p>Each player took both starting sides against the original opponent. The estimated gain was '+pts(v.difference)+' percentage points (95% interval '+interval(v)+'). We only observed what happened after actions the training player took. The five fits shared one training dataset.</p>';
+$('network').innerHTML='<p>We trained five small networks on the same '+num(d.value.training.decisions)+' decisions from 512 games. Each network tried to predict the eventual battle score after an action, using examples of actions taken in the training battles. We added that estimate to the neural player’s score for each possible command.</p>'+table(['On 256 new matchups','Points earned'],[['Frozen neural player',pct(v.means.original)],['With value estimate',pct(v.means.original+v.difference)],['Revised script',pct(v.means.revised)]])+'<p>Each player took both starting sides against the original opponent. The estimated gain was '+pts(v.difference)+' percentage points (95% interval '+interval(v)+'). We only observed what happened after actions the training player took. The five fits shared one training dataset.</p>';
 const tower=d.tower,modes=['original','v2','random','guided','neural'],names=['Tower script','Revised script','Random edits','Model edits','Neural'];
 for(const [j,t] of tower.teams.entries())$('team').add(new Option((j+1)+' · '+t.team[0].species+' leads',j));
 function survival(){
@@ -91,7 +92,7 @@ function survival(){
 }
 $('team').onchange=survival;survival();
 const a=tower.primary;
-$('transfer').innerHTML='<p class="read">Across all four trios, model edits changed the mean streak by <b>'+a.difference.toFixed(2)+' wins</b> relative to random edits. The 95% interval across eight policy pairs runs from '+a.interval[0].toFixed(2)+' to +'+a.interval[1].toFixed(2)+' wins.</p><p>We simulated '+num(tower.games)+' battles in 4,000 starts on 200 shared schedules. None reached 70 wins. In a separate earlier check the Tower script reached battle 35 once in 800 starts and lost there.</p>';
+$('transfer').innerHTML='<p class="read">Across all four trios, model edits changed the mean streak by <b>'+a.difference.toFixed(2)+' wins</b> relative to random edits. The 95% interval across eight policy pairs runs from '+a.interval[0].toFixed(2)+' to '+a.interval[1].toFixed(2)+' wins.</p><p>We simulated '+num(tower.games)+' battles in 4,000 starts on 200 shared schedules. '+tower.teams.reduce((total,t)=>total+modes.reduce((n,mode)=>n+t.modes[mode].lengths.filter(x=>x>=70).length,0),0)+' attempts reached 70 wins. In a separate earlier check the Tower script reached battle 35 once in 800 starts and lost there.</p>';
 const rep=d.replication;
 const unchanged=arm=>d.trace.generations.filter(g=>g.arm===arm).reduce((n,g)=>n+g.unchanged_assignments,0);
 $('replication').innerHTML='<h2>Did the model just make more changes?</h2><p>Of 192 assignments per method, '+unchanged('random')+' random assignments left the inherited value unchanged, compared with '+unchanged('guided')+' model assignments.</p><p>We froze the edits and repeated the comparison on 16 fresh runs. This time every random child changed exactly as many settings as its model-guided counterpart. We tested against the revised opponent only.</p>'+

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which team would you build on?</title>
+<style>
+
+
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133943;--muted:#48636a;--line:#a8bcb5;--green:#08775f;--blue:#286da0;--middle:#8b691c;--wash:#e6efe8}
+@media(prefers-color-scheme:dark){:root{--paper:#10282a;--ink:#fffbea;--muted:#c0d4cd;--line:#557876;--green:#66dcb4;--blue:#8fc5fa;--middle:#e5c674;--wash:#203c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui}main,nav{max-width:900px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:#fff2b8}a{color:var(--green)}h1,h2{line-height:1.1;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}p{margin:.8rem 0}small,.eyebrow{color:var(--muted)}.eyebrow{font:700 .85rem ui-monospace,monospace}section{margin:1.8rem 0;border-top:2px solid var(--line);padding-top:1rem}label{display:block;font-weight:700;margin:.7rem 0 .3rem}select,button{min-height:44px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.5rem;max-width:100%}select{width:100%}.callout{border-left:5px solid #e7b63a;padding:.7rem 1rem;background:var(--wash)}.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-weight:700}.legend span:before{content:'●';margin-right:.35rem}.low{color:var(--blue)}.middle{color:var(--middle)}.high{color:var(--green)}figure{margin:1rem 0}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px system-ui}.axis{stroke:var(--line)}.point{cursor:pointer;stroke:var(--paper);stroke-width:1;opacity:.75}.point:focus,.point.selected{outline:none;stroke:var(--ink);stroke-width:3;opacity:1}figcaption{font-size:.94rem;color:var(--muted)}.cards{display:grid;gap:1rem}.card{border:2px solid #315a60;border-radius:8px;overflow:hidden}.cap{background:#153841;color:#fffbea;padding:.5rem .7rem}.cap b{color:#ffe488}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);color:#133943;text-align:center}.party img{display:block;width:88px;max-width:100%;height:88px;object-fit:contain;margin:auto;image-rendering:pixelated}.party strong{display:block;background:#f7f2d9;font-size:.85rem;padding:.4rem .1rem;overflow-wrap:anywhere}.body{padding:.7rem}.body p{margin:.3rem 0}.card details{margin-top:.6rem}summary{cursor:pointer;font-weight:700;color:var(--green)}.build{border-top:1px solid var(--line);padding:.6rem 0;font-size:.91rem;overflow-wrap:anywhere}.build dl{display:grid;grid-template-columns:4.3rem 1fr;margin:.3rem 0;gap:.2rem}.build dt{font-weight:700}.build dd{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:.86rem}.metrics strong{display:block;font-size:1.2rem}.model{border-top:1px solid var(--line);padding:.7rem 0}.model h3{margin:.2rem 0}#selection:empty{display:none}footer{border-top:2px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards .party img{height:70px;width:70px}}
+header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}header nav{padding-top:76px;background:linear-gradient(transparent,#072452dd)}header nav a{color:white}body{background-image:linear-gradient(#679c9a0a 1px,transparent 1px),linear-gradient(90deg,#679c9a0a 1px,transparent 1px);background-size:19px 19px}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}.tiers b{font-size:1.25rem;display:block}.tiers div{padding:.5rem .1rem;border-top:4px solid currentColor;font-size:.9rem}.tiers small{display:block;color:var(--ink)}.plotnote{font-size:.92rem}#plot text{font-size:15px}#examples .body{overflow-wrap:anywhere}
+
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+#results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.results b{display:block;font-size:24px}
+.sprites{display:flex;gap:5px}.sprites span{flex:1;text-align:center;font-size:13px;min-width:0;overflow-wrap:anywhere}.sprites img{display:block;width:56px;height:56px;max-width:100%;object-fit:contain;margin:auto;image-rendering:pixelated}
+.pair{display:grid;gap:14px}.team{border-top:2px solid var(--green);padding-top:7px}.team p{overflow-wrap:anywhere}.team h3{margin:3px 0}
+.case-step{padding:8px 0;border-bottom:1px solid var(--line)}.case-step p{margin:4px 0}.equation{font-family:ui-monospace,monospace;background:var(--wash);padding:8px;overflow-wrap:anywhere}
+#choices{display:grid;gap:7px}.candidate{min-width:0}#scores tr.picked{font-weight:bold;color:var(--green)}.team{min-width:0;overflow-wrap:anywhere}.candidate{padding:7px;background:var(--wash)}.candidate b{display:block}
+@media(min-width:720px){.pair,#choices{grid-template-columns:1fr 1fr}.case-step{max-width:650px}}
+#gaps{display:flex;height:146px;background:linear-gradient(transparent 49.5%,var(--line) 49.5% 50.5%,transparent 50.5%);border-block:1px solid var(--line)}
+#gaps button{flex:1;min-width:0;position:relative;border:0;border-radius:0;background:transparent;cursor:pointer;padding:0}
+#gaps button i{position:absolute;left:10%;right:10%;min-height:2px}
+#gaps button:is(:hover,:focus,[aria-pressed=true]){outline:2px solid var(--ink);z-index:1}
+caption{text-align:left;font-weight:650;margin-top:1em}
+#opening th{white-space:nowrap}#opening img{vertical-align:middle;width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+#opening td:last-child{font-weight:700}
+@media(max-width:360px){#opening img{display:none}}
+@media(min-width:720px){#choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#swap{display:grid;gap:6px}
+#swap .sprites{padding:4px;background:var(--wash)}
+#swap .sprites span:last-child{font-weight:bold;border-bottom:3px solid var(--middle)}
+#swap .sprites img{width:44px;height:44px}
+</style>
+<header><nav><a href="plots.html">← Gallery</a><a href="mating.html">Combining teams</a><a href="#contest">Try it</a><a href="#teams">Teams</a><a href="#power">Sample size</a></nav></header>
+<main>
+<p class="eyebrow">EMERALD · BATTLE TOWER SINGLES · LEVEL 50</p>
+<h1>Which team would you build on?</h1>
+<p id="decision"></p>
+<p>Each team tried the same four sequences of Tower trainers. The table shows wins in a row, with each team named for the Pokémon it sent out first.</p>
+<table><caption>Wins in a row on each attempt</caption><thead><tr><th>First out</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="opening"></tbody></table>
+<p id="contrast"></p>
+<details><summary>What if a different attempt counted first?</summary>
+<label for="startSet">Move an attempt to the front</label>
+<select id="startSet"></select><p id="demo" aria-live="polite"></p>
+</details>
+<h2>What did the computer change?</h2>
+<div id="swap"></div><p id="offspring" class="callout"></p>
+<details><summary>Did the new trio do better?</summary><p id="follow"></p></details><a href="#contest">See every team and replay the decision ↓</a>
+<section id="outcome"><h2>Which rule built stronger teams?</h2>
+<p>We tried two ways to choose the teams to copy. <b>Best average</b> counts all four practice streaks equally. <b>One set at a time</b> starts with a random set, drops teams too far behind the best score and checks another set only if several teams remain.</p>
+<p>We started with 12 teams and let each rule build new trios from them. The same computer player made every battle decision. We repeated this with 28 different groups of 12.</p>
+<p>Each rule picked one final trio per group. We gave every finalist the same 24 new sets of trainers. Here’s how long their streaks lasted on average.</p>
+<div class="results" id="results"></div><p id="effect"></p>
+<figure><b id="split"></b>
+<div class="high" id="upperGap"></div>
+<div id="gaps"></div>
+<div class="low" id="lowerGap"></div>
+<figcaption>Each bar represents one starting group, numbered 1–28 from left to right. Its height shows the difference in average streak length. The center line means a tie. Tap a bar to see the teams.</figcaption>
+<p id="tip" aria-live="polite"></p><a href="#teams">Compare these trios on all 24 sets ↓</a></figure>
+<details class="math"><summary>How did 12 teams become one finalist?</summary>
+<p>We tested the 12 teams on four sets of trainers. We kept the two with the best averages and filled the ten empty places with new trios. To make each trio, we drew three teams at random and used the rule to pick one. We repeated the draw without the first pick to find a second team.</p>
+<p>We call those two teams “parents.” Our program combined parts of their lineups and made a random change, such as replacing a move. This happens in software. Pokémon breeding at the Day Care plays no part here.</p>
+<p>We did this three times, testing all 12 teams on four fresh sets each time. That makes 12 + 3 × 10 = 42 different lineups or variations under each rule. We took the best team by average from each of the four rounds, tested those teams on six new sets and chose the best average as the finalist.</p>
+</details>
+<details><summary>How precise is the difference between the rules?</summary>
+<p>Each rule produced 28 finalists. For every starting group and every final set of trainers, we subtracted the streak under “best average” from the streak under “one set at a time.” That gives 28 × 24 = 672 differences. A positive number favors one set at a time.</p>
+<p>Y(a,r,j) is the number of consecutive wins for method a, run r and final list j. A loss, draw or timeout ends an attempt. Every win heals the party. Clearing all seventy battles scores 70.</p>
+<p class="equation">D(r,j) = Y(cases,r,j) − Y(mean,r,j)<br>Average difference = Σ(r=1…28) Σ(j=1…24) D(r,j) / 672</p>
+<p>Two finalists from the same group share their starting teams. All finalists also face the same 24 sets of trainers. To estimate how much the answer might vary, we sampled 28 groups and 24 sets independently with replacement. We kept each pair of scores together and averaged the 672 differences. The middle 95% of 10,000 such averages give the interval above.</p>
+<p id="uncertainty"></p>
+<p>For the two-sided test we randomly flipped the signs of the 28 group differences 100,000 times and used a plus-one correction. This assumes symmetry if neither rule helps and treats the 24 sets as fixed. Both calculations used seed 79.</p></details></section>
+<section id="power"><h2>Should we try more teams or more trainers?</h2>
+<p>Suppose a rule really did add one win to the average streak. How often would we spot that advantage if we repeated the experiment? The bars show estimates, with 100% meaning every time.</p>
+<p>Each group adds 12 new starting teams. Each extra set of trainers gives every finalist one more attempt.</p>
+<div id="powerRows"></div>
+<p id="powerNote"></p>
+<details><summary>How much should we trust these projections?</summary>
+<p>A group is a new starting pool of teams. A set is a sequence of opponents shared by all finalists. Averaging over more sets helps measure a particular pair of teams. We need new starting groups to see how often a method finds stronger teams.</p>
+<p id="budget"></p>
+<p>We estimated noise after seeing these results. The projections assume independent new groups and sets, a normal approximation and one two-sided test at 5%. They cannot tell us the probability that a method works. The original rule also required the measured gain to exceed one. At a true gain of exactly one, only half the estimates clear that threshold under this model.</p>
+</details></section>
+<section id="contest"><h2>Try choosing a team to copy</h2>
+<p>Here are three teams the program considered. Each faced the same four sets of trainers. The opening example is the first recorded decision where the rules disagree, or the first decision if they always agree. We put examples where the rules disagree first.</p>
+<label for="example">Pick a recorded decision</label><select id="example"></select>
+<p id="context"></p>
+<div id="choices"></div>
+<table><thead><tr><th>Team</th><th>Set 1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="scores"></tbody></table>
+<p id="verdict"></p>
+<label for="order">Which set should count first?</label><select id="order"></select>
+<p id="counter" aria-live="polite"></p><div id="steps"></div>
+<p id="orders"></p>
+<details class="math"><summary>How close is close enough to stay?</summary>
+<p>This rule is called automatic epsilon lexicase. Let S be the remaining teams and x(i,j) the streak for candidate i on the current list j. Compute the median over the remaining candidates, then the median absolute deviation from that median. With three candidates the median is the middle value. With two it is their average.</p>
+<p class="equation">m = median{x(i,j) for i∈S}<br>ε = median{|x(i,j) − m| for i∈S}<br>Threshold = max{x(i,j) for i∈S} − ε<br>S ← {i∈S with x(i,j) ≥ Threshold}</p>
+<p>Recompute the median and deviation after every filtering step, using only survivors. Stop once one remains. If several survive all four lists, choose the earliest build ID. A larger median deviation permits a wider tolerance. Equal scores give zero deviation and preserve all tied candidates.</p>
+<p>If a team loses to trainer 3, we learn nothing about how it would handle trainer 4. A lucky streak on the first set can decide the whole choice. That’s why we test finalists on new trainers.</p>
+</details>
+</section>
+<section><h2>How often would we copy a different team?</h2>
+<p id="different"></p>
+<p id="sensitive"></p>
+<details class="math"><summary>How did we count different choices?</summary>
+<p>In each starting group we made ten new trios per round for three rounds. We picked two teams to copy for each new trio. That gives 28 × 10 × 3 × 2 = 1,680 recorded contests per method. When picking the second team we excluded the first pick. In our replay we kept the three candidates for the second pick fixed even if the other rule would have changed the first pick.</p>
+<p>We tried all 4! = 24 orders for every recorded three-team contest, or 80,640 decisions. The fraction choosing a given team is its exact selection probability for a uniform random order of these lists. These are repeated calculations on the same data. They add no new battles. We never change the recorded descendants.</p>
+</details>
+<details class="math"><summary>How did we check the code?</summary>
+<p>DEAP and PyGAD are two libraries for building and testing evolutionary algorithms. We used them to check our own code separately from the battles.</p><p id="library"></p>
+<p>DEAP’s standard tournament can draw the same individual twice. We draw three distinct candidates. The DEAP check supplies the observed case order and resolves remaining ties by earliest candidate ID, matching our rule. Only the filtering step comes from DEAP.</p>
+<p id="cache"></p>
+<p id="stale"></p>
+<p>In the Tower we rescore survivors every generation because the lists change. This diagnostic replaces only the two survivors’ scores with their previous scores while holding all other teams fixed. It cannot tell us what later generations would have become.</p>
+</details></section>
+<section id="teams"><h2>Which trios did we end up with?</h2>
+<p>Pick one starting group to see the team each rule produced. The first Pokémon enters battle first. The numbers above the teams are their average streaks over 24 new sets of trainers.</p>
+<label for="run">Starting group</label><select id="run"></select><p id="paired"></p><div class="pair" id="finalists"></div>
+<details><summary>See wins in a row on each of the 24 sets</summary><p>The last column subtracts the first streak from the second. Positive numbers favor one set at a time.</p><table><thead><tr><th>Set</th><th>Best average</th><th>One set at a time</th><th>Difference</th></tr></thead><tbody id="attempts"></tbody></table></details>
+</section>
+<footer><p>Study P79 · Pokémon Showdown simulated the battles. We programmed the player and approximated Emerald’s trainers. We used a pool of 209 species and checked team legality. We did not verify that a player caught and trained each exact trio on one save.</p><a href="selection.json">Download the scores and teams</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,num=n=>Number(n).toFixed(2),signed=n=>(n>0?'+':'')+num(n),bid=i=>'Team '+(i+1),names=t=>t.map(m=>m.species).join(' / ');
+const icons=t=>'<div class="sprites">'+t.map(m=>'<span>'+(d.images[m.species]?'<img alt="" src="'+esc(d.images[m.species])+'">':'')+esc(m.species)+'</span>').join('')+'</div>';
+const median=a=>{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2};
+function filterCases(ids,scores,order){
+ let kept=ids.slice(),steps=[];
+ for(const j of order){
+  if(kept.length===1)break;
+  const v=kept.map(i=>scores[i][j]),m=median(v),mad=median(v.map(x=>Math.abs(x-m))),threshold=Math.max(...v)-mad,before=kept.slice();
+  kept=kept.filter(i=>scores[i][j]>=threshold);steps.push({j,m,mad,threshold,before,kept:kept.slice()});
+ }
+ return {winner:Math.min(...kept),steps};
+}
+if(d.banner)document.querySelector('header').style.backgroundImage='url('+d.banner+')';
+const summary=d.summary,primary=summary.primary;
+$('results').innerHTML=['mean','cases'].map((a,i)=>'<div>'+['Best average','One set at a time'][i]+'<b>'+num(summary.means[a])+'</b></div>').join('');
+const signedWins=x=>num(Math.abs(x))+(x<0?' fewer wins':x>0?' more wins':' wins difference');
+$('effect').textContent='Judging one set at a time produced '+signedWins(primary.mean)+' per attempt. The 95% interval runs from '+signed(primary.interval[0])+' to '+signed(primary.interval[1])+' wins. '+(primary.interval[0]>0?'The interval favors judging one set at a time.':primary.interval[1]<0?'The interval favors choosing the best average.':'The interval includes zero, so these results leave either rule ahead.');
+$('uncertainty').textContent='The middle half of group differences averaged '+signed(primary.middle)+' wins. The test gave p = '+Number(primary.p).toPrecision(3)+'. '+(primary.advance?'The result met':'The result did not meet')+' the prespecified requirements for switching methods, a gain above one win, a positive lower interval bound and p below .05.';
+let examples=[];
+for(const group of d.rows){
+ const r=group.find(x=>x.arm==='cases');
+ if(!r)continue;
+ for(let g=1;g<r.rounds.length;g++){
+  const p=r.rounds[g-1];
+  for(const id of r.rounds[g].ids.slice(2)){
+   const b=r.candidates[id];
+   for(let k=0;k<2;k++){
+    const ids=b.draws[k],order=b.orders[k],calculated=filterCases(ids,p.scores,order);
+    if(calculated.winner!==b.parents[k])throw Error('Recorded case winner differs');
+    const average=ids.slice().sort((a,b)=>mean(p.scores[b])-mean(p.scores[a])||a-b)[0];
+    examples.push({r,g,id,k,ids,order,scores:p.scores,calculated,average});
+   }
+  }
+ }
+}
+examples.sort((a,b)=>Number(b.average!==b.calculated.winner)-Number(a.average!==a.calculated.winner));
+// Use the same recorded decision throughout the introduction, even if the menu is reordered.
+const first=examples[0];
+if(!first){$('decision').textContent='No parent decisions were recorded. The final scores alone cannot explain how these teams were built.';for(const id of ['opening','contrast','startSet','demo','swap','offspring','follow','contest'])$(id).hidden=true;}
+if(first){
+
+const lead=i=>first.r.candidates[i].team[0].species;
+const chosen=first.calculated.winner,j0=first.order[0],practice=first.scores;
+$('opening').innerHTML=first.ids.map(i=>'<tr><th><img alt="" src="'+esc(d.images[lead(i)])+'">'+esc(lead(i))+'</th>'+practice[i].map(x=>'<td>'+x+'</td>').join('')+'<td>'+num(mean(practice[i]))+'</td></tr>').join('');
+const label=i=>first.ids.filter(k=>lead(k)===lead(i)).length===1?lead(i)+'’s team':lead(i)+' ('+bid(i)+')';
+$('decision').textContent=chosen===first.average?'Both ways of scoring picked '+label(chosen)+'. Here’s how they arrived at that choice.':label(first.average)+' had the best average. Why did the computer use '+label(chosen)+' to build the next trio?';
+const openingStep=first.calculated.steps[0];
+$('contrast').textContent='The computer shuffled the attempts and checked number '+(j0+1)+' first. '+label(chosen)+' won '+practice[chosen][j0]+' in a row. '+(openingStep.kept.length===1?'Every other team fell below the cutoff of '+openingStep.threshold+' wins, so the choice was already settled.':'Teams with at least '+openingStep.threshold+' wins stayed in. '+(first.calculated.steps.at(-1).kept.length>1?'Several teams remained after every attempt. The program picked the earliest one created.':'The next scores settled the choice.'));
+$('startSet').replaceChildren(...first.order.map(j=>new Option('Attempt '+(j+1)+(j===j0?' · actual choice':''),j)));
+function tryFirst(){
+ const start=+$('startSet').value;
+ const order=[start,...first.order.filter(j=>j!==start)];
+ const result=filterCases(first.ids,practice,order);
+ const checked=result.steps.map(step=>step.j+1);
+ $('demo').textContent=(start===j0?'Recorded pick':'What if')+' · '+lead(result.winner)+'’s team. '+(checked.length===1?'Attempt '+(start+1)+' alone decides it.':'More than one team stays close enough. The program checks attempts '+checked.join(' → ')+'.');
+ for(const row of $('opening').rows)for(const cell of row.cells)cell.style.backgroundColor=cell.cellIndex===start+1?'var(--wash)':'';
+}
+$('startSet').onchange=tryFirst;tryFirst();
+const child=first.r.candidates[first.id],original=first.r.candidates[chosen].team;
+$('swap').innerHTML='<b>Selected team</b>'+icons(original)+'<b>Resulting trio</b>'+icons(child.team);
+const differences=[];
+child.team.forEach((m,j)=>{
+ const prev=original[j],same=prev.species===m.species;
+ const base=same?prev:child.parents.flatMap(k=>first.r.candidates[k].team).find(v=>v.species===m.species);
+ if(!same)differences.push('The computer replaced '+prev.species+' with '+m.species);
+ if(!base)return;
+ const removed=base.moves.filter(v=>!m.moves.includes(v)),added=m.moves.filter(v=>!base.moves.includes(v));
+ if(removed.length&&added.length)differences.push(m.species+' swapped '+removed.join(', ')+' for '+added.join(', '));
+ else if(removed.length||added.length)differences.push(m.species+(removed.length?' lost ':' gained ')+[...removed,...added].join(', '));
+ for(const key of ['item','nature','ability','level','gender','happiness'])if(base[key]!==m[key])differences.push(m.species+' changed '+key+' from '+(base[key]??'none')+' to '+(m[key]??'none'));
+ for(const key of ['ivs','evs'])for(const stat of Object.keys(m[key]))if(base[key][stat]!==m[key][stat])differences.push(m.species+' changed '+stat.toUpperCase()+' '+key.toUpperCase()+' from '+base[key][stat]+' to '+m[key][stat]);
+});
+const otherParent=child.parents.find(i=>i!==chosen);
+$('offspring').textContent='The second team it drew from was '+names(first.r.candidates[otherParent].team)+'. '+(differences.length?differences.join('. ')+'.':'The setup stayed the same.');
+const again=first.r.rounds[first.g].scores[first.id];
+$('follow').textContent=again?.length?'The new streaks were '+again.join(', ')+' wins, averaging '+num(mean(again))+'. These attempts used new trainers. Comparing them with the parent’s earlier scores would mix the team change with the opponent change.':'No subsequent scores were recorded for this trio.';
+$('example').replaceChildren(...examples.map((e,i)=>new Option('Group '+(e.r.seed+1)+' · choice '+(2*(e.id-12)+e.k+1)+(e.average!==e.calculated.winner?' · rules differ':''),i)));
+$('example').value=examples.indexOf(first);
+const permutations=a=>a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>i!==j)).map(t=>[x,...t])):[[]];
+const orderings=permutations([0,1,2,3]);
+function showContest(){
+ const e=examples[+$('example').value];
+ $('choices').innerHTML=e.ids.map(i=>'<div class="candidate"><b>'+bid(i)+'</b>'+icons(e.r.candidates[i].team)+'</div>').join('');
+ $('scores').innerHTML=e.ids.map(i=>'<tr><th>'+bid(i)+'</th>'+e.scores[i].map(x=>'<td>'+x+'</td>').join('')+'<td>'+num(mean(e.scores[i]))+'</td></tr>').join('');
+ $('context').textContent='The program built '+names(e.r.candidates[e.id].team)+'. Here it chose the '+(e.k?'second':'first')+' of two teams to copy. The numbers identify teams within this group.';
+ $('verdict').textContent='Best average would pick '+bid(e.average)+' with '+num(mean(e.scores[e.average]))+' wins per attempt. The program checked set '+(e.order[0]+1)+' first and ultimately picked '+bid(e.calculated.winner)+'.';
+ $('order').replaceChildren(...orderings.map((o,i)=>new Option(o.map(x=>x+1).join(' → ')+(o.join()===e.order.join()?' · recorded':''),i)));
+ $('order').value=orderings.findIndex(o=>o.join()===e.order.join());
+ const tally=Object.fromEntries(e.ids.map(i=>[i,0]));
+ for(const o of orderings)tally[filterCases(e.ids,e.scores,o).winner]++;
+ $('orders').textContent='Across all 24 possible orders, '+e.ids.map(i=>bid(i)+' won '+tally[i]).join(', ')+'.';
+ showOrder();
+}
+function showOrder(){
+ const e=examples[+$('example').value], order=orderings[+$('order').value],result=filterCases(e.ids,e.scores,order);
+ $('counter').textContent=(order.join()===e.order.join()?'Recorded choice · ':'What if · ')+bid(result.winner)+' wins with this order.';
+ [...$('scores').children].forEach((row,i)=>row.classList.toggle('picked',result.winner===e.ids[i]));
+ $('steps').innerHTML=result.steps.map((s,k)=>'<div class="case-step"><b>Step '+(k+1)+' · set '+(s.j+1)+'</b><p>'+s.before.map(i=>bid(i)+' won '+e.scores[i][s.j]).join(', ')+'. The best streak was '+(s.threshold+s.mad)+'. The rule allowed teams up to '+s.mad+' wins behind, so it kept '+s.kept.map(bid).join(' and ')+'.</p></div>').join('');
+ if(result.steps.at(-1).kept.length>1)$('steps').lastElementChild.append('More than one team remained. The program picked the earliest one created.');
+}
+$('order').onchange=showOrder;
+$('example').onchange=showContest;showContest();
+}
+const plan=d.power||{},percent=x=>Math.round(100*x)+'%';
+const powerDesigns=[...(plan.panels||[]),plan.nominal].filter(Boolean);
+$('powerRows').innerHTML=powerDesigns.map(x=>'<div style="margin:.6rem 0">'+x.runs+' groups × '+x.lists+' sets <b style="float:right">'+percent(x.one)+'</b><div style="background:var(--wash)"><div style="height:10px;background:var(--green);width:'+100*x.one+'%"></div></div></div>').join('');
+const pilot=plan.panels?.[0];
+$('powerNote').textContent=pilot?'If the better rule really added one win per attempt, a study this size would spot it about '+percent(pilot.one)+' of the time.':'No estimate available.';
+$('budget').textContent=plan.nominal&&plan.stressed_nominal?'For '+plan.nominal.runs+' starting groups and '+plan.nominal.lists+' sets, our estimate drops from '+percent(plan.nominal.one)+' to '+percent(plan.stressed_nominal.one)+' if the scores vary more than expected.':'We do not have enough data to recommend a study size.';
+const diag=summary.diagnostics,sens=summary.sensitivity,probe=d.frameworks;
+$('different').textContent='We went back to all '+diag.cases.contests.toLocaleString()+' decisions made one set at a time. Choosing the best average instead would have changed '+diag.cases.disagreements+' picks. Starting with the other rule and switching would have changed '+diag.mean.disagreements+' of '+diag.mean.contests.toLocaleString()+' picks.';
+$('sensitive').textContent='Even with exactly the same scores, changing which set came first or later could change the pick in '+((sens.order_winners[2]||0)+(sens.order_winners[3]||0)).toLocaleString()+' of '+(diag.mean.contests+diag.cases.contests).toLocaleString()+' decisions we checked. We tried all 24 orders for each decision.';
+$('library').textContent='DEAP '+probe.versions.deap+' matched the independently computed survivors in '+probe.contests.verified.toLocaleString()+' contests. '+probe.contests.ties+' contests still had multiple survivors after filtering. All '+probe.contests.recorded.toLocaleString()+' actual case-based choices matched.';
+$('cache').textContent='In a separate four-candidate check, PyGAD '+probe.versions.pygad+' reused '+probe.pygad_default_elitism.generations[0].stale+' stale scores after the objective changed. Disabling retention and saved-score reuse left '+probe.pygad_recomputed.generations[0].stale+' stale scores, but also changed survival.';
+$('stale').textContent='Reusing old scores for survivors in this experiment would change the round winner in '+sens.changed_winner+' of '+sens.rounds+' updates.';
+const stats=['hp','atk','def','spa','spd','spe'];
+function teamCard(r){
+ const id=r.selection.winner,b=r.candidates[id];
+ return '<article class="team"><h3>'+(r.arm==='mean'?'Best average':'One set at a time')+' · '+num(mean(r.test))+' wins</h3>'+icons(b.team)+b.team.map((m,j)=>'<p><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.item||'No item')+'<br>'+m.moves.map(esc).join(' / ')+'</p><details><summary>Ability and full stats</summary><p>'+esc(m.ability)+' · '+esc(m.gender)+' · Lv. '+m.level+' · friendship '+m.happiness+'</p><p>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</p>'+[['Stats',b.stats[j]],['IVs',m.ivs],['EVs',m.evs]].map(([label,v])=>'<p>'+label+' · '+stats.map(k=>v[k]).join(' / ')+'</p>').join('')+'</details>').join('')+'</article>';
+}
+$('run').replaceChildren(...d.rows.map((g,i)=>new Option('Group '+(i+1),i)));
+const gaps=d.rows.map(group=>mean(group.find(r=>r.arm==='cases').test)-mean(group.find(r=>r.arm==='mean').test));
+const gapLimit=Math.max(1,Math.ceil(Math.max(...gaps.map(Math.abs))));
+$('upperGap').textContent='+'+gapLimit+' wins · one set at a time did better';
+$('lowerGap').textContent='−'+gapLimit+' wins · best average did better';
+$('split').textContent='One set at a time led in '+gaps.filter(x=>x>0).length+' groups, trailed in '+gaps.filter(x=>x<0).length+' and tied in '+gaps.filter(x=>!x).length+'. Each group contributes equally to the overall average.';
+const labelRun=i=>'Group '+(i+1)+' · '+signed(gaps[i])+' wins';
+gaps.forEach((x,i)=>{
+ const button=document.createElement('button');
+ button.setAttribute('aria-label',labelRun(i));
+ button.innerHTML='<i style="top:'+(50-50/gapLimit*Math.max(0,x))+'%;height:'+50/gapLimit*Math.abs(x)+'%;background:var('+(x>0?'--green':x<0?'--blue':'--muted')+')"></i>';
+ button.onclick=button.onfocus=()=>{$('run').value=i;showRun()};
+ button.onkeydown=event=>{
+  if(['ArrowLeft','ArrowRight'].includes(event.key)){
+   event.preventDefault();
+   $('gaps').children[i+(event.key==='ArrowLeft'?-1:1)]?.focus();
+  }
+ };
+ $('gaps').append(button);
+});
+function showRun(){
+ const index=+$('run').value;
+ [...$('gaps').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(index===j)));
+ const [left,right]=d.rows[index].map(r=>names(r.candidates[r.selection.winner].team));
+ $('tip').textContent=labelRun(index)+'. '+(left===right?'Both rules produced '+left+'.':'Best average produced '+left+'. One set at a time produced '+right+'.');
+ const group=d.rows[+$('run').value],a=group.find(r=>r.arm==='mean'),b=group.find(r=>r.arm==='cases');
+ $('paired').textContent=labelRun(index)+'. Each score counts consecutive wins before a loss, draw or timeout. We stop at 70 wins.';
+ $('finalists').innerHTML=teamCard(a)+teamCard(b);
+ $('attempts').innerHTML=a.test.map((v,j)=>'<tr><td>'+(j+1)+'</td><td>'+v+'</td><td>'+b.test[j]+'</td><td>'+signed(b.test[j]-v)+'</td></tr>').join('');
+}
+$('run').onchange=showRun;$('run').value=gaps.indexOf(Math.max(...gaps));showRun();
+</script></html>

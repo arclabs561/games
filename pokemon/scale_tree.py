@@ -45,7 +45,7 @@ def prefix_counts(rows):
 
 PAGE = r"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Champion composition · Emerald research</title>
+<title>Which Pokémon kept appearing together? · Emerald research</title>
 <style>
 :root{color-scheme:light;--ink:#163f38;--green:#24785c;--paper:#faf6e8;--line:#a7bba5}
 *{box-sizing:border-box}body{margin:0;background:#e1eedb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
@@ -63,13 +63,13 @@ small{font-weight:400}#stats{font:700 18px ui-monospace,monospace;padding:18px 0
 nav{display:flex;align-items:center;gap:14px;margin-top:15px}#records:empty{display:none}
 </style>
 <header><a href="index.html">← Plot gallery</a><div>EMERALD · STUDY 11 · SELECTION ARCHIVE</div>
-<h1>Champion composition</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Follow a lead into its teammates. Branches count repeated generation champions. Their widths show the share within the parent branch.</p></header>
-<main><p>In each selection round, each team-building method tested 64 three-Pokémon teams with their battle players and retained one winner. A champion here means that round’s winner. The same team can win many rounds. Each numbered run restarts the whole experiment with a different random seed.</p><p>The simpler method used selection, crossover and mutation. Extra breeding rules added mate preferences, reuse of earlier winners as donors and retirement. The menu lets you inspect either method or combine their recorded winners.</p><p>Example reading of a branch: open Metagross to see the second Pokémon in teams that started with Metagross. A child branch’s percentage divides by the number of appearances under its parent. It is a composition count, not a chance of winning a battle.</p><div class="controls">
-<label>Search<select id="arm"><option value="">Winners from both methods</option><option value="evolution">Extra breeding rules</option><option value="control">Simpler breeding rules</option></select></label>
+<h1>Which Pokémon kept appearing together?</h1><a href="choices.html">Compare ranked builds and lock a pick →</a><p>Open the first Pokémon to see its teammates. Each branch counts how often those Pokémon appeared in the computer’s chosen teams.</p></header>
+<main><p>In each selection round, each team-building method tested 64 three-Pokémon teams with their battle players and retained one winner. A champion here means that round’s winner. The same team can win many rounds. Each numbered run restarts the whole experiment with a different random seed.</p><p>Both methods made teams by combining existing teams and making random changes. The second also changed which teams could combine, reused earlier winners and removed older teams. The menu lets you inspect either method or combine their recorded winners.</p><p>Example reading of a branch: open Metagross to see the second Pokémon in teams that started with Metagross. A child branch’s percentage divides by the number of appearances under its parent. It is a composition count, not a chance of winning a battle.</p><div class="controls">
+<label>Team-building method<select id="arm"><option value="">Winners from both methods</option><option value="evolution">Extra breeding rules</option><option value="control">Simpler breeding rules</option></select></label>
 <label>Independent run<select id="seed"><option value="">All seeds</option></select></label>
 <label>Branch order<select id="sort"><option value="common">Most frequent first</option><option value="rare">Rarest first</option><option value="name">Alphabetical</option></select></label>
 <button id="expand">Expand all branches</button><button id="collapse">Collapse all branches</button></div>
-<p class="muted">Selection only. Frequencies measure how often the search retained a champion. They do not estimate win probability or independent evidence. The same roster can appear in many generations. Read each path as lead → second slot → third slot. </p><details><summary>Training recipe guide</summary><p>Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p></details>
+<p class="muted">A team chosen in ten rounds contributes ten appearances, even if it never changes. The percentages count appearances. They cannot tell you the chance of winning a battle. Read each path as the Pokémon sent out first → second teammate → third teammate. </p><details><summary>Training recipe guide</summary><p>Training recipes 0–7 prioritize Attack + Speed, Sp. Atk + Speed, HP + Defense, HP + Sp. Def, Speed 121 + Attack, Speed 121 + Sp. Atk, Attack + HP or Sp. Atk + HP, respectively. Targets can be missed.</p></details>
 <div id="stats" aria-live="polite"></div><section id="tree" aria-label="Winner prefix tree"></section>
 <section id="records" aria-label="Selected winning teams"></section></main>
 <script id="data" type="application/json">DATA_TOKEN</script>

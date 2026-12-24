@@ -38,7 +38,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monos
 <p><strong>What if you just changed who goes first?</strong></p>
 <p id="hint">Tyranitar stays in the middle. Which order do you think beat Anabel?</p>
 <div id="pick" role="group" aria-label="Predict which order won"></div>
-<p class="note">We compare Dragonite → Tyranitar → Latios with Latios → Tyranitar → Dragonite. The species, specimens and battle player stay fixed. Trades are allowed. In the example below, each order reached battle 35. Its order was set before battle one.</p>
+<p class="note">We compare Dragonite → Tyranitar → Latios with Latios → Tyranitar → Dragonite. Both orders use the exact same Pokémon, including moves, level, nature, ability, held item, IVs and EVs. The same computer program chooses moves and switches. Trades are allowed. In the example below, each order reached battle 35. Its order was set before battle one.</p>
 <button type="button" id="reveal">Show me both battles</button>
 <p><a href="#code" id="read-code">See the actual player code</a> · <a href="moves.html">Look up a move</a></p>
 <noscript>This article needs JavaScript to display the recorded battles.</noscript>
@@ -74,9 +74,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monos
 </div>
 <h2>Was Latios just lucky?</h2>
 <p id="reverse"></p>
-<p>We picked these two examples because the endings disagree. To decide which order to use, we need to count the runs where neither team even met Anabel, too.</p>
+<p>We chose these two examples after inspecting the battles because they have different winners. To decide which order to use, we need to count the runs where neither team even met Anabel, too.</p>
 <h2>Two orders, 128 attempts each</h2>
-<p>We generated 128 trainer sequences. For each sequence we ran one attempt with Dragonite first and another with Latios first. Each square compares those two attempts. D means only the Dragonite-first attempt earned Silver. L means only the Latios-first attempt earned it. A plus means each attempt earned Silver, and a dot means neither did.</p>
+<p>We generated 128 routes through the Tower. Each route specifies the trainers, their Pokémon and the random numbers used to start each battle. For each sequence we ran one attempt with Dragonite first and another with Latios first. Each square compares those two attempts. D means only the Dragonite-first attempt earned Silver. L means only the Latios-first attempt earned it. A plus means each attempt earned Silver, and a dot means neither did.</p>
 <div id="grid" aria-hidden="true"></div><div id="key"></div>
 <p id="pass"></p><p id="repeat"></p>
 <details><summary>How did we get from a battle to a number?</summary>

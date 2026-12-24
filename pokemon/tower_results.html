@@ -864,6 +864,10 @@
       .hero { gap: 12px; padding-top: 4px }
       .hero p { margin-top: 7px }
       .hero aside, .panel, .chart { padding: 12px; box-shadow: none; border-radius: 4px }
+      header .page-menu {width:100%;margin:0;padding:0;background:transparent;border:0}
+      header .page-menu summary {color:#fffef3;min-height:44px;padding:10px 0}
+      header .page-menu nav {display:flex;flex-wrap:wrap;overflow:visible}
+      header .page-menu nav a {white-space:normal;min-height:44px}
     </style>
   </head>
   <body>
@@ -872,15 +876,15 @@
         <div class="brand">
           <span class="ball"></span>EMERALD / BATTLE TOWER
         </div>
-        <nav>
+        <details class="page-menu"><summary>Browse experiments</summary><nav aria-label="Experiments">
           <a href="p18.html">Tower ladder</a><a href="refinement.html">Preset trials</a><a href="builds.html">Build evolution</a><a href="landscape.html">Team rankings</a><a href="evolution.html">Player evolution</a><a href="optimizer.html">Team experiments</a><a href="#result">Results</a><a href="#losses">Opponents</a
           ><a href="#search">Diversity</a
-          ><a href="plots.html">Library ↗</a>
-        </nav>
+          ><a href="plots.html">All plots and experiments →</a>
+        </nav></details>
       </div>
     </header>
     <main>
-      <p><a href="decisions.html">Replays · Generations I–IV</a> · <a href="challengers.html">Champion rematches</a></p>
+      <p><a href="plots.html">All plots and experiments →</a></p>
       <section class="hero" id="result">
         <div>
           <div class="kicker">
@@ -888,17 +892,17 @@
             validation
           </div>
           <h1 id="title"></h1>
-          <p>Which method builds the stronger three-Pokémon team? Start with the same collection of teams. Play practice battles, keep successful teams, then try variants. Repeat this process 1,000 times. That is one team search.</p>
-          <p><b class="base">Control</b> is our baseline. It combines parts of two successful teams and makes random changes. <b class="evo">Enhanced</b> adds rules for choosing which teams to combine, reusing past winners, retiring older teams and admitting newcomers. These are changes to the computer’s team-building procedure, not Pokémon breeding at the Day Care.</p>
-          <p>Each method chooses a trio and a battle program together. The program decides when to attack or switch. We repeated the comparison from 20 starting populations. Each run gave us one finalist from each method.</p>
-          <p id="intro"></p>
+          <p id="intro"></p><p>We let a computer improve 32 starting teams through 1,000 rounds of simulated battles and changes to the teams.</p>
+          <p><b class="base">Basic rules</b> let the computer copy Pokémon from successful teams and change things like their moves or items.</p>
+          <p><b class="evo">Extra rules</b> also let it bring back past winners, favor certain pairings, retire older teams and try newcomers. We tested those changes together.</p>
+          <p>We repeated this 20 times. In each run the two methods began with identical teams. Each method picked one final trio and a program to choose moves and switches. Then we gave the two trios the same opponents in separate battles.</p>
           <p class="small">
             Each finalist played 4,900 separate games against a saved set of opponents. We reset the battle after each game. The opponents did not get harder after wins. These percentages cannot predict a Tower streak.
           </p>
         </div>
         <aside>
           <div class="scores" id="summary"></div>
-          <div class="line"><b>Enhanced − control</b><b id="effect"></b></div>
+          <div class="line"><b>Extra rules − basic rules</b><b id="effect"></b></div>
           <div class="meter" id="interval"></div>
           <div class="scale">
             <span>−5 points</span><span>0</span><span>+5 points</span>
@@ -908,13 +912,13 @@
             <summary>How to read the estimate</summary>
             <p>
               The diamond is the difference in win rates, in percentage points.
-              The purple side favors control and the green side favors enhanced.
+              Purple favors Basic rules. Green favors Extra rules.
               The line spans the 95% bootstrap interval. Zero means equal
               observed win rates. A range crossing zero leaves an advantage for
-              either search plausible.
+              either method plausible.
             </p>
             <p>
-              We resampled paired search seeds and whole opposing species trios
+              We resampled pairs of runs and whole opposing species trios
               10,000 times, retaining game weights. This measures variation
               within the archive. It does not capture simulator errors or the
               effect of changing the trainer pool.
@@ -925,7 +929,7 @@
       <section class="panel" id="robust">
         <div class="kicker">01 / Does the player change which team wins more?</div>
         <h2 id="flipTitle"></h2>
-        <p>Each row compares two finalists from one run. Control built a trio by combining and changing teams. Enhanced also chose mates, reused past winners and retired older teams. They fought the same opponents in separate games. The number is the Enhanced team’s win percentage minus the Control team’s.</p>
+        <p>Each row compares two finalists from one run. Basic rules built a trio by combining and changing teams. Extra rules also chose mates, reused past winners and retired older teams. They fought the same opponents in separate games. The number is the Extra rules team’s win percentage minus the Basic rules team’s.</p>
         <ol class="small">
           <li><b>Original</b> keeps the player program each method chose for its team.</li>
           <li><b>Damage</b> keeps the Pokémon and gives each team the same program, which favors the biggest estimated hit.</li>
@@ -933,13 +937,13 @@
         </ol>
         <p id="worked7" class="explain"></p>
         <p class="small">Each test uses 4,900 games per finalist per draw. Zero in the middle means equal win rates. The scale runs from −<b id="leftEnd"></b> to +<b id="rightEnd"></b> percentage points. Tap a number, hover or focus it to see the two trios.</p>
-        <div class="keys"><b class="base">← Control won more</b><b class="evo">Enhanced won more →</b></div>
+        <div class="keys"><b class="base">← Basic rules won more</b><b class="evo">Extra rules won more →</b></div>
         <div id="matrix" class="matrix"></div>
         <div id="tip11" hidden role="tooltip"></div>
-        <details><summary>What changes inside the player and genome?</summary>
+        <details><summary>What can the computer change about a team?</summary>
         <p>Each Level 50 team has a lead, two ordered reserves and one script. Each slot specifies species, training recipe, item and an optional fourth move. Nature, ability, IVs and the first three moves come from one specimen per species during selection.</p>
-        <p>Power scores moves by strength, typing and accuracy. Damage adds estimated stats and battle conditions. The three tactical scripts can switch, heal or set up. They differ in how much danger they tolerate. All five share special rules for Transform, Spore, Counter and Mirror Coat.</p>
-        <p>Search selects the whole team and script together. A fitted linear model screens proposals using earlier first-round wins. Battle decisions stay scripted. A change of leader under Damage shows sensitivity to the controller. It cannot identify the best script independently of team composition.</p></details>
+        <p>Power scores moves by strength, typing and accuracy. Damage adds estimated stats and battle conditions. The three tactical programs can switch, heal or raise their Pokémon’s stats. They differ in how much danger they tolerate. All five share special rules for Transform, Spore, Counter and Mirror Coat.</p>
+        <p>Each method picks a team and a battle program together. A prediction model uses earlier battle results to suggest which new teams to test. Battle decisions stay scripted. If switching to Damage changes which team wins more games, the choice of player matters for those two teams.</p></details>
       </section>
       <details class="fold" id="finder"><summary>Find a trio · Who won selection most often?</summary>
         <p>Enter up to three species, separated by commas. Order, builds and script are pooled. Rank counts generation wins across both searches. Repeated champions count again. The last column counts the 40 finalists that reached validation.</p>
@@ -955,8 +959,8 @@
           <div class="kicker">01 / Paired results</div>
           <h2 id="seedTitle"></h2>
           <p class="small">
-            One row per search seed. Select a row to inspect both finalists.
-            Gold marks the selected seed.
+            One row per run. Select a row to inspect both finalists.
+            Gold marks the selected run.
           </p>
           <div class="line">
             <select aria-label="Evaluation condition" id="condition">
@@ -966,17 +970,17 @@
               <option value="blocks">Perfect seven-game blocks</option>
             </select>
             <select aria-label="Sort pairs" id="sort">
-              <option value="seed">Seed order</option>
+              <option value="seed">Run order</option>
               <option value="gap">Largest gaps first</option>
             </select>
           </div>
           <div id="denom" class="key"></div>
           <div class="keys">
-            <span class="base">← Control ahead</span
-            ><span class="evo">Enhanced ahead →</span>
+            <span class="base">← Basic rules ahead</span
+            ><span class="evo">Extra rules ahead →</span>
           </div>
           <div class="axis">
-            <span>Seed</span>
+            <span>Run</span>
             <div class="scale" id="ticks"></div>
             <span>Gap</span>
           </div>
@@ -984,23 +988,13 @@
           <details>
             <summary>What changes when I switch the comparison?</summary>
             <p>
-              Each seed starts two searches from the same founders. Both use
-              evolutionary search and a Ridge model. Enhanced adds inherited
-              mating rules, age-based retirement, archived donors and newcomer
-              slots. Control uses simpler mutation and crossover. The searches
-              select a team and a scripted player together.
+              Each run starts both methods with the same 32 teams. A model called Ridge uses earlier results to predict which new teams are worth testing. Each method picks a team and a battle program together. The model never chooses a move.
             </p>
             <p>
-              Selected players is the primary test. Damage changes the player
-              after selection. The five IV draws keep the chosen player and
-              recompile training for each new set of individual values. All
-              conditions reuse opponents and battle seeds. Perfect blocks count
-              consecutive groups of seven wins in the selected-player test,
-              without a Tower difficulty schedule.
+              The main test keeps the program chosen for each team. Damage gives every team the same program. New IVs tries five different sets of inherited stats and adjusts training each time. Perfect blocks counts how often the trio won all seven games in a group. The opponents here do not get harder as a streak grows.
             </p>
             <p>
-              For all views, subtract control’s success percentage from
-              enhanced’s. The axis widens to contain all 20 gaps. The overall
+              Read each gap as the percentage for Extra rules minus the percentage for Basic rules. The axis widens to contain all 20 gaps. The overall
               interval above always describes the primary test.
             </p>
           </details>
@@ -1012,7 +1006,7 @@
                 <div class="kicker">02 / Frozen teams</div>
                 <h2 id="seedName"></h2>
               </div>
-              <select id="selectSeed" aria-label="Inspect seed"></select>
+              <select id="selectSeed" aria-label="Inspect run"></select>
             </div>
             <p class="small" id="seedNote"></p>
           </div>
@@ -1023,21 +1017,21 @@
       <section class="pairgrid" id="sensitivity"></section>
       <section class="panel pairgrid" id="transfer">
         <div>
-          <div class="kicker">Selection vs. validation</div>
+          <div class="kicker">Practice games vs. final test</div>
           <h2 id="reversal"></h2>
           <p>
-            Each point represents one seed. Right of zero, enhanced led in the
-            last selection race. Above zero, enhanced led on fresh games. The
+            Each point represents one run. Right of zero, Extra rules led in the
+            last practice round. Above zero, Extra rules led in the final test. The
             shaded corners show reversals.
           </p>
           <div class="explain" id="example"></div>
           <details>
             <summary>How were the two gaps measured?</summary>
             <p>
-              Each axis shows enhanced win rate minus control win rate in
+              Each axis shows the win rate for Extra rules minus the rate for Basic rules in
               percentage points. Horizontal values use the 233 games that
               selected each finalist. Vertical values use 4,900 held-out games
-              for the same pair with their selected scripts. The opponent pools
+              for the same pair with their chosen battle programs. The opponent pools
               differ. These 20 points describe transfer between pools, without
               isolating its cause.
             </p>
@@ -1048,9 +1042,9 @@
       </section>
       </details>
       <section class="panel" id="losses">
-        <div class="kicker">02 / Opponent impact · Selected scripts</div>
+        <div class="kicker">02 / Opponent impact · Original battle programs</div>
         <h2>Which opponents swung the result?</h2>
-        <p>Each of 20 runs produced two trios. Control used the simpler team-building method. Enhanced added partner selection, past winners and retirement. Each trio kept the battle program selected with it. Play one game with each against the same opposing team using the same starting randomness. Those two games make one pair. The finalists never face each other here.</p>
+        <p>Each of 20 runs produced two trios. Basic rules used the simpler team-building method. Extra rules added partner selection, past winners and retirement. Each trio kept the battle program selected with it. Play one game with each against the same opposing team using the same starting randomness. Those two games make one pair. The finalists never face each other here.</p>
         <p id="breakdown"></p>
         <p class="explain" id="swingExample"></p>
         <p class="small">A row combines every opposing lineup with those three species, regardless of order or build. Bar length counts extra wins. The percentage-point gap divides that count by games per method. We show the six largest differences in wins and group the other trios together.</p>
@@ -1059,9 +1053,9 @@
         <details>
           <summary>How the game counts add up</summary>
           <p>
-            For each run and opponent, compare the Control finalist’s result with the Enhanced finalist’s result. If the outcomes agree, the gap is zero. Otherwise the winning method gets
+            For each run and opponent, compare the Basic rules finalist’s result with the Extra rules finalist’s result. If the outcomes agree, the gap is zero. Otherwise the winning method gets
             one game. Each row in the chart represents an opposing species trio
-            and pools all 20 seeds. These are counts on the original panel, so
+            and pools all 20 runs. These are counts on the original panel, so
             frequent opponents carry more weight.
           </p>
           <table>
@@ -1083,14 +1077,14 @@
         <p>
           Each row groups opponents with the same three species, in any order.
           Blue bars show their share of the 4,900-game panel. The two win rates
-          always use the selected scripts. Games per method count all matches
+          always use the chosen battle programs. Games per method count all matches
           against each group.
         </p>
         <div class="tools">
           <label for="scope">Show</label
           ><select id="scope">
-            <option value="all">All 20 seeds</option>
-            <option value="one">Inspected seed</option>
+            <option value="all">All 20 runs</option>
+            <option value="one">Selected run</option>
           </select>
           <select id="order" aria-label="Order opponents">
             <option value="draws">Most frequent</option>
@@ -1105,7 +1099,7 @@
           <p>
             Sixty-four archived opponent builds come from earlier finalists.
             Each build appears 76 or 77 times per panel, so trios with many
-            builds count more. The same panel is reused across all 20 seeds. An
+            builds count more. The same panel is reused across all 20 runs. An
             unordered trio can include multiple builds and lead orders. This
             table always uses selected players. Draws and games halted after 100
             turns count as non-wins. The difficulty sort uses the mean of the
@@ -1116,12 +1110,12 @@
       </details>
       <section id="search" class="panel">
         <div class="kicker">03 / Search history · Selection only</div>
-        <h2>When did the parent pool lose variety?</h2>
+        <h2>When did the teams start using the same Pokémon?</h2>
         <p>
-          Each generation starts with 64 entries. After the race, 32 are kept.
+          Each round of team building tests 64 teams. The 32 with the most wins supply parts for the next round’s teams.
           Count distinct three-species combinations in each group, ignoring
           order, moves, items and player. Lines and tables show the median
-          across 20 seeds. Shading spans the middle half of seeds.
+          across 20 runs. Shading spans the middle half of runs.
         </p>
         <div class="pairgrid" id="curves"></div>
         <div class="explain" id="collapse"></div>
@@ -1131,8 +1125,8 @@
             Horizontal position is generation 1–1,000 on a logarithmic scale.
             Each power of ten gets the same space to make early changes visible.
             Vertical position counts different species trios. Each line is the
-            median across the same 20 seeds at that generation. Shading covers
-            the middle 50% of seeds, not a confidence interval. The solid green
+            median across the same 20 runs at that generation. Shading covers
+            the middle 50% of runs, not a confidence interval. The solid green
             line counts entrants and the dashed purple line counts retained
             teams in both panels. One trio means all entries there share the
             same species, even if the builds differ.
@@ -1141,7 +1135,7 @@
             All entrants face 15 games. Surviving halves receive 31, 62 and 125
             further games. Total wins determine advancement, with ties resolved
             in a preshuffled order. The retained pool includes any replacements
-            after retirement. Only the last champion of each seed is validated.
+            after retirement. Only the last champion of each run goes on to the final test.
           </p>
         </details>
       </section>
@@ -1189,7 +1183,7 @@
         pct = (x, n = 2) => (100 * x).toFixed(n) + "%",
         sign = (x, n = 2) =>
           (x > 0 ? "+" : "") + x.toFixed(n).replace("-", "−");
-      const labels = ["Enhanced", "Control"],
+      const labels = ["Extra rules", "Basic rules"],
         cls = ["evo", "base"],
         sum = (xs) => xs.reduce((a, b) => a + b, 0),
         key = () => $("condition").value;
@@ -1232,11 +1226,11 @@
       const overview = R.primary;
       $("title").textContent =
         overview.interval[0] <= 0 && overview.interval[1] >= 0
-          ? "Did more elaborate team selection pay off?"
-          : "The searches differed on the test archive.";
+          ? "Extra team-building rules showed no clear benefit."
+          : overview.interval[0] > 0 ? "Extra rules found teams that won more often." : "Basic rules found teams that won more often.";
       const diff = C.selected.wins[1] - C.selected.wins[0];
       $("intro").textContent =
-        "We found no clear advantage. " + (diff>0?"Control":diff<0?"Enhanced":"Neither method") +
+        (diff>0?"Basic rules":diff<0?"Extra rules":"Neither method") +
         (diff?" won "+fmt(Math.abs(diff))+" more games in total. ":" won more games. ") +
         "Each method played "+K+" × "+fmt(N)+" = "+fmt(K*N)+" test games.";
       $("summary").innerHTML = labels
@@ -1274,7 +1268,7 @@
         sign(hi) +
         " percentage points.";
       R.seeds.forEach((s, i) =>
-        $("selectSeed").add(new Option("Seed " + s, i)),
+        $("selectSeed").add(new Option("Run " + s, i)),
       );
       function chart() {
         const ids = R.seeds.map((_, i) => i),
@@ -1283,7 +1277,7 @@
           b = values.filter((v) => v < 0).length,
           e = values.filter((v) => v > 0).length;
         $("seedTitle").textContent =
-          (b >= e ? "Control" : "Enhanced") +
+          (b >= e ? "Basic rules" : "Extra rules") +
           " led in " +
           Math.max(b, e) +
           " of " +
@@ -1328,9 +1322,9 @@
             r.dataset.i = i;
             r.setAttribute(
               "aria-label",
-              "Seed " +
+              "Run " +
                 (i + 1) +
-                ", enhanced minus control " +
+                ", Extra rules minus Basic rules " +
                 sign(v) +
                 " points",
             );
@@ -1355,7 +1349,7 @@
           b.setAttribute("aria-pressed", String(+b.dataset.i === i));
         });
         $("seedName").textContent =
-          "Seed " + (i + 1) + " · " + sign(delta(i)) + " points";
+          "Run " + (i + 1) + " · " + sign(delta(i)) + " points";
         $("seedNote").textContent =
           key() === "iv"
             ? "Scores pool five IV draws. Pick a draw below to see its training."
@@ -1460,7 +1454,7 @@
         meta.append(
           tag(
             "p",
-            "Seed " +
+            "Run " +
               (seed + 1) +
               " · " +
               labels[side] +
@@ -1479,7 +1473,7 @@
         const t = tag("table"),
           h = tag("tr");
         h.append(
-          ...["Condition", "Enhanced", "Control", "Gap"].map((v) =>
+          ...["Condition", "Extra rules", "Basic rules", "Gap"].map((v) =>
             tag("th", v),
           ),
         );
@@ -1503,7 +1497,7 @@
       ]);
       const switches = comparison(
         "What if the player changes?",
-        "Win rates across 98,000 games per method and row. Gap = enhanced minus control in points.",
+        "Win rates across 98,000 games per method and row. Gap = Extra rules minus Basic rules in points.",
         [
           ["Selected", C.selected.rates],
           ["Damage", C.damage.rates],
@@ -1521,9 +1515,9 @@
         tag(
           "div",
           changes.filter((r) => r[0]).length +
-            " enhanced and " +
+            " teams under Extra rules and " +
             changes.filter((r) => r[1]).length +
-            " control finalists changed scripts.",
+            " teams under Basic rules switched programs.",
           "explain",
         ),
       );
@@ -1561,7 +1555,7 @@
       switches.append(
         tag(
           "p",
-          "Share of blocks won 7–0 with the selected scripts. Each bar runs from 0 to 100%. These are groups of archive games, not Tower challenges.",
+          "Share of blocks won 7–0 with the chosen battle programs. Each bar runs from 0 to 100%. These are groups of archive games, not Tower challenges.",
           "small",
         ),
       );
@@ -1583,7 +1577,7 @@
           Math.abs(b.y - b.x) > Math.abs(a.y - a.x) ? b : a,
         );
         $("example").textContent =
-          "Largest swing · Seed " +
+          "Largest swing · Run " +
           p.s +
           " went from " +
           sign(p.x) +
@@ -1601,7 +1595,7 @@
         const X = (x) => 284 + 43 * x,
           Y = (y) => 150 - 24 * y;
         let svg =
-          '<svg viewBox="0 0 550 335" role="img" aria-label="Paired gaps by seed in selection and validation"><text x="15" y="21">Validation gap (points)</text><rect x="69" y="30" width="215" height="120" fill="#ffedb9"/><rect x="284" y="150" width="215" height="120" fill="#ffedb9"/>';
+          '<svg viewBox="0 0 550 335" role="img" aria-label="Paired gaps by run in practice and the final test"><text x="15" y="21">Validation gap (points)</text><rect x="69" y="30" width="215" height="120" fill="#ffedb9"/><rect x="284" y="150" width="215" height="120" fill="#ffedb9"/>';
         for (const t of [-5, -2.5, 0, 2.5, 5]) {
           const color = t === 0 ? "#233e49" : "#cad6ca";
           svg +=
@@ -1623,7 +1617,7 @@
         }
         for (const d of points) {
           const text =
-            "Seed " +
+            "Run " +
             d.s +
             " · selection " +
             sign(d.x) +
@@ -1647,7 +1641,7 @@
           (X(p.x) + (p.x > 2 ? -14 : 14)) +
           '" y="' +
           (Y(p.y) + 5) + '" text-anchor="' + (p.x > 2 ? "end" : "start") +
-          '">Seed ' +
+          '">Run ' +
           p.s +
           '</text><text x="284" y="322" text-anchor="middle">Practice gap (points)</text></svg>';
         $("scatter").innerHTML = svg;
@@ -1665,13 +1659,13 @@
           }))
           .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
         $("breakdown").textContent =
-          "Of "+fmt(K*N)+" pairs, the two finalists each won their own game in "+fmt(outcomes[3])+" pairs. Neither won in "+fmt(outcomes[0])+". Those pairs cancel. Only Control won in "+fmt(outcomes[1])+" pairs. Only Enhanced won in "+fmt(outcomes[2])+". Subtracting gives "+fmt(outcomes[1])+" − "+fmt(outcomes[2])+" = "+fmt(outcomes[1]-outcomes[2])+" extra wins for Control.";
+          "Of "+fmt(K*N)+" pairs, the two finalists each won their own game in "+fmt(outcomes[3])+" pairs. Neither won in "+fmt(outcomes[0])+". Those pairs cancel. Only Basic rules won in "+fmt(outcomes[1])+" pairs. Only Extra rules won in "+fmt(outcomes[2])+". Subtracting gives "+fmt(outcomes[1])+" − "+fmt(outcomes[2])+" = "+fmt(outcomes[1]-outcomes[2])+" extra wins for Basic rules.";
         const first=counts[0]
-        $("swingExample").textContent="Read the top row. Against "+first.names+", Enhanced won "+fmt(first.gap)+" more games than Control. Divide by "+fmt(first.n)+" games per method and multiply by 100 to get "+sign(100*first.gap/first.n,2)+" percentage points. This group favored Enhanced even though Control won more games overall.";
+        $("swingExample").textContent="Read the top row. Against "+first.names+", the teams built with extra rules won "+fmt(Math.abs(first.gap))+(first.gap<0?" fewer":first.gap>0?" more":" extra")+" games than the teams built with basic rules. Divide the signed difference by "+fmt(first.n)+" games per method and multiply by 100 to get "+sign(100*first.gap/first.n,2)+" percentage points. This is one opponent group within the overall comparison.";
         [
           "Neither won",
-          "Control alone won",
-          "Enhanced alone won",
+          "Basic rules alone won",
+          "Extra rules alone won",
           "Each finalist won its own game",
         ].forEach((s, i) => {
           const tr = tag("tr");
@@ -1696,9 +1690,9 @@
         head.append(tag("b", "Opponent · paired games"));
         const axis = tag("div", undefined, "line");
         axis.append(
-          tag("b", "−" + limit + " control", "base"),
+          tag("b", "−" + limit + " Basic", "base"),
           tag("b", "0"),
-          tag("b", "+" + limit + " enhanced", "evo"),
+          tag("b", "+" + limit + " Extra", "evo"),
         );
         head.append(axis, tag("b", "Wins"));
         $("balance").append(head);
@@ -1725,15 +1719,15 @@
         $("matchdetails").textContent =
           "The three most frequent opponent trios accounted for " +
           pct(topN / (N * K), 1) +
-          " of the panel. Enhanced gained " +
+          " of the panel. Extra rules gained " +
           fmt(adv) +
-          " wins there. Control gained " +
+          " wins there. Basic rules gained " +
           fmt(adv + diff) +
           " against the other " +
           (D.matchups.length - 3) +
           " trios.";
         const equal = sum(counts.map(m=>m.gap/m.n))/counts.length;
-        $("matchdetails").textContent += " Giving each of the 28 trios equal weight instead yields " + sign(equal*100,2) + " percentage points for enhanced minus control. This is a sensitivity check.";
+        $("matchdetails").textContent += " Giving each of the 28 trios equal weight instead yields " + sign(equal*100,2) + " percentage points for Extra rules minus Basic rules. This is a sensitivity check.";
       }
       balance();
       function opponents() {
@@ -1756,10 +1750,10 @@
         h.append(
           ...[
             "Opponent trio",
-            all ? "Games each" : "Seed " + (seed + 1) + " games",
+            all ? "Games each" : "Run " + (seed + 1) + " games",
             "Panel share · 0–100%",
-            "Enhanced",
-            "Control",
+            "Extra rules",
+            "Basic rules",
           ].map((x) => tag("div", x)),
         );
         t.replaceChildren(h);
@@ -1797,9 +1791,9 @@
         $("collapse").textContent =
           "By generation 1,000 the median retained population had " +
           last[0] +
-          " distinct trio in enhanced and " +
+          " distinct trio in teams under Extra rules and " +
           last[1] +
-          " in control. A single trio can still have many builds.";
+          " under Basic rules. A single trio can still have many builds.";
         const high =
           Math.ceil(Math.max(...arms.flatMap((a) => a.entered.q75)) / 10) * 10;
         $("curves").replaceChildren(
@@ -1896,7 +1890,7 @@
         const grid = $("matrix");
         const i7=R.seeds.indexOf(7), names=(i,a)=>D.builds[0][i][a].map(m=>m.name).join(", ");
         const [en,co]=pair(i7,"selected"),[ed,cd]=pair(i7,"damage");
-        $("worked7").textContent="Run 7. Enhanced chose "+names(i7,0)+". Control chose "+names(i7,1)+". With their original players, Enhanced won "+fmt(en)+" games and Control won "+fmt(co)+". The gap is ("+en+" − "+co+") ÷ "+N+" × 100 = "+sign(rows[i7][0],2)+" points. With Damage, Enhanced won "+fmt(ed)+" to "+fmt(cd)+", a gap of "+sign(rows[i7][1],2)+" points.";
+        $("worked7").textContent="Run 7. Extra rules chose "+names(i7,0)+". Basic rules chose "+names(i7,1)+". With their original players, Extra rules won "+fmt(en)+" games and Basic rules won "+fmt(co)+". The gap is ("+en+" − "+co+") ÷ "+N+" × 100 = "+sign(rows[i7][0],2)+" points. With Damage, Extra rules won "+fmt(ed)+" to "+fmt(cd)+", a gap of "+sign(rows[i7][1],2)+" points.";
         const tip=$("tip11");
         function showTeams(cell,i,j){
           const scores=pair(i,modes[j])
@@ -1926,7 +1920,7 @@
             bar.style.left=(50+Math.min(v,0)*50/max)+"%";
             bar.style.background="currentColor";
             cell.tabIndex=0; cell.setAttribute("role","button")
-            cell.setAttribute("aria-label","Run "+R.seeds[i]+", "+["Original","Damage","New IVs"][j]+", "+sign(v,2)+" points. Control: "+names(i,1)+". Enhanced: "+names(i,0))
+            cell.setAttribute("aria-label","Run "+R.seeds[i]+", "+["Original","Damage","New IVs"][j]+", "+sign(v,2)+" points. Basic rules: "+names(i,1)+". Extra rules: "+names(i,0))
             cell.onmouseenter=cell.onfocus=cell.onclick=()=>showTeams(cell,i,j)
             cell.onmouseleave=cell.onblur=()=>tip.hidden=true
             cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showTeams(cell,i,j)}}

@@ -137,6 +137,38 @@ def progress_bytes(store):
         return None
 
 
+def census_progress_bytes(store):
+    """Expose bounded public counts for the exhaustive trio study."""
+    path = store / "census-progress.json"
+    try:
+        if path.is_symlink() or path.stat().st_size > 512:
+            return None
+        data = json.loads(path.read_bytes())
+        keys = {"done", "total", "games", "updated", "screened", "field"}
+        if not isinstance(data, dict) or set(data) != keys | {"stage"}:
+            return None
+        if any(type(data[k]) is not int or not 0 <= data[k] < 2**40 for k in keys):
+            return None
+        if data["stage"] not in (
+            "preparing",
+            "queued",
+            "screen",
+            "retest",
+            "test",
+            "complete",
+            "failed",
+            "stopped",
+        ):
+            return None
+        if not data["screened"] <= data["field"] <= 1499784:
+            return None
+        if not data["done"] <= data["total"] <= 1819400 or data["games"] > 127358000:
+            return None
+        return json.dumps(data).encode()
+    except (OSError, ValueError):
+        return None
+
+
 def handler(gallery):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
@@ -157,6 +189,9 @@ def handler(gallery):
                 progress = progress_bytes(gallery.base)
                 if progress is not None:
                     item = ("application/json", progress, None)
+            if route == "census-progress.json":
+                progress = census_progress_bytes(gallery.base) if gallery.mirror else None
+                item = ("application/json", progress, None) if progress is not None else None
             if item is None:
                 self.send_error(404)
                 return

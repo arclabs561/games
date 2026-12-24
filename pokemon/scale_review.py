@@ -274,6 +274,80 @@ def publish(out, text):
     temp.replace(out)
 
 
+def streak_gallery(finalists, repeat, portraits):
+    """Derive display statistics from complete paired streak observations."""
+    teams = []
+    pictures = {}
+    sequences = repeat["rows"]
+    identities = repeat["summary"]["teams"]
+    verify(bool(finalists) and bool(sequences), "Empty streak field")
+    verify(len(identities) == len(finalists), "Missing team identities")
+    seen = set()
+    level = None
+    for i, (entry, identity) in enumerate(zip(finalists, identities, strict=True)):
+        key = (entry["seed"], entry["arm"])
+        verify(key not in seen, "Duplicate team identity")
+        seen.add(key)
+        verify(
+            (identity["index"], identity["seed"], identity["arm"]) == (i, *key),
+            "Streak team order",
+        )
+        verify(len(entry["team"]) == 3, "Expected a trio")
+        for member in entry["team"]:
+            current = member["level"]
+            verify(type(current) is int and 1 <= current <= 100, "Invalid level")
+            level = current if level is None else level
+            verify(current == level, "Mixed levels")
+            name = member["species"]
+            verify(name in portraits, "Missing portrait")
+            pictures[name] = portraits[name]
+        teams.append(dict(team=entry["team"], scores=[]))
+    route_ids = set()
+    for sequence in sequences:
+        route = sequence["i"]
+        verify(type(route) is int and route >= 0 and route not in route_ids, "Invalid route ID")
+        route_ids.add(route)
+        scores = sequence["scores"]
+        verify(len(scores) == len(teams), "Incomplete score row")
+        verify(all(type(x) is int and 0 <= x <= 70 for x in scores), "Invalid streak score")
+        for team, score in zip(teams, scores, strict=True):
+            team["scores"].append(score)
+    totals = [sum(team["scores"]) for team in teams]
+    for team, total in zip(teams, totals, strict=True):
+        team.update(
+            rank=1 + sum(other > total for other in totals),
+            mean=total / len(sequences),
+            silver=sum(w >= 35 for w in team["scores"]),
+        )
+    return dict(teams=teams, pictures=pictures, level=level)
+
+
+def gallery_teams(root):
+    from pokemon.national_review import portraits
+
+    results = Path(__file__).parent / "results"
+    if (results / "p80.json").exists():
+        from pokemon.p80_analysis import summarize
+
+        data = json.loads((results / "p80.json").read_bytes())
+        summary = summarize(data["teams"], data["scores"])
+        entries = [dict(team=t, seed=i, arm="census") for i, t in enumerate(data["teams"])]
+        inventory = [dict(index=x["seed"], seed=x["seed"], arm=x["arm"]) for x in entries]
+        rows = [
+            dict(i=i, scores=list(column))
+            for i, column in enumerate(zip(*data["scores"], strict=True))
+        ]
+        group = streak_gallery(
+            entries, dict(rows=rows, summary=dict(teams=inventory)), portraits(root)
+        )
+        return dict(**group, study="P80", primary=summary["primary"])
+    return streak_gallery(
+        json.loads((results / "p76.json").read_bytes())["finalists"],
+        json.loads((results / "p78.json").read_bytes()),
+        portraits(root),
+    )
+
+
 def build(base, root, limit=None, *, page_name="index.html"):
     run = base / "scale-run"
     out = base / "plot-review"
@@ -346,6 +420,7 @@ def build(base, root, limit=None, *, page_name="index.html"):
             json.dumps(
                 dict(
                     state,
+                    streaks=gallery_teams(root) if page_name == "plots.html" else None,
                     previous=earlier,
                     pressure=pressure,
                     readings=p18_phone.readings(out) if page_name == "plots.html" else {},

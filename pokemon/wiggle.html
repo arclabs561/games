@@ -1,12 +1,13 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How much can a team change? · Emerald Tower</title>
+<title>Would changing one move or nature ruin this team? · Emerald Tower</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
 </style>
 <header><nav><a href="p18.html">Singles</a><a href="#forecast">Forecasts</a><a href="#all">All builds</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
-<main><div class="tag">EMERALD · LEVEL 100</div><h1>How much can a team change?</h1>
-<p>Take one of six fixed level-100 trios. Keep its species, order, abilities, held items, IVs and EVs. Change one nature, one move, or two natures, and replay the original trainer sequences. We ask whether the average number of wins before losing changes much.</p>
-<p>For example, if the original averages 35 wins, a tolerance of two counts edited teams averaging 33 through 37 as similar. A large improvement falls outside that band too. The handwritten battle player stays fixed. Each build gets eight paired attempts, so small differences remain uncertain.</p><section><label>Original team<select id="team"></select></label><div class="roster" id="party"></div>
+<main><div class="tag">EMERALD · LEVEL 100</div><h1>Would changing one move or nature ruin this team?</h1>
+<p>We changed one move or nature on six trios and replayed the same eight Tower attempts. How much did the number of wins before losing change?</p>
+<p class="answer" id="opening"></p>
+<details><summary>What stayed fixed?</summary><p>Species, order, abilities, held items, IVs, EVs and the computer player stay the same. We also test two nature changes together. Each attempt uses the same trainers for the original and edited team. Eight attempts leave small differences uncertain.</p><p>The tolerance below defines “similar.” With a tolerance of two, an original averaging 35 wins counts edits averaging 33 through 37 as similar. A large improvement is outside that band too.</p></details><section><label>Original team<select id="team"></select></label><div class="roster" id="party"></div>
 <label>Count as similar when the average changes by at most<select id="eps"><option value="0">0 wins</option><option value="1">1 win</option><option selected value="2">2 wins</option><option value="3">3 wins</option><option value="5">5 wins</option></select></label>
 <p id="original"></p><p class="note">Eight shared attempts per build. Bars show the percentage of edits within your tolerance, from 0 to 100%. Choose a row to see the edits.</p><div id="rings"></div>
 <p id="overall" class="note"></p></section>
@@ -14,8 +15,8 @@
 <label>Exact change<select id="change"></select></label>
 <p class="answer" id="effect"></p><p id="range"></p><div id="paths"></div>
 <p class="note">Each row compares the original and edit on one trainer sequence. The first loss ends an attempt. The displayed rank compares their eight-attempt average with the other five fixed lineups. Those five are comparison entries, not their battle opponents. The edited team replaces its original in that ranking. Equal averages share a rank.</p></section>
-<section id="forecast"><h2>Can the original team predict an edit’s score?</h2>
-<p>We picked 24 nature changes and 24 move changes before running 32 new trainer schedules. Each number below measures how far forecasts missed the new average streak, in wins. Smaller is better.</p>
+<section id="forecast"><h2>Can we estimate an edited team’s streak before testing it extensively?</h2>
+<p>We chose 24 nature changes and 24 move changes, then tested them on 32 new sequences of trainers. Each number below measures how far forecasts missed the new average streak, in wins. Smaller is better.</p>
 <table id="errors"></table><p id="learned" class="answer"></p>
 <p>Start with the original’s average over 64 attempts. Compare the edit and original on eight shared attempts. Add a fraction of that difference to the original’s 64-attempt score.</p>
 <p id="worked"></p><p id="uncertainty" class="note"></p>
@@ -27,9 +28,9 @@
 <p id="concentration"></p><label>List<select id="view"><option>All builds, including repeated trios</option><option>Highest observed build per trio</option></select></label>
 <p class="note">Six originals and all tested single edits. Ordered by mean streak on the same eight schedules. Ranks count all builds with a higher mean, even when grouped. This small test exaggerates the apparent advantage of winners.</p>
 <div id="list" style="max-height:560px;overflow:auto"></div></section>
-<details><summary>What is a stability radius?</summary>
+<details><summary>How many changes can leave performance similar?</summary>
 <p>Distance counts edits. One nature or one move costs one edit. For each distance and edit type we count the fraction within your tolerance of the original mean. A strict radius requires every legal build up to that distance to stay inside the band.</p>
-<p>Only the single-nature ring is complete. We tested all 24 alternatives per Pokémon, one legal replacement per move position from a restricted pool and 24 of 1,728 two-nature pairs per trio. A big gain falls outside the band just like a big loss. These fractions depend on how we sample edits.</p>
+<p>For nature changes, we tried every alternative one Pokémon at a time. We tested all 24 alternatives per Pokémon, one legal replacement per move position from a restricted pool and 24 of 1,728 two-nature pairs per trio. A big gain falls outside the band just like a big loss. These fractions depend on how we sample edits.</p>
 <p>All trials used the same tactical player and eight simulated Tower schedules. Intervals resample those eight paired results separately for each edit. They cannot establish equivalence or certify a winner after searching many edits. Neutral natures may produce identical stats. Changing nature assumes a different specimen with the same IVs. Acquisition costs are unknown.</p></details>
 <footer><a href="wiggle.json">Recorded outcomes</a> · <a href="p18.html#rank">Does the choice of rivals change rank?</a></footer></main>
 <script id="data" type="application/json">__DATA__</script><script>
@@ -46,8 +47,9 @@ function selected(){return bases[+$("team").value]}
 function group(k){return sets[k].filter(r=>r.base===selected().base)}
 function detail(){
  const b=selected(),r=group($("type").selectedIndex)[+$("change").value];
- $("effect").textContent=edit(r)+" changed the average by "+signed(r.difference)+" wins. Rank "+r.rankBefore+" → "+r.rankAfter+" of six.";
- $("range").textContent="Paired 95% interval · "+r.interval.map(signed).join(" to ")+" wins."+(r.edits?" Together these edits added "+signed(r.interaction)+" wins beyond the sum of their separate effects.":"");
+ $("effect").textContent=edit(r)+" changed the average by "+signed(r.difference)+" wins. Rank "+r.rankBefore+" → "+r.rankAfter+" among the "+bases.length+" originals.";
+ $("range").textContent="Estimated range for the change in average streak (95% interval) · "+r.interval.map(signed).join(" to ")+" wins."+(r.edits?" Together these edits added "+signed(r.interaction)+" wins beyond the sum of their separate effects.":"");
+ $("opening").textContent=edit(r)+". The original averaged "+b.mean.toFixed(2)+" wins and the edited version averaged "+r.mean.toFixed(2)+". This is the change selected below, from "+r.lengths.length+" attempts each.";
  const table=el("table","");for(let i=-1;i<r.lengths.length;i++){const row=el("tr","");for(const v of i<0?["Try","Original","Edited","Change"]:[i+1,b.lengths[i],r.lengths[i],signed(r.lengths[i]-b.lengths[i])])row.append(el(i<0?"th":"td",v));table.append(row)}$("paths").replaceChildren(table)
 }
 function choices(){
@@ -57,7 +59,7 @@ function choices(){
 function render(){
  const b=selected(),ok=r=>Math.abs(r.difference)<=+$("eps").value;
  $("party").replaceChildren();for(const m of b.team){const n=el("span",""),im=new Image();im.alt="";im.src=d.images[m.species];n.append(im,el("span",m.species),el("div",m.nature));$("party").append(n)}
- $("original").textContent="Original · "+b.mean+" wins on average, rank "+b.rankBefore+" of six.";
+ $("original").textContent="Original · "+b.mean+" wins on average, rank "+b.rankBefore+" among "+bases.length+" originals.";
  $("rings").replaceChildren();
  sets.forEach((set,k)=>{
  const x=group(k),count=x.filter(ok).length,button=el("button",$("type").options[k].text+" · "+count+" of "+x.length+" similar ("+Math.round(100*count/x.length)+"%)");
@@ -81,11 +83,11 @@ for(const [i,name] of ["Forecast","Edit alone","Original alone","Midpoint","64-s
  const tr=el("tr","");for(const t of [name,...(i?[e.nature,e.move].map(a=>a.rmse[i-1].toFixed(2)):["Nature","Move"])])tr.append(el(i?"td":"th",t));$("errors").append(tr)
 }
 const span=a=>[Math.min(...a.weights),Math.max(...a.weights)].map(x=>Math.round(100*x)+"%").join("–");
-$("learned").textContent="The model kept "+span(e.nature)+" of the observed nature change and "+span(e.move)+" of the move change, depending on which family we held out.";
-const example=d.forecast.rows.find(r=>r.kind==="move"&&Math.abs(r.predict[0]-r.predict[1])>=2),v=example.predict,w=e.move.weights[example.base];
+$("learned").textContent="To avoid trusting a noisy eight-attempt result too much, the prediction kept "+span(e.nature)+" of the observed nature change and "+span(e.move)+" of the move change, depending on which original trio was being predicted.";
+const example=d.forecast.rows.find(r=>r.kind==="move"&&Math.abs(r.predict[0]-r.predict[1])>=2)||d.forecast.rows.find(r=>r.kind==="move"),v=example.predict,w=e.move.weights[example.base];
 const match=sets[1].find(r=>JSON.stringify(r.team)===JSON.stringify(example.team));
 $("worked").textContent=edit(match)+". The original averaged "+v[3].toFixed(2)+" wins over 64 starts. The short test suggested a change of "+signed(v[0]-v[1])+". Keeping "+(100*w).toFixed(1)+"% gave a forecast of "+(v[3]+w*(v[0]-v[1])).toFixed(2)+". The fresh average was "+(example.lengths.reduce((a,b)=>a+b,0)/example.lengths.length).toFixed(2)+".";
-$("uncertainty").textContent="The learned adjustment has no clear advantage over the 64-start original alone. Paired 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. We resampled schedules, keeping these builds fixed.";
+$("uncertainty").textContent="Compare the prediction error with simply using the original team’s score. The 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. We resampled schedules, keeping these builds fixed.";
 const lead=all[0],other=all.find(r=>r.base!==lead.base);
 $("concentration").textContent=all.filter(r=>r.mean>other.mean).length+" builds of "+names(lead)+" scored above the best other trio. This counts variants of one family, including builds with identical battle stats.";
 $("view").onchange=list;$("team").onchange=()=>{render();choices()};$("eps").onchange=render;$("type").onchange=choices;$("change").onchange=detail;render();choices();list();
