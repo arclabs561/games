@@ -169,4 +169,6 @@ function choose(side) {
   const idle = ["torment", "protect", "substitute", "whirlwind", "rest", "softboiled"].find(k => legal.has(k));
   return idle ? use({id: idle}) : "move " + (active.moves.findIndex(x => !x.disabled && x.pp !== 0) + 1);
 }
-module.exports = {choose, damage, job, threats, watch};
+// Give a copied battle the same public memory, so it need not carry the whole log.
+function adopt(side, from) { memory.set(side, {...structuredClone(watch(from)), at: side.battle.log.length}); }
+module.exports = {adopt, choose, damage, job, threats, watch};

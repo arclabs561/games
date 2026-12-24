@@ -14,8 +14,8 @@ from pathlib import Path
 from pokemon.emerald_streak import Streak
 from pokemon.frontier_setup import checkout
 from pokemon.game_sources import SOURCES
-from pokemon.tower_catalog import STATS, clean
 from pokemon.tournament import GAMES
+from pokemon.tower_catalog import STATS, clean
 
 NATURES = """Hardy Lonely Brave Adamant Naughty Bold Docile Relaxed Impish Lax Timid Hasty
 Serious Jolly Naive Modest Mild Quiet Bashful Rash Calm Gentle Sassy Careful Quirky""".split()
@@ -86,7 +86,10 @@ class Blue:
         if name == "Rival3":
             third(0, "SKY_ATTACK")
             starter = team[5][1]
-            third(5, dict(VENUSAUR="MEGA_DRAIN", CHARIZARD="FIRE_BLAST", BLASTOISE="BLIZZARD")[starter])
+            third(
+                5,
+                dict(VENUSAUR="MEGA_DRAIN", CHARIZARD="FIRE_BLAST", BLASTOISE="BLIZZARD")[starter],
+            )
         else:
             third(4, self.special[name.upper()])
         ivs = early_ivs(9, 8, 8, 8)
@@ -149,7 +152,8 @@ class Sapphire:
         text = clean(root / "src/data/battle_tower/level_50_mons.h")
         for body in re.findall(r"\.species(.*?)\.nature", text, re.S):
             species, item, flags = re.findall(
-                r"= SPECIES_(\w+),\s*\.heldItem = BATTLE_TOWER_ITEM_(\w+),\s*\.teamFlags = (\w+)", body
+                r"= SPECIES_(\w+),\s*\.heldItem = BATTLE_TOWER_ITEM_(\w+),\s*\.teamFlags = (\w+)",
+                body,
             )[0]
             spread = re.findall(r"F_EV_SPREAD_(\w+)", body)
             moves = [title(m) for m in re.findall(r"MOVE_(\w+)", body) if m != "NONE"]
@@ -212,12 +216,20 @@ class Platinum:
         self.boss = pools("sBattleTowerBossOpponentPools")
         folder = root / "res/trainers/frontier"
         self.trainers = {
-            i: json.loads((folder / "data" / f"{name.removeprefix('FRONTIER_TRAINER_').lower()}.json").read_text())["availableSets"]
+            i: json.loads(
+                (
+                    folder / "data" / f"{name.removeprefix('FRONTIER_TRAINER_').lower()}.json"
+                ).read_text()
+            )["availableSets"]
             for name, i in self.numbers.items()
             if i < 307
         }
-        self.sets = lru_cache(None)(lambda k: json.loads((folder / "pokemon" / f"{k}.json").read_text()))
-        self.palmer = [self.numbers[f"FRONTIER_TRAINER_TOWER_TYCOON_PALMER_{k}"] for k in ("SILVER", "GOLD")]
+        self.sets = lru_cache(None)(
+            lambda k: json.loads((folder / "pokemon" / f"{k}.json").read_text())
+        )
+        self.palmer = [
+            self.numbers[f"FRONTIER_TRAINER_TOWER_TYCOON_PALMER_{k}"] for k in ("SILVER", "GOLD")
+        ]
         if len(self.ordinary) != 8 or len(self.boss) != 8:
             raise ValueError("Unexpected Platinum Tower pools")
 
@@ -236,7 +248,14 @@ class Platinum:
                 continue
             team.append(s)
         reserved = ("Bright Powder", "Lum Berry", "Leftovers")
-        keys = dict(hp="hp", attack="atk", defense="def", speed="spe", special_attack="spa", special_defense="spd")
+        keys = dict(
+            hp="hp",
+            attack="atk",
+            defense="def",
+            speed="spe",
+            special_attack="spa",
+            special_defense="spd",
+        )
         result = []
         for i, s in enumerate(team):
             item = "" if s["item"] == "ITEM_NONE" else title(s["item"].removeprefix("ITEM_"))

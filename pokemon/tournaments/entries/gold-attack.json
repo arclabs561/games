@@ -243,15 +243,15 @@
       "gender": ""
     },
     {
-      "species": "Tyranitar",
+      "species": "Raikou",
       "item": "",
       "nature": "Serious",
       "ability": "No Ability",
       "moves": [
-        "Rock Slide",
-        "Earthquake",
-        "Crunch",
-        "Return"
+        "Thunder",
+        "Roar",
+        "Rest",
+        "Quick Attack"
       ],
       "evs": {
         "hp": 252,

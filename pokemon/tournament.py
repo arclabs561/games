@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 FOLDER = HERE / "tournaments"
 FORMATS = ("native", "climb", "round-robin")
 # The simulator rules for each game. Sapphire and Platinum have their own small rule sets.
-GAMES = {
+GAMES: dict[str, dict] = {
     "blue": dict(generation=1, rules="gen1", source="pokered"),
     "gold": dict(generation=2, rules="gen2", source="pokegold"),
     "sapphire": dict(generation=3, rules="gen3rs", source="pokeruby"),

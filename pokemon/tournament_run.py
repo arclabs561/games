@@ -18,7 +18,8 @@ from pokemon.tournament_opponents import native, reader
 
 HERE = Path(__file__).parent
 ENTRIES = HERE / "tournaments/entries"
-PLAYERS = ("estimate", "gen3", "plan")
+# "~20" replaces 20% of a player's commands with random legal ones.
+PLAYERS = ("estimate", "estimate~20", "gen3", "plan", "plan~20", "search")
 
 
 class Worker:
@@ -27,7 +28,12 @@ class Worker:
     def __init__(self, deps):
         deps = Path(deps).expanduser().resolve()
         self.process = subprocess.Popen(
-            ["node", str(HERE / "tournament_worker.js"), str(deps / "showdown/dist/sim"), str(deps / "pokeemerald")],
+            [
+                "node",
+                str(HERE / "tournament_worker.js"),
+                str(deps / "showdown/dist/sim"),
+                str(deps / "pokeemerald"),
+            ],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -64,18 +70,39 @@ def request(spec, source, label, limit):
     """Everything one streak needs except the entrant. Same label, same opponents and luck."""
     n = spec["schedule"]["battles"] or limit
     rng = random.Random(f"tournament-{spec['name']}-{label}")
-    base = dict(rules=spec["rules"]["simulator"], turns=spec["rules"]["turns"], choices=spec["opponents"]["choices"], limit=n)
+    base = dict(
+        rules=spec["rules"]["simulator"],
+        turns=spec["rules"]["turns"],
+        choices=spec["opponents"]["choices"],
+        limit=n,
+    )
     if spec["format"] == "climb":
         # Four battle words, one word for ties in the opponent's choices, four team words.
         seeds = [[*words(rng, 4), rng.getrandbits(32), *words(rng, 4)] for _ in range(n)]
         s = spec["schedule"]
-        return dict(base, seeds=seeds, start=s["start"], rise=s["rise"], banned=spec["teams"]["banned"])
+        return dict(
+            base, seeds=seeds, start=s["start"], rise=s["rise"], banned=spec["teams"]["banned"]
+        )
     names = getattr(source, "LEAGUE", None)
     parties = native(spec, source, f"tournament-{spec['name']}-{label}-parties", n)
+    # Sets a well-read player could expect here, from other runs of the same public tables.
+    others = native(
+        spec,
+        source,
+        f"tournament-{spec['name']}-public-sets",
+        700 if spec["schedule"]["battles"] == 0 else n,
+    )
     return dict(
         base,
+        pool=[m for p in others for m in p],
+        poolName=spec["name"],
         battles=[
-            dict(rival=p, seed=words(rng, 4), aiSeed=rng.getrandbits(32), trainer=names[i % 5] if names else "")
+            dict(
+                rival=p,
+                seed=words(rng, 4),
+                aiSeed=rng.getrandbits(32),
+                trainer=names[i % 5] if names else "",
+            )
             for i, p in enumerate(parties)
         ],
     )
@@ -115,13 +142,63 @@ def enter(spec, deps, entrants, labels, limit=300, workers=4):
     return table
 
 
+def robin(spec, deps, teams, player, games, label, workers=4):
+    """Every pair of teams meets `games` times from each seat. Both sides use `player`.
+
+    Returns the share of matches won, by row team against column team. A draw or a turn
+    limit counts as half a win for each side.
+    """
+    n = len(teams)
+    jobs = [(i, j, g) for i in range(n) for j in range(n) if i != j for g in range(games)]
+    pool = [Worker(deps) for _ in range(workers)]
+
+    def drive(worker):
+        done = []
+        while jobs:
+            try:
+                i, j, g = jobs.pop()
+            except IndexError:
+                break
+            rng = random.Random(f"tournament-{spec['name']}-{label}-{i}-{j}-{g}")
+            played = worker.ask(
+                job="play",
+                rules=spec["rules"]["simulator"],
+                turns=spec["rules"]["turns"],
+                choices="entrant",
+                player=player,
+                rivalPlayer=player,
+                team=teams[i],
+                rival=teams[j],
+                seed=words(rng, 4),
+                aiSeed=rng.getrandbits(32),
+            )
+            done.append((i, j, {"p1": 1.0, "p2": 0.0}.get(played["winner"], 0.5)))
+        return done
+
+    try:
+        with ThreadPoolExecutor(workers) as threads:
+            results = [x for part in threads.map(drive, pool) for x in part]
+    finally:
+        for worker in pool:
+            worker.close()
+    share = [[0.0] * n for _ in range(n)]
+    for i, j, won in results:
+        share[i][j] += won / (2 * games)
+        share[j][i] += (1 - won) / (2 * games)
+    return share
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("tournament", choices=[n for n in tournament.names() if not n.endswith("robin")])
+    cli.add_argument(
+        "tournament", choices=[n for n in tournament.names() if not n.endswith("robin")]
+    )
     cli.add_argument("--team", action="append", required=True)
     cli.add_argument("--player", action="append", choices=PLAYERS, required=True)
     cli.add_argument("--runs", type=int, default=20)
-    cli.add_argument("--limit", type=int, default=300, help="Stop a streak that is still alive here")
+    cli.add_argument(
+        "--limit", type=int, default=300, help="Stop a streak that is still alive here"
+    )
     cli.add_argument("--workers", type=int, default=4)
     cli.add_argument("--label", default="practice")
     cli.add_argument("--deps", type=Path, required=True)
@@ -141,4 +218,6 @@ if __name__ == "__main__":
         wins = [tournament.streak(r) for r in runs]
         capped = sum(r[-1]["capped"] for r in runs)
         turns = statistics.mean(b["turns"] for r in runs for b in r)
-        print(f"{team:24} {player:9} mean {statistics.mean(wins):6.1f}  median {statistics.median(wins):5}  max {max(wins):4}  turn-limit {capped}  turns/battle {turns:.0f}")
+        print(
+            f"{team:24} {player:9} mean {statistics.mean(wins):6.1f}  median {statistics.median(wins):5}  max {max(wins):4}  turn-limit {capped}  turns/battle {turns:.0f}"
+        )

@@ -6,9 +6,23 @@ const script = require("./emerald_script");
 const tables = process.argv[3] ? script.load(process.argv[3]) : null;
 const PLAYERS = {
   plan: () => require("./plan_player").choose,
+  search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
   estimate: () => require("./generation_policy").choose,
   gen3: () => side => require("./emerald_player").choose(side, {remember: true, dynamicMoves: true, buildAware: true}),
 };
+// "plan~20" is the plan player with 20% of its commands replaced by a random legal one.
+function controller(name, q) {
+  const [base, slips] = name.split("~");
+  const choose = PLAYERS[base](q);
+  if (!slips) return choose;
+  const draw = stream((q.aiSeed ^ 0x2545f491) >>> 0), {commands} = require("./search_player");
+  return side => {
+    const usual = choose(side);
+    if (!usual || draw() * 100 >= Number(slips)) return usual;
+    const all = commands(side);
+    return all[Math.floor(draw() * all.length)];
+  };
+}
 const id = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
 const names = {hijumpkick: "highjumpkick", faintattack: "feintattack", smellingsalt: "smellingsalts", vicegrip: "visegrip",
 };
@@ -45,6 +59,15 @@ function generated(q) {
     if (team.length === 3) return team.map(m => ({...m, name: "", level: q.level, plainPP: true, nature: m.nature || "Serious"}));
   }
 }
+const pools = new Map();
+function pool(q) {
+  // Sets an entrant may expect: the published tables of a native challenge, or 1,200 sets
+  // from the public generator. It is fixed before the run and never holds the actual draw.
+  const key = q.rules + (q.poolName || "generated");
+  if (!pools.has(key)) pools.set(key, q.pool ? q.pool.map(m => complete(q.rules, m)) : Array.from({length: 400}, (_, i) =>
+    generated({rules: q.rules, banned: q.banned || [], seed: [77, 5, i, 1], level: 50})).flat());
+  return pools.get(key);
+}
 function legal(q) {
   // The two small rule sets describe what one cartridge can teach; entries may trade.
   const {gen} = Dex.mod(q.rules);
@@ -79,7 +102,7 @@ function play(q) {
   const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
     p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
   b.trainer = q.trainer;
-  const rng = stream(q.aiSeed >>> 0), mine = PLAYERS[q.player](), other = q.choices === "entrant" ? PLAYERS[q.rivalPlayer]() : PLAYERS.estimate();
+  const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, q) : PLAYERS.estimate();
   let entered = 0, active = null;
   const reply = side => {
     if (q.choices === "gen3-script") return script.choose(tables, side, rng, {remember: true});
@@ -123,7 +146,25 @@ function run(q) {
   }
   return played;
 }
-const jobs = {run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
+// The opening command alone, for checking what a player can see.
+function first(q) {
+  const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
+    p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
+  try { return controller(q.player, q)(b.p1); } finally { b.destroy(); }
+}
+function struggle(q) {
+  const mon = {species: "Snorlax", ability: "Immunity", nature: "Hardy", level: 50, moves: ["Splash"], item: "", evs: {}, ivs: {}};
+  const b = new Match({format: format(q.rules), formatid: "gen3customgame", seed: [1, 2, 3, 4],
+    p1: {name: "p1", team: [structuredClone(mon)]}, p2: {name: "p2", team: [structuredClone(mon)]}});
+  try {
+    const [me, foe] = [b.p1.active[0], b.p2.active[0]];
+    for (const slot of me.moveSlots) slot.pp = 0;
+    b.makeRequest("move");
+    b.choose("p1", "move 1"); b.choose("p2", "move 1");
+    return {dealt: foe.maxhp - foe.hp, cost: me.maxhp - me.hp, most: me.maxhp};
+  } finally { b.destroy(); }
+}
+const jobs = {first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
 readline.createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;
