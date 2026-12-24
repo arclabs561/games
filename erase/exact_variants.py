@@ -6,7 +6,18 @@ from functools import cache
 from itertools import combinations, combinations_with_replacement
 from math import comb
 
-from exact_play import ALL, CENTERS, VALUES, WITH, indices, pattern_weights, splits, weighted, whole
+from exact_play import (
+    ALL,
+    CENTERS,
+    NONZERO_CENTERS,
+    VALUES,
+    WITH,
+    indices,
+    pattern_weights,
+    splits,
+    weighted,
+    whole,
+)
 
 
 @cache
@@ -207,6 +218,52 @@ def survey():
             {"hand": list(h), "center": sorted(missed_centers[h]), "deals": w}
             for h, w in sorted(missed.items(), key=lambda item: (-item[1], item[0]))
         ],
+    }
+
+
+# REACH[d]: the centers with one or more cards that add to d.
+REACH = [
+    sum(
+        1 << i
+        for i, center in enumerate(CENTERS)
+        if any(sum(part) == d for k in range(1, 5) for part in combinations(center, k))
+    )
+    for d in range(11)
+]
+
+
+@cache
+def adds(hand, limit):
+    """Centers that clear a hand by addition, with one center card per group or no limit."""
+    total = sum(hand)
+    if total == 10 and len(hand) > 1:
+        return ALL
+    bits = 0
+    if total <= 10:
+        bits = WITH[10 - total] if limit else REACH[10 - total]
+    for a, b in set(splits(hand)):
+        if bits == ALL:
+            break
+        bits |= adds(a, limit) & adds(b, limit)
+    return bits
+
+
+def addition(limit=False):
+    """Deals that addition cannot clear, on the decks with and without zeros."""
+    stuck = {"zero": 0, "no_zero": 0}
+    for hand in combinations_with_replacement(VALUES, 7):
+        if max(Counter(hand).values()) > 4:
+            continue
+        failed = ALL ^ adds(hand, limit)
+        weights = pattern_weights(hand)
+        stuck["zero"] += weighted(failed, weights)
+        if 0 not in hand:
+            stuck["no_zero"] += weighted(failed & NONZERO_CENTERS, weights)
+    return {
+        name: {"stuck": n, "total": total, "percent": round(100 * n / total, 2)}
+        for (name, n), total in zip(
+            stuck.items(), (comb(d, 7) * comb(d - 7, 4) for d in (44, 40)), strict=True
+        )
     }
 
 

@@ -26,6 +26,8 @@ def test_cheap_sections_are_current():
         "pairs",
         "printed_policy_change",
         "printed_random_change",
+        "printed_cards_left",
+        "addition_any_center",
         "alone",
         "twenty_four",
         "plus_minus",
