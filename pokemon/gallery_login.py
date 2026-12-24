@@ -63,6 +63,9 @@ def install(base):
             "--port",
             "18473",
         ],
+        # A reader waits for the matchup response over HTTP. No XPC transaction
+        # signals this work to launchd. Practice is limited to one worker.
+        ProcessType="Interactive",
         RunAtLoad=True,
         KeepAlive=True,
         ThrottleInterval=10,
