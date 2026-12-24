@@ -61,9 +61,15 @@ class AdaptiveRefinement(OpenRefinement):
 
         return sorted(set(self.presets) - occupied, key=lambda n: (distance(n), n))[: round(count)]
 
-    def child(self, rng, a, b, seen, *, open_species):
+    def child(self, rng, a, b, seen, *, open_species, mode="inherit"):
         left, right = (Strategy(**p.get("strategy", {})) for p in (a, b))
+        if mode not in ("fixed", "redraw", "inherit"):
+            raise ValueError("Unknown strategy mode")
+        if mode != "inherit":
+            left = right = Strategy()
         strategy = left.inherit(right, rng)
+        if mode == "fixed":
+            strategy = Strategy()
         mapping = align(a, b)
         weights = list(strategy.weights)
         if not open_species:
