@@ -47,6 +47,7 @@ SECTIONS = (
     (
         "Build stronger teams",
         (
+            ("identity", "Did the same three Pokémon keep winning?"),
             ("mating", "Does combining two winning trios beat copying one?"),
             ("selection", "Should the next team inherit from a specialist or an all-rounder?"),
             ("validation", "Did the extra team-building rules help against archived winners?"),
@@ -87,6 +88,10 @@ def topic_anchor(title):
 
 
 CHAPTERS = {
+    "Can one replacement beat a fresh draw?": (
+        "identity",
+        "Compare the winning setups from 40 runs",
+    ),
     "Two types change the problem": ("moves", "Look up the attacks one Pokémon can actually learn"),
     "Whole battles are a different experiment": (
         "optimizer",

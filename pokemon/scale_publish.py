@@ -408,7 +408,9 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
         sheets = figure_book.collect(out, rounds, winners, selection())
         plates, files = figure_book.render(out, sheets)
         supplements.extend(files)
-        return selection_readings.series(out, rounds, winners, selection()), plates
+        supplements.append(figure_book.identity_page(out, plates, selection()["portraits"]))
+        archive_plates = {k: v for k, v in plates.items() if not k.startswith("D")}
+        return selection_readings.series(out, rounds, winners, selection()), archive_plates
 
     scale_review.build(
         base,
@@ -617,6 +619,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
                 "p14.json",
                 "dome-summary.json",
                 "width-summary.json",
+                "p11-winning-sets.json.gz",
                 "p11-player-audit.json",
                 "p11-training-audit.json",
                 "width.json",
@@ -675,7 +678,7 @@ if __name__ == "__main__":
         images = national_review.portraits(args.root)
         studies = portable_studies(args.root)
         # The portable copy only offers destinations present without private logs.
-        available = set(studies) | {"plots", "studies", "index"}
+        available = set(studies) | {"plots", "studies", "index", "identity"}
         for group in studies["guide"]["groups"]:
             for question in group["questions"]:
                 url = question.get("link", "").split("#")[0]
@@ -696,10 +699,10 @@ if __name__ == "__main__":
             + '<script type="application/json" id="state">'
             + advice
             + "</script>"
-            + figure_book.portable(args.folder.resolve())
+            + figure_book.portable(args.folder.resolve(), images)
             + "</main></body></html>",
         )
-        pages.append(lead)
+        pages.extend([lead, args.folder / "identity.html"])
         reader.finish(args.folder, pages, images, portable=True)
     else:
         publish(args.folder.resolve(), args.root, args.rebuild, args.steps)

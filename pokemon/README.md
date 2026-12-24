@@ -156,9 +156,16 @@ to the manuscript.
 For the registered private gallery, run
 `just frontier-editions "$deps" "$gallery"` with `gallery` set to its
 existing archive folder. This includes the completed 20,000 rounds and
-publishes all 28 figures with the papers in one update. Neither command
+publishes all 32 figures with the papers in one update. Neither command
 starts a new team search. The older `frontier-site` command calls the
 portable build.
+
+[Which teams kept winning?](winner_identity.py) adds four figures to both
+editions. Open `dist/identity.html` to compare any two successive winners
+in a block of 100 rounds. The input records one winning trio per method
+and round. The full build checks every entry against the original selection
+archive. These exploratory counts describe practice winners. They do not
+test whether any one change helped a team win.
 
 Open `dist/studies.html` for the experiment directory, `dist/story.html`
 for the four replays or `dist/moves.html` for the level-50 teaching catalog.

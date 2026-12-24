@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the same three Pokémon keep winning?</title>
+<style>
+#explore{border-block:1px solid var(--rule);padding-block:.7rem}
+#explore h2{margin-top:.35rem}
+#explore .pickers{display:flex;flex-wrap:wrap;gap:.55rem;font:1rem/1.35 var(--book)}
+#explore label{flex:1;display:grid;gap:.2rem}
+#explore :is(select,button){font:1rem/1.3 var(--book);border:1px solid var(--rule);color:var(--text);background:var(--page);border-radius:3px;padding:.4rem;min-height:42px}
+#explore button:disabled{opacity:.48}
+#explore input{width:100%;accent-color:var(--link);margin:0;min-height:36px}
+#explore .stepper{display:grid;grid-template-columns:auto 1fr auto;gap:.4rem;align-items:center}
+#explore .stepper button{min-width:44px}
+#explore .tick,#explore .period{display:flex;justify-content:space-between;gap:.25rem;margin:.5rem 0 .1rem;font-size:.94rem}
+#explore .strip{display:flex;height:.75rem;position:relative;background:var(--soft);border-bottom:1px solid var(--rule)}
+#explore .strip i{flex:1}
+#explore .strip i.on{background:var(--link)}
+#explore .strip i.current{outline:1.5px solid var(--text);outline-offset:1px;z-index:1}
+#explore .band{margin-bottom:.65rem}
+#explore #team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:.97rem;gap:.25rem}
+#team img{width:4.5rem;max-width:100%;height:4.5rem;object-fit:contain;image-rendering:pixelated;display:block;margin:auto}
+#explore .change{font-weight:700;color:var(--link)}
+#explore #diff{padding-inline-start:1.2rem}
+#explore #diff li{margin-block:.35rem}
+#explore #sets p{margin:.35rem 0}
+#explore #sets>div{border-top:1px solid var(--rule);padding:.45rem 0}
+#explore .hint{font-size:.95rem}
+main[data-study=identity] .pilot h2{margin:.5rem 0}
+</style>
+</head><body><main>
+<h1>Did the same three Pokémon keep winning?</h1>
+<p>If Latios trades its Shell Bell for Leftovers, is that a new team? What if Latios goes second instead of first?</p>
+<p>__FINDING__</p>
+<p>In each practice round the computer tested 64 level 50 trios. One finished first. It could win again in the next round. The basic method combined successful teams and made random changes. The extra rules also influenced which teams paired up, brought back old winners and retired older teams. Each method ran 20 times for 1,000 rounds.</p>
+<p><a href="#explore">Compare two consecutive winners</a> · <a href="#D4">Change the player</a></p>
+__D1__
+<p>Read down the rows. First count groups of three species in any order. Next, distinguish their order. Then distinguish the builds, meaning each member’s moves, held item and training. Finally include the program that picked moves and switches. Each row keeps all the distinctions above it.</p>
+<p>We count the setups the simulator received, even when a Pokémon stayed on the bench. Two training plans that gave the same effort values count once. Each species had a fixed nature, ability and inherited stats. The median is halfway between the tenth and eleventh counts, so it can end in a half.</p>
+<section id="explore">
+<h2>Watch one run change</h2>
+<div class="pickers"><label>Method<select id="method"><option>Basic</option><option selected>Extra</option></select></label>
+<label>Run<select id="run"></select></label><label>Rounds<select id="period"></select></label></div>
+<p id="distinct"></p>
+<p class="hint">Each strip compares 99 pairs of consecutive winners. Blue marks a difference. Tap a strip or move the slider to see what changed.</p>
+<div id="bands"></div>
+<div class="period"><span id="first"></span><span id="last"></span></div>
+<div class="stepper"><button id="prev" aria-label="Previous comparison">←</button><input type="range" min="1" max="99" value="1" id="round" aria-label="Compare adjacent winners"><button id="next" aria-label="Next comparison">→</button></div>
+<div aria-live="polite"><h3 id="pair"></h3><div id="team"></div><ul id="diff"></ul></div>
+<details><summary>Check the later winner’s moves and stats</summary>
+<p class="hint">Numbers run in order of HP, Attack, Defense, Special Attack, Special Defense and Speed. IVs are inherited. EVs are training points.</p><div id="sets"></div></details>
+<p class="hint">These are successive winners. One need not descend from the other. A previous winner can return. These counts describe selection in practice, not streaks against new trainers.</p>
+</section>
+__D2__
+<p>The same name in the same slot lets us compare the Pokémon directly. If even one species moved, we left that comparison out of this figure. The bars describe how often winning setups differed. They do not measure mutation rates or the value of a change. Different trainers can favor different builds.</p>
+__D3__
+<p>Each set of 20 final winners gives 20 × 19 ÷ 2 = 190 pairs. They reuse the same 20 teams. Seeing two different builds win gives us a reason to compare them against the same opponents. It does not establish that either build can replace the other.</p>
+<h2>Would you keep the player too?</h2>
+<p>A separate level 50 pilot tried a direct swap. The power rule favors strong attacks. The damage rule estimates damage to this opponent. The tactical program can also switch or use support moves. In each of five runs we took the computer’s chosen battle program and tried it on the team it started with and the team it eventually chose. For each trio, subtract the wins with the original attack rule from the wins with the selected program. The two scores use the same 56 test battles.</p>
+__D4__
+<p id="swapExample">__PLAYER_EXAMPLE__</p>
+<p>Two programs choosing different moves can make the same team look stronger or weaker. These tests used separate simulated battles. They cannot tell us how long a team would last in a Tower streak.</p>
+<p><a href="plots.html#H2">Compare the averages at levels 50 and 60</a> · <a href="wiggle.html">Test one move or nature at a time</a></p>
+__NAV__
+<script type="application/json" id="winners">__WINNERS__</script>
+<script>
+(()=>{
+const data=JSON.parse(document.getElementById('winners').textContent);
+const get=id=>document.getElementById(id), node=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
+const members=r=>r.slice(0,3).map(i=>data.builds[i]), names=r=>members(r).map(m=>m.name);
+const fields=['Species','Order or species','Builds or order','Player'];
+const keys=r=>[names(r).sort().join(),names(r).join(),r.slice(0,3).join(),r[3]];
+const slider=get('round');
+for(let i=0;i<20;i++)get('run').add(new Option(i+1,i));
+for(let i=0;i<10;i++)get('period').add(new Option((100*i+1)+'–'+(100*i+100),i,i===9,i===9));
+let rows,offset;
+function inspect(){
+ const i=Number(slider.value),a=rows[i-1],b=rows[i],old=members(a),fresh=members(b);
+ get('prev').disabled=i===1;get('next').disabled=i===99;
+ slider.setAttribute('aria-valuetext','Rounds '+(offset+i)+' and '+(offset+i+1));
+ get('pair').textContent='Round '+(offset+i)+' → '+(offset+i+1);
+ for(const strip of document.querySelectorAll('#bands .strip')){
+  strip.querySelector('.current')?.classList.remove('current');
+  strip.children[i-1].classList.add('current')
+ }
+ const notes=get('diff');notes.replaceChildren();
+ const note=s=>notes.append(node('li',s));
+ if(names(a).join()!==names(b).join())note('Before · '+names(a).join(' → '));
+ get('team').replaceChildren();get('sets').replaceChildren(node('p','Player · '+data.players[b[3]]));
+ for(const [slot,m] of fresh.entries()){
+  const v=old.find(p=>p.name===m.name),card=node('div',m.name);
+  const img=node('img','');img.alt='';img.src=data.portraits[m.name];card.prepend(img);get('team').append(card);
+  if(!v)note(m.name+' joined the trio.');
+  else{
+   const diff=[];
+   if(v.item!==m.item)diff.push((v.item||'no item')+' → '+(m.item||'no item'));
+   if(v.moves.join()!==m.moves.join())diff.push(v.moves.join(' / ')+' → '+m.moves.join(' / '));
+   const train=m.evs.flatMap((x,j)=>x===v.evs[j]?[]:[['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'][j]+' '+v.evs[j]+' → '+x]);
+   if(train.length)diff.push('EVs '+train.join(', '));
+   if(diff.length)note(m.name+' · '+diff.join('. '));
+  }
+  if(!v||a[slot]!==b[slot])card.className='change';
+  const body=node('div','');body.append(node('strong',m.name+' · '+(m.item||'no item')),node('p',m.ability+' · '+m.nature),node('p',m.moves.join(' / ')));
+  for(const [field,label] of [['stats','Stats'],['ivs','IVs'],['evs','EVs']])body.append(node('p',label+' · '+m[field].join(' / ')));
+  get('sets').append(body);
+ }
+ if(a[3]!==b[3])note('Player · '+data.players[a[3]]+' → '+data.players[b[3]]);
+ if(!notes.children.length)note('Identical order, builds and player.');
+}
+function render(){
+ offset=100*Number(get('period').value);
+ rows=data.runs[get('method').selectedIndex][Number(get('run').value)].slice(offset,offset+100);
+ const cols=rows.map(keys),unique=j=>new Set(cols.map(c=>c[j])).size;
+ get('distinct').textContent='Across these 100 winners we counted '+unique(0)+' species trio'+(unique(0)===1?'':'s')+', '+unique(1)+' order'+(unique(1)===1?'':'s')+' and '+unique(2)+' ordered builds. Including the player gives '+new Set(rows.map(r=>r.join())).size+' combinations.';
+ get('bands').replaceChildren();
+ for(const [j,name] of fields.entries()){
+  const diff=cols.slice(1).map((c,i)=>c[j]!==cols[i][j]);
+  const head=node('div',''),strip=node('div','');
+  head.className='tick';strip.className='strip';strip.setAttribute('aria-hidden','true');
+  head.append(node('span',name),node('b',diff.filter(Boolean).length+' / 99'));
+  for(const change of diff){const mark=node('i','');if(change)mark.className='on';strip.append(mark)}
+  strip.onclick=e=>{const r=strip.getBoundingClientRect();slider.value=Math.floor((e.clientX-r.left)*99/r.width)+1;inspect()};
+  get('bands').append(head,strip)
+ }
+ get('first').textContent=offset+1+' → '+(offset+2);get('last').textContent=offset+99+' → '+(offset+100);inspect()
+}
+for(const id of ['period','run','method'])get(id).onchange=render;
+slider.oninput=inspect;
+for(const [id,d] of [['prev',-1],['next',1]])get(id).onclick=()=>{slider.stepUp(d);inspect()};
+render()
+})();
+</script></main></body></html>

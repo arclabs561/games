@@ -9,7 +9,7 @@ from pathlib import Path
 
 import typst
 
-from pokemon import figure_breadth, figure_pilots, figure_practice, figure_training
+from pokemon import figure_breadth, figure_pilots, figure_practice, figure_training, winner_identity
 from pokemon.gallery_login import atomic
 
 HERE = Path(__file__).parent
@@ -60,7 +60,21 @@ def collect(out=None, rounds=None, winners=None, choices=None):
         "H4": "For each roster, two registered trios each faced the same 48 opponents.",
         "H5": "Each move choice counts once. For team predictions, all orders of one species trio stayed in the same group.",
     }
-    return [dict(registry[k], sample=samples.get(k, keys[k]["sample"])) for k in keys]
+    sheets = [dict(registry[k], sample=samples.get(k, keys[k]["sample"])) for k in keys]
+    data = winner_identity.load()
+    if choices is not None and winner_identity.extract(choices) != data:
+        raise ValueError("The recorded winners differ from the study snapshot")
+    notes = {
+        "D1": "Count winners within each of 20 runs per method. Each row adds a distinction. EVs are training points. The brackets show the lowest and highest counts.",
+        "D2": "The last 100 rounds give 99 adjacent pairs per run. These are differences between winners, not necessarily edits made to a parent.",
+        "D3": "20 final winners per method, one per run. Each row requires all preceding features to match too.",
+        "D4": "Separate level 50 pilot. Each program faced the same 56 test battles on each trio. An unchanged program gets a zero by design.",
+    }
+    comparison = [
+        dict(id=k, topic="Winning teams", sample=notes[k], **asdict(f))
+        for k, f in winner_identity.figures(data).items()
+    ]
+    return sheets + comparison
 
 
 def compile_charts(sheets, edition):
@@ -143,15 +157,40 @@ def navigation():
     )
 
 
-def portable(out):
+def identity_page(out, charts, portraits):
+    data = winner_identity.load()
+    names = sorted({m["name"] for m in data["builds"]})
+    payload = dict(data, portraits={n: portraits[n] for n in names})
+    page = (HERE / "identity.html").read_text()
+    for key, chart in charts.items():
+        if key.startswith("D"):
+            content = f'<article id="{key}" class="pilot"><h2>{escape(chart["title"])}</h2>{chart["html"]}</article>'
+            page = page.replace(f"__{key}__", content)
+    page = (
+        page.replace("__FINDING__", escape(winner_identity.overview(data)))
+        .replace("__PLAYER_EXAMPLE__", escape(winner_identity.player_example()))
+        .replace("__NAV__", navigation())
+        .replace("__WINNERS__", json.dumps(payload, separators=(",", ":")).replace("<", r"\u003c"))
+    )
+    if re.search(r"__D[0-9]+__", page):
+        raise ValueError("Missing team comparison")
+    path = out / "identity.html"
+    atomic(path, page.encode())
+    return path
+
+
+def portable(out, images):
     sheets = collect()
     charts, _ = render(out, sheets)
+    identity_page(out, charts, images)
     return (
         '<section id="figures"><h2>Battle experiments</h2>'
+        + '<p><a href="identity.html">Did the same three Pokémon keep winning?</a></p>'
         + navigation()
         + "".join(
             f'<article class="pilot" id="{key}"><h3>{escape(row["title"])}</h3>{row["html"]}</article>'
             for key, row in charts.items()
+            if key.startswith("H")
         )
         + "</section>"
     )
