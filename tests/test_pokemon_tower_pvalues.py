@@ -42,7 +42,9 @@ def test_committed_values_and_table_match_the_records():
     note = (HERE / "p92.md").read_text()
     assert len(out["primary"]) == 6
     for row in out["primary"].values():
-        assert f"| {row['p']:.4f} | {row['holm']:.4f} |" in note
+        value = row["p"]
+        shown = f"{value:.4f}" if value >= 0.00005 else f"{value:.5f}"
+        assert f"| {shown} | {row['holm']:.4f} |" in note
 
 
 def test_p92_note_quotes_its_summary():
