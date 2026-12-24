@@ -310,6 +310,38 @@ against each trainer in a saved attempt.
 to spend 61 builds per trio. The section on population size in
 `dist/refinement.html` shows how the early gains held up on new opponents.
 
+### Can I try my own teams and players?
+
+In the private guide open **Simulate your own matchups**. Pick a recorded
+trio or paste a Showdown export. Check two programs for one team to see how
+the player changes a battle. Check the same program for each team to hold
+the player fixed. Practice never changes the Tower rankings.
+
+The guide gives all entrants the same fresh opponents by default.
+In [24,576 simulated battles](results/p95.md) we compared the first
+and tenth teams by average streak. When a planner replaced the Tower
+script on the opposing side, the gap in win rates changed by −1.12
+percentage points (95% interval −3.91 to +1.64). We found no clear
+change. The test could detect a change of about 3.92 points.
+
+To have the entries play each other instead, select round robin.
+For a bigger round robin, run this from the repository root after setup.
+
+```sh
+uv run --locked --group pokemon python -m pokemon.practice --deps "$DEPS" \
+  --team p80:1 --team p80:10 --player plan --player gen3 \
+  --repeats 100 --seed 981 --workers 3 --out practice.json
+```
+
+Each team plays under each program. Four entries give six pairs. Every
+pair plays 100 seeds from each side, for 1,200 battles. A seed fixes a
+battle stream and separate draws for the two players. Swapping sides
+reuses those draws. Count paired seeds when assessing uncertainty.
+
+Use **Save request** to choose different programs for different teams.
+Pass that JSON file in place of the team and player flags. See the
+[practice rules and player interface](results/tournaments.md#practice).
+
 ### Can I play the Tower myself?
 
 After setup, run `just frontier-play "$DEPS"` and open

@@ -244,7 +244,7 @@ def portable_studies(root):
     }
 
 
-def render_studies(out, studies, images):
+def render_studies(out, studies, images, *, guide_url=None):
     extras = []
     for name, study in studies.items():
         raw = json.dumps(study, separators=(",", ":"), allow_nan=False)
@@ -272,7 +272,9 @@ def render_studies(out, studies, images):
             scale_review.publish(path, content)
             extras.append(path)
     if "moves" in studies:
-        extras.extend(trio_guide.publish(out, images, studies["moves"]["moves"]))
+        extras.extend(
+            trio_guide.publish(out, images, studies["moves"]["moves"], guide_url=guide_url)
+        )
     return extras
 
 
@@ -512,7 +514,11 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
             ),
             "doubles": load(RESULTS / "p26.json"),
         }
-        extras.extend(render_studies(out, studies, images))
+        practice = gallery_login.STORE / "practice.json"
+        guide_url = None
+        if site is not None and practice.is_file():
+            guide_url = load(practice)["origin"] + "/pokemon/trios.html"
+        extras.extend(render_studies(out, studies, images, guide_url=guide_url))
     training_report = p21_publish.available(base)
     if training_report is not None:
         training_raw, training_html = p21_publish.render(training_report, root)

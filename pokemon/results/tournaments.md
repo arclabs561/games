@@ -97,6 +97,82 @@ Tests now compare what a player remembers with the true sets, and check that
 changing hidden sets leaves the opening command alone. They do not check every
 later turn.
 
+## Practice
+
+An entry pairs a complete ordered team with a player. For example, save
+this as `match.json` and run
+`python -m pokemon.practice match.json --deps DEPS --out report.json`
+in the project environment.
+
+```json
+{
+  "game": "emerald",
+  "seed": 42,
+  "repeats": 4,
+  "entries": [
+    {"team": "p80:1", "player": "plan"},
+    {"team": "p80:1", "player": "gen3"},
+    {"team": "p80:2", "player": "gen3"}
+  ]
+}
+```
+
+The number after `p80:` is the one-based position in the full list by
+mean streak. Tied ranks still have separate positions. A team can also
+be a [saved roster name](../tournaments/entries), a Showdown export
+string or an array of sets with all six IVs and EVs. For a local file,
+use `--team roster.txt` or `--team roster.json`. A Showdown export may omit
+IVs and default to 31. Editing a guide entry preserves its recorded values.
+
+The browser defaults to the same outside teams for all entries.
+To play those teams from the CLI add `--against tower --against estimate
+--against plan --window late`. In JSON set `"against": ["tower", "estimate", "plan"]`
+and `"window": "late"`. Each repeat independently samples one Tower position
+uniformly from 43 through 70. Use `all` for 1 through 70. The runner draws
+a whole block of seven trainers and keeps the one at that position. Each
+selected opposing program plays the same team against every entry, from
+both seats. Count a repeat as one independent draw. The summary weights
+programs equally. In this mode b starts after the last entry and indexes
+the list of opposing programs. Omit both options for a round robin.
+
+The browser offers seven entrant programs. The [table above](#what-can-a-player-see-and-do)
+describes the four base programs. Random samples a command from the
+available moves and switches. The two variants `estimate~20` and `plan~20`
+sometimes substitute a random command. Search samples possible opponents
+from a public generator. It gets no roster of submitted teams.
+
+Each battle starts at full health with ordinary move PP. Both sides use
+the same game, party size and level. The gallery runs Emerald singles
+with three level 50 Pokémon. The CLI accepts `--game` blue, gold, sapphire,
+emerald or platinum, `--size` 1–6 and `--level` 1–100. Use `gen3` only in
+Sapphire or Emerald. Showdown checks each set for its generation with
+trades allowed. This cannot establish that one save can supply every move
+and item. The game’s [round robin](../tournaments) bans apply. Species
+must be distinct. Tower games also require different held items unless
+you choose `--repeat-items` or set `"repeatItems": true`.
+
+In each report, `a` and `b` index entries from zero. Read the result string
+two letters per seed, first with A on side one and then on side two.
+From A's perspective, w means win, l loss, d draw and c turn limit.
+A limit stops the battle after 1,000 turns. The matrix divides outright
+wins by all battles. Each pair includes its first battle log and a count
+of default commands after repeated rejections. Keep the seed, exact sets,
+code hashes and simulator fingerprint when sharing a result.
+
+To try a trusted local CommonJS player, use `--plugin mine=./my-player.cjs`
+and `--player local:mine`. Export `create({seed, rules})`. It returns a
+function of a Showdown side that chooses a command like `move 1` or
+`switch 2`. Keep state inside the factory for reproducibility. A plugin
+runs with your local permissions and can inspect hidden state. The
+browser accepts only built-in players.
+
+For a registered private mirror, run
+`python -m pokemon.practice --enable-gallery "$HTTPS_ORIGIN" --deps "$DEPS"`
+before rebuilding the editions. Supply the origin without a path.
+The loopback gallery accepts one practice request at a time, for up to
+12 entries and 256 battles, or eight battles with search. The simulator
+has 80 seconds. Larger jobs can use the same request from the CLI.
+
 ## Ask for a particular kind of team
 
 The team search takes a question as JSON. This asks for the best all-Water team

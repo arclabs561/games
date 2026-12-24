@@ -42,7 +42,21 @@ Open with a decision the reader can try. An early diagram should expose the simp
 
 The recurring visual checks are Water/Ground on page one, the gold tie in the Ground sensitivity figure, the top three Tower entries, the paired Metagross and Latios wheels, Dragonite’s empty HP gauge and the three-team loop. Navigate by topic because page breaks change. Keep the paper title and section links functional in the bound book. Use the actual ranking data when placing sprites into the web edition. A table remains usable without the game artwork in the standalone paper.
 
+## A single trio on a phone page
+
+Show the team, its observed result and the exact tested set in that order. Mark the lead under its portrait. Pair the average streak with the share earning Silver, then state how many attempts and teams the ranking covers. Define a streak and the 35th-battle goal on the page.
+
+An isolated survival radar makes the reader compare percentages with different denominators. On the guide card use three aligned bars for 14, 28 and 35 wins, all divided by the original starts. Print the counts and label both columns. The paired comparison view can retain its six conditional spokes because its table supplies the denominators.
+
+A small resistance polygon conceals the identity of the Pokémon doing the work. On a single entry group Anabel's five attack types by the teammates who resist them. Name every teammate, including a visible “No teammate” when appropriate. Put the assumptions directly under the list. The individual stat values remain beside each member's moves, nature, ability and held item. A link supplies the full IV and EV record. Keep prospective move tips out of the primary result area unless a recorded battle supports the claim.
+
+Keep one 352 × 700 pt phone page per trio. Use approximately 12 pt body text, explicit gaps between names and roles, and space around each member’s set. Two entries fit a landscape letter spread at 81% scale. Check the longest entry against the 672 pt content height. The guide should be legible with the page fitted to a phone screen.
+
 ## What must stay comparable
+
+On the interactive plot, keep all finalists on the same axes when the list changes. Highlight the listed entries and show the inspected trio with a separate outline. A selector must reach overlapping dots. Show both ranks, the exact Silver count and the common number of attempts. Both outcomes come from the same streaks.
+
+Practice tables put the entrant in the row. For shared opponents, each column changes the opposing program. A round robin changes the opponent team as well. Keep this distinction visible and show the actual opponent for the first replay. Keep generated practice scores out of the guide ranking.
 
 - Rank the ordered, equipped trios tested on the same trainer lists. Sort before rounding, preserve ties, show the denominator and identify any filter. A victory in selection and a Tower streak answer different questions.
 - Each radial scale starts at zero. Use five equal steps to 250 for the recorded level 50 stats, 31 for inherited values and 252 for training allocations. Label the chosen layer. Keep all six numbers and an accessible text equivalent. Area depends on axis order and has no team-strength interpretation.

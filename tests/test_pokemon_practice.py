@@ -192,3 +192,36 @@ def test_practice_endpoint_uses_local_config_and_never_invokes_custom_code(tmp_p
         finally:
             server.shutdown()
             thread.join()
+
+
+@requires_engine
+def test_shared_opponents_do_not_depend_on_the_entrant_list():
+    q = dict(FIELD, against=["tower", "plan"], window="late", repeats=4)
+    subset = practice.simulate(dict(q, entries=FIELD["entries"][:1]), DEPS)
+    full = practice.simulate(q, DEPS, workers=3)
+    assert full["draws"] == subset["draws"]
+    assert all(43 <= s["position"] <= 70 and len(s["team"]) == 3 for s in full["draws"])
+    assert full["battles"] == 48
+    assert [p["results"] for p in full["pairs"][:2]] == [p["results"] for p in subset["pairs"]]
+    assert full["summary"][0] == subset["summary"][0]
+    assert full["summary"][0]["battles"] == 16
+    lead = full["draws"][0]["team"][0]["species"]
+    for pair in full["pairs"]:
+        assert next(line for line in pair["log"] if line.startswith("|switch|p2a:")).startswith(
+            f"|switch|p2a: {lead}|"
+        )
+
+
+def test_p95_recounts_matched_groups_and_signed_effect():
+    from pokemon import p95
+
+    data = json.loads((practice.HERE / "results/p95.json").read_bytes())
+    assert data["request"] == p95.REQUEST
+    assert data["analysis"] == p95.analysis(data["pairs"])
+    wins = [p["results"].count("w") for p in data["pairs"]]
+    assert sum(len(p["results"]) for p in data["pairs"]) == 24576
+    assert data["positions"].count(70) == 75
+    assert (
+        data["analysis"]["interaction_points"]
+        == 100 * ((wins[2] - wins[5]) - (wins[0] - wins[3])) / 4096
+    )

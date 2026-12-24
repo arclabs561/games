@@ -171,8 +171,10 @@ def diagrams(data):
     return ["data:image/svg+xml;base64," + base64.b64encode(b).decode() for b in drawings]
 
 
-def publish(out, pictures, moves):
+def publish(out, pictures, moves, *, guide_url=None):
     data = field()
+    trial = json.loads((RESULTS / "p95.json").read_bytes())
+    data["opponent_test"] = {"request": trial["request"], "analysis": trial["analysis"]}
     by_name = {k.lower().replace("_", ""): v for k, v in moves.items()}
     by_name["feintattack"] = moves["FAINT_ATTACK"]
     names = sorted({move for t in data["teams"] for m in t["members"] for move in m["moves"]})
@@ -181,6 +183,8 @@ def publish(out, pictures, moves):
         for move in names
     }
     payload = sheet_inputs(data, pictures)
+    if guide_url:
+        payload["guide_url"] = guide_url
     paths = []
     directory = out / "papers"
     if directory.resolve() != directory.absolute():
@@ -203,7 +207,11 @@ def publish(out, pictures, moves):
     )
     html = out / "trios.html"
     template = (HERE / "trios.html").read_text()
+    for token, file in (("__PRACTICE__", "practice.html"), ("__PLOT__", "trio_plot.html")):
+        if template.count(token) != 1:
+            raise ValueError(f"Missing field guide slot {token}")
+        template = template.replace(token, (HERE / file).read_text())
     if template.count("__GUIDE__") != 1:
-        raise ValueError("Missing field guide template")
+        raise ValueError("Missing field guide data")
     atomic(html, template.replace("__GUIDE__", body).encode())
     return [*paths, raw, html]

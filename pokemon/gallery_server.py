@@ -20,7 +20,8 @@ WATCH = """<script>
   const current = 'VERSION_TOKEN';
   let busy = false;
   async function check() {
-    if (busy || document.hidden || document.activeElement?.matches('textarea, input, select')) return;
+    if (busy || document.hidden || document.activeElement?.matches('textarea, input, select')
+        || document.querySelector('#practice[open]')) return;
     busy = true;
     try {
       const response = await fetch('/pokemon/version', {cache:'no-store'});
@@ -280,6 +281,8 @@ class GalleryServer(ThreadingHTTPServer):
 
 
 def handler(gallery):
+    practice_slot = threading.Lock()
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format, *args):
             pass
@@ -289,6 +292,64 @@ def handler(gallery):
 
         def do_GET(self):
             self.respond(True)
+
+        def reply(self, status, result):
+            body = json.dumps(result, allow_nan=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            if self.path not in ("/practice", MOUNT + "practice") or not gallery.mirror:
+                return self.reply(404, dict(error="Practice requires the private gallery."))
+            try:
+                settings = json.loads((gallery.base / "practice.json").read_bytes())
+                if (
+                    not settings.get("origin")
+                    or self.headers.get("Origin") != settings["origin"]
+                    or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
+                    or self.headers.get("X-Pokemon-Practice") != "1"
+                ):
+                    return self.reply(403, dict(error="Open practice from the private gallery."))
+                if (
+                    self.headers.get_content_type() != "application/json"
+                    or self.headers.get("Transfer-Encoding")
+                    or len(self.headers.get_all("Content-Length", [])) != 1
+                    or not 0 < int(self.headers["Content-Length"]) <= 131072
+                ):
+                    return self.reply(400, dict(error="Expected JSON up to 128 KiB."))
+                if not practice_slot.acquire(blocking=False):
+                    return self.reply(
+                        429, dict(error="A simulation is already running. Try again shortly.")
+                    )
+                try:
+                    from pokemon.practice import simulate
+
+                    self.connection.settimeout(15)
+                    raw = self.rfile.read(int(self.headers["Content-Length"]))
+                    request = json.loads(raw)
+                    result = simulate(
+                        request, Path(settings["deps"]), node=settings["node"], web=True
+                    )
+                finally:
+                    practice_slot.release()
+            except (UnicodeError, json.JSONDecodeError, RecursionError):
+                return self.reply(400, dict(error="Malformed practice request."))
+            except ValueError as exc:
+                return self.reply(400, dict(error=str(exc)[:450]))
+            except RuntimeError:
+                return self.reply(
+                    503, dict(error="The engine stopped or exceeded 80 seconds. Try fewer battles.")
+                )
+            except (OSError, KeyError, TypeError):
+                return self.reply(
+                    503, dict(error="Practice is unavailable. Save the request for local play.")
+                )
+            self.reply(200, result)
 
         def respond(self, send_body):
             path = urlsplit(self.path).path

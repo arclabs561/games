@@ -1,0 +1,250 @@
+<style>
+#practice{border-block:2px solid var(--green);margin:1rem 0;padding:0}
+#practice>summary{font:650 1rem/1.4 var(--ui);padding:.75rem 0;cursor:pointer;color:var(--link)}
+#practice p{line-height:1.4}
+#practice .p-note{font:.91rem/1.45 var(--ui);color:var(--secondary);margin:.5rem 0}
+#practice fieldset{margin:0;padding:0;border:0;min-width:0}
+#practice .p-team{border:1px solid var(--rule);margin:.7rem 0;padding:.6rem}
+#practice .p-heading{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font:650 1rem var(--ui)}
+#practice .p-heading button{font-size:.83rem;min-height:34px;border:0}
+#practice select,#practice textarea{width:100%;margin:.4rem 0;font:1rem/1.4 var(--ui);color:var(--text);background:var(--page);border:1px solid var(--rule);padding:.35rem;box-sizing:border-box}
+#practice textarea{min-height:11rem;resize:vertical;font:.82rem/1.4 ui-monospace,monospace;white-space:pre}
+#practice .p-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#acf0ce;color:#123845;margin:.25rem 0 .6rem;text-align:center}
+#practice .p-faces img{width:100%;max-width:4rem;aspect-ratio:1;object-fit:cover;object-position:top;image-rendering:pixelated;display:block;margin:auto}
+#practice .p-faces span{font:.91rem/1.25 var(--book);padding:.15rem}
+#practice .p-faces b{display:block;font:600 .69rem/1.4 var(--ui);letter-spacing:.05em}
+#practice .p-faces>span:first-child b{background:#123845;color:white}
+#practice .p-turns{max-height:20rem;overflow:auto;font:.93rem/1.4 var(--ui)}
+#practice .p-turns div{padding:.2rem .4rem}
+#practice .p-turns b{display:block;background:var(--soft);padding:.22rem .4rem;border-top:1px solid var(--rule)}
+#practice .p-edit{font-size:.86rem;margin-bottom:.25rem}
+#practice .p-players{display:flex;flex-wrap:wrap;gap:.3rem .75rem}
+#practice .p-players label{display:flex;align-items:center;gap:.35rem;font:.87rem/1.3 var(--ui);min-height:35px}
+#practice .p-players input{width:18px;height:18px;accent-color:var(--green);margin:0}
+#practice .p-settings{display:flex;gap:.7rem;flex-wrap:wrap;margin:.8rem 0}
+#practice .p-settings label{flex:1 1 8rem;font:.9rem var(--ui)}
+#practice .p-settings input{display:block;width:100%;font:1rem var(--ui);box-sizing:border-box;padding:.5rem;margin-top:.3rem;min-height:42px}
+#practice .p-budget{background:var(--soft);padding:.6rem;border-left:4px solid var(--gold);font:600 .96rem/1.5 var(--ui)}
+#practice .p-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+#practice button{border-radius:0}
+#practice .p-run{background:var(--green);color:white;border-color:var(--green)}
+#practice button:disabled{opacity:.55;cursor:default}
+#practice .p-status{font:.95rem/1.4 var(--ui);margin:.7rem 0;overflow-wrap:anywhere}
+#practice .p-status[data-error=true]{color:var(--bad);border-left:3px solid var(--bad);padding-left:.5rem}
+#practice .p-scroll{overflow:auto;max-width:100%;margin:.7rem 0}
+#practice .p-matrix{font:.86rem/1.35 var(--ui);width:100%;text-align:center;white-space:nowrap}
+#practice .p-matrix th{background:var(--deep);color:white;padding:.4rem;white-space:normal;max-width:6rem}
+#practice .p-matrix td{padding:.2rem}
+#practice .p-matrix td button{font:.85rem var(--ui);padding:.3rem;min-width:3rem;min-height:38px;background:var(--soft);border:0;color:var(--link)}
+#practice .p-key{list-style:none;padding:0;margin:.6rem 0;font:.9rem/1.4 var(--ui)}
+#practice .p-key li{padding:.4rem 0;border-bottom:1px solid var(--rule)}
+#practice .p-key b{display:inline-block;background:var(--deep);color:white;padding:.1rem .4rem;margin-right:.35rem}
+#practice .p-result{border-top:1px solid var(--rule);padding:.5rem 0}
+#practice .p-result>summary{cursor:pointer;font:600 .94rem/1.4 var(--ui);color:var(--link);padding:.3rem 0}
+#practice pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto;font:.78rem/1.5 ui-monospace,monospace;text-align:left;padding:.6rem;background:var(--soft)}
+#practice .p-result h3{font-size:1rem;margin:.7rem 0 .3rem}
+#practice [hidden]{display:none!important}
+</style>
+<details id="practice">
+<summary>Simulate your own matchups</summary>
+<p>Would the same trio win with a different player? Pick a team and check two programs, or give two teams the same program.</p>
+<p class="p-note">Emerald singles · Level 50. Each battle starts at full health. Practice results stay separate from Tower streaks.</p>
+<details><summary>Did the opposing player change the winner?</summary>
+<div id="practice-study"></div>
+</details>
+<fieldset id="practice-inputs">
+<label class="p-note">Who should the teams face?<select id="practice-format"><option value="outside">The same outside opponents</option><option value="robin">Each other · round robin</option></select></label>
+<div id="practice-outside">
+<p class="p-note">Draw fresh Emerald Tower parties. Every entrant faces those same parties under each opposing player you check, from both sides.</p>
+<div id="practice-against" class="p-players"></div>
+<label class="p-note">Which part of the Tower?<select id="practice-window"><option value="late">Late opponents · battles 43–70</option><option value="all">All opponents · battles 1–70</option></select></label>
+<p class="p-note">Each repeat draws one battle number uniformly from that range, then a party for that position. These are separate full-health battles. Emerald script uses the reconstructed trainer rules and sees actual stats.</p>
+</div>
+<div id="practice-teams"></div>
+<button type="button" id="practice-add">＋ Add a team</button>
+<details><summary>What do the player programs do?</summary>
+<p class="p-note">Random chooses a legal command. Damage favors immediate damage. Tactical can switch and use status moves. Planner adds setup and recovery decisions. The two “20% random” versions occasionally replace their usual choice with a random legal command. Look ahead tries commands against guessed opposing sets and costs more computation.</p>
+<p class="p-note">Selecting two players for one team creates two entrants with the same Pokémon. Selecting the same player for different teams lets you compare the teams with that program held fixed.</p>
+</details>
+<label class="p-note"><input type="checkbox" id="practice-items"> Allow repeated held items in practice</label>
+<div class="p-settings">
+<label>Repeats per starting side<input id="practice-repeats" type="number" min="1" max="128" step="1" value="8"></label>
+<label>Random seed<input id="practice-seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+</div>
+<p id="practice-budget" class="p-budget" aria-live="polite"></p>
+<div class="p-actions"><button type="button" id="practice-run" class="p-run">Simulate matchups</button><button type="button" id="practice-request">Save request</button></div>
+</fieldset>
+<p id="practice-status" class="p-status" role="status" aria-live="polite"></p>
+<div id="practice-results"></div>
+</details>
+<script>
+(()=>{
+function initPractice(){
+ const root=document.getElementById('practice');
+ if(!root||root.dataset.ready)return;
+ root.dataset.ready='true';
+ const data=JSON.parse(document.getElementById('field-data').textContent);
+ const get=id=>document.getElementById('practice-'+id);
+ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+ const players=[['random','Random'],['estimate','Damage'],['gen3','Tactical'],['plan','Planner'],['estimate~20','Damage · 20% random'],['plan~20','Planner · 20% random'],['search','Look ahead']];
+ const playerName=id=>id==='tower'?'Emerald script':players.find(p=>p[0]===id)?.[1]||id;
+ const study=get('study'),{request:trial,analysis:observed}=data.opponent_test;
+ const tested=trial.entries.map(e=>data.teams[Number(e.team.split(':')[1])-1]);
+ const named=tested.map(t=>'№ '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));
+ study.append(node('p','We kept the tactical player on these two teams. We sampled '+trial.repeats.toLocaleString('en-US')+' late Tower opponents and gave every lineup to three different programs. Each pair played from both sides.','p-note'));
+ for(const name of named)study.append(node('p',name,'p-note'));
+ const scores=node('table',undefined,'p-matrix'),header=node('tr');
+ header.append(node('th','Opponent'),...tested.map(t=>node('th','№ '+t.rank)));scores.append(header);
+ trial.against.forEach((p,j)=>{
+   const row=node('tr');row.append(node('th',playerName(p)),...observed.wins.map(w=>node('td',(100*w[j]/(2*trial.repeats)).toFixed(2)+'%')));scores.append(row)
+ });
+ const frame=node('div',undefined,'p-scroll');frame.append(scores);
+ const [low,high]=observed.interval;
+ study.append(frame,node('p','Each percentage counts wins in '+(2*trial.repeats).toLocaleString('en-US')+' battles. Reading down a column changes only who controls the opponents.','p-note'),
+ node('p','The first team narrowly led against the Emerald script. The second led against the planner. The change in the gap was '+observed.interaction_points.toFixed(2)+' percentage points. Its 95% interval ran from '+low.toFixed(2)+' to '+high.toFixed(2)+', so the reversal could be sampling noise.','p-note'),
+ node('p','Study P95 resampled whole opposing lineups, keeping the twelve battles per draw together. Only the script and planner comparison was planned. These programs approximate different styles of play.','p-note'));
+ const fields=['species','item','nature','ability','moves','ivs','evs','level','gender','happiness','shiny'];
+ const rows=[];
+ let busy=false;
+ const battleCount=q=>q.entries.length*(q.against?2*q.against.length:q.entries.length-1)*q.repeats;
+ const clean=t=>t.members.map(m=>Object.fromEntries(fields.filter(k=>Object.hasOwn(m,k)).map(k=>[k,['ivs','evs'].includes(k)&&Array.isArray(m[k])?Object.fromEntries(['hp','atk','def','spa','spd','spe'].map((s,i)=>[s,m[k][i]])):m[k]])));
+ function plan(){
+  const repeats=Number(get('repeats').value),seed=Number(get('seed').value);
+  if(!Number.isInteger(repeats)||repeats<1||repeats>128)throw Error('Choose 1–128 repeats per starting side.');
+  if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Use a whole-number seed from 0 to 4,294,967,295.');
+  const entries=[];
+  rows.forEach((row,i)=>{
+   let team=row.select.value;
+   if(team==='custom'){
+    const text=row.editor.value.trim();
+    if(!text)throw Error('Team '+(i+1)+' needs a Pokémon set.');
+    if(text.startsWith('[')){try{team=JSON.parse(text)}catch{throw Error('Team '+(i+1)+' contains invalid JSON.')}}else team=text;
+   }
+   const chosen=[...row.choices.querySelectorAll('input:checked')];
+   if(!chosen.length)throw Error('Choose at least one player for team '+(i+1)+'.');
+   chosen.forEach(c=>entries.push({team,player:c.value}));
+  });
+  const outside=get('format').value==='outside';
+  if(entries.length<(outside?1:2))throw Error(outside?'Choose at least one team–player combination.':'Choose at least two team–player combinations.');
+  const q={game:'emerald',seed,repeats,entries,repeatItems:get('items').checked};
+  if(outside){q.against=[...get('against').querySelectorAll('input:checked')].map(c=>c.value);q.window=get('window').value;if(!q.against.length)throw Error('Choose at least one opposing player.');}
+  return q;
+ }
+ function budget(){
+  if(busy)return;
+  get('run').disabled=true;get('request').disabled=true;
+  try{
+   const q=plan(),n=q.entries.length,total=battleCount(q);
+   get('request').disabled=false;
+   const max=q.entries.some(e=>e.player==='search')||q.against?.includes('search')?8:256;
+   const allowed=n<=12&&total<=max;
+   get('budget').textContent=(q.against?n+' entrants × '+q.against.length+' opposing players × '+q.repeats+' shared party draws × 2 sides':n+' entrants × '+(n-1)+' opponents × '+q.repeats+' repeats')+' = '+total+' battles.'+(allowed?'':' Reduce the selection to at most 12 entrants and '+max+' battles for a browser run. You can save the larger request.');
+   get('run').disabled=!allowed;
+  }catch(e){get('budget').textContent=e.message}
+  get('add').disabled=rows.length>=12;
+ }
+ function addTeam(position){
+  if(rows.length>=12)return;
+  const box=node('div',undefined,'p-team'),heading=node('div',undefined,'p-heading'),title=node('strong'),remove=node('button','Remove');remove.type='button';heading.append(title,remove);
+  const select=node('select');select.setAttribute('aria-label','Choose recorded trio or custom team');
+  data.teams.forEach((t,i)=>{const option=node('option','№ '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));option.value='p80:'+(i+1);select.append(option)});
+  const custom=node('option','Paste or edit a team…');custom.value='custom';select.append(custom);select.selectedIndex=position%data.teams.length;
+  const faces=node('div',undefined,'p-faces'),edit=node('button','Edit this recorded team','p-edit');edit.type='button';
+  const editor=node('textarea');editor.setAttribute('aria-label','Three Pokémon as Showdown export or JSON');editor.spellcheck=false;editor.hidden=true;editor.placeholder='Paste a three-Pokémon Showdown export or a JSON array of full sets.';
+  const help=node('p','Preserve the order. The first member leads. Custom sets are checked before any battles run.','p-note');
+  const defaults=node('p','A Showdown export can omit values and use simulator defaults, including perfect IVs. Use “Edit this recorded team” to retain the measured IVs and training.','p-note');defaults.hidden=true;
+  const legend=node('p','Programs playing this team','p-note'),choices=node('div',undefined,'p-players');
+  for(const [id,label] of players){const wrap=node('label'),input=node('input');input.type='checkbox';input.value=id;input.checked=id==='gen3';input.onchange=budget;wrap.append(input,node('span',label));choices.append(wrap)}
+  const row={box,select,editor,choices,title};rows.push(row);
+  function preview(){
+   const isCustom=select.value==='custom';editor.hidden=!isCustom;defaults.hidden=!isCustom;faces.hidden=isCustom;edit.hidden=isCustom;faces.replaceChildren();
+   if(!isCustom){const team=data.teams[select.selectedIndex];team.members.forEach((m,i)=>{const cell=node('span'),img=node('img');img.src=data.pictures[m.species];img.alt='';cell.append(img,node('span',m.species),node('b',i?'RESERVE '+i:'LEAD'));faces.append(cell)})}
+   budget();
+  }
+  select.onchange=preview;editor.oninput=budget;
+  edit.onclick=()=>{editor.value=JSON.stringify(clean(data.teams[select.selectedIndex]),null,2);select.value='custom';preview();editor.focus()};
+  remove.onclick=()=>{rows.splice(rows.indexOf(row),1);box.remove();renumber();budget()};
+  box.append(heading,select,faces,edit,editor,help,defaults,legend,choices);get('teams').append(box);renumber();preview();
+ }
+ function renumber(){rows.forEach((row,i)=>row.title.textContent='Team '+(i+1))}
+ function download(value,name){const blob=new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ function replay(pair,opponent){
+  const section=node('div'),turns=node('div',undefined,'p-turns'),raw=node('details');
+  const seat=id=>id.startsWith('p1')?pair.a+1:pair.b+1;
+  const sideName=id=>opponent&&id.startsWith('p2')?opponent:'Entrant '+seat(id);
+  const who=id=>sideName(id)+' · '+id.replace(/^p[12]a: /,'');
+  for(let i=0;i<pair.log.length;i++){
+   const [,event,subject,action]=pair.log[i].split('|');
+   if(event==='split'){i++;continue}
+   if(event==='turn')turns.append(node('b','Turn '+subject));
+   if(event==='move')turns.append(node('div',who(subject)+' used '+action+'.'));
+   if(event==='switch'||event==='drag')turns.append(node('div',who(subject)+' entered battle.'));
+   if(event==='faint')turns.append(node('div',who(subject)+' fainted.'));
+   if(event==='win')turns.append(node('b',sideName(subject)+' won.'));
+   if(event==='tie')turns.append(node('b','Draw'));
+  }
+  raw.append(node('summary','Full Showdown log'),node('pre',pair.log.join('\n')));
+  section.append(node('h3','First battle · moves, switches and knockouts'),turns,raw);
+  return section
+ }
+ function results(r){
+  const out=get('results');out.replaceChildren();
+  const heading=node('h2','What happened in these matchups?'),save=node('button','Save results');save.type='button';save.onclick=()=>download(r,'pokemon-matchups-results.json');
+  const n=r.entries.length,total=r.battles??r.pairs.reduce((s,p)=>s+p.wins+p.losses+p.draws+p.caps,0);
+  out.append(heading,node('p',total+' battles · seed '+r.seed+' · '+r.repeats+' repeats from each starting side. '+(r.uniqueItems?'Different held items required.':'Repeated items allowed.'),'p-note'),save);
+  const key=node('ol',undefined,'p-key');
+  r.entries.forEach((e,i)=>{const li=node('li');li.append(node('b',String(i+1)),node('span',e.team.map(m=>m.species).join(' → ')+' · '+playerName(e.player)));key.append(li)});out.append(key);
+  const outside=Boolean(r.against?.length),columns=outside?r.against.length:n;
+  if(outside){
+   out.append(node('p','Every entrant faced the same '+r.draws.length+' sampled Tower parties from '+(r.window==='late'?'battles 43–70':'battles 1–70')+'. Each column changes only the program controlling those parties. Each cell gives entrant wins / battles.','p-note'));
+   const summary=node('p',r.summary.map((s,i)=>'Entrant '+(i+1)+' won '+s.wins+' / '+s.battles).join(' · '),'p-budget');out.append(summary,node('p','Totals weight the selected opposing players equally. A different opponent range or mix of players can change the result. Shared parties help compare the entrants, but this small sample does not establish a universal ranking.','p-note'));
+  }else out.append(node('p','Each cell gives the row entrant’s wins / battles against the column entrant. Tap a cell for the full counts and one recorded battle. A turn limit is shown separately. Small samples can reverse with new seeds.','p-note'));
+  const scroll=node('div',undefined,'p-scroll'),table=node('table',undefined,'p-matrix'),head=node('tr');head.append(node('th','Entrant ↓'));for(let j=0;j<columns;j++)head.append(node('th',outside?playerName(r.against[j]):String(j+1)));table.append(head);
+  const details=new Map();
+  for(const p of r.pairs){
+   const opponent=outside?playerName(r.against[p.b-n]):'Entrant '+(p.b+1);
+   const d=node('details',undefined,'p-result'),sum=node('summary','Entrant '+(p.a+1)+' vs '+opponent+' · '+p.wins+'–'+p.losses+' wins');
+   d.append(sum,node('p','Entrant '+(p.a+1)+' won '+p.wins+'. '+opponent+' won '+p.losses+'. Draws '+p.draws+'. Turn limits '+p.caps+'.','p-note'));
+   if(p.fallbacks?.some(Boolean))d.append(node('p','Showdown chose a default action after repeated rejected commands '+p.fallbacks[0]+' times for entrant '+(p.a+1)+' and '+p.fallbacks[1]+' times for '+opponent+'.','p-note'));
+   if(outside&&r.draws[0]){const first=r.draws[0];d.append(node('p','First recorded opponent · battle '+first.position+' · '+first.team.map(m=>m.species).join(' → ')+'. Opposing player · '+opponent+'.','p-note'));
+    const counts=node('details');counts.append(node('summary','Outcomes by shared opponent draw'));
+    r.draws.forEach((draw,k)=>{const codes=typeof p.results==='string'?p.results.slice(2*k,2*k+2):p.results?.[k];const text=Array.isArray(codes)?codes.join(''):codes||'';counts.append(node('p','Draw '+(k+1)+' · battle '+draw.position+' · '+draw.team.map(m=>m.species).join(' / ')+' · '+[...text].map(c=>({w:'win',l:'loss',d:'draw',c:'turn limit'}[c]||c)).join(' / '),'p-note'))});d.append(counts);
+   }
+   if(p.log?.length)d.append(replay(p,outside?opponent:null));
+   details.set(p.a+':'+p.b,d);
+  }
+  for(let i=0;i<n;i++){
+   const tr=node('tr');tr.append(node('th',String(i+1)));
+   for(let j=0;j<columns;j++){
+    const td=node('td');
+    if(!outside&&i===j)td.textContent='—';
+    else{const p=r.pairs.find(p=>outside?p.a===i&&p.b===n+j:p.a===i&&p.b===j||p.a===j&&p.b===i);if(p){const games=p.wins+p.losses+p.draws+p.caps,b=node('button',(p.a===i?p.wins:p.losses)+' / '+games);b.type='button';b.setAttribute('aria-label','Entrant '+(i+1)+' against '+(outside?playerName(r.against[j]):j+1)+', open battle details');b.onclick=()=>{const d=details.get(p.a+':'+p.b);d.open=true;d.scrollIntoView({block:'start'})};td.append(b)}else td.textContent='—'}tr.append(td)
+   }table.append(tr)
+  }
+  scroll.append(table);out.append(scroll,...details.values());
+  const setups=node('details'),label=node('summary','Exact teams, players and opponent draws');setups.append(label,node('pre',JSON.stringify(outside?{entries:r.entries,against:r.against,draws:r.draws}:r.entries,null,2)));out.append(setups);
+ }
+ get('add').onclick=()=>addTeam(rows.length);
+ get('repeats').oninput=get('seed').oninput=budget;
+ for(const [id,label] of [['tower','Emerald script'],...players]){const wrap=node('label'),input=node('input');input.type='checkbox';input.value=id;input.checked=['tower','estimate','plan'].includes(id);input.onchange=budget;wrap.append(input,node('span',label));get('against').append(wrap)}
+ get('format').onchange=()=>{get('outside').hidden=get('format').value!=='outside';budget()};get('window').onchange=budget;
+ get('request').onclick=()=>{try{download(plan(),'pokemon-matchups-request.json')}catch(e){get('status').textContent=e.message}};
+ get('run').onclick=async()=>{
+  if(busy||get('run').disabled)return;
+  let request;try{request=plan()}catch(e){get('status').textContent=e.message;return}
+  busy=true;get('inputs').disabled=true;get('status').dataset.error='false';get('status').textContent='Playing '+battleCount(request)+' battles. Keep this page open.';get('results').replaceChildren();
+  try{
+   const response=await fetch('practice',{method:'POST',headers:{'Content-Type':'application/json','X-Pokemon-Practice':'1'},body:JSON.stringify(request)});
+   const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{throw Error('The simulator did not return a result. HTTP '+response.status+'. Save your request to run it locally.')}
+   if(!response.ok||data.error)throw Error(data.error||'The simulator returned HTTP '+response.status+'.');
+   results(data);get('status').textContent='Finished. Results use the teams and players shown below.';
+  }catch(e){get('status').dataset.error='true';get('status').textContent=e.message}
+  finally{busy=false;get('inputs').disabled=false;budget()}
+ };
+ addTeam(0);addTeam(1);
+ if(location.hash==='#practice')root.open=true;
+ window.addEventListener('hashchange',()=>{if(location.hash==='#practice')root.open=true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initPractice,{once:true});else initPractice();
+})();
+</script>
