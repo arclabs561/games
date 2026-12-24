@@ -92,10 +92,14 @@ CHAPTERS = {
 ALL = {slug for _, entries in SECTIONS for slug, _ in entries}
 LEGACY = """<script>
 (function(){
+ function followBookmark(){
  const target=location.hash;
  if(!target || document.getElementById(target.slice(1)))return;
  const plot=/^#(?:[STEPNHMKR]\\d+|training|selection|neighborhoods|operations|archive|notes)$/.test(target);
  location.replace((plot?'plots':'validation')+'.html'+target);
+ }
+ addEventListener('hashchange',followBookmark);
+ followBookmark();
 })();
 </script>"""
 

@@ -1,6 +1,10 @@
 """Check the published HTML boundary, including both partial refresh paths."""
 
 import json
+import shutil
+import subprocess
+
+import pytest
 
 from book.catalog import catalog
 from book.paper_site import paths
@@ -97,3 +101,21 @@ def test_partial_paper_and_training_publications_keep_navigation(tmp_path, monke
     outputs = snapshot(base, receipt.read_bytes())[1]
     for page in ("index.html", "training.html", "p18.html"):
         assert b'id="reader-nav"' in outputs[page][1]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Browser script requires Node")
+def test_previous_bookmarks_work_on_load_and_after_reading_the_paper():
+    program = reader.LEGACY.removeprefix("<script>").removesuffix("</script>")
+    before = """
+    const location={hash:'#M1',replace:dest=>console.log(dest)};
+    const document={getElementById:id=>id==='lead-advice'};
+    let listener;
+    const addEventListener=(key,fn)=>{if(key==='hashchange')listener=fn};
+    """
+    after = """
+    for(const hash of ['#lead-advice','#losses','','#S1']){
+        location.hash=hash;listener();
+    }
+    """
+    actual = subprocess.check_output(["node", "-e", before + program + after], text=True)
+    assert actual.splitlines() == ["plots.html#M1", "validation.html#losses", "plots.html#S1"]
