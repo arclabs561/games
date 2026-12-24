@@ -1,4 +1,4 @@
-"""P95. Does a trained critic help the look-ahead player? See experiments/plans/P95.md."""
+"""P96. Does a trained critic help the look-ahead player? See experiments/plans/P96.md."""
 
 import argparse
 import json
@@ -101,5 +101,5 @@ if __name__ == "__main__":
     play(deps, args.out, args.workers)
     rows = [json.loads(x) for x in args.out.open()]
     result = plain(dict(engine=engine, analysis=analyze(rows), rows=rows))
-    (HERE / "results/p95.json").write_text(json.dumps(result) + "\n")
+    (HERE / "results/p96.json").write_text(json.dumps(result) + "\n")
     print(json.dumps(result["analysis"], indent=1))

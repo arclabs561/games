@@ -87,7 +87,7 @@ part of the player.
 | `gen3` | When a knockout looks likely | The same, and attacks seen so far |
 | `plan` | To set up safely or to escape | The same, and announced items and abilities |
 | `search` | Tries every switch | The same, and guessed hidden sets drawn from public tables |
-| `critic` | Tries every switch | The same as `search`, scored by [a trained judge](p95.md). Emerald only |
+| `critic` | Tries every switch | The same as `search`, scored by [a trained judge](p96.md). Emerald only |
 | `kakuna` | Whenever its model prefers to | Its own team and request, and the public lines Pokémon Showdown would show, over the whole battle |
 
 Adding `~20` to a name replaces a fifth of its commands with random legal ones.

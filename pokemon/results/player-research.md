@@ -114,7 +114,7 @@ score like ours. We read through its section on convergence.
 
 We trained a small network to judge unfinished Emerald battles and gave it to
 the look-ahead player. It forecast winners better than counting HP, but
-[the player won no more battles](p95.md).
+[the player won no more battles](p96.md).
 
 ## A published neural player
 
