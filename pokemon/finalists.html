@@ -12,7 +12,7 @@ header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}heade
 </style>
 <header><nav><a href="layers.html">← Earlier</a><a href="mating.html">Mating</a><a href="#wiggle">Variation</a><a href="#details">Setups</a></nav></header>
 <main><p class="eyebrow">EMERALD TOWER · LEVEL 50 · P75</p><h1>Which trios finished highest?</h1>
-<p>We tried 20,000 different sets of three species from a pool of 108. Changing the order or the moves still counts as the same trio. The 24 survivors and three returning teams faced the same 24 fresh opponent lists.</p>
+<p><span id="sample"></span> Changing the order or the moves still counts as the same trio. The 24 survivors and three returning teams faced the same 24 fresh opponent lists.</p>
 <p><b>Score means wins in a row before the first loss.</b> The party heals after each victory. A loss, draw or timeout ends an attempt. We stop at 70 wins.</p>
 <details><summary>What exactly is ranked?</summary><p>For each trio we chose one setup using eight earlier lists. Those choices were frozen before these 24 tests. Each row’s green mark shows that choice’s mean. The blue line spans all 13 tested setups of that trio. The extremes are observations selected after testing.</p><p>We tested the original and three single edits each to moves, items, EV training and linked specimen traits. Species and order stayed fixed. The rank interval resamples the same 24 opponent lists across all finalists. It describes these 27 choices and excludes the uncertainty from screening thousands of teams.</p><p>The first screen used one attempt per trio and can discard strong teams through bad luck. Its pool contains 108 species from the previous archive. This is a restricted benchmark. The separate mating trial starts from all 209 species in our solo save.</p></details>
 <section id="wiggle"><details><summary>Did trying more edits help?</summary>
@@ -33,6 +33,8 @@ header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}heade
 <script type="application/json" id="data">__DATA__</script><script>
 'use strict';
 const d=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const space=d.coverage;
+$('sample').textContent='We tried '+space.seen.toLocaleString()+' of '+space.possible.toLocaleString()+' combinations of three species ('+space.percent.toFixed(2)+'%) in this '+space.species+'-species sample.';
 const mean=v=>v.reduce((a,b)=>a+b,0)/v.length,num=x=>Number(x).toFixed(2),signed=x=>(x>0?'+':'')+num(x),names=f=>f.builds[0].team.map(m=>m.species).join(' / '),stats=['hp','atk','def','spa','spd','spe'];
 const order=d.finalists.map((_,i)=>i).sort((a,b)=>d.summary.rows[a].rank-d.summary.rows[b].rank),maximum=5*Math.ceil(Math.max(...d.summary.rows.map(r=>r.max))/5);let index=order[0],build=0;
 if(d.banner)document.querySelector('header').style.backgroundImage='url('+d.banner+')';

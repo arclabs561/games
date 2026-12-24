@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 #family:focus{outline:none}
 @media(min-width:700px){#ranking,.intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro{gap:28px}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><nav><a href="finalists.html">← 20,000 trios</a><a href="#teams">Teams</a><a href="#family">Parents</a></nav></header>
+<header><nav><a href="finalists.html">← Trios</a><a href="#space">Coverage</a><a href="#adapt">Edits</a><a href="#teams">Teams</a><a href="#family">Parents</a></nav></header>
 <main>
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
 <h1>Does mating help?</h1>
@@ -53,7 +53,25 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p id="effective"></p>
 <p>One-parent children follow the same code with the first parent in both positions. The accepted edits can differ because each method rejects illegal or duplicate children.</p></details>
 </div></div>
-<section id="teams"><h2>Which teams finished highest?</h2>
+<section id="space"><h2>How many possible trios have we tried?</h2>
+<p>A trio counts once for its three species. Swapping the lead, changing a move or retraining a Pokémon keeps the same trio.</p>
+<table><thead><tr><th>Trial</th><th>Pool</th><th>Trios seen</th><th>Possible</th><th>Seen</th></tr></thead><tbody id="coverage"></tbody></table>
+<p id="union"></p>
+<details><summary>Why divide by six?</summary>
+<p>There are 209 choices for the lead, 208 for the second Pokémon and 207 for the third. That gives 8,998,704 ordered lineups. Each set of three occurs in six orders, so divide by six to get 1,499,784 distinct trios. These counts come before joint resource checks.</p>
+<p>P75 used only the 108 species in an earlier sample. P76 and P77 use the whole recorded solo Emerald save. The last row counts every trio once across all three trials. These percentages say nothing about the fraction of moves, items or stat combinations sampled.</p></details></section>
+<section id="adapt"><p class="eyebrow">P77 · NEW OPPONENT LISTS</p><h2>Should a team inherit how it mutates?</h2>
+<p>One setting changes how often a child replaces a species. Another controls how many EVs it moves between stats. We tested three ways to set those preferences. All three use mating.</p>
+<table><thead><tr><th>Settings</th><th>Trios seen</th><th>Mean wins</th></tr></thead><tbody id="strategy"></tbody></table>
+<p id="benefit"></p>
+<details><summary>What changed in the three methods?</summary>
+<p>Fixed keeps the initial settings. Redrawn varies those defaults independently for each child. Inherited starts halfway between its parents on a logarithmic scale, then varies the result. Before legality checks, the initial settings give species replacement a one-in-three chance. A training edit aims to move 16 EVs.</p>
+<p>Each of 28 runs starts all methods with the same 16 teams. Every generation keeps two and adds 14 new children. We compare the finalists after six generations on 24 fresh opponent lists. The interval resamples runs and lists. These lists differ from the mating trial above.</p>
+<p id="redraw"></p>
+<table><thead><tr><th>Edit</th><th>Fixed</th><th>Redrawn</th><th>Inherited</th></tr></thead><tbody id="edits"></tbody></table>
+<p>Counts show accepted edits among 1,960 new children per method. Rejected proposals can change the proportions.</p>
+</details></section>
+<section id="teams"><p class="eyebrow">P76 · MATING TRIAL</p><h2>Which teams finished highest?</h2>
 <p>We retested each run’s generation winners on six fresh lists and chose one finalist per method. Below are the 56 choices ranked by their mean on the final 24 lists. Tap one to follow its parents.</p>
 <label for="filter">Show</label><select id="filter"><option value="">All 56 finalists</option><option value="mate">Mating</option><option value="clone">One parent</option></select>
 <div id="ranking"></div></section>
@@ -84,6 +102,17 @@ $('gap').textContent='Mating minus one parent averaged '+signed(g.mean)+' wins p
 $('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
 $('exploration').textContent='Across all 28 runs, mating tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct trios. The one-parent method tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
 $('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';
+const coverage=d.coverage,trial=d.adaptive;
+$('coverage').innerHTML=[['P75','screen'],['P76','mating'],['P77','adaptive'],['All','total']].map(([label,key])=>{
+ const v=coverage[key];return '<tr><th>'+label+'</th><td>'+v.species+'</td><td>'+v.seen.toLocaleString()+'</td><td>'+v.possible.toLocaleString()+'</td><td>'+num(v.percent)+'%</td></tr>'
+}).join('');
+$('union').textContent='P75 and P76 shared '+coverage.shared+' trios. P77 added '+(coverage.total.seen-coverage.combined.seen).toLocaleString()+' previously unseen trios.';
+const modes=['fixed','redraw','inherit'];
+$('strategy').innerHTML=modes.map((k,i)=>'<tr><th>'+['Fixed','Redrawn','Inherited'][i]+'</th><td>'+trial.coverage[k].unordered_species_trios.toLocaleString()+'</td><td>'+num(trial.means[k])+'</td></tr>').join('');
+function difference(label,c){return label+' averaged '+signed(c.mean)+' wins per attempt (95% interval '+c.interval.map(signed).join(' to ')+').'}
+$('benefit').textContent=difference('Inherited minus fixed',trial.primary)+(trial.primary.advance?' This cleared our decision threshold.':' We did not establish a gain large enough to switch to inherited settings.');
+$('redraw').textContent=difference('Inherited minus redrawn',trial.inherit_minus_redraw);
+$('edits').innerHTML=trial.kinds.map((k,i)=>'<tr><th>'+['Species','Lead','Move','Item','EVs','Specimen'][i]+'</th>'+modes.map(m=>'<td>'+(trial.edits[m][k]||0)+'</td>').join('')+'</tr>').join('');
 let current=0;
 function list(){
  $('ranking').innerHTML=f.map((r,i)=>$('filter').value&&r.arm!==$('filter').value?'':'<button class="entry" data-rank="'+i+'" aria-pressed="'+(i===current)+'"><strong>'+num(r.mean)+' wins</strong>#'+(i+1)+' · '+arm(r.arm)+icons(r.team)+'<small>Run '+(r.seed+1)+' · '+r.test.filter(n=>n>=35).length+' of 24 reached 35 wins</small></button>').join('');

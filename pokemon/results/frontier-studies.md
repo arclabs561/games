@@ -16,6 +16,10 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P77](p77.md) compares inherited, redrawn and fixed mutation settings.
+The three latest samples together cover 33,624 unordered species trios
+out of 1,499,784. Open mating.html#space for the counting rule.
+
 [P75](p75.md) screened 20,000 distinct species trios and checked 13
 setups for each finalist. Open finalists.html to inspect the scores.
 [P76](p76.md) compares two-parent mating with mutating one parent

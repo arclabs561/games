@@ -42,6 +42,7 @@ from pokemon import (
     tower_report,
     tower_results,
     tower_story,
+    trio_space,
     width_report,
 )
 from pokemon.overnight import Box, revision
@@ -169,16 +170,25 @@ def confirmation_opponents(root):
 
 def portable_studies(root):
     finalists = load(RESULTS / "p75.json")
+    mating = load(RESULTS / "p76.json")
+    adaptive = load(RESULTS / "p77.json")
+    coverage = trio_space.coverage(finalists, mating, load(RESULTS / "width.json"), adaptive)
     return {
         "challengers": dict(
             load(RESULTS / "p49.json"),
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
-        "mating": dict(load(RESULTS / "p76.json"), banner=picture(HERE / "tower-reference.png")),
+        "mating": dict(
+            mating,
+            coverage=coverage,
+            adaptive=adaptive,
+            banner=picture(HERE / "tower-reference.png"),
+        ),
         "finalists": dict(
             finalists,
             curve=edit_budget.curve(finalists),
+            coverage=coverage["screen"],
             banner=picture(HERE / "tower-reference.png"),
         ),
         "layers": dict(load(RESULTS / "p74.json"), banner=picture(HERE / "tower-reference.png")),

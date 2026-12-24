@@ -42,9 +42,13 @@ def contributions(child, candidates):
     return sorted(sources)
 
 
-def validate(row):
+def validate(row, *, width=64, keep=4):
+    births = width - keep
     builds = row["candidates"]
-    verify(len(builds) == len({identity(b["team"]) for b in builds}) == 364, "Build budget")
+    verify(
+        len(builds) == len({identity(b["team"]) for b in builds}) == width + 5 * births,
+        "Build budget",
+    )
     for b in builds:
         verify_team(b["team"], b["stats"])
         verify(b["program"] is None, "Player changed")
@@ -52,13 +56,13 @@ def validate(row):
     verify(len(rounds) == 6, "Round count")
     for g, p in enumerate(rounds):
         ids = (
-            list(range(64))
+            list(range(width))
             if not g
             else [
                 *sorted(
                     rounds[g - 1]["ids"], key=lambda i: (-sum(rounds[g - 1]["scores"][str(i)]), i)
-                )[:4],
-                *range(64 + 60 * (g - 1), 64 + 60 * g),
+                )[:keep],
+                *range(width + births * (g - 1), width + births * g),
             ]
         )
         verify(p["ids"] == ids and set(p["scores"]) == set(map(str, ids)), "Entrants")
@@ -70,7 +74,7 @@ def validate(row):
         if not g:
             continue
         previous = rounds[g - 1]
-        for j in ids[4:]:
+        for j in ids[keep:]:
             b = builds[j]
             draw = b["draws"]
             verify(
@@ -83,7 +87,7 @@ def validate(row):
             chosen = [min(d, key=lambda i: (-sum(previous["scores"][str(i)]), i)) for d in draw]
             verify(chosen[0] not in draw[1], "Repeated parent")
             verify(
-                b["parents"] == (chosen if row["arm"] == "mate" else chosen[:1]), "Parent winners"
+                b["parents"] == (chosen[:1] if row["arm"] == "clone" else chosen), "Parent winners"
             )
     selected = row["selection"]
     ids = sorted({p["winner"] for p in rounds})
@@ -100,10 +104,10 @@ def validate(row):
     lengths(row["test"], 24)
 
 
-def contrast(matrix):
+def contrast(matrix, *, seed=76):
     a = np.asarray(matrix, dtype=float)
     verify(a.shape == (28, 24), "Paired matrix")
-    rng = np.random.default_rng(76)
+    rng = np.random.default_rng(seed)
     rows = rng.integers(0, 28, (10000, 28))
     cols = rng.integers(0, 24, (10000, 24))
     boot = a[rows[:, :, None], cols[:, None, :]].mean(axis=(1, 2))
