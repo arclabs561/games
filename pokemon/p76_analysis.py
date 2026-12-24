@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.overnight import atomic
+from pokemon.overnight import atomic, dump
 from pokemon.p53_report import read
 from pokemon.p69_analysis import identity, lengths, verify_team
 from pokemon.p69_builds import BLOCKS
@@ -116,6 +116,83 @@ def contrast(matrix):
     )
 
 
+def account(groups, counts):
+    """Rebuild exact evaluation keys within each paired run and panel."""
+    for stage in [*(f"round-{i}" for i in range(6)), "select", "test"]:
+        starts = games = requested = 0
+        for pair in groups:
+            cache = {}
+            for row in pair:
+                if stage == "test":
+                    records = [(row["selection"]["winner"], row["test"])]
+                else:
+                    panel = row["selection"] if stage == "select" else row["rounds"][int(stage[-1])]
+                    records = [(i, panel["scores"][str(i)]) for i in panel["ids"]]
+                for i, values in records:
+                    b = row["candidates"][i]
+                    key = dump([b["team"], b["program"]])
+                    requested += len(values)
+                    if key in cache:
+                        verify(cache[key] == values, "Shared build outcomes")
+                        continue
+                    cache[key] = values
+                    starts += len(values)
+                    games += sum(min(70, v + 1) for v in values)
+        c = counts[stage]
+        verify(
+            c["requested"] == requested
+            and c["starts"] == starts
+            and c["games"] == games
+            and 0 <= c["caps"] <= starts,
+            "Stage budget",
+        )
+
+
+def lineage(row):
+    builds = row["candidates"]
+    pending = [row["selection"]["winner"]]
+    tree = {}
+    while pending:
+        i = pending.pop()
+        if str(i) in tree:
+            continue
+        b = builds[i]
+        tree[str(i)] = dict(
+            generation=1 if i < 64 else 2 + (i - 64) // 60,
+            names=[m["species"] for m in b["team"]],
+            parents=b["parents"],
+            op=b["op"],
+            slot=b["slot"],
+            sources=contributions(b, builds),
+            team=b["team"],
+            inherited=b.get("inherited"),
+            order=b.get("order"),
+            second_slots=b.get("second_slots"),
+        )
+        pending.extend(b["parents"])
+    return tree
+
+
+def progress(rows):
+    """Measure diversity inside a population before averaging independent runs."""
+    result = {}
+    for arm in ("mate", "clone"):
+        result[arm] = []
+        for i in range(6):
+            points = []
+            for r in rows:
+                if r["arm"] != arm:
+                    continue
+                panel = r["rounds"][i]
+                teams = [r["candidates"][j]["team"] for j in panel["ids"]]
+                trios = {tuple(sorted(m["species"] for m in team)) for team in teams}
+                species = {m["species"] for team in teams for m in team}
+                points.append([len(trios), len(species), np.mean(list(panel["scores"].values()))])
+            trios, species, wins = np.mean(points, axis=0).tolist()
+            result[arm].append(dict(trios=trios, species=species, wins=wins))
+    return result
+
+
 def report(folder):
     raw = read(folder / "raw.json")
     groups = raw["rows"]
@@ -149,6 +226,9 @@ def report(folder):
         0 <= totals["caps"] <= totals["starts"] <= requested and totals["games"] <= 3245760,
         "Actual budget",
     )
+    account(groups, raw["counts"])
+    for k, v in totals.items():
+        verify(sum(c[k] for c in raw["counts"].values()) == v, "Run budget")
     finalists = []
     for r in rows:
         j = r["selection"]["winner"]
@@ -162,6 +242,7 @@ def report(folder):
                 test=r["test"],
                 mean=float(np.mean(r["test"])),
                 id=j,
+                lineage=lineage(r),
             )
         )
     finalists.sort(key=lambda r: -r["mean"])
@@ -170,6 +251,7 @@ def report(folder):
     inherited = [contributions(b, r["candidates"]) for r in mate for b in r["candidates"][64:]]
     summary = dict(
         primary=contrast(matrix),
+        progress=progress(rows),
         diversity=summarize(rows),
         pooled=summarize([dict(r, arm="all") for r in rows])["all"],
         inheritance=dict(

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Does mating improve Tower teams?</title>
+<style>
+
+
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133943;--muted:#48636a;--line:#a8bcb5;--green:#08775f;--blue:#286da0;--middle:#8b691c;--wash:#e6efe8}
+@media(prefers-color-scheme:dark){:root{--paper:#10282a;--ink:#fffbea;--muted:#c0d4cd;--line:#557876;--green:#66dcb4;--blue:#8fc5fa;--middle:#e5c674;--wash:#203c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui}main,nav{max-width:900px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:#fff2b8}a{color:var(--green)}h1,h2{line-height:1.1;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}p{margin:.8rem 0}small,.eyebrow{color:var(--muted)}.eyebrow{font:700 .85rem ui-monospace,monospace}section{margin:1.8rem 0;border-top:2px solid var(--line);padding-top:1rem}label{display:block;font-weight:700;margin:.7rem 0 .3rem}select,button{min-height:44px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.5rem;max-width:100%}select{width:100%}.callout{border-left:5px solid #e7b63a;padding:.7rem 1rem;background:var(--wash)}.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-weight:700}.legend span:before{content:'●';margin-right:.35rem}.low{color:var(--blue)}.middle{color:var(--middle)}.high{color:var(--green)}figure{margin:1rem 0}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px system-ui}.axis{stroke:var(--line)}.point{cursor:pointer;stroke:var(--paper);stroke-width:1;opacity:.75}.point:focus,.point.selected{outline:none;stroke:var(--ink);stroke-width:3;opacity:1}figcaption{font-size:.94rem;color:var(--muted)}.cards{display:grid;gap:1rem}.card{border:2px solid #315a60;border-radius:8px;overflow:hidden}.cap{background:#153841;color:#fffbea;padding:.5rem .7rem}.cap b{color:#ffe488}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);color:#133943;text-align:center}.party img{display:block;width:88px;max-width:100%;height:88px;object-fit:contain;margin:auto;image-rendering:pixelated}.party strong{display:block;background:#f7f2d9;font-size:.85rem;padding:.4rem .1rem;overflow-wrap:anywhere}.body{padding:.7rem}.body p{margin:.3rem 0}.card details{margin-top:.6rem}summary{cursor:pointer;font-weight:700;color:var(--green)}.build{border-top:1px solid var(--line);padding:.6rem 0;font-size:.91rem;overflow-wrap:anywhere}.build dl{display:grid;grid-template-columns:4.3rem 1fr;margin:.3rem 0;gap:.2rem}.build dt{font-weight:700}.build dd{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:.86rem}.metrics strong{display:block;font-size:1.2rem}.model{border-top:1px solid var(--line);padding:.7rem 0}.model h3{margin:.2rem 0}#selection:empty{display:none}footer{border-top:2px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards .party img{height:70px;width:70px}}
+header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}header nav{padding-top:76px;background:linear-gradient(transparent,#072452dd)}header nav a{color:white}body{background-image:linear-gradient(#679c9a0a 1px,transparent 1px),linear-gradient(90deg,#679c9a0a 1px,transparent 1px);background-size:19px 19px}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}.tiers b{font-size:1.25rem;display:block}.tiers div{padding:.5rem .1rem;border-top:4px solid currentColor;font-size:.9rem}.tiers small{display:block;color:var(--ink)}.plotnote{font-size:.92rem}#plot text{font-size:15px}#examples .body{overflow-wrap:anywhere}
+
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text-align:right;padding:4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+#ranking{display:grid;gap:6px}.entry{display:block;width:100%;padding:6px;text-align:left;border-radius:2px;font-size:14px}
+.entry strong{float:right}.entry small{display:block}.entry[aria-pressed=true]{border:2px solid var(--green)}
+.sprites{display:flex;gap:6px;margin:4px 0}.sprites span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:center;font-size:13px}.sprites img{display:block;width:52px;height:52px;max-width:100%;margin:auto;object-fit:contain;image-rendering:pixelated}
+#history{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#history button{width:100%;height:100%;text-align:left;padding:6px;font-size:14px;overflow-wrap:anywhere}
+#history button:only-child{grid-column:1/-1}
+#history .sprites{gap:2px}#history .sprites span{font-size:0}#history img{height:40px}
+#node{border-top:2px solid var(--green);padding-top:6px}
+#node h3{font-size:16px;margin:.2rem 0}.roster{display:grid;gap:12px}
+#node .member{padding-block:6px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#node small{display:block}.fit{max-width:36em}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.track{display:block;background:var(--wash);height:8px;margin-top:4px}.track i{display:block;height:8px;background:var(--green)}
+.clone .track i{background:var(--blue)}
+.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chart b{font-size:22px;display:block}.chart span{font-size:14px}
+#family:focus{outline:none}
+@media(min-width:700px){#ranking,.intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro{gap:28px}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header><nav><a href="finalists.html">← 20,000 trios</a><a href="#teams">Teams</a><a href="#family">Parents</a></nav></header>
+<main>
+<p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
+<h1>Does mating help?</h1>
+<div class="intro"><div>
+<p>Start with 64 teams. In one population each child mixes two parents, then changes one thing. In the other it changes just one parent. Both start with identical teams and use the same battle player.</p>
+<h2>Average wins before losing</h2>
+<p>28 paired runs · 24 fresh attempts per finalist</p>
+<div class="chart" id="result"></div>
+<div class="scale"><span>0 wins</span><span id="max"></span></div>
+<p id="gap"></p>
+<details><summary>How do the teams earn a score?</summary>
+<p>Each attempt starts with a full party. A win heals everyone. The first loss, draw or timeout ends the attempt. Beat eight opponents and lose to the ninth, and the score is eight. We stop at 70 wins.</p>
+<p>Every finalist faced the same 24 lists of trainers. To estimate uncertainty, we resampled the 28 paired runs and the 24 shared lists separately 10,000 times. The interval concerns the average advantage of mating. Individual ranks are noisier.</p></details>
+</div><div>
+<h2>How much variety survived?</h2>
+<p>Mean number of different three-species combinations in each population of 64. Changing the lead, moves or stats leaves that count unchanged.</p>
+<table><thead><tr><th>Generation</th><th>Mating</th><th>One parent</th></tr></thead><tbody id="progress"></tbody></table>
+<p id="exploration"></p>
+<details><summary>How do parents pass on their traits?</summary>
+<p>Draw three teams and select the highest average on two new opponent lists. Repeat without the first winner to choose a second. When both parents have the same species, the child can inherit its specimen, moves, training and item separately. Different species travel as whole Pokémon. One edit follows.</p>
+<p>We change a species, the lead, one move, an item, training or an entire specimen. We reject invalid teams and repeated setups. At each update four winners stay and 60 new children replace the other teams. We rescore all 64 together. Six generations produce 364 distinct team setups per run and method.</p>
+<p id="effective"></p>
+<p>One-parent children follow the same code with the first parent in both positions. The accepted edits can differ because each method rejects illegal or duplicate children.</p></details>
+</div></div>
+<section id="teams"><h2>Which teams finished highest?</h2>
+<p>We retested each run’s generation winners on six fresh lists and chose one finalist per method. Below are the 56 choices ranked by their mean on the final 24 lists. Tap one to follow its parents.</p>
+<label for="filter">Show</label><select id="filter"><option value="">All 56 finalists</option><option value="mate">Mating</option><option value="clone">One parent</option></select>
+<div id="ranking"></div></section>
+<section id="family" tabindex="-1"><h2 id="name"></h2><p id="performance"></p>
+<details><summary>All 24 attempts and the paired team</summary><p id="rival"></p>
+<table><thead><tr><th>List</th><th>This team</th><th>Paired team</th></tr></thead><tbody id="tests"></tbody></table></details>
+<h2>Where did this team come from?</h2>
+<p id="path"></p><div id="history"></div>
+<div id="node"></div><button id="back">Return to finalist</button>
+</section>
+<footer><p>These are simulations against reconstructed Emerald trainers, using the 209-species solo-save catalog. We omit record mixing and apprentices. The initial specimens do not have certified encounter histories. The separate 20,000-trio trial used other opponents, so its scores cannot be ranked against these.</p>
+<a href="mating.json">Download results and ancestry</a> · <a href="finalists.html">Compare 13 setups per trio</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,num=n=>n.toFixed(2),signed=n=>(n>0?'+':'')+num(n);
+const arm=a=>a==='mate'?'Mating':'One parent',name=t=>t.map(m=>m.species).join(' / ');
+const icons=t=>'<div class="sprites">'+t.map(m=>'<span><img alt="" src="'+esc(d.images[m.species])+'">'+esc(m.species)+'</span>').join('')+'</div>';
+const f=d.finalists,s=d.summary,g=s.primary,kinds=['mate','clone'];
+document.querySelector('header').style.backgroundImage='url('+d.banner+')';
+const means=kinds.map(a=>mean(f.filter(r=>r.arm===a).map(r=>r.mean))),limit=5*Math.ceil(Math.max(...means)/5);
+$('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
+$('max').textContent='Both bars run from zero to '+limit+' wins';
+$('gap').textContent='Mating minus one parent averaged '+signed(g.mean)+' wins per attempt. The 95% interval runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This cleared our one-win decision threshold.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
+$('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
+$('exploration').textContent='Across all 28 runs, mating tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct trios. The one-parent method tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
+$('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';
+let current=0;
+function list(){
+ $('ranking').innerHTML=f.map((r,i)=>$('filter').value&&r.arm!==$('filter').value?'':'<button class="entry" data-rank="'+i+'" aria-pressed="'+(i===current)+'"><strong>'+num(r.mean)+' wins</strong>#'+(i+1)+' · '+arm(r.arm)+icons(r.team)+'<small>Run '+(r.seed+1)+' · '+r.test.filter(n=>n>=35).length+' of 24 reached 35 wins</small></button>').join('');
+ for(const btn of $('ranking').children)btn.onclick=()=>{select(Number(btn.dataset.rank));$('family').focus();$('family').scrollIntoView()};
+}
+function node(id){
+ const row=f[current],tree=row.lineage,n=tree[id];
+ $('back').hidden=id===row.id;
+ $('path').textContent=n.parents.length?'Tap a parent to trace it further. The arrow points to the child. Parent labels show inheritance before the edit.':'This is a starting team, drawn before any mating.';
+ $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Parent '+(j+1)+' · B'+(p+1)+icons(tree[p].team)+esc(tree[p].names.join(' / '))+'</button>').join('');
+ for(const b of $('history').children)b.onclick=()=>{node(Number(b.dataset.id));$('path').scrollIntoView()};
+ const keys=['hp','atk','def','spa','spd','spe'];
+ const fields=['specimen','moves','item','training'];
+ $('node').innerHTML='<h3>'+(n.parents.length?'↓ ':'')+'B'+(id+1)+' · Generation '+n.generation+' · '+esc(n.op)+'</h3>'+icons(n.team)+'<div class="roster">'+n.team.map((m,j)=>{
+ const slot=n.order?n.order[j]:j;
+ let source='';
+ if(n.parents.length===2){
+ const a=tree[n.parents[0]].team[slot],b=tree[n.parents[1]].team[n.second_slots[slot]];
+ source=n.op==='species'&&slot===n.slot?'New species':a.species!==b.species?'From parent '+(1+n.inherited[slot][0]):fields.map((k,t)=>k+' from parent '+(1+n.inherited[slot][t])).join(' · ');
+ }
+ const edit=n.slot===slot?(source?' · ':'')+esc(n.op)+' edit':'';
+ return '<div class="member"><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.ability)+'<br>'+esc(m.item||'No item')+'<p>'+m.moves.map(esc).join(' / ')+'</p><small>'+source+edit+'</small><details><summary>'+(id===row.id?'Stats, IVs and EVs':'IVs and EVs')+'</summary><small>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</small>'+[...(id===row.id?[row.stats[j]]:[]),m.ivs,m.evs].map((v,k)=>'<p>'+['Stats','IVs','EVs'][k+(id===row.id?0:1)]+' · '+keys.map(x=>v[x]).join(' / ')+'</p>').join('')+'<p>'+esc(m.gender)+' · Friendship '+m.happiness+'</p></details></div>'}).join('')+'</div>';
+}
+function select(i){
+ current=i;const r=f[i],other=f.find(x=>x.seed===r.seed&&x.arm!==r.arm);
+ $('name').textContent='#'+(i+1)+' · '+name(r.team);
+ $('performance').textContent=arm(r.arm)+' · run '+(r.seed+1)+' · '+num(r.mean)+' wins on average. The first Pokémon leads.';
+ $('rival').textContent=arm(other.arm)+' · '+name(other.team)+' averaged '+num(other.mean)+' wins.';
+ $('tests').innerHTML=r.test.map((v,k)=>'<tr><td>'+(k+1)+'</td><td>'+v+'</td><td>'+other.test[k]+'</td></tr>').join('');
+ for(const b of $('ranking').children)b.setAttribute('aria-pressed',Number(b.dataset.rank)===i);
+ node(r.id)
+}
+$('filter').onchange=()=>{list();select(Number($('ranking').firstChild.dataset.rank))};$('back').onclick=()=>node(f[current].id);list();select(0);
+</script></html>

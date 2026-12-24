@@ -16,6 +16,13 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P75](p75.md) screened 20,000 distinct species trios and checked 13
+setups for each finalist. Open finalists.html to inspect the scores.
+[P76](p76.md) compares two-parent mating with mutating one parent
+across the full solo catalog. Open mating.html to trace the finalists.
+The [evolution research notes](evolution-research.md) distinguish
+inherited mutation settings from sensitivity to individual edits.
+
 [P74](p74.md) opens the species and player choices. Changing species
 and order improved 26 of 32 runs over editing builds alone. Swapping
 the players left most of the difference between selected teams intact.

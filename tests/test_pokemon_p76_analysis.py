@@ -65,3 +65,26 @@ def test_species_replacement_cannot_count_as_donor():
         slot=0,
     )
     assert contributions(child, parents) == [0]
+
+
+def test_shared_evaluations_are_counted_once_per_seed_and_panel():
+    import pytest
+
+    from pokemon.p76_analysis import account
+
+    panel = {"ids": [0], "scores": {"0": [1, 2]}}
+    row = dict(
+        rounds=[panel] * 6,
+        candidates=[dict(team=["X"], program=None)],
+        selection=dict(panel, winner=0),
+        test=[1, 2],
+    )
+    rows = [[row, deepcopy(row)]]
+    counts = {
+        key: dict(games=5, starts=2, requested=4, caps=0)
+        for key in [*(f"round-{j}" for j in range(6)), "select", "test"]
+    }
+    account(rows, counts)
+    rows[0][1]["test"] = [2, 1]
+    with pytest.raises(ValueError, match="Shared build outcomes"):
+        account(rows, counts)

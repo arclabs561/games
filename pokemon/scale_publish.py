@@ -13,6 +13,7 @@ import matplotlib.style
 
 from pokemon import (
     dome_figures,
+    edit_budget,
     frontier_examples,
     gallery_login,
     move_gallery,
@@ -167,13 +168,19 @@ def confirmation_opponents(root):
 
 
 def portable_studies(root):
+    finalists = load(RESULTS / "p75.json")
     return {
         "challengers": dict(
             load(RESULTS / "p49.json"),
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
-        "finalists": dict(load(RESULTS / "p75.json"), banner=picture(HERE / "tower-reference.png")),
+        "mating": dict(load(RESULTS / "p76.json"), banner=picture(HERE / "tower-reference.png")),
+        "finalists": dict(
+            finalists,
+            curve=edit_budget.curve(finalists),
+            banner=picture(HERE / "tower-reference.png"),
+        ),
         "layers": dict(load(RESULTS / "p74.json"), banner=picture(HERE / "tower-reference.png")),
         "refinement": dict(
             player=load(RESULTS / "p70.json"),
@@ -221,7 +228,7 @@ def render_studies(out, studies, images):
             allow_nan=False,
         ).replace("<", r"\u003c")
         template = (HERE / (name + ".html")).read_text()
-        if name in {"builds", "landscape", "refinement", "layers", "finalists"}:
+        if name in {"builds", "landscape", "refinement", "layers", "finalists", "mating"}:
             css = (HERE / "gallery_density.css").read_text()
             template = template.replace("</style>", css + "</style>", 1)
         token = "__P24__" if name == "challenge" else "__DATA__"

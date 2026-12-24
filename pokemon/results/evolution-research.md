@@ -151,3 +151,85 @@ fixtures with the pinned engine. P75 and P76 did not use this
 operator. To test it fairly, compare against the same local transfers
 and species neighborhoods with inheritance noise disabled. Keep
 parent choice, opponents, budget and final evaluation fixed.
+
+## What can a descendant learn after it inherits a team?
+
+The evolutionary optimization handoff suggests separating a mutable
+recipe from the team that ultimately fights. [Hinton and Nowlan](https://www.complex-systems.com/abstracts/v01_i03_a06/)
+showed how lifetime learning could guide selection in a deliberately
+sparse toy problem. In the supplied example, if no bit is fixed wrong
+and k bits are plastic, one uniform guess succeeds with probability
+2⁻ᵏ. With T independent guesses the chance of at least one success is
+1 − (1 − 2⁻ᵏ)ᵀ. A fixed wrong bit makes success impossible. This
+explains why partial progress can affect fitness before every bit is
+fixed. Tower teams have many viable solutions and noisy observations.
+We should not assume the same effect.
+
+We can test one prerequisite using the [P75 edit curve](../edit_budget.py).
+Let S be a subset of the 12 edits offered to one trio. Always include
+the original. Choose the highest mean on the first eight lists, breaking
+ties by earlier build number. Measure its change from the original on
+the final 24 lists. Average that change over every subset of a given
+size and then over the 27 finalists. This isolates the choice budget
+within the recorded alternatives. It uses no new battles.
+
+| Edits offered | Selection gain | Final gain | Paired 95% interval on final gain |
+|---:|---:|---:|---:|
+| 1 | +0.33 | −0.06 | −0.14 to +0.03 |
+| 3 | +0.79 | −0.09 | −0.25 to +0.09 |
+| 6 | +1.25 | −0.06 | −0.31 to +0.20 |
+| 12 | +1.85 | −0.03 | −0.41 to +0.33 |
+
+All 110,592 subset decisions reuse just 24 common final lists. Those
+lists are the units we resample. The choices are dependent. This
+retrospective check measures adaptation within a fixed menu. It cannot
+demonstrate genetic assimilation or predict the benefit of a new menu.
+
+A direct inheritance test would give every parent the same allowance
+for local edits. In a Baldwinian arm the adapted team earns the score,
+while descendants receive the unedited recipe. In a Lamarckian arm the
+edits also pass to descendants. See [Liu and Iba](https://doi.org/10.20965/jaciii.2011.p1300).
+Evaluate descendants twice on fresh lists, before and after their own
+adaptation. Give both arms identical total training effort. An advantage
+only after adaptation suggests that the inherited recipe benefits
+from coaching. A gain before adaptation is a different finding.
+
+A third possibility comes from [Reynolds and Sverdlik](https://doi.org/10.1109/ICEC.1994.349983).
+Keep an archive of transferable lessons outside any one lineage.
+For example, a team can offer a move replacement to unrelated teams
+with the same species. Credit it only after recipients improve against
+matched opponents. Compare copying successful edits with copying the
+most frequent edit and with a randomly chosen valid edit. Keep the
+recipient test separate from donor selection. That distinguishes useful
+transfer from the popularity of a trait carried by many winning teams.
+
+## What learns when the player is a JavaScript file?
+
+In P75 and P76, [our JavaScript player](../emerald_player.js) chooses
+moves and switches using fixed rules. [The worker](../emerald_worker.js)
+asks each side to choose and gives both commands to Pokémon Showdown.
+Python changes the teams and scores the resulting streaks.
+
+In [P58](p58.md), the network also acted in JavaScript. The function
+`logits` in [universal_worker.js](../universal_worker.js) joins a state
+to each available action’s features. It scores that vector with
+`v · tanh(Wx + b)`. The three arrays came from Python. During training
+the player samples an action using softmax. During testing it picks
+the highest score. In three-on-three singles it can consider up to
+four moves and two switches. The [encoder](../universal_obs.js)
+omits voluntary switches under uncertain trapping. This can exclude
+a switch that would have succeeded. Each decision sends one command.
+
+[The Python trainer](../universal_net.py) runs REINFORCE with Adam.
+It multiplies the gradient of each chosen action’s log probability
+by the game reward minus an exponential moving average. It adds these
+terms within a game and averages over games. Each of five networks
+played 64 batches of 64 games, half against a script and half against
+a frozen snapshot refreshed every eight batches. In this generated
+level-100 benchmark, the learned policy still trailed the script.
+
+[P60](p60.md) used [scikit-learn](../p60.py) for a different job.
+Five MLPRegressor fits used 6,234 chosen decisions from the same
+512 battles to predict final return. The predictions adjusted a
+frozen policy’s action scores. We have no observed return for the
+other choices at those same turns. This limits causal interpretation.
