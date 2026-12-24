@@ -21,6 +21,7 @@ Public Library hosts the scan. Redistribution terms are unknown.
 Can you [unlock eight flags with one card](docs/questions.md)?
 How much does [one more instruction](docs/short.md) buy a player?
 How many [missing cards](docs/attention.md) do you have to remember?
+What is [one counterexample](docs/witness.md) worth?
 
 ## Run a TypeScript player
 

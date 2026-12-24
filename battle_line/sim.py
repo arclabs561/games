@@ -9,6 +9,10 @@ from .strategy import probabilistic, tactical
 
 
 def policy(name: str, seed: int, budget: int, weights: tuple[float, ...]) -> Policy:
+    if name == "witness":
+        from .witness import witness
+
+        return witness
     if name == "sweep":
         from .sweep import sweep
 
@@ -67,6 +71,7 @@ def main() -> None:
             "--" + name,
             choices=(
                 "sweep",
+                "witness",
                 "short",
                 "greedy",
                 "random",

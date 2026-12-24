@@ -9,6 +9,7 @@ const names: readonly PolicyName[] = [
   "greedy",
   "short",
   "sweep",
+  "witness",
   "tactical",
   "probabilistic",
   "search",

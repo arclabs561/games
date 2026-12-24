@@ -76,6 +76,7 @@ export type PolicyName =
   | "greedy"
   | "short"
   | "sweep"
+  | "witness"
   | "random"
   | "tactical"
   | "probabilistic"
