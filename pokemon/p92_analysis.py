@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.p92 import ARMS, LISTS
+from pokemon.p92 import ARMS, LISTS, SKIP
 
 DRAWS = 10_000
 
@@ -15,7 +15,12 @@ DRAWS = 10_000
 def lengths(raw):
     out = np.full((len(ARMS), 2, LISTS), np.nan)
     for r in raw["rows"]:
-        out[ARMS.index(r["arm"]), r["team"], r["list"]] = r["length"]
+        key = (ARMS.index(r["arm"]), r["team"], r["list"])
+        if not 0 <= key[1] < 2 or not 0 <= key[2] < LISTS or not 0 <= r["length"] <= 70:
+            raise ValueError("Invalid team, trainer list or streak")
+        if not np.isnan(out[key]):
+            raise ValueError("Repeated streak")
+        out[key] = r["length"]
     if np.isnan(out).any():
         raise ValueError("Missing streak")
     return out
@@ -39,9 +44,11 @@ def report(raw):
     usual, public, revealed = x
     changes = {a: [c for r in raw["rows"] if r["arm"] == a for c in r["changes"]] for a in ARMS}
     planned = {
-        a: sum(max(0, min(r["length"] + 1, 70) - 14) for r in raw["rows"] if r["arm"] == a)
+        a: sum(max(0, min(r["length"] + 1, 70) - SKIP) for r in raw["rows"] if r["arm"] == a)
         for a in ARMS
     }
+    if not all(planned.values()):
+        raise ValueError("No battles reached the planning stage")
     return dict(
         revision=raw["revision"],
         seconds=raw["seconds"],
@@ -50,7 +57,8 @@ def report(raw):
         gold={a: int((v >= 70).sum()) for a, v in zip(ARMS, x, strict=True)},
         # Later loss per battle, counting only battles where the arms can differ.
         loss={
-            a: round(float((v < 70).sum() / planned[a]), 4) for a, v in zip(ARMS, x, strict=True)
+            a: round(float(((v >= SKIP) & (v < 70)).sum() / planned[a]), 4)
+            for a, v in zip(ARMS, x, strict=True)
         },
         public_minus_usual=gap(public, usual),
         revealed_minus_public=gap(revealed, public),

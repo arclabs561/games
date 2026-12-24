@@ -88,3 +88,13 @@ def test_a_missing_streak_is_an_error():
     raw["rows"].pop()
     with pytest.raises(ValueError, match="Missing"):
         report(raw)
+
+
+def test_late_losses_exclude_streaks_ending_before_planning():
+    raw = records(0)
+    for r in raw["rows"]:
+        r["length"] = {0: SKIP - 1, 1: SKIP}.get(r["list"], 70)
+    assert report(raw)["loss"]["usual"] == round(1 / (1 + (LISTS - 2) * (70 - SKIP)), 4)
+    raw["rows"].append(raw["rows"][0])
+    with pytest.raises(ValueError, match="Repeated"):
+        report(raw)
