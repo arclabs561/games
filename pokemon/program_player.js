@@ -29,10 +29,10 @@ function tactics(side, move) {
     leechseed:Number(move.id==='leechseed' && !foe.volatiles.leechseed && !foe.volatiles.substitute && !foe.species.types.includes('Grass')),
   };
 }
-function choose(side, program) {
+function choose(side, program, options = {}) {
   const req = side.activeRequest;
   if (!program.length || !req?.active || req.wait || req.forceSwitch)
-    return player.choose(side);
+    return player.choose(side, options);
   const me = side.active[0], foe = side.foe.active[0], battle = side.battle;
   const hp = battle.emeraldBar ? 100 * require("./policy_v2").visibleHPFraction(foe) : Math.ceil(100 * foe.hp / foe.maxhp);
   const weather = battle.field.weather;
@@ -54,7 +54,7 @@ function choose(side, program) {
   const moves = req.active[0].moves.map((v,i)=>{
     if (v.disabled || v.pp === 0) return null;
     const m = battle.dex.moves.get(v.id);
-    const hit = player.damage(battle,me,foe,m);
+    const hit = player.damage(battle,me,foe,m,true,battle.field.weather,options);
     const acc = m.accuracy === true ? 100 : m.accuracy;
     return {i, scores:{
       ...tactics(side,m),
@@ -78,6 +78,6 @@ function choose(side, program) {
     }
     if (choice) return choice;
   }
-  return player.choose(side);
+  return player.choose(side, options);
 }
 module.exports={choose};

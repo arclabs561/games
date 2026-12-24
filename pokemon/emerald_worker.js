@@ -128,7 +128,7 @@ function play(game) {
       const select = [
         () => fork ? game.branch.choice : controller ? controller.choose(b.p1) :
         opening && !commands.length ? opening :
-          program ? require("./program_player").choose(b.p1, program) : player.choose(b.p1, {remember,dynamicMoves:game.dynamicMoves || game.buildAware,buildAware:game.buildAware}),
+          program ? require("./program_player").choose(b.p1, program, {remember,dynamicMoves:game.dynamicMoves || game.buildAware,buildAware:game.buildAware}) : player.choose(b.p1, {remember,dynamicMoves:game.dynamicMoves || game.buildAware,buildAware:game.buildAware}),
         () => tables ? script.choose(tables, b.p2, rng, {remember:frontier}) :
           (ladder ? require("./p20_ai") : opponent).choose(b.p2, rng, trainer),
       ];
@@ -186,7 +186,7 @@ function streak(request) {
   const played = [];
   for (const game of request.streak) {
     const controller = request.p64 ? require("./p64").controller(request.p64) : undefined;
-    const result = play({...game,team:request.team,frontier:true,remember:request.remember,buildAware:request.buildAware,controller});
+    const result = play({...game,team:request.team,frontier:true,remember:request.remember,buildAware:request.buildAware,program:request.program,controller});
     played.push(result);
     if (result.capped || result.winner !== "p1") break;
   }
@@ -207,10 +207,10 @@ function climb(request) {
   return played;
 }
 let schedules;
-function evaluateTeam(team,buildAware){
+function evaluateTeam(team,buildAware,program){
   let games=0,caps=0;
   const lengths=schedules.map(panel=>{
-    const path=streak({team,streak:panel,buildAware});
+    const path=streak({team,streak:panel,buildAware,program});
     games+=path.length;
     const last=path[path.length-1];
     caps+=Number(last.capped);
@@ -230,7 +230,14 @@ input.on("line", (line) => {
     return;
   }
   if(request.evaluateTeams){
-    console.log(JSON.stringify(request.evaluateTeams.map(team=>evaluateTeam(team,request.buildAware))));
+    if(request.programs !== undefined && (!Array.isArray(request.programs) ||
+      request.programs.length !== request.evaluateTeams.length ||
+      request.programs.some(p=>p !== null && (!Array.isArray(p) ||
+        p.some(rule=>!Array.isArray(rule)||rule.length!==2||rule.some(v=>typeof v!=="string"))))))
+      throw Error("Programs must match teams and contain condition/action pairs or null");
+    console.log(JSON.stringify(request.evaluateTeams.map((team,i)=>evaluateTeam(
+      team,request.buildAware,request.programs?.[i]
+    ))));
     return;
   }
   console.log(
