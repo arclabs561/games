@@ -8,8 +8,10 @@ const PLAYERS = {
   plan: () => require("./plan_player").choose,
   search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
   // The same look-ahead, but a trained critic judges the position after a few turns.
-  critic: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 24,
-    depth: q.depth || 4, judge: require("./critic").judge(require(process.env.CRITIC || "./critic.json"))}),
+  critic: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8,
+    depth: q.depth || 4, judge: require("./critic").judge(require("./critic.json"))}),
+  // The same few turns with the old score, to separate the critic from the shorter trial.
+  short: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8, depth: 4}),
   estimate: () => require("./generation_policy").choose,
   // Kakuna draws from its own probabilities, as its authors run it. "kakuna-top" takes the likeliest.
   kakuna: q => require("./outside_player").player({seed: q.aiSeed}),
