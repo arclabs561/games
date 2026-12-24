@@ -297,6 +297,11 @@ to see every sampled trio.
 On those 210 teams, raising every IV to 31 [added 2.65 wins](results/tower-review.md)
 per attempt. Looking up the opponent's possible sets showed no clear gain.
 
+To shortlist trios, [add up scores for their members](results/p90.md). That
+set won 6.41 more battles per attempt than one chosen by each trio's own
+streaks. The best teams still [lose one battle in four](results/p91.md) late
+in a run, and [planning the first turn](results/p92.md) showed no clear gain.
+
 ### Can a battle log tell us which player rule to change?
 
 Open `dist/evolution.html` for [program evolution](results/p61.md).
