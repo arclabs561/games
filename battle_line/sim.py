@@ -9,6 +9,10 @@ from .strategy import probabilistic, tactical
 
 
 def policy(name: str, seed: int, budget: int, weights: tuple[float, ...]) -> Policy:
+    if name == "sweep":
+        from .sweep import sweep
+
+        return sweep
     if name == "short":
         from .short import short
 
@@ -61,7 +65,16 @@ def main() -> None:
     for name, default in (("first", "tactical"), ("second", "greedy")):
         parser.add_argument(
             "--" + name,
-            choices=("short", "greedy", "random", "tactical", "probabilistic", "search", "learned"),
+            choices=(
+                "sweep",
+                "short",
+                "greedy",
+                "random",
+                "tactical",
+                "probabilistic",
+                "search",
+                "learned",
+            ),
             default=default,
         )
     args = parser.parse_args()

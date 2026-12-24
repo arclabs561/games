@@ -75,6 +75,7 @@ export interface View {
 export type PolicyName =
   | "greedy"
   | "short"
+  | "sweep"
   | "random"
   | "tactical"
   | "probabilistic"

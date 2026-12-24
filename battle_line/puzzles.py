@@ -96,7 +96,7 @@ def move(g: Game, m: Move, pile: str = "troop"):
         g.step(Move(pile))
 
 
-def standstill():
+def standstill(*, before_draw: bool = False):
     g = Game()
     low = [
         (c + str(n), 2 * i)
@@ -117,6 +117,10 @@ def standstill():
     for i, play in enumerate(low):
         move(g, Move(*play))
         if i < len(high):
+            if before_draw and i == 13:
+                g.step(Move(*high[i]))
+                g.step(Move("done"))
+                return g
             move(g, Move(*high[i]), "troop" if i < 6 else "tactic")
     return g
 

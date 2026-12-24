@@ -68,6 +68,7 @@ test("each built-in policy supplies a legal action", async () => {
       "random",
       "greedy",
       "short",
+      "sweep",
       "tactical",
       "probabilistic",
       "search",
