@@ -110,6 +110,12 @@ reach every candidate guarantees the optimum only in the limit. The paper says i
 is not a practical guide, and it gives no rate for a finite search or a noisy
 score like ours. We read through its section on convergence.
 
+## A critic of our own
+
+We trained a small network to judge unfinished Emerald battles and gave it to
+the look-ahead player. It forecast winners better than counting HP, but
+[the player won no more battles](p95.md).
+
 ## A published neural player
 
 [Metamon's Kakuna](https://github.com/UT-Austin-RPL/metamon) has 142.8 million

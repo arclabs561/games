@@ -45,6 +45,7 @@ to hold for expert play.
 These keep teams fixed and change the player, or cross the two.
 
 - P94 · [Does the best team stay best when a better player uses it?](p94.md)
+- P95 · [Does a trained judge of positions make a better player?](p95.md)
 - P55 · [Is a trio good because of the team, the player or the matchup?](p55.md)
 - P91 · [Where did the simulated Tower teams lose?](p91.md)
 - P92 · [Would a smarter first turn win longer streaks?](p92.md)
