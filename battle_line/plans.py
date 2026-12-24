@@ -3,15 +3,18 @@
 from dataclasses import asdict
 from itertools import combinations
 
+from .counters import counters, last_slot, pool
 from .game import Flag, Game, Move, View
 from .rules import LEADERS, VALUE, WILD, best
 from .strategy import forecast_play
 
 
-def plans(v: View, moves: tuple[Move, ...]):
+def plans(v: View, moves: tuple[Move, ...], *, replies: bool = False):
     root = Game.public_position(v)
     p = v.player
     troops = tuple(c for c in v.unseen() if c not in v.hand and c not in v.tops[0])
+    tactics_pool = pool(v, True) if replies else None
+    troop_pool = pool(v, False) if replies else None
     table = []
     ids: dict[Flag, int] = {}
 
@@ -39,15 +42,21 @@ def plans(v: View, moves: tuple[Move, ...]):
                 ours=ours, theirs=theirs, size=f.size, fog=f.fog, ceiling=ceiling, finishes=finishes
             )
         )
+        if troop_pool is not None:
+            table[-1]["last"] = last_slot(theirs, f.size, f.fog, troop_pool)
         return ids[f]
 
     options = []
     for m in moves:
         h, prediction = forecast_play(root, m)
         spent = 1 << v.hand.index(m.card) if m.card in v.hand else 0
+        extra = (
+            counters(h, prediction, tactics_pool) if tactics_pool is not None and v.advanced else {}
+        )
         options.append(
             dict(
                 **asdict(prediction),
+                **extra,
                 line=[identify(f) for f in h.flags],
                 spent=spent,
                 leader=h.leaders[p],

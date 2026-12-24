@@ -19,10 +19,10 @@ DESIGN = (
 )
 
 
-def batch(opponent: str, mode: str, start: int) -> list[str]:
+def batch(opponent: str, mode: str, start: int, script: str = "ts/pair.ts") -> list[str]:
     seeds = list(range(start, start + 4))
     out = subprocess.run(
-        ["node", "ts/pair.ts", opponent, mode, *map(str, seeds)],
+        ["node", script, opponent, mode, *map(str, seeds)],
         cwd=ROOT,
         env={**os.environ, "PYTHON": sys.executable},
         check=True,
@@ -39,11 +39,14 @@ def batch(opponent: str, mode: str, start: int) -> list[str]:
     return pairs
 
 
-def run(commit: str):
+def run(commit: str, design=DESIGN, script: str = "ts/pair.ts"):
     series = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for opponent, mode, start, count in DESIGN:
-            tasks = [pool.submit(batch, opponent, mode, i) for i in range(start, start + count, 4)]
+        for opponent, mode, start, count in design:
+            tasks = [
+                pool.submit(batch, opponent, mode, i, script)
+                for i in range(start, start + count, 4)
+            ]
             pairs = [pair for task in tasks for pair in task.result()]
             games = "".join(pairs)
             series.append(

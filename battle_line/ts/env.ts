@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type {
   Decision,
   Plans,
+  ReplyPlans,
   Observation,
   Options,
   PolicyName,
@@ -93,9 +94,16 @@ export class Environment implements MatchEnvironment {
     };
     check();
     let previews: Promise<readonly Preview[]> | undefined;
+    let replies: Promise<ReplyPlans> | undefined;
     let plans: Promise<Plans> | undefined;
     return Object.freeze({
       ...state,
+      replies: () => {
+        check();
+        if (!state.view.advanced || state.view.phase !== "play")
+          throw Error("Replies require advanced play");
+        return (replies ??= this.#request<ReplyPlans>({ op: "replies" }));
+      },
       plans: () => {
         check();
         if (state.view.phase !== "play")

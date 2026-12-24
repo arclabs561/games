@@ -1,5 +1,6 @@
 /** Replay both plugins to a decision. Report only the acting seat's perspective. */
 import { Environment } from "./env.ts";
+import { adjusted } from "./players/sentinel.ts";
 import { evaluate } from "./players/planner.ts";
 import type { Move } from "./types.ts";
 import { load, settings } from "./cli.ts";
@@ -26,7 +27,9 @@ try {
     const v = d.view;
     const actual = await players[v.player](d);
     if (v.turn === turn && v.phase === "play") {
-      const plans = await d.plans();
+      const analysis = v.advanced ? await d.replies() : undefined;
+      const plans = analysis ?? (await d.plans());
+      const adjustedScores = analysis ? adjusted(v, analysis) : undefined;
       const scores = evaluate(v, plans);
       const ranked = scores
         .map((score, i) => ({ score, i }))
@@ -34,6 +37,9 @@ try {
       const top = ranked.slice(0, 3);
       if (!top.some((x) => x.i === actual))
         top.push(ranked.find((x) => x.i === actual)!);
+      const pick = adjustedScores?.indexOf(Math.max(...adjustedScores));
+      if (pick !== undefined && !top.some((x) => x.i === pick))
+        top.push(ranked.find((x) => x.i === pick)!);
       console.log(`Turn ${turn}, P${v.player} · ${v.hand.join(" ")}`);
       console.table(
         v.flags.map((f, i) => ({
@@ -53,7 +59,19 @@ try {
             planner: i === ranked[0]!.i,
             claims: plan.claims.join(" "),
             opposing: plan.replies.join(" "),
-            evaluation: plan.win
+            ...(analysis
+              ? {
+                  sentinel: i === pick,
+                  counters: analysis.options[i]!.risks.map(
+                    (r) =>
+                      `#${r.flag} ${(100 * r.chance).toFixed(1)}% ${r.cards.join("/")}`,
+                  ).join(", "),
+                  stopWin: analysis.options[i]!.threat
+                    ? `${(100 * analysis.options[i]!.stop).toFixed(1)}%`
+                    : "",
+                }
+              : {}),
+            plannerScore: plan.win
               ? "win"
               : plan.danger
                 ? "danger"

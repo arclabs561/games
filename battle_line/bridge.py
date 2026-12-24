@@ -50,8 +50,8 @@ class Session:
                     weights = tuple(data["learned"]["runs"][0]["weights"])
                 self.policies[key] = policy(name, 90000 + g.player, self.budget, weights)
             return moves.index(self.policies[key](g.view(), moves))
-        if op == "plans" and g.phase == "play":
-            return plans(g.view(), moves)
+        if op in ("plans", "replies") and g.phase == "play":
+            return plans(g.view(), moves, replies=op == "replies")
         if op == "preview" and g.phase == "play":
             v = g.view()
             root = Game.public_position(v)

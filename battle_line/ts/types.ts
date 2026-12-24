@@ -92,6 +92,7 @@ export interface Preview {
 }
 export interface Decision extends Observation {
   plans(): Promise<Plans>;
+  replies(): Promise<ReplyPlans>;
   /** One preview per legal play. No draws or hidden cards are simulated. */
   preview(): Promise<readonly Preview[]>;
   recommend(name: PolicyName): Promise<number>;
@@ -148,4 +149,28 @@ export interface Option extends Preview {
 export interface Plans {
   readonly table: readonly Position[];
   readonly options: readonly Option[];
+}
+
+export interface Risk {
+  readonly flag: Index;
+  readonly cards: readonly Tactic[];
+  readonly chance: number;
+}
+export interface ReplyOption extends Option {
+  readonly threat: boolean;
+  readonly stop: number;
+  readonly stoppers: readonly Tactic[];
+  readonly risks: readonly Risk[];
+}
+export interface ReplyPosition extends Position {
+  readonly last: readonly (readonly [
+    rank: number,
+    total: number,
+    atLeast: number,
+  ])[];
+}
+export interface ReplyPlans extends Plans {
+  readonly table: readonly ReplyPosition[];
+
+  readonly options: readonly ReplyOption[];
 }
