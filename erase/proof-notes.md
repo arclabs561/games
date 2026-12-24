@@ -16,7 +16,7 @@ can equal ten, even if some cards are unused.
 **Multiples of four and at most one odd card.** A branch of an expression
 without the odd card is a multiple of four. Follow the branch containing
 the odd card toward the final answer. Adding or subtracting a multiple
-of four preserves oddness. Multiplying by one produces a multiple of
+of four preserves oddness. Multiplying by one of them produces a multiple of
 four, which stays a multiple of four thereafter. The answer is odd or
 divisible by four, whereas ten is neither. Again, leaving cards unused
 cannot help. These arguments allow cards valued zero as multiples of both

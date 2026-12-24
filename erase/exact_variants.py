@@ -185,7 +185,12 @@ def survey():
                 dead_patterns += 1
                 center = tuple(sorted(set(CENTERS[i])))
                 hits = [name for name, ok in printed_shapes(hand, center) if ok]
-                if bool(hits) != any(shape(hand, center, m) for m in (3, 4, 6, 7, 9)):
+                # The table omits the one-loud shapes at 6 and 9 inside the 3-family.
+                caught = {s for m in (3, 4, 6, 7, 9) if (s := shape(hand, center, m))}
+                omitted = caught - set(hits)
+                if set(hits) - caught or (
+                    omitted and not ((3, 0) in hits and omitted <= {(6, 1), (9, 1)})
+                ):
                     raise ValueError(f"congruence shapes disagree on {hand}, {center}")
                 for modulus, loud in hits:
                     shape_deals[f"{modulus}-{loud}"] += w

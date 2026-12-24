@@ -710,10 +710,10 @@ Which moduli need trying? Five suffice, and each of the five is needed.
   At its own modulus each hand has at most one loud card, and the test catches the deal.
 ]
 
-Spelled out modulus by modulus, the test catches eight concrete shapes. Some overlap, so the last row counts each deal once. For each modulus, either the hand has no loud card or it has exactly one. The shares are fractions of the #fmt(R.deals.stuck) stuck deals.
+Spelled out modulus by modulus, eight concrete shapes cover every deal the test catches. Some overlap, so the last row counts each deal once. In each shape the hand has no loud card or exactly one. Two more shapes add nothing. A hand of 0s and 6s with one 3 or 9 is caught at 6, and a hand of 0s and 9s with one 3 or 6 at 9, but only when every card on the table is a multiple of 3. The second row already has those deals. The shares are fractions of the #fmt(R.deals.stuck) stuck deals.
 
 #figure(
-  caption: [The shapes caught by the congruence test.],
+  caption: [Eight shapes that cover every deal caught by the congruence test.],
   table(
     columns: (auto, auto, auto, auto, auto),
     align: (center, center, left, left, right),
@@ -760,7 +760,7 @@ The zero gives us a _wastebasket_. Every card in the hand appears once. We haven
 
 Play the same hand with pairs alone. Turn over four threes. The center holds four sixes. Erase the 2 and the 8. Where will you find a 7 for even one of those threes? The zero needs a 10, too. All five cards stay.
 
-With multiplication back in play, why would a hand with a zero ever get stuck? Every stuck deal the congruence test misses (#pct(missed, R.deals.stuck) of all stuck deals) has at least two zeros in the hand. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8.
+With multiplication back in play, why would a hand with a zero ever get stuck? Every stuck deal the congruence test misses (#pct(missed, R.deals.stuck) of all stuck deals) has at least two zeros in the hand. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8, with at least one 5.
 
 #tryit[Using some of the cards 1, 6, 7 and 7, each at most once, and $+$, $-$ and $times$, get as close to 10 as you can.]
 
@@ -815,7 +815,7 @@ The wastebasket can hand back $-E$ as well as $E$. The sign does no harm, becaus
 ] <thm-zero>
 
 #proof[
-  Suppose that some part of $N$, perhaps with a center card $c$, makes 10, or that a center card $c$ is a 10 on its own. The whole hand, together with $c$ if it was used, contains those cards and a 0, so it makes 10 by @lem-waste, and it is a group. This argument proves (2) and shows that such a deal is not dead.
+  Suppose that some part of $N$, perhaps with a center card $c$, makes 10, or that a center card $c$ is a 10 on its own. Take a 0 from the hand, multiply every unused hand card by it, and add the result to that 10. If no card is unused, add the 0 itself. The whole hand, together with $c$ if it was used, now makes 10, so it is a group. This argument proves (2) and shows that such a deal is not dead.
 
   Conversely, suppose that the deal has a group. If the group contains no 0, its hand cards form a part of $N$ that makes 10 with the group's center card, if any. If it contains a 0, @lem-waste gives a part of its nonzero cards that makes 10 or $-10$, and @lem-flip turns $-10$ into 10. That part is a part of $N$ with at most one center card, or else a center card alone, which must then be a 10.
 ]
@@ -1145,7 +1145,7 @@ In Erase you have seven cards, a free choice of how to group them, and center ca
 #let C = R.countdown
 For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his other figures: #fmt(C.reach_every_target) selections reach every target, and #ms(1, 1, 2, 2, 3, 3) reaches none. His counts of problems whose nearest value is 1 to 4 away (#C.near_range.map(fmt).join(", ", last: " and ")) are reproduced too, once only values from 101 to 999 count as nearest; counting values of any size gives #fmt(C.near_any_1) at distance 1.
 
-- *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is of the _weak_ kind: it needs the numbers themselves to be large. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
+- *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is proved in the _weak_ sense: the hard cases there use large numbers. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.
 - *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house). The `make_ten`, `twenty_four` and `variants` sections of `report.py` compute these figures.
 - *Different digits help.* Any four different digits from 1 to 9 make 10 with $+$, $-$, $times$ and $div$; the exact search finds solutions for all #R.make_ten.distinct_nonzero sets. For seven nonzero cards, @thm-big gives a different guarantee. Outside the two families, all seven cards make 10 without division, except for #box[1 6 6 7 7 7 7]. That hand needs to leave one 7 out.
@@ -1236,20 +1236,20 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 #idea[what z3 does][z3 is a program that hunts for counterexamples. Given a claim about whole numbers, such as “if $a$ and $b$ are even, then $a + b$ is even,” it looks for numbers that make the claim false, by reasoning about the claim rather than by trying numbers one at a time. When it reports that there are none, the claim holds for _all_ whole numbers, including ones far too big to try.]
 
-*Machine checks of the hand proofs.* Each induction step was stated for all integers and given to the #link("https://github.com/Z3Prover/z3")[z3] solver, which found no counterexample. Congruences are written as $a - b = m k$ with an explicit witness $k$, so no check has to range over “for all” or “there exists.” The solver checks the steps; the induction that strings them together is the usual one on expression trees.
+*Machine checks of the hand proofs.* The arithmetic behind the lemmas on silent cards, the wastebasket and signs was stated for all integers and given to the #link("https://github.com/Z3Prover/z3")[z3] solver, which found no counterexample. Congruences are written as $a - b = m k$ with an explicit witness $k$, so no check has to range over “for all” or “there exists.” The solver checks the steps; the induction that strings them together is the usual one on expression trees. The reduction in @thm-big is a separate argument, which z3 did not check. A program replays it on every eligible eight-card hand and on 25 random hands of each size from eight to forty.
 
 #figure(
   placement: auto,
-  caption: [Machine-checked steps.],
+  caption: [Machine-checked steps. All but the one for @thm-five use z3.],
   table(
     columns: (auto, 1fr),
     align: (left, left),
     table.hline(stroke: 0.6pt),
-    table.header([Result], [What z3 confirmed]),
+    table.header([Result], [What was confirmed]),
     table.hline(stroke: 0.4pt),
     [@lem-one], [$+$ and $-$ keep $plus.minus x$; reversed $-$ flips its sign; $times$ by a silent value erases it],
     [@lem-two], [sums, differences and products of $plus.minus x$ and $plus.minus y$ land in $S(x, y)$, which is closed under negation],
-    [@thm-five], [the mod-8 test implies the mod-4 test, for all 121 pairs of hand and center card],
+    [@thm-five], [the mod-8 test implies the mod-4 test, for all 121 pairs of hand and center card, by trying each pair],
     [@lem-waste], [signed sums, differences and products stay in $plus.minus V$],
     [@lem-flip], [the three sign identities used in the step],
     [@lem-size], [$|a plus.minus b| <= |a| + |b|$ and $|a b| = |a| |b|$],
@@ -1348,7 +1348,7 @@ A few cases of @thm-big and its consequences, each a single expression using eve
   ) <phone-breaks>],
 )
 
-*The #variants.missed.len() hands the congruence test misses.* Each hand is dead exactly when every center card has one of the values listed beside it. Every one of them has at least two 0s. The last column counts deals.
+*The #variants.missed.len() hands the congruence test misses.* Each hand is dead exactly when every center card has one of the values listed beside it. Every one of them has at least two 0s. The last column counts the deals the test misses. For five of the hands, some centers drawn from the same list are caught by the test and counted in @tab-shapes instead.
 
 #for start in range(0, variants.missed.len(), step: 8) [
   #block(breakable: false)[
