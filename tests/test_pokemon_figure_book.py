@@ -49,7 +49,9 @@ def check_outputs(out, sheets):
 
 def test_portable_figures_use_recorded_outcomes(tmp_path):
     sheets = figure_book.collect()
-    assert [s["id"] for s in sheets] == [f"H{i}" for i in range(1, 8)]
+    assert [s["id"] for s in sheets] == [f"H{i}" for i in range(1, 8)] + [
+        f"D{i}" for i in range(1, 5)
+    ]
     pairs = sheets[1]["panels"][0]["rows"]
     assert [r["value"] for r in pairs] == pytest.approx(
         [100 * n / 280 for n in (171, 192, 189, 204)]
@@ -75,12 +77,12 @@ def test_every_figure_draws_with_the_same_checkpoint(tmp_path):
         scale_choices.dataset(base, step),
     )
     charts = check_outputs(tmp_path, sheets)
-    assert len(charts) == 28
+    assert len(charts) == 32
     assert "216 → 237" in charts["T3"]["html"]
     assert "2,986" in charts["S6"]["html"]
     archive = (figure_book.HERE / "review_gallery.html").read_text()
     ids = re.findall(r"^\['([A-Z]\d+)',", archive, re.M)
-    assert len(ids) == len(charts) and set(ids) == set(charts)
+    assert set(ids) == {k for k in charts if not k.startswith("D")}
 
 
 def test_experiment_groups_round_trip_without_adding_studies_to_the_paper():
@@ -96,3 +98,38 @@ def test_experiment_groups_round_trip_without_adding_studies_to_the_paper():
             page = reader.frame("<main></main>", slug, available)
             assert f"index.html#paper-{anchor}" in page
             assert f"studies.html#{anchor}" in page
+
+
+def test_exploratory_identity_counts_and_player_reversals():
+    from pokemon import winner_identity as identity
+
+    data = identity.load()
+    basic, extra = identity.summarize(data)
+    assert basic["overlap"] == [22, 10, 0, 0]
+    assert extra["overlap"] == [79, 13, 0, 0]
+    for result in (basic, extra):
+        assert result["pairs"] == 190
+        assert sum(row[0] == 1 for row in result["counts"]) == 19
+        for counts, unordered in zip(result["counts"], result["unordered"], strict=True):
+            assert counts == sorted(counts)
+            assert counts[0] <= unordered <= counts[2] <= 100
+    assert [a["edits"]["comparisons"] for a in (basic, extra)] == [1691, 1886]
+    assert [a["edits"]["evs"] for a in (basic, extra)] == [1229, 382]
+    figures = identity.figures(data)
+    assert [p.rows[2].value for p in figures["D1"].panels] == [66, 40]
+    assert "20 to 87" in figures["D1"].caption
+    assert [(r.start, r.value) for r in figures["D4"].panels[0].rows] == [
+        (1, 0),
+        (0, 0),
+        (-2, 4),
+        (-7, 3),
+        (0, 0),
+    ]
+    row = data["runs"][0][0][0]
+    a, b, c, program = row
+    same = identity.identities(data, row)
+    swapped = identity.identities(data, [a, c, b, program])
+    assert same[0] == swapped[0] and same[1] != swapped[1]
+    assert same[:3] == identity.identities(data, [a, b, c, (program + 1) % 5])[:3]
+    with pytest.raises(ValueError):
+        identity.identities(data, [a, b, -1, program])

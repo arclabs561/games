@@ -192,14 +192,14 @@ html body main[data-study=index] :is(table,math,pre){max-width:100%}
 #plots article .figure{position:static}
 
 /* The chart is drawn at the width of the text in the phone paper. */
-main[data-study=plots] .plate {max-width:27rem;margin:1rem auto .55rem;
+main:is([data-study=plots],[data-study=identity]) .plate {max-width:27rem;margin:1rem auto .55rem;
   border-top:1px solid var(--text);padding:.8rem 0 0}
-main[data-study=plots] .plate img {display:block;width:100%;height:auto;max-width:none;
+main:is([data-study=plots],[data-study=identity]) .plate img {display:block;width:100%;height:auto;max-width:none;
   background:transparent!important;image-rendering:auto!important}
-main[data-study=plots] .plate figcaption {border-top:1px solid var(--text);margin-top:.55rem;
+main:is([data-study=plots],[data-study=identity]) .plate figcaption {border-top:1px solid var(--text);margin-top:.55rem;
   font:1.03rem/1.4 var(--book);padding:.65rem 0 .15rem;color:var(--text)!important}
 @media screen and (prefers-color-scheme:dark){
-  main[data-study=plots] .plate img {filter:invert(1) hue-rotate(180deg)}
+  main:is([data-study=plots],[data-study=identity]) .plate img {filter:invert(1) hue-rotate(180deg)}
 }
 #plots article .plate+.sample,.pilot .sample {max-width:27rem;margin:.4rem auto .75rem;
   color:var(--secondary)!important;font:.91rem/1.4 var(--book)}

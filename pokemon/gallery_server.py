@@ -9,6 +9,7 @@ import re
 import threading
 import time
 from collections import deque
+from functools import cache, partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -77,8 +78,10 @@ def snapshot(base, receipt):
         key: (
             kind,
             body,
-            gzip.compress(body, compresslevel=2, mtime=0)
-            if len(body) > 2048 and kind != "image/png"
+            # Compression belongs to this exact verified body. Drop the cached
+            # bytes with the snapshot and never read a file during a request.
+            cache(partial(gzip.compress, body, compresslevel=2, mtime=0))
+            if len(body) > 2048 and kind not in {"image/png", "application/pdf"}
             else None,
         )
         for key, (kind, body) in files.items()
@@ -313,7 +316,7 @@ def handler(gallery):
             use_gzip = compressed is not None and "gzip" in self.headers.get(
                 "Accept-Encoding", ""
             ).split(", ")
-            payload = compressed if use_gzip else body
+            payload = compressed() if use_gzip else body
             self.send_response(200)
             self.send_header(
                 "Content-Type", kind + ("; charset=utf-8" if kind.startswith("text/") else "")
