@@ -9,13 +9,26 @@ const PHAZE = ["whirlwind","roar"], LOWER = ["growl","charm","featherdance"];
 const id = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
 const stage = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 
+// An item or ability becomes public when the game names it. An empty item is one used up.
+function announced(m, f, foe) {
+  const of = f.find(x => x.startsWith("[of] ")), owner = of ? of.slice(5) : f[2];
+  const note = (who, kind, name) => { if (who?.startsWith(foe)) m[kind].set(who, id(name)); };
+  if (f[1] === "-ability") note(f[2], "abilities", f[3]);
+  for (const x of f.slice(3)) {
+    const hit = /^(?:\[from\] )?(ability|item): (.+)$/.exec(x);
+    if (hit) note(x.startsWith("[from]") ? owner : f[2], hit[1] === "item" ? "items" : "abilities", hit[2]);
+  }
+  if (f[1] === "-item") note(f[2], "items", f[3]);
+  if (f[1] === "-enditem") note(f[2], "items", "");
+}
 function watch(side) {
   // Read only announced events, never the opponent's request or set.
   let m = memory.get(side);
-  if (!m) memory.set(side, m = {at: 0, foe: "", seen: new Map(), last: "", mine: "", switched: -9, protect: -9});
+  if (!m) memory.set(side, m = {at: 0, foe: "", seen: new Map(), items: new Map(), abilities: new Map(), last: "", mine: "", switched: -9, protect: -9});
   const log = side.battle.log, foe = side.foe.id + "a: ";
   for (; m.at < log.length; m.at++) {
     const f = log[m.at].split("|");
+    announced(m, f, foe);
     if (!f[2]?.startsWith(foe)) continue;
     if (["switch", "drag"].includes(f[1])) { m.foe = f[2]; m.last = ""; }
     if (f[1] === "move" && !f.some(x => x.startsWith("[from]"))) {
@@ -37,6 +50,8 @@ function physical(move, gen) {
 }
 function abilityOf(p, own) {
   if (own) return p.ability;
+  const told = memory.get(p.side.foe)?.abilities.get(p.side.id + "a: " + p.name);
+  if (told) return told;
   const all = [...new Set(Object.values(p.species.abilities).map(id))];
   return all.length === 1 ? all[0] : "";
 }
@@ -82,11 +97,15 @@ function job(b, p) {
     status: has(m => m.status || m.id === "toxic")};
 }
 function threats(b, m, foe) {
+  const band = m.items.get(m.foe) === "choiceband" && m.last && m.last !== "struggle";
   const uses = m.seen.get(m.foe) || new Map();
   const known = [...uses.keys()].map(k => b.dex.moves.get(k)).filter(x => x.exists && x.id !== "struggle");
   // Up to three PP Ups may be present; count the plain amount unless it was exceeded.
   const left = known.filter(x => uses.get(x.id) < x.pp || (uses.get(x.id) > x.pp && uses.get(x.id) < x.pp * 1.6));
   const struggling = m.last === "struggle";
+  // A Choice Band leaves only the last move, with half again the power.
+  const locked = band && left.find(x => x.id === m.last);
+  if (locked) return {list: [{...locked, basePower: locked.basePower * 1.5}], struggling: false, complete: true};
   const list = struggling ? [b.dex.moves.get("struggle")] : left.slice();
   if (!struggling && known.length < 4) for (const type of foe.types) if (type !== "???")
     list.push({id: "guess", type, basePower: 80, category: b.gen > 3 && guess(foe, "spa", b.gen) > guess(foe, "atk", b.gen) ? "Special" : "Physical", accuracy: 100});

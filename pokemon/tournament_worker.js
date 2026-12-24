@@ -164,7 +164,32 @@ function struggle(q) {
     return {dealt: foe.maxhp - foe.hp, cost: me.maxhp - me.hp, most: me.maxhp};
   } finally { b.destroy(); }
 }
-const jobs = {first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
+// Public facts about a species, for questions that limit which teams may enter.
+function facts(q) {
+  const dex = Dex.mod(q.rules);
+  return Object.fromEntries(q.species.map(name => {
+    const s = dex.species.get(name);
+    return [name, {types: s.types, stats: Object.values(s.baseStats).reduce((a, x) => a + x, 0) - (dex.gen === 1 ? s.baseStats.spd : 0),
+      legendary: s.tags.some(t => /Legendary|Mythical/.test(t))}];
+  }));
+}
+// What the public log has told our side after some turns, beside the truth.
+function told(q) {
+  const plan = require("./plan_player");
+  const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
+    p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
+  try {
+    while (!b.ended && b.turn <= q.turns) {
+      for (const side of b.sides) { const c = plan.choose(side); if (c && !side.choose(c)) side.choose("default"); }
+      b.commitChoices();
+    }
+    const m = plan.watch(b.p1), strip = x => x.slice(5);
+    return {items: [...m.items].map(([k, v]) => [strip(k), v]), abilities: [...m.abilities].map(([k, v]) => [strip(k), v]),
+      moves: [...m.seen].map(([k, v]) => [strip(k), [...v.keys()]]),
+      truth: b.p2.pokemon.map(p => ({name: p.name, item: id(p.set.item), ability: id(p.set.ability), moves: p.set.moves.map(id)}))};
+  } finally { b.destroy(); }
+}
+const jobs = {told, facts, first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
 readline.createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;

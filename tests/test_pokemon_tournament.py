@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from pokemon import tournament
 from pokemon.p94 import crossed
 from pokemon.tournament_opponents import early_ivs, native, reader
 from pokemon.tournament_run import ENTRIES, Worker, entry
+from pokemon.tournament_teams import allowed, ask
 
 DEPS = Path(os.environ.get("POKEMON_DEPS", Path.home() / "Data/Pokemon/Simulator"))
 needs_sources = pytest.mark.skipif(
@@ -167,3 +169,54 @@ def test_crossed_table_separates_team_player_and_pairing():
     swap = crossed(table([[21, 10], [10, 20]]), lineup, crew)
     assert swap["shares"]["pairing"] == 1 and not swap["pairs"][0]["every_player"]
     assert swap["order"] == dict(p=["a", "b"], q=["b", "a"])
+
+
+def test_every_note_is_in_the_index_once():
+    results = Path(tournament.__file__).parent / "results"
+    linked = re.findall(r"^- .*\]\(([\w-]+\.md)\)$", (results / "README.md").read_text(), re.M)
+    assert sorted(linked) == sorted(p.name for p in results.glob("*.md") if p.name != "README.md")
+
+
+def test_team_questions():
+    facts = dict(
+        Latios=dict(types=["Dragon", "Psychic"], stats=600, legendary=True),
+        Starmie=dict(types=["Water", "Psychic"], stats=520, legendary=False),
+        Suicune=dict(types=["Water"], stats=580, legendary=True),
+        Snorlax=dict(types=["Normal"], stats=540, legendary=False),
+    )
+
+    def ok(trio, **question):
+        return allowed(ask(question), trio, facts)
+
+    trio = ("Latios", "Suicune", "Snorlax")
+    assert ok(trio) and ok(trio, include=["Latios"]) and ok(trio, distinct_types=True)
+    assert not ok(trio, legendaries=1) and not ok(trio, exclude=["Snorlax"])
+    assert not ok(trio, types=["Water"]) and not ok(trio, most_stats=590)
+    assert not ok(("Latios", "Starmie", "Snorlax"), distinct_types=True)
+    for bad in (
+        dict(color="blue"),
+        dict(judges=["human"]),
+        dict(include=["Latios"], exclude=["Latios"]),
+    ):
+        with pytest.raises(ValueError):
+            ask(bad)
+
+
+@needs_sources
+def test_players_remember_exactly_what_was_announced(worker):
+    spec = tournament.load("emerald-climb")
+    rules, banned = spec["rules"]["simulator"], spec["teams"]["banned"]
+    team, heard = entry("emerald-core", spec), dict(items=0, abilities=0)
+    for k in range(12):
+        rival = worker.ask(job="generated", rules=rules, banned=banned, seed=[k, 5, 6, 7], level=50)
+        out = worker.ask(job="told", rules=rules, team=team, rival=rival, seed=[k, 1, 1, 1], turns=30)
+        truth = {m["name"]: m for m in out["truth"]}
+        # Trace, Skill Swap, Transform and item theft can rightly change these.
+        odd = {"trace", "synchronize", "colorchange"}
+        for name, ability in out["abilities"]:
+            assert ability == truth[name]["ability"] or truth[name]["ability"] in odd
+        for name, item in out["items"]:
+            assert item in ("", truth[name]["item"])
+        heard["items"] += len(out["items"])
+        heard["abilities"] += len(out["abilities"])
+    assert heard["items"] > 5 and heard["abilities"] > 0

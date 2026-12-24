@@ -1,0 +1,107 @@
+{
+  "team": [
+    {
+      "name": "",
+      "species": "Latias",
+      "speciesId": "latias",
+      "gender": "F",
+      "shiny": false,
+      "level": 50,
+      "moves": [
+        "psychic",
+        "calmmind",
+        "roost",
+        "dracometeor"
+      ],
+      "ability": "Levitate",
+      "evs": {
+        "hp": 85,
+        "atk": 0,
+        "def": 85,
+        "spa": 85,
+        "spd": 85,
+        "spe": 85
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "item": "Soul Dew",
+      "role": "Bulky Attacker",
+      "nature": "Serious"
+    },
+    {
+      "name": "",
+      "species": "Arcanine",
+      "speciesId": "arcanine",
+      "gender": "",
+      "shiny": false,
+      "level": 50,
+      "moves": [
+        "extremespeed",
+        "thunderfang",
+        "crunch",
+        "flareblitz"
+      ],
+      "ability": "Intimidate",
+      "evs": {
+        "hp": 85,
+        "atk": 85,
+        "def": 85,
+        "spa": 85,
+        "spd": 85,
+        "spe": 85
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "item": "Choice Band",
+      "role": "Fast Attacker",
+      "nature": "Serious"
+    },
+    {
+      "name": "",
+      "species": "Rotom-Fan",
+      "speciesId": "rotomfan",
+      "gender": "N",
+      "shiny": false,
+      "level": 50,
+      "moves": [
+        "rest",
+        "thunderbolt",
+        "sleeptalk",
+        "shadowball"
+      ],
+      "ability": "Levitate",
+      "evs": {
+        "hp": 85,
+        "atk": 0,
+        "def": 85,
+        "spa": 85,
+        "spd": 85,
+        "spe": 85
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 0,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "item": "Leftovers",
+      "role": "Bulky Support",
+      "nature": "Serious"
+    }
+  ],
+  "source": "Found by tournament_teams.py from Pokémon Showdown's random-battle sets"
+}
