@@ -71,3 +71,52 @@ exactly 1/5.
 The lemmas are exact, but m, v and r must be measured. We have five players,
 three of them variations on two ideas. They are not a random sample of all
 players, and a much stronger one could rank teams differently.
+
+## What can a player see and do?
+
+Every player may use any legal command, including switching. Whether it does is
+part of the player.
+
+| Player | Switches by choice | Looks at |
+|---|---|---|
+| `estimate` | Never, only after a knockout | Own team, the opponent's species, HP, status and stat changes |
+| `gen3` | When a knockout looks likely | The same, and attacks seen so far |
+| `plan` | To set up safely or to escape | The same, and announced items and abilities |
+| `search` | Tries every switch | The same, and guessed hidden sets drawn from public tables |
+
+Adding `~20` to a name replaces a fifth of its commands with random legal ones.
+
+The new players still ignore some public information:
+
+- what past damage and turn order say about the opponent's stats
+- the trainer's name, which narrows the possible teams in a Tower
+- how many turns a poison, weather or screen effect has left
+
+An early version also ignored items and abilities after the game had named them.
+Tests now compare what a player remembers with the true sets, and check that
+changing hidden sets leaves the opening command alone. They do not check every
+later turn.
+
+## Ask for a particular kind of team
+
+The team search takes a question as JSON. This asks for the best all-Water team
+with at most one legendary Pokémon, judged by the two basic players:
+
+```sh
+uv run --locked --group pokemon python -m pokemon.tournament_teams emerald \
+  --question '{"types":["Water"],"legendaries":1}' --name water \
+  --deps "$deps" --out "$deps/teams"
+```
+
+| Constraint | Meaning |
+|---|---|
+| `include`, `exclude` | Species that must or may not appear |
+| `types` | Every member needs at least one of these types |
+| `distinct_types` | No two members share a type |
+| `legendaries` | Most legendary or mythical members allowed |
+| `most_stats` | Highest base stat total for one member |
+| `judges` | Players whose results count |
+
+A team is ranked by the worse of its results across the judges, each measured
+against that judge's average. One set per species is considered, so the answer
+can miss a better set of the same Pokémon.
