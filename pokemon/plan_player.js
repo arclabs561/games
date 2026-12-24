@@ -62,7 +62,7 @@ function damage(b, from, to, move, own) {
   const shield = abilityOf(to, !own);
   if (!struggle && ((shield === "levitate" && move.type === "Ground") || (shield === "voltabsorb" && move.type === "Electric") ||
       (shield === "waterabsorb" && move.type === "Water") || (shield === "flashfire" && move.type === "Fire"))) return 0;
-  if (move.ohko) return shield === "sturdy" ? 0 : to.maxhp * 0.3;
+  if (move.ohko) return shield === "sturdy" ? 0 : (own ? guess(to, "hp", b.gen) : to.maxhp) * 0.3;
   if (move.damage === "level") return from.level;
   if (typeof move.damage === "number") return move.damage;
   const phys = physical(move, b.gen), a = phys ? "atk" : "spa", d = phys ? "def" : "spd";

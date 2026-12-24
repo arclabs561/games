@@ -5,6 +5,14 @@ const {Battle, Dex, TeamValidator, Teams} = require(process.argv[2]);
 const script = require("./emerald_script");
 const tables = process.argv[3] ? script.load(process.argv[3]) : null;
 const PLAYERS = {
+  tower: q => {
+    const rng = stream(q.aiSeed >>> 0);
+    return side => script.choose(tables, side, rng, {remember: true});
+  },
+  random: q => {
+    const rng = stream(q.aiSeed >>> 0);
+    return side => { const all = require("./search_player").commands(side); return all.length ? all[Math.floor(rng() * all.length)] : null; };
+  },
   plan: () => require("./plan_player").choose,
   search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
   estimate: () => require("./generation_policy").choose,
@@ -12,7 +20,11 @@ const PLAYERS = {
 };
 // "plan~20" is the plan player with 20% of its commands replaced by a random legal one.
 function controller(name, q) {
-  const [base, slips] = name.split("~");
+  if (typeof name !== "string") throw Error("Expected player name");
+  if (name.startsWith("local:") && q.localPlayers && Object.hasOwn(q.localPlayers, name))
+    return require(q.localPlayers[name]).create({seed: q.aiSeed, rules: q.rules});
+  const [base, slips, extra] = name.split("~");
+  if (!Object.hasOwn(PLAYERS, base) || extra !== undefined || (slips !== undefined && (!/^\d+$/.test(slips) || Number(slips) > 100))) throw Error("Unknown player " + name);
   const choose = PLAYERS[base](q);
   if (!slips) return choose;
   const draw = stream((q.aiSeed ^ 0x2545f491) >>> 0), {commands} = require("./search_player");
@@ -69,10 +81,65 @@ function pool(q) {
   return pools.get(key);
 }
 function legal(q) {
-  // The two small rule sets describe what one cartridge can teach; entries may trade.
+  // Teams may trade within the generation. Game-specific mods still govern battles.
   const {gen} = Dex.mod(q.rules);
   const v = new TeamValidator({...Dex.formats.get(`gen${gen}customgame`), name: "Entry", ruleset: ["Obtainable", "Max Level = 100"]});
   return v.validateTeam(structuredClone(q.team)) || [];
+}
+function prepare(q) {
+  if (!["gen1", "gen2", "gen3", "gen3rs", "gen4pt"].includes(q.rules)) throw Error("Unsupported battle rules");
+  const dex = Dex.mod(q.rules), text = typeof q.team === "string";
+  const size = q.size ?? 3, level = q.level ?? 50;
+  if (!Number.isInteger(size) || size < 1 || size > 6 || !Number.isInteger(level) || level < 1 || level > 100) throw Error("Invalid party size or level");
+  let incoming;
+  if (text) {
+    if (q.team.trim().startsWith("[")) throw Error("Use an array for JSON teams");
+    const blocks = q.team.trim().split(/\n\s*\n|\n---\s*\n/).filter(x => x.trim()).map(x => x.split("\n").map(s => s.trim()).join("\n"));
+    const allowed = /^(?:Ability:|Level:|EVs:|IVs:|Shiny:|Happiness:|Gender:|[A-Za-z]+ Nature$|[-~] )/;
+    for (const block of blocks) {
+      const lines = block.trim().split("\n").map(x => x.trim());
+      if (lines.slice(1).some(line => !allowed.test(line))) throw Error("Unknown team export field");
+    }
+    incoming = Teams.import(blocks.map(x => /^Level:/m.test(x) ? x : x + "\nLevel: " + level).join("\n\n"));
+  } else incoming = structuredClone(q.team);
+  if (!Array.isArray(incoming) || incoming.length !== size) throw Error("Use exactly " + size + " Pokemon");
+  const keys = new Set(["name", "species", "item", "ability", "nature", "gender", "level", "moves", "ivs", "evs", "happiness", "shiny", "plainPP", "speciesId", "role"]);
+  const stats = ["hp", "atk", "def", "spa", "spd", "spe"];
+  const species = new Set(), items = new Set();
+  if (q.banned !== undefined && (!Array.isArray(q.banned) || q.banned.some(x => typeof x !== "string"))) throw Error("Expected banned species list");
+  if (q.uniqueItems !== undefined && typeof q.uniqueItems !== "boolean") throw Error("Expected uniqueItems boolean");
+  const banned = new Set((q.banned || []).map(x => id(dex.species.get(x).baseSpecies)));
+  const team = incoming.map(mon => {
+    if (!mon || typeof mon !== "object" || Array.isArray(mon) || Object.keys(mon).some(k => !keys.has(k))) throw Error("Unknown Pokemon set field");
+    for (const key of ["speciesId", "role"]) delete mon[key];
+    if (mon.gender === false) mon.gender = "";
+    if (typeof mon.species !== "string" || mon.level !== level) throw Error("Use a named species at level " + level);
+    for (const k of ["name", "item", "ability", "nature", "gender"]) if (mon[k] !== undefined && typeof mon[k] !== "string") throw Error("Expected text in " + k);
+    if (mon.plainPP !== undefined && mon.plainPP !== true) throw Error("This match uses ordinary PP");
+    if (mon.shiny !== undefined && typeof mon.shiny !== "boolean") throw Error("Expected shiny boolean");
+    if (mon.happiness !== undefined && (!Number.isInteger(mon.happiness) || mon.happiness < 0 || mon.happiness > 255)) throw Error("Happiness must be 0 to 255");
+    for (const [key, max] of [["ivs", 31], ["evs", 255]]) {
+      const values = mon[key];
+      if (!values || typeof values !== "object" || Object.keys(values).length !== 6 || stats.some(k => !Number.isInteger(values[k]) || values[k] < 0 || values[k] > max)) throw Error("Supply all six " + key);
+    }
+    if (dex.gen > 2 && Object.values(mon.evs).reduce((a, x) => a + x, 0) > 510) throw Error("EV total exceeds 510");
+    if (!Array.isArray(mon.moves) || mon.moves.length < 1 || mon.moves.length > 4 || mon.moves.some(x => typeof x !== "string")) throw Error("Use one to four moves");
+    const s = dex.species.get(mon.species), item = dex.items.get(mon.item || "");
+    const ability = dex.abilities.get(mon.ability || (dex.gen < 3 ? "No Ability" : s.abilities[0]));
+    const nature = dex.natures.get(mon.nature || "Serious");
+    const moves = mon.moves.map(x => dex.moves.get(names[id(x)] || x));
+    if (!s.exists || s.gen > dex.gen || (mon.item && (!item.exists || item.gen > dex.gen)) || !ability.exists || !nature.exists || moves.some(m => !m.exists || m.gen > dex.gen)) throw Error("Unknown or unavailable set " + mon.species);
+    const base = id(s.baseSpecies);
+    if (species.has(base) || banned.has(base)) throw Error("Repeated or banned species " + s.name);
+    if (q.uniqueItems && item.id && items.has(item.id)) throw Error("Repeated item " + item.name);
+    if (new Set(moves.map(m => m.id)).size !== moves.length) throw Error("Repeated move");
+    species.add(base); if (item.id) items.add(item.id);
+    return {...mon, species: s.name, name: "", item: mon.item ? item.name : "", ability: ability.name,
+      nature: nature.name, moves: moves.map(m => m.name), happiness: mon.happiness ?? 255, plainPP: true};
+  });
+  const errors = legal({...q, team});
+  if (errors.length) throw Error(errors.join(" / "));
+  return team;
 }
 function gen1Script(side, rng, entered) {
   // AIEnemyTrainerChooseMoves with the league's layers. Trainer items and switches are left out.
@@ -102,8 +169,9 @@ function play(q) {
   const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
     p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
   b.trainer = q.trainer;
-  const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, q) : PLAYERS.estimate();
+  const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, {...q, aiSeed: q.rivalAiSeed ?? q.aiSeed}) : PLAYERS.estimate();
   let entered = 0, active = null;
+  const fallbacks = [0, 0];
   const reply = side => {
     if (q.choices === "gen3-script") return script.choose(tables, side, rng, {remember: true});
     if (q.choices === "gen1-script") {
@@ -124,12 +192,12 @@ function play(q) {
           // Hidden trapping or Imprison appears only after a refused choice.
           if (tries++ > 5) throw Error(`${picks[i]}: ${b.sides[i].choice.error}`);
           picks[i] = i ? reply(b.p2) : mine(b.p1);
-          if (tries > 3) picks[i] = "default";
+          if (tries > 3) { picks[i] = "default"; fallbacks[i]++; }
         }
       }
       b.commitChoices();
     }
-    return {winner: b.winner || "", turns: b.turn, capped: !b.ended, ...(q.trace ? {log: b.log.filter(x => !x.startsWith("|t:"))} : {}),
+    return {winner: b.winner || "", turns: b.turn, capped: !b.ended, ...(q.audit ? {fallbacks} : {}), ...(q.trace ? {log: b.log.filter(x => !x.startsWith("|t:"))} : {}),
       left: b.p1.pokemonLeft, by: b.p2.active[0]?.species.name, lost: b.p1.active[0]?.species.name};
   } finally { b.destroy(); }
 }
@@ -189,10 +257,9 @@ function told(q) {
       truth: b.p2.pokemon.map(p => ({name: p.name, item: id(p.set.item), ability: id(p.set.ability), moves: p.set.moves.map(id)}))};
   } finally { b.destroy(); }
 }
-const jobs = {told, facts, first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
+const jobs = {prepare, told, facts, first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
 readline.createInterface({input: process.stdin}).on("line", line => {
-  const q = JSON.parse(line);
   let out;
-  try { out = {ok: jobs[q.job](q)}; } catch (e) { out = {error: e.stack}; }
+  try { const q = JSON.parse(line); out = {ok: jobs[q.job](q)}; } catch (e) { out = {error: String(e.message).split("\n")[0]}; }
   console.log(JSON.stringify(out));
 });
