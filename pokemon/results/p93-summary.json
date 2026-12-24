@@ -1,0 +1,339 @@
+{
+  "revision": "85ca469b76d7677b4f7298a541da815a2bcaf25f",
+  "seconds": 2763,
+  "rules": {
+    "content": {
+      "mean": 29.75,
+      "seeds": [
+        29.77,
+        28.85,
+        30.85,
+        28.52,
+        30.52,
+        28.65,
+        30.45,
+        28.75,
+        30.92,
+        30.23
+      ],
+      "silver": 0.244,
+      "passengers": 0.175,
+      "search": 23.18,
+      "first": 11.2,
+      "last": 26.5,
+      "distinct": 336,
+      "members": [
+        [
+          "Metagross",
+          40
+        ],
+        [
+          "Latios",
+          40
+        ],
+        [
+          "Salamence",
+          6
+        ],
+        [
+          "Walrein",
+          4
+        ],
+        [
+          "Starmie",
+          3
+        ],
+        [
+          "Houndoom",
+          2
+        ]
+      ]
+    },
+    "success": {
+      "mean": 26.33,
+      "seeds": [
+        28.88,
+        22.61,
+        26.34,
+        30.92,
+        23.02,
+        29.49,
+        31.35,
+        24.73,
+        24.2,
+        21.76
+      ],
+      "silver": 0.142,
+      "passengers": 0.025,
+      "search": 17.45,
+      "first": 11.2,
+      "last": 21.0,
+      "distinct": 421,
+      "members": [
+        [
+          "Metagross",
+          36
+        ],
+        [
+          "Latios",
+          25
+        ],
+        [
+          "Lanturn",
+          7
+        ],
+        [
+          "Muk",
+          5
+        ],
+        [
+          "Golduck",
+          4
+        ],
+        [
+          "Walrein",
+          4
+        ]
+      ]
+    },
+    "prestige": {
+      "mean": 23.25,
+      "seeds": [
+        22.73,
+        27.66,
+        24.97,
+        24.08,
+        22.84,
+        21.37,
+        21.92,
+        21.73,
+        22.62,
+        22.6
+      ],
+      "silver": 0.053,
+      "passengers": 0.3,
+      "search": 14.95,
+      "first": 11.2,
+      "last": 17.4,
+      "distinct": 588,
+      "members": [
+        [
+          "Metagross",
+          28
+        ],
+        [
+          "Latios",
+          20
+        ],
+        [
+          "Walrein",
+          7
+        ],
+        [
+          "Whiscash",
+          5
+        ],
+        [
+          "Salamence",
+          4
+        ],
+        [
+          "Swampert",
+          4
+        ]
+      ]
+    },
+    "conformist": {
+      "mean": 24.18,
+      "seeds": [
+        23.82,
+        24.55,
+        25.84,
+        29.42,
+        22.84,
+        26.58,
+        23.03,
+        23.23,
+        22.12,
+        20.34
+      ],
+      "silver": 0.081,
+      "passengers": 0.05,
+      "search": 17.62,
+      "first": 11.2,
+      "last": 21.6,
+      "distinct": 356,
+      "members": [
+        [
+          "Metagross",
+          22
+        ],
+        [
+          "Latios",
+          22
+        ],
+        [
+          "Walrein",
+          11
+        ],
+        [
+          "Whiscash",
+          7
+        ],
+        [
+          "Gyarados",
+          7
+        ],
+        [
+          "Regirock",
+          7
+        ]
+      ]
+    },
+    "baldwin": {
+      "mean": 26.2,
+      "seeds": [
+        28.86,
+        27.93,
+        20.23,
+        27.33,
+        28.41,
+        24.55,
+        27.79,
+        23.86,
+        24.51,
+        28.53
+      ],
+      "silver": 0.15,
+      "passengers": 0.075,
+      "search": 16.69,
+      "first": 11.4,
+      "last": 19.5,
+      "distinct": 483,
+      "members": [
+        [
+          "Latios",
+          36
+        ],
+        [
+          "Metagross",
+          24
+        ],
+        [
+          "Salamence",
+          7
+        ],
+        [
+          "Walrein",
+          6
+        ],
+        [
+          "Lanturn",
+          4
+        ],
+        [
+          "Regirock",
+          4
+        ]
+      ]
+    },
+    "lamarck": {
+      "mean": 26.07,
+      "seeds": [
+        30.13,
+        25.98,
+        23.37,
+        28.98,
+        23.23,
+        28.46,
+        22.46,
+        24.54,
+        23.23,
+        30.38
+      ],
+      "silver": 0.123,
+      "passengers": 0.025,
+      "search": 17.17,
+      "first": 11.4,
+      "last": 19.8,
+      "distinct": 495,
+      "members": [
+        [
+          "Metagross",
+          32
+        ],
+        [
+          "Latios",
+          27
+        ],
+        [
+          "Salamence",
+          8
+        ],
+        [
+          "Walrein",
+          7
+        ],
+        [
+          "Muk",
+          6
+        ],
+        [
+          "Ursaring",
+          5
+        ]
+      ]
+    }
+  },
+  "primary": {
+    "mean": 3.42,
+    "interval": [
+      0.77,
+      5.95
+    ],
+    "p": 0.029296875,
+    "seeds_ahead": 7
+  },
+  "secondary": {
+    "prestige minus success": {
+      "mean": -3.08,
+      "interval": [
+        -5.91,
+        -0.28
+      ],
+      "p": 0.060546875,
+      "seeds_ahead": 2,
+      "holm": 0.181640625
+    },
+    "conformist minus success": {
+      "mean": -2.15,
+      "interval": [
+        -4.18,
+        -0.4
+      ],
+      "p": 0.0234375,
+      "seeds_ahead": 1,
+      "holm": 0.09375
+    },
+    "lamarck minus success": {
+      "mean": -0.26,
+      "interval": [
+        -3.03,
+        2.5
+      ],
+      "p": 0.8359375,
+      "seeds_ahead": 4,
+      "holm": 1.0
+    },
+    "lamarck minus baldwin": {
+      "mean": -0.13,
+      "interval": [
+        -2.21,
+        1.83
+      ],
+      "p": 0.912109375,
+      "seeds_ahead": 6,
+      "holm": 1.0
+    }
+  }
+}

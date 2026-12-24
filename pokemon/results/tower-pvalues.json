@@ -1,0 +1,53 @@
+{
+  "primary": {
+    "IVs 31 minus archived": {
+      "gap": 2.65,
+      "teams": 9.99990000099999e-06,
+      "lists": 0.00048828125,
+      "p": 0.00048828125,
+      "holm": 0.001953125
+    },
+    "Slaking team minus P34": {
+      "gap": 1.96,
+      "lists": 0.00026999730002699973,
+      "p": 0.00026999730002699973,
+      "holm": 0.0013499865001349986
+    },
+    "Set lookup minus usual": {
+      "gap": 0.22,
+      "teams": 0.06474935250647494,
+      "lists": 0.0625,
+      "p": 0.06474935250647494,
+      "holm": 0.12949870501294988
+    },
+    "P90 member scores minus finalists": {
+      "gap": 6.41,
+      "teams": 4.999750012499375e-05,
+      "lists": 9.99990000099999e-06,
+      "p": 4.999750012499375e-05,
+      "holm": 0.0002999850007499625
+    },
+    "P91 share removed against one half": {
+      "battles": 0.005689943100568994,
+      "p": 0.005689943100568994,
+      "holm": 0.017069829301706984
+    },
+    "P92 public first turns minus usual": {
+      "gap": 0.7,
+      "lists": 0.35293647063529365,
+      "p": 0.35293647063529365,
+      "holm": 0.35293647063529365
+    }
+  },
+  "secondary": {
+    "P90 member scores minus random partner": {
+      "gap": 2.0,
+      "teams": 0.0007999600019999,
+      "lists": 1.999980000199998e-05
+    },
+    "P92 revealed minus public": {
+      "gap": 2.06,
+      "lists": 0.006439935600643994
+    }
+  }
+}
