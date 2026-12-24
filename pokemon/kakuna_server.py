@@ -28,8 +28,8 @@ sys.stdout = sys.stderr
 
 import logging  # noqa: E402
 
-import torch  # noqa: E402
-from amago.nets import transformer  # noqa: E402
+import torch  # noqa: E402  # ty: ignore[import-not-found]
+from amago.nets import transformer  # noqa: E402  # ty: ignore[import-not-found]
 
 torch.set_num_threads(int(os.environ.get("KAKUNA_THREADS", "2")))
 
@@ -38,7 +38,7 @@ def attention(self, qkv, key_cache=None, val_cache=None, cache_seqlens=None):
     """FlashAttention's sliding window in plain PyTorch. The original needs an NVIDIA card."""
     q, k, v = qkv.unbind(2)
     batch, length, _, width = q.shape
-    if key_cache is None:
+    if key_cache is None or val_cache is None or cache_seqlens is None:
         here = torch.arange(length, device=q.device)
         ahead = here[None, None, :] > here[None, :, None]
         behind = here[None, None, :] < here[None, :, None] - self.window_size[0]
@@ -66,10 +66,10 @@ def attention(self, qkv, key_cache=None, val_cache=None, cache_seqlens=None):
 transformer.flash_attn = True
 transformer.FlashAttention.forward = attention
 
-from metamon.backend.replay_parser.exceptions import ForwardException  # noqa: E402
-from metamon.env.metamon_battle import MetamonBackendBattle  # noqa: E402
-from metamon.interface import UniversalAction, UniversalState  # noqa: E402
-from metamon.rl.pretrained import Kakuna  # noqa: E402
+from metamon.backend.replay_parser.exceptions import ForwardException  # noqa: E402  # ty: ignore[import-not-found]
+from metamon.env.metamon_battle import MetamonBackendBattle  # noqa: E402  # ty: ignore[import-not-found]
+from metamon.interface import UniversalAction, UniversalState  # noqa: E402  # ty: ignore[import-not-found]
+from metamon.rl.pretrained import Kakuna  # noqa: E402  # ty: ignore[import-not-found]
 
 
 class Local(Kakuna):
@@ -99,7 +99,7 @@ class Game:
             f"battle-gen{gen}ou-1", q["me"], logging.getLogger("battle"), False, gen=gen
         )
         self.memory = policy.traj_encoder.init_hidden_state(1, device)
-        self.size, self.step, self.before, self.last = q["foes"], 0, None, None
+        self.size, self.step, self.before, self.last = q["foes"], 0, None, 0
         self.unread = []
         self.see.reset()
         torch.manual_seed(q["seed"])
