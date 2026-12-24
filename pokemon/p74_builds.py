@@ -7,6 +7,17 @@ from pokemon.p69_builds import BLOCKS
 from pokemon.p71_builds import Refinement, friendship
 
 
+class NoCrossError(ValueError):
+    pass
+
+
+def align(a, b):
+    names = [m["species"] for m in a["team"]]
+    positions = {m["species"]: i for i, m in enumerate(b["team"])}
+    unused = iter(i for n, i in positions.items() if n not in names)
+    return [positions[n] if n in positions else next(unused) for n in names]
+
+
 class OpenRefinement(Refinement):
     presets: dict
 
@@ -16,7 +27,9 @@ class OpenRefinement(Refinement):
             if [m["species"] for m in a["team"]] != [m["species"] for m in b["team"]]:
                 raise ValueError("Fixed species parents must share their ordered lineup")
             return self.fresh(rng, [a, b], [0, 1], seen)
-        for _ in range(2000):
+        mapping = align(a, b)
+        b = dict(b, team=[b["team"][i] for i in mapping], states=[b["states"][i] for i in mapping])
+        for _ in range(200):
             team, states, masks = [], [], []
             for j in range(3):
                 same = a["team"][j]["species"] == b["team"][j]["species"]
@@ -79,6 +92,7 @@ class OpenRefinement(Refinement):
                     parents=[0, 1],
                     inherited=masks,
                     order=order,
+                    second_slots=mapping,
                 )
                 return build
-        raise ValueError("Proposal limit exceeded")
+        raise NoCrossError("Proposal limit exceeded")

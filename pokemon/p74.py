@@ -20,7 +20,7 @@ from pokemon.p53_report import read
 from pokemon.p55 import digest
 from pokemon.p69_analysis import identity
 from pokemon.p71 import FILES
-from pokemon.p74_builds import OpenRefinement
+from pokemon.p74_builds import NoCrossError, OpenRefinement
 from pokemon.scale_audit import verify
 
 ARMS = ("build", "roster", "joint")
@@ -47,15 +47,23 @@ def advance(row, sampler):
     rules = random.Random(f"P74-rules-{seed}-{len(row['rounds'])}")
     ids = [last["winner"]]
     for _ in range(7):
-        draws = [rng.sample(last["ids"], 3)]
-        a = best(draws[0], last["scores"])
-        draws.append(rng.sample([j for j in last["ids"] if j != a], 3))
-        b = best(draws[1], last["scores"])
-        x, y = builds[a], builds[b]
-        child = sampler.child(rng, x, y, seen, open_species=arm != "build")
+        for _retry in range(32):
+            draws = [rng.sample(last["ids"], 3)]
+            a = best(draws[0], last["scores"])
+            draws.append(rng.sample([j for j in last["ids"] if j != a], 3))
+            b = best(draws[1], last["scores"])
+            x, y = builds[a], builds[b]
+            try:
+                child = sampler.child(rng, x, y, seen, open_species=arm != "build")
+                break
+            except NoCrossError:
+                sampler.rejected["pair"] += 1
+        else:
+            raise NoCrossError("No feasible parent pair")
         child.update(
             parents=[a, b],
             draws=draws,
+            retries=_retry,
             program=breed_rules(x["program"], y["program"], rules) if arm == "joint" else None,
         )
         ids.append(len(builds))
@@ -104,7 +112,7 @@ def run(deps, out):
         root, sim, engine = verified_inputs(deps)
         source = read(HERE / "results/p67.json")
         verify(engine == source["engine"] and len(source["teams"]) == 210, "Input drift")
-        manifest = dict(
+        manifest: dict = dict(
             revision=revision(HERE),
             compiled=engine,
             files={f: digest(HERE / f) for f in SOURCES},

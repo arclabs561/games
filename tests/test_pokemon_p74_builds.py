@@ -80,3 +80,15 @@ def test_fixed_mode_rejects_different_lineups_and_keeps_matching_species():
     child = s.child(random.Random(1), a, a, {identity(a["team"])}, open_species=False)
     assert [m["species"] for m in child["team"]] == [m["species"] for m in a["team"]]
     assert identity(child["team"]) != identity(a["team"])
+
+
+def test_cyclic_leads_align_before_mating():
+    s, a, _ = sampler()
+    b = deepcopy(a)
+    for k in ("team", "states"):
+        b[k] = [a[k][2], a[k][0], a[k][1]]
+    child = s.child(
+        random.Random(4), a, b, {identity(a["team"]), identity(b["team"])}, open_species=True
+    )
+    assert child["second_slots"] == [1, 2, 0]
+    assert len(set(m["species"] for m in child["team"])) == 3
