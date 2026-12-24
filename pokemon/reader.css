@@ -1,0 +1,179 @@
+/* Same text measure, font stack and heading scale as tools/editions.typ. */
+:root {
+  color-scheme:light dark;
+  --page:#fff; --text:#191c20; --secondary:#505c64; --rule:#bbc4c7;
+  --soft:#f3f6f6; --link:#006998; --good:#096349; --bad:#a54323;
+  --book:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --ui:system-ui,-apple-system,sans-serif;
+}
+@media screen and (prefers-color-scheme:dark) {
+  :root { --page:#15191c; --text:#f0eee8; --secondary:#bdc7cb; --rule:#4e5b63;
+    --soft:#20282d; --link:#8cd4f4; --good:#8ce3bf; --bad:#ffb392 }
+}
+html:root,html body {
+  color:var(--text)!important;background:var(--page)!important;
+  --ink:var(--text);--paper:var(--page);--foreground:var(--text);--muted:var(--secondary);
+  --wash:var(--soft);--line:var(--rule);--panel:var(--soft);--bg:var(--page);
+}
+html body {font:1.12rem/1.55 var(--book);font-variant-numeric:tabular-nums;margin:auto;
+  padding:0 1.1rem 3.5rem;max-width:42rem;box-sizing:content-box;overflow-wrap:anywhere}
+html body>main,html body>header,html body>header>div,html body footer {
+  width:100%;min-width:0;max-width:none;padding:0;margin:0;
+  background:none!important;color:var(--text)!important;border:none;
+  position:static;box-shadow:none
+}
+html body>header:not(:has(h1)){display:none}
+body>header:has(h1) :is(nav,small), body>header:has(h1)>a,body>header:has(h1)>div>b,
+body>header:has(h1)>div:first-child:not(:has(h1)){display:none}
+html body main>p,html body main>section>p,html body header p{font:inherit;margin:.7rem 0;max-width:100%}
+html body main :is(h1,h2,h3),html body>header h1,#patterns h2,#leadAdvice h2,#matchup h2 {
+  font-family:var(--book)!important;line-height:1.2;letter-spacing:normal;
+  text-wrap:balance;color:var(--text)!important;max-width:none
+}
+html body main h1,html body>header h1{font-size:2rem!important;text-align:center;margin:1rem 0 .9rem}
+html body main h2,#patterns h2,#leadAdvice h2,#matchup h2 {font-size:1.45rem;margin:1.6rem 0 .55rem}
+html body main h3{font-size:1.15rem;margin:1.2rem 0 .45rem}
+html body main[data-study=index] h1,html body main[data-study=studies] h1{margin-bottom:.18rem}
+html body main p.subtitle{text-align:center;margin:0 0 .75rem;color:var(--secondary)!important;font-style:italic}
+html body a, html body summary,html body main a strong {color:var(--link)!important;text-underline-offset:.17em}
+html body a:hover{text-decoration:underline}
+html body footer{border-top:1px solid var(--rule);padding:1rem 0;font: .92rem/1.5 var(--ui)}
+html body main>section, html body main>article, html body main>.panel,
+html body main>section.panel,html body main>details,.reader-toc {
+  box-shadow:none; border:0; border-radius:0; color:var(--text)!important;
+  padding:0;background:transparent!important; margin:.85rem 0
+}
+html body main>section>h2:first-child {margin-top:1.4rem}
+html body main>details,html body main>section>details,html body main>details.archive-group{
+  border:0;border-top:1px solid var(--rule);border-radius:0;padding:0;margin:0
+}
+html body main details>summary,html body main .archive-group>summary{
+  font:600 .95rem/1.35 var(--ui);padding:.75rem 0;cursor:pointer
+}
+html body main :is(.tag,.eyebrow,.kicker,.pill):first-child {
+  display:block;text-align:center;font:600 .72rem/1.45 var(--ui);
+  letter-spacing:.055em;color:var(--secondary)!important;
+  background:none;border:none;padding:0;margin:.5rem 0
+}
+html body main :is(.callout,.answer,.case,.call,.read,.equation,.reading,.note-box){
+  border:0;border-left:2px solid var(--link);border-radius:0;padding:.5em .8em;
+  color:var(--text)!important;background:var(--soft)!important
+}
+html body main :is(.note, .hint, .muted, small, figcaption, .footnote) {
+  color:var(--secondary)!important;line-height:1.45
+}
+html body main :is(table, pre, code, select, input, button, summary, label) {font-variant-numeric:tabular-nums}
+html body main table {border-collapse:collapse;line-height:1.35;border-block:1px solid var(--text);
+  font-size:.91rem;margin:.55rem auto}
+html body main thead th {border-bottom:1px solid var(--text);font-weight:700}
+html body main :is(th,td){border-color:var(--rule);padding:.35rem .3rem}
+html body main :is(select,input:not([type=range]),textarea) {font:1rem var(--ui);color:var(--text)!important;
+  background:var(--page)!important;border:1px solid var(--rule)!important;max-width:100%;border-radius:3px}
+html body main :is(button,select,input):focus-visible,html body :is(a,summary):focus-visible{
+  outline:2px solid var(--link)!important;outline-offset:3px
+}
+html body main [id] {scroll-margin-top:1rem}
+#reader-nav,#reader-end,.reader-topic,.reader-related,.study-list,body nav.editions{
+  font: .91rem/1.45 var(--ui);letter-spacing:normal
+}
+#reader-nav,#reader-end,body nav.editions{
+  display:flex;align-items:center;gap:.2rem 1.15rem;justify-content:space-between;flex-wrap:wrap;
+  border-bottom:1px solid var(--rule);padding:0;margin:0 auto
+}
+#reader-nav a,#reader-end a,body nav.editions a{
+  color:var(--link)!important;padding:.75rem 0;background:transparent;border:0;text-decoration:none
+}
+#reader-nav a[aria-current]{color:var(--text)!important;box-shadow:0 2px var(--text);font-weight:650}
+#reader-nav a:hover,#reader-end a:hover,body nav.editions a:hover{text-decoration:underline}
+#reader-end{border:0;border-top:1px solid var(--rule);margin:2rem 0 0;align-items:start}
+#reader-end a{flex:1}#reader-end a:last-child{text-align:right}
+body nav.editions{font-size:.82rem;justify-content:center;border:0}
+body nav.editions a{padding:.4rem 0}
+.reader-topic{margin:1.15rem 0 .4rem;text-align:center;color:var(--secondary);font-style:italic;font-family:var(--book);font-size:1.04rem}
+.reader-related{margin:.3rem 0 .85rem}
+html body main .reader-toc{text-align:center;border:0}
+html body main .reader-toc summary{font-weight:500;padding:.3rem 0}
+.reader-toc ol{padding:0;margin:.4rem 0 1rem;list-style:none;text-align:left;line-height:1.4}
+.reader-toc a{display:block;padding:.24rem 0}
+.reader-toc .level-3{margin-left:1.5rem;font-size:.95em}
+.study-list{list-style:none;padding:0;margin:.5rem 0 1.55rem}
+.study-list li{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline;border-top:1px solid var(--rule)}
+.study-list li span{font-size:.8rem;color:var(--secondary)}
+.study-list li a{display:block;text-decoration:none;padding:.6rem 0;font:1.06rem/1.35 var(--book)}
+#chart-example{margin:1.4rem auto 1.6rem;border-block:1px solid var(--rule);padding:.9rem 0;
+  overflow:visible;text-align:center;break-inside:avoid}
+#chart-example figcaption{margin:0 0 .75rem;font:700 1.1rem/1.3 var(--book);color:var(--text)!important}
+#chart-example .type-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:.28rem}
+#chart-example button{border:1px solid var(--rule);border-radius:3px;min-height:36px;
+  padding:.25rem .52rem;font:500 .88rem var(--ui);cursor:pointer;color:var(--text);background:var(--page)}
+#chart-example button[aria-pressed=true]{background:var(--text);color:var(--page);border-color:var(--text)}
+.defenders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:.8rem 0 .4rem}
+.defenders div+div{border-left:1px solid var(--rule)}
+.defenders img{display:block;margin:auto;width:80px;height:80px;image-rendering:pixelated;object-fit:contain}
+.defenders span{display:block;font:.82rem/1.4 var(--ui);color:var(--secondary)}
+.defenders b{display:block;font-size:1.55rem;line-height:1.35}
+.defenders [data-effect=weak]{color:var(--bad)}.defenders [data-effect=resist]{color:var(--link)}
+#type-answer{font-style:italic;margin:.25rem auto}
+#chart-example small{display:block;font:.84rem/1.45 var(--ui);max-width:48ch;margin:auto}
+html body main[data-study=plots] :is(.context,.muted87,.footnote,.id,.limit,.badge),
+html body main[data-study=plots] .questions span{color:var(--secondary)!important}
+html body main[data-study=plots] :is(.measure,.lineup,.review,.example87,.guide,.math83,.reading,article,nav a){
+  color:var(--text)!important;background:var(--soft)!important;
+  border-color:var(--rule);border-radius:0;box-shadow:none
+}
+html body main[data-study=plots] :is(.lineup h3,.record b,.delta87,.example87 strong){color:var(--text)!important}
+#leadAdvice .party87 button{background:var(--page)!important;color:var(--text)!important;border-color:var(--rule)!important}
+#leadAdvice .party87 button[aria-pressed=true],#leadAdvice .toggle87 button[aria-pressed=true],#quick button[aria-pressed=true]{
+  color:var(--page)!important;background:var(--text)!important;box-shadow:none;outline:none
+}
+#leadAdvice .toggle87 button,#quick button{border-color:var(--rule);background:var(--page);color:var(--text)}
+#leadAdvice .bars87 span:nth-child(1){color:var(--bad)!important}
+#leadAdvice .bars87 span:nth-child(2){color:var(--secondary)!important}
+#leadAdvice .bars87 span:nth-child(3){color:var(--good)!important}
+#leadAdvice .pair87,#patterns .trial{grid-template-columns:minmax(0,1fr);gap:0}
+#leadAdvice #risks87{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+#patterns .swatch{color:var(--good)}#patterns .gold{color:var(--bad)}
+#patterns .rail83{background:var(--rule)}#patterns .rail83 i{background:var(--good)}#patterns .rail83 i.bench{background:var(--bad)}
+#patterns svg polyline{stroke:var(--good)}#patterns svg polyline[stroke-dasharray]{stroke:var(--bad)}
+#patterns svg path[stroke="#fff"]{stroke:var(--text)}
+#patterns .demo td:first-child{color:var(--link)}
+html body main[data-study=plots] .questions a{background:none!important;padding:8px 0;border-bottom:1px solid var(--rule)}
+html body main[data-study=plots] .evidence strong{color:var(--good)!important}
+html body main[data-study=plots] :is(#census,#patterns,#orderTest,details){border-color:var(--rule)}
+html body main[data-study=plots] nav{background:none;padding-inline:0}
+html body main[data-study=plots] .trio,html body main[data-study=decisions] .field{background-color:#97e6c1}
+html body main[data-study=validation] .hero,html body main[data-study=validation] .overview{display:block}
+@media(max-width:640px){
+  html body{padding-inline:1rem;font-size:1.06rem;line-height:1.5}
+  #reader-nav{gap:.15rem .48rem;font-size:.87rem}
+  html body main h1,html body>header h1{font-size:1.73rem!important}
+  #leadAdvice #risks87{grid-template-columns:1fr;gap:0}
+  #chart-example .type-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #chart-example button{padding:.2rem;font-size:.81rem}
+  .defenders img{height:64px;width:64px}
+  .defenders span{font-size:.73rem}
+  html body main table{font-size:.86rem}
+  html body main[data-study=index] :is(td,th){padding:.3rem .18rem}
+}
+@media print{
+  #reader-nav,#reader-end,.reader-toc,.reader-related,.editions{display:none!important}
+}
+/* Keep the chart text readable on both the paper and the original sprite strips. */
+html body #leadAdvice .party87 button small {color:inherit!important}
+html body #matchup #decision,html body #announce,html body main[data-study="coverage/variables"] :is(.controls,#empty),
+html body main[data-study=validation] .scale,html body main[data-study=plots] article strong{color:var(--text)!important}
+html body main[data-study=plots] .trio span,html body main[data-study=decisions] .field span{color:#0a3540!important}
+html body main[data-study=plots] #leadAdvice .party87 button[aria-pressed=true]{color:var(--page)!important}
+html body main[data-study=neighbors] :is(.controls,.chip),html body main[data-study=national] :is(details,.axis),
+html body main[data-study="coverage/variables"] .stats td{background:var(--soft)!important;color:var(--text)!important;border-color:var(--rule)}
+html body .reader-jumps{background:var(--page);color:var(--text);border:0;padding:0;text-align:center;margin:.6rem auto .85rem}
+.reader-jumps summary{font:500 .88rem/1.5 var(--ui);cursor:pointer;color:var(--link);padding:.25rem}
+.reader-jumps a{font: .95rem/1.45 var(--ui);margin:.15rem .4rem;display:inline-block;padding:.35rem 0}
+html body main[data-study=validation]>p:first-child,html body main[data-study=story]>p:first-child:has(>a:only-child),
+html body main[data-study=moves]>a:first-child{display:none}
+html body main[data-study=plots] #leadAdvice .pair87 h2{margin-top:1rem}
+html body main[data-study=plots] #leadAdvice .party87 button b{color:inherit}
+html body main[data-study=plots] #leadAdvice .party87 img{height:75px}
+html body #leadAdvice .party87 button:focus-visible{outline:2px solid var(--link)!important;outline-offset:2px}
+html body main[data-study=plots] .figure a{color:var(--link)!important}
+html body main[data-study=index] :is(table,math,pre){max-width:100%}

@@ -140,8 +140,15 @@ just frontier-check "$deps"
 just frontier-site "$deps"
 ```
 
-Open `dist/story.html` for the four replays or `dist/moves.html` for the
-level-50 teaching catalog. The site includes the audit and the games papers.
+Open `dist/index.html` to read the interactive edition of
+[`pokemon.typ`](pokemon.typ). Try Ice and then Grass against Swampert.
+The paper's contents link to the numbered sections. In section 7.5,
+choose a lead and compare the six starting orders. The print and phone
+PDFs use the same text and recorded results.
+
+Open `dist/studies.html` for the experiment directory, `dist/story.html`
+for the four replays or `dist/moves.html` for the level-50 teaching catalog.
+The portable site includes the audit and the games papers.
 These pages need no private run folders. The [study index](results/frontier-studies.md)
 identifies larger historical archives kept separately. A passing replay
 check covers four battles. Three additional tests need historical traces.

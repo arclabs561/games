@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from pokemon import gallery_login, national_review, p18_results
+from pokemon import gallery_login, national_review, p18_results, reader
 from pokemon.gallery_server import digest, snapshot
 from pokemon.gallery_theme import theme
 
@@ -50,10 +50,20 @@ def publish(base: Path, root: Path, report: dict) -> None:
     receipt = json.loads(previous)
     raw, page = render(report, root)
     _, teams = p18_results.render(root)
+
+    def edition(doc, slug):
+        original = theme(doc)
+        if "plot-review/reader-data.json" not in receipt["outputs"]:
+            return original
+        available = {Path(n).stem for n in receipt["outputs"] if n.endswith(".html")}
+        return reader.frame(
+            original.replace('href="index.html"', 'href="validation.html"'), slug, available
+        )
+
     changes = {
         "plot-review/training.json": raw.encode(),
-        "plot-review/training.html": theme(page).encode(),
-        "plot-review/p18.html": theme(teams).encode(),
+        "plot-review/training.html": edition(page, "training").encode(),
+        "plot-review/p18.html": edition(teams, "p18").encode(),
     }
     # Check before mutating so a concurrent full publication cannot be silently
     # replaced by a receipt read before its completion.

@@ -24,6 +24,7 @@ from pokemon import (
     p32_review,
     p61_trace,
     p86,
+    reader,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -288,7 +289,7 @@ def publish(base, root, rebuild=False, limit=None):
     code = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
-        if p.suffix in {".py", ".html", ".js"} or p.match("expert_*.json")
+        if p.suffix in {".py", ".html", ".js", ".css"} or p.match("expert_*.json")
     }
     inputs = fixed_inputs(base)
     cache = out / "fixed-inputs.json"
@@ -425,7 +426,7 @@ def publish(base, root, rebuild=False, limit=None):
         verify(view.count("__RESULTS__") == 1, "Invalid dashboard template")
         scale_review.publish(out / "validation.json", body + "\n")
         scale_review.publish(
-            out / "index.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
+            out / "validation.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
         )
         raw = (RESULTS / "p16.json").read_text()
         scale_review.publish(out / "national.json", raw)
@@ -541,12 +542,14 @@ def publish(base, root, rebuild=False, limit=None):
                 "alternates.png",
                 "radius.png",
                 "funnel.png",
-                "index.html",
+                "validation.html" if final else "index.html",
                 f"paired-{step}.png",
                 f"team-{step}.png",
             )
         ),
     ]
+    if final:
+        reader.finish(out, files, images)
     receipt = dict(
         step=step,
         study_11_selection_only=not final,
@@ -632,8 +635,32 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.portable:
         args.folder.mkdir(parents=True, exist_ok=True)
-        render_studies(
-            args.folder, portable_studies(args.root), national_review.portraits(args.root)
+        images = national_review.portraits(args.root)
+        studies = portable_studies(args.root)
+        # The portable copy only offers destinations present without private logs.
+        available = set(studies) | {"plots", "studies", "index"}
+        for group in studies["guide"]["groups"]:
+            for question in group["questions"]:
+                url = question.get("link", "").split("#")[0]
+                if url and Path(url).stem not in available:
+                    question.pop("link")
+        pages = render_studies(args.folder, studies, images)
+        advice = json.dumps(dict(advice=scale_review.advice_panel(args.root))).replace(
+            "<", r"\u003c"
         )
+        lead = args.folder / "plots.html"
+        scale_review.publish(
+            lead,
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            "<title>Should your fastest Pokémon go first?</title></head><body><main>"
+            "<h1>Should your fastest Pokémon go first?</h1>"
+            + (HERE / "lead_advice.html").read_text()
+            + '<script type="application/json" id="state">'
+            + advice
+            + "</script></main></body></html>",
+        )
+        pages.append(lead)
+        reader.finish(args.folder, pages, images, portable=True)
     else:
         publish(args.folder.resolve(), args.root, args.rebuild, args.steps)

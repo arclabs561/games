@@ -6,6 +6,7 @@ from pathlib import Path
 
 from book.catalog import catalog
 from book.paper_site import SITE, paths
+from pokemon import reader
 from pokemon.gallery_login import STORE, atomic, sync
 from pokemon.gallery_server import digest, snapshot
 
@@ -28,6 +29,12 @@ def publish(base: Path, site: Path = SITE, store: Path = STORE):
         if not body.startswith(b"%PDF-" if name.endswith(".pdf") else b"<!"):
             raise ValueError(f"Invalid edition {name}")
         additions[prefix + name] = body
+    if "plot-review/reader-data.json" in data["outputs"]:
+        available = {Path(n).stem for n in data["outputs"] if n.endswith(".html")}
+        inputs = json.loads((base / "plot-review/reader-data.json").read_bytes())
+        additions["plot-review/index.html"] = reader.paper_page(
+            additions[prefix + "pokemon.html"].decode(), inputs, available
+        ).encode()
     if receipt.read_bytes() != previous:
         raise RuntimeError("Gallery changed during packaging")
     directory = base / prefix
