@@ -1,0 +1,41 @@
+{
+  "name": "emerald-round-robin",
+  "game": "emerald",
+  "format": "round-robin",
+  "rules": {
+    "simulator": "gen3",
+    "style": "singles",
+    "level": 50,
+    "turns": 1000
+  },
+  "teams": {
+    "size": 3,
+    "access": "trades",
+    "repeats": "species-only",
+    "banned": [
+      "Mew",
+      "Mewtwo",
+      "Ho-Oh",
+      "Lugia",
+      "Celebi",
+      "Kyogre",
+      "Groudon",
+      "Rayquaza",
+      "Jirachi",
+      "Deoxys"
+    ]
+  },
+  "opponents": {
+    "parties": "entrants",
+    "choices": "entrant"
+  },
+  "schedule": {
+    "battles": 1,
+    "start": 0,
+    "rise": 0,
+    "between": "full-heal",
+    "stop": "never"
+  },
+  "information": "public",
+  "score": "match-win-share"
+}

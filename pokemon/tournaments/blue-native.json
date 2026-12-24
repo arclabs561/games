@@ -1,0 +1,30 @@
+{
+  "name": "blue-native",
+  "game": "blue",
+  "format": "native",
+  "rules": {
+    "simulator": "gen1",
+    "style": "singles",
+    "level": 55,
+    "turns": 1000
+  },
+  "teams": {
+    "size": 6,
+    "access": "trades",
+    "repeats": "any",
+    "banned": []
+  },
+  "opponents": {
+    "parties": "league",
+    "choices": "gen1-script"
+  },
+  "schedule": {
+    "battles": 5,
+    "start": 0,
+    "rise": 0,
+    "between": "full-heal",
+    "stop": "first-non-win"
+  },
+  "information": "public",
+  "score": "wins-before-first-non-win"
+}

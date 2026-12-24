@@ -1,0 +1,95 @@
+{
+  "team": [
+    {
+      "species": "Latios",
+      "item": "Lum Berry",
+      "nature": "Timid",
+      "ability": "Levitate",
+      "moves": [
+        "Psychic",
+        "Thunderbolt",
+        "Calm Mind",
+        "Recover"
+      ],
+      "evs": {
+        "hp": 4,
+        "atk": 0,
+        "def": 0,
+        "spa": 252,
+        "spd": 0,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "level": 50,
+      "gender": "M"
+    },
+    {
+      "species": "Suicune",
+      "item": "Leftovers",
+      "nature": "Bold",
+      "ability": "Pressure",
+      "moves": [
+        "Surf",
+        "Calm Mind",
+        "Rest",
+        "Ice Beam"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 0,
+        "def": 252,
+        "spa": 4,
+        "spd": 0,
+        "spe": 0
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "level": 50,
+      "gender": ""
+    },
+    {
+      "species": "Metagross",
+      "item": "Choice Band",
+      "nature": "Adamant",
+      "ability": "Clear Body",
+      "moves": [
+        "Meteor Mash",
+        "Earthquake",
+        "Explosion",
+        "Rock Slide"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 0,
+        "spa": 0,
+        "spd": 0,
+        "spe": 4
+      },
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "level": 50,
+      "gender": ""
+    }
+  ],
+  "source": "Our sets on the Latios, Suicune and Metagross core discussed in https://www.smogon.com/forums/threads/3642308/"
+}

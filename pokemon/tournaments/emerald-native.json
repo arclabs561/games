@@ -1,0 +1,41 @@
+{
+  "name": "emerald-native",
+  "game": "emerald",
+  "format": "native",
+  "rules": {
+    "simulator": "gen3",
+    "style": "singles",
+    "level": 50,
+    "turns": 1000
+  },
+  "teams": {
+    "size": 3,
+    "access": "trades",
+    "repeats": "none",
+    "banned": [
+      "Mew",
+      "Mewtwo",
+      "Ho-Oh",
+      "Lugia",
+      "Celebi",
+      "Kyogre",
+      "Groudon",
+      "Rayquaza",
+      "Jirachi",
+      "Deoxys"
+    ]
+  },
+  "opponents": {
+    "parties": "tower",
+    "choices": "gen3-script"
+  },
+  "schedule": {
+    "battles": 0,
+    "start": 0,
+    "rise": 0,
+    "between": "full-heal",
+    "stop": "first-non-win"
+  },
+  "information": "public",
+  "score": "wins-before-first-non-win"
+}

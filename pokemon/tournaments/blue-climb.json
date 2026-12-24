@@ -1,0 +1,33 @@
+{
+  "name": "blue-climb",
+  "game": "blue",
+  "format": "climb",
+  "rules": {
+    "simulator": "gen1",
+    "style": "singles",
+    "level": 50,
+    "turns": 1000
+  },
+  "teams": {
+    "size": 3,
+    "access": "trades",
+    "repeats": "species-only",
+    "banned": [
+      "Mewtwo",
+      "Mew"
+    ]
+  },
+  "opponents": {
+    "parties": "generated",
+    "choices": "estimate"
+  },
+  "schedule": {
+    "battles": 0,
+    "start": 30,
+    "rise": 1,
+    "between": "full-heal",
+    "stop": "first-non-win"
+  },
+  "information": "public",
+  "score": "wins-before-first-non-win"
+}
