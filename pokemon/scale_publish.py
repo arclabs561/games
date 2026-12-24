@@ -179,6 +179,11 @@ def portable_studies(root):
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
             paths=load(RESULTS / "p50.json"),
         ),
+        "selection": dict(
+            load(RESULTS / "p79.json"),
+            frameworks=load(RESULTS / "p79-frameworks.json"),
+            banner=picture(HERE / "tower-reference.png"),
+        ),
         "mating": dict(
             mating,
             coverage=coverage,
@@ -240,7 +245,15 @@ def render_studies(out, studies, images):
             allow_nan=False,
         ).replace("<", r"\u003c")
         template = (HERE / (name + ".html")).read_text()
-        if name in {"builds", "landscape", "refinement", "layers", "finalists", "mating"}:
+        if name in {
+            "builds",
+            "landscape",
+            "refinement",
+            "layers",
+            "finalists",
+            "mating",
+            "selection",
+        }:
             css = (HERE / "gallery_density.css").read_text()
             template = template.replace("</style>", css + "</style>", 1)
         token = "__P24__" if name == "challenge" else "__DATA__"

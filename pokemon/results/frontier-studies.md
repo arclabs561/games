@@ -16,6 +16,9 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P79](p79.md) changes how we pick parents while keeping mating and mutation fixed.
+Open selection.html to replay any of 1,680 contests and change the order of opponent lists.
+
 [P78](p78.md) retested every P76 finalist on 200 new opponent lists.
 Mating still led by 2.72 wins. The old leader placed seventh.
 Open mating.html#repeat for the paired comparisons and mating.html#spread

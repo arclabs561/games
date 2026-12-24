@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Which parents should mate?</title>
+<style>
+
+
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133943;--muted:#48636a;--line:#a8bcb5;--green:#08775f;--blue:#286da0;--middle:#8b691c;--wash:#e6efe8}
+@media(prefers-color-scheme:dark){:root{--paper:#10282a;--ink:#fffbea;--muted:#c0d4cd;--line:#557876;--green:#66dcb4;--blue:#8fc5fa;--middle:#e5c674;--wash:#203c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui}main,nav{max-width:900px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:#fff2b8}a{color:var(--green)}h1,h2{line-height:1.1;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}p{margin:.8rem 0}small,.eyebrow{color:var(--muted)}.eyebrow{font:700 .85rem ui-monospace,monospace}section{margin:1.8rem 0;border-top:2px solid var(--line);padding-top:1rem}label{display:block;font-weight:700;margin:.7rem 0 .3rem}select,button{min-height:44px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.5rem;max-width:100%}select{width:100%}.callout{border-left:5px solid #e7b63a;padding:.7rem 1rem;background:var(--wash)}.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-weight:700}.legend span:before{content:'●';margin-right:.35rem}.low{color:var(--blue)}.middle{color:var(--middle)}.high{color:var(--green)}figure{margin:1rem 0}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px system-ui}.axis{stroke:var(--line)}.point{cursor:pointer;stroke:var(--paper);stroke-width:1;opacity:.75}.point:focus,.point.selected{outline:none;stroke:var(--ink);stroke-width:3;opacity:1}figcaption{font-size:.94rem;color:var(--muted)}.cards{display:grid;gap:1rem}.card{border:2px solid #315a60;border-radius:8px;overflow:hidden}.cap{background:#153841;color:#fffbea;padding:.5rem .7rem}.cap b{color:#ffe488}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);color:#133943;text-align:center}.party img{display:block;width:88px;max-width:100%;height:88px;object-fit:contain;margin:auto;image-rendering:pixelated}.party strong{display:block;background:#f7f2d9;font-size:.85rem;padding:.4rem .1rem;overflow-wrap:anywhere}.body{padding:.7rem}.body p{margin:.3rem 0}.card details{margin-top:.6rem}summary{cursor:pointer;font-weight:700;color:var(--green)}.build{border-top:1px solid var(--line);padding:.6rem 0;font-size:.91rem;overflow-wrap:anywhere}.build dl{display:grid;grid-template-columns:4.3rem 1fr;margin:.3rem 0;gap:.2rem}.build dt{font-weight:700}.build dd{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:.86rem}.metrics strong{display:block;font-size:1.2rem}.model{border-top:1px solid var(--line);padding:.7rem 0}.model h3{margin:.2rem 0}#selection:empty{display:none}footer{border-top:2px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards .party img{height:70px;width:70px}}
+header{background:#082e66 center 39%/cover;border-bottom:5px solid #eabe4c}header nav{padding-top:76px;background:linear-gradient(transparent,#072452dd)}header nav a{color:white}body{background-image:linear-gradient(#679c9a0a 1px,transparent 1px),linear-gradient(90deg,#679c9a0a 1px,transparent 1px);background-size:19px 19px}.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center}.tiers b{font-size:1.25rem;display:block}.tiers div{padding:.5rem .1rem;border-top:4px solid currentColor;font-size:.9rem}.tiers small{display:block;color:var(--ink)}.plotnote{font-size:.92rem}#plot text{font-size:15px}#examples .body{overflow-wrap:anywhere}
+
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+#results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.results b{display:block;font-size:24px}
+.sprites{display:flex;gap:5px}.sprites span{flex:1;text-align:center;font-size:13px;min-width:0;overflow-wrap:anywhere}.sprites img{display:block;width:56px;height:56px;max-width:100%;object-fit:contain;margin:auto;image-rendering:pixelated}
+.pair{display:grid;gap:14px}.team{border-top:2px solid var(--green);padding-top:7px}.team p{overflow-wrap:anywhere}.team h3{margin:3px 0}
+.case-step{padding:8px 0;border-bottom:1px solid var(--line)}.case-step p{margin:4px 0}.equation{font-family:ui-monospace,monospace;background:var(--wash);padding:8px;overflow-wrap:anywhere}
+#choices{display:grid;gap:7px}.candidate{min-width:0}#scores tr.picked{font-weight:bold;color:var(--green)}.team{min-width:0;overflow-wrap:anywhere}.candidate{padding:7px;background:var(--wash)}.candidate b{display:block}
+@media(min-width:720px){.pair,#choices{grid-template-columns:1fr 1fr}.case-step{max-width:650px}}
+#gaps{display:flex;height:146px;background:linear-gradient(transparent 49.5%,var(--line) 49.5% 50.5%,transparent 50.5%);border-block:1px solid var(--line)}
+#gaps button{flex:1;min-width:0;position:relative;border:0;border-radius:0;background:transparent;cursor:pointer;padding:0}
+#gaps button i{position:absolute;left:10%;right:10%;min-height:2px}
+#gaps button:is(:hover,:focus,[aria-pressed=true]){outline:2px solid var(--ink);z-index:1}
+</style>
+<header><nav><a href="mating.html">← Mating</a><a href="#contest">Watch selection</a><a href="#teams">Finalists</a></nav></header>
+<main>
+<p class="eyebrow">P79 · EMERALD TOWER · LEVEL 50</p>
+<h1>Which parents should mate?</h1>
+<p>One parent can have the best average while another excels against a particular set of opponents. We compare selecting by average with filtering candidates one opponent list at a time.</p>
+<p><b>Mean wins before the first failure</b> · 28 paired runs · 24 fresh attempts per finalist</p>
+<div class="results" id="results"></div><p id="effect"></p>
+<figure><b id="split"></b>
+<div class="high">+10 wins · case filtering ahead</div>
+<div id="gaps"></div>
+<div class="low">−10 wins · highest average ahead</div>
+<figcaption>Each bar compares two finalists over the same 24 lists. Runs 1–28 go left to right. The center line means a tie. Tap a bar or use the arrow keys while focused to inspect the teams.</figcaption>
+<p id="tip" aria-live="polite"></p><a href="#teams">See these two builds and all 24 attempts ↓</a></figure>
+<details class="math"><summary>Exactly what does this comparison estimate?</summary>
+<p>Each run starts both methods with the same twelve team builds. We use the same battle player, mating and mutation procedures. We change only how we choose the winner of each three-candidate contest. Later populations can diverge. A run has four populations, retains two teams at every update and generates ten children, giving 12 + 3×10 = 42 distinct builds per method.</p>
+<p>All twelve teams face four fresh opponent lists per generation. The two survivors and each generation winner are chosen by mean in both methods. We retest the generation winners on six new lists, freeze one finalist per method, and then test on 24 further lists shared across all runs.</p>
+<p>Y(a,r,j) is the number of consecutive wins for method a, run r and final list j. A loss, draw or timeout ends an attempt. Every win heals the party. Clearing all seventy battles scores 70.</p>
+<p class="equation">D(r,j) = Y(cases,r,j) − Y(mean,r,j)<br>Average difference = Σ(r=1…28) Σ(j=1…24) D(r,j) / 672</p>
+<p>The paired comparison measures the effect of this parent selection procedure in these four-generation searches. It does not compare the best observed team from each method. The interval describes the average contrast and should not be used as uncertainty for an individual finalist.</p>
+<p>The interval draws 28 run indices and 24 list indices independently with replacement, preserves both methods in each pair, and averages the resulting 28×24 differences. We take the 2.5th and 97.5th percentiles of 10,000 replicates using seed 79. A separate two-sided random-sign test flips the 28 run differences 100,000 times and uses a plus-one correction. That test conditions on the observed lists and assumes symmetry under the null.</p><p id="uncertainty"></p>
+<p>The case selector is inspired by automatic epsilon-lexicase selection. The live runner implements its own recorded filtering procedure. This experiment does not call an evolutionary framework to make its decisions.</p>
+</details>
+<section id="contest"><h2>Follow an actual parent contest</h2>
+<p>Each contest starts with three teams. The mean selector averages their four streaks. The case selector shuffles those four lists, then filters teams by the first list, the next, and so on.</p>
+<label for="example">Recorded contest</label><select id="example"></select>
+<div id="choices"></div>
+<table><thead><tr><th>Candidate</th><th>List 1</th><th>2</th><th>3</th><th>4</th><th>Mean</th></tr></thead><tbody id="scores"></tbody></table>
+<p id="verdict"></p>
+<label for="order">Try a different order of the same four lists</label><select id="order"></select>
+<p id="counter" aria-live="polite"></p><div id="steps"></div>
+<p id="orders"></p>
+<details class="math"><summary>What threshold keeps a team in the contest?</summary>
+<p>Let S be the remaining candidates and x(i,j) the streak for candidate i on the current list j. Compute the median over the remaining candidates, then the median absolute deviation from that median. With three candidates the median is the middle value. With two it is their average.</p>
+<p class="equation">m = median{x(i,j) for i∈S}<br>ε = median{|x(i,j) − m| for i∈S}<br>Threshold = max{x(i,j) for i∈S} − ε<br>S ← {i∈S with x(i,j) ≥ Threshold}</p>
+<p>Recompute the median and deviation after every filtering step, using only survivors. Stop once one remains. If several survive all four lists, choose the earliest build ID. A larger median deviation permits a wider tolerance. Equal scores give zero deviation and preserve all tied candidates.</p>
+<p>These cases are complete first-failure attempts. A short streak contains no evidence about the battles that team never reached. This selector may preserve useful specialists, but can also amplify a lucky result on an early list. The final evaluation uses fresh lists.</p>
+</details>
+</section>
+<section><h2>How often did the rule matter?</h2>
+<p id="different"></p>
+<p id="sensitive"></p>
+<details class="math"><summary>How did we count different choices?</summary>
+<p>Each run creates 10 children per update for three updates, each with two parent contests. That gives 28 × 10 × 3 × 2 = 1,680 recorded contests per method. The second contest excludes the actual first winner. To compare rules we keep that same second draw even when the hypothetical first winner changes.</p>
+<p>We tried all 4! = 24 orders for every recorded three-team contest, or 80,640 decisions. The fraction choosing a given team is its exact selection probability for a uniform random order of these lists. These are repeated calculations on the same data. They add no new battles. We never change the recorded descendants.</p>
+</details>
+<details class="math"><summary>What did DEAP and PyGAD verify?</summary>
+<p id="library"></p>
+<p>DEAP’s standard tournament can draw the same individual twice. We draw three distinct candidates. The DEAP check supplies the observed case order and resolves remaining ties by earliest candidate ID, matching our rule. Only the filtering step comes from DEAP.</p>
+<p id="cache"></p>
+<p id="stale"></p>
+<p>In the Tower we rescore survivors every generation because the lists change. This diagnostic replaces only the two survivors’ scores with their previous scores while holding all other teams fixed. It cannot tell us what later generations would have become.</p>
+</details></section>
+<section id="teams"><h2>Compare the paired finalists</h2>
+<label for="run">Run</label><select id="run"></select><p id="paired"></p><div class="pair" id="finalists"></div>
+<details><summary>All 24 final attempts</summary><table><thead><tr><th>List</th><th>Mean selection</th><th>Case selection</th><th>Difference</th></tr></thead><tbody id="attempts"></tbody></table></details>
+</section>
+<footer><p>The species catalog, fixed player and legality checks define the tested population. Recorded results condition on those choices. Source-derived trainer rules run in a Showdown simulation. Original encounter histories are not certified.</p><a href="selection.json">Download the recorded experiment</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,num=n=>Number(n).toFixed(2),signed=n=>(n>0?'+':'')+num(n),bid=i=>'B'+(i+1),names=t=>t.map(m=>m.species).join(' / ');
+const icons=t=>'<div class="sprites">'+t.map(m=>'<span>'+(d.images[m.species]?'<img alt="" src="'+esc(d.images[m.species])+'">':'')+esc(m.species)+'</span>').join('')+'</div>';
+const median=a=>{const b=[...a].sort((x,y)=>x-y),i=Math.floor(b.length/2);return b.length%2?b[i]:(b[i-1]+b[i])/2};
+function filterCases(ids,scores,order){
+ let kept=ids.slice(),steps=[];
+ for(const j of order){
+  if(kept.length===1)break;
+  const v=kept.map(i=>scores[i][j]),m=median(v),mad=median(v.map(x=>Math.abs(x-m))),threshold=Math.max(...v)-mad,before=kept.slice();
+  kept=kept.filter(i=>scores[i][j]>=threshold);steps.push({j,m,mad,threshold,before,kept:kept.slice()});
+ }
+ return {winner:Math.min(...kept),steps};
+}
+if(d.banner)document.querySelector('header').style.backgroundImage='url('+d.banner+')';
+const summary=d.summary,primary=summary.primary;
+$('results').innerHTML=['mean','cases'].map((a,i)=>'<div>'+['Highest average','Case filtering'][i]+'<b>'+num(summary.means[a])+'</b></div>').join('');
+$('effect').textContent='Case filtering minus average selection yielded '+signed(primary.mean)+' wins per attempt. The 95% interval runs from '+primary.interval.map(signed).join(' to ')+'.';
+$('uncertainty').textContent='The recorded analysis reports a middle-half run difference of '+signed(primary.middle)+' wins and p = '+Number(primary.p).toPrecision(3)+'. '+(primary.advance?'The result passed the rule requiring a mean gain above one win, a positive lower interval bound and p below .05.':'The result did not pass the rule requiring a mean gain above one win, a positive lower interval bound and p below .05.');
+let examples=[];
+for(const group of d.rows){
+ const r=group.find(x=>x.arm==='cases');
+ for(let g=1;g<r.rounds.length;g++){
+  const p=r.rounds[g-1];
+  for(const id of r.rounds[g].ids.slice(2)){
+   const b=r.candidates[id];
+   for(let k=0;k<2;k++){
+    const ids=b.draws[k],order=b.orders[k],calculated=filterCases(ids,p.scores,order);
+    if(calculated.winner!==b.parents[k])throw Error('Recorded case winner differs');
+    const average=ids.slice().sort((a,b)=>mean(p.scores[b])-mean(p.scores[a])||a-b)[0];
+    examples.push({r,g,id,k,ids,order,scores:p.scores,calculated,average});
+   }
+  }
+ }
+}
+examples.sort((a,b)=>Number(b.average!==b.calculated.winner)-Number(a.average!==a.calculated.winner));
+$('example').replaceChildren(...examples.map((e,i)=>new Option('Run '+(e.r.seed+1)+' · generation '+(e.g+1)+' · child '+bid(e.id)+' · parent '+(e.k+1)+(e.average!==e.calculated.winner?' · choices differ':''),i)));
+const permutations=a=>a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>i!==j)).map(t=>[x,...t])):[[]];
+const orderings=permutations([0,1,2,3]);
+function showContest(){
+ const e=examples[+$('example').value];
+ $('choices').innerHTML=e.ids.map(i=>'<div class="candidate"><b>'+bid(i)+'</b>'+icons(e.r.candidates[i].team)+'</div>').join('');
+ $('scores').innerHTML=e.ids.map(i=>'<tr><th>'+bid(i)+'</th>'+e.scores[i].map(x=>'<td>'+x+'</td>').join('')+'<td>'+num(mean(e.scores[i]))+'</td></tr>').join('');
+ $('verdict').textContent='List order '+e.order.map(j=>j+1).join(' → ')+'. Highest average chooses '+bid(e.average)+'. Case filtering chooses '+bid(e.calculated.winner)+'. The recorded contest chose '+bid(e.r.candidates[e.id].parents[e.k])+' as parent.';
+ $('order').replaceChildren(...orderings.map((o,i)=>new Option(o.map(x=>x+1).join(' → ')+(o.join()===e.order.join()?' · recorded':''),i)));
+ $('order').value=orderings.findIndex(o=>o.join()===e.order.join());
+ const tally=Object.fromEntries(e.ids.map(i=>[i,0]));
+ for(const o of orderings)tally[filterCases(e.ids,e.scores,o).winner]++;
+ $('orders').textContent='Across all 24 possible orders, '+e.ids.map(i=>bid(i)+' won '+tally[i]).join(', ')+'.';
+ showOrder();
+}
+function showOrder(){
+ const e=examples[+$('example').value], order=orderings[+$('order').value],result=filterCases(e.ids,e.scores,order);
+ $('counter').textContent=(order.join()===e.order.join()?'Recorded choice · ':'What if · ')+bid(result.winner)+' wins with this order.';
+ [...$('scores').children].forEach((row,i)=>row.classList.toggle('picked',result.winner===e.ids[i]));
+ $('steps').innerHTML=result.steps.map((s,k)=>'<div class="case-step"><b>Step '+(k+1)+' · list '+(s.j+1)+'</b><p>Start with '+s.before.map(bid).join(', ')+'. Median '+num(s.m)+', median deviation '+num(s.mad)+', keep scores ≥ '+num(s.threshold)+'.</p><p>Survive · '+s.kept.map(bid).join(', ')+'.</p></div>').join('');
+}
+$('order').onchange=showOrder;
+const diag=summary.diagnostics,sens=summary.sensitivity,probe=d.frameworks;
+$('different').textContent='On the '+diag.cases.contests.toLocaleString()+' case-method contests, the highest average would have picked a different parent '+diag.cases.disagreements+' times. On the mean-method contests, filtering by the stored list order would have changed '+diag.mean.disagreements+' choices.';
+$('sensitive').textContent='Changing only list order could change the selected parent in '+((sens.order_winners[2]||0)+(sens.order_winners[3]||0)).toLocaleString()+' of 3,360 contests across both methods.';
+$('library').textContent='DEAP '+probe.versions.deap+' matched the independently computed survivors in '+probe.contests.verified.toLocaleString()+' contests. '+probe.contests.ties+' contests still had multiple survivors after filtering. All '+probe.contests.recorded.toLocaleString()+' actual case-based choices matched.';
+$('cache').textContent='In a separate four-candidate check, PyGAD '+probe.versions.pygad+' reused '+probe.pygad_default_elitism.generations[0].stale+' stale scores after the objective changed. Disabling retention and saved-score reuse left '+probe.pygad_recomputed.generations[0].stale+' stale scores, but also changed survival.';
+$('stale').textContent='Reusing old scores for survivors in this experiment would change the round winner in '+sens.changed_winner+' of '+sens.rounds+' updates.';
+const stats=['hp','atk','def','spa','spd','spe'];
+function teamCard(r){
+ const id=r.selection.winner,b=r.candidates[id];
+ return '<article class="team"><h3>'+(r.arm==='mean'?'Highest average':'Case filtering')+' · '+num(mean(r.test))+' wins</h3>'+icons(b.team)+b.team.map((m,j)=>'<p><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.item||'No item')+'<br>'+m.moves.map(esc).join(' / ')+'</p><details><summary>Ability and full stats</summary><p>'+esc(m.ability)+' · '+esc(m.gender)+' · Lv. '+m.level+' · friendship '+m.happiness+'</p><p>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</p>'+[['Stats',b.stats[j]],['IVs',m.ivs],['EVs',m.evs]].map(([label,v])=>'<p>'+label+' · '+stats.map(k=>v[k]).join(' / ')+'</p>').join('')+'</details>').join('')+'</article>';
+}
+$('run').replaceChildren(...d.rows.map((g,i)=>new Option('Run '+(i+1),i)));
+const gaps=d.rows.map(([a,b])=>mean(b.test)-mean(a.test));
+$('split').textContent='Case filtering finished ahead in '+gaps.filter(x=>x>0).length+' runs, behind in '+gaps.filter(x=>x<0).length+' and tied in '+gaps.filter(x=>!x).length+'.';
+const labelRun=i=>'Run '+(i+1)+' · '+signed(gaps[i])+' wins';
+gaps.forEach((x,i)=>{
+ const button=document.createElement('button');
+ button.setAttribute('aria-label',labelRun(i));
+ button.innerHTML='<i style="top:'+(50-5*Math.max(0,x))+'%;height:'+5*Math.abs(x)+'%;background:var('+(x>0?'--green':x<0?'--blue':'--muted')+')"></i>';
+ button.onclick=button.onfocus=()=>{$('run').value=i;showRun()};
+ button.onkeydown=event=>{
+  if(['ArrowLeft','ArrowRight'].includes(event.key)){
+   event.preventDefault();
+   $('gaps').children[i+(event.key==='ArrowLeft'?-1:1)]?.focus();
+  }
+ };
+ $('gaps').append(button);
+});
+function showRun(){
+ const index=+$('run').value;
+ [...$('gaps').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(index===j)));
+ const [left,right]=d.rows[index].map(r=>names(r.candidates[r.selection.winner].team));
+ $('tip').textContent=labelRun(index)+'. Highest average chose '+left+'. Case filtering chose '+right+'.';
+ const group=d.rows[+$('run').value],a=group.find(r=>r.arm==='mean'),b=group.find(r=>r.arm==='cases');
+ $('paired').textContent='Run '+(a.seed+1)+' · '+signed(mean(b.test)-mean(a.test))+' wins for case filtering on the same 24 lists. The first Pokémon leads.';
+ $('finalists').innerHTML=teamCard(a)+teamCard(b);
+ $('attempts').innerHTML=a.test.map((v,j)=>'<tr><td>'+(j+1)+'</td><td>'+v+'</td><td>'+b.test[j]+'</td><td>'+signed(b.test[j]-v)+'</td></tr>').join('');
+}
+$('example').onchange=showContest;$('run').onchange=showRun;showContest();$('run').value=gaps.indexOf(Math.max(...gaps));showRun();
+</script></html>

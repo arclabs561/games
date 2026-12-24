@@ -305,3 +305,9 @@ We did not add either dependency to the recorded trials. Before
 adopting one, require exact agreement on stored setup identity, legal
 moves, parent eligibility, accepted births and fresh scores for a
 small fixed fixture. Then test the new selector as the only change.
+
+[P79](p79.md) now tests that selector on four lists per generation.
+DEAP reproduced the filtering decisions given our draws and tie rule.
+A PyGAD fixture exposed stale elite scores under changing objectives.
+We kept both frameworks in an isolated verification script. The
+measured gain did not meet the rule for changing parent selection.
