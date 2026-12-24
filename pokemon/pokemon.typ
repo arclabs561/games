@@ -223,7 +223,39 @@ Ursaring’s team lasted longer on #comparison.longer paired attempts, tied on #
 
 *Keep the old team under the planned rule.* The gain had to exceed one win, with a positive lower interval bound and $p < 0.05$. It missed the first condition. We also changed the other two Pokémon. Metagross lost Shadow Ball. Latios traded Dragon Claw for Psychic. The Lum Berry and Leftovers also traded places. The new catalog allowed only repeatable teaching routes. The search screened one of six orders for each of 1,499,784 species trios, with one fixed build per species. The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.md")[P80 record] gives the full comparison, including 10,000 paired bootstrap redraws and 100,000 sign flips with seed 80. The comparison tells us what happened to the whole lineup.
 
-#import "trio_radar.typ": wheel
+#import "trio_radar.typ": route, wheel
+#let finalists = podium.slice(0,2)
+#assert(finalists.map(r => r.names.last()) == ("Ursaring","Dodrio"))
+#let passages = finalists.map(r => {
+  let scores = tower-search.scores.at(r.index)
+  (0,7,14,21,28,34,35).map(k => scores.filter(s => s >= k).len())
+})
+#let (bear,bird) = passages
+#let beat(c) = calc.round(100*c.last()/c.at(5),digits:1)
+#assert(beat(bird) > beat(bear) and bear.last() > bird.last())
+
+*Who would you take if you could start at battle 35?* Anabel guards the Silver Symbol. Dodrio’s team won #bird.last() of its #bird.at(5) meetings with her (#beat(bird)%). Ursaring’s team won a smaller share, #bear.last() of #bear.at(5) (#beat(bear)%). How did it earn more Silver Symbols?
+
+You have to get there first. Look at battles 29–34. Of the #bear.at(4) streaks that reached battle 29 with Ursaring, #bear.at(5) survived all six opponents. With Dodrio, #bird.at(5) of #bird.at(4) made it through.
+
+Multiply the fraction that reached Anabel by the fraction that beat her once there. The number of meetings cancels.
+
+#for (i,r) in finalists.enumerate() {
+  let (starts,met,won) = (0,5,6).map(k => str(passages.at(i).at(k)))
+  $ #r.names.last() quad frac(#met,#starts) times frac(#won,#met) = frac(#won,#starts) $
+}
+
+Ursaring’s lineup finished #(bear.last() - bird.last()) Silver wins ahead. The teams reached Anabel on different subsets of the original #bear.first() lists. To answer the question about starting there, we would have to play her on every list.
+
+#figure(visb(block(width:if phone {170pt} else {352pt},[
+  #grid(columns:if phone {(170pt,)} else {(170pt,170pt)},gutter:10pt,
+    ..finalists.enumerate().map(((i,r)) => block(fill:rgb("#f7faf1"),[
+      #block(width:100%,inset:4pt,fill:rgb("#352f60"),align(center,text(fill:white,weight:"bold",r.names.last()+"’s trio")))
+      #route(passages.at(i))
+      #block(width:100%,fill:rgb("#eae6f6"),inset:4pt,align(center,text(fill:ink,size:10pt)[#passages.at(i).at(5) met Anabel · #passages.at(i).last() won]))
+    ])))
+])), caption:[Ursaring’s team got #(bear.at(5) - bird.at(5)) more chances at Silver. Read clockwise from battles 1–7. A spoke gives the share of attempts that finished that stretch among those that started it. Rings mark 20% steps. Only the last spoke covers one battle.])
+
 #let opening-trio = tower-search.teams.at(podium.first().index)
 #let tower-bases = json("results/width.json").details
 #let attack-stats(m) = {
@@ -478,7 +510,7 @@ The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/score-s
 
 Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/")[2021 type-game article] motivates the duel model. The repository reproduces its single-type equilibrium. His #link("https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/")[2023 typing extension] disagrees with the repository's dual-typing equilibrium despite matching the published damage examples. The cause remains open.
 
-The team ranking uses the final scores from #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.json")[P80]. Its radar charts combine the saved specimens with base stats from `results/width.json`.
+The team ranking and the six stretches to Silver use the final scores from #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.json")[P80]. The individual stat charts combine the saved specimens with base stats from `results/width.json`.
 
 The Tower replay uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
 

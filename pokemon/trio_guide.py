@@ -2,12 +2,14 @@
 
 import base64
 import json
+import math
 from pathlib import Path
 
 import typst
 
 from pokemon import p86
 from pokemon.gallery_login import atomic
+from pokemon.pokemon_types import chart
 from pokemon.stat_goals import STATS, stat_value
 
 HERE = Path(__file__).parent
@@ -15,6 +17,26 @@ RESULTS = HERE / "results"
 PREFIX = "papers/tower-50"
 LIMITS = {"stats": 250, "ivs": 31, "evs": 252}
 PAIR = {"Latios", "Metagross"}
+# First occurrence in the Silver team's damaging moves (frontier_util.c).
+SILVER_TYPES = ("Electric", "Fire", "Ice", "Normal", "Ghost")
+STAGES = (0, 7, 14, 21, 28, 34, 35)
+
+
+def silver_profile(team, catalog, scores):
+    """Count entrants at each boundary and type-chart answers before battle effects."""
+    counts = [sum(s >= k for s in scores) for k in STAGES]
+    if not counts[-2]:
+        raise ValueError("Cannot report Anabel's win fraction without encounters")
+    table = chart(3)
+    answers = {}
+    for attack in SILVER_TYPES:
+        row = table[attack.lower()]
+        answers[attack] = [
+            m["species"]
+            for m in team
+            if math.prod(row.get(t.lower(), 1) for t in catalog[m["species"]]["types"]) < 1
+        ]
+    return dict(entrants=counts, answers=answers)
 
 
 def member(mon, base):
@@ -83,12 +105,13 @@ def field():
                 mean=f"{totals[pos] / n:.2f}",
                 silver=count,
                 rounds=checkpoints,
+                **silver_profile(t, catalog, scores),
                 members=t,
                 note=note,
                 pair=PAIR.issubset(names),
             )
         )
-    return dict(teams=teams, n=n, limits=LIMITS)
+    return dict(teams=teams, n=n, limits=LIMITS, stages=STAGES, attacks=SILVER_TYPES)
 
 
 def leaders(data):
@@ -102,6 +125,7 @@ def sheet_inputs(data, pictures):
         n=data["n"],
         entries=len(data["teams"]),
         teams=top,
+        attacks=data["attacks"],
         pictures={
             name: list(base64.b64decode(pictures[name].split(",", 1)[1], validate=True))
             for name in names
@@ -132,6 +156,13 @@ def diagrams(data):
                     lookup[profile] = len(shapes)
                     shapes.append(dict(values=m[key], limit=limit, key=key))
                 m["wheel"][key] = lookup[profile]
+        t["route"] = len(shapes)
+        shapes.append(dict(key="route", values=t["entrants"]))
+        counts = tuple(len(t["answers"][a]) for a in data["attacks"])
+        if counts not in lookup:
+            lookup[counts] = len(shapes)
+            shapes.append(dict(key="types", values=counts, names=data["attacks"]))
+        t["defense"] = lookup[counts]
     drawings = compile_guide(shapes, "charts", "svg")
     if isinstance(drawings, bytes):
         drawings = [drawings]

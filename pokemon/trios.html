@@ -49,6 +49,28 @@
 #field .g-bars .meter{height:.5rem;background:var(--rule);margin:.25rem 0}
 #field .g-bars span:last-child i{background:var(--good)}
 #field .toplink{display:block;text-align:right;font: .87rem var(--ui);margin-top:.4rem}
+#field .actions{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+#field .actions button{border:0;background:none;color:var(--link);padding:0}
+#field .actions .versus{flex:none}
+#field #compare{border-block:2px solid var(--rule);margin:.8rem 0}
+#field #compare[open]{border-color:var(--green);padding-bottom:.6rem}
+#field #compare select{width:100%;display:block;margin:.25rem 0;font-size:1rem}
+#field .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#field .duo b{font:600 .92rem/1.4 var(--ui);background:#352f60;color:white;display:block;text-align:center;padding:.2rem}
+#field .duo .portraits{display:flex;justify-content:space-evenly;background:#eae6f6}
+#field .duo .portraits img{width:33%;max-width:4rem;image-rendering:pixelated;aspect-ratio:1;align-self:start}
+#field .duo .portraits img,#field .party img{object-fit:cover;object-position:top}
+#field .duo .lineup{display:block;font:.86rem/1.3 var(--ui);padding:.25rem .15rem;text-align:center;background:var(--soft)}
+#field .duo .radar{display:block;width:100%;height:auto;background:var(--foam)}
+#field #figures table{width:100%;table-layout:fixed;text-align:center;font: .9rem/1.35 var(--ui)}
+#field #figures tr:nth-child(odd){background:var(--soft)}
+#field #figures th:first-child{text-align:left;width:27%}
+#field #figures tr:first-child{background:var(--deep);color:white}
+#field #figures td{vertical-align:top}
+#field #figures td span{display:block;color:var(--secondary);font-size:.83rem}
+#field #figures h2{margin:.7rem 0 .35rem}
+#field #figures .finding{border-left:4px solid var(--gold);padding-left:.6rem;margin:.65rem 0;line-height:1.35}
+@media(max-width:365px){#field .duo{grid-template-columns:1fr}#field .duo .radar{max-width:16rem;margin:auto}}
 @media(max-width:520px){
  #field .loadout{grid-template-columns:1fr;gap:.4rem}
  #field .rank span{font-size:.93rem;padding:.4rem .35rem}
@@ -61,6 +83,17 @@
 <h1>Fifty trios</h1>
 <p class="g-intro">Which team would you take to the Tower? The first Pokémon opens each battle. Tap a sprite to see its stats and moves.</p>
 <p class="download"><a href="papers/tower-50-phone.pdf">Phone guide</a><a href="papers/tower-50.pdf">Print spreads</a><a href="#sample">How we ranked</a></p>
+<details id="compare">
+<summary>Compare two trios</summary>
+<p class="sub">Choose from the full list, numbered by average streak. The first Pokémon leads.</p>
+<select id="leftTeam" aria-label="Trio A"></select>
+<select id="rightTeam" aria-label="Trio B"></select>
+<div class="seg" id="lens" role="group" aria-label="What to compare">
+<button value="route" aria-pressed="true">Road to Silver</button><button value="defense" aria-pressed="false">Anabel’s attacks</button>
+</div>
+<div id="figures" aria-live="polite"></div>
+<a class="toplink" href="#size">Back to the rankings ↓</a>
+</details>
 <div class="seg" id="size" aria-label="Entries to show" role="group">
 <button value="10" aria-pressed="true">Top 10</button><button value="20" aria-pressed="false">Top 20</button><button value="50" aria-pressed="false">Top 50</button><button value="0" aria-pressed="false">All</button>
 </div>
@@ -76,7 +109,7 @@
 <p>We rank by the unrounded number of wins across all attempts, or by how many attempts reached Silver. Equal totals share a place. The list includes ties at the cutoff. Two entries can show the same mean after rounding. Filtering keeps each entry’s rank in the full test.</p>
 <p>These are exploratory results for specific moves, training, order and one computer player. The leaders may have had some good luck. All teams were chosen before these trainer lists were played. Only the first challenger’s comparison with the previous champion was specified in advance. Its gain fell short of the one-win target.</p>
 <p>Pokémon Showdown resolved the battles. Our trainer rules approximate Emerald. A move in a recorded set does not prove a player can obtain the entire trio on one save. The notes point out possibilities in the moves and abilities. They do not establish which action won a battle.</p>
-<p>Each radar starts at zero. HP sits at the top, followed clockwise by Attack, Defense, Speed, Special Defense and Special Attack. The rings split the radius into fifths. Stats use the level 50 values before ability, item or field effects. Polygons show the distribution of values. Area is not a strength score.</p>
+<p>Each radar starts at zero. Read one spoke at a time. The area has no score. On an individual Pokémon’s chart, HP sits at the top, followed clockwise by Attack, Defense, Speed, Special Defense and Special Attack. The rings split the radius into fifths. Stats use the level 50 values before ability, item or field effects.</p>
 <p>Sprites come from the local Emerald source checkout. <a href="trios.json">Download the ranking data</a> · <a href="identity.html">What counts as a different team?</a></p>
 </details>
 </div>
@@ -90,6 +123,62 @@ const pct=n=>(100*n/d.n).toFixed(1)+'%';
 const levels={stats:['Stats','50 per ring, up to 250.'],ivs:['IVs','Inherited points. The rim is 31.'],evs:['EVs','Training points. The rim is 252.']};
 const colors={Fire:'#aa3c24',Water:'#2454a0',Grass:'#237144',Ice:'#146c77',Psychic:'#aa3059',Electric:'#795400',Dragon:'#544db1',Ground:'#8b4a21',Flying:'#485a94',Bug:'#536e15',Poison:'#7e448d',Rock:'#77552a',Steel:'#455e70',Fighting:'#9b3927',Normal:'#585962',Ghost:'#5f4b82',Dark:'#403643'};
 let limit=10;
+const selectors=[get('leftTeam'),get('rightTeam')];
+let lens='route';
+const stages=d.stages.slice(1).map((end,i)=>end===35?'Anabel':(d.stages[i]+1)+'–'+end);
+const share=(n,total)=>n<total&&n/total>.9995?'<100%':(100*n/total).toFixed(1)+'%';
+function compare(){
+ const out=get('figures'),route=lens==='route',names=route?stages:d.attacks;
+ const teams=selectors.map(s=>d.teams[s.selectedIndex]);
+ const label=i=>'AB'[i]+' · № '+teams[i].rank;
+ const value=(t,i)=>route?share(t.entrants[i+1],t.entrants[i]):t.answers[names[i]].join(', ')||'None';
+ out.replaceChildren(el('h2',route?'Where do the streaks end?':'Who resists each attack type?'));
+ out.append(el('p',route?
+  'Start at the top. Each spoke shows the share of attempts that won every battle in that stretch, out of those that entered it. Each ring adds 20 percentage points. Anabel alone is battle 35.':
+  'Anabel uses five damaging types at battle 35. Count one ring for each teammate whose typing halves the hit or better, including immunity. The rim means all three.','sub'));
+ const pair=el('div',undefined,'duo');
+ teams.forEach((t,i)=>{
+  const side=el('div'),row=el('div',undefined,'portraits'),img=el('img',undefined,'radar');
+  for(const m of t.members){const sprite=el('img');sprite.src=d.pictures[m.species];sprite.alt=m.species;row.append(sprite)}
+  img.src=d.wheels[t[lens]];img.alt=label(i)+'. '+names.map((name,j)=>name+' '+value(t,j)).join('. ');
+  side.append(el('b',label(i)),row,img,el('span',t.members.map(m=>m.species).join(' · '),'lineup'));pair.append(side)
+ });
+ out.append(pair);
+ const table=el('table'),head=el('tr');
+ head.append(el('th',route?'Battles':'Type'),el('th',label(0)),el('th',label(1)));table.append(head);
+ names.forEach((name,j)=>{
+  const tr=el('tr');tr.append(el('th',name));
+  for(const t of teams){
+   const td=el('td',value(t,j));
+   if(route)td.append(el('span',fmt(t.entrants[j+1])+' / '+fmt(t.entrants[j])));
+   tr.append(td)
+  }
+  table.append(tr)
+ });
+ if(route){
+  const [a,b]=teams,visits=t=>t.entrants.at(-2);
+  const gap=a.silver-b.silver,rateGap=a.silver*visits(b)-b.silver*visits(a);
+  let text='Across '+fmt(d.n)+' starts each, A earned Silver '+a.silver+' times and B earned it '+b.silver+' times.';
+  if(gap*rateGap<0)text+=' '+(gap>0?'A':'B')+' won a smaller share against Anabel but reached her '+Math.abs(visits(a)-visits(b))+' more times.';
+  out.append(el('p',text,'finding'),el('p','Each fraction gives finishes / starts for that stretch. Later rows can include different trainer lists for A and B.','sub'));
+ }else{
+  const changes=names.filter(k=>teams[0].answers[k].length!==teams[1].answers[k].length);
+  const who=names.filter(k=>[...teams[0].answers[k]].sort().join()!==[...teams[1].answers[k]].sort().join());
+  const finding=changes.length?'The counts differ for '+changes.join(', ')+'.':who.length?'Same shape, different Pokémon covering '+who.join(', ')+'.':'The same Pokémon cover each type in both trios.';
+  out.append(el('p',finding+' The table names each one. Abilities, items, stats and earlier knockouts can change whom you would send in.','finding'))
+ }
+ out.append(table);
+ if(!route)out.append(el('p','Alakazam has Thunder Punch, Fire Punch and Ice Punch. Entei has Fire Blast and Return. Snorlax has Body Slam and Shadow Ball. Each type appears once, however many moves use it.','sub'));
+}
+selectors.forEach((s,i)=>{
+ for(const t of d.teams){const o=el('option','AB'[i]+t.rank+'  '+t.members.map(m=>m.species).join(' / '));o.value=t.index;s.append(o)}
+ s.selectedIndex=i;s.onchange=compare
+});
+for(const button of get('lens').children)button.onclick=()=>{
+ lens=button.value;for(const b of get('lens').children)b.setAttribute('aria-pressed',String(b===button));compare()
+};
+get('compare').ontoggle=()=>{if(get('compare').open)compare()};
+if(location.hash==='#compare')get('compare').open=true;
 function card(t,primary){
  const art=el('article');art.id='team-'+t.index;
  const header=el('div',undefined,'rank');
@@ -121,7 +210,13 @@ function card(t,primary){
  };
  t.members.forEach((m,i)=>{const b=el('button'),image=el('img');image.src=d.pictures[m.species];image.alt='';b.append(image,el('span',m.species),el('small',i?'RESERVE '+i:'LEAD'));b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-pressed','false');b.onclick=()=>pick(i);party.append(b)});
  open.onclick=()=>pick(selected,panel.hidden);
- art.append(header,party,el('p',t.note,'flavor'),open,panel);
+ const actions=el('div',undefined,'actions'),versus=el('button','Compare ↑','versus');
+ versus.onclick=()=>{
+   selectors[0].value=t.index;
+   if(selectors[1].value===selectors[0].value)selectors[1].selectedIndex=selectors[0].selectedIndex===0?1:0;
+   get('compare').open=true;compare();get('compare').querySelector('summary').focus();get('compare').scrollIntoView()
+ };
+ actions.append(open,versus);art.append(header,party,el('p',t.note,'flavor'),actions,panel);
  return art
 }
 function render(){

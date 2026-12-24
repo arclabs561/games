@@ -276,7 +276,7 @@ def podium(ranked, images):
     return (
         '<div class="podium"><div><b>Lv. 50</b><span>Lead</span><span>Second</span><span>Third</span><b>Wins</b></div>'
         + "".join(rows)
-        + '</div><a href="trios.html">Browse the top 50 and inspect their stat charts →</a>'
+        + '</div><a href="trios.html#compare">Compare any two trios on the road to Silver →</a>'
     )
 
 
