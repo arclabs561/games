@@ -13,11 +13,13 @@
 
 Pokémon battle using moves. Each move has a type, such as Fire or Water, and each creature has one or two types. Water attacking Fire deals double damage from the type chart. Fire attacking Water deals half. A multiplier above one is called super-effective.
 
-Can a collection of attack types find every defender's weakness? Seven suffice against the eighteen single types. But the same seven can fail against a creature with two types, and a chart-perfect attack collection need not belong to a useful team. This paper follows that gap from an exact covering problem to the practical question of what a team score measures.
+Can a collection of attack types find every defender's weakness? Seven suffice against the eighteen single types. But the same seven can fail against a creature with two types, and a chart-perfect attack collection need not belong to a useful team. The useful question is whether a score helps you choose a move or a team. We start with a question the chart can settle exactly, then test what changes when moves, opponents and battle decisions enter the comparison.
 
-For the coverage proofs we use the Generation 6 chart and omit abilities, move power, stats, items and battle state. The later simulations add those battle details under their stated rules. The Emerald examples use Generation III mechanics, where move type determines whether damage uses Attack or Special Attack. There we can watch Ice Punch knock out a Dragonite before its chosen move ever lands.
+For the coverage proofs we use the Generation 6 chart and omit abilities, move power, stats, items and battle state. The later simulations add those battle details under their stated rules. The Emerald examples use Generation III mechanics, where move type determines whether damage uses Attack or Special Attack. There we can watch Ice Punch knock out a Dragonite before its chosen move ever lands. The chart proofs stand on their own. For decisions about a playable team, follow the whole-battle examples and keep their generation and player rules attached to the results.
 
 = Seven attacks, with a proof
+
+Suppose your collection has no Fighting attack. A plain Normal defender has no weakness you can hit, however many other attack types you carry. The table asks whether other defenders force separate choices too.
 
 A *cover* is a set of attack types such that every defender in a specified collection has at least one super-effective weakness in the set. For single-type defenders, the following seven rows give a lower bound.
 
@@ -60,7 +62,7 @@ Covering each component separately does not cover their product. Resistance can 
 
 There are $18 + 18 times 17 / 2 = 171$ theoretical typings, counting singles and unordered pairs of distinct types. The word theoretical matters. The collection includes typings for which the selected generation has no Pokémon. Requiring coverage of all of them is a stronger chart puzzle than requiring coverage of available creatures.
 
-The same lower-bound method now gives ten rows.
+Water/Ground forces Grass; Bug/Steel forces Fire. The table collects ten defenders whose weakness lists never share an attack. Each row therefore demands a separate place in the collection.
 
 #table(columns: (1.15fr, 1.5fr), stroke: none, inset: 4pt,
  table.hline(), table.header([Defender], [All its weaknesses]), table.hline(),
@@ -94,11 +96,13 @@ Ten attack types do not mean ten Pokémon. A Pokémon can carry moves of differe
 
 = A score should respect the choice it models
 
+Suppose you have a Ground attack and gain a Normal attack without giving anything up. Against a Flying defender, you can now deal neutral damage instead of none. Against any other defender you can still choose Ground. A score for available attacks should respect that choice.
+
 For an attack set $A$ and a defender $t$, define the best available multiplier
 
 $ b(A,t) = max_(a in A) m(a,t). $
 
-For any nonnegative defender weights $w_t$, an attack score can be
+Give each defender a nonnegative weight $w_t$, representing how much its matchup counts. Equal weights count every defender equally; encounter frequencies can make common defenders matter more. The score adds each defender's best available multiplier:
 
 $ O(A) = sum_t w_t b(A,t). $
 
@@ -112,7 +116,7 @@ This is a diagnostic counterexample, not a prohibition against penalties. An ext
 
 = The best defender changes after one extra hit
 
-For defense, suppose that one hit of each attack type arrives, each with one unit of damage before the chart. Add the eighteen resulting multipliers. Lower is better. Restrict the candidates to the #ground.typings typings represented among Generation 7 forms.
+Would you rather have Steel/Fairy's resistances or Steel/Flying's immunity to Ground? The answer depends on which attacks arrive. To make that dependence visible, suppose that one hit of each attack type arrives, each with one unit of damage before the chart. Add the eighteen resulting multipliers. Lower is better. Restrict the candidates to the #ground.typings typings represented among Generation 7 forms.
 
 The recorded exact sums put Steel/Fairy first at $53/4 = 13.25$ and Steel/Flying second at $27/2 = 13.50$. Every other candidate starts at $57/4 = 14.25$ or more. Steel/Fairy's advantage is only a quarter point.
 
@@ -139,26 +143,30 @@ Real opponents choose moves. A usage count records how often a Pokémon appears 
 
 = Percentiles do not remove judgment
 
-The notebook also ranks Pokémon by adding a base-stat percentile to a typing percentile. The typing component combines separately rescaled attack and defense sums. A percentile describes position in a comparison list. Changing that list can change the importance of a fixed numerical difference.
+Can a starter become the highest-scoring choice without changing its stats, moves or opponents? The notebook ranks Pokémon by adding a base-stat percentile to a typing percentile. Base stats are the species' built-in values for HP, Attack, Defense, Special Attack, Special Defense and Speed; the score uses their total. The typing component combines separately rescaled attack and defense sums. A percentile describes position in a comparison list: a higher percentile means that more entries rank below the candidate. Changing that list can change the importance of a fixed numerical difference.
 
-Keep the same twenty-one final starter species from Generations 1 through 7, always using their base forms. Empoleon has total base stats 530 and Infernape 534. Across all Generation 7 forms, their stat percentiles differ by 1.26 points. Among the starters alone, the difference is 33.33 points. The four-point stat advantage has not changed. Its contribution to the score has grown about 26.5 times.
+Keep the same twenty-one fully evolved starter species from Generations 1 through 7, always using their ordinary forms. The reference lists can also contain alternate forms, including Mega Evolutions, even though the candidates never change. Empoleon has total base stats 530 and Infernape 534. Across all Generation 7 forms, their stat percentiles differ by 1.26 points. Among the starters alone, the difference is 33.33 points. The four-point stat advantage has not changed. Its contribution to the score has grown about 26.5 times.
 
 #table(columns: (1.7fr, 1fr), stroke: none, inset: 5pt,
- table.hline(), table.header([Stat reference], [Winner]), table.hline(),
+ table.hline(), table.header([Reference list], [Winner]), table.hline(),
  [All forms], [Empoleon], [Exclude Megas], [Empoleon],
  [One base form per species], [Empoleon], [Only starters], [Infernape], table.hline())
 
-With typing scores held fixed, the starter-only stat reference reverses 35 of the 210 pairwise candidate orders. The number 210 is $21 times 20 / 2$. This is a deterministic change in scoring, not sampling noise and not a change in opponents.
+The table changes the reference list, not the twenty-one candidates. In its last row, only the stat reference becomes starter-only. With typing scores held fixed, that change reverses 35 of the 210 pairwise candidate orders. The number 210 is $21 times 20 / 2$. This is a deterministic change in scoring, not sampling noise and not a change in opponents.
 
 There is no general reason to prefer either reference as battle value. The useful conclusion is narrower. Equal numerical weights on percentiles do not establish equal importance in play. They import the spacing of the reference populations. A claim about the highest score is complete only when it names those populations and the objective the score is intended to represent.
 
 = From individual matchups to six-member teams
 
-The team study fixes forty frequently used Pokémon and chooses six without repetition. There are
+A team can contain an answer to every opponent and still fail to get that answer into battle. Switching costs a turn, and damage can leave a useful answer unable to fight again. First consider a score that sets those costs aside.
+
+The Generation 9 team study fixes forty frequently used Pokémon and chooses six without repetition. There are
 
 $ binom(40,6) = "3,838,380" $
 
 possible teams. Each species receives one fixed set of moves, stats and ability. The comparison excludes items and Terastallization and uses four damaging moves. Those four moves overlap players' four most-used moves by only 1.25 on average. Recovery, hazards and setup are missing.
+
+Imagine one member wins a duel with half its HP left. Give it a matchup score of $+0.5$ and its opponent $-0.5$. Each team then picks its best member separately against every opposing Pokémon and averages those scores. Subtract the opposing team's average to compare the teams.
 
 Let $M(p,q)$ be the signed fraction of HP retained by the winner of an individual matchup, positive when $p$ wins. For teams $A$ and $B$ of six, define
 
@@ -169,7 +177,7 @@ Each side gets its best answer to every opposing member. The difference is antis
 
 The type-only model contains three teams that never score below zero against any team in the pool. Each contains Raging Bolt, Iron Treads, Zapdos and Primarina, plus any two of Kingambit, Dragonite and Ting-Lu. Adding fixed moves eliminates every unbeaten pure team, and none reappears after abilities, stats or simulated duels enter the model.
 
-An equilibrium mixture randomizes over teams so that no opponent has positive expected payoff against it. In an antisymmetric finite game its value is zero. For an intuitive justification, any mixture ties an identical mixture, preventing either player's guaranteed value from lying strictly on its favorable side of zero. The finite minimax theorem supplies a mixture attaining the bound.
+If every fixed team has a counter, committing to one team can give an informed opponent a target. Randomly choosing among several teams can remove that advantage. An *equilibrium mixture* randomizes over teams so that no opponent has positive expected payoff against it. In an antisymmetric finite game its value is zero. For an intuitive justification, any mixture ties an identical mixture, preventing either player's guaranteed value from lying strictly on its favorable side of zero. The finite minimax theorem supplies a mixture attaining the bound.
 
 There is a useful certificate for an unbeaten team. If a mixture holds every team to expected payoff at most zero, an unbeaten team must tie every opponent assigned positive probability. Otherwise its nonnegative payoffs, including a positive one, would average to a positive number. This necessary condition sharply reduces the candidates needing a full check.
 
@@ -177,21 +185,23 @@ At the type-only level, 76 teams tie the equilibrium average, only nine tie each
 
 = Whole battles are a different experiment
 
-The archived whole-battle study uses 63 selected teams, not all 3,838,380 possibilities. Each pair plays twenty seeded Showdown battles, totaling $binom(63,2) times 20 = "39,060"$. The policy chooses damaging moves, never switches voluntarily, and brings in a favorable replacement after a faint.
+Does the ranking survive when Pokémon must take turns and carry their remaining health into the next matchup? The archived whole-battle study uses 63 selected teams, not all 3,838,380 possibilities. Each pair plays twenty seeded Showdown battles, totaling $binom(63,2) times 20 = "39,060"$. The policy chooses damaging moves, never switches voluntarily, and brings in a favorable replacement after a faint.
 
 Its empirical equilibrium is unique and uses fifteen teams. The team made of the six most-used Pokémon receives 13.7% of the equilibrium weight. Under perfect-switching models, that same team ranks 55th to 62nd among the 63. A weight of 13.7% is a sampling probability in a particular mixture, not a win rate or a grade of competitive quality.
 
 The reversal matters because more detailed damage alone did not repair the abstraction. A team judged by separately choosing an ideal answer to each opponent need not excel when health and move order persist through a battle. Conversely, a damage-only policy with no voluntary switching remains far from human competitive play.
 
-The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p2-forensics.md")[replay] traced all five flagged hits to a checker that forgot burn after switching. The affected pairs have zero weight against this fixed mixture, so changing their outcomes cannot change its reported exploitability. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
+What happens if the player can switch voluntarily? *Exploitability* measures the best expected score an opponent can obtain against a fixed team mixture. The archived extension with switching reports increased exploitability of the fixed full-battle mixture by 0.232 payoff units, with a 95% interval from 0.101 to 0.349. A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p2-forensics.md")[replay] traced all five flagged hits to a checker that forgot burn after switching. The affected pairs have zero weight against this fixed mixture, so changing their outcomes cannot change its reported exploitability. It is evidence that policy assumptions matter, with an explicit implementation caveat, rather than a settled prescription for play.
 
-Actual use supplies another check. Across 147 typings in pooled Gen 9 OU data, the correlation of duel-equilibrium weight with usage is 0.08. Counting available Pokémon and forms gives 0.40. The primary difference is −0.32, with bootstrap interval −0.56 to −0.08. This comparison does not show that type matchups are irrelevant. It shows that the equilibrium ranking did not predict usage as well as a simple availability ranking in that study.
+Does the type model at least rank the typings people use most often? The usage study pools twelve months of Generation 9 OverUsed, a competitive singles format on Showdown. Across 147 typings, the rank correlation of duel-equilibrium weight with usage is 0.08. Counting available Pokémon and forms gives 0.40. The primary difference is −0.32, with bootstrap interval −0.56 to −0.08. A correlation near zero means little agreement between the two rankings. More available species can make a typing common even when its equilibrium weight is small. This comparison does not show that type matchups are irrelevant. It shows that the equilibrium ranking did not predict usage as well as a simple availability ranking in that study.
 
 == Can one replacement beat a fresh draw?
 
 #let dome = json("results/dome-summary.json")
 #assert(dome.wins.T49 == 74 and dome.wins.T30 == 64 and dome.battles == 96)
-A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")[Generation III pilot] gave both searches the same sixteen level 50 specimens with imperfect IVs. Choose six specimens and split them into two groups of three. Each group sees an opposing team of three Pokémon and selects two of its own members for the battle. Score each roster on 48 battles. One search keeps the best two rosters and replaces one member per child. The other draws fresh rosters. Each tries 28, including four shared starters.
+Can repeatedly improving a roster beat trying equally many unrelated rosters? This is a question about how to search, not proof that the winning roster is best.
+
+A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/dome.md")[Generation III pilot] gave both searches the same sixteen level 50 specimens with imperfect IVs, the individual stat values that distinguish two Pokémon of the same species. Choose six specimens and split them into two groups of three. Each group sees an opposing team of three Pokémon and selects two of its own members for the battle. Score each roster on 48 battles. One search keeps the best two rosters and replaces one member per child. The other draws fresh rosters. Each tries 28, including four shared starters.
 
 After six generations, the evolved roster won #dome.wins.T49 of #dome.battles fresh battles. The best random draw won #dome.wins.T30. Resampling the 48 opposing trios together with both results per roster gives a 95% interval of −2.1 to +22.9 percentage points for the difference (10,000 draws, seed 0). That interval allows a reversal even before varying the specimens or repeating the search. This exploratory comparison isolates a Dome selection decision. It leaves preparation time and elimination tournaments open.
 
@@ -201,11 +211,13 @@ After six generations, the evolved roster won #dome.wins.T49 of #dome.battles fr
 #let dragon = tower.contrasts.Salamence
 #let steel = tower.contrasts.Metagross
 #assert(tower.games == 8464 and tower.caps == 0 and dragon.games == 1400 and steel.games == 1400)
-Metang can learn Meteor Mash at level 50 and then evolve on that level. Looking only at the final species' level-up moves misses this route. Bagon can learn Dragon Claw at 49 and still evolve twice by 50.
+Before comparing teams, check which moves they can legally bring. Evolution can hide a useful route: a move learned by an earlier stage may remain available after it evolves. Metang can learn Meteor Mash at level 50 and then evolve on that level. Looking only at the final species' level-up moves misses this route. Bagon can learn Dragon Claw at 49 and still evolve twice by 50.
+
+In Emerald's Battle Tower, three Pokémon face a succession of opposing trios. Winning 35 trainers in a row earns Silver; winning 70 earns Gold. The lead is the Pokémon sent out first.
 
 A #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p14.md")[paired Generation III pilot] changed only the lead's moves, keeping its imperfect specimen, training, item, player and two backups fixed. Against #dragon.games fresh late Tower draws, Salamence improved from #dragon.stock to #dragon.alternative wins. Metagross improved from #steel.stock to #steel.alternative. Resampling 20 paired panels of 70 encounters gave 95% intervals of +5.64 to +12.00 and +17.07 to +21.57 percentage points respectively.
 
-In 20 separate streak attempts per team, revised Metagross defeated Silver Anabel five times and revised Salamence twice. Neither won Gold. These results depend on the chosen specimens and heuristic trainer behavior. They compare complete movesets and cannot assign the gains to one attack.
+In 20 separate streak attempts per team, revised Metagross defeated Silver Anabel five times and revised Salamence twice. Neither won Gold. Checking the learning routes changed which movesets the search could try, and those replacements won more of these battles. These results depend on the chosen specimens and heuristic trainer behavior. They compare complete movesets and cannot assign the gains to one attack.
 
 == The 35th trainer
 
@@ -244,7 +256,7 @@ The catch is that you had to choose before the first trainer. In a simulation of
 #let risk = (level-factor * opening.threat.basePower * opening.attack / opening.defense / 50 + 2) * 1.5 * 0.925
 #assert(calc.abs(risk - opening.risk) < 0.00001)
 #block(breakable:false)[
-Try the arithmetic. Our player guessed #opening.attack for Alakazam's Special Attack and knew Dragonite's Special Defense was #opening.defense. Its level factor was #level-factor. It allowed a factor of 1.5 for an attack matching Alakazam's type and used 0.925 for the damage roll.
+The decision turns on estimated damage: did Dragonite look likely to survive one hit? Try the arithmetic. Our player guessed #opening.attack for Alakazam's Special Attack and knew Dragonite's Special Defense was #opening.defense. Its level factor was #level-factor. It allowed a factor of 1.5 for an attack matching Alakazam's type and used 0.925 for the damage roll.
 
 $ (#level-factor times #opening.threat.basePower times #opening.attack / (#opening.defense times 50) + 2) times 1.5 times 0.925 approx #calc.round(risk). $
 ]
@@ -324,13 +336,13 @@ The search actually selected for average streak length. Five runs tried changing
   assert(cross.matrix.at(cycle.at(i)).at(cycle.at(calc.rem(i+1,3))) == 1)
 }
 
-Try picking one of these three teams. Someone who sees your choice gets to pick a different one.
+A team that wins most often overall can still have a specific counter. Try picking one of these three teams. Someone who sees your choice gets to pick a different one.
 
 #figure(table(
   columns: (auto,1fr), inset: 4pt, align:(left,left),
   table.hline(),table.header([Team],[Lead and reserves]),table.hline(),
   [A],[#trio(2)], [B],[#trio(11)], [C],[#trio(12)],table.hline(),
-), caption:[A beat B, B beat C and C beat A. Each arrow represents 32 wins in 32 games. We found this loop after playing the tournament.])
+), caption:[A beat B, B beat C and C beat A. Each matchup recorded 32 wins in 32 games. We found this loop after playing the tournament.])
 
 Team A, Alakazam with Nidoqueen and Heracross, earned #calc.round(100 * cert.average,digits:1)% of the available points against the other 14 teams. Each opponent team contributed equally to this average, which led the table. Team C, Tyranitar with Swampert and Registeel, nevertheless beat A in all 32 recorded battles. No single number can put A above B, B above C and C above A. This is called *nontransitivity*.
 
@@ -338,7 +350,7 @@ These are level-100 Generation III singles, with three Pokémon per team and one
 
 For each pair of teams we ran 16 starting random seeds twice, swapping the two teams’ sides for the second battle. That gives 32 battles, grouped into 16 paired repetitions. Of #cert.raw_cycles.len() majority loops in this generation, #cert.corrected_cycles.len() passed a stricter check. Each edge needed a two-sided sign test on the paired seeds, omitting tied seeds. We applied Holm's correction at 5% across 420 matchups in four generations. This exploratory check assumes independent seeds and equally likely directions under the null. The teams, opponents and player still limit the conclusion.
 
-Return to the type-chart game. Replace each type with a trio, and put its share of points against each opponent in the table. A draw earns half. For a random choice of team with probabilities $p_i$, the score against column $j$ is $sum_i p_i M_(i j)$. Can we make every column pay at least half?
+Return to the type-chart game. Replace each type with a trio, and put its share of points against each opponent in the table. A draw earns half. For a random choice of team with probabilities $p_i$, the score against column $j$ is $sum_i p_i M_(i j)$. Can we make every column pay at least half? Here $M_(i j)$ is team $i$'s recorded share of points against team $j$, rather than the HP-based score used earlier.
 
 Yes, for this measured table. The same solver used for types found a distribution on #cert.weights.filter(x => x != "0").len() of the 15 entries. We checked every column with exact fractions. Since opposite entries sum to one, an opponent using the same distribution also holds us to half. The guarantee requires choosing in secret. It applies to the recorded scores, and a new opponent or a different player can break it.
 
@@ -390,6 +402,8 @@ The average gain combines wins added on some attempts and wins lost on others. A
 
 = What to take to a team builder
 
+Use the chart to find a missing answer, then check that an actual Pokémon can learn the move and use it in the intended battle. Compare complete builds under the same opponents and player rules before treating a score increase as improvement.
+
 A cover answers whether a weakness can be reached. It does not answer whether the attacker survives, moves first, can enter safely or has room for the necessary move. A defense sum answers an average under specified attacks. It does not identify the attacks a real opponent will choose. An equilibrium protects against the modeled opponent pool and payoff, not against omitted teams or different battle policies.
 
 These distinctions suggest useful questions before accepting a score. Which defenders are included? Does the player choose the move or receive a random one? Are resources carried between matchups? What legal sets and battle mechanics are represented? What observation would show that the score fails its intended use?
@@ -408,7 +422,7 @@ Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectiv
 
 The Tower example uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
 
-The lead advice comparison reads `results/p87.json`. Its #link("https://github.com/arclabs561/games/blob/main/experiments/plans/P87.md")[P87 plan] was committed before comparing the rules on these trainer lists. Earlier live summaries had already counted unsigned score gaps from the same orders. Reproduce the estimates from the compact archive with `python -m pokemon.p87`. The experiment fits no rule on the test trios. It still gives each trio only one trainer list, which limits advice for any particular team.
+The lead advice comparison reads `results/p87.json`. Its #link("https://github.com/arclabs561/games/blob/main/experiments/plans/P87.md")[P87 plan] was committed before comparing the rules on these trainer lists. Earlier live summaries had already counted unsigned score gaps from the same orders. Reproduce the estimates from the compact archive with #box[`python -m pokemon.p87`]. The experiment fits no rule on the test trios. It still gives each trio only one trainer list, which limits advice for any particular team.
 
 The three-team loop uses the P46 selections and P48 crossplay. The file `results/team-equilibrium.json` contains the exact weights and the multiple-comparison check. Rebuild it with `python -m pokemon.team_equilibrium`.
 
