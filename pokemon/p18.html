@@ -14,9 +14,10 @@
 #example .roster{margin:4px 0 12px;text-align:center;font-weight:bold;font-size:14px}
 #example .roster>div{min-width:0;overflow-wrap:anywhere}#example .roster>div:first-child{background:#ffe692;border-radius:5px}
 #example .roster img{margin:auto}#pairs table{table-layout:fixed}#pairs th{font-size:13px}
+.page-links{width:min(94%,900px);margin:auto;padding:8px 0}.page-links>a{color:white;display:block;padding:8px 0}.page-menu{border:0;background:transparent;padding:0;margin:0;color:white}.page-menu summary{color:white;min-height:44px;padding:10px 0}.page-menu nav{width:100%;padding:0;gap:0 12px}.page-menu nav a{min-height:44px;display:flex;align-items:center}
 </style>
-<header><nav><a href="next.html">Which team to try next</a><a href="challenge.html">New challengers</a><a href="wiggle.html">Change a nature</a><a href="doubles.html">Doubles</a><a href="#how">Lead choice</a><a href="#rank">Can the ranking change?</a><a href="learning.html">Learning</a><a href="national.html">Third Pokémon at Lv. 60 and 100</a><a href="#comparison">How teams evolve</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></header>
-<main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1>The race to 70 wins</h1>
+<header><div class="page-links"><a href="plots.html">All plots and experiments →</a><details class="page-menu"><summary>Browse this page and related tests</summary><nav aria-label="Experiments"><a href="next.html">Which team to try next</a><a href="challenge.html">New challengers</a><a href="wiggle.html">Change a nature</a><a href="doubles.html">Doubles</a><a href="#how">Lead choice</a><a href="#rank">Can the ranking change?</a><a href="learning.html">Learning</a><a href="national.html">Third Pokémon at Lv. 60 and 100</a><a href="#comparison">How teams evolve</a><a href="#inspect">Inspect teams</a><a href="index.html">Earlier studies</a></nav></details></div></header>
+<main><div class="tag">EMERALD / TOWER SINGLES · LEVEL 100</div><h1 id="towerAnswer">How far did these teams get?</h1><p id="towerExample"></p>
 <section id="ladder">
 <p class="note">One fixed tactical program controls all 17 exact team builds. How a team was found earns no points. <a href="training.html#tower">See the same teams with the learned player.</a></p>
 <h2 id="milestoneTitle">How often did each team win 35 in a row?</h2>
@@ -108,6 +109,11 @@ function drawLadder(){
  $("milestoneTitle").textContent="How often did each team win "+w+" in a row?";
  const all=ladder.rows.filter(r=>r.policy==="original").map(r=>({...r,mean:total(r.lengths)/r.lengths.length,count:r.lengths.filter(n=>n>=w).length}));
  const example=all.find(r=>r.arm==="structured"&&r.seed===4);
+ const gold=all.reduce((n,r)=>n+r.lengths.filter(v=>v>=70).length,0),attempts=all.reduce((n,r)=>n+r.lengths.length,0);
+ $("towerAnswer").textContent=gold?gold+" attempts reached 70 straight wins.":"None of these 17 teams reached 70 straight wins.";
+ const best=all.slice().sort((a,b)=>b.mean-a.mean)[0];
+ $("towerExample").textContent=best.team.map(m=>m.species).join(" / ")+" had the longest average streak, "+best.mean.toFixed(1)+" wins. Each team tried 64 routes through the Tower, giving "+attempts+" attempts in total.";
+
  const atLeast=k=>example.lengths.filter(v=>v>=k).length;
  $("worked").textContent="For example, "+example.team.map(m=>m.species).join(", ")+" started 64 attempts. "+atLeast(28)+" cleared four rounds. "+atLeast(34)+" made it to Anabel and "+atLeast(35)+" beat her. Only the last group earned Silver.";
  const metric=$("teamOrder").value;

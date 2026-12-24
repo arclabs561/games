@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Battle Frontier • Plot review</title>
+<title>Which three Pokémon would you take to the Battle Tower?</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102742;color:#eff8f5;font:16px/1.48 system-ui,sans-serif}header{border-bottom:5px solid #ce9d41;background:#ffe67e;color:#182f4e}header>div,main{max-width:1340px;margin:auto;padding:20px 3%}h1,h2,h3,summary,button,.id,nav,small,select{font-family:ui-monospace,monospace}h1{margin:0;font-size:clamp(24px,4vw,38px);letter-spacing:-1px}h2{font-size:21px;margin:26px 0 12px;color:#87ebbe}h3{font-size:19px;line-height:1.28;margin:8px 0 12px}p{margin:7px 0 12px}a{color:#92ebc7}button,nav a,select{background:#1e3b62;border:1px solid #5e7ead;color:white;border-radius:6px;font-size:14px;padding:8px 11px;cursor:pointer;text-decoration:none}
 nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}nav{padding:12px 0}a:hover,button:hover{color:#fee285}small{display:block;color:#b5cbe0}header small{color:#193254}
@@ -22,13 +22,68 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 @media(max-width:940px){.figure div{max-height:none}.figure div.zoom{max-height:60svh}.figure{position:static}.guide{padding:12px}}
 article{display:block}article>details{margin:8px 0}article>details>summary{padding:10px 0}article>.evidence{margin:12px 0}.evidence>div{padding:9px 0;border-bottom:1px solid #466486}.evidence strong{display:block;color:#9af3c6}.figure div:not(.zoom){max-height:none}article .limit{font-size:14px;margin-top:10px}
 .questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.questions a{display:block;min-width:0;padding:18px;white-space:normal}.questions strong{display:block;font:700 19px/1.35 system-ui}.questions span{display:block;margin-top:8px;color:#c4d7e6;font:16px/1.45 system-ui}.archive-group{border-top:1px solid #567799;padding:16px 0}.archive-group>summary{font-size:18px;color:#87ebbe;padding:8px 0}.archive-group .grid{margin-top:16px}@media(max-width:600px){.questions{grid-template-columns:1fr}}
+header>div,main{max-width:1040px;padding:14px 4%}
+header small{font:700 12px system-ui;letter-spacing:.09em}
+header h1{font:800 clamp(23px,4vw,32px)/1.14 system-ui;margin-top:4px}
+#matchup h2,main>h2{font:760 21px/1.16 system-ui;margin:14px 0 6px}
+#matchup h2:first-child{margin-top:0}
+#matchup p{margin:7px 0 11px;max-width:72ch}
+#lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lineup{border:1px solid #629898;border-radius:7px;overflow:hidden;background:#173858}
+.lineup h3{margin:0;padding:6px 9px;font:700 14px system-ui;color:#fff3ad}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(#97e6c1 0 3px,#8adab8 3px 5px);padding:4px 0}
+.trio span{font:700 13px system-ui;color:#0a3540;text-align:center}
+.trio img{display:block;margin:auto;width:58px;height:58px;image-rendering:pixelated;object-fit:contain}
+.record{display:flex;gap:1em;justify-content:space-between;padding:6px 10px;align-items:baseline;font-size:14px}
+.record span{display:grid;text-align:center;flex:1}.record b{font-size:19px;color:#fff1b2}
+#matchup summary{font:650 16px system-ui;padding:8px 0;color:#a3ecd6}
+#matchup select{width:100%;max-width:100%;margin:6px 0;font:16px system-ui}
+#matchup label{display:block;font-weight:650;margin:6px 0}
+#matchup input{width:100%;accent-color:#ffe67e;margin:0}
+#matchup .track-line{height:10px;background:#375475;border-radius:2px;margin:3px 0 8px}
+.track-line i{display:block;height:100%;background:#8de6c5}
+#matchup .track-line:last-child i{background:#ffe67e}
+#matchup .sheet{border-top:1px solid #598095;padding:6px 0}
+#matchup .sheet p{font-size:14px;margin:2px 0}
+#matchup .footnote{font-size:14px;color:#c2d8e4}
+#matchup .reading{background:#203e62;border-left:3px solid #ffe67e;padding:9px 12px}
+.questions{gap:0 24px;padding:0 0 14px}
+.questions a{background:none;border:0;border-bottom:1px solid #496380;border-radius:0;padding:11px 0}
+.questions strong{font-size:16px;color:#9aebca}.questions span{font-size:15px;margin-top:2px}
+@media(max-width:650px){#lineups{grid-template-columns:1fr;gap:8px}.trio img{height:48px;width:48px}.record{gap:4px}.questions{display:block}}
 </style></head><body>
-<header><div><small>EMERALD TOWER / TEAMS, BATTLES AND EARLIER EXPERIMENTS</small><h1>Build a better Tower team</h1></div></header>
+<header><div><small>POKÉMON EMERALD · BATTLE TOWER</small><h1>Which three Pokémon would you bring?</h1></div></header>
 <main>
-<p>You can change the Pokémon you bring, the moves they know or the decisions you make in battle. Which changes actually help you win more often?</p>
+<div id="matchup" hidden>
+<p>Win 35 battles in a row to earn the Silver Ability Symbol. Anabel guards it at battle 35. Would you pick the team that lasts longest on average or the one that earns Silver most often?</p>
+<p id="field"></p>
+<div id="lineups"></div>
+<p id="takeaway" class="reading"></p>
+<p id="paired"></p>
+<p class="footnote">We chose the opening pair after seeing the results. Small differences could be luck. Each team faced the trainers separately with the same computer player.</p>
+<details id="compare"><summary>Compare any two teams and change the target</summary>
+<p>Pick two teams, then choose how many wins in a row you want. Each bar counts how often the team got that far in 200 attempts.</p>
+<label>Team A<select id="one"></select></label><label>Team B<select id="two"></select></label>
+<label for="target">Target · <output id="goal"></output> wins in a row</label>
+<input id="target" type="range" min="1" max="70" value="35">
+<div id="hit" aria-live="polite"></div><p id="common"></p>
+<button id="resetPair">Show the original pair</button>
+</details>
+<details><summary>See moves, held items, natures and training</summary><div id="sheets"></div></details>
+<details><summary>Where did these teams come from?</summary>
+<p>We started with 64 teams of three. In singles, one Pokémon battles at a time and the whole team heals between trainers. One program copied and edited a single successful trio. Another combined parts of two trios before making an edit. Each picked one finalist. We repeated this with 28 starting groups to get 56 entries. We kept every entry even if two programs picked the same lineup.</p>
+<p>For this retest we kept the Pokémon, moves, training, items, order and battle program fixed. Each attempt used a new sequence of opponents shared by every team. A loss, draw or timeout stopped a streak. We stopped counting at 70 wins. Anabel appears at battles 35 and 70.</p>
+<p>These battles used Pokémon Showdown and our own trainer rules. The simulation leaves out some cartridge opponents, including apprentices. We did not verify a complete catching and training history for each trio.</p>
+<a href="mating.html#repeat">See the full 200-attempt comparison →</a>
+</details>
+</div>
+<h2>How were the teams built?</h2>
 <nav class="questions" aria-label="Team questions">
 <a href="selection.html"><strong>Would you pick Rhyhorn’s team or Gloom’s?</strong><span>See four practice streaks and decide which trio to copy for the next attempt.</span></a>
 <a href="mating.html"><strong>Should you combine two teams?</strong><span>Compare mixing two successful trios with making small changes to just one.</span></a>
+<a href="finalists.html"><strong>Which other trios did well?</strong><span>See the teams that made it through a separate test of 20,000 species combinations.</span></a>
+<a href="index.html"><strong>Did bringing back past winners help?</strong><span>Compare two ways to build teams in individual battles.</span></a>
+</nav><h2>What happens against different opponents?</h2><nav class="questions" aria-label="Opponents">
 <a href="challengers.html"><strong>How long do champions stay strong?</strong><span>Keep testing earlier winners as the computer develops new opposing teams.</span></a>
 <a href="decisions.html"><strong>What if I had played a different move?</strong><span>Compare every legal opening and inspect later turns in 320 battles.</span></a>
 <a href="decisions.html#teams"><strong>Does copying winning teams help?</strong><span>Compare that approach with trying random teams in Pokémon Generations I–IV.</span></a>
@@ -36,13 +91,14 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <a href="scout.html#stability"><strong>Was it just luck?</strong><span>Replay the same matchups and see when a different team wins.</span></a>
 <a href="scout.html"><strong>Is scouting worth it?</strong><span>See which matchups changed the pick and test a fixed lead in the Tower.</span></a>
 <a href="picks.html"><strong>Which trio would you pick?</strong><span>See when learning teammate combinations and opponent matchups changed the choice.</span></a>
+</nav><h2>What if you change the team or player?</h2><nav class="questions" aria-label="Team and player changes">
 <a href="rings.html"><strong>One change or several?</strong><span>See how much the streak changes after one edit or several.</span></a>
 <a href="next.html"><strong>Which team should we try next?</strong><span>Compare three ways of choosing teams with the same battle budget.</span></a>
 <a href="wiggle.html"><strong>How much does one nature change?</strong><span>Keep the three species and change one Pokémon’s nature or a single move.</span></a>
 <a href="p18.html#how"><strong>Which Pokémon should go first?</strong><span>Watch what changed when one team sent a different Pokémon out first.</span></a>
 <a href="training.html#tower"><strong>Does the learned player win more?</strong><span>Compare players controlling the same teams.</span></a>
 <a href="doubles.html"><strong>What changes with two Pokémon active?</strong><span>See which four Pokémon the computer chose for doubles.</span></a>
-<a href="p18.html"><strong>Which other teams did well?</strong><span>Browse the full singles lineup and inspect each build.</span></a>
+<a href="p18.html"><strong>Who made it to Anabel at level 100?</strong><span>See the moves and items of each team in the race to 70 wins.</span></a>
 </nav>
 <h2>Earlier experiments</h2>
 <details class="archive-group"><summary>Case studies with preselected Pokémon</summary>
@@ -132,6 +188,65 @@ const groups=[
 ['H7','Did width help six-on-six?','history/singles.png','Relabel','Study 7','This compares search methods within six-on-six. The width contrast has a broad paired interval.','It cannot measure transfer between formats. The panels differ. A pictured Wurmple may have contributed nothing. Test its replacement directly.']
 ]]];
 const get=id=>document.getElementById(id), make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
+if(s.streaks){
+ const {teams,pictures}=s.streaks, n=teams[0].scores.length;
+ const avg=r=>r.scores.reduce((x,y)=>x+y,0)/n;
+ const names=r=>r.team.map(m=>m.species).join(' / ');
+ const lead=r=>r.team[0].species;
+ const top=teams.findIndex(t=>t.rank===1);
+ const silver=teams.findIndex(t=>t.silver===Math.max(...teams.map(u=>u.silver)));
+ const menus=[get('one'),get('two')];
+ get('field').textContent='We tested '+teams.length+' level-50 trios against the same '+n+' sequences of trainers. The first Pokémon shown starts each battle. One loss ends the streak.';
+ for(const menu of menus){
+  teams.map((t,i)=>({t,i})).sort((a,b)=>a.t.rank-b.t.rank).forEach(({t,i})=>menu.add(new Option('#'+t.rank+' · '+names(t),i)));
+  menu.onchange=compare;
+ }
+ function compare(){
+  const [a,b]=menus.map(m=>teams[+m.value]);
+  const original=+menus[0].value===top && +menus[1].value===silver;
+  const title=(r,i)=>(i?'B':'A')+' · '+(original?(i?'Most wins over Anabel at battle 35':'Longest average streak'):'Rank '+r.rank+' by average streak');
+  const labels=['A','B'];
+  const who=i=>'Team '+labels[i];
+  get('lineups').replaceChildren();
+  get('sheets').replaceChildren();
+  [a,b].forEach((r,i)=>{
+   const box=make('div'),trio=make('div'),record=make('div');
+   box.className='lineup';trio.className='trio';record.className='record';
+   get('sheets').append(make('h3',title(r,i)));
+   for(const m of r.team){
+    const sprite=make('img'),slot=make('span',m.species);
+    sprite.src=pictures[m.species];sprite.alt='';slot.prepend(sprite);trio.append(slot);
+    const sheet=make('div');sheet.className='sheet';
+    sheet.append(make('b',m.species+' · '+m.item),make('p',m.nature+' · '+m.ability),make('p',m.moves.join(' / ')),make('p','HP / Attack / Defense / Sp. Atk / Sp. Def / Speed'));
+    for(const [key,caption] of [['ivs','Inherited (IVs)'],['evs','Training (EVs)']])sheet.append(make('p',caption+' · '+['hp','atk','def','spa','spd','spe'].map(k=>m[key][k]).join(' / ')));
+    get('sheets').append(sheet);
+   }
+   const score=make('span'),count=make('span');
+   score.append(make('b',avg(r).toFixed(3)),' average wins');count.append(make('b',r.silver+'/'+n),' earned Silver');
+   record.append(score,count);box.append(make('h3',title(r,i)),trio,record);get('lineups').append(box);
+  });
+  get('takeaway').textContent=original?''+who(0)+' averaged '+(a.scores.reduce((sum,x,i)=>sum+x-b.scores[i],0)/n).toFixed(3)+' more wins. But '+who(1)+' earned Silver on '+(b.silver-a.silver)+' more attempts.': 'The first number averages all '+n+' streaks. The second counts attempts with at least 35 wins.';
+  const longer=a.scores.filter((x,i)=>x>b.scores[i]).length,shorter=a.scores.filter((x,i)=>x<b.scores[i]).length;
+  get('paired').textContent='Comparing one sequence at a time, '+who(0)+' lasted longer '+longer+' times, '+who(1)+' lasted longer '+shorter+' times and they tied '+(n-longer-shorter)+' times.';
+  function target(){
+   const k=+get('target').value;
+   get('goal').textContent=k;
+   get('hit').replaceChildren();
+   [a,b].forEach((r,i)=>{
+    const count=r.scores.filter(x=>x>=k).length;
+    const track=make('div'),bar=make('i');track.className='track-line';
+    bar.style.width=100*count/n+'%';track.append(bar);
+    get('hit').append(make('b',labels[i]+' · '+lead(r)+' first · '+count+' / '+n+' ('+(100*count/n).toFixed(1)+'%)'),track);
+   });
+   const both=a.scores.filter((x,i)=>x>=k && b.scores[i]>=k).length;
+   const neither=a.scores.filter((x,i)=>x<k && b.scores[i]<k).length;
+   get('common').textContent='Out of '+n+' sequences, both teams reached the target on '+both+', only A on '+(a.scores.filter(x=>x>=k).length-both)+', only B on '+(b.scores.filter(x=>x>=k).length-both)+' and neither on '+neither+'.';
+  }
+  get('target').oninput=target;target();
+ }
+ function reset(){menus[0].value=top;menus[1].value=silver;get('target').value=35;compare()}
+ get('resetPair').onclick=reset;reset();get('matchup').hidden=false;
+}
 get("stamp").textContent="Run "+s.seed+", round "+s.generation+" of team building. We saved these scores after "+s.step.toLocaleString()+" rounds in total. Updated "+s.time.slice(0,10)+".";
 s.arms.forEach((a,i)=>{const p=make('p');p.append(make('b',i?'Baseline  ':'Enhanced  '),a.team.join(' → ')+'   /   '+a.player+'   /   '+a.wins+' of 233');get("summary").append(p)});
 const audit=s.pressure, e=audit.overall.evolution,b=audit.overall.control,sw=audit.lead_contrasts_seeds_1_to_3;

@@ -33,9 +33,9 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
 <h1>Is it better to copy one team or combine two?</h1>
 <div class="intro"><div>
-<p>We asked the computer to improve teams of three Pokémon in two ways. One copies parts of two successful teams into a new team, then makes a random change. We call that combining teams. The other copies and changes just one successful team. This happens in software, with no Pokémon breeding at the Day Care.<br><br>Each comparison starts with the same 64 teams. The same battle program chooses moves and switches for both methods. We repeat the whole process 28 times with new starting teams.</p>
-<h2>Average wins before losing</h2>
-<p>Each method chose one team in each of 28 comparisons. Every chosen team then made 24 attempts at the Tower against the same sequences of trainers. An attempt ends at the first loss, draw or timeout. Winning eight battles and losing the ninth scores eight.</p>
+<p id="lead-answer"></p><div id="lead-teams"></div><p><a href="#teams">Inspect these teams and the other results ↓</a></p>
+<details><summary>What does combining teams mean?</summary><p>The computer copies parts of two successful teams into a new team, then makes a random change. The comparison copies and changes just one successful team. Both start from the same 64 teams and use the same battle program. We repeated this process 28 times with new starting teams. This is a software procedure, with no Day Care breeding.</p></details>
+<h2>Average wins before losing</h2><p>Each method chose 28 teams. Every chosen team then made 24 Tower attempts against the same sequences of trainers. An attempt ends at the first loss, draw or timeout. Eight wins followed by a loss scores eight.</p>
 <div class="chart" id="result"></div>
 <div class="scale"><span>0 wins</span><span id="max"></span></div>
 <p id="gap"></p>
@@ -205,6 +205,9 @@ const icons=t=>'<div class="sprites">'+t.map(m=>'<span><img alt="" src="'+esc(d.
 const f=d.finalists,s=d.summary,g=s.primary,kinds=['mate','clone'];
 document.querySelector('header').style.backgroundImage='url('+d.banner+')';
 const means=kinds.map(a=>mean(f.filter(r=>r.arm===a).map(r=>r.mean))),limit=5*Math.ceil(Math.max(...means)/5);
+$('lead-answer').textContent='Combining two teams added '+num(g.mean)+' consecutive wins per Tower attempt on average compared with changing one team. Here is one of the 28 comparisons.';
+const exampleTop=f.reduce((a,b)=>b.mean>a.mean?b:a),examplePair=f.filter(r=>r.seed===exampleTop.seed).sort((a,b)=>a.arm==='mate'?-1:1);
+$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>Shown because this pair includes the highest observed team. Both teams faced the same 24 attempts. The average above includes all 28 comparisons.</small>';
 $('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
 $('max').textContent='Both bars run from zero to '+limit+' wins';
 $('gap').textContent='Combining two teams added an average of '+signed(g.mean)+' wins per attempt compared with changing one team. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This cleared our one-win decision threshold.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');

@@ -274,6 +274,45 @@ def publish(out, text):
     temp.replace(out)
 
 
+def streak_gallery(finalists, repeat, portraits):
+    """Connect the original teams to each shared sequence in the later test."""
+    teams = []
+    pictures = {}
+    sequences = repeat["rows"]
+    verify(len(sequences) == 200 and len(finalists) == 56, "P78 field size")
+    for i, row in enumerate(repeat["summary"]["teams"]):
+        entry = finalists[i]
+        verify(
+            (row["index"], row["seed"], row["arm"]) == (i, entry["seed"], entry["arm"]),
+            "P78 team order",
+        )
+        wins = [seq["scores"][i] for seq in sequences]
+        verify(
+            statistics.mean(wins) == row["mean"]
+            and sum(w >= 35 for w in wins) == row["silver"]["wins"],
+            "P78 streak mismatch",
+        )
+        for member in entry["team"]:
+            name = member["species"]
+            pictures[name] = portraits[name]
+        teams.append(
+            dict(team=entry["team"], scores=wins, rank=row["rank"], silver=row["silver"]["wins"])
+        )
+    verify(len(teams) == len(finalists), "Missing P78 team")
+    return dict(teams=teams, pictures=pictures)
+
+
+def gallery_teams(root):
+    from pokemon.national_review import portraits
+
+    results = Path(__file__).parent / "results"
+    return streak_gallery(
+        json.loads((results / "p76.json").read_bytes())["finalists"],
+        json.loads((results / "p78.json").read_bytes()),
+        portraits(root),
+    )
+
+
 def build(base, root, limit=None, *, page_name="index.html"):
     run = base / "scale-run"
     out = base / "plot-review"
@@ -346,6 +385,7 @@ def build(base, root, limit=None, *, page_name="index.html"):
             json.dumps(
                 dict(
                     state,
+                    streaks=gallery_teams(root) if page_name == "plots.html" else None,
                     previous=earlier,
                     pressure=pressure,
                     readings=p18_phone.readings(out) if page_name == "plots.html" else {},

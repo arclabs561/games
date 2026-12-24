@@ -21,20 +21,29 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 3px;b
 #gaps button:is(:hover,:focus,[aria-pressed=true]){outline:2px solid var(--ink);z-index:1}
 caption{text-align:left;font-weight:650;margin-top:1em}
 #opening th{white-space:nowrap}#opening img{vertical-align:middle;width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
-#opening td:last-child,#opening td:nth-child(5){font-weight:700}
+#opening td:last-child{font-weight:700}
 @media(max-width:360px){#opening img{display:none}}
 @media(min-width:720px){#choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#swap{display:grid;gap:6px}
+#swap .sprites{padding:4px;background:var(--wash)}
+#swap .sprites span:last-child{font-weight:bold;border-bottom:3px solid var(--middle)}
+#swap .sprites img{width:44px;height:44px}
 </style>
-<header><nav><a href="mating.html">← Combining teams</a><a href="#contest">Try it</a><a href="#teams">Teams</a><a href="#power">Sample size</a></nav></header>
+<header><nav><a href="plots.html">← Gallery</a><a href="mating.html">Combining teams</a><a href="#contest">Try it</a><a href="#teams">Teams</a><a href="#power">Sample size</a></nav></header>
 <main>
 <p class="eyebrow">EMERALD · BATTLE TOWER SINGLES · LEVEL 50</p>
 <h1>Which team would you build on?</h1>
-<p>Imagine you want a longer winning streak in the Battle Tower. You have room to try one new team. Which of these three would you borrow Pokémon from?</p>
-<p>We sent each trio through the same four sets of trainers. Each number counts wins in a row before the first loss, draw or timeout. The teams never fought each other. We label each trio by the Pokémon it sent out first.</p>
-<table><caption>Practice streaks · group 1</caption><thead><tr><th>First out</th><th>Set 1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="opening"></tbody></table>
+<p>Rhyhorn’s team had the best average. The computer picked Gloom’s instead. Why?</p>
+<p>Each team tried the same four sequences of Tower trainers. The table shows wins in a row, with each team named for the Pokémon it sent out first.</p>
+<table><caption>Wins in a row on each attempt</caption><thead><tr><th>First out</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="opening"></tbody></table>
 <p id="contrast"></p>
-<p id="offspring" class="callout"></p>
-<a href="#contest">Try starting with another set of trainers ↓</a>
+<details><summary>What if a different attempt counted first?</summary>
+<label for="startSet">Move an attempt to the front</label>
+<select id="startSet"></select><p id="demo" aria-live="polite"></p>
+</details>
+<h2>What did the computer change?</h2>
+<div id="swap"></div><p id="offspring" class="callout"></p>
+<details><summary>Did the new trio do better?</summary><p id="follow"></p></details><a href="#contest">See every team and replay the decision ↓</a>
 <section id="outcome"><h2>Which rule built stronger teams?</h2>
 <p>We tried two ways to choose the teams to copy. <b>Best average</b> counts all four practice streaks equally. <b>One set at a time</b> starts with a random set, drops teams too far behind the best score and checks another set only if several teams remain.</p>
 <p>We started with 12 teams and let each rule build new trios from them. The same computer player made every battle decision. We repeated this with 28 different groups of 12.</p>
@@ -126,7 +135,7 @@ function filterCases(ids,scores,order){
 if(d.banner)document.querySelector('header').style.backgroundImage='url('+d.banner+')';
 const summary=d.summary,primary=summary.primary;
 $('results').innerHTML=['mean','cases'].map((a,i)=>'<div>'+['Best average','One set at a time'][i]+'<b>'+num(summary.means[a])+'</b></div>').join('');
-$('effect').textContent='One set at a time averaged '+num(primary.mean)+' more wins per streak. That small lead is uncertain. The 95% interval ranges from '+num(-primary.interval[0])+' fewer wins to '+num(primary.interval[1])+' more. Either rule could come out ahead.';
+$('effect').textContent='Judging one set at a time gave teams '+num(primary.mean)+' more wins per streak on average. That small lead is uncertain. The 95% interval ranges from '+num(-primary.interval[0])+' fewer wins to '+num(primary.interval[1])+' more. Either rule could come out ahead.';
 $('uncertainty').textContent='After dropping the seven largest and seven smallest differences between groups, the remaining 14 averaged '+signed(primary.middle)+' wins. The test gave p = '+Number(primary.p).toPrecision(3)+'. We kept best average as the default. To switch, we had required a gain above one win, a 95% interval entirely above zero and p below .05.';
 let examples=[];
 for(const group of d.rows){
@@ -150,10 +159,24 @@ const first=examples.find(e=>e.r.seed===0 && e.id===13 && e.k===0);
 const lead=i=>first.r.candidates[i].team[0].species;
 const chosen=first.calculated.winner,j0=first.order[0],practice=first.scores;
 $('opening').innerHTML=first.ids.map(i=>'<tr><th><img alt="" src="'+esc(d.images[lead(i)])+'">'+esc(lead(i))+'</th>'+practice[i].map(x=>'<td>'+x+'</td>').join('')+'<td>'+num(mean(practice[i]))+'</td></tr>').join('');
-$('contrast').textContent=lead(first.average)+'’s team had the best average. But look at set '+(j0+1)+'. '+lead(chosen)+'’s team won '+practice[chosen][j0]+' in a row there. The other teams each won '+practice[first.average][j0]+'. Which result should count more?';
+$('contrast').textContent='The computer shuffled the four attempts and looked at number '+(j0+1)+' first. '+lead(chosen)+'’s team won '+practice[chosen][j0]+' in a row there. The other teams each won '+practice[first.average][j0]+'. With two teams tied behind the winner, this rule kept only the highest score. The other attempts never came into play.';
+$('startSet').replaceChildren(...first.order.map(j=>new Option('Attempt '+(j+1)+(j===j0?' · actual choice':''),j)));
+function tryFirst(){
+ const start=+$('startSet').value;
+ const order=[start,...first.order.filter(j=>j!==start)];
+ const result=filterCases(first.ids,practice,order);
+ const checked=result.steps.map(step=>step.j+1);
+ $('demo').textContent=(start===j0?'Recorded pick':'What if')+' · '+lead(result.winner)+'’s team. '+(checked.length===1?'Attempt '+(start+1)+' alone decides it.':'More than one team stays close enough. The program checks attempts '+checked.join(' → ')+'.');
+ for(const row of $('opening').rows)for(const cell of row.cells)cell.style.backgroundColor=cell.cellIndex===start+1?'var(--wash)':'';
+}
+$('startSet').onchange=tryFirst;tryFirst();
 const child=first.r.candidates[first.id], source=first.r.candidates[child.parents[1]].team[2], copied=child.team[2];
 const removed=source.moves.find(m=>!copied.moves.includes(m)), added=copied.moves.find(m=>!source.moves.includes(m));
-$('offspring').textContent='This time the computer checked set '+(j0+1)+' first. It picked '+lead(chosen)+'’s trio, kept '+child.team[0].species+' and '+child.team[1].species+', and took '+copied.species+' from another team. It also replaced '+copied.species+'’s '+removed+' with '+added+'.';
+const original=first.r.candidates[chosen].team,donor=first.r.candidates[child.parents[1]].team;
+$('swap').innerHTML='<b>Before</b>'+icons(original)+'<b>After</b>'+icons(child.team);
+$('offspring').textContent='The computer replaced '+original[2].species+' with '+copied.species+' from a second trio ('+names(donor)+'). Then it changed one of '+copied.species+'’s moves, replacing '+removed+' with '+added+'.';
+const again=first.r.rounds[first.g].scores[first.id];
+$('follow').textContent='The four new streaks were '+again.join(', ')+' wins. That averages '+num(mean(again))+' wins. The trainers changed too, so we can’t tell whether the swap helped from these scores alone.';
 $('example').replaceChildren(...examples.map((e,i)=>new Option('Group '+(e.r.seed+1)+' · choice '+(2*(e.id-12)+e.k+1)+(e.average!==e.calculated.winner?' · rules differ':''),i)));
 $('example').value=examples.indexOf(first);
 const permutations=a=>a.length?a.flatMap((x,i)=>permutations(a.filter((_,j)=>i!==j)).map(t=>[x,...t])):[[]];

@@ -864,6 +864,10 @@
       .hero { gap: 12px; padding-top: 4px }
       .hero p { margin-top: 7px }
       .hero aside, .panel, .chart { padding: 12px; box-shadow: none; border-radius: 4px }
+      header .page-menu {width:100%;margin:0;padding:0;background:transparent;border:0}
+      header .page-menu summary {color:#fffef3;min-height:44px;padding:10px 0}
+      header .page-menu nav {display:flex;flex-wrap:wrap;overflow:visible}
+      header .page-menu nav a {white-space:normal;min-height:44px}
     </style>
   </head>
   <body>
@@ -872,15 +876,15 @@
         <div class="brand">
           <span class="ball"></span>EMERALD / BATTLE TOWER
         </div>
-        <nav>
+        <details class="page-menu"><summary>Browse experiments</summary><nav aria-label="Experiments">
           <a href="p18.html">Tower ladder</a><a href="refinement.html">Preset trials</a><a href="builds.html">Build evolution</a><a href="landscape.html">Team rankings</a><a href="evolution.html">Player evolution</a><a href="optimizer.html">Team experiments</a><a href="#result">Results</a><a href="#losses">Opponents</a
           ><a href="#search">Diversity</a
-          ><a href="plots.html">Library ↗</a>
-        </nav>
+          ><a href="plots.html">All plots and experiments →</a>
+        </nav></details>
       </div>
     </header>
     <main>
-      <p><a href="decisions.html">Replays · Generations I–IV</a> · <a href="challengers.html">Champion rematches</a></p>
+      <p><a href="plots.html">All plots and experiments →</a></p>
       <section class="hero" id="result">
         <div>
           <div class="kicker">
@@ -888,11 +892,10 @@
             validation
           </div>
           <h1 id="title"></h1>
-          <p>Start with 32 teams of three Pokémon. Let a computer try new combinations for 1,000 rounds. Does it help to keep a record of past winners and bring some of their Pokémon back later?</p>
+          <p id="intro"></p><p>We let a computer improve 32 starting teams through 1,000 rounds of simulated battles and changes to the teams.</p>
           <p><b class="base">Basic rules</b> let the computer copy Pokémon from successful teams and change things like their moves or items.</p>
           <p><b class="evo">Extra rules</b> also let it bring back past winners, favor certain pairings, retire older teams and try newcomers. We tested those changes together.</p>
           <p>We repeated this 20 times. In each run the two methods began with identical teams. Each method picked one final trio and a program to choose moves and switches. Then we gave the two trios the same opponents in separate battles.</p>
-          <p id="intro"></p>
           <p class="small">
             Each finalist played 4,900 separate games against a saved set of opponents. We reset the battle after each game. The opponents did not get harder after wins. These percentages cannot predict a Tower streak.
           </p>
@@ -1223,11 +1226,11 @@
       const overview = R.primary;
       $("title").textContent =
         overview.interval[0] <= 0 && overview.interval[1] >= 0
-          ? "Did extra team-building rules find stronger teams?"
+          ? "Extra team-building rules showed no clear benefit."
           : "The two ways of building teams produced different win rates.";
       const diff = C.selected.wins[1] - C.selected.wins[0];
       $("intro").textContent =
-        (overview.interval[0] <= 0 && overview.interval[1] >= 0 ? "We found no clear advantage. " : "") + (diff>0?"Basic rules":diff<0?"Extra rules":"Neither method") +
+        (overview.interval[0] <= 0 && overview.interval[1] >= 0 ? "" : "") + (diff>0?"Basic rules":diff<0?"Extra rules":"Neither method") +
         (diff?" won "+fmt(Math.abs(diff))+" more games in total. ":" won more games. ") +
         "Each method played "+K+" × "+fmt(N)+" = "+fmt(K*N)+" test games.";
       $("summary").innerHTML = labels

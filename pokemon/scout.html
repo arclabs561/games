@@ -6,10 +6,12 @@
 <header><nav><a href="retest.html">Fresh test</a><a href="#stability">Replay results</a><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">LEVEL 100 SINGLES · STUDIES 38–39</div>
 <h1>Is scouting worth it?</h1>
-<p>You have four prepared teams of three Pokémon. A program trained on earlier battle outcomes predicts how often each team would win, then picks the highest prediction. First it knows only the Tower round. Then we reveal the opposing Pokémon, moves, items and stats and let it choose again. Does the extra information help?</p>
-<p class="note">This first test allows full scouting. In the real Tower you commit to your team in advance. <a href="#tower">See the test where we choose the starting Pokémon before entering.</a></p>
-<p>For example, the model might choose a team for round four in general, then choose a different one after seeing the specific trainer. We simulate both choices separately against that trainer, starting from the same random seed. The computer player making attacks and switches is identical in both battles. This is what a paired comparison means here.</p><section><h2 id="headline"></h2>
-<p class="answer" id="gain"></p><p id="change"></p>
+<p>Would knowing the trainer’s Pokémon help us choose a better team? We gave the computer four prepared trios, then let it choose with and without seeing the opponent’s moves, items and stats.</p>
+<p class="note">This grants more information than ordinary Tower play. The battle player choosing moves stays the same.</p>
+<section><h2 id="headline"></h2><p class="answer" id="gain"></p><p id="change"></p>
+<details><summary>How did we compare the choices?</summary>
+<p>First the computer chooses using only the Tower round. Then it sees the opponent’s full setup and can choose again. We play both selected teams separately against that trainer with the same starting random seed.</p>
+<p>A win means defeating the trainer’s entire team. Each bar below counts wins from the same 8,192 decisions. <a href="#examples">See the actual Pokémon from one decision.</a> <a href="#tower">See the separate test with hidden opponents.</a></p></details>
 <div id="bars"></div><p class="note">Each bar spans 0–100% of the same 8,192 battles. The player making moves never sees extra information.</p>
 <details><summary>What changed across rounds?</summary><table id="rounds"></table><p>Each round contributes 32 trainers faced by 64 groups of four teams. Each cell counts wins out of 2,048. We sampled ordinary trainers from the first six battles in each round.</p></details>
 <details><summary>Could we change only the first Pokémon?</summary><p id="only"></p><p>This uses only the first trio in each group. The player can send any one of its three Pokémon out first, keeping the other two in reserve.</p></details></section>
@@ -59,7 +61,7 @@ function row(table,values,header=false){const tr=el("tr","");for(const v of valu
 function roster(t){const box=el("div","");box.className="roster";for(const m of t){const c=el("span",""),im=new Image();im.src=d.images[m.species];im.alt="";c.append(im,el("span",m.species));box.append(c)}return box}
 function builds(t){const box=el("details","");box.append(el("summary","See moves and items"));for(const m of t)box.append(el("b",m.species+" · "+(m.item||"No item")),el("p",m.ability+" · "+m.nature),el("p",m.moves.join(" / ")));return box}
 $("headline").textContent=p.interval[0]>0?"Scouting won more battles":p.interval[1]<0?"Scouting cost wins":"No clear gain from scouting";
-$("gain").textContent="Win rate changed by "+pp(p.difference)+" percentage points. The paired 95% interval runs from "+p.interval.map(pp).join(" to ")+" points.";
+$("gain").textContent="Seeing the opposing team "+(p.difference>=0?"added ":"cost ")+Math.abs(1000*p.difference).toFixed(1)+" wins per 1,000 battles. The estimated change ranges from "+p.interval.map(x=>(1000*x).toFixed(1)).join(" to ")+" per 1,000 (95% interval).";
 $("change").textContent="Scouting changed "+fmt(p.changed)+" picks. It turned "+fmt(p.gained)+" losses into wins and "+fmt(p.lost)+" wins into losses. The other "+fmt(p.changed-p.gained-p.lost)+" changes left the outcome unchanged.";
 for(const [name,n] of [["Only round revealed",p.before],["Opponent fully revealed",p.after]]){
  const track=el("div",""),bar=el("div","");track.style.cssText="height:12px;background:#94a9a755;margin:5px 0 14px";bar.style.cssText="width:"+100*n/p.n+"%;height:100%;background:#169b7d";track.append(bar);$("bars").append(el("b",name+" · "+fmt(n)+" wins ("+pct(n/p.n)+")"),track)
