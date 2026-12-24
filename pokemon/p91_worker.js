@@ -68,6 +68,11 @@ function play({ team, rival, seed, aiSeed, forced = {}, reseed, stop, detail }) 
       for (let i = 0; i < 2; i++) {
         const side = b.sides[i], rejected = new Set();
         while (choices[i] && !side.choose(choices[i])) {
+          // A sampled opponent may trap us where the real one would not.
+          if (i === 0 && override?.startsWith("switch ") && choices[0] === override && /trapped/i.test(side.choice.error)) {
+            choices[0] = usual;
+            continue;
+          }
           const slot = /^move ([1-4])$/.exec(choices[i]);
           if (!slot || rejected.has(slot[1]) || !/^Can't move: .* is disabled$/.test(side.choice.error) ||
               !side.activeRequest.active[0].moves[Number(slot[1]) - 1]?.disabled)
@@ -156,7 +161,45 @@ function repeat({ game, stream, n }) {
   return { wins, caps, faints };
 }
 
+// Choose turn 1 by trying each command against possible opposing parties.
+function plan(team, game, parties, stream, margin) {
+  const real = { ...game, team };
+  const node = play({ ...real, stop: 0 });
+  const usual = node.choices.indexOf(node.usual);
+  if (usual < 0) throw Error("Usual command missing from legal set");
+  const gen = words(stream), half = parties.length / 2;
+  const draws = parties.map((rival) => ({ team, rival, ...luck(gen) }));
+  const rate = (c, from) => {
+    let won = 0;
+    for (const d of draws.slice(from, from + half)) won += Number(play({ ...d, forced: { 0: c } }).win);
+    return won / half;
+  };
+  const q = node.choices.map((c) => rate(c, 0));
+  let best = -1;
+  q.forEach((v, i) => { if (i !== usual && (best < 0 || v > q[best])) best = i; });
+  if (best < 0 || q[best] <= q[usual]) return null;
+  const confirm = rate(node.choices[best], half) - rate(node.usual, half);
+  if (confirm < margin) return null;
+  return { usual: node.usual, chosen: node.choices[best], active: node.active, foe: node.foe, confirm };
+}
+
+function planned({ team, streak, mons, parties, stream, margin }) {
+  const changes = [];
+  for (let i = 0; i < streak.length; i++) {
+    let forced = {};
+    if (parties[i]) {
+      const change = plan(team, streak[i], parties[i].map((p) => p.map((k) => mons[k])), stream + 1000 * i, margin);
+      if (change) {
+        forced = { 0: change.chosen };
+        changes.push({ battle: i, ...change });
+      }
+    }
+    if (!play({ ...streak[i], team, forced }).win) return { length: i, changes };
+  }
+  return { length: streak.length, changes };
+}
+
 require("node:readline").createInterface({ input: process.stdin }).on("line", (line) => {
   const r = JSON.parse(line);
-  console.log(JSON.stringify(r.repeat ? r.repeat.map(repeat) : r.rollout ? rollout(r.rollout) : r.play.map(play)));
+  console.log(JSON.stringify(r.repeat ? r.repeat.map(repeat) : r.rollout ? rollout(r.rollout) : r.planned ? planned(r.planned) : r.play.map(play)));
 });
