@@ -15,7 +15,7 @@
 <details><summary>What happened in the close calls?</summary><p id="close"></p><p id="uncertainty"></p><p>Before the test we decided a loss of five wins per 1,000 decisions would matter. We compare the lower end of the interval with that limit. The model makes all predictions before battle. The player that picks attacks and switches never gets extra information.</p></details>
 <details><summary>Did the earlier estimate hold up?</summary><table id="repeat"></table><p class="note">The share of the gain kept divides the rule’s extra wins by the extra wins with unrestricted scouting. It can exceed 100% if avoiding small changes helps.</p><p id="roundNote"></p><table id="rounds"></table></details></section>
 <section id="leads"><h2>Would the same Pokémon still go first?</h2>
-<p>The second experiment changes only which Pokémon starts each battle. For each of 64 trios, all three possible starting members faced 32 trainer schedules. We kept the exact species, moves, items, stats and computer player, then tested the three orders on 32 new schedules. Each schedule supplies trainers and battle randomness for a complete attempt.</p>
+<p>The second experiment changes only which Pokémon starts each battle. For each trio, all three possible starting members faced 32 trainer schedules. We kept the exact species, moves, items, stats and computer player, then tested the three orders on 32 new schedules. Each schedule supplies trainers and battle randomness for a complete attempt.</p>
 <p id="leadResult" class="answer"></p>
 <p>How often did the starting member with the longest earlier average streak retain that rank? Each bar covers one group of trios, from 0 to 100%.</p><div id="groups"></div>
 <details><summary>How did we measure stability?</summary><p>For each trio we drew 32 of the original schedules with replacement 10,000 times. We used the same draw for all three leads. The original winner’s share of first places measures how sensitive its ranking was to the schedules. Tied leads split credit.</p>
@@ -53,7 +53,7 @@ $("roundNote").textContent="Extra wins per 1,000 decisions by round, compared wi
 tr("rounds",["Round","Always","Five points"],true);s.rounds.forEach((r,i)=>tr("rounds",[i+4,...r.map(per)]));
 const band=r=>r.support<.6?1:r.support<.9?2:3;
 const held=x=>x.filter(r=>r.still).length;
-$("leadResult").textContent=held(rows)+" of 64 original winners stayed first, including "+rows.filter(r=>r.still&&r.ties>1).length+" tied for first. The original winners averaged "+mean(rows.map(r=>r.shortfall)).toFixed(2)+" fewer wins than the best observed leads on the new schedules.";
+$("leadResult").textContent=held(rows)+" of "+rows.length+" original winners stayed first, including "+rows.filter(r=>r.still&&r.ties>1).length+" tied for first. The original winners averaged "+mean(rows.map(r=>r.shortfall)).toFixed(2)+" fewer wins than the best observed leads on the new schedules.";
 for(let i=1;i<=3;i++){
  const x=rows.filter(r=>band(r)===i),ratio=held(x)/x.length,box=el("div",""),track=el("div",""),fill=el("div","");
  track.style.cssText="height:12px;background:#98aaac66;margin:6px 0";fill.style.cssText="height:100%;background:#169979;width:"+100*ratio+"%";track.append(fill);
@@ -71,5 +71,5 @@ function filter(){
  $("team").replaceChildren();rows.map((r,i)=>i).filter(i=>!k||band(rows[i])===k).sort((a,b)=>rows[a].support-rows[b].support).forEach(i=>$("team").add(new Option(rows[i].team.map(m=>m.species).join(" / "),i)));show()
 }
 $("bucket").onchange=filter;$("team").onchange=show;filter();
-$("budget").textContent=fmt(d.games)+" simulated trainer battles. We tested 512 new trios across 128 groups and 256 opponents. Each of "+fmt(s.changes)+" changed choices got eight paired replays. Identical picks count as zero difference. The separate Tower test used 6,144 attempts. "+fmt(s.caps+d.fixed.caps)+" battles reached the turn limit.";
+$("budget").textContent=fmt(d.games)+" simulated trainer battles. The archive records the teams, groups and opponents used. Each of "+fmt(s.changes)+" changed choices got eight paired replays. Identical picks count as zero difference. The separate Tower test used 6,144 attempts. "+fmt(s.caps+d.fixed.caps)+" battles reached the turn limit.";
 </script></html>

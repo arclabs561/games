@@ -108,26 +108,26 @@ function drawLadder(){
  const groups=methods.map(a=>ladder.groups[a+"-"+policy]),references=refs.map(n=>ladder.groups[n+"-original"]);
  $("milestoneTitle").textContent="How often did each team win "+w+" in a row?";
  const all=ladder.rows.filter(r=>r.policy==="original").map(r=>({...r,mean:total(r.lengths)/r.lengths.length,count:r.lengths.filter(n=>n>=w).length}));
- const example=all.find(r=>r.arm==="structured"&&r.seed===4);
+ const example=all.find(r=>r.arm==="structured"&&r.seed===4)||all[0];
  const gold=all.reduce((n,r)=>n+r.lengths.filter(v=>v>=70).length,0),attempts=all.reduce((n,r)=>n+r.lengths.length,0);
- $("towerAnswer").textContent=gold?gold+" attempts reached 70 straight wins.":"None of these 17 teams reached 70 straight wins.";
+ $("towerAnswer").textContent=gold?gold+" attempts reached 70 straight wins.":"None of these "+all.length+" teams reached 70 straight wins.";
  const best=all.slice().sort((a,b)=>b.mean-a.mean)[0];
- $("towerExample").textContent=best.team.map(m=>m.species).join(" / ")+" had the longest average streak, "+best.mean.toFixed(1)+" wins. Each team tried 64 routes through the Tower, giving "+attempts+" attempts in total.";
+ $("towerExample").textContent=best.team.map(m=>m.species).join(" / ")+" had the longest average streak, "+best.mean.toFixed(1)+" wins across "+best.lengths.length+" attempts. All "+all.length+" teams made "+attempts+" attempts in total.";
 
  const atLeast=k=>example.lengths.filter(v=>v>=k).length;
- $("worked").textContent="For example, "+example.team.map(m=>m.species).join(", ")+" started 64 attempts. "+atLeast(28)+" cleared four rounds. "+atLeast(34)+" made it to Anabel and "+atLeast(35)+" beat her. Only the last group earned Silver.";
+ $("worked").textContent="For example, "+example.team.map(m=>m.species).join(", ")+" started "+example.lengths.length+" attempts. "+atLeast(28)+" cleared four rounds. "+atLeast(34)+" made it to Anabel and "+atLeast(35)+" beat her. Only the last group earned Silver.";
  const metric=$("teamOrder").value;
  all.sort((a,b)=>(metric==="mean"?b.mean-a.mean:b.count-a.count)||b.mean-a.mean||a.seed-b.seed);
  const species=new Set(all.filter(r=>r.seed).flatMap(r=>r.team.map(m=>m.species)));
- $("headline").textContent="15 teams from the search use "+species.size+" different species. Two more teams serve as references. "+(w===70?"None reached 70 wins.":"Each tried the same 64 trainer schedules. We replayed them after correcting trainer decisions.");
- $("references").replaceChildren(node("p","Each bar shows the share of attempts that reached the goal. A full bar means all 64 succeeded. Tap a team to inspect it."));
+ $("headline").textContent=all.filter(r=>r.seed).length+" computer-built teams use "+species.size+" species. Another "+all.filter(r=>!r.seed).length+" teams are fixed references. Across all teams, "+all.reduce((n,r)=>n+r.count,0)+" of "+attempts+" attempts reached "+w+" wins.";
+ $("references").replaceChildren(node("p","Each bar shows the share of attempts that reached the goal. A full bar means every recorded attempt succeeded. Tap a team to inspect it."));
  const rest=node("details");rest.append(node("summary","Show the other "+(all.length-3)+" teams"));
  for(const [i,r] of all.entries()){
   const card=node("button");card.type="button";card.className="team-example";
   card.append(node("small",(i+1)+" · "+(r.seed?labels[r.arm]+" search · run "+r.seed:"Fixed reference")+" · mean "+r.mean.toFixed(1)+" wins"));
   const mons=node("div");mons.className="example-mons";
   for(const m of r.team){const mon=node("span"),im=node("img");im.src=d.images[m.species];im.alt="";mon.append(im,node("b",m.species));mons.append(mon)}card.append(mons);
-  card.append(node("p",r.count+" of 64 attempts reached "+w+" wins · "+pct(r.count/64)));
+  card.append(node("p",r.count+" of "+r.lengths.length+" attempts reached "+w+" wins · "+pct(r.count/r.lengths.length)));
   const bar=node("div"),fill=node("i");bar.className="survival-bar";fill.style.width=100*r.count/64+"%";bar.append(fill);card.append(bar,node("small",r.seed?"Inspect moves, training and player →":"Inspect reference build →"));
   card.onclick=()=>{if(r.seed){$("seed").selectedIndex=seeds.indexOf(r.seed);$("arm").value=r.arm;slot=0;inspect();$("inspect").scrollIntoView()}else{location.href="national.html?partner="+encodeURIComponent(r.arm)+"#inspect"}};
   (i<3?$("references"):rest).append(card)
@@ -141,7 +141,7 @@ function drawLadder(){
  $("summary").replaceChildren();tabRow($("summary"),["Team group","Average wins"],true);
  groups.forEach((g,i)=>tabRow($("summary"),[["Random","Simple evolution","Structured evolution"][i],g.mean.toFixed(1)]));
  references.forEach((g,i)=>tabRow($("summary"),["Dragonite + Tyranitar + "+refs[i],g.mean.toFixed(1)]));
- $("playerEffect").textContent="On the structured teams, changing from the original player to the selected program added "+ladder.primary.difference.toFixed(2)+" wins per attempt on average. The 95% interval is "+ladder.primary.interval.map(x=>x.toFixed(2)).join(" to ")+" wins, which leaves an improvement uncertain.";
+ $("playerEffect").textContent="On the structured teams, changing from the original player to the selected program changed the average streak by "+ladder.primary.difference.toFixed(2)+" wins per attempt on average. The 95% interval is "+ladder.primary.interval.map(x=>x.toFixed(2)).join(" to ")+" wins. "+(ladder.primary.interval[0]>0?"The estimated advantage favors the selected program.":ladder.primary.interval[1]<0?"The estimated advantage favors the original program.":"The interval includes both an improvement and a loss.");
 }
 $("teamOrder").onchange=$("milestone").onchange=drawLadder;
 tabRow($("tiers"),["Fights","Ordinary IDs","Seventh"],true);

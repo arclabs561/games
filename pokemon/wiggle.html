@@ -47,9 +47,9 @@ function selected(){return bases[+$("team").value]}
 function group(k){return sets[k].filter(r=>r.base===selected().base)}
 function detail(){
  const b=selected(),r=group($("type").selectedIndex)[+$("change").value];
- $("effect").textContent=edit(r)+" changed the average by "+signed(r.difference)+" wins. Rank "+r.rankBefore+" → "+r.rankAfter+" of six.";
+ $("effect").textContent=edit(r)+" changed the average by "+signed(r.difference)+" wins. Rank "+r.rankBefore+" → "+r.rankAfter+" among the "+bases.length+" originals.";
  $("range").textContent="Estimated range for the change in average streak (95% interval) · "+r.interval.map(signed).join(" to ")+" wins."+(r.edits?" Together these edits added "+signed(r.interaction)+" wins beyond the sum of their separate effects.":"");
- $("opening").textContent=edit(r)+". The original averaged "+b.mean.toFixed(2)+" wins and the edited version averaged "+r.mean.toFixed(2)+". This is the change selected below, from eight attempts each.";
+ $("opening").textContent=edit(r)+". The original averaged "+b.mean.toFixed(2)+" wins and the edited version averaged "+r.mean.toFixed(2)+". This is the change selected below, from "+r.lengths.length+" attempts each.";
  const table=el("table","");for(let i=-1;i<r.lengths.length;i++){const row=el("tr","");for(const v of i<0?["Try","Original","Edited","Change"]:[i+1,b.lengths[i],r.lengths[i],signed(r.lengths[i]-b.lengths[i])])row.append(el(i<0?"th":"td",v));table.append(row)}$("paths").replaceChildren(table)
 }
 function choices(){
@@ -59,7 +59,7 @@ function choices(){
 function render(){
  const b=selected(),ok=r=>Math.abs(r.difference)<=+$("eps").value;
  $("party").replaceChildren();for(const m of b.team){const n=el("span",""),im=new Image();im.alt="";im.src=d.images[m.species];n.append(im,el("span",m.species),el("div",m.nature));$("party").append(n)}
- $("original").textContent="Original · "+b.mean+" wins on average, rank "+b.rankBefore+" of six.";
+ $("original").textContent="Original · "+b.mean+" wins on average, rank "+b.rankBefore+" among "+bases.length+" originals.";
  $("rings").replaceChildren();
  sets.forEach((set,k)=>{
  const x=group(k),count=x.filter(ok).length,button=el("button",$("type").options[k].text+" · "+count+" of "+x.length+" similar ("+Math.round(100*count/x.length)+"%)");
@@ -84,10 +84,10 @@ for(const [i,name] of ["Forecast","Edit alone","Original alone","Midpoint","64-s
 }
 const span=a=>[Math.min(...a.weights),Math.max(...a.weights)].map(x=>Math.round(100*x)+"%").join("–");
 $("learned").textContent="To avoid trusting a noisy eight-attempt result too much, the prediction kept "+span(e.nature)+" of the observed nature change and "+span(e.move)+" of the move change, depending on which original trio was being predicted.";
-const example=d.forecast.rows.find(r=>r.kind==="move"&&Math.abs(r.predict[0]-r.predict[1])>=2),v=example.predict,w=e.move.weights[example.base];
+const example=d.forecast.rows.find(r=>r.kind==="move"&&Math.abs(r.predict[0]-r.predict[1])>=2)||d.forecast.rows.find(r=>r.kind==="move"),v=example.predict,w=e.move.weights[example.base];
 const match=sets[1].find(r=>JSON.stringify(r.team)===JSON.stringify(example.team));
 $("worked").textContent=edit(match)+". The original averaged "+v[3].toFixed(2)+" wins over 64 starts. The short test suggested a change of "+signed(v[0]-v[1])+". Keeping "+(100*w).toFixed(1)+"% gave a forecast of "+(v[3]+w*(v[0]-v[1])).toFixed(2)+". The fresh average was "+(example.lengths.reduce((a,b)=>a+b,0)/example.lengths.length).toFixed(2)+".";
-$("uncertainty").textContent="The learned adjustment has no clear advantage over the 64-start original alone. Paired 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. We resampled schedules, keeping these builds fixed.";
+$("uncertainty").textContent="Compare the prediction error with simply using the original team’s score. The 95% intervals for the difference in error span "+e.nature.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" wins for natures and "+e.move.vsAnchor.map(x=>x.toFixed(2)).join(" to ")+" for moves. We resampled schedules, keeping these builds fixed.";
 const lead=all[0],other=all.find(r=>r.base!==lead.base);
 $("concentration").textContent=all.filter(r=>r.mean>other.mean).length+" builds of "+names(lead)+" scored above the best other trio. This counts variants of one family, including builds with identical battle stats.";
 $("view").onchange=list;$("team").onchange=()=>{render();choices()};$("eps").onchange=render;$("type").onchange=choices;$("change").onchange=detail;render();choices();list();

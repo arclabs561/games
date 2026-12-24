@@ -25,7 +25,9 @@ for(const g of data.generations){
  for(const score of g.scores)tr.append(node("td",pct(score[0])))
  $("overview").append(tr)
 }
-$("topline").textContent="Changing the practice opponents did not clearly produce better challengers. Across 64 repeats in each of Generations I–IV, the estimated differences still allowed either method to be better."
+const allCounts=arm=>data.generations.reduce((v,g)=>v+g.outcome_counts.L[arm][0],0),allBattles=arm=>data.generations.reduce((v,g)=>v+['W','L','D','C'].reduce((n,k)=>n+g.outcome_counts[k][arm][0],0),0);
+$("topline").textContent="The previous winners lost "+allCounts(1)+" of "+allBattles(1)+" battles to teams trained against unchanged opponents, and "+allCounts(2)+" of "+allBattles(2)+" to teams trained against changing opponents. Both counts combine Pokémon Generations I–IV with the immediate-damage player. Draws are included in battles but excluded from losses.";
+
 function render(){
  const g=data.generations.find(g=>g.generation===+$("generation").value),col=+$("policy").value;
  for(const id of ["scores","dots","detail","uncertainty"])$(id).replaceChildren();

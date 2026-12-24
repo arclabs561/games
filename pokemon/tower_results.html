@@ -1227,10 +1227,10 @@
       $("title").textContent =
         overview.interval[0] <= 0 && overview.interval[1] >= 0
           ? "Extra team-building rules showed no clear benefit."
-          : "The two ways of building teams produced different win rates.";
+          : overview.interval[0] > 0 ? "Extra rules found teams that won more often." : "Basic rules found teams that won more often.";
       const diff = C.selected.wins[1] - C.selected.wins[0];
       $("intro").textContent =
-        (overview.interval[0] <= 0 && overview.interval[1] >= 0 ? "" : "") + (diff>0?"Basic rules":diff<0?"Extra rules":"Neither method") +
+        (diff>0?"Basic rules":diff<0?"Extra rules":"Neither method") +
         (diff?" won "+fmt(Math.abs(diff))+" more games in total. ":" won more games. ") +
         "Each method played "+K+" × "+fmt(N)+" = "+fmt(K*N)+" test games.";
       $("summary").innerHTML = labels
@@ -1661,7 +1661,7 @@
         $("breakdown").textContent =
           "Of "+fmt(K*N)+" pairs, the two finalists each won their own game in "+fmt(outcomes[3])+" pairs. Neither won in "+fmt(outcomes[0])+". Those pairs cancel. Only Basic rules won in "+fmt(outcomes[1])+" pairs. Only Extra rules won in "+fmt(outcomes[2])+". Subtracting gives "+fmt(outcomes[1])+" − "+fmt(outcomes[2])+" = "+fmt(outcomes[1]-outcomes[2])+" extra wins for Basic rules.";
         const first=counts[0]
-        $("swingExample").textContent="Read the top row. Against "+first.names+", Extra rules won "+fmt(first.gap)+" more games than Basic rules. Divide by "+fmt(first.n)+" games per method and multiply by 100 to get "+sign(100*first.gap/first.n,2)+" percentage points. This group favored Extra rules even though Basic rules won more games overall.";
+        $("swingExample").textContent="Read the top row. Against "+first.names+", the teams built with extra rules won "+fmt(Math.abs(first.gap))+(first.gap<0?" fewer":first.gap>0?" more":" extra")+" games than the teams built with basic rules. Divide the signed difference by "+fmt(first.n)+" games per method and multiply by 100 to get "+sign(100*first.gap/first.n,2)+" percentage points. This is one opponent group within the overall comparison.";
         [
           "Neither won",
           "Basic rules alone won",

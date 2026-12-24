@@ -59,3 +59,62 @@ def test_streak_gallery_keeps_the_200_scores_with_the_correct_trio():
     finalists[1], finalists[2] = finalists[2], finalists[1]
     with pytest.raises(ValueError, match="team order"):
         streak_gallery(finalists, repeat, images)
+
+
+def small_streak_field():
+    from copy import deepcopy
+
+    team = [{"species": name, "level": 50} for name in ("Abra", "Ditto", "Pikachu")]
+    finalists = [dict(seed=i, arm="mate", team=deepcopy(team)) for i in range(3)]
+    repeat = dict(
+        summary=dict(
+            teams=[
+                dict(index=i, seed=i, arm="mate", mean=999, rank=99, silver={"wins": 999})
+                for i in range(3)
+            ]
+        ),
+        rows=[dict(i=10, scores=[35, 30, 1]), dict(i=20, scores=[5, 10, 0])],
+    )
+    return finalists, repeat, dict.fromkeys(("Abra", "Ditto", "Pikachu"), "sprite")
+
+
+def test_streak_gallery_derives_tied_ranks_and_changed_results():
+    from pokemon.scale_review import streak_gallery
+
+    args = small_streak_field()
+    result = streak_gallery(*args)
+    assert result["level"] == 50
+    assert [t["rank"] for t in result["teams"]] == [1, 1, 3]
+    assert [t["silver"] for t in result["teams"]] == [1, 0, 0]
+    assert [t["mean"] for t in result["teams"]] == [20, 20, 0.5]
+    args[1]["rows"][1]["scores"][2] = 70
+    changed = streak_gallery(*args)
+    assert [t["rank"] for t in changed["teams"]] == [2, 2, 1]
+    assert changed["teams"][2]["mean"] == 35.5
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1, 71, True, 1.5])
+def test_streak_gallery_rejects_invalid_scores(bad):
+    from pokemon.scale_review import streak_gallery
+
+    args = small_streak_field()
+    args[1]["rows"][0]["scores"][0] = bad
+    with pytest.raises(ValueError, match="Invalid streak score"):
+        streak_gallery(*args)
+
+
+def test_streak_gallery_rejects_partial_rows_and_mixed_levels():
+    from pokemon.scale_review import streak_gallery
+
+    args = small_streak_field()
+    args[1]["rows"][0]["scores"].pop()
+    with pytest.raises(ValueError, match="Incomplete score row"):
+        streak_gallery(*args)
+    args = small_streak_field()
+    args[0][1]["team"][1]["level"] = 100
+    with pytest.raises(ValueError, match="Mixed levels"):
+        streak_gallery(*args)
+    args = small_streak_field()
+    args[1]["rows"][1]["i"] = 10
+    with pytest.raises(ValueError, match="Invalid route ID"):
+        streak_gallery(*args)

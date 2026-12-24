@@ -96,9 +96,10 @@ const arms=['build','roster','joint'], labels=['Original','Builds only','+ Speci
 document.querySelector('header').style.backgroundImage='url('+d.banner+')';
 const limit=Math.ceil(Math.max(...Object.values(m))/5)*5;
 $('means').innerHTML=['original',...arms].map((k,i)=>'<tr><th>'+labels[i]+'</th><td><strong>'+num(m[k])+'</strong><i style="width:'+100*m[k]/limit+'%"></i></td></tr>').join('')+'<tr><td>Bar scale</td><td>0 to '+limit+' wins</td></tr>';
-$('gap').textContent='Allowing player rules changed the average by '+signed(gap.mean)+' wins compared with changing builds and species alone. The 95% interval runs from '+signed(gap.interval[0])+' to '+signed(gap.interval[1])+'.';
+const verdict=gap.interval[0]>0?'These results favor allowing extra battle instructions.':gap.interval[1]<0?'These results favor keeping the usual battle program.':'This test leaves the effect of extra battle instructions unresolved.';
+$('gap').textContent=verdict+' Allowing player rules changed the average by '+signed(gap.mean)+' wins compared with changing builds and species alone. The 95% interval runs from '+signed(gap.interval[0])+' to '+signed(gap.interval[1])+'.';
 $('swap').querySelector('tbody').innerHTML=[['+ Species',m.roster,m.roster_joint],['+ Rules',m.joint_fixed,m.joint]].map(([label,a,b])=>'<tr><th>'+label+'</th><td>'+num(a)+'</td><td>'+num(b)+'</td></tr>').join('');
-$('rules').textContent='In '+summary.rules_selected+' of 32 runs, the chosen player had extra rules. In the rest it used the usual program unchanged.';
+$('rules').textContent='In '+summary.rules_selected+' of '+d.rows.length+' runs, the chosen player had extra rules. In the rest it used the usual program unchanged.';
 $('coverage').innerHTML=[['Species trios','unordered_species_trios'],['Ordered trios','ordered_species_trios'],['Pokémon builds','pokemon_builds'],['Team builds','team_builds'],['Players','player_genomes']].map(([label,k])=>'<tr><th>'+label+'</th>'+arms.map(a=>'<td>'+summary.diversity[a][k]+'</td>').join('')+'</tr>').join('');
 $('total').textContent='Across all three methods, '+summary.pooled.team_builds.toLocaleString()+' distinct team builds covered '+summary.pooled.unordered_species_trios+' species trios.';
 $('inference').textContent='Observed Δ = '+signed(gap.mean)+' wins. Middle-half mean = '+signed(gap.middle)+'. Random-sign p = '+gap.p.toFixed(4)+'. Decision rule passed = '+String(gap.advance)+'.';

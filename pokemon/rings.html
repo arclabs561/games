@@ -14,7 +14,7 @@
 <p>Single changes and mixed changes use the first four legal draws. Mixed draws choose one, two or three edits uniformly. Guided draws use the graph model to choose four of eight mixed proposals. The model considers the predicted streak and uncertainty.</p>
 <p>Each method spent 2,400 battles trying teams on two schedules and 1,200 more comparing four finalists. Only completed comparisons count. The same tactical player controls all builds. Emerald trainer decisions are approximate. Availability assumes trades and postgame resources.</p></details></section>
 <section><h2>Did the best Tyranitar build hold up?</h2>
-<p>We saw 39 wins per attempt for Latios, Tyranitar and Dragonite. That was the highest average among 60 finalists. We froze that team and replayed three versions on 256 new schedules.</p>
+<p>We separately retested three recorded versions of Latios / Tyranitar / Dragonite. The scores below come from new trainer sequences.</p>
 <table id="check"></table><p id="fresh" class="answer"></p>
 <p>The original Tyranitar had Earthquake. The next version used Brick Break. The last also moved training from Special Attack to HP, with 252 HP, 252 Attack and 4 Special Defense EVs. Latios and Dragonite stayed the same.</p></section>
 <section><h2>How far can we move from a winning team?</h2>
@@ -30,7 +30,7 @@
 <details><summary>Find similar species</summary><label>Species<select id="species"></select></label><div id="names"></div></details>
 <p class="note">We learned eight numbers for each build from earlier battle results. The match score compares the direction of those vectors. A score near 1 means similar direction. It does not guarantee the same win rate or a good substitution.</p></section>
 <section><h2>Did the learned numbers predict better?</h2><p id="sample"></p><table id="errors"></table>
-<p>Smaller errors are better. The eight-number model came close to the simpler weighted sum. It did not improve on it. The eight learned numbers were calculated afterward. They did not choose which teams advanced.</p>
+<p id="prediction-result"></p><p>We made these predictions after the study. They had no influence on which teams advanced.</p>
 <details><summary>What went into these predictions?</summary><p>Each model sees species, order, moves, ability, item, nature and grouped IVs and EVs. The compressed model learns to predict 16 streak thresholds and keeps eight directions. Team features add together. This can miss combinations that work only together.</p>
 <p>We split the earlier runs into five groups. For each group we trained on the other four and excluded any trio in the test group, regardless of order. Errors compare predictions with the two-attempt averages on those held-out teams. The matches above use a final model fit on all earlier builds. Individual builds are compared as leads.</p></details></section>
 <footer><a href="rings.json">Results and matches</a> · <a href="plots.html">All studies</a></footer></main>
@@ -91,10 +91,11 @@ function show(){
  }
 }
 const f=d.confirmation;
-tr("check",["Tyranitar","Mean wins","Silver / 256"],"th");
+tr("check",["Tyranitar","Mean wins","Silver / "+f.starts],"th");
 ["Original","Brick Break","Also train HP"].forEach((name,i)=>tr("check",[name,f.means[i].toFixed(2),f.silver[i]]));
 $("fresh").textContent="Both changes together · "+sign(f.difference)+" wins per attempt against the original on average. The 95% interval spans "+f.interval.map(sign).join(" to ")+".";
 const e=d.embedding;
+$("prediction-result").textContent="The eight-number prediction has average absolute error "+e.errors.embedding.mae.toFixed(2)+" wins, compared with "+e.errors.ridge.mae.toFixed(2)+" for the weighted sum. Lower error means closer predictions on this recorded test.";
 e.species.forEach((r,i)=>$("species").add(new Option(r.name,i)));
 function neighbors(){$("names").replaceChildren(...e.species[+$("species").value].neighbors.map(x=>el("p",x.name+" · "+x.cosine.toFixed(3))))}
 $("sample").textContent=e.records.toLocaleString()+" builds from "+e.families.toLocaleString()+" trios. Prediction errors are measured in wins.";

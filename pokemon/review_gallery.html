@@ -51,41 +51,52 @@ header h1{font:800 clamp(23px,4vw,32px)/1.14 system-ui;margin-top:4px}
 .questions a{background:none;border:0;border-bottom:1px solid #496380;border-radius:0;padding:11px 0}
 .questions strong{font-size:16px;color:#9aebca}.questions span{font-size:15px;margin-top:2px}
 @media(max-width:650px){#lineups{grid-template-columns:1fr;gap:8px}.trio img{height:48px;width:48px}.record{gap:4px}.questions{display:block}}
+#quick{display:flex;gap:6px;margin:4px 0}#quick button{flex:1;padding:8px 2px;min-height:40px;font:600 14px system-ui}
+#quick [aria-pressed=true]{background:#ffe67e!important;color:#102742!important}
+#census{padding-bottom:8px;border-bottom:1px solid #507291;margin-bottom:12px}
+#census summary{font:600 14px system-ui;color:#93eac6}#census progress{width:100%}
+#decision{font-weight:700;color:#ffe67e}
 </style></head><body>
 <header><div><small>POKÉMON EMERALD · BATTLE TOWER</small><h1>Which three Pokémon would you bring?</h1></div></header>
 <main>
+<details id="census" hidden><summary id="censusTitle"></summary>
+<p id="censusStep"></p><progress id="progress"></progress>
+<p>We count a trio once, regardless of order. We try one starting order, one set of moves and one set of stats per trio. A single bad matchup can eliminate a strong team.</p>
+<p>Eight teams from each group advance to 16 new attempts. Then we give the top 128 and the earlier winner 1,024 attempts each. Only those final results enter the comparison.</p>
+<small id="censusTime"></small></details>
 <div id="matchup" hidden>
-<p>Win 35 battles in a row to earn the Silver Ability Symbol. Anabel guards it at battle 35. Would you pick the team that lasts longest on average or the one that earns Silver most often?</p>
-<p id="field"></p>
-<div id="lineups"></div>
-<p id="takeaway" class="reading"></p>
-<p id="paired"></p>
-<p class="footnote">We chose the opening pair after seeing the results. Small differences could be luck. Each team faced the trainers separately with the same computer player.</p>
-<details id="compare"><summary>Compare any two teams and change the target</summary>
-<p>Pick two teams, then choose how many wins in a row you want. Each bar counts how often the team got that far in 200 attempts.</p>
-<label>Team A<select id="one"></select></label><label>Team B<select id="two"></select></label>
+<p>How often can you beat Anabel? You need 35 wins in a row for Silver and 70 for Gold. Pick a goal to see which teams got there.</p>
+<p id="field"></p><p id="confirm" class="reading" hidden></p>
 <label for="target">Target · <output id="goal"></output> wins in a row</label>
 <input id="target" type="range" min="1" max="70" value="35">
-<div id="hit" aria-live="polite"></div><p id="common"></p>
-<button id="resetPair">Show the original pair</button>
+<div id="quick"><button value="7">First 7</button><button value="35">Silver · 35</button><button value="70">Gold · 70</button></div>
+<p id="decision" aria-live="polite"></p><div id="lineups"></div>
+<p id="takeaway" class="reading"></p>
+<p id="paired"></p>
+<p class="footnote">These rankings use the results shown here. Small differences may be luck, and untested teams could do better. Each team faced the trainers separately with the same computer player.</p>
+<details id="compare" open><summary>Compare two teams of your choice</summary>
+<p>Choosing a team keeps this pair on screen when you move the target. The bars show the percentage of attempts that reached your goal.</p>
+<label>Team A<select id="one"></select></label><label>Team B<select id="two"></select></label>
+<p id="fieldRange"></p><div id="hit" aria-live="polite"></div><p id="common"></p>
+<button id="resetPair">Show the leading two for this target</button>
 </details>
 <details><summary>See moves, held items, natures and training</summary><div id="sheets"></div></details>
 <details><summary>Where did these teams come from?</summary>
-<p>We started with 64 teams of three. In singles, one Pokémon battles at a time and the whole team heals between trainers. One program copied and edited a single successful trio. Another combined parts of two trios before making an edit. Each picked one finalist. We repeated this with 28 starting groups to get 56 entries. We kept every entry even if two programs picked the same lineup.</p>
+<p>In singles, one Pokémon battles at a time and the whole team heals between trainers. These entries were selected in earlier team-building trials, then retested together. Entries with the same three species can have different moves, items or training. The field is a selected sample, not every possible team.</p>
 <p>For this retest we kept the Pokémon, moves, training, items, order and battle program fixed. Each attempt used a new sequence of opponents shared by every team. A loss, draw or timeout stopped a streak. We stopped counting at 70 wins. Anabel appears at battles 35 and 70.</p>
 <p>These battles used Pokémon Showdown and our own trainer rules. The simulation leaves out some cartridge opponents, including apprentices. We did not verify a complete catching and training history for each trio.</p>
-<a href="mating.html#repeat">See the full 200-attempt comparison →</a>
+<a href="mating.html#repeat">See how the earlier teams were chosen →</a>
 </details>
 </div>
 <h2>How were the teams built?</h2>
 <nav class="questions" aria-label="Team questions">
-<a href="selection.html"><strong>Would you pick Rhyhorn’s team or Gloom’s?</strong><span>See four practice streaks and decide which trio to copy for the next attempt.</span></a>
+<a href="selection.html"><strong>Does the highest average always make the best starting point?</strong><span>Replay a choice between three teams using their practice streaks.</span></a>
 <a href="mating.html"><strong>Should you combine two teams?</strong><span>Compare mixing two successful trios with making small changes to just one.</span></a>
-<a href="finalists.html"><strong>Which other trios did well?</strong><span>See the teams that made it through a separate test of 20,000 species combinations.</span></a>
+<a href="finalists.html"><strong>Which other trios did well?</strong><span>See the teams that made it through a separate test of species combinations.</span></a>
 <a href="index.html"><strong>Did bringing back past winners help?</strong><span>Compare two ways to build teams in individual battles.</span></a>
 </nav><h2>What happens against different opponents?</h2><nav class="questions" aria-label="Opponents">
 <a href="challengers.html"><strong>How long do champions stay strong?</strong><span>Keep testing earlier winners as the computer develops new opposing teams.</span></a>
-<a href="decisions.html"><strong>What if I had played a different move?</strong><span>Compare every legal opening and inspect later turns in 320 battles.</span></a>
+<a href="decisions.html"><strong>What if I had played a different move?</strong><span>Compare every legal opening and inspect later turns in recorded battles.</span></a>
 <a href="decisions.html#teams"><strong>Does copying winning teams help?</strong><span>Compare that approach with trying random teams in Pokémon Generations I–IV.</span></a>
 <a href="retest.html"><strong>Which choices held up?</strong><span>See whether a small predicted advantage held up against new trainers.</span></a>
 <a href="scout.html#stability"><strong>Was it just luck?</strong><span>Replay the same matchups and see when a different team wins.</span></a>
@@ -188,23 +199,62 @@ const groups=[
 ['H7','Did width help six-on-six?','history/singles.png','Relabel','Study 7','This compares search methods within six-on-six. The width contrast has a broad paired interval.','It cannot measure transfer between formats. The panels differ. A pictured Wurmple may have contributed nothing. Test its replacement directly.']
 ]]];
 const get=id=>document.getElementById(id), make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
+async function refreshCensus(){
+ if(location.protocol==='file:'||document.hidden)return;
+ try{
+  const res=await fetch('census-progress.json',{cache:'no-store'});
+  if(!res.ok)throw Error('no status');
+  const c=await res.json(),fmt=x=>x.toLocaleString('en-US');
+  const status={preparing:'Checking setups',queued:'Queued',screen:'Testing each trio once',retest:'Retesting qualifiers',test:'Final test',failed:'Stopped with an error',stopped:'Stopped',complete:'Complete'}[c.stage];
+  const age=Date.now()/1000-c.updated;
+  get('censusTitle').textContent='All trios · '+(age>600&&['preparing','queued','screen','retest','test'].includes(c.stage)?'Last update overdue':status)+' · '+fmt(c.screened)+' of '+fmt(c.field)+' tested';
+  get('progress').max=c.total;get('progress').value=c.done;
+  get('censusStep').textContent=(c.stage==='queued'?'The field is ready. Waiting for another local study to finish. ':status+' · '+fmt(c.done)+' of '+fmt(c.total)+' attempts in this stage. ')+fmt(c.games)+' battles recorded across all stages.';
+  get('censusTime').textContent='Updated '+new Date(c.updated*1000).toLocaleString();
+  get('census').hidden=false;
+ }catch{get('census').hidden=true}
+}
+if(s.final){refreshCensus();setInterval(refreshCensus,20000)}
 if(s.streaks){
- const {teams,pictures}=s.streaks, n=teams[0].scores.length;
+ const {teams,pictures}=s.streaks, n=teams[0]?.scores.length||0;
  const avg=r=>r.scores.reduce((x,y)=>x+y,0)/n;
  const names=r=>r.team.map(m=>m.species).join(' / ');
  const lead=r=>r.team[0].species;
- const top=teams.findIndex(t=>t.rank===1);
- const silver=teams.findIndex(t=>t.silver===Math.max(...teams.map(u=>u.silver)));
  const menus=[get('one'),get('two')];
- get('field').textContent='We tested '+teams.length+' level-50 trios against the same '+n+' sequences of trainers. The first Pokémon shown starts each battle. One loss ends the streak.';
- for(const menu of menus){
-  teams.map((t,i)=>({t,i})).sort((a,b)=>a.t.rank-b.t.rank).forEach(({t,i})=>menu.add(new Option('#'+t.rank+' · '+names(t),i)));
-  menu.onchange=compare;
+ let automatic=true;
+ const count=r=>r.scores.filter(v=>v>=+get('target').value).length;
+ const ordered=()=>teams.map((t,i)=>({t,i})).sort((a,b)=>count(b.t)-count(a.t)||avg(b.t)-avg(a.t)||a.i-b.i);
+ get('field').textContent=(s.streaks.study==='P80'?'Full search · final test':'Completed test')+' · '+teams.length+' teams at level '+s.streaks.level+' · '+n+' attempts per team. Same trainers, same computer player, first loss ends the streak.';
+ if(s.streaks.study==='P80'){
+  const r=s.streaks.primary,explain=get('confirm');
+  explain.hidden=false;
+  explain.textContent='Before the last test we picked '+names(teams[r.candidate_index])+'. It averaged '+Math.abs(r.mean).toFixed(2)+(r.mean<0?' fewer':' more')+' wins than the previous leader, '+names(teams[r.reference_index])+'. The 95% interval for the difference was '+r.interval[0].toFixed(2)+' to '+r.interval[1].toFixed(2)+' wins. '+(r.advance?'It passed our rule for an improvement.':'It did not pass our rule for an improvement.')+' The ranking below also includes teams we did not pick in advance.';
  }
+ function rankMenus(){
+  const previous=menus.map(m=>m.value),rows=ordered();
+  for(const [j,menu] of menus.entries()){
+   menu.replaceChildren(...rows.map(({t,i})=>new Option(count(t)+' / '+n+' · '+names(t),i)));
+   menu.value=previous[j];
+  }
+  if(automatic){menus[0].value=rows[0]?.i??'';menus[1].value=rows[1]?.i??''}
+  const values=rows.map(({t})=>count(t)).sort((a,b)=>a-b);
+  const middle=values.length%2?values[Math.floor(values.length/2)]:(values[values.length/2-1]+values[values.length/2])/2;
+  const best=values.at(-1)||0,ties=values.filter(v=>v===best).length;
+  const k=+get('target').value;
+  get('goal').textContent=k;
+  for(const b of get('quick').children)b.setAttribute('aria-pressed',String(+b.value===k));
+  get('decision').textContent=!values.length?'No completed attempts.':!best?'None of these teams reached '+k+' wins. The longest streak was '+Math.max(...teams.map(t=>Math.max(...t.scores)))+'.':(ties===1?names(rows[0].t)+' reached '+k+' wins most often.':ties+' teams shared the best result.')+' The best result was '+best+' out of '+n+' attempts. Half the teams did it '+Math.floor(middle)+' times or fewer.';
+  get('fieldRange').textContent=values.length?'Across '+values.length+' entries, the fewest successful attempts were '+values[0]+'/'+n+', the median was '+middle+'/'+n+' and the most were '+best+'/'+n+'. '+(best===0?'No team reached this target.':ties>1?ties+' entries tied for the most successes.':'One entry had the most successes.')+' Ties in the menus use average streak, then archive order.':'No teams are available.';
+ }
+ for(const [j,menu] of menus.entries())menu.onchange=()=>{
+  automatic=false;
+  if(menus[0].value===menus[1].value)menus[1-j].value=ordered().find(r=>String(r.i)!==menu.value)?.i??'';
+  compare();
+ };
  function compare(){
-  const [a,b]=menus.map(m=>teams[+m.value]);
-  const original=+menus[0].value===top && +menus[1].value===silver;
-  const title=(r,i)=>(i?'B':'A')+' · '+(original?(i?'Most wins over Anabel at battle 35':'Longest average streak'):'Rank '+r.rank+' by average streak');
+  const [a,b]=menus.map(m=>m.value===''?undefined:teams[+m.value]);
+  if(!a||!b||!n){get('lineups').textContent='At least two tested entries are needed for a paired comparison.';for(const id of ['takeaway','paired','sheets','hit','common'])get(id).replaceChildren();return}
+  const title=(r,i)=>(i?'B':'A')+' · '+lead(r)+' first';
   const labels=['A','B'];
   const who=i=>'Team '+labels[i];
   get('lineups').replaceChildren();
@@ -221,11 +271,12 @@ if(s.streaks){
     for(const [key,caption] of [['ivs','Inherited (IVs)'],['evs','Training (EVs)']])sheet.append(make('p',caption+' · '+['hp','atk','def','spa','spd','spe'].map(k=>m[key][k]).join(' / ')));
     get('sheets').append(sheet);
    }
-   const score=make('span'),count=make('span');
-   score.append(make('b',avg(r).toFixed(3)),' average wins');count.append(make('b',r.silver+'/'+n),' earned Silver');
-   record.append(score,count);box.append(make('h3',title(r,i)),trio,record);get('lineups').append(box);
+   const score=make('span'),success=make('span');
+   score.append(make('b',avg(r).toFixed(3)),' average wins');success.append(make('b',count(r)+'/'+n),' reached '+get('target').value);
+   record.append(score,success);box.append(make('h3',title(r,i)),trio,record);get('lineups').append(box);
   });
-  get('takeaway').textContent=original?''+who(0)+' averaged '+(a.scores.reduce((sum,x,i)=>sum+x-b.scores[i],0)/n).toFixed(3)+' more wins. But '+who(1)+' earned Silver on '+(b.silver-a.silver)+' more attempts.': 'The first number averages all '+n+' streaks. The second counts attempts with at least 35 wins.';
+  const gap=count(a)-count(b),meanGap=avg(a)-avg(b);
+  get('takeaway').textContent=automatic&&count(a)===0?'There is no winner at this target. These two had the longest average streaks.':(automatic?'Top two by times reaching the goal. ':'Showing your chosen pair. ')+(gap===0?'They reached the target equally often. ':'Team '+(gap>0?'A':'B')+' reached the target on '+Math.abs(gap)+' more attempts. ')+(Math.abs(meanGap)<1e-12?'Their average streaks also match.':'Team '+(meanGap>0?'A':'B')+' averaged '+Math.abs(meanGap).toFixed(3)+' more wins.');
   const longer=a.scores.filter((x,i)=>x>b.scores[i]).length,shorter=a.scores.filter((x,i)=>x<b.scores[i]).length;
   get('paired').textContent='Comparing one sequence at a time, '+who(0)+' lasted longer '+longer+' times, '+who(1)+' lasted longer '+shorter+' times and they tied '+(n-longer-shorter)+' times.';
   function target(){
@@ -242,9 +293,11 @@ if(s.streaks){
    const neither=a.scores.filter((x,i)=>x<k && b.scores[i]<k).length;
    get('common').textContent='Out of '+n+' sequences, both teams reached the target on '+both+', only A on '+(a.scores.filter(x=>x>=k).length-both)+', only B on '+(b.scores.filter(x=>x>=k).length-both)+' and neither on '+neither+'.';
   }
-  get('target').oninput=target;target();
+  target();
  }
- function reset(){menus[0].value=top;menus[1].value=silver;get('target').value=35;compare()}
+ function reset(){automatic=true;rankMenus();compare()}
+ get('target').oninput=()=>{rankMenus();compare()};
+ for(const b of get('quick').children)b.onclick=()=>{get('target').value=b.value;get('target').oninput()};
  get('resetPair').onclick=reset;reset();get('matchup').hidden=false;
 }
 get("stamp").textContent="Run "+s.seed+", round "+s.generation+" of team building. We saved these scores after "+s.step.toLocaleString()+" rounds in total. Updated "+s.time.slice(0,10)+".";

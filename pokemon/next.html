@@ -47,7 +47,7 @@ for(const [a,name] of Object.entries(labels)){
  tr("summary",[name,avg(group.map(mean)).toFixed(2),group.flatMap(r=>r.lengths).filter(x=>x>=35).length]);
  tr("breadth",[name,avg(group.map(r=>r.families)).toFixed(1),avg(group.map(r=>r.seen.length)).toFixed(1)])
 }
-$("incumbent").textContent="Silver takes 35 consecutive wins. Our previous favorite, Latios / Tyranitar / Dragonite, averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
+$("incumbent").textContent="Silver takes 35 consecutive wins. The separately tested team, "+d.rows.at(-1).team.map(m=>m.species).join(" / ")+", averaged "+mean(d.rows.at(-1)).toFixed(2)+" wins on these schedules. It was tested separately.";
 const delta=p.paired,max=Math.ceil(Math.max(1,...delta.map(Math.abs)));
 $("pair").textContent="Prediction led in "+delta.filter(x=>x>0).length+" runs, tweaking in "+delta.filter(x=>x<0).length+". They scored equally in "+delta.filter(x=>x===0).length+".";
 $("scale").append(el("span","−"+max),el("span","0"),el("span","+"+max+" wins"));
@@ -62,7 +62,7 @@ function show(){
  box.append(el("summary",m.species+" · "+(m.item||"No item")),el("p",m.nature+" · "+m.ability),el("p",m.moves.join(" / ")));
  for(const k of ["ivs","evs"])box.append(el("small",k.toUpperCase()+" · "+["hp","atk","def","spa","spd","spe"].map(s=>s+" "+m[k][s]).join(" · ")+" "));$("builds").append(box)
  }
- $("record").textContent=labels[r.arm]+" · run "+r.seed+". Average "+mean(r).toFixed(2)+" wins. Silver on "+r.lengths.filter(x=>x>=35).length+" of 64 attempts. Best streak "+Math.max(...r.lengths)+".";
+ $("record").textContent=labels[r.arm]+" · run "+r.seed+". Average "+mean(r).toFixed(2)+" wins. Silver on "+r.lengths.filter(x=>x>=35).length+" of "+r.lengths.length+" attempts. Best streak "+Math.max(...r.lengths)+".";
 }
 $("pick").onchange=show;show();
 $("scope").textContent=fmt(d.families)+" distinct trios were available across 20 runs, covering "+d.species+" species. Each method spent 130,000 trainer battles.";

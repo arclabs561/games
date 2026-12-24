@@ -89,3 +89,86 @@ def test_live_board_serves_counters_only(tmp_path):
         assert progress_bytes(tmp_path) is None
     file.write_text(json.dumps(expected))
     assert json.loads(progress_bytes(tmp_path)) == expected
+
+
+def test_census_counters_are_bounded_and_cannot_include_private_fields(tmp_path):
+    from pokemon.gallery_server import census_progress_bytes
+
+    expected = dict(
+        done=5, total=1819400, games=300, updated=1, screened=5, field=1499784, stage="screen"
+    )
+    file = tmp_path / "census-progress.json"
+    assert census_progress_bytes(tmp_path) is None
+    for change in (
+        {"path": "/private/run"},
+        {"done": True},
+        {"total": 1819401},
+        {"games": 127358001},
+        {"done": 1819401},
+        {"screened": 1499785},
+        {"field": 1499785},
+        {"updated": -1},
+        {"stage": "secret"},
+        {"games": 3.0},
+        {"updated": 2**40},
+    ):
+        file.write_text(json.dumps(dict(expected, **change)))
+        assert census_progress_bytes(tmp_path) is None
+    for stage in (
+        "preparing",
+        "queued",
+        "screen",
+        "retest",
+        "test",
+        "complete",
+        "failed",
+        "stopped",
+    ):
+        file.write_text(json.dumps(dict(expected, stage=stage)))
+        assert json.loads(census_progress_bytes(tmp_path)) == dict(expected, stage=stage)
+    file.write_text(" " * 513)
+    assert census_progress_bytes(tmp_path) is None
+    file.write_text("{")
+    assert census_progress_bytes(tmp_path) is None
+
+
+def test_census_rejects_links(tmp_path):
+    from pokemon.gallery_server import census_progress_bytes
+
+    other = tmp_path / "other.json"
+    other.write_text("{}")
+    (tmp_path / "census-progress.json").symlink_to(other)
+    assert census_progress_bytes(tmp_path) is None
+
+
+def test_census_endpoint_reads_only_the_mirror_counter_file(tmp_path):
+    from io import BytesIO
+    from types import SimpleNamespace
+
+    from pokemon.gallery_server import handler
+
+    expected = dict(
+        done=0, total=1819400, games=0, updated=1, screened=0, field=1499784, stage="queued"
+    )
+    file = tmp_path / "census-progress.json"
+    file.write_text(json.dumps(expected))
+    for mirror, valid, code in ((True, True, 200), (False, True, 404), (True, False, 404)):
+        if not valid:
+            file.write_text(json.dumps(dict(expected, secret="never expose")))
+        gallery = SimpleNamespace(base=tmp_path, mirror=mirror, get=lambda: ("revision", {}))
+        cls = handler(gallery)
+        request = object.__new__(cls)
+        request.path = "/pokemon/census-progress.json"
+        request.headers = {}
+        request.wfile = BytesIO()
+        responses = []
+        request.send_response = responses.append
+        request.send_error = responses.append
+        request.send_header = lambda *args: None
+        request.end_headers = lambda: None
+        request.respond(True)
+        assert responses == [code]
+        if code == 200:
+            assert json.loads(request.wfile.getvalue()) == expected
+        else:
+            assert request.wfile.getvalue() == b""

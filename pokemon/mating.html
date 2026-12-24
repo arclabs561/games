@@ -39,7 +39,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <div class="chart" id="result"></div>
 <div class="scale"><span>0 wins</span><span id="max"></span></div>
 <p id="gap"></p>
-<details class="math"><summary>From one streak to the 2.64-win gap</summary>
+<details class="math"><summary>How the difference between methods is calculated</summary>
 <p>Let L(a,r,j) be consecutive wins for method a in search run r against trainer list j. A list contains 70 opponents in order, their parties and fixed seeds for battle and trainer decisions. We draw ordinary trainers in seven-battle groups without repeating one within the group. Battle seven uses a separate trainer range. Anabel replaces the ordinary trainer at 35 and 70.</p>
 <p class="equation">L = Σ<sub>k=1…70</sub> 1{first k battles all won}<br>Fights played = min(L + 1, 70)</p>
 <p>A score of eight means eight wins followed by failure in battle nine. Ties and turn caps count as failures. The average estimates the expected streak capped at 70. A long streak contributes more simulated battles but still gets one vote. The formula does not assume independent battles or a constant win probability.</p>
@@ -205,12 +205,14 @@ const icons=t=>'<div class="sprites">'+t.map(m=>'<span><img alt="" src="'+esc(d.
 const f=d.finalists,s=d.summary,g=s.primary,kinds=['mate','clone'];
 document.querySelector('header').style.backgroundImage='url('+d.banner+')';
 const means=kinds.map(a=>mean(f.filter(r=>r.arm===a).map(r=>r.mean))),limit=5*Math.ceil(Math.max(...means)/5);
-$('lead-answer').textContent='Combining two teams added '+num(g.mean)+' consecutive wins per Tower attempt on average compared with changing one team. Here is one of the 28 comparisons.';
+const pairCount=new Set(f.map(r=>r.seed)).size;
+const conclusion=g.interval[0]>0?'The interval favors combining teams.':g.interval[1]<0?'The interval favors changing one team.':'The uncertainty interval includes no difference, so this test leaves the better method unresolved.';
+$('lead-answer').textContent='Combining two teams '+(g.mean>0?'averaged '+num(g.mean)+' more':g.mean<0?'averaged '+num(-g.mean)+' fewer':'averaged the same number of')+' consecutive wins per Tower attempt compared with changing one team. '+conclusion+' Below is one of '+pairCount+' comparisons.';
 const exampleTop=f.reduce((a,b)=>b.mean>a.mean?b:a),examplePair=f.filter(r=>r.seed===exampleTop.seed).sort((a,b)=>a.arm==='mate'?-1:1);
-$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>Shown because this pair includes the highest observed team. Both teams faced the same 24 attempts. The average above includes all 28 comparisons.</small>';
+$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>Shown because this pair includes the highest observed team. Both faced the same '+exampleTop.test.length+' attempts. The average above includes all '+pairCount+' comparisons.</small>';
 $('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
 $('max').textContent='Both bars run from zero to '+limit+' wins';
-$('gap').textContent='Combining two teams added an average of '+signed(g.mean)+' wins per attempt compared with changing one team. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This cleared our one-win decision threshold.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
+$('gap').textContent='Combining two teams minus changing one team averaged '+signed(g.mean)+' wins per attempt. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This cleared our one-win decision threshold.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
 $('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
 $('exploration').textContent='Across all 28 runs, mating tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct trios. The one-parent method tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
 $('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';
@@ -271,7 +273,7 @@ function teach(){
 $('plastic').oninput=$('tries').oninput=$('wrong').onchange=teach;teach();
 const rep=d.replication.summary,rt=rep.teams,pr=rep.primary;
 const groups=kinds.map(a=>rt.filter(r=>r.arm===a));
-$('fresh-means').textContent=groups.map(rows=>arm(rows[0].arm)+' averaged '+mean(rows.map(r=>r.mean)).toFixed(3)+' wins and cleared 35 in '+sum(rows.map(r=>r.silver.wins))+' of 5,600 attempts').join('. ')+'. Teams reached 70 in '+sum(rt.map(r=>r.gold.wins))+' of 11,200 attempts.';
+$('fresh-means').textContent=groups.map(rows=>arm(rows[0].arm)+' averaged '+mean(rows.map(r=>r.mean)).toFixed(3)+' wins and cleared 35 in '+sum(rows.map(r=>r.silver.wins))+' of '+(rows.length*d.replication.rows.length)+' attempts').join('. ')+'. Teams reached 70 in '+sum(rt.map(r=>r.gold.wins))+' of '+(rt.length*d.replication.rows.length)+' attempts.';
 $('list-id').replaceChildren(...d.replication.rows.map(r=>new Option('List '+(r.i+1),r.i)));
 function listMath(){
  const v=d.replication.rows[+$('list-id').value].scores;
