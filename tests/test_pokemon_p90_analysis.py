@@ -1,9 +1,12 @@
 """P90 and P91 summaries recover answers built into synthetic records."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from pokemon.p90_analysis import contrast, decisions, kind, matchups, survival
+from pokemon.p90_analysis import contrast, decisions, kind, matchups, report, survival
 from pokemon.p91 import LISTS, SEEDS
 
 
@@ -47,12 +50,13 @@ def play(battle, chance, win, changes=()):
 
 def test_removed_share_uses_sampling_weights():
     raw = record({0, 1})
-    c = dict(usual="move 1", chosen="switch 2", first=0.5, fresh=0.25)
+    c = dict(usual="move 1", chosen="switch 2", first=0.5, fresh=0.25, turn=1, active="A")
     # Battle 0 is fixed and weighs 10. Battle 1 is still lost and weighs 30.
     raw["plays"] = [play(0, 1 / 10, True, [c])] * 3 + [play(1, 1 / 30, False)] * 3
     out = decisions(raw)
     assert out["removed"] == pytest.approx(0.25)
     assert out["kinds"] == {"move to switch": dict(count=3, fresh=0.25, share=1.0)}
+    assert out["turn1"] == dict(count=3, share=1.0) and out["stay_in"] == {"A": 3}
     raw["plays"][1] = play(1, 1 / 30, False)
     with pytest.raises(ValueError, match="order"):
         decisions(raw)
@@ -60,3 +64,42 @@ def test_removed_share_uses_sampling_weights():
 
 def test_kind_names_both_commands():
     assert kind(dict(usual="switch 2", chosen="move 1")) == "switch to move"
+
+
+RESULTS = Path(__file__).parents[1] / "pokemon/results"
+
+
+@pytest.fixture(scope="module")
+def summary():
+    return report(*(json.loads((RESULTS / f"p{n}.json").read_bytes()) for n in (90, 91)))
+
+
+def test_committed_summary_is_what_the_script_writes(summary):
+    assert (RESULTS / "p90-summary.json").read_text() == json.dumps(summary, indent=2) + "\n"
+
+
+def test_notes_quote_the_summary(summary):
+    p90, p91 = ((RESULTS / f"p{n}.md").read_text().replace("−", "-") for n in (90, 91))
+    a = summary["p90"]
+    for label, k in (
+        ("Highest member scores", "model"),
+        ("Latios, Metagross and a random partner", "anchor"),
+        ("P75 finalists", "finalists"),
+        ("Random trios", "random"),
+    ):
+        assert f"| {label} |" in p90
+        assert f"| {a['means'][k]:.2f} | {a['silver'][k]:.1%} |" in p90
+    for k in ("primary", "model_minus_anchor", "model_minus_finalists_with_both"):
+        low, high = a[k]["interval"]
+        assert f"{a[k]['mean']:.2f} wins" in " ".join(p90.split())
+        assert f"{low:.2f} to {high:.2f})" in " ".join(p90.split())
+    rows = summary["p91"]["matchups"]
+    for b in range(10):
+        cells = " | ".join(f"{r['blocks'][b]:.1%}" for r in rows)
+        assert f"| {7 * b + 1}–{7 * b + 7} | {cells} |" in p91
+    d = summary["p91"]["decisions"]
+    low, high = d["interval"]
+    assert f"{d['removed']:.0%} of the losses" in " ".join(p91.split())
+    assert f"interval {low:.0%} to {high:.0%}" in " ".join(p91.split())
+    for k in d["kinds"].values():
+        assert f"| {k['count']} | {k['fresh']:+.3f} | {k['share']:.0%} |" in p91

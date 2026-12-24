@@ -4,8 +4,11 @@ import random
 from collections import Counter
 from types import SimpleNamespace
 
+import pytest
+
 from pokemon.p12_panel import TowerPanel
-from pokemon.p92 import SKIP, given_lead, parties
+from pokemon.p92 import ARMS, LISTS, SKIP, given_lead, parties
+from pokemon.p92_analysis import report
 
 
 def tower():
@@ -51,3 +54,37 @@ def test_parties_skip_early_battles_and_reveal_only_when_asked():
     mons, rows = parties(tower(), games, "public", "x")
     assert all(mons[r[0]]["species"] == "Muk" for r in rows[SKIP])
     assert not any("secret" in m for m in mons.values())
+
+
+def records(gain):
+    """Public first turns add `gain` wins on every list and reveal adds one more."""
+    add = dict(usual=0, public=gain, revealed=gain + 1)
+    change = [dict(usual="move 1", chosen="switch 2")]
+    return dict(
+        revision="x",
+        seconds=1,
+        rows=[
+            dict(
+                arm=a, team=k, list=i, length=20 + i % 5 + add[a], changes=change if add[a] else []
+            )
+            for a in ARMS
+            for k in (0, 1)
+            for i in range(LISTS)
+        ],
+    )
+
+
+def test_report_recovers_planted_gains():
+    out = report(records(3))
+    assert out["public_minus_usual"] == dict(
+        mean=3.0, interval=[3.0, 3.0], sd=0.0, by_team=[3.0, 3.0]
+    )
+    assert out["revealed_minus_public"]["mean"] == 1
+    assert out["kinds"]["public"] == {"move to switch": 128}
+
+
+def test_a_missing_streak_is_an_error():
+    raw = records(1)
+    raw["rows"].pop()
+    with pytest.raises(ValueError, match="Missing"):
+        report(raw)

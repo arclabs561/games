@@ -1,0 +1,686 @@
+{
+  "p90": {
+    "games": 229676,
+    "caps": 1,
+    "seconds": 305,
+    "revision": "1bb22a9ac6f28d6fb7460b31269f71366b2feb9b",
+    "means": {
+      "model": 29.91,
+      "finalists": 23.5,
+      "anchor": 27.91,
+      "random": 12.04
+    },
+    "silver": {
+      "model": 0.262,
+      "finalists": 0.067,
+      "anchor": 0.174,
+      "random": 0.0
+    },
+    "gold": {
+      "model": 0,
+      "finalists": 0,
+      "anchor": 0,
+      "random": 0
+    },
+    "primary": {
+      "mean": 6.41,
+      "interval": [
+        4.51,
+        8.34
+      ]
+    },
+    "model_minus_anchor": {
+      "mean": 2.0,
+      "interval": [
+        0.59,
+        3.42
+      ]
+    },
+    "anchor_minus_finalists": {
+      "mean": 4.41,
+      "interval": [
+        2.53,
+        6.26
+      ]
+    },
+    "both_names": {
+      "model": 24,
+      "finalists": 6,
+      "anchor": 24,
+      "random": 0
+    },
+    "model_minus_finalists_with_both": {
+      "mean": 1.06,
+      "interval": [
+        -0.87,
+        2.94
+      ]
+    },
+    "shared_trios": 2,
+    "ranking": {
+      "model": 0.9,
+      "own": 0.65,
+      "gain_interval": [
+        0.15,
+        0.37
+      ],
+      "split_half": 0.94
+    },
+    "top": {
+      "model": [
+        {
+          "team": [
+            "Metagross",
+            "Latios",
+            "Whiscash"
+          ],
+          "mean": 32.17
+        },
+        {
+          "team": [
+            "Metagross",
+            "Latios",
+            "Walrein"
+          ],
+          "mean": 31.91
+        },
+        {
+          "team": [
+            "Metagross",
+            "Latios",
+            "Muk"
+          ],
+          "mean": 31.39
+        },
+        {
+          "team": [
+            "Metagross",
+            "Latios",
+            "Salamence"
+          ],
+          "mean": 31.05
+        },
+        {
+          "team": [
+            "Metagross",
+            "Latios",
+            "Regirock"
+          ],
+          "mean": 31.03
+        }
+      ],
+      "finalists": [
+        {
+          "team": [
+            "Metagross",
+            "Whiscash",
+            "Latios"
+          ],
+          "mean": 31.42
+        },
+        {
+          "team": [
+            "Metagross",
+            "Heracross",
+            "Latios"
+          ],
+          "mean": 31.23
+        },
+        {
+          "team": [
+            "Plusle",
+            "Latios",
+            "Metagross"
+          ],
+          "mean": 28.44
+        },
+        {
+          "team": [
+            "Metagross",
+            "Chimecho",
+            "Latios"
+          ],
+          "mean": 28.34
+        },
+        {
+          "team": [
+            "Latios",
+            "Hariyama",
+            "Metagross"
+          ],
+          "mean": 27.81
+        }
+      ],
+      "anchor": [
+        {
+          "team": [
+            "Metagross",
+            "Salamence",
+            "Latios"
+          ],
+          "mean": 32.75
+        },
+        {
+          "team": [
+            "Latios",
+            "Metagross",
+            "Regirock"
+          ],
+          "mean": 31.97
+        },
+        {
+          "team": [
+            "Walrein",
+            "Metagross",
+            "Latios"
+          ],
+          "mean": 31.47
+        },
+        {
+          "team": [
+            "Metagross",
+            "Magneton",
+            "Latios"
+          ],
+          "mean": 30.91
+        },
+        {
+          "team": [
+            "Latios",
+            "Metagross",
+            "Golduck"
+          ],
+          "mean": 30.12
+        }
+      ]
+    }
+  },
+  "p91": {
+    "revision": "1bb22a9ac6f28d6fb7460b31269f71366b2feb9b",
+    "seconds": [
+      295,
+      655
+    ],
+    "caps": 32,
+    "matchups": [
+      {
+        "set": "model",
+        "team": [
+          "Metagross",
+          "Latios",
+          "Whiscash"
+        ],
+        "streak": 29.79,
+        "chance70": 5.5573496415962297e-05,
+        "loss_rate": 0.1292,
+        "blocks": [
+          0.0,
+          0.002,
+          0.025,
+          0.049,
+          0.097,
+          0.139,
+          0.202,
+          0.241,
+          0.245,
+          0.29
+        ],
+        "tiers": {
+          "3": 0.0,
+          "6": 0.0,
+          "9": 0.02,
+          "12": 0.064,
+          "15": 0.104,
+          "18": 0.117,
+          "21": 0.252,
+          "31": 0.25,
+          "Anabel": 0.37
+        },
+        "hardest_tenth": {
+          "losses": 0.474,
+          "streak_now": 29.87,
+          "streak_if_won": 32.25,
+          "chance70_if_won": 0.005454854200675688
+        },
+        "bins": {
+          "under half": {
+            "battles": 0.078,
+            "losses": 0.393
+          },
+          "half to 0.9": {
+            "battles": 0.252,
+            "losses": 0.498
+          },
+          "0.9 and up": {
+            "battles": 0.67,
+            "losses": 0.11
+          }
+        },
+        "killers": [
+          {
+            "species": "Snorlax",
+            "share": 0.078,
+            "battles": 122
+          },
+          {
+            "species": "Latios",
+            "share": 0.057,
+            "battles": 74
+          },
+          {
+            "species": "Blissey",
+            "share": 0.038,
+            "battles": 53
+          },
+          {
+            "species": "Starmie",
+            "share": 0.037,
+            "battles": 81
+          },
+          {
+            "species": "Gardevoir",
+            "share": 0.034,
+            "battles": 54
+          },
+          {
+            "species": "Ludicolo",
+            "share": 0.034,
+            "battles": 59
+          },
+          {
+            "species": "Lapras",
+            "share": 0.033,
+            "battles": 84
+          },
+          {
+            "species": "Salamence",
+            "share": 0.028,
+            "battles": 58
+          },
+          {
+            "species": "Heracross",
+            "share": 0.026,
+            "battles": 65
+          },
+          {
+            "species": "Sceptile",
+            "share": 0.021,
+            "battles": 42
+          }
+        ]
+      },
+      {
+        "set": "finalists",
+        "team": [
+          "Metagross",
+          "Heracross",
+          "Latios"
+        ],
+        "streak": 29.64,
+        "chance70": 1.9705733008731372e-05,
+        "loss_rate": 0.1295,
+        "blocks": [
+          0.0,
+          0.003,
+          0.022,
+          0.057,
+          0.085,
+          0.126,
+          0.203,
+          0.258,
+          0.25,
+          0.292
+        ],
+        "tiers": {
+          "3": 0.0,
+          "6": 0.0,
+          "9": 0.023,
+          "12": 0.07,
+          "15": 0.094,
+          "18": 0.127,
+          "21": 0.229,
+          "31": 0.272,
+          "Anabel": 0.273
+        },
+        "hardest_tenth": {
+          "losses": 0.46,
+          "streak_now": 30.01,
+          "streak_if_won": 32.95,
+          "chance70_if_won": 0.006921746286537377
+        },
+        "bins": {
+          "under half": {
+            "battles": 0.068,
+            "losses": 0.347
+          },
+          "half to 0.9": {
+            "battles": 0.282,
+            "losses": 0.54
+          },
+          "0.9 and up": {
+            "battles": 0.65,
+            "losses": 0.113
+          }
+        },
+        "killers": [
+          {
+            "species": "Latios",
+            "share": 0.051,
+            "battles": 74
+          },
+          {
+            "species": "Starmie",
+            "share": 0.05,
+            "battles": 81
+          },
+          {
+            "species": "Snorlax",
+            "share": 0.045,
+            "battles": 122
+          },
+          {
+            "species": "Salamence",
+            "share": 0.033,
+            "battles": 58
+          },
+          {
+            "species": "Gardevoir",
+            "share": 0.031,
+            "battles": 54
+          },
+          {
+            "species": "Slowking",
+            "share": 0.025,
+            "battles": 48
+          },
+          {
+            "species": "Espeon",
+            "share": 0.023,
+            "battles": 37
+          },
+          {
+            "species": "Ludicolo",
+            "share": 0.023,
+            "battles": 59
+          },
+          {
+            "species": "Heracross",
+            "share": 0.022,
+            "battles": 65
+          },
+          {
+            "species": "Lapras",
+            "share": 0.019,
+            "battles": 84
+          }
+        ]
+      },
+      {
+        "set": "anchor",
+        "team": [
+          "Metagross",
+          "Salamence",
+          "Latios"
+        ],
+        "streak": 30.25,
+        "chance70": 2.5164090181384758e-05,
+        "loss_rate": 0.1315,
+        "blocks": [
+          0.0,
+          0.002,
+          0.021,
+          0.048,
+          0.098,
+          0.138,
+          0.237,
+          0.238,
+          0.258,
+          0.275
+        ],
+        "tiers": {
+          "3": 0.0,
+          "6": 0.001,
+          "9": 0.018,
+          "12": 0.058,
+          "15": 0.098,
+          "18": 0.125,
+          "21": 0.272,
+          "31": 0.257,
+          "Anabel": 0.33
+        },
+        "hardest_tenth": {
+          "losses": 0.478,
+          "streak_now": 30.36,
+          "streak_if_won": 33.01,
+          "chance70_if_won": 0.0061750780931620975
+        },
+        "bins": {
+          "under half": {
+            "battles": 0.079,
+            "losses": 0.409
+          },
+          "half to 0.9": {
+            "battles": 0.256,
+            "losses": 0.491
+          },
+          "0.9 and up": {
+            "battles": 0.666,
+            "losses": 0.1
+          }
+        },
+        "killers": [
+          {
+            "species": "Snorlax",
+            "share": 0.073,
+            "battles": 122
+          },
+          {
+            "species": "Starmie",
+            "share": 0.044,
+            "battles": 81
+          },
+          {
+            "species": "Blissey",
+            "share": 0.044,
+            "battles": 53
+          },
+          {
+            "species": "Latios",
+            "share": 0.043,
+            "battles": 74
+          },
+          {
+            "species": "Lapras",
+            "share": 0.04,
+            "battles": 84
+          },
+          {
+            "species": "Milotic",
+            "share": 0.026,
+            "battles": 54
+          },
+          {
+            "species": "Ludicolo",
+            "share": 0.025,
+            "battles": 59
+          },
+          {
+            "species": "Gardevoir",
+            "share": 0.024,
+            "battles": 54
+          },
+          {
+            "species": "Alakazam",
+            "share": 0.019,
+            "battles": 57
+          },
+          {
+            "species": "Gyarados",
+            "share": 0.018,
+            "battles": 57
+          }
+        ]
+      },
+      {
+        "set": "random",
+        "team": [
+          "Muk",
+          "Regice",
+          "Sharpedo"
+        ],
+        "streak": 13.69,
+        "chance70": 0.0,
+        "loss_rate": 0.5252,
+        "blocks": [
+          0.018,
+          0.079,
+          0.218,
+          0.446,
+          0.64,
+          0.641,
+          0.755,
+          0.799,
+          0.807,
+          0.849
+        ],
+        "tiers": {
+          "3": 0.008,
+          "6": 0.07,
+          "9": 0.276,
+          "12": 0.569,
+          "15": 0.591,
+          "18": 0.685,
+          "21": 0.782,
+          "31": 0.821,
+          "Anabel": 0.917
+        },
+        "hardest_tenth": {
+          "losses": 0.185,
+          "streak_now": 13.64,
+          "streak_if_won": 13.74,
+          "chance70_if_won": 0.0
+        },
+        "bins": {
+          "under half": {
+            "battles": 0.534,
+            "losses": 0.865
+          },
+          "half to 0.9": {
+            "battles": 0.196,
+            "losses": 0.124
+          },
+          "0.9 and up": {
+            "battles": 0.269,
+            "losses": 0.011
+          }
+        },
+        "killers": [
+          {
+            "species": "Snorlax",
+            "share": 0.035,
+            "battles": 122
+          },
+          {
+            "species": "Heracross",
+            "share": 0.03,
+            "battles": 65
+          },
+          {
+            "species": "Metagross",
+            "share": 0.025,
+            "battles": 43
+          },
+          {
+            "species": "Raikou",
+            "share": 0.022,
+            "battles": 45
+          },
+          {
+            "species": "Armaldo",
+            "share": 0.019,
+            "battles": 65
+          },
+          {
+            "species": "Quagsire",
+            "share": 0.019,
+            "battles": 46
+          },
+          {
+            "species": "Scizor",
+            "share": 0.019,
+            "battles": 52
+          },
+          {
+            "species": "Starmie",
+            "share": 0.018,
+            "battles": 81
+          },
+          {
+            "species": "Swampert",
+            "share": 0.017,
+            "battles": 43
+          },
+          {
+            "species": "Lapras",
+            "share": 0.017,
+            "battles": 84
+          }
+        ]
+      }
+    ],
+    "decisions": {
+      "battles": 120,
+      "plays": 360,
+      "games": 456000,
+      "removed": 0.681,
+      "interval": [
+        0.542,
+        0.797
+      ],
+      "by_team": [
+        0.654,
+        0.705
+      ],
+      "sampled_loss": {
+        "usual": 0.367,
+        "rollout": 0.119
+      },
+      "decisions": 3555,
+      "changed": 466,
+      "first": 0.249,
+      "fresh": 0.174,
+      "kinds": {
+        "move to move": {
+          "count": 174,
+          "fresh": 0.069,
+          "share": 0.149
+        },
+        "move to switch": {
+          "count": 227,
+          "fresh": 0.253,
+          "share": 0.711
+        },
+        "switch to move": {
+          "count": 33,
+          "fresh": 0.199,
+          "share": 0.081
+        },
+        "switch to switch": {
+          "count": 32,
+          "fresh": 0.149,
+          "share": 0.059
+        }
+      },
+      "turn1": {
+        "count": 144,
+        "share": 0.536
+      },
+      "stay_in": {
+        "Heracross": 7,
+        "Latios": 35,
+        "Metagross": 177,
+        "Whiscash": 8
+      }
+    }
+  }
+}

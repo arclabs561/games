@@ -48,6 +48,13 @@ def p90(raw):
         primary=contrast(wins["model"], wins["finalists"]),
         model_minus_anchor=contrast(wins["model"], wins["anchor"]),
         anchor_minus_finalists=contrast(wins["anchor"], wins["finalists"]),
+        both_names={
+            k: sum({"Latios", "Metagross"} <= set(key(e)) for e in v) for k, v in sets.items()
+        },
+        model_minus_finalists_with_both=contrast(
+            wins["model"],
+            wins["finalists"][[{"Latios", "Metagross"} <= set(key(e)) for e in sets["finalists"]]],
+        ),
         shared_trios=len({key(e) for e in sets["model"]} & {key(e) for e in sets["finalists"]}),
     )
     rand = sets["random"]
@@ -198,6 +205,18 @@ def decisions(raw):
         first=round(float(np.mean([c["first"] for c in changes])), 3),
         fresh=round(float(np.mean([c["fresh"] for c in changes])), 3),
         kinds=kinds,
+        turn1=dict(
+            count=sum(c["turn"] == 1 for c in changes),
+            share=round(
+                sum(c["fresh"] for c in changes if c["turn"] == 1)
+                / sum(c["fresh"] for c in changes),
+                3,
+            ),
+        ),
+        stay_in={
+            s: sum(kind(c) == "move to switch" and c["active"] == s for c in changes)
+            for s in sorted({c["active"] for c in changes})
+        },
     )
 
 
