@@ -70,15 +70,15 @@ def card_shape(svg: Svg, x: float, y: float, value: int, center: bool) -> None:
 
 def deals() -> str:
     svg = Svg(
-        660,
         420,
+        546,
         "Two deals of Erase: one that clears and one that cannot",
         "Each deal shows seven hand cards and four center cards. The first hand, 4 4 5 5 6 8 9 "
         "with center 1 5 7 8, clears in groups that make 10, or in one group of all seven hand cards. "
         "The second hand, 0 4 4 4 8 8 8 with center 0 3 7 9, cannot be cleared.",
     )
     for d, (hand, center) in enumerate(DEALS):
-        top = 14 + d * 206
+        top = 8 + d * 342
         groups = solve(hand, center)
         title = "This deal clears" if groups is not None else "This deal cannot be cleared"
         svg.text(10, top + 14, title, 14, font_weight="bold")
@@ -88,19 +88,17 @@ def deals() -> str:
         svg.text(10, top + 120, "center", 12, fill=MUTED)
         for i, v in enumerate(sorted(center)):
             card_shape(svg, 60 + i * 48, top + 94, v, True)
-        x = 420
         if groups is None:
-            svg.text(x, top + 50, "erase.py finds no set of groups", 13)
-            svg.text(x, top + 68, "that erases every hand card.", 13)
+            svg.text(10, top + 182, "erase.py finds no groups that erase the whole hand.", 14)
         else:
-            svg.text(x, top + 50, "groups that make 10:", 13, fill=MUTED)
+            svg.text(10, top + 182, "Groups that make 10:", 14, fill=MUTED)
             for i, g in enumerate(groups):
                 expr, _, note = g.partition("   [center ")
                 text = expr.replace("*", "×").replace("-", "−")
                 svg.text(
-                    x,
-                    top + 72 + 20 * i,
-                    f"{text}   center {note.rstrip(']')}" if note else text,
+                    10,
+                    top + 204 + 20 * i,
+                    f"{text}   uses center {note.rstrip(']')}" if note else text,
                     14,
                     font_family="Menlo, Consolas, monospace",
                 )
@@ -108,21 +106,15 @@ def deals() -> str:
             assert one is not None
             expr, _, note = one.partition("   [center ")
             text = expr.replace("*", "\u00d7").replace("-", "\u2212")
-            extra = f", with center {note.rstrip(']')}" if note else ", with no center card"
+            extra = f"with center {note.rstrip(']')}" if note else "with no center card"
+            svg.text(10, top + 290, f"Or all seven in one group, {extra}:", 14, fill=MUTED)
             svg.text(
                 10,
-                top + 178,
-                f"or all seven in one group: {text}{extra}",
-                13,
+                top + 312,
+                text,
+                14,
                 font_family="Menlo, Consolas, monospace",
             )
-    svg.text(
-        10,
-        412,
-        "Shaded cards lie in the center and can be used again; hand cards are erased.",
-        12,
-        fill=MUTED,
-    )
     return svg.render()
 
 

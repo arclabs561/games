@@ -333,3 +333,34 @@ def test_order_trends_requires_valid_mirror_data_even_with_stale_publication(tmp
             if code == 200
             else not request.wfile.getvalue()
         )
+
+
+def test_compression_waits_for_demand_and_never_crosses_snapshots(tmp_path, monkeypatch):
+    import gzip
+
+    from pokemon.gallery_server import snapshot
+
+    base = tmp_path.resolve()
+    (base / "plot-review").mkdir()
+    page = base / "plot-review/index.html"
+    calls = []
+    original = gzip.compress
+
+    def compress(body, **kwargs):
+        calls.append(len(body))
+        return original(body, **kwargs)
+
+    monkeypatch.setattr(gzip, "compress", compress)
+
+    def publish(data):
+        page.write_bytes(data)
+        receipt = json.dumps({"outputs": {"plot-review/index.html": digest(data)}}).encode()
+        return snapshot(base, receipt)[1]["index.html"]
+
+    first = publish(b"A" * 5000)
+    second = publish(b"B" * 5000)
+    assert calls == []
+    assert gzip.decompress(first[2]()) == first[1]
+    assert gzip.decompress(first[2]()) == first[1]
+    assert gzip.decompress(second[2]()) == second[1]
+    assert calls == [len(first[1]), len(second[1])]

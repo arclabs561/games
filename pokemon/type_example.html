@@ -1,0 +1,23 @@
+<figure id="chart-example">
+<figcaption>Why can Electric hit Milotic but leave Swampert unharmed?</figcaption>
+<div class="type-controls" role="group" aria-label="Attack type">__ATTACKS__</div>
+<div class="defenders">__DEFENDERS__</div>
+<div id="type-answer" aria-live="polite"></div>
+<small>Try Ice, then Grass. Multiply the Water and Ground results to get Swampert’s damage multiplier. The Generation VI chart ignores abilities and move power.</small>
+</figure>
+<script>
+(()=>{
+ const figure=document.getElementById('chart-example');
+ const choices=figure.querySelectorAll('button');
+ const number=x=>x===0.5?'½':x===0.25?'¼':String(x);
+ function choose(btn){
+   const factors=JSON.parse(btn.dataset.hits);
+   choices.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   figure.querySelectorAll('.defenders b').forEach((b,i)=>{b.textContent=number(factors[i])+'×';b.dataset.effect=factors[i]>1?'weak':factors[i]<1?'resist':'normal'});
+   const [a,b,c]=factors;
+   const result=c===0?'Swampert takes no damage.':c===1?'Swampert takes normal damage.':c>1?'Swampert is weak to '+btn.textContent+'.':'Swampert resists '+btn.textContent+'.';
+   document.getElementById('type-answer').textContent=number(a)+' × '+number(b)+' = '+number(c)+'.  '+result;
+ }
+ choices.forEach(b=>b.onclick=()=>choose(b));choose(choices[0]);
+})();
+</script>

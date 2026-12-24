@@ -321,7 +321,7 @@ $ (4 + 6) + (5 - 5) times 4 times 8 times 9 = 10. $
 ]
 The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
 
-Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Against an opponent following that rule, changing from center-first play improves the outcome of #dp(100 * R.printed_policy_change.improved, 2)% of five-round matches on the same deals. These counts compare specified policies. They cannot establish which rules teach children more.
+Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Without center cards every order of pairing leaves the same cards, so the center is what makes this a choice. Suppose your opponent follows the rule. If you had been picking any legal pair at random, following it too improves the outcome of #dp(100 * R.printed_random_change.improved, 2)% of five-round matches on the same deals. If you had been taking every center match first, which leaves the most cards of any order, the figure is #dp(100 * R.printed_policy_change.improved, 2)%. These counts compare specified policies. They cannot establish which rules teach children more.
 
 With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from one verified base size.
 
@@ -339,6 +339,7 @@ How often does a deal leave you stuck? @tab-readings compares readings of “mor
     table.hline(stroke: 0.4pt),
     [Pairs only, as printed], [#dp(R.pairs.zero.percent, 2)%], [#dp(R.pairs.no_zero.percent, 2)%],
     [Addition only], [#dp(R.addition.zero.percent, 2)%], [#dp(R.addition.no_zero.percent, 2)%],
+    [Addition only, no limit], [#dp(R.addition_any_center.zero.percent, 2)%], [#dp(R.addition_any_center.no_zero.percent, 2)%],
     [$+$ and $-$], [#share(play.zero.plus_minus, play.zero.total, digits: 3)], [#share(play.no_zero.plus_minus, play.no_zero.total, digits: 3)],
     [*$bold(+)$, $bold(-)$, $bold(times)$*], [*1 in #fmt(R.deals.one_in)*], [*1 in #million(R.no_zero.one_in)*],
     [$+$, $-$, $times$, 4 wild kings], [1 in #fmt(R.wild.one_in)], [1 in #million(R.wild.no_zero_one_in)],
@@ -404,10 +405,10 @@ The proof never asks what a calculation _does_ with the cards, only what kind of
 
 The numbers in @tab-readings are about perfect play on one hand. A few practical points change how it feels at the table.
 
-#mnote(inline: true)[Stop with one 8 left.]*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
+*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
 
 #block(breakable: false, width: 100%)[
-  Which of the following plays loses the deal?
+  This deal can be cleared, but one easy ten too many loses it. Can you clear it?
   #align(center, deal((3, 3, 4, 7, 8, 8, 8), (1, 2, 6, 6)))
 ]
 
@@ -472,7 +473,7 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
     [lets a group use several center cards], [#by-deck[1~in~#fmt(int(calc.round(play.zero.total / hand-facts.any_center.zero))) stuck][1~in~#million(play.no_zero.total / hand-facts.any_center.no_zero) stuck] \ See @thm-any.],
     [deals fewer than seven cards], [stuck deals become more common, and some are only partly stuck (@tab-sizes)],
     [adds wild cards], [#by-deck[1~in~#fmt(R.wild.one_in) stuck][1~in~#million(R.wild.no_zero_one_in) stuck] \ See @prop-wild.],
-    [plays the original version: no center cards, and the score is the sum of the cards left], [pairs alone never clear a hand, since seven cards cannot all pair off. With $+$, $-$, $times$, #fmt(R.alone.stuck) of the #fmt(R.alone.total) hands are stuck, about 1~in~#fmt(R.alone.one_in), and the exception of @thm-big leaves one card],
+    [plays the original version: no center cards, and the score is the sum of the cards left], [pairs alone never clear a hand, since seven cards cannot all pair off. You can still score 0 if the only cards left are 0s. With $+$, $-$, $times$, #fmt(R.alone.stuck) of the #fmt(R.alone.total) hands are stuck, about 1~in~#fmt(R.alone.one_in), and the exception of @thm-big leaves one card],
     table.hline(stroke: 0.6pt),
   ),
 ) <tab-house>
@@ -709,10 +710,10 @@ Which moduli need trying? Five suffice, and each of the five is needed.
   At its own modulus each hand has at most one loud card, and the test catches the deal.
 ]
 
-Spelled out modulus by modulus, the test catches eight concrete shapes. Some overlap, so the last row counts each deal once. For each modulus, either the hand has no loud card or it has exactly one. The shares are fractions of the #fmt(R.deals.stuck) stuck deals.
+Spelled out modulus by modulus, eight concrete shapes cover every deal the test catches. Some overlap, so the last row counts each deal once. In each shape the hand has no loud card or exactly one. Two more shapes add nothing. A hand of 0s and 6s with one 3 or 9 is caught at 6, and a hand of 0s and 9s with one 3 or 6 at 9, but only when every card on the table is a multiple of 3. The second row already has those deals. The shares are fractions of the #fmt(R.deals.stuck) stuck deals.
 
 #figure(
-  caption: [The shapes caught by the congruence test.],
+  caption: [Eight shapes that cover every deal caught by the congruence test.],
   table(
     columns: (auto, auto, auto, auto, auto),
     align: (center, center, left, left, right),
@@ -759,7 +760,7 @@ The zero gives us a _wastebasket_. Every card in the hand appears once. We haven
 
 Play the same hand with pairs alone. Turn over four threes. The center holds four sixes. Erase the 2 and the 8. Where will you find a 7 for even one of those threes? The zero needs a 10, too. All five cards stay.
 
-With multiplication back in play, why would a hand with a zero ever get stuck? Every stuck deal the congruence test misses (#pct(missed, R.deals.stuck) of all stuck deals) has at least two zeros in the hand. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8.
+With multiplication back in play, why would a hand with a zero ever get stuck? Every stuck deal the congruence test misses (#pct(missed, R.deals.stuck) of all stuck deals) has at least two zeros in the hand. A typical one has hand $#ms(0,0,0,0,6,7,7)$ and center cards drawn from 1, 5, 6, 7, 8, with at least one 5.
 
 #tryit[Using some of the cards 1, 6, 7 and 7, each at most once, and $+$, $-$ and $times$, get as close to 10 as you can.]
 
@@ -814,7 +815,7 @@ The wastebasket can hand back $-E$ as well as $E$. The sign does no harm, becaus
 ] <thm-zero>
 
 #proof[
-  Suppose that some part of $N$, perhaps with a center card $c$, makes 10, or that a center card $c$ is a 10 on its own. The whole hand, together with $c$ if it was used, contains those cards and a 0, so it makes 10 by @lem-waste, and it is a group. This argument proves (2) and shows that such a deal is not dead.
+  Suppose that some part of $N$, perhaps with a center card $c$, makes 10, or that a center card $c$ is a 10 on its own. Take a 0 from the hand, multiply every unused hand card by it, and add the result to that 10. If no card is unused, add the 0 itself. The whole hand, together with $c$ if it was used, now makes 10, so it is a group. This argument proves (2) and shows that such a deal is not dead.
 
   Conversely, suppose that the deal has a group. If the group contains no 0, its hand cards form a part of $N$ that makes 10 with the group's center card, if any. If it contains a 0, @lem-waste gives a part of its nonzero cards that makes 10 or $-10$, and @lem-flip turns $-10$ into 10. That part is a part of $N$ with at most one center card, or else a center card alone, which must then be a 10.
 ]
@@ -980,7 +981,7 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
   caption: if phone { [Where the stuck deals live. The indented counts split the hands with a 0. The dashed box also relies on the computer-checked base.] } else { [Where the stuck deals live. Green boxes with solid borders are proved by hand; the purple box with a dashed border also uses @thm-big.] },
 ) <fig-status>
 
-*Cards 1 to 10.* The sheet asks for a 0 to 10 deck, but some classrooms play with cards 1 to 10, four of each: 40 cards, or playing cards without the queens. How much of the argument needs a 0? Only @sec-waste, where a real 0 throws cards away. The silent cards of @sec-silent and the big hands of @sec-big do not: @thm-big is about nonzero cards, and most of its expressions make their own 0s and 1s from pairs such as $7 - 7$ and $9 - 8$. So with no 0 in the deck the wastebasket section drops out, every deal that is not stuck still clears in a single group (@thm-single), and only the two families can block a deal.
+*Cards 1 to 10.* Suppose you play with cards 1 to 10, four of each: 40 cards, or playing cards with aces as 1 and the queens, which stand for 0, left out. How much of the argument needs a 0? Only @sec-waste, where a real 0 throws cards away. The silent cards of @sec-silent and the big hands of @sec-big do not: @thm-big is about nonzero cards, and most of its expressions make their own 0s and 1s from pairs such as $7 - 7$ and $9 - 8$. So with no 0 in the deck the wastebasket section drops out, every deal that is not stuck still clears in a single group (@thm-single), and only the two families can block a deal.
 
 #mnote[No 0 in the deck? Then watch for 4s and 8s, or 3s, 6s and 9s.]
 #proposition(title: [cards 1 to 10])[
@@ -1144,7 +1145,7 @@ In Erase you have seven cards, a free choice of how to group them, and center ca
 #let C = R.countdown
 For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his other figures: #fmt(C.reach_every_target) selections reach every target, and #ms(1, 1, 2, 2, 3, 3) reaches none. His counts of problems whose nearest value is 1 to 4 away (#C.near_range.map(fmt).join(", ", last: " and ")) are reproduced too, once only values from 101 to 999 count as nearest; counting values of any size gives #fmt(C.near_any_1) at distance 1.
 
-- *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is of the _weak_ kind: it needs the numbers themselves to be large. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
+- *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is proved in the _weak_ sense: the hard cases there use large numbers. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.
 - *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house). The `make_ten`, `twenty_four` and `variants` sections of `report.py` compute these figures.
 - *Different digits help.* Any four different digits from 1 to 9 make 10 with $+$, $-$, $times$ and $div$; the exact search finds solutions for all #R.make_ten.distinct_nonzero sets. For seven nonzero cards, @thm-big gives a different guarantee. Outside the two families, all seven cards make 10 without division, except for #box[1 6 6 7 7 7 7]. That hand needs to leave one 7 out.
@@ -1172,7 +1173,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
     [By computer, every case], [@thm-big, and through it @thm-single, @thm-class, @thm-any and @prop-oneten],
     [By exhaustive count], [the count of #fmt(R.deals.stuck) and the other exact entries of @tab-readings, including pairs only and addition only; the playing rules in @sec-play, the whole-deck target study, the hand-size table; the counts with division and with no center cards; @fig-seven and @app-lists],
     [By simulation], [seeded comparisons with the exact play counts, including the addition-only check in @sec-other],
-    [Open], [the questions of @sec-open],
+    [Open], [the question in @sec-open],
     table.hline(stroke: 0.6pt),
   ) <phone-breaks>],
 ) <tab-status>
@@ -1235,20 +1236,20 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 #idea[what z3 does][z3 is a program that hunts for counterexamples. Given a claim about whole numbers, such as “if $a$ and $b$ are even, then $a + b$ is even,” it looks for numbers that make the claim false, by reasoning about the claim rather than by trying numbers one at a time. When it reports that there are none, the claim holds for _all_ whole numbers, including ones far too big to try.]
 
-*Machine checks of the hand proofs.* Each induction step was stated for all integers and given to the #link("https://github.com/Z3Prover/z3")[z3] solver, which found no counterexample. Congruences are written as $a - b = m k$ with an explicit witness $k$, so no check has to range over “for all” or “there exists.” The solver checks the steps; the induction that strings them together is the usual one on expression trees.
+*Machine checks of the hand proofs.* The arithmetic behind the lemmas on silent cards, the wastebasket and signs was stated for all integers and given to the #link("https://github.com/Z3Prover/z3")[z3] solver, which found no counterexample. Congruences are written as $a - b = m k$ with an explicit witness $k$, so no check has to range over “for all” or “there exists.” The solver checks the steps; the induction that strings them together is the usual one on expression trees. The reduction in @thm-big is a separate argument, which z3 did not check. A program replays it on every eligible eight-card hand and on 25 random hands of each size from eight to forty.
 
 #figure(
   placement: auto,
-  caption: [Machine-checked steps.],
+  caption: [Machine-checked steps. All but the one for @thm-five use z3.],
   table(
     columns: (auto, 1fr),
     align: (left, left),
     table.hline(stroke: 0.6pt),
-    table.header([Result], [What z3 confirmed]),
+    table.header([Result], [What was confirmed]),
     table.hline(stroke: 0.4pt),
     [@lem-one], [$+$ and $-$ keep $plus.minus x$; reversed $-$ flips its sign; $times$ by a silent value erases it],
     [@lem-two], [sums, differences and products of $plus.minus x$ and $plus.minus y$ land in $S(x, y)$, which is closed under negation],
-    [@thm-five], [the mod-8 test implies the mod-4 test, for all 121 pairs of hand and center card],
+    [@thm-five], [the mod-8 test implies the mod-4 test, for all 121 pairs of hand and center card, by trying each pair],
     [@lem-waste], [signed sums, differences and products stay in $plus.minus V$],
     [@lem-flip], [the three sign identities used in the step],
     [@lem-size], [$|a plus.minus b| <= |a| + |b|$ and $|a b| = |a| |b|$],
@@ -1258,14 +1259,14 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 *Independent checks of the impossibilities.* A second encoding, as straight-line programs (pick two unused values, combine them, repeat), confirms with z3 that the ten six-card survivors of @fig-seven have no part making 10. Bit-vectors (binary numbers of a fixed width) of 26 bits are exact here, because six cards of value at most 10 never exceed $11^6 < 2^25$ in absolute value. By @lem-size it is enough to bound the value with every $-$ replaced by $+$; that value plus 1 is at most the product of $c + 1$ over the cards $c$, because $(a + b) + 1$ and $a b + 1$ are both at most $(a + 1)(b + 1)$. A third engine, the classic 24-game search over states, confirms that $#ms(1,6,6,7,7,7,7)$ cannot make 10 with all its cards.
 
-*Independent counts.* `count.py` searches partitions for individual hand and center patterns. `exact_play.py` combines sets of center patterns and weighs them by the number of physical deals. Both give #fmt(R.deals.stuck). Earlier drafts reported a third full count and a comparison on 20,000 random deals. The two counters here can be rerun from this checkout.
+*Independent counts.* `count.py` searches partitions for individual hand and center patterns. `exact_play.py` combines sets of center patterns and weighs them by the number of physical deals. Both give #fmt(R.deals.stuck).
 
 *Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. @tab-results lists each result with how it is known, as the README does, and these are the checks behind it:
 
 #[
 // Keep the print table. On phones, each result travels with its value and evidence.
 #context if not phone and target() != "html" { pagebreak(weak: true) }
-#set table(inset: (x: 4pt, y: 2pt))
+#set table(inset: (x: 4pt, y: 2.6pt), stroke: (_, y) => if y > 1 { (top: 0.3pt + luma(80%)) })
 #set table.cell(breakable: false)
 #show figure: set block(breakable: true)
 #figure(
@@ -1347,7 +1348,7 @@ A few cases of @thm-big and its consequences, each a single expression using eve
   ) <phone-breaks>],
 )
 
-*The #variants.missed.len() hands the congruence test misses.* Each hand is dead exactly when every center card has one of the values listed beside it. Every one of them has at least two 0s. The last column counts deals.
+*The #variants.missed.len() hands the congruence test misses.* Each hand is dead exactly when every center card has one of the values listed beside it. Every one of them has at least two 0s. The last column counts the deals the test misses. For five of the hands, some centers drawn from the same list are caught by the test and counted in @tab-shapes instead.
 
 #for start in range(0, variants.missed.len(), step: 8) [
   #block(breakable: false)[
@@ -1388,15 +1389,16 @@ deals: choose which of the four cards of value $v$ go to the hand, then which of
 
 = Targets and the first threshold of ten <app-targets>
 
-For each target below, the listed moduli occur as the _least_ blocker between its threshold and eleven cards. The example is an unblocked hand one card below the threshold that misses the target.
+For each target below, the listed moduli occur as the _least_ blocker between its threshold and eleven cards. Misses counts the unblocked hands one card below the threshold that cannot make the target. The example is one of them.
 
 #for start in range(0, 30, step: 5) [
   #block(breakable: false)[
-    #table(columns: (auto, 1fr), inset: 3pt,
-      table.header([Target], [Threshold · least moduli · exceptions below]),
+    #set text(size: if phone { 9pt } else { 11pt })
+    #table(columns: if phone { (31pt, 45pt, 48pt, 32pt, 1fr) } else { (40pt, 60pt, 70pt, 45pt, 1fr) }, inset: (x: 0pt, y: 3pt),
+      align: (right, right, left, right, left), column-gutter: if phone { 7pt } else { 12pt },
+      table.header([Target], [Threshold], [Moduli], [Misses], [Example]),
       ..T.pairs().slice(start, start+5).map(((t, x)) => (t,
-        [#x.threshold · #x.moduli.map(str).join(", ") · #x.below #linebreak()
-        #x.example.map(str).join(" ")]
+        [#x.threshold], [#x.moduli.map(str).join(", ")], [#x.below], [#x.example.map(str).join(" ")]
       )).flatten()) <phone-breaks>
   ]
 ]

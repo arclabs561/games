@@ -2,12 +2,15 @@
 
 import gzip
 import json
+import random
 import subprocess
 import sys
+from itertools import combinations
 from math import comb
 from pathlib import Path
 
 import exact_play
+import exact_variants
 import report
 import verify_certs
 
@@ -115,3 +118,33 @@ def test_optimized_certificate_checker_rejects_bad_archives(tmp_path):
             check=False,
         )
         assert result.returncode != 0 and expected in result.stderr
+
+
+def test_addition_with_any_number_of_center_cards_against_a_partition_search():
+    def clears(hand, sums):
+        """Split the hand into groups whose shortfall from ten some center cards make up."""
+        if not hand:
+            return True
+        first, rest = hand[0], hand[1:]
+        for k in range(len(rest) + 1):
+            for pick in combinations(range(len(rest)), k):
+                short = 10 - first - sum(rest[i] for i in pick)
+                if (short in sums or (short == 0 and k)) and clears(
+                    tuple(v for i, v in enumerate(rest) if i not in pick), sums
+                ):
+                    return True
+        return False
+
+    rng = random.Random(1010)
+    deck = [v for v in range(11) for _ in range(4)]
+    seen = set()
+    for _ in range(1500):
+        cards = rng.sample(deck, 11)
+        hand, center = tuple(sorted(cards[:7])), tuple(sorted(cards[7:]))
+        bit = next(i for i, c in enumerate(exact_variants.CENTERS) if c == center)
+        for limit, sizes in ((True, (1,)), (False, (1, 2, 3, 4))):
+            sums = {sum(part) for k in sizes for part in combinations(center, k)}
+            found = clears(hand, sums)
+            assert found == bool(exact_variants.adds(hand, limit) >> bit & 1)
+            seen.add((limit, found))
+    assert len(seen) == 4

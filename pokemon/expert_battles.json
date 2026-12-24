@@ -10,7 +10,7 @@
       },
       {
         "q": "When does using a turn to boost stats pay off?",
-        "a": "The opening matchup matters. In one test with Gardevoir leading a fixed trio, forcing Calm Mind first produced more wins than letting the player choose against 70 of 320 opponents, fewer against 73 and the same number against 177. Across four tries per opponent, Calm Mind won 335 battles and the usual player won 341. Those older tests also used a player with incomplete estimates of protective screens. They show why a rule such as always boost on turn one needs its own test.",
+        "a": "The opening matchup matters. In one test with Gardevoir leading a fixed trio, forcing Calm Mind first produced more wins than letting the player choose against 70 of 320 opponents, fewer against 73 and the same number against 177. Across four tries per opponent, Calm Mind won 335 of 1,280 battles and the usual player won 341 of 1,280. Those older tests also used a player with incomplete estimates of protective screens. They show why a rule such as always boost on turn one needs its own test.",
         "status": "partial",
         "source": "pokemon/results/p44.md",
         "link": "decisions.html"
@@ -73,7 +73,7 @@
       },
       {
         "q": "Which Pokémon are easy to use well?",
-        "a": "We have not tested novice humans, so we cannot rank ease of use. A practical proxy would compare the same build under a simple attacker and several stronger players. A small performance gap would suggest less reliance on those particular tactical skills. It would still require human testing before calling the Pokémon beginner-friendly.",
+        "a": "We have not tested novice humans, so we cannot rank ease of use. A practical proxy would compare the same build under a simple attacker and several stronger players. Among builds that already perform well, a small performance gap would suggest less reliance on those particular tactical skills. It would still require human testing before calling the Pokémon beginner-friendly.",
         "status": "open",
         "source": "pokemon/results/p64.md"
       },
@@ -107,7 +107,7 @@
       },
       {
         "q": "How much can better play compensate for a weaker team?",
-        "a": "We have measured average player improvements, but have not mapped how much team disadvantage they can overcome. One matched study found a corrected player gained 2.63 percentage points on existing finalists. That historical test included information about effective weather that could reveal a hidden ability. A fair compensation test needs players with the same permitted information, crossed over teams spanning weak to strong performance.",
+        "a": "We have measured average player improvements, but have not mapped how much team disadvantage they can overcome. One matched study found a corrected player gained 2.63 percentage points of battle score (wins plus half credit for draws or timeouts) on existing finalists. That is not 2.63 extra streak wins. That historical test included information about effective weather that could reveal a hidden ability. A fair compensation test needs players with the same permitted information, crossed over teams spanning weak to strong performance.",
         "status": "partial",
         "source": "pokemon/results/p55.md",
         "link": "optimizer.html"

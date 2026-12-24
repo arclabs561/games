@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
 <h1>Is it better to copy one team or combine two?</h1>
 <div class="intro"><div>
-<p id="lead-answer"></p><div id="lead-teams"></div><p><a href="#teams">Inspect these teams and the other results ↓</a></p>
+<p id="lead-answer"></p><p>Here, “combine” means copying species or build details from two selected teams before making one random edit. “Change one” copies from one selected team before that edit. Both methods start with the same 64 builds and try 300 new candidates over five updates. This is software search, not Day Care breeding.</p><div id="lead-teams"></div><p><a href="#teams">Inspect these teams and the other results ↓</a></p>
 <details><summary>What does combining teams mean?</summary><p>The computer copies parts of two successful teams into a new team, then makes a random change. The comparison copies and changes just one successful team. Both start from the same 64 teams and use the same battle program. We repeated this process 28 times with new starting teams. This is a software procedure, with no Day Care breeding.</p></details>
 <h2>Average wins before losing</h2><p>Each method chose 28 teams. Every chosen team then made 24 Tower attempts against the same sequences of trainers. An attempt ends at the first loss, draw or timeout. Eight wins followed by a loss scores eight.</p>
 <div class="chart" id="result"></div>
@@ -52,7 +52,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p class="equation">64 initial + 5 × (64 − 4) new = 364 builds<br>28 runs × 2 methods × 364 = 20,384 entries</p>
 <p>Each generation gets two new lists per run shared across methods. A returning winner must play again. The winners of six generations, after removing repeat winners, face six fresh lists. The highest mean wins. Earlier candidate numbers break ties. The final 24 lists are common to every run and method.</p>
 <table><thead><tr><th>Stage</th><th>Requested</th><th>Played</th><th>Battles</th></tr></thead><tbody id="work"></tbody></table>
-<p>One request is one setup on one list. Within a run and stage we reuse identical ordered battle inputs and player settings, including move order. This is stricter than counting distinct builds, where we ignore move order. There were 30 turn caps in the trial. None occurred on the 24 final lists.</p>
+<p>Requested counts one setup on one trainer list, including repeat requests. Played counts attempts actually simulated after identical requests were shared. Battles counts the individual fights inside those attempts, including the terminating failure. Equal candidate budgets therefore do not mean equal battle costs. Within a run and stage we reuse identical ordered battle inputs and player settings, including move order. This is stricter than counting distinct builds, where we ignore move order. There were 30 turn caps in the trial. None occurred on the 24 final lists.</p>
 </details><details><summary>How do the teams earn a score?</summary>
 <p>Each attempt starts with a full party. A win heals everyone. The first loss, draw or timeout ends the attempt. Beat eight opponents and lose to the ninth, and the score is eight. We stop at 70 wins.</p>
 <p>Every finalist faced the same 24 lists of trainers. To estimate uncertainty, we resampled the 28 paired runs and the 24 shared lists separately 10,000 times. The interval concerns the average advantage of mating. Individual ranks are noisier.</p></details>
@@ -60,7 +60,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <h2>Did the teams become alike?</h2>
 <p>After each round of improvements, count how many different sets of three species remain among the 64 teams. Average that count over the 28 repetitions. A higher number means more species combinations survived. Different moves or a different lead alone do not increase this count.</p>
 <table><thead><tr><th>Generation</th><th>Mating</th><th>One parent</th></tr></thead><tbody id="progress"></tbody></table>
-<p id="exploration"></p>
+<p id="exploration"></p><p>Combining parents preserved more species combinations while finding stronger finalists. These outcomes occurred together. This table cannot show that diversity caused the gain. It helps check whether the search quickly collapsed to variations of the same trio.</p>
 <details class="math"><summary>Population diversity and selection probabilities</summary>
 <p>For run r at generation g, replace every team by its sorted species names, then count different triples. Call this U(r,g). The table averages U over 28 populations. Pooling the entire history first answers a different question because the same trio can occur in several runs and generations.</p>
 <p class="equation">Mean variety(g) = Σ<sub>r</sub> U(r,g) / 28<br>1 ≤ U(r,g) ≤ 64</p>
@@ -80,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <section id="repeat">
 <p class="eyebrow">P78 · SAME 56 FINALISTS · 200 NEW LISTS</p>
 <h2>Did the mating advantage hold up?</h2>
-<p>We reused the 28 finalist pairs from the mating trial, one two-parent team and one single-parent team per run. We kept every move, item, stat, lead and player unchanged. Each finalist faced 200 new lists. No team earned a replacement spot after we saw the scores.</p>
+<p>We reused the 28 finalist pairs from the mating trial, one two-parent team and one single-parent team per run. Every move, item, stat, lead and player stayed fixed. Each finalist faced 200 new lists. This checks whether the advantage survives new opponents for these teams. It does not repeat the search. The headline interval below varies opponents only. The wider interval in the details also varies the sampled runs.</p>
 <p id="repeat-result" class="callout"></p>
 <p id="fresh-means"></p><p id="stability"></p>
 <label for="recheck">Compare a finalist with its earlier result</label>
@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <div class="intro"><div><label for="species">Species</label><select id="species"></select></div>
 <div><label for="mechanism">Reproduction</label><select id="mechanism"><option value="mate">Combine two teams</option><option value="clone">Change one team</option></select></div></div>
 <p id="spread-result" class="callout"></p>
-<p>Each row starts with the previous count. Add the three signed changes to get the next count. Units are teams out of 1,792. A half means one of two parents carried the species.</p>
+<p>Each row follows one generation update across 28 populations of 64 teams. Start and End count teams carrying this species. Parents credits selected parents and survivors. Mix measures what copying their parts changes. Edit measures the final random change. Add the three signed columns to Start to get End. Half units arise because each of two parents receives half credit. This is an accounting identity, not a test of whether the species helps win.</p>
 <table><thead><tr><th>Step</th><th>Start</th><th>Parents</th><th>Mix</th><th>Edit</th><th>End</th></tr></thead><tbody id="spread-rows"></tbody></table>
 <details class="math"><summary>Derive the three changes from the family tree</summary>
 <p>For the selected species give a team indicator 1 if it contains the species, otherwise 0. A counts teams in the old populations. To compute P, count each automatic survivor once and each new child as the mean of its parents’ indicators. A single-parent child gets its sole parent’s value. M counts teams reconstructed after copying the recorded blocks but before mutation. B counts actual new teams, including survivors.</p>
@@ -129,7 +129,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p>Success bias copies from a high scorer. Prestige bias copies from a widely consulted source. Content bias tests the edit itself. To distinguish them, give the same recipients either a successful donor’s edit, a popular edit or a random valid edit. Compare fresh paired streaks and charge each arm for its trials. That separate experiment remains open.</p></details>
 </section>
 <section id="space"><h2>How many possible trios have we tried?</h2>
-<p>A trio counts once for its three species. Swapping the lead, changing a move or retraining a Pokémon keeps the same trio.</p>
+<p>A trio counts once for its three species. Swapping the lead, changing a move or retraining a Pokémon keeps the same trio. Read “Seen” as the share of species combinations visited, before joint resource checks. The denominator is not all legal full builds, and the percentage cannot tell you how close this search came to the best team.</p>
 <table><thead><tr><th>Trial</th><th>Pool</th><th>Trios seen</th><th>Possible</th><th>Seen</th></tr></thead><tbody id="coverage"></tbody></table>
 <p id="union"></p>
 <details class="math"><summary>What is counted once? Why divide by six?</summary>
@@ -140,9 +140,9 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p>There are 209 choices for the lead, 208 for the second Pokémon and 207 for the third. That gives 8,998,704 ordered lineups. Each set of three occurs in six orders, so divide by six to get 1,499,784 distinct trios. These counts come before joint resource checks.</p>
 <p>P75 used only the 108 species in an earlier sample. P76 and P77 use the whole recorded solo Emerald save. The last row counts every trio once across all three trials. P75 contributes the 20,000 initial draws only. The three returning references are excluded from this count. These percentages say nothing about the fraction of moves, items or stat combinations sampled.</p></details></section>
 <section id="adapt"><p class="eyebrow">P77 · NEW OPPONENT LISTS</p><h2>Should a team inherit how it mutates?</h2>
-<p>One setting changes how often a child replaces a species. Another controls how many EVs it moves between stats. We tested three ways to set those preferences. All three use mating.</p>
+<p>Should successful teams pass on a recipe for making their next candidates? Fixed uses the same edit preferences for every child. Redrawn varies the defaults anew. Inherited varies the parents’ preferences. Those preferences control such choices as how often to replace a species or how far to shift training. All three combine two parents and receive 86 builds per run across 28 runs. The table reports their finalists on the same 24 new trainer lists.</p>
 <table><thead><tr><th>Settings</th><th>Trios seen</th><th>Mean wins</th></tr></thead><tbody id="strategy"></tbody></table>
-<p id="benefit"></p>
+<p id="benefit"></p><p>Keep fixed settings on this evidence. More trios visited is not itself a performance gain. This smaller search also uses different edit rules and opponents from P76, so its lower means do not measure the cost of inheriting settings relative to the earlier trial.</p>
 <details class="math"><summary>How can one gene change more often than another?</summary>
 <p>Separate the inherited recipe from the battle setup. A team carries six edit weights w, a target EV transfer e and a neighborhood size k. Those eight numbers influence its children. The battle engine sees the actual team, never the proposal settings. Changing only the settings cannot earn another evaluation of a duplicate build.</p>
 <p class="equation">Pr(edit i) = wᵢ / Σ wⱼ<br>θ′ = clip(√(θ₁θ₂) × exp(0.2 Z), low, high)<br>Z is a fresh standard normal draw per setting.</p>
@@ -175,7 +175,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p>To test the distinction, compare descendants before and after the same amount of local training. Keep opponents, offspring count and total training battles fixed. The <a href="finalists.html#wiggle">P75 menu calculation</a> isolates one opportunity to choose edits. It never breeds those choices.</p></details>
 </section>
 <section id="teams"><p class="eyebrow">P76 · MATING TRIAL</p><h2>Which teams finished highest?</h2>
-<p>We retested each run’s generation winners on six fresh lists and chose one finalist per method. Below are the 56 choices ranked by their mean on the final 24 lists. Tap one to follow its parents.</p>
+<p>We chose one finalist per method and run using six fresh lists, then froze the choices. These 56 rows rank their means on the next 24 lists. This is the original test ranking. The 200-list retest above is the stronger check on an individual team. A high row suggests a build to inspect, not a guaranteed Symbol or the best legal Emerald team. Tap one to see its moves, stats and immediate parents.</p>
 <details class="math"><summary>Calculate a rank and a milestone rate</summary>
 <p>For each finalist average its 24 capped streaks. Rank in descending order with ties in archive input order (run, then mating before single parent). Filtering the display keeps the overall rank. The choice among generation winners used separate data, but finding the largest of 56 final means can still exaggerate the top team’s expected score.</p>
 <p class="equation">Mean = Σ Lⱼ / 24<br>Silver rate = Σ 1{Lⱼ ≥ 35} / 24<br>Gold rate = Σ 1{Lⱼ ≥ 70} / 24</p>
@@ -209,10 +209,10 @@ const pairCount=new Set(f.map(r=>r.seed)).size;
 const conclusion=g.interval[0]>0?'The interval favors combining teams.':g.interval[1]<0?'The interval favors changing one team.':'The uncertainty interval includes no difference, so this test leaves the better method unresolved.';
 $('lead-answer').textContent='Combining two teams '+(g.mean>0?'averaged '+num(g.mean)+' more':g.mean<0?'averaged '+num(-g.mean)+' fewer':'averaged the same number of')+' consecutive wins per Tower attempt compared with changing one team. We started each method from the same group of teams, then tested its winner on the same '+f[0].test.length+' new trainer lists. The 95% interval for combining minus changing one was '+g.interval.map(signed).join(' to ')+' wins across '+pairCount+' pairs of winners. '+conclusion;
 const exampleTop=f.reduce((a,b)=>b.mean>a.mean?b:a),examplePair=f.filter(r=>r.seed===exampleTop.seed).sort((a,b)=>a.arm==='mate'?-1:1);
-$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>Shown because this pair includes the highest observed team. Both faced the same '+exampleTop.test.length+' attempts. The average above includes all '+pairCount+' comparisons.</small>';
+$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>This is an unusually large gap, shown because the pair includes the highest observed team. Both faced the same '+exampleTop.test.length+' attempts. The average above includes all '+pairCount+' comparisons.</small>';
 $('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
 $('max').textContent='Both bars run from zero to '+limit+' wins';
-$('gap').textContent='Combining two teams minus changing one team averaged '+signed(g.mean)+' wins per attempt. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This cleared our one-win decision threshold.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
+$('gap').textContent='Combining two teams minus changing one team averaged '+signed(g.mean)+' wins per attempt. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This passed the rule for keeping mating in this search: mean gain above one win and lower interval endpoint above zero.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
 $('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
 $('exploration').textContent='Across all 28 runs, mating tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct trios. The one-parent method tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
 $('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';

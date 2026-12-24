@@ -1,35 +1,35 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Is scouting worth it? · Emerald Tower</title>
+<title>Does full opponent preview improve team choice? · Emerald Tower</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2e8;color:#173b42;font:17px/1.5 system-ui;font-variant-numeric:tabular-nums}nav,main{width:min(94%,790px);margin:auto}header{background:#153c43;border-bottom:5px solid #ffdb75}nav{display:flex;gap:18px;flex-wrap:wrap;padding:15px 0}nav a{color:white}a,summary{color:#006450;font-weight:700}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:24px}p{margin:10px 0}section{background:#fffef7;border:1px solid #c4d5c9;border-radius:10px;padding:16px;margin:16px 0}small,.note{font-size:14px;color:#4c6368}.tag{font:700 13px ui-monospace,monospace;margin-top:18px;color:#08735b}.answer{background:#ffefb8;border-left:4px solid #d9ac30;padding:13px;font-size:21px}.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:repeating-linear-gradient(#9eeacc 0 3px,#95e2c4 3px 5px);border-radius:7px;padding:8px;font-size:14px;font-weight:700}.roster img{display:block;width:min(100%,110px);image-rendering:pixelated;margin:auto}.roster span{min-width:0;overflow-wrap:anywhere}.rate{display:flex;justify-content:space-between;gap:10px}.rate strong{font-size:25px}.metric{padding:10px 0;border-bottom:1px solid #d6dfd4}summary{cursor:pointer;min-height:44px;padding:12px 0}details{border-top:1px solid #c7d7cb}table{width:100%;text-align:right;font-size:14px;border-collapse:collapse}td,th{padding:5px 2px;border-bottom:1px solid #d7e1d5}th:first-child{text-align:left}select{font:inherit;min-height:44px;width:100%;padding:8px;border:1px solid #88a89c;border-radius:6px;background:white;color:inherit}.track{position:relative;height:27px;background:linear-gradient(90deg,#ebe5f4 49.5%,#537069 49.5% 50.5%,#d8efdf 50.5%)}.track i{position:absolute;height:9px;top:9px}.trial{display:grid;grid-template-columns:50px minmax(0,1fr) 46px;gap:9px;align-items:center;font-size:14px;margin:5px 0}.trial b:last-child{text-align:right}.scale{display:flex;justify-content:space-between;font-size:13px;margin:10px 55px 8px 59px}#attempts{max-height:360px;overflow:auto}#builds p{overflow-wrap:anywhere}footer{margin:22px 0 35px}#inspect{scroll-margin:12px}
 </style>
 <header><nav><a href="retest.html">Fresh test</a><a href="#stability">Replay results</a><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">LEVEL 100 SINGLES · STUDIES 38–39</div>
-<h1>Is scouting worth it?</h1>
+<h1>Does full opponent preview improve team choice?</h1>
 <p>Would knowing the trainer’s Pokémon help us choose a better team? We gave the computer four prepared trios, then let it choose with and without seeing the opponent’s moves, items and stats.</p>
-<p class="note">This grants more information than ordinary Tower play. The battle player choosing moves stays the same.</p>
+<p class="note">This is a hypothetical choice before a single battle: pick one of four prepared trios after seeing the opponent. Ordinary Tower play provides neither this full preview nor a fresh team choice before every trainer. The player choosing moves stays fixed.</p>
 <section><h2 id="headline"></h2><p class="answer" id="gain"></p><p id="change"></p>
 <details><summary>How did we compare the choices?</summary>
 <p>First the computer chooses using only the Tower round. Then it sees the opponent’s full setup and can choose again. We play both selected teams separately against that trainer with the same starting random seed.</p>
 <p>A win means defeating the trainer’s entire team. Each bar below counts wins from the recorded decisions. <a href="#examples">See the actual Pokémon from one decision.</a> <a href="#tower">See the separate test with hidden opponents.</a></p></details>
-<div id="bars"></div><p class="note">Each bar spans 0–100% of the recorded battles. The player making moves never sees extra information.</p>
-<details><summary>What changed across rounds?</summary><table id="rounds"></table><p>Each round contributes 32 trainers faced by 64 groups of four teams. Each cell counts wins out of 2,048. We sampled ordinary trainers from the first six battles in each round.</p></details>
-<details><summary>Could we change only the first Pokémon?</summary><p id="only"></p><p>This uses only the first trio in each group. The player can send any one of its three Pokémon out first, keeping the other two in reserve.</p></details></section>
-<section id="stability"><h2>Was it just luck?</h2>
+<div id="bars"></div><p class="note">Each bar shows wins out of 8,192 paired decisions about teams, on a 0–100% scale. These are win rates for individual battles, not streak lengths. The difference supports the value of opponent information for this selector. It is not an available Tower strategy.</p>
+<details><summary>What changed across rounds?</summary><table id="rounds"></table><p>Each round contributes 32 trainers faced by 64 groups of four teams. Each cell counts wins out of 2,048. We sampled ordinary trainers from the first six battles in each round, excluding the seventh battle. These counts locate the gain by round. They are not four independent confirmations.</p></details>
+<details><summary>Could we change only the first Pokémon?</summary><p id="only"></p><p>This uses only the first trio in each group. The selector can put any of its three Pokémon first while keeping the other two in reserve. It isolates lead choice from replacing the whole team, but still grants opponent preview.</p></details></section>
+<section id="stability"><h2>Does the gain survive new battle randomness?</h2>
 <p>For every matchup where revealing the opposing team changed our selection, we replayed both selected teams 16 times. The teams and trainers stayed fixed. Only battle luck and the trainer’s random decisions changed. Both choices faced the same starting random seed each time.</p>
-<p class="answer" id="repeat"></p>
+<p class="answer" id="repeat"></p><p class="note">One percentage point equals 10 additional wins per 1,000 decisions. A repeat changes battle randomness for the same teams and opponents. It is not a new sample of teams.</p>
 <p id="switches"></p>
 <label>Filter by the original paired result<select id="original"><option value="2">Scouting turned a loss into a win</option><option value="0">Scouting turned a win into a loss</option><option value="1">Both picks had the same outcome</option></select></label>
 <p id="firstCount"></p><div id="reversals"></div>
-<p class="note">These bars show only the group selected above. Full bar = all fresh replays in that group. A matching outcome means both picks won or both failed. Each pick played the trainer separately.</p>
+<p class="note">These bars show only the group selected above. Full bar = all fresh replays in that group. A matching outcome means both picks won or both failed. Each pick played the trainer separately. Filtering by the original outcome deliberately selects successes or failures. These bars do not measure the overall scouting gain.</p>
 <details><summary>What did the experiment cover?</summary><p id="repeatScope"></p>
 <p>For each recorded decision, we averaged the paired difference in wins over 16 trials. We resampled team groups and opponents within each round 10,000 times. The interval describes these frozen models and simulated opponents. It does not cover new model training.</p></details></section>
 <section id="margin"><h2>When is the choice close?</h2>
 <p>We measured the gap between the two highest predicted win chances after scouting. For example, 72% versus 71% is a one-point gap.</p>
-<div id="agreement"></div><p class="note">Full bar = all five separately trained prediction programs agreed with the final pick every time. The final pick uses average predicted chances. Agreement measures how sensitive a choice is to training, not whether it wins.</p>
+<div id="agreement"></div><p class="note">Each bar is the fraction of decisions in that range of forecast gaps for which all five trained models chose the same team as their averaged forecast. Full width means 100% of decisions were unanimous. Small margins often change the preferred team across fits. Agreement does not tell us whether the team wins.</p>
 <h3>Should we ignore small advantages?</h3>
 <label>Only switch if the new pick beats the old pick’s forecast by<select id="cut"></select></label><p class="answer" id="rule"></p>
-<p class="note">Here we compare the proposed team with the original team, which may rank below second. Both forecasts use the opponent’s full lineup. These rules reuse the same matchups. A new test would be needed to recommend a cutoff.</p></section>
+<p class="note">Here we compare the proposed team with the original team, which may rank below second. Both forecasts use the opponent’s full lineup. These rules reuse the same matchups. This is an exploratory tradeoff, not a validated cutoff. <a href="retest.html">The fresh five-point test</a> checks whether skipping changes costs an acceptable number of wins.</p></section>
 <section id="examples"><h2>When did scouting change the outcome?</h2>
 <label>Show decisions<select id="filter"><option>All changed picks</option><option>Loss became a win</option><option>Win became a loss</option><option>Both won or both lost</option><option>Each pick helped on different replays</option><option>Within one win over 16 replays</option></select></label>
 <label>Example<select id="example"></select></label>
@@ -39,21 +39,21 @@
 <details><summary>How to read the predictions</summary><p>With only the round known, the model averages its win chances against 32 other trainers in that round. With scouting, it uses the actual opponent’s complete lineup. The highest chance determines the pick. The first Pokémon shown is the lead.</p></details>
 </section>
 <section id="tower"><h2>Can we pick a better lead before entering the Tower?</h2>
-<p>Here the opponent stays hidden. For each recorded team with specified moves, items and stats, the model chose which member should start every battle using 24 practice schedules. A schedule is an ordered list of trainers and battle random seeds. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
+<p>This separate test is closer to a playable Tower decision: choose one fixed lead before the attempt, with the opponent hidden. For each recorded team with specified moves, items and stats, the model chose which member should start every battle using 24 practice schedules. A schedule is an ordered list of trainers and battle random seeds. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
 <p id="fixed" class="answer"></p><p id="silver"></p>
 <p class="note">One win means beating a whole trainer. Your team heals after each win. A loss, draw or turn limit ends the attempt. The simulation stops at 70 wins.</p>
 <label>Choose a trio and compare its three possible starting Pokémon<select id="family"></select></label><div id="team"></div>
 <table id="orders"></table><p id="reason"></p>
 <h3>Would the same lead stay first?</h3><p id="stableCount"></p>
 <label>Find an example<select id="jumpLead"><option>Use the trio above</option><option>Closest race</option><option>Most consistent leader</option></select></label>
-<div id="ranks"></div><p class="note">Each bar shows the share of 10,000 redraws in which that lead had the longest average streak. We sampled 32 of the original schedules with replacement each time, matching all three leads and splitting ties equally. These are reused attempts. The bars do not give the probability that a lead is truly best.</p>
-<p class="note">Practice shows the predicted streak. Test shows the average actual streak over 32 attempts. The player kept the chosen starting order throughout each attempt.</p>
+<div id="ranks"></div><p class="note">Each bar shows the share of 10,000 redraws in which that lead had the longest average streak. We sampled 32 of the original schedules with replacement each time, matching all three leads and splitting ties equally. These are reused attempts. The bars do not give the probability that a lead is truly best. Similar shares mean the observed lead ranking is fragile, so a tiny lead advantage is a weak reason to rebuild the order.</p>
+<p class="note">Predicted wins comes from 24 practice schedules. Test wins is the measured average streak over 32 new attempts. Their difference shows forecast error, not a change caused by practice. The player kept the chosen starting order throughout each attempt.</p>
 </section>
 <details><summary>How reliable are these results?</summary><p id="sample"></p>
 <p>Five earlier models learned how opposing lineups match up. We averaged their predictions and froze all picks before simulating the tests. The models reached their training step limits. They see full builds in the scouting test. The same rule-based player chooses attacks and switches in both tests.</p>
 <p>Each group had four new trios drawn from species with high base stats. We tested every possible lead against all 128 opponents. The Tower test used the first trio of each group. The simulation uses Pokémon Showdown and approximate Emerald trainer decisions.</p>
 <p id="errors"></p><p id="uncertainty"></p>
-<p>We resampled team groups and trainer schedules in pairs 10,000 times, keeping the same number of scouting opponents per round. These intervals describe the frozen models. Only the four-team scouting test was the primary comparison.</p></details>
+<p>We resampled team groups and trainer schedules in pairs 10,000 times, keeping the same number of scouting opponents per round. These intervals describe the frozen models. Only the four-team scouting test was the primary comparison. The forecast errors use all evaluated battles. The headline uses only the selected teams. Better forecasts do not necessarily lead to better choices.</p></details>
 <footer><a href="scout.json">Recorded forecasts and outcomes</a> · <a href="plots.html">All studies</a></footer></main>
 <script id="data" type="application/json">__DATA__</script><script>
 const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.primary,f=d.fixed,el=(t,v)=>{const n=document.createElement(t);n.textContent=v;return n},fmt=n=>n.toLocaleString("en-US"),pct=x=>(100*x).toFixed(1)+"%",pp=x=>(x>0?"+":"")+(100*x).toFixed(2),signed=x=>(x>0?"+":"")+x.toFixed(2),names=t=>t.map(m=>m.species).join(" / "),avg=x=>x.reduce((a,b)=>a+b,0)/x.length;
@@ -117,7 +117,7 @@ d.lead.forEach((v,i)=>$("family").add(new Option(names(d.teams[i*4]),i)));
 const strength=replay.leads.map(r=>Math.max(...r.shares));
 $("stableCount").textContent="Across 64 trios, "+strength.filter(x=>x>=.9).length+" had a lead that ranked first at least 90% of the time. For "+strength.filter(x=>x<.6).length+" trios, no lead reached 60%.";
 function lead(){
- const i=+$("family").value,t=d.teams[i*4];$("team").replaceChildren(roster(t));$("orders").replaceChildren();row($("orders"),["Lead","Practice","Test"],true);
+ const i=+$("family").value,t=d.teams[i*4];$("team").replaceChildren(roster(t));$("orders").replaceChildren();row($("orders"),["Lead","Predicted wins","Test wins"],true);
  t.forEach((m,k)=>row($("orders"),[m.species,d.forecast[i][k].toFixed(2),avg(d.lengths[i][k]).toFixed(2)]));
  $("ranks").replaceChildren(...t.map((m,k)=>bar(m.species,replay.leads[i].shares[k],avg(d.lengths[i][k]).toFixed(2)+" average wins")));
  $("reason").textContent="Original starting Pokémon · "+t[0].species+". Predicted best start · "+t[d.lead[i]].species+"."

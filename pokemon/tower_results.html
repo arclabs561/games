@@ -897,7 +897,7 @@
           <p><b class="evo">Extra rules</b> also let it bring back past winners, favor certain pairings, retire older teams and try newcomers. We tested those changes together.</p>
           <p>We repeated this 20 times. In each run the two methods began with identical teams. Each method picked one final trio and a program to choose moves and switches. Then we gave the two trios the same opponents in separate battles.</p>
           <p class="small">
-            Each finalist played 4,900 separate games against a saved set of opponents. We reset the battle after each game. The opponents did not get harder after wins. These percentages cannot predict a Tower streak.
+            Each finalist played 4,900 separate games against a saved set of opponents. We reset the battle after each game. The opponents did not get harder after wins. These percentages cannot predict a Tower streak. Use this test to compare team-building methods on these archived opponents, not to choose a guaranteed Tower team.
           </p>
         </div>
         <aside>
@@ -908,6 +908,7 @@
             <span>−5 points</span><span>0</span><span>+5 points</span>
           </div>
           <div id="limits" class="key"></div>
+          <p class="small">The interval is too wide to call the methods equivalent. This test does not establish that the extra rules help. It also does not rule out an advantage worth pursuing. It tests the rules together, so it cannot credit or reject any one added rule.</p>
           <details class="stripe">
             <summary>How to read the estimate</summary>
             <p>
@@ -919,7 +920,7 @@
             </p>
             <p>
               We resampled pairs of runs and whole opposing species trios
-              10,000 times, retaining game weights. This measures variation
+              10,000 times (bootstrap seed 0), retaining game weights. This measures variation
               within the archive. It does not capture simulator errors or the
               effect of changing the trainer pool.
             </p>
@@ -946,11 +947,11 @@
         <p>Each method picks a team and a battle program together. A prediction model uses earlier battle results to suggest which new teams to test. Battle decisions stay scripted. If switching to Damage changes which team wins more games, the choice of player matters for those two teams.</p></details>
       </section>
       <details class="fold" id="finder"><summary>Find a trio · Who won selection most often?</summary>
-        <p>Enter up to three species, separated by commas. Order, builds and script are pooled. Rank counts generation wins across both searches. Repeated champions count again. The last column counts the 40 finalists that reached validation.</p>
+        <p>Enter up to three species, separated by commas. Order, builds and script are pooled. Rank counts first-place finishes in selection rounds across both methods. Repeated champions count again. This is search history, not a ranking by final-test win rate. The last column counts appearances among the 40 finalists that reached validation.</p>
         <label for="speciesQuery">Species</label>
         <input id="speciesQuery" type="search" placeholder="Salamence, Metagross" style="font-size:16px;max-width:100%;padding:10px">
         <p id="found" role="status"></p>
-        <table><thead><tr><th>Rank</th><th>Trio</th><th>Wins</th><th>Finalists</th></tr></thead><tbody id="trioRows"></tbody></table>
+        <table><thead><tr><th>Rank</th><th>Trio</th><th>Rounds won</th><th>Finalists</th></tr></thead><tbody id="trioRows"></tbody></table>
         <p class="small">This ranking covers teams entered from the solo Emerald level 50 catalog. A team that never entered has no performance rank. For a separate test of Salamence and Metagross moves, see <a href="plots.html#M1">the matched moveset experiment</a>.</p>
       </details>
       <details class="fold"><summary>Inspect all 40 finalists, moves and exact scores</summary>
@@ -1033,7 +1034,7 @@
               selected each finalist. Vertical values use 4,900 held-out games
               for the same pair with their chosen battle programs. The opponent pools
               differ. These 20 points describe transfer between pools, without
-              isolating its cause.
+              isolating its cause. A lead during selection was therefore not enough to choose the better finalist for this test pool.
             </p>
             <p id="caps"></p>
           </details>
@@ -1062,8 +1063,8 @@
             <thead>
               <tr>
                 <th>Matched outcome</th>
-                <th>Games</th>
-                <th>Share</th>
+                <th>Pairs</th>
+                <th>Share of pairs</th>
               </tr>
             </thead>
             <tbody id="cross"></tbody>
@@ -1078,7 +1079,7 @@
           Each row groups opponents with the same three species, in any order.
           Blue bars show their share of the 4,900-game panel. The two win rates
           always use the chosen battle programs. Games per method count all matches
-          against each group.
+          against each group: 20 runs when “All 20 runs” is selected, one run otherwise. A high overall win rate can conceal a weak matchup in a rare row.
         </p>
         <div class="tools">
           <label for="scope">Show</label
@@ -1112,7 +1113,7 @@
         <div class="kicker">03 / Search history · Selection only</div>
         <h2>When did the teams start using the same Pokémon?</h2>
         <p>
-          Each round of team building tests 64 teams. The 32 with the most wins supply parts for the next round’s teams.
+          Each round of team building tests 64 teams. Selection keeps 32 parents for the next round. Extra rules can then replace parents through retirement. The retained line counts the pool after those replacements.
           Count distinct three-species combinations in each group, ignoring
           order, moves, items and player. Lines and tables show the median
           across 20 runs. Shading spans the middle half of runs.
@@ -1129,7 +1130,7 @@
             the middle 50% of runs, not a confidence interval. The solid green
             line counts entrants and the dashed purple line counts retained
             teams in both panels. One trio means all entries there share the
-            same species, even if the builds differ.
+            same species, even if the builds differ. A median of 1 does not say that every run chose one trio, or that different runs chose the same trio. These counts measure variety, not whether the surviving teams are strong.
           </p>
           <p>
             All entrants face 15 games. Surviving halves receive 31, 62 and 125
@@ -1522,14 +1523,14 @@
         ),
       );
       const ivPanel = comparison(
-        "How sensitive are the teams to IVs?",
+        "What changes with new IVs and adjusted training?",
         "Win rates on the same 98,000 games per method and draw. Gap in points. Nature and ability stay fixed.",
         [...ivRows, ["Mean", R.iv_sensitivity.mean_rates]],
       );
       ivPanel.append(
         tag(
           "p",
-          "Each draw assigns new IVs by species and adjusts EVs to the same training goals. The five draws share opponents and battle seeds.",
+          "Each draw assigns new IVs by species and adjusts EVs to the same training goals. The five draws share opponents and battle seeds. This tests new IVs together with adjusted EVs, not IVs alone. Five draws cannot describe every possible specimen.",
           "footline",
         ),
       );
@@ -1555,7 +1556,7 @@
       switches.append(
         tag(
           "p",
-          "Share of blocks won 7–0 with the chosen battle programs. Each bar runs from 0 to 100%. These are groups of archive games, not Tower challenges.",
+          "Share of blocks won 7–0 with the chosen battle programs. Each bar runs from 0 to 100%. These are consecutive groups in the saved opponent panel, with each battle reset. They describe seven-game consistency on that panel, not Tower challenges or an independent replication.",
           "small",
         ),
       );
@@ -1939,7 +1940,7 @@
         const unknown = query.filter(q=>!D.catalog.some(name=>name.toLowerCase().startsWith(q)));
         const hits = D.trios.filter(([names])=>query.every(q=>names.some(n=>n.toLowerCase().startsWith(q))));
         $("found").textContent = unknown.length ? "Outside this catalog or misspelled · "+unknown.join(", ") :
-          hits.length ? hits.length+" of "+D.trios.length+" winning trios match. Wins count 40,000 races, not individual battles." : "No matching generation winner. Entry counts are a separate measure.";
+          hits.length ? hits.length+" of "+D.trios.length+" winning trios match. Rounds won count "+fmt(sum(D.trios.map(t=>t[1])))+" selection rounds, not individual battles." : "No matching generation winner. Entry counts are a separate measure.";
         $("trioRows").replaceChildren();
         for(const [names,n,f] of hits){
           const row=tag("tr");

@@ -25,6 +25,7 @@ import deck_study
 import exact_play
 import exact_variants
 import printed_match
+import printed_scores
 import simulate
 import targets
 import twenty_four
@@ -290,6 +291,11 @@ SECTIONS = {
     "hand_features": lambda data: hand_features(),
     "whole_deck": whole_deck,
     "printed_policy_change": lambda data: printed_match.policy_change(),
+    "printed_random_change": lambda data: printed_match.policy_change(policy="random"),
+    "printed_cards_left": lambda data: {
+        name.split()[0]: float(mean) for name, mean in printed_scores.means().items()
+    },
+    "addition_any_center": lambda data: exact_variants.addition(),
 }
 ORDER = list(SECTIONS)
 

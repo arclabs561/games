@@ -10,7 +10,7 @@ from pathlib import Path
 import matplotlib.style
 from matplotlib.ticker import MaxNLocator
 
-from pokemon import p18_phone, scale_radar
+from pokemon import figure_book, p18_phone, scale_radar, selection_readings
 from pokemon.frontier_style import CREAM, GREEN, INK, MINT, ORANGE, Screen
 from pokemon.overnight import Box
 from pokemon.race_snapshot import draw
@@ -187,14 +187,7 @@ def radius(data):
 
 
 def alternatives(data):
-    options = sorted(
-        (
-            r
-            for r in data["rows"]
-            if "Latios" in (r["a"], r["b"]) and r["arm"] == "Evolution" and r["slot"] == "lead"
-        ),
-        key=lambda r: -r["panels"],
-    )[:5]
+    options = selection_readings.lead_options(data)
     page = Screen("LEAD SWAPS", "ENHANCED   /   SEEDS 1-3", 680)
     page.text(
         26, 96, "LATIOS VS OTHER LEADS   /   FIVE ALTERNATIVES WITH MOST SHARED PANELS", 10, MINT
@@ -449,7 +442,7 @@ def gallery_teams(root):
     )
 
 
-def build(base, root, limit=None, *, page_name="index.html"):
+def build(base, root, limit=None, *, page_name="index.html", archive=None):
     run = base / "scale-run"
     out = base / "plot-review"
     pointer = json.loads((run / "checkpoints/latest.json").read_bytes())
@@ -513,9 +506,19 @@ def build(base, root, limit=None, *, page_name="index.html"):
         "review source mismatch",
     )
     publish(out / "pressure.json", json.dumps(pressure, indent=2) + "\n")
+    readings = p18_phone.readings(out) if page_name == "plots.html" else {}
+    guides = json.loads((here / "plot_keys.json").read_bytes())
+    plates = {}
+    if archive is not None:
+        additional, plates = archive(rows)
+        readings.update(additional)
+        verify(
+            set(readings) == set(guides) and all(readings.values()), "Every plot needs a reading"
+        )
     page = (
         (here / "review_gallery.html")
         .read_text()
+        .replace("__FIGURE_NAV__", figure_book.navigation() if plates else "")
         .replace(
             "__ORDER_TRENDS__",
             (here / "lead_advice.html").read_text() + (here / "order_trends.html").read_text()
@@ -536,8 +539,9 @@ def build(base, root, limit=None, *, page_name="index.html"):
                     runtime=json.loads((here / "results/p82.json").read_bytes()),
                     previous=earlier,
                     pressure=pressure,
-                    readings=p18_phone.readings(out) if page_name == "plots.html" else {},
-                    guides=json.loads((here / "plot_keys.json").read_bytes()),
+                    readings=readings,
+                    plates=plates,
+                    guides=guides,
                     final=page_name == "plots.html",
                 )
             ).replace("<", "\\u003c"),

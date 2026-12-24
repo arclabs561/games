@@ -137,11 +137,46 @@ The worker extends Battle to use base PP. The upstream sources stay unchanged.
 deps="$HOME/.cache/games-frontier"
 just frontier-setup "$deps"
 just frontier-check "$deps"
-just frontier-site "$deps"
+just frontier-editions "$deps"
 ```
 
-Open `dist/story.html` for the four replays or `dist/moves.html` for the
-level-50 teaching catalog. The site includes the audit and the games papers.
+Open `dist/index.html` to read the interactive edition of
+[`pokemon.typ`](pokemon.typ). Try Ice and then Grass against Swampert.
+The paper's contents link to the numbered sections. In section 7.5,
+choose a lead and compare the six starting orders. The print and phone
+PDFs use the same text and recorded results.
+
+The same command builds a separate [figure supplement](figure_book.typ).
+Open `dist/plots.html#figures` for the seven pilot figures, their values
+and the phone and print PDFs. Every drawing uses the same numbers in
+the browser and in print. A study listed in [the directory](reader.py)
+inherits links to and from its paper section without adding its results
+to the manuscript.
+
+For the registered private gallery, run
+`just frontier-editions "$deps" "$gallery"` with `gallery` set to its
+existing archive folder. This includes the completed 20,000 rounds and
+publishes all 32 figures with the papers in one update. Neither command
+starts a new team search. The older `frontier-site` command calls the
+portable build.
+
+[Which teams kept winning?](winner_identity.py) adds four figures to both
+editions. Open `dist/identity.html` to compare any two successive winners
+in a block of 100 rounds. The input records one winning trio per method
+and round. The full build checks every entry against the original selection
+archive. These exploratory counts describe practice winners. They do not
+test whether any one change helped a team win.
+
+Open `dist/trios.html` for the [illustrated Tower guide](trio_guide.py).
+Compare the 50 leading trios by average streak, or rank all entries
+by how often they reached Silver. The browser, phone PDF and print
+spreads use the same recorded teams and [radar drawing](trio_radar.typ).
+The [visual reference notes](VISUALS.md) describe the artwork sources,
+layout and checks for future edits.
+
+Open `dist/studies.html` for the experiment directory, `dist/story.html`
+for the four replays or `dist/moves.html` for the level-50 teaching catalog.
+The portable site includes the audit and the games papers.
 These pages need no private run folders. The [study index](results/frontier-studies.md)
 identifies larger historical archives kept separately. A passing replay
 check covers four battles. Three additional tests need historical traces.

@@ -6,6 +6,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from functools import cache as memoize
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,6 +15,7 @@ import matplotlib.style
 from pokemon import (
     dome_figures,
     edit_budget,
+    figure_book,
     frontier_examples,
     gallery_login,
     move_gallery,
@@ -24,6 +26,8 @@ from pokemon import (
     p32_review,
     p61_trace,
     p86,
+    paper_publish,
+    reader,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -38,11 +42,13 @@ from pokemon import (
     scale_review,
     scale_tree,
     scale_variety,
+    selection_readings,
     singles_report,
     tower_probe_report,
     tower_report,
     tower_results,
     tower_story,
+    trio_guide,
     trio_space,
     width_report,
 )
@@ -265,10 +271,12 @@ def render_studies(out, studies, images):
             path = out / (name + suffix)
             scale_review.publish(path, content)
             extras.append(path)
+    if "moves" in studies:
+        extras.extend(trio_guide.publish(out, images, studies["moves"]["moves"]))
     return extras
 
 
-def publish(base, root, rebuild=False, limit=None):
+def publish(base, root, rebuild=False, limit=None, *, site=None):
     run = base / "scale-run"
     out = base / "plot-review"
     out.mkdir(exist_ok=True)
@@ -288,7 +296,9 @@ def publish(base, root, rebuild=False, limit=None):
     code = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
-        if p.suffix in {".py", ".html", ".js"} or p.match("expert_*.json")
+        if p.suffix in {".py", ".html", ".js", ".css", ".typ"}
+        or p.match("expert_*.json")
+        or p.name == "trio_notes.json"
     }
     inputs = fixed_inputs(base)
     cache = out / "fixed-inputs.json"
@@ -391,12 +401,34 @@ def publish(base, root, rebuild=False, limit=None):
     variety = scale_variety.summarize(*scale_variety.load(run, coverage), step, winners)
     variety["mating"] = scale_variety.sibling_audit(run, step)
     write(out / "variety.json", variety)
-    scale_review.build(base, root, step, page_name="plots.html" if final else "index.html")
+
+    # The radar file prepared during build supplies the exact stats for these entries.
+    @memoize
+    def selection():
+        return scale_choices.dataset(base, step)
+
+    supplements = []
+
+    def archive(rounds):
+        sheets = figure_book.collect(out, rounds, winners, selection())
+        plates, files = figure_book.render(out, sheets)
+        supplements.extend(files)
+        supplements.append(figure_book.identity_page(out, plates, selection()["portraits"]))
+        archive_plates = {k: v for k, v in plates.items() if not k.startswith("D")}
+        return selection_readings.series(out, rounds, winners, selection()), archive_plates
+
+    scale_review.build(
+        base,
+        root,
+        step,
+        page_name="plots.html" if final else "index.html",
+        archive=archive if final else None,
+    )
     with matplotlib.style.context("default"):
         scale_review.save(scale_variety.mating_plot(variety["mating"]), out / f"mating-{step}.png")
     with matplotlib.style.context("default"):
         scale_review.save(tower_probe_report.plot(load(RESULTS / "p14.json"), art), out / "p14.png")
-    data = scale_choices.dataset(base, step)
+    data = selection()
     with matplotlib.style.context("default"):
         scale_review.save(
             scale_variety.draw(variety, art, load(RESULTS / "width.json")["details"]),
@@ -425,7 +457,7 @@ def publish(base, root, rebuild=False, limit=None):
         verify(view.count("__RESULTS__") == 1, "Invalid dashboard template")
         scale_review.publish(out / "validation.json", body + "\n")
         scale_review.publish(
-            out / "index.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
+            out / "validation.html", view.replace("__RESULTS__", body.replace("<", r"\u003c"))
         )
         raw = (RESULTS / "p16.json").read_text()
         scale_review.publish(out / "national.json", raw)
@@ -489,9 +521,16 @@ def publish(base, root, rebuild=False, limit=None):
         extras.extend([out / "training.json", out / "training.html"])
     # A full gallery refresh retains only explicitly published library files.
     previous = out / "source.json"
-    if previous.is_file():
+    if site is not None:
+        if not final:
+            raise ValueError("Paper integration requires final results")
+        for name, body in paper_publish.editions(site).items():
+            path = base / name
+            gallery_login.atomic(path, body)
+            extras.append(path)
+    elif previous.is_file():
         for name, h in load(previous)["outputs"].items():
-            if name.startswith("plot-review/papers/"):
+            if name.startswith("plot-review/papers/") and base / name not in supplements + extras:
                 path = base / name
                 verify(
                     path.parent == out / "papers"
@@ -501,6 +540,7 @@ def publish(base, root, rebuild=False, limit=None):
                 )
                 extras.append(path)
     files = [
+        *supplements,
         *extras,
         *outputs.glob("*.png"),
         *(
@@ -541,12 +581,15 @@ def publish(base, root, rebuild=False, limit=None):
                 "alternates.png",
                 "radius.png",
                 "funnel.png",
-                "index.html",
+                "validation.html" if final else "index.html",
                 f"paired-{step}.png",
                 f"team-{step}.png",
             )
         ),
     ]
+    if final:
+        reader.finish(out, files, images)
+        figure_book.verify_links(out, files)
     receipt = dict(
         step=step,
         study_11_selection_only=not final,
@@ -579,6 +622,9 @@ def publish(base, root, rebuild=False, limit=None):
                 "p92-summary.json",
                 "p93-summary.json",
                 "p14.json",
+                "dome-summary.json",
+                "width-summary.json",
+                "p11-winning-sets.json.gz",
                 "p11-player-audit.json",
                 "p11-training-audit.json",
                 "width.json",
@@ -615,7 +661,9 @@ def publish(base, root, rebuild=False, limit=None):
     )
     write(out / f"source-{step}.json", receipt)
     write(out / "source.json", receipt)
-    gallery_login.sync(base)
+    synced = gallery_login.sync(base)
+    if site is not None and not synced:
+        raise RuntimeError("No registered gallery")
 
 
 if __name__ == "__main__":
@@ -632,8 +680,34 @@ if __name__ == "__main__":
     args = p.parse_args()
     if args.portable:
         args.folder.mkdir(parents=True, exist_ok=True)
-        render_studies(
-            args.folder, portable_studies(args.root), national_review.portraits(args.root)
+        images = national_review.portraits(args.root)
+        studies = portable_studies(args.root)
+        # The portable copy only offers destinations present without private logs.
+        available = set(studies) | {"plots", "studies", "index", "identity", "trios"}
+        for group in studies["guide"]["groups"]:
+            for question in group["questions"]:
+                url = question.get("link", "").split("#")[0]
+                if url and Path(url).stem not in available:
+                    question.pop("link")
+        pages = render_studies(args.folder, studies, images)
+        advice = json.dumps(dict(advice=scale_review.advice_panel(args.root))).replace(
+            "<", r"\u003c"
         )
+        lead = args.folder / "plots.html"
+        scale_review.publish(
+            lead,
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            "<title>Should your fastest Pokémon go first?</title></head><body><main>"
+            "<h1>Should your fastest Pokémon go first?</h1>"
+            + (HERE / "lead_advice.html").read_text()
+            + '<script type="application/json" id="state">'
+            + advice
+            + "</script>"
+            + figure_book.portable(args.folder.resolve(), images)
+            + "</main></body></html>",
+        )
+        pages.extend([lead, args.folder / "identity.html"])
+        reader.finish(args.folder, pages, images, portable=True)
     else:
         publish(args.folder.resolve(), args.root, args.rebuild, args.steps)

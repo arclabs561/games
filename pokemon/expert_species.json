@@ -18,7 +18,7 @@
       },
       {
         "q": "How much attacking coverage do I need when my teammates can handle other types?",
-        "a": "A coverage move is valuable when it changes a difficult matchup that the rest of the team cannot handle safely. Counting the number of types hit super effectively cannot measure that value. Switching to a teammate costs a turn and may expose it to damage or status. We have tested move edits, but have not separated the value of a Pokémon's own coverage from the coverage supplied by its teammates.",
+        "a": "A coverage move attacks types that the other moves handle poorly. It is valuable when it changes a difficult matchup that the rest of the team cannot handle safely. Counting the number of types hit super effectively cannot measure that value. Switching to a teammate costs a turn and may expose it to damage or status. We have tested move edits, but have not separated the value of a Pokémon's own coverage from the coverage supplied by its teammates.",
         "status": "open",
         "source": "pokemon/results/p75.md",
         "link": "finalists.html"
@@ -57,7 +57,7 @@
     "questions": [
       {
         "q": "Which pairs win more than their individual strength would predict?",
-        "a": "A model scoring each species and lead separately ranked 120 random trios with a rank correlation of 0.90 against their average streaks on 64 new lists. A perfect ordering would score 1. The model never compared teams with and without a particular pair effect. Strong overall predictions can still miss a partnership that decides close contests among finalists.",
+        "a": "A model scoring each species and lead separately ranked 120 random trios with a rank correlation of 0.90 against their average streaks on 64 new lists. A perfect ordering would score 1; this measures how well teams were ordered, not the accuracy of their predicted streak lengths. The model never compared teams with and without a particular pair effect. Strong overall predictions can still miss a partnership that decides close contests among finalists.",
         "status": "partial",
         "source": "pokemon/results/p90.md",
         "link": "#copying"

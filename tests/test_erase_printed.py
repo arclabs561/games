@@ -91,11 +91,24 @@ def test_changing_policy_on_the_same_deals_recovers_both_marginals():
         after = sum(n for k, n in weights.items() if k.endswith(" to " + outcome))
         assert before == int(old["center"][-1][reverse + "_weight"])
         assert after == int(old["hand"][-1][outcome + "_weight"])
+    # The random player's losses are the same whichever way they are counted.
+    casual = saved["printed_random_change"]["probabilities"]
+    row = printed_match.results("hand", "random")[-1]
+    for outcome, reverse in (("win", "loss"), ("tie", "tie"), ("loss", "win")):
+        before = sum(p for k, p in casual.items() if k.startswith(outcome + " to "))
+        assert abs(before - row[reverse]) < 1e-12
     passage = (Path(printed_match.__file__).parent / "classroom.md").read_text()
     for old_name, new_name in (("loss", "win"), ("loss", "tie"), ("tie", "win")):
-        rate = paired["probabilities"][old_name + " to " + new_name]
-        assert f"| {old_name.title()} | {new_name.title()} | {100 * rate:.2f}% |" in passage
-    assert f"| Same result | Same result | {100 * (1 - paired['improved']):.2f}% |" in passage
+        change = old_name + " to " + new_name
+        rates = f"{100 * paired['probabilities'][change]:.2f}% | {100 * casual[change]:.2f}%"
+        assert f"| {old_name.title()} | {new_name.title()} | {rates} |" in passage
+    improved = [saved[k]["improved"] for k in ("printed_policy_change", "printed_random_change")]
+    same = " | ".join(f"{100 * (1 - p):.2f}%" for p in improved)
+    assert f"| Same result | Same result | {same} |" in passage
+    assert all(f"{100 * p:.2f}%" in " ".join(passage.split()) for p in improved)
+    means = saved["printed_cards_left"]
+    assert all(f"{means[k]:.2f}" in passage for k in ("optimal", "random", "center"))
+    assert f"{100 - saved['pairs']['zero']['percent']:.2f}%" in passage
     assert set(weights) == {
         "loss to loss",
         "loss to tie",
@@ -122,6 +135,80 @@ def test_joint_gaps_against_every_small_physical_deal():
                 opponent = search(other, center)
                 observed[opponent - before, opponent - after] += 1
     assert observed == printed_match.paired_round(copies=2, hand=2, center=2, pairs=2)
+
+
+@cache
+def random_play(hand, center):
+    """Final counts when any legal physical pair, from any value class, is equally likely."""
+    following = [
+        tuple(v for k, v in enumerate(hand) if k not in (i, j))
+        for i, j in combinations(range(len(hand)), 2)
+        if hand[i] + hand[j] == 10
+    ]
+    following += [
+        hand[:i] + hand[i + 1 :] for i, card in enumerate(hand) for c in center if card + c == 10
+    ]
+    if not following:
+        return {len(hand): Fraction(1)}
+    result = Counter()
+    for remaining in following:
+        for score, p in random_play(remaining, center).items():
+            result[score] += p / len(following)
+    return result
+
+
+def test_random_play_against_every_small_physical_deal():
+    # Three cards each, so hand and center pairs from different classes can interleave.
+    deck = (0, 4, 5, 6, 10) * 2
+    physical = set(range(len(deck)))
+    observed = Counter()
+    for a in combinations(physical, 3):
+        for b in combinations(physical - set(a), 3):
+            for c in combinations(physical - set(a) - set(b), 2):
+                hand, other, center = (tuple(sorted(deck[i] for i in ids)) for ids in (a, b, c))
+                opponent = search(other, center)
+                for before, p in random_play(hand, center).items():
+                    observed[opponent - before, opponent - search(hand, center)] += p
+    gap = printed_match.paired_round(copies=2, hand=3, center=2, pairs=2, policy="random")
+    total, scale = sum(observed.values()), sum(gap.values())
+    assert {k: p / total for k, p in observed.items()} == {
+        k: Fraction(n, scale) for k, n in gap.items()
+    }
+
+
+@cache
+def endings(x, y, a, b):
+    """Every (x, y) left when no pair of the two values remains, over all orders of play."""
+    following = [
+        state
+        for legal, state in (
+            (x * y, (x - 1, y - 1, a, b)),
+            (x * b, (x - 1, y, a, b)),
+            (y * a, (x, y - 1, a, b)),
+        )
+        if legal
+    ]
+    if not following:
+        return frozenset([(x, y)])
+    return frozenset().union(*(endings(*state) for state in following))
+
+
+def test_center_first_is_the_worst_order_and_no_center_leaves_no_choice():
+    for x, y, a, b in product(range(5), repeat=4):
+        final = endings(x, y, a, b)
+        (center_first,) = printed_match.scores(x, y, a, b, "center")
+        assert center_first == max(i + j for i, j in final)
+        if not a and not b:
+            assert len(final) == 1
+        # Hand pairs first also leaves the smallest sum of card values.
+        ours = (max(x - y, 0) if not b else 0, max(y - x, 0) if not a else 0)
+        assert ours in final and sum(ours) == optimal(x, y, a, b)
+        for v in range(5):
+            assert v * ours[0] + (10 - v) * ours[1] == min(v * i + (10 - v) * j for i, j in final)
+    # Fives have no choice of partner: every order leaves the same number.
+    for x in range(5):
+        assert random_play((5,) * x, ()) == {x % 2: 1}
+        assert random_play((5,) * x, (5,)) == {0: 1}
 
 
 def test_physical_dealing_agrees_with_exact_match():

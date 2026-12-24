@@ -11,7 +11,7 @@ from collections import Counter
 from fractions import Fraction
 from functools import cache
 from itertools import product
-from math import comb, lcm
+from math import comb, gcd, lcm
 from pathlib import Path
 
 from printed_scores import optimal, random_left
@@ -105,11 +105,12 @@ def results(p1, p2):
 
 
 @cache
-def paired_round(copies=4, hand=7, center=4, pairs=5):
+def paired_round(copies=4, hand=7, center=4, pairs=5, policy="center"):
     """Joint score gaps before and after changing A's policy on one physical deal.
 
-    B always takes hand pairs first. Positive gaps mean A wins. Each value
-    class is allocated to A, B, center and the undealt deck with integer weights.
+    A changes from `policy` to hand pairs first. B always takes hand pairs first.
+    Positive gaps mean A wins. Each value class is allocated to A, B, center and the
+    undealt deck. A random policy multiplies every weight by one common factor.
     """
     parts = {
         (x, u, a): comb(copies, x) * comb(copies - x, u) * comb(copies - x - u, a)
@@ -125,10 +126,12 @@ def paired_round(copies=4, hand=7, center=4, pairs=5):
             if x + y > hand or u + v > hand or a + b > center:
                 continue
             opponent = optimal(u, v, a, b)
-            before = abs((0 if b else x) - (0 if a else y))
             after = optimal(x, y, a, b)
-            assert after <= before
-            local[x + y, u + v, a + b, opponent - before, opponent - after] += w * z
+            for before, p in scores(x, y, a, b, policy).items():
+                assert after <= before
+                local[x + y, u + v, a + b, opponent - before, opponent - after] += w * z * p
+    scale = lcm(*(w.denominator for w in local.values()))
+    local = {k: int(w * scale) for k, w in local.items()}
     for stage in range(pairs):
         current = Counter()
         remaining = 2 * copies * (pairs - stage - 1)
@@ -148,13 +151,16 @@ def paired_round(copies=4, hand=7, center=4, pairs=5):
     gap = {(d, e): n for (i, j, k, d, e), n in prev.items() if (i, j, k) == (hand, hand, center)}
     deck = copies * (2 * pairs + 1)
     total = comb(deck, hand) * comb(deck - hand, hand) * comb(deck - 2 * hand, center)
-    assert sum(gap.values()) == total
+    assert sum(gap.values()) == total * scale**pairs
+    if policy == "random":
+        common = gcd(*gap.values())
+        gap = {k: n // common for k, n in gap.items()}
     return gap
 
 
-def policy_change(rounds=5):
+def policy_change(rounds=5, policy="center"):
     """Exact paired outcome changes, including ties, over fresh deals each round."""
-    gap = paired_round()
+    gap = paired_round(policy=policy)
     states = {(0, 0): 1}
     for _ in range(rounds):
         next_states = Counter()

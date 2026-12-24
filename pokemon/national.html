@@ -7,8 +7,8 @@
 <main>
 <div class="tag">CASE STUDY · TWO SLOTS FIXED · STUDY 16</div>
 <h1>Which third Pokémon helps Dragonite and Tyranitar?</h1>
-<p>Suppose you bring Dragonite and Tyranitar. Which third Pokémon wins more battles alongside them? We tried 374 species in that last place. This is one fixed-pair experiment. Other pages let the computer change all three Pokémon.</p>
-<p>We tested each eligible third species with all Pokémon at level 60 and again at level 100. Emerald’s Open Level opponents match your highest-level entrant, with a minimum of 60. The buttons select those two test levels.</p>
+<p>Suppose you bring Dragonite and Tyranitar. Which third Pokémon wins more battles alongside them? We tried 374 species in that last place. Dragonite and Tyranitar define the question here. This test does not establish that they are a good starting pair. This is one fixed-pair experiment. Other pages let the computer change all three Pokémon.</p>
+<p>These are three-member singles battles: one Pokémon fights at a time, and a win defeats one trainer’s whole team. Every battle starts healed against an ordinary late-Tower opponent. There are no consecutive-win attempts or Anabel fights here. One fixed program chooses moves and switches for every team.</p><p>We tested each eligible third species with all Pokémon at level 60 and again at level 100. Emerald’s Open Level opponents match your highest-level entrant, with a minimum of 60. The buttons select those two test levels.</p>
 <p class="facts">The National Dex here covers the 386 species introduced in generations I–III. We allow trades and transferred specimens, then apply Emerald’s ten Frontier species bans. With Dragonite and Tyranitar fixed, 374 species remain for the third slot. We assume access to those specimens.</p>
 <div class="buttons"><button id="lv60">Level 60</button><button id="lv100">Level 100</button></div>
 <div id="team" class="team"></div>
@@ -29,7 +29,7 @@
 <p>We kept the Pokémon fixed and tried changes to the computer’s instructions for choosing a move. Training used Dragonite and Tyranitar with either Metagross or Starmie. After choosing the programs, we stopped changing them and tested each in 128 battles with each new third Pokémon.</p>
 <table><thead><tr><th>Player</th><th>Latias</th><th>Kingdra</th><th>Net wins</th></tr></thead><tbody id="aiScores"></tbody></table>
 <p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across the Latias trio and the Kingdra trio. Five searches shared one test panel. The two columns use Latias and Kingdra as third Pokémon excluded from player training. These are different games from the third-slot comparison above.</p>
-<h3>Read the winning rules</h3>
+<h3>Read the selected rules</h3>
 <p>Scan from the top. The first rule with a matching condition and a usable move wins. Otherwise the original player decides. A rule can override a switch. Forced replacements always use the original script.</p>
 <div id="programs"></div>
 <details><summary>What could the search learn?</summary>
@@ -49,13 +49,13 @@
 <p class="call">A blind spot: the player scores Calm Mind explicitly but has no comparable rule for Dragon Dance. Teams that rely on setup can look weak here.</p>
 <p>These are the exact files from the run. The worker submits both commands to the local Showdown engine, which resolves the turn.</p><details><summary>Inspect the four original scripts</summary><div id="source"></div></details>
 </section>
-<section id="trace"><h2>Watch one battle from the final test</h2><p id="match"></p><p class="facts">Each row is a pair of requests. A forced replacement can add a row within a turn. Move numbers follow the active Pokémon’s move list. Switch numbers refer to the current party order. A dash means wait.</p>
+<section id="trace"><h2>Inspect one battle’s commands from the final test</h2><p id="match"></p><p class="facts">This example shows what the program chose. It does not show that those choices were best. Each row is a pair of requests. A forced replacement can add a row within a turn. Move numbers follow the active Pokémon’s move list. Switch numbers refer to the current party order. A dash means wait.</p>
 <table><thead><tr><th>Request</th><th>Our player</th><th>Trainer</th></tr></thead><tbody id="commands"></tbody></table>
 <details><summary>Raw inputs, seeds and commands</summary><pre id="raw"></pre></details></section>
 <details><summary>What this comparison can tell us</summary>
 <p>Dragonite leads with template 855. Tyranitar follows with 861. Each third Pokémon uses the first compatible Frontier preset by ID. Eight third-slot builds had no compatible item, so they enter empty-handed. The ten Frontier bans remain in force. Trades are allowed.</p>
 <p>Both sides play at the selected level. These are fresh ordinary late Tower encounters against trainers 200–299. No Brains or streak history. Cartridge AI and random number generation are approximated. Each battle starts healthy with ordinary PP. A draw or a battle past turn 1,000 earns zero.</p>
-<p>The top twelve at each level advance, with ties settled by National Dex number. Some species are selected at both levels. Each plays the same 512 new opponent encounters at both levels. The displayed order follows scores in the selected panel and level. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
+<p>We compare complete three-member teams, not the marginal value of a third slot against an empty slot. The top twelve at each level advance, with ties settled by National Dex number. Some species are selected at both levels. Each plays the same 512 new opponent encounters at both levels. The displayed order follows scores in the selected panel and level. Intervals describe the original first picks only. Small differences and the highest fresh score need an independent retest.</p>
 <p id="total"></p></details><footer><a href="national.json">Results and inputs</a> · <a href="index.html">Level 50 study</a></footer>
 </main>
 <script type="application/json" id="dataset">__NATIONAL__</script>
@@ -99,7 +99,7 @@ function draw(level){
  $("score").textContent="The third Pokémon selected from the first 64 trials at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" species tied for first in selection. National Dex order broke the tie.":"");
  const top=d.finalists.slice().sort((a,b)=>d.rows[b].test[lv]-d.rows[a].test[lv])[0];
  $("score").textContent+=" "+top+" had the highest fresh count ("+d.rows[top].test[lv]+"/512). The largest score on this test was chosen after seeing its results and needs another test.";
- $("limits").textContent="95% Wilson interval · "+d.interval[lv].map(pct).join(" to ")+". One fixed player and one fixed build per partner.";
+ $("limits").textContent="95% interval for the selection winner’s fresh win rate (Wilson) · "+d.interval[lv].map(pct).join(" to ")+". This interval estimates that team’s win rate, not its advantage over other partners. One fixed player and one fixed build per partner.";
  $("match").textContent="Trainer "+x.opponent.trainer+" · "+x.opponent.rival.map(m=>m.species).join(", ")+" · "+(x.battle.capped?"Capped":x.battle.winner==="p1"?"Win":x.battle.winner==="p2"?"Loss":"Draw");
  $("raw").textContent=JSON.stringify(x,null,2);$("commands").replaceChildren();
  x.battle.commands.forEach(([a,b],i)=>{const tr=el("tr","");tr.append(el("th",i+1),el("td",a||"—"),el("td",b||"—"));$("commands").append(tr)});

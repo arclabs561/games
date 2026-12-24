@@ -51,7 +51,8 @@ def exhaustive_best(x, y, a, b):
     return min(following) if following else x + y
 
 
-def main():
+def means():
+    """Exact mean cards left per hand, as fractions, for each way of playing."""
     denominator = comb(44, 7) * comb(37, 4)
     totals = [Fraction(), Fraction(), Fraction()]
     mass = 0
@@ -82,10 +83,14 @@ def main():
         * (0 if a else x % 2)
         for x, a in product(range(5), repeat=2)
     )
-    for name, value in zip(
-        ("optimal", "random physical pair", "center first"), totals, strict=True
-    ):
-        expectation = (5 * value + fives) / denominator
+    names = ("optimal", "random physical pair", "center first")
+    return {
+        name: (5 * value + fives) / denominator for name, value in zip(names, totals, strict=True)
+    }
+
+
+def main():
+    for name, expectation in means().items():
         print(name, float(expectation), expectation)
 
 

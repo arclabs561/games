@@ -46,7 +46,7 @@
       },
       {
         "q": "How often is the best average team different from the best team for 35, 70 or 100 wins?",
-        "a": "It happened in the 56-team retest. The team with the longest average reached 35 wins on 49 of 200 attempts, while another reached it on 53. Those small counts do not establish which has the higher true chance. None reached 70, and the test stopped there, so it says nothing about 100. We need several independent team collections to estimate how frequently the two objectives favor different teams.",
+        "a": "It happened in the 56-team retest. The team with the longest average reached 35 wins on 49 of 200 attempts, while another reached it on 53. The four-success difference does not establish which team has the higher true chance. None reached 70, and the test stopped there, so it says nothing about 100. We need several independent team collections to estimate how frequently the two objectives favor different teams.",
         "status": "partial",
         "source": "pokemon/results/p78.md",
         "link": "mating.html#repeat"
@@ -79,7 +79,7 @@
       },
       {
         "q": "How vulnerable are teams optimized against fixed opponents?",
-        "a": "The vulnerability can be substantial. In a separate level-100 competition study, the same 256 finalists scored 90.27% of available points when replaying the practice round that selected them, 83.26% with fresh luck, and 72.79% against new teams. These drops combine selection and opponent effects. They support testing on new opponents before trusting a practice score.",
+        "a": "The vulnerability can be substantial. In a separate level-100 competition study, the same 256 finalists scored 90.27% of available points (one per win and half per draw or timeout) when replaying the practice round that selected them, 83.26% with fresh luck, and 72.79% against new teams. These drops combine selection and opponent effects. They support testing on new opponents before trusting a practice score.",
         "status": "measured",
         "source": "pokemon/results/p55.md",
         "link": "optimizer.html"
