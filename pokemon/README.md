@@ -398,6 +398,13 @@ P11_ARCHIVE=NEW/p11 P14_ARCHIVE=NEW/p14 just frontier-check "$deps"
 
 ## Which Tower team should we try next?
 
+If you already have three Pokémon, [who should go first?](results/p87.md)
+On 81,900 level 50 trios, fastest first averaged 8.122 wins in a row.
+Choosing by earlier results for each species averaged 8.163. That gap
+amounts to 4.1 wins across 100 attempts (95% interval 0.5 to 7.9).
+It fell short of our target of ten. Each trio faced one trainer list
+in all six orders. Another trial asked how to choose the trio itself.
+
 With 6,500 trainer battles per method, predicting promising teams did not
 clearly beat tweaking winners. Across 20 paired runs the finalists averaged
 27.09 and 26.89 wins before losing. The difference was +0.20 wins

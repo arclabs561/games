@@ -4,10 +4,10 @@
     "questions": [
       {
         "q": "Is Speed unusually valuable, and which Speed targets matter?",
-        "a": "An extra point matters most when it lets a Pokémon move before an opponent that would otherwise stop it. Priority moves, paralysis, weather and speed ties change that comparison. We can calculate the training needed to reach a target, but these studies have not measured how much each target improves Tower streaks across teams. That needs matched tests of the same Pokémon just below and just above opponent Speed values.",
+        "a": "Sending the fastest Pokémon first averaged 8.122 wins against 8.057 for random order across 81,900 level 50 trios. The comparison moved whole Pokémon. It cannot tell us the effect of one extra Speed point. That point can matter when it lets a Pokémon move before an opponent that would otherwise stop it. Priority moves, paralysis, weather and speed ties change that comparison. We can calculate the training needed to reach a target, but these studies have not measured how much each target improves Tower streaks across teams. That needs matched tests of the same Pokémon just below and just above opponent Speed values.",
         "status": "partial",
-        "source": "pokemon/stat_goals.py",
-        "link": "radar.html"
+        "source": "pokemon/results/p87.md",
+        "link": "plots.html#leadAdvice"
       },
       {
         "q": "Should I train to survive another attack or to deal more damage?",

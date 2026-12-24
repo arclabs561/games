@@ -16,6 +16,10 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P87](p87.md) compares sending the fastest Pokémon first with using
+earlier results by species. It counts shorter streaks, longer streaks
+and identical scores from every starting order.
+
 [P90](p90.md) and [P93](p93.md) compare ways to choose a shortlist
 from individual Pokémon scores and team streaks. [P91](p91.md) samples
 losses even at stages a player would rarely reach. [P92](p92.md)

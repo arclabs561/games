@@ -380,6 +380,36 @@ def order_examples():
     ]
 
 
+def advice_panel(root):
+    from fractions import Fraction
+
+    from pokemon.national_review import portraits
+
+    results = Path(__file__).parent / "results"
+    data = json.loads((results / "p87.json").read_bytes())
+    fit = json.loads((results / "p84.json").read_bytes())["rules"][0]
+    with gzip.open(results / "p81-screen.json.gz") as stream:
+        names = sorted(json.load(stream)["presets"])
+    scores = {n: Fraction(*fit.get(str(i), [0, 1])) for i, n in enumerate(names)}
+    for rule in ("fastest", "learned"):
+        for example in data[rule]["examples"].values():
+            members = example["members"]
+            learned = [scores[m["name"]] for m in members]
+            speed = [m["speed"] for m in members]
+            for key, values in (("learned", learned), ("fastest", speed)):
+                example[key] = [i for i, v in enumerate(values) if v == max(values)]
+            verify(example[rule] == example["choices"], "Advice disagrees with recorded choice")
+            example["advantages"] = list(map(float, learned))
+    pictures = portraits(root)
+    species = {
+        m["name"]
+        for k in ("learned", "fastest")
+        for row in data[k]["examples"].values()
+        for m in row["members"]
+    }
+    return dict(data, portraits={n: pictures[n] for n in sorted(species)})
+
+
 def gallery_teams(root):
     from pokemon.national_review import portraits
 
@@ -488,7 +518,9 @@ def build(base, root, limit=None, *, page_name="index.html"):
         .read_text()
         .replace(
             "__ORDER_TRENDS__",
-            (here / "order_trends.html").read_text() if page_name == "plots.html" else "",
+            (here / "lead_advice.html").read_text() + (here / "order_trends.html").read_text()
+            if page_name == "plots.html"
+            else "",
         )
         .replace(
             "__STATE__",
@@ -496,6 +528,7 @@ def build(base, root, limit=None, *, page_name="index.html"):
                 dict(
                     state,
                     streaks=gallery_teams(root) if page_name == "plots.html" else None,
+                    advice=advice_panel(root) if page_name == "plots.html" else None,
                     examples=order_examples() if page_name == "plots.html" else [],
                     sensitivity=json.loads((here / "results/p83.json").read_bytes()),
                     policy=json.loads((here / "results/p84.json").read_bytes()),

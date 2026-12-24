@@ -573,6 +573,8 @@ def publish(base, root, rebuild=False, limit=None):
                 "p83.json",
                 "p84.json",
                 "p85.json",
+                "p87.json",
+                "p87-inputs.npz",
                 "p90-summary.json",
                 "p92-summary.json",
                 "p93-summary.json",

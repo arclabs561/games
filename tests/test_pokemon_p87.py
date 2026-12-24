@@ -58,3 +58,60 @@ def test_archive_reproduces_advice():
     assert saved["primary"]["mean"] == pytest.approx(
         saved["learned"]["gain"] - saved["fastest"]["gain"]
     )
+
+
+def test_guide_compares_the_two_rules_even_on_speed_selected_examples():
+    from pokemon.scale_review import advice_panel
+    from tests.frontier_paths import EMERALD_ROOT
+
+    if not EMERALD_ROOT.exists():
+        pytest.skip("Requires pinned Emerald portraits")
+    data = advice_panel(EMERALD_ROOT)
+    for rule in ("fastest", "learned"):
+        for row in data[rule]["examples"].values():
+            assert row[rule] == row["choices"]
+            assert (
+                row["learned"]
+                == np.flatnonzero(np.array(row["advantages"]) == max(row["advantages"])).tolist()
+            )
+    second = data["fastest"]["examples"]["first1"]
+    assert second["fastest"] != second["learned"]
+
+
+def test_all_archived_speed_values_match_the_pinned_simulator():
+    import gzip
+    import subprocess
+
+    from pokemon.stat_goals import stat_value
+    from tests.frontier_paths import SHOWDOWN_ROOT
+
+    if not SHOWDOWN_ROOT.exists():
+        pytest.skip("Requires pinned simulator")
+    with gzip.open(p87.RESULTS / "p81-screen.json.gz") as stream:
+        presets = json.load(stream)["presets"]
+    with np.load(p87.ARCHIVE, allow_pickle=False) as archive:
+        mons = [presets[n] for n in archive["names"]]
+        predicted = [
+            stat_value("spe", int(b), m["ivs"]["spe"], m["evs"]["spe"], 50, m["nature"])
+            for b, m in zip(archive["base"], mons, strict=True)
+        ]
+    script = """
+    const {Battle}=require(process.argv[1]);
+    const mons=JSON.parse(require("fs").readFileSync(0,"utf8"));
+    const speeds=mons.map(m=>{
+      const battle=new Battle({formatid:"gen3customgame",seed:[1,2,3,4],
+        p1:{name:"p1",team:[m]},p2:{name:"p2",team:[structuredClone(m)]}});
+      try { return battle.p1.active[0].storedStats.spe; }
+      finally { battle.destroy(); }
+    });
+    process.stdout.write(JSON.stringify(speeds));
+    """
+    actual = json.loads(
+        subprocess.check_output(
+            ["node", "-e", script, str(SHOWDOWN_ROOT)],
+            input=json.dumps(mons),
+            text=True,
+            timeout=60,
+        )
+    )
+    assert predicted == actual

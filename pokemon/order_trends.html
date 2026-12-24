@@ -21,7 +21,7 @@
 #patterns .swatch{color:#91e8c4}#patterns .gold{color:#ffe67e}
 @media(min-width:760px){#patterns .trial{grid-template-columns:1fr 1fr;gap:28px}}
 </style>
-<div id="patterns">
+<details id="patterns"><summary>Live results · How much can a swap change a streak? <span id="live83"></span></summary>
 <div class="trial">
 <div>
 <p>In this Tower simulation you bring three level 50 Pokémon. Your <b>lead</b> starts each battle. The other two wait in reserve. Beat a trainer and the team heals. We count consecutive wins until a loss, draw or timeout, stopping at 70.</p>
@@ -116,7 +116,7 @@
 <p>For each new trio the program chose the species with the highest score. Equal scores split the choice. The random baseline averages all six orders exactly. Neither choice uses information about the next trainer.</p>
 <p id="limits83"></p>
 </details>
-</div>
+</details>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const el=id=>document.getElementById(id),text=(id,x)=>el(id).textContent=x;
@@ -168,6 +168,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const t=data.totals,points=data.blocks,n=sum(points.map(r=>r[0])),a=sum(points.map(r=>r[1])),b=sum(points.map(r=>r[2]));
   const span=t.slice(0,71),lf=t.slice(71,141),le=t.slice(141,211),rf=t.slice(211,281),re=t.slice(281,351);
   const [la,ra,any,between,within,x1,x2,m1,m2]=t.slice(351);
+  text('live83',fmt(n)+' trios');
   text('population',fmt(n)+' complete trios across '+fmt(points.length)+' trainer lists. '+(data.updated?'Updated '+new Date(data.updated*1000).toLocaleTimeString()+'.':'Fixed sample.')+' Each trio faced one list in all six orders.');
   text('leadRate',pct(a,n*6));text('benchRate',pct(b,n*3));
   el('leadBar').style.width=pct(a,n*6);el('benchBar').style.width=pct(b,n*3);

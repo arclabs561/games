@@ -1,0 +1,149 @@
+<style>
+#leadAdvice{font-variant-numeric:tabular-nums}
+#leadAdvice .intro87{max-width:72ch;margin:0 0 14px}
+#leadAdvice h2{margin:0 0 6px;font:750 clamp(20px,3vw,24px)/1.16 system-ui;letter-spacing:-.02em;text-wrap:balance}
+#leadAdvice p{margin:6px 0 10px;max-width:72ch}
+#leadAdvice .pair87{display:grid;gap:16px;margin:0 0 12px}
+#leadAdvice .pair87>div{min-width:0}
+#leadAdvice .muted87{font:14px/1.45 system-ui;color:#c7d8e7}
+#leadAdvice .party87{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:9px 0}
+#leadAdvice button{font:650 14px/1.4 system-ui;cursor:pointer}
+#leadAdvice .party87 button{background:#193b5f;border:1px solid #517799;padding:0 0 6px;overflow:hidden;overflow-wrap:anywhere}
+#leadAdvice .party87 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdf77;border-color:#ffdf77;color:#ffdf77}
+#leadAdvice .party87 img{display:block;width:100%;height:68px;object-fit:contain;image-rendering:pixelated;background:repeating-linear-gradient(#9ce8ca 0 3px,#8ddaba 3px 5px);margin-bottom:4px}
+#leadAdvice button:focus-visible{outline:3px solid white;outline-offset:2px}
+#leadAdvice .party87 b{display:block;margin-top:4px}#leadAdvice .party87 small{font:13px system-ui;color:inherit}
+#leadAdvice .example87{border-left:3px solid #ffdf77;padding:6px 10px;background:#183957}
+#leadAdvice .example87 strong{display:block;color:#ffdf77;font-size:18px}
+#leadAdvice .toggle87{display:flex;gap:6px;margin:8px 0}
+#leadAdvice .toggle87 button{flex:1;min-height:42px;padding:5px 4px}
+#leadAdvice .toggle87 [aria-pressed=true]{background:#fce68b;color:#11263b;border-color:#fce68b}
+#leadAdvice summary,#patterns>summary{font:650 15px/1.4 system-ui;cursor:pointer;color:#a3ecd6;padding:11px 0}
+#leadAdvice details,#patterns{border-top:1px solid #456480}
+#leadAdvice select{width:100%;font:16px system-ui;margin:4px 0}
+#leadAdvice table{width:100%;border-collapse:collapse;font-size:14px}
+#leadAdvice th,#leadAdvice td{padding:6px 2px;border-bottom:1px solid #456480;text-align:right}
+#leadAdvice :is(td,th):first-child{text-align:left}
+#leadAdvice .share87{display:flex;height:14px;margin:4px 0}
+#leadAdvice .bars87{display:grid;grid-template-columns:repeat(3,1fr);font-size:14px;gap:3px}
+#leadAdvice .bars87 b{display:block;font-size:21px;line-height:1.25}
+#leadAdvice .bars87 span:nth-child(2){text-align:center}
+#leadAdvice .bars87 span:last-child{text-align:right}
+#leadAdvice .row87{margin:12px 0}
+#leadAdvice .row87>strong{font-size:15px}
+#leadAdvice .delta87{font-weight:650;color:#ffe581}
+@media(min-width:810px){#leadAdvice .pair87{grid-template-columns:1fr 1fr;gap:32px}}
+</style>
+<section id="leadAdvice">
+<p class="intro87">Your lead starts each battle. We kept the same three level 50 Pokémon and counted how many trainers they beat in a row before losing, up to 70.</p>
+<div class="pair87">
+<div>
+<h2>Pick a lead</h2>
+<p class="muted87">Tap a Pokémon to swap it into first place. The team faced the same trainers each time, with the same computer choosing moves and switches.</p>
+<div class="party87" id="party87"></div>
+<div class="example87" id="outcome87" aria-live="polite"></div>
+<p id="advice87"></p>
+<details><summary>Try another trio or check the six orders</summary>
+<label for="sample87">Recorded example</label><select id="sample87"></select>
+<table><thead><tr><th>Lead</th><th>Second</th><th>Third</th><th>Wins</th></tr></thead><tbody id="six87"></tbody></table>
+<p id="items87" class="muted87"></p><p id="scores87" class="muted87"></p>
+<p class="muted87">We show the first three recorded trios and examples chosen for each outcome. The highlighted pick swaps into first place from the displayed starting order. The example uses the first of five versions of the learned rule.</p></details>
+</div>
+<div>
+<h2>What worked across all the teams?</h2>
+<p id="field87"></p>
+<p>One rule picks the highest Speed stat. The other picks the Pokémon whose species did best <b>as a lead</b> on earlier teams.</p>
+<table><thead><tr><th>First Pokémon</th><th>Mean wins<br>in a row</th><th>Gain over<br>random</th></tr></thead><tbody id="averages87"></tbody></table>
+<p class="delta87" id="conclusion87"></p>
+<p id="interval87" class="muted87"></p>
+</div>
+</div>
+<h2>How often would that advice backfire?</h2>
+<p>Start in a random order. Swap the recommended Pokémon with the lead. If it already leads, leave the team alone. Compare the two streaks on the same trainer list.</p>
+<div class="toggle87" role="group" aria-label="Which starting orders to count">
+<button id="every87" aria-pressed="true">All starts</button><button id="moved87" aria-pressed="false">Only actual swaps</button>
+</div>
+<p id="base87" class="muted87"></p>
+<div class="pair87" id="risks87" aria-live="polite"></div>
+<details><summary>How much can one bad pick cost?</summary>
+<p>Each row uses the starts selected above. A full round is seven wins. Falling seven wins short is different from missing the first round by a single win.</p>
+<table><thead><tr><th>Difference from starting order</th><th>Speed</th><th>Learned</th></tr></thead><tbody id="tails87"></tbody></table>
+<p class="muted87">For the last two rows we ask whether one order won at least seven battles and the other fell short. The denominator includes starts where neither order got close.</p>
+</details>
+<details><summary>How did we choose the lead and check the difference?</summary>
+<p>In each training trio we subtracted the average of all six streaks from the average of the two starting with a given Pokémon. We averaged that difference across appearances of its species. The highest score gets the lead. The rule knows the three names. It never sees the next trainer.</p>
+<p>Speed uses the level 50 stat after nature, inherited stats and training, before battle effects. We never changed a Pokémon’s Speed. Faster species can differ in many other ways.</p>
+<p id="methods87"></p>
+<p id="spread87"></p>
+<p>These simulated attempts stop at the first loss, draw or timeout, or after 70 wins. Your team heals after each victory. Each trio faced only one list. A different list, item or battle player could change the result.</p>
+<p class="muted87">Exploratory study P87 uses a fixed subset of the ongoing order experiment. Earlier plots already included these orders in their counts of swaps. The test below about picking a lead in advance used a different set of trios.</p>
+</details>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const el=id=>document.getElementById(id),node=(tag,value)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n};
+ const {advice:d}=JSON.parse(el('state').textContent);
+ const fmt=x=>x.toLocaleString('en-US'),signed=(x,k=3)=>(x>0?'+':'')+x.toFixed(k).replace('-','−');
+ const text=(id,v)=>el(id).textContent=v;
+ const row=(id,...cells)=>{const tr=node('tr');for(const v of cells)tr.append(node('td',v));el(id).append(tr)};
+ const interval=x=>x.interval.map(v=>signed(v)).join(' to ');
+ const rules=[['Fastest first',d.fastest],['Learned rule',d.learned]];
+ const select=el('sample87'),examples=[];
+ function add(label,r){if(r){select.add(new Option(label+' · '+r.members.map(m=>m.name).join(' / '),examples.length));examples.push(r)}}
+ for(const k of ['first0','first1','first2'])add('Trio '+(d.learned.examples[k].index+1),d.learned.examples[k]);
+ for(const [label,rule] of rules)for(const [kind,meaning] of [['longer','helped'],['shorter','hurt'],['equal','tied']])add(label+' '+meaning,rule.examples[kind]);
+ function renderExample(){
+  const r=examples[+select.value],order=d.orders[r.start],who=r.members,party=el('party87');
+  party.replaceChildren();el('six87').replaceChildren();
+  const orderNames=o=>o.map(i=>who[i].name);
+  function slotFor(i){
+   const next=order.slice(),slot=next.indexOf(i);[next[0],next[slot]]=[next[slot],next[0]];
+   return d.orders.findIndex(o=>o.every((v,k)=>next[k]===v));
+  }
+  function choose(i){
+   const slot=order.indexOf(i),wins=r.scores[slotFor(i)],gap=wins-r.scores[r.start];
+   [...party.children].forEach((btn,j)=>btn.setAttribute('aria-pressed',String(order[j]===i)));
+   const line=who[i].name+' first · '+wins+' '+(wins===1?'win':'wins');
+   el('outcome87').replaceChildren(node('strong',line),node('span',slot===0?'Starting order. Choose another lead to compare.':(gap===0?'Same score':Math.abs(gap)+(Math.abs(gap)===1?' win':' wins')+(gap>0?' more':' fewer'))+' than starting with '+who[order[0]].name+' ('+r.scores[r.start]+').'));
+  }
+  for(const i of order){
+   const btn=node('button'),m=who[i],img=node('img');img.src=d.portraits[m.name];img.alt='';
+   btn.append(img,node('span',m.name),node('small','Speed '+m.speed),node('b',r.scores[slotFor(i)]+' wins'));btn.onclick=()=>choose(i);party.append(btn);
+  }
+  choose(order[0]);
+  const fast=orderNames(r.fastest);
+  text('advice87','Fastest first picks '+fast.join(' or ')+'. A rule learned from how each species did as a lead on earlier teams picks '+orderNames(r.learned).join(' or ')+'.');
+  d.orders.forEach((o,j)=>row('six87',...orderNames(o),r.scores[j]));
+  text('scores87','Average advantage when leading earlier teams, in wins compared with each team’s six-order average. '+who.map((m,i)=>m.name+' '+signed(r.advantages[i])).join(' · ')+'.');
+  text('items87',who.map(m=>m.name+' holds '+m.item).join('. ')+'.');
+ }
+ select.value='1';select.onchange=renderExample;renderExample();
+ text('field87',fmt(d.trios)+' trios faced '+fmt(d.lists)+' trainer lists. Each trio tried all six orders on one list. Random order averages those six scores. Every trio counts equally.');
+ row('averages87','Random order',d.random.toFixed(3),'Reference');
+ for(const [label,r] of rules)row('averages87',label,(d.random+r.gain).toFixed(3),signed(r.gain));
+ const c=d.primary;
+ text('conclusion87','Across 100 attempts, the learned rule averaged '+Math.abs(100*c.mean).toFixed(1)+' '+(c.mean<0?'fewer':'more')+' wins than fastest first.');
+ text('interval87','The 95% interval for learned minus fastest was '+c.interval.map(x=>signed(100*x,1)).join(' to ')+' wins per 100 attempts. We set a target of 10 extra wins with the interval above zero. '+(c.mean>=.1&&c.interval[0]>0?'The result met that target.':'The result fell short.'));
+ function risks(only){
+  el('every87').setAttribute('aria-pressed',String(!only));el('moved87').setAttribute('aria-pressed',String(only));
+  text('base87',only?'Exclude the two orders per trio that already put the chosen Pokémon first. Count only the four that require a swap.':'Count every starting order equally. One third already have the recommended lead. The score stays the same in those cases.');
+  el('risks87').replaceChildren();el('tails87').replaceChildren();
+  const percent=(n,r)=>(100*n/(r.units-(only?r.no_swap:0))).toFixed(1)+'%';
+  for(const [label,r] of rules){
+   const box=node('div'),bar=node('div'),key=node('div');bar.className='share87';key.className='bars87';box.className='row87';
+   for(const [word,n,color] of [['Shorter',r.shorter,'#ffac85'],['Same',r.equal-(only?r.no_swap:0),'#bdd2e5'],['Longer',r.longer,'#91e8c4']]){
+    const piece=node('i'),caption=node('span'),amount=percent(n,r);piece.style.flex=String(n);piece.style.background=color;caption.style.color=color;
+    caption.append(node('b',amount),word);key.append(caption);bar.append(piece);
+   }
+   const total=r.units-(only?r.no_swap:0),per100=x=>(100*x/total).toFixed(1);
+   box.append(node('strong',label),bar,key,node('p','Per 100 '+(only?'swaps':'starts')+', longer streaks added '+per100(r.gained)+' wins and shorter ones cost '+per100(r.lost)+'. Net '+signed(100*(r.gained-r.lost)/total,1)+' wins.'));
+   el('risks87').append(box);
+  }
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  for(const [label,count] of [['Lost 7+ wins',r=>sum(r.hist.slice(0,64))],['Lost 1–6',r=>sum(r.hist.slice(64,70))],['Same score',r=>r.equal-(only?r.no_swap:0)],['Gained 1–6',r=>sum(r.hist.slice(71,77))],['Gained 7+ wins',r=>sum(r.hist.slice(77))],['Now cleared round 1',r=>r.clear],['Now missed round 1',r=>r.miss]])row('tails87',label,...rules.map(([,r])=>percent(count(r),r)));
+ }
+ el('every87').onclick=()=>risks(false);el('moved87').onclick=()=>risks(true);risks(false);
+ text('methods87','We counted all '+fmt(6*d.trios)+' starting orders. Tied recommendations split the weight equally. Each of '+d.fits+' versions of the learned rule trained on eight separate lists. All five faced the same '+d.lists+' test lists. To form the interval we drew whole lists and versions with replacement 10,000 times. We kept each trio’s six scores together.');
+ text('spread87','Learned minus fastest, in extra wins per 100 attempts, ranged from '+signed(100*Math.min(...c.by_fit),1)+' to '+signed(100*Math.max(...c.by_fit),1)+' across the five versions. In four consecutive groups of 20 test lists the differences were '+c.slices.map(v=>signed(100*v,1)).join(', ')+'.');
+});
+</script>
