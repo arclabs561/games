@@ -35,14 +35,15 @@
 @media(min-width:810px){#leadAdvice .pair87{grid-template-columns:1fr 1fr;gap:32px}}
 </style>
 <section id="leadAdvice">
-<p class="intro87">Your lead starts each battle. We kept the same three level 50 Pokémon and counted how many trainers they beat in a row before losing, up to 70.</p>
+<p class="intro87">Your lead starts each battle. Fastest first helped a little on average in this simulation, but it could also shorten a streak. We kept the same three level 50 Pokémon and counted consecutive wins, stopping at the first loss, draw or timeout, or at 70 wins.</p>
 <div class="pair87">
 <div>
 <h2>Pick a lead</h2>
-<p class="muted87">Tap a Pokémon to swap it into first place. The team faced the same trainers each time, with the same computer choosing moves and switches.</p>
+<p class="muted87">Tap a Pokémon to swap it into first place and compare the recorded streaks. Higher Speed means acting earlier when move priority and battle effects are equal. It does not guarantee the best opening matchup. The trainers and computer player stay the same.</p>
 <div class="party87" id="party87"></div>
 <div class="example87" id="outcome87" aria-live="polite"></div>
 <p id="advice87"></p>
+<p class="muted87">This example shows what happened on one trainer list. The results below ask whether either rule helps across many trios.</p>
 <details><summary>Try another trio or check the six orders</summary>
 <label for="sample87">Recorded example</label><select id="sample87"></select>
 <table><thead><tr><th>Lead</th><th>Second</th><th>Third</th><th>Wins</th></tr></thead><tbody id="six87"></tbody></table>
@@ -52,8 +53,8 @@
 <div>
 <h2>What worked across all the teams?</h2>
 <p id="field87"></p>
-<p>One rule picks the highest Speed stat. The other picks the Pokémon whose species did best <b>as a lead</b> on earlier teams.</p>
-<table><thead><tr><th>First Pokémon</th><th>Mean wins<br>in a row</th><th>Gain over<br>random</th></tr></thead><tbody id="averages87"></tbody></table>
+<p>One rule picks the highest Speed stat. The other picks the Pokémon whose species did best <b>as a lead</b>, relative to its own teammates, on earlier teams. The last column compares each rule with random order.</p>
+<table><thead><tr><th>Lead rule</th><th>Mean wins<br>per attempt</th><th>Extra wins<br>per attempt</th></tr></thead><tbody id="averages87"></tbody></table>
 <p class="delta87" id="conclusion87"></p>
 <p id="interval87" class="muted87"></p>
 </div>
@@ -64,18 +65,19 @@
 <button id="every87" aria-pressed="true">All starts</button><button id="moved87" aria-pressed="false">Only actual swaps</button>
 </div>
 <p id="base87" class="muted87"></p>
+<p class="muted87">Each bar totals 100% of the selected starts. Longer and shorter describe any change in wins, not necessarily clearing or missing a seven-win round.</p>
 <div class="pair87" id="risks87" aria-live="polite"></div>
 <details><summary>How much can one bad pick cost?</summary>
-<p>Each row uses the starts selected above. A full round is seven wins. Falling seven wins short is different from missing the first round by a single win.</p>
+<p>Each row uses the starts selected above. A full round is seven wins. Losing seven wins from a streak is different from missing the first round by a single win. The first five rows divide all selected starts. The last two describe crossings of the seven-win target and overlap those rows.</p>
 <table><thead><tr><th>Difference from starting order</th><th>Speed</th><th>Learned</th></tr></thead><tbody id="tails87"></tbody></table>
 <p class="muted87">For the last two rows we ask whether one order won at least seven battles and the other fell short. The denominator includes starts where neither order got close.</p>
 </details>
 <details><summary>How did we choose the lead and check the difference?</summary>
 <p>In each training trio we subtracted the average of all six streaks from the average of the two starting with a given Pokémon. We averaged that difference across appearances of its species. The highest score gets the lead. The rule knows the three names. It never sees the next trainer.</p>
-<p>Speed uses the level 50 stat after nature, inherited stats and training, before battle effects. We never changed a Pokémon’s Speed. Faster species can differ in many other ways.</p>
+<p>Speed uses the level 50 stat after nature, inherited stats and training, before battle effects. We never changed a Pokémon’s Speed. Faster species can differ in many other ways. This comparison cannot tell you whether spending more training points on Speed would help.</p>
 <p id="methods87"></p>
 <p id="spread87"></p>
-<p>These simulated attempts stop at the first loss, draw or timeout, or after 70 wins. Your team heals after each victory. Each trio faced only one list. A different list, item or battle player could change the result.</p>
+<p>These simulated attempts stop at the first loss, draw or timeout, or after 70 wins. Your team heals after each victory. Each trio faced only one list. The fixed builds came from a 209-species catalog. A different list, item or battle player could change the result. These averages do not predict the benefit for your particular team.</p>
 <p class="muted87">Exploratory study P87 uses a fixed subset of the ongoing order experiment. Earlier plots already included these orders in their counts of swaps. The test below about picking a lead in advance used a different set of trios.</p>
 </details>
 </section>
@@ -122,11 +124,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  row('averages87','Random order',d.random.toFixed(3),'Reference');
  for(const [label,r] of rules)row('averages87',label,(d.random+r.gain).toFixed(3),signed(r.gain));
  const c=d.primary;
- text('conclusion87','Across 100 attempts, the learned rule averaged '+Math.abs(100*c.mean).toFixed(1)+' '+(c.mean<0?'fewer':'more')+' wins than fastest first.');
- text('interval87','The 95% interval for learned minus fastest was '+c.interval.map(x=>signed(100*x,1)).join(' to ')+' wins per 100 attempts. We set a target of 10 extra wins with the interval above zero. '+(c.mean>=.1&&c.interval[0]>0?'The result met that target.':'The result fell short.'));
+ text('conclusion87','Across 100 attempts, the learned rule averaged '+Math.abs(100*c.mean).toFixed(1)+' '+(c.mean<0?'fewer':'more')+' wins in total than fastest first, not that many extra wins on each attempt.');
+ text('interval87','The 95% interval for learned minus fastest was '+c.interval.map(x=>signed(100*x,1)).join(' to ')+' wins per 100 attempts. We set a target of 10 extra wins with the interval above zero. '+(c.mean>=.1&&c.interval[0]>0?'The result met that target.':'The result fell short. That does not show the rules are equivalent.'));
  function risks(only){
   el('every87').setAttribute('aria-pressed',String(!only));el('moved87').setAttribute('aria-pressed',String(only));
-  text('base87',only?'Exclude the two orders per trio that already put the chosen Pokémon first. Count only the four that require a swap.':'Count every starting order equally. One third already have the recommended lead. The score stays the same in those cases.');
+  text('base87',only?'Exclude the two orders per trio that already put the chosen Pokémon first. Count only the four that require a swap. The two rules may choose different leads, so their bars can describe different starting orders.':'Count every starting order equally. One third already have the recommended lead. The score stays the same in those cases.');
   el('risks87').replaceChildren();el('tails87').replaceChildren();
   const percent=(n,r)=>(100*n/(r.units-(only?r.no_swap:0))).toFixed(1)+'%';
   for(const [label,r] of rules){
@@ -143,7 +145,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(const [label,count] of [['Lost 7+ wins',r=>sum(r.hist.slice(0,64))],['Lost 1–6',r=>sum(r.hist.slice(64,70))],['Same score',r=>r.equal-(only?r.no_swap:0)],['Gained 1–6',r=>sum(r.hist.slice(71,77))],['Gained 7+ wins',r=>sum(r.hist.slice(77))],['Now cleared round 1',r=>r.clear],['Now missed round 1',r=>r.miss]])row('tails87',label,...rules.map(([,r])=>percent(count(r),r)));
  }
  el('every87').onclick=()=>risks(false);el('moved87').onclick=()=>risks(true);risks(false);
- text('methods87','We counted all '+fmt(6*d.trios)+' starting orders. Tied recommendations split the weight equally. Each of '+d.fits+' versions of the learned rule trained on eight separate lists. All five faced the same '+d.lists+' test lists. To form the interval we drew whole lists and versions with replacement 10,000 times. We kept each trio’s six scores together.');
+ text('methods87','We counted all '+fmt(6*d.trios)+' starting orders. Tied recommendations split the weight equally. Each of '+d.fits+' versions of the learned rule trained on eight separate lists. All five faced the same '+d.lists+' test lists. To form the interval we drew whole lists and versions with replacement 10,000 times. We kept each trio’s six scores together. Repeated versions of a rule reuse the same battles. They are not independent attempts. Five versions give limited evidence about retraining.');
  text('spread87','Learned minus fastest, in extra wins per 100 attempts, ranged from '+signed(100*Math.min(...c.by_fit),1)+' to '+signed(100*Math.max(...c.by_fit),1)+' across the five versions. In four consecutive groups of 20 test lists the differences were '+c.slices.map(v=>signed(100*v,1)).join(', ')+'.');
 });
 </script>

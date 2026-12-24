@@ -6,6 +6,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from functools import cache as memoize
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -39,6 +40,7 @@ from pokemon import (
     scale_review,
     scale_tree,
     scale_variety,
+    selection_readings,
     singles_report,
     tower_probe_report,
     tower_report,
@@ -392,12 +394,27 @@ def publish(base, root, rebuild=False, limit=None):
     variety = scale_variety.summarize(*scale_variety.load(run, coverage), step, winners)
     variety["mating"] = scale_variety.sibling_audit(run, step)
     write(out / "variety.json", variety)
-    scale_review.build(base, root, step, page_name="plots.html" if final else "index.html")
+
+    # The radar file prepared during build supplies the exact stats for these entries.
+    @memoize
+    def selection():
+        return scale_choices.dataset(base, step)
+
+    def archive(rounds):
+        return selection_readings.series(out, rounds, winners, selection())
+
+    scale_review.build(
+        base,
+        root,
+        step,
+        page_name="plots.html" if final else "index.html",
+        archive=archive if final else None,
+    )
     with matplotlib.style.context("default"):
         scale_review.save(scale_variety.mating_plot(variety["mating"]), out / f"mating-{step}.png")
     with matplotlib.style.context("default"):
         scale_review.save(tower_probe_report.plot(load(RESULTS / "p14.json"), art), out / "p14.png")
-    data = scale_choices.dataset(base, step)
+    data = selection()
     with matplotlib.style.context("default"):
         scale_review.save(
             scale_variety.draw(variety, art, load(RESULTS / "width.json")["details"]),
