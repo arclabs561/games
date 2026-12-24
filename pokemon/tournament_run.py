@@ -27,6 +27,7 @@ PLAYERS = (
     "plan",
     "plan~20",
     "search",
+    "critic",
     "kakuna",
     "kakuna-top",
 )

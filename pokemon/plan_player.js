@@ -190,4 +190,4 @@ function choose(side) {
 }
 // Give a copied battle the same public memory, so it need not carry the whole log.
 function adopt(side, from) { memory.set(side, {...structuredClone(watch(from)), at: side.battle.log.length}); }
-module.exports = {adopt, choose, damage, job, threats, watch};
+module.exports = {adopt, choose, damage, guess, job, physical, threats, watch};

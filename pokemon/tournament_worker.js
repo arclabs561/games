@@ -7,6 +7,9 @@ const tables = process.argv[3] ? script.load(process.argv[3]) : null;
 const PLAYERS = {
   plan: () => require("./plan_player").choose,
   search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
+  // The same look-ahead, but a trained critic judges the position after a few turns.
+  critic: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 24,
+    depth: q.depth || 4, judge: require("./critic").judge(require(process.env.CRITIC || "./critic.json"))}),
   estimate: () => require("./generation_policy").choose,
   // Kakuna draws from its own probabilities, as its authors run it. "kakuna-top" takes the likeliest.
   kakuna: q => require("./outside_player").player({seed: q.aiSeed}),
@@ -101,7 +104,7 @@ function gen1Script(side, rng, entered) {
   const low = Math.min(...slots.map(x => x.score)), tied = slots.filter(x => x.score === low);
   return "move " + (tied[Math.floor(rng() * tied.length)].i + 1);
 }
-function play(q) {
+function play(q, look) {
   const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
     p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
   b.trainer = q.trainer;
@@ -119,6 +122,7 @@ function play(q) {
     let n = 0;
     while (!b.ended && b.turn <= q.turns) {
       if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
+      look?.(b);
       const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
       const picks = [waiting[0] ? mine(b.p1) : null, waiting[1] ? reply(b.p2) : null];
       for (let i = 0; i < 2; i++) {
@@ -148,6 +152,18 @@ function run(q) {
     if (r.capped || r.winner !== "p1") break;
   }
   return played;
+}
+// Positions from one battle between generated teams, for training the critic. Hand value is
+// what the look-ahead player uses at the end of an unfinished trial.
+function positions(q) {
+  const {features} = require("./critic"), {value} = require("./search_player"), seen = [], keep = stream(q.aiSeed ^ 0x1d872b41);
+  const team = q.team || generated({...q, seed: q.words.slice(0, 4), level: q.levels[0]});
+  const rival = generated({...q, seed: q.words.slice(4), level: q.levels[1]});
+  const r = play({...q, team, rival, choices: "entrant"}, b => {
+    if (b.requestState === "move") seen.push([keep(), b.turn, features(b, b.p1), features(b, b.p2), value(b, "p1")]);
+  });
+  const some = seen.sort((x, y) => x[0] - y[0]).slice(0, q.keep).map(x => x.slice(1));
+  return {won: r.capped || !r.winner ? 0.5 : r.winner === "p1" ? 1 : 0, turns: r.turns, some};
 }
 // The opening command alone, for checking what a player can see.
 function first(q) {
@@ -192,7 +208,7 @@ function told(q) {
       truth: b.p2.pokemon.map(p => ({name: p.name, item: id(p.set.item), ability: id(p.set.ability), moves: p.set.moves.map(id)}))};
   } finally { b.destroy(); }
 }
-const jobs = {told, facts, first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
+const jobs = {positions, told, facts, first, struggle, run, play, legal, generated, complete: q => q.team.map(m => complete(q.rules, m))};
 readline.createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;

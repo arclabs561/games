@@ -79,7 +79,8 @@ function value(b, name) {
   const part = side => side.pokemon.reduce((n, p) => n + (p.fainted ? 0 : 0.4 + 0.6 * p.hp / p.maxhp), 0) / side.pokemon.length;
   return Math.min(0.95, Math.max(0.05, 0.5 + 0.5 * (part(b.p1) - part(b.p2))));
 }
-function player(Battle, {pool, seed, samples}) {
+// `depth` is how many turns each trial plays; `judge` then gives this side's chance from there.
+function player(Battle, {pool, seed, samples, depth = 40, judge}) {
   let s = seed >>> 0;
   const rng = () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
   const appeared = new Set();
@@ -110,13 +111,13 @@ function player(Battle, {pool, seed, samples}) {
         // The opponent's request lists its real moves, so rebuild it from the guess.
         c.makeRequest(c.requestState);
         plan.adopt(c.p1, side);
-        const stop = b.turn + 40, foe = w.tough ? plan.choose : estimate;
+        const stop = b.turn + depth, foe = w.tough ? plan.choose : estimate;
         for (let n = 0; !c.ended && c.turn < stop && n < 200; n++) {
           const picks = [n ? plan.choose(c.p1) : choice, foe(c.p2)];
           for (let i = 0; i < 2; i++) if (picks[i] && c.sides[i].activeRequest && !c.sides[i].activeRequest.wait && !c.sides[i].choose(picks[i])) c.sides[i].choose("default");
           c.commitChoices();
         }
-        return value(c, side.name);
+        return judge && !c.ended ? judge(c, c.p1) : value(c, side.name);
       } finally { c.destroy(); }
     };
     const base = worlds.map(w => trial(usual, w));
@@ -133,4 +134,4 @@ function player(Battle, {pool, seed, samples}) {
     return best;
   };
 }
-module.exports = {player, commands};
+module.exports = {player, commands, value};
