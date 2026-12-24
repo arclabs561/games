@@ -149,7 +149,11 @@ def census_progress_bytes(store):
             return None
         if any(type(data[k]) is not int or not 0 <= data[k] < 2**40 for k in keys):
             return None
-        if data["stage"] not in (
+        limits = {1499784: (1819400, 127358000), 8998704: (10300000, 721000000)}
+        if data["field"] not in limits:
+            return None
+        attempts, battles = limits[data["field"]]
+        stages = {
             "preparing",
             "queued",
             "screen",
@@ -158,11 +162,14 @@ def census_progress_bytes(store):
             "complete",
             "failed",
             "stopped",
-        ):
+        }
+        if data["field"] == 8998704:
+            stages.add("orders")
+        if not isinstance(data["stage"], str) or data["stage"] not in stages:
             return None
-        if not data["screened"] <= data["field"] <= 1499784:
+        if not data["screened"] <= data["field"]:
             return None
-        if not data["done"] <= data["total"] <= 1819400 or data["games"] > 127358000:
+        if not data["done"] <= data["total"] <= attempts or data["games"] > battles:
             return None
         return json.dumps(data).encode()
     except (OSError, ValueError):

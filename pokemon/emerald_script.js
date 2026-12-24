@@ -190,8 +190,9 @@ class Thinker {
     return [list[0], list[1] ?? list[0]];
   }
   ability(name) {
-    const key = Object.entries(this.abilities()).find(([k]) => k === id(name));
-    return key ? key[1] : 0;
+    const numbers = this.abilities();
+    const key = id(name);
+    return Object.hasOwn(numbers, key) ? numbers[key] : 0;
   }
   abilities() {
     if (!this.t.abilityNumbers) {

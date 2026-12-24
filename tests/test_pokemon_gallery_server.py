@@ -172,3 +172,38 @@ def test_census_endpoint_reads_only_the_mirror_counter_file(tmp_path):
             assert json.loads(request.wfile.getvalue()) == expected
         else:
             assert request.wfile.getvalue() == b""
+
+
+def test_ordered_census_limits_and_stage_are_isolated(tmp_path):
+    from pokemon.gallery_server import census_progress_bytes
+
+    file = tmp_path / "census-progress.json"
+    expected = dict(
+        done=10300000,
+        total=10300000,
+        games=721000000,
+        updated=1,
+        screened=8998704,
+        field=8998704,
+        stage="orders",
+    )
+    file.write_text(json.dumps(expected))
+    assert json.loads(census_progress_bytes(tmp_path)) == expected
+    for change in (
+        {"total": 10300001},
+        {"done": 10300001},
+        {"games": 721000001},
+        {"screened": 8998705},
+        {"field": 8998703},
+        {"field": 0},
+        {"stage": []},
+        {"stage": "unknown"},
+    ):
+        file.write_text(json.dumps(dict(expected, **change)))
+        assert census_progress_bytes(tmp_path) is None
+    file.write_text(
+        json.dumps(
+            dict(done=0, total=0, games=0, updated=1, screened=0, field=1499784, stage="orders")
+        )
+    )
+    assert census_progress_bytes(tmp_path) is None
