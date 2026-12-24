@@ -96,13 +96,17 @@ def readings(out):
         searches = section["searches"]
         games = len(tower["panels"]["test"]) * len(searches)
         original = sum(r["test"]["founder_base"]["wins"] for r in searches)
+        new_player = sum(r["test"]["founder_chosen"]["wins"] for r in searches)
+        new_trio = sum(r["test"]["selected_base"]["wins"] for r in searches)
         selected = sum(r["test"]["selected_chosen"]["wins"] for r in searches)
         lo, hi = section["interval"]
         rows["H2"].append(
             [
-                f"Level {level} · initial {original}/{games} → selected {selected}/{games}",
-                f"Both roster and player changed · {len(searches)} searches",
-                f"95% interval for combined gain {100 * lo:+.1f} to {100 * hi:+.1f} percentage points",
+                f"Level {level} · wins out of {games} battles across {len(searches)} runs",
+                f"Starting trio · original player {original} → selected player {new_player} ({new_player - original:+d})",
+                f"Selected trio · original player {new_trio} → selected player {selected} ({selected - new_trio:+d})",
+                f"Choosing team and player together gave {selected - original:+d} wins over the starting pair. "
+                f"The 95% interval for that difference runs from {100 * lo:+.1f} to {100 * hi:+.1f} percentage points.",
             ]
         )
     dome = result("dome.json")
@@ -129,12 +133,14 @@ def readings(out):
     rows["H5"] = [
         [
             "Opening damage audit",
-            f"{audit['dominated']:,} of {audit['opening']:,} choices had a stronger predicted alternative.",
+            f"{audit['dominated']:,} of {audit['opening']:,} choices had another move predicted to deal more damage.",
         ],
         [
-            "Prediction error · lower is better",
-            f"Constant mean {scout['errors']['mean']['mae']:.2f} · Ridge {scout['errors']['ridge']['mae']:.2f} wins out of {len(dome['train'])}",
-            f"{scout['rows']} entries in {scout['groups']} species-trio groups · {len(scout['fold_indices'])} held-out folds",
+            "How far off was the prediction, on average?",
+            f"Guessing the same average for every team missed by {scout['errors']['mean']['mae']:.2f} wins out of {len(dome['train'])}. "
+            f"A model fitted to team features (Ridge) missed by {scout['errors']['ridge']['mae']:.2f}.",
+            f"We divided {scout['rows']} entries into {len(scout['fold_indices'])} groups and predicted each group from the others. "
+            f"All orders of each of the {scout['groups']} species trios stayed together.",
         ],
     ]
     for key, name in [("H6", "duel.json"), ("H7", "singles.json")]:

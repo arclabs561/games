@@ -128,14 +128,14 @@
   "H1": {
     "axes": "Horizontal position counts candidate teams evaluated per search. Width is how many candidates are considered per round. Left: mean practice wins out of 14 battles. Right: mean fresh wins out of 56 battles per selected team.",
     "marks": "Green, blue, orange and purple identify widths 16, 64, 256 and 1,024. Gray is random search. The bottom table gives means, seed ranges and perfect seven-game blocks.",
-    "sample": "Five paired search seeds per method in Study 6, up to 2,048 evaluations each. Fresh scores use 56 common encounters.",
-    "method": "At the final budget, wider searches beat width 16 on this fresh panel. Width 1,024 and random selected identical teams. Practice scores near 14 conceal those fresh differences. Teams are frozen at fixed budgets. The final width-1,024 minus width-16 interval redraws paired runs and common seven-game blocks 10,000 times."
+    "sample": "We ran each method five times and allowed 2,048 candidate evaluations per run. Each winner played the same 56 test battles, giving 280 results per method.",
+    "method": "At each point we stopped to test the current winner without using those results to choose the next team. To estimate uncertainty for 1,024 versus 16 candidates per round, we resampled the five runs and the shared groups of seven test battles 10,000 times, keeping the two methods paired."
   },
   "H2": {
     "axes": "Rows cross initial versus selected rosters with initial versus selected players. Horizontal extent measures wins out of 56 fresh battles. Columns compare level 50 and level 60 formats.",
     "marks": "Dark dots are individual search seeds. Bars show their means. Colors distinguish the four roster/player conditions.",
     "sample": "Five paired search seeds per level, evaluated on the same 56 fresh games within that level.",
-    "method": "Compare the two player settings on the same frozen roster to assess a deployment change. Compare rosters under the same player to assess the selected team. The printed intervals concern changing both together, not either change alone. Perfect sets count seven wins in fixed seven-game blocks, not Tower challenge clears."
+    "method": "Compare the first number on each line to see what the selected trio gained or lost with the original player. Compare the second numbers for the selected player. A perfect set means winning all seven games in a predefined group. A streak spanning two groups may never appear as a perfect set."
   },
   "H3": {
     "axes": "Top: team-building round versus practice wins out of 48 battles. Lower left: swaps sorted by change in practice wins out of 48. Lower right: fresh wins out of 96 battles per finalist.",
@@ -152,7 +152,7 @@
   "H5": {
     "axes": "Upper rows compare recorded opening attacks with stronger predicted alternatives in HP damage. Lower horizontal bars measure held-out mean absolute prediction error in wins out of 24.",
     "marks": "Blue text gives the chosen attack. Green text gives an alternative with higher predicted damage. Lower bars compare a constant prediction with Extra Trees and Ridge prediction models. Shorter bars mean smaller errors.",
-    "sample": "Opening audit flags 379 of 5,568 choices. Regression uses 79 distinct ordered entries in 73 species-trio groups over five folds.",
+    "sample": "The opening check counts individual move choices. Each prediction covers a whole trio in a particular order. We average the size of the errors, counting a miss of two wins equally in either direction.",
     "method": "Use opening examples to audit move choices. Higher damage alone does not prove a better battle decision. Alternatives have at least equal priority and accuracy, with noncritical damage ranges. Prediction tests keep every order of a trio in the same test split. Extra Trees averages five runs. Lower prediction error does not prove better team selection."
   },
   "H6": {

@@ -47,4 +47,8 @@ def test_all_published_figures_have_reproducible_readings():
     assert "18,520 of 18,522" in readings["E3"][0][1]
     assert "100.0%" not in readings["E3"][0][1]
     assert all("280 fresh wins across 5 searches" in row[1] for row in readings["H6"][:3])
+    assert readings["H2"][0][1:3] == [
+        "Starting trio · original player 179 → selected player 171 (-8)",
+        "Selected trio · original player 185 → selected player 192 (+7)",
+    ]
     assert "96 paired comparisons" in readings["H4"][0][1]
