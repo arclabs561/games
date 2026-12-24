@@ -290,6 +290,7 @@ SECTIONS = {
     "hand_features": lambda data: hand_features(),
     "whole_deck": whole_deck,
     "printed_policy_change": lambda data: printed_match.policy_change(),
+    "printed_random_change": lambda data: printed_match.policy_change(policy="random"),
 }
 ORDER = list(SECTIONS)
 

@@ -25,6 +25,7 @@ def test_cheap_sections_are_current():
         "ten_free",
         "pairs",
         "printed_policy_change",
+        "printed_random_change",
         "alone",
         "twenty_four",
         "plus_minus",
