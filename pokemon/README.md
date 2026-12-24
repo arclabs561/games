@@ -294,6 +294,9 @@ on fresh schedules. The [predictors](results/p68.md) compressed the
 differences and overestimated scores. Open `dist/landscape.html`
 to see every sampled trio.
 
+On those 210 teams, raising every IV to 31 [added 2.65 wins](results/tower-review.md)
+per attempt. Looking up the opponent's possible sets showed no clear gain.
+
 ### Can a battle log tell us which player rule to change?
 
 Open `dist/evolution.html` for [program evolution](results/p61.md).
