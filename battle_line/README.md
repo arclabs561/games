@@ -18,6 +18,9 @@ by Reiner Knizia, © 2007 GMT Games. See pages 2–3 for formations and
 claims, and pages 3–4 for Tactics and the advanced rule. Clinton-Macomb
 Public Library hosts the scan. Redistribution terms are unknown.
 
+Can you [unlock eight flags with one card](docs/questions.md)?
+How much does [one more instruction](docs/short.md) buy a player?
+
 ## Run a TypeScript player
 
 Use Node 24 and Python 3.12 or later. Run these from the repository root.

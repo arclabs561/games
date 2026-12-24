@@ -7,6 +7,7 @@ import type { Plugin, PolicyName } from "./types.ts";
 const names: readonly PolicyName[] = [
   "random",
   "greedy",
+  "short",
   "tactical",
   "probabilistic",
   "search",

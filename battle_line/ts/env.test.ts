@@ -67,6 +67,7 @@ test("each built-in policy supplies a legal action", async () => {
     for (const name of [
       "random",
       "greedy",
+      "short",
       "tactical",
       "probabilistic",
       "search",
