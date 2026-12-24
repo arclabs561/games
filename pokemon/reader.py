@@ -14,8 +14,8 @@ SECTIONS = (
     (
         "Start with a battle",
         (
-            ("story", "Play through the 35th trainer"),
-            ("decisions", "Replay a move and its alternatives"),
+            ("story", "Why did Dragonite faint before it could attack?"),
+            ("decisions", "Replay a turn to see when Reflect helped"),
             ("moves", "Check which moves a Pokémon can learn"),
             ("radar", "Compare stats before and after training"),
         ),
@@ -23,38 +23,38 @@ SECTIONS = (
     (
         "Choose a team",
         (
-            ("plots", "Choose a lead and follow the live results"),
+            ("plots", "Should the fastest Pokémon go first? Compare all six orders"),
             ("guide", "Find a team by species and explore player questions"),
-            ("finalists", "Compare high, middle and low scores"),
-            ("p18", "See how far 17 teams got on the way to 70 wins"),
-            ("national", "Choose a third teammate at levels 60 and 100"),
-            ("challenge", "Try a different starting order"),
-            ("doubles", "Choose four Pokémon for doubles"),
+            ("finalists", "How far apart were the finalists after changing one move or item?"),
+            ("p18", "Did any level 100 trio reach 70 wins in a row?"),
+            ("national", "Which third Pokémon helped one fixed pair at levels 60 and 100?"),
+            ("challenge", "Compare two orders of the same level 100 team"),
+            ("doubles", "Compare two four-member doubles teams on new opponents"),
         ),
     ),
     (
-        "Change one thing",
+        "Test changes to a team",
         (
             ("wiggle", "Change a move or a nature"),
             ("builds", "Change moves, items and training together"),
             ("rings", "Try one change or several"),
-            ("landscape", "Replay teams against new opponents"),
+            ("landscape", "Did the top, middle and bottom teams stay apart on new opponents?"),
             ("picks", "Predict which of eight teams will last longest"),
-            ("scout", "See the opposing team before choosing"),
-            ("retest", "Retest a predicted advantage"),
+            ("scout", "What if you could see the opponent’s full team before picking yours?"),
+            ("retest", "When is a forecast too close to justify a switch?"),
         ),
     ),
     (
         "Build stronger teams",
         (
-            ("mating", "Combine two teams or copy one"),
-            ("selection", "Choose which teams to copy"),
-            ("validation", "Test extra rules for building teams"),
-            ("next", "Decide which trio to simulate next"),
+            ("mating", "Does combining two winning trios beat copying one?"),
+            ("selection", "Should the next team inherit from a specialist or an all-rounder?"),
+            ("validation", "Did the extra team-building rules help against archived winners?"),
+            ("next", "Predict a better trio, change a winner or start over?"),
             ("refinement", "Keep improving one team or start over"),
-            ("winners", "Trace the species that appeared together"),
-            ("choices", "Inspect one lineup slot at a time"),
-            ("neighbors", "Find tested substitutes for a teammate"),
+            ("winners", "Which three species kept winning practice together?"),
+            ("choices", "Fix the first Pokémon. Which teammates won beside it?"),
+            ("neighbors", "Which replacements faced the same opponents?"),
             ("coverage/variables", "Count the setups tried for each species"),
         ),
     ),
@@ -63,11 +63,11 @@ SECTIONS = (
         (
             ("optimizer", "Check whether a different player changes the ranking"),
             ("training", "Compare a trained player with hand-written rules"),
-            ("evolution", "Use battle logs to revise a player"),
-            ("layers", "Improve a team and its player together"),
+            ("evolution", "Did rules suggested by a language model beat random edits?"),
+            ("layers", "Did changing the team and player together help?"),
             ("challengers", "Challenge past winners with new opponents"),
-            ("learning", "Consider what a player should remember"),
-            ("audit", "Check what the evidence supports"),
+            ("learning", "What should the player remember between turns? A proposed test"),
+            ("audit", "How much weight should one dramatic replay carry?"),
         ),
     ),
 )
@@ -78,14 +78,14 @@ CHAPTERS = {
         "Compare the same teams under different players",
     ),
     "What did the move catalog leave out?": ("moves", "Check a move and its acquisition route"),
-    "The 35th trainer": ("story", "Follow both attempts, turn by turn"),
+    "The 35th trainer": ("story", "Replay the same trainer with a different lead"),
     "Can the best team lose every time?": (
         "decisions#cycle",
         "Inspect the three teams and the matchup matrix",
     ),
     "Should your fastest Pokémon go first?": (
         "plots#leadAdvice",
-        "Choose a lead and see when the advice backfires",
+        "Try each lead and see when the advice backfires",
     ),
     "What to take to a team builder": ("guide", "Look up the best tested lineup for a species"),
 }
@@ -147,15 +147,13 @@ def path(slug):
 def contents(available):
     parts = [
         '<h1>Battle studies</h1><p class="subtitle">Pokémon</p>',
-        "<p>Start with a single decision, then see how often it mattered across teams. Each study names the rules, opponents and player it used.</p>",
+        "<p>Choose a question. For a Tower streak, one loss ends the attempt. In an individual battle test, a loss costs only that game. A team can lead one ranking and lose the other.</p>",
     ]
-    number = 0
     for title, entries in SECTIONS:
         items = []
         for slug, label in entries:
             if slug in available:
-                number += 1
-                items.append(f"<li><span>{number:02}</span>{link(path(slug), label)}</li>")
+                items.append(f"<li>{link(path(slug), label)}</li>")
         if items:
             parts.append(f'<h2>{title}</h2><ol class="study-list">{"".join(items)}</ol>')
     return (
@@ -268,6 +266,10 @@ def paper_page(doc, inputs, available):
         '<p class="subtitle">Pokémon</p>', '<p class="subtitle">Pokémon</p>' + mark, 1
     )
     start = doc.index("</p>", doc.index("</details>") + len("</details>")) + 4
+    # Put the question before the example when the manuscript opens with definitions.
+    question = "Can a collection of attack types find every defender"
+    if doc.startswith("<p>" + question, start):
+        start = doc.index("</p>", start) + 4
     doc = doc[:start] + example(inputs) + doc[start:]
     if "validation" in available:
         doc = doc.replace("</body>", LEGACY + "</body>", 1)

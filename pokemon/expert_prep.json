@@ -4,7 +4,7 @@
     "questions": [
       {
         "q": "How good can a casually caught team become?",
-        "a": "The project has not measured a representative player's catches. We can improve a given specimen's training while preserving its inherited stats, but current teams are generated under assumptions about available moves and resources. A practical answer needs teams drawn from an explicit catching route, followed by training within a stated time budget.",
+        "a": "The project has not measured a representative player's catches. We can improve a given specimen's training while preserving its inherited stats, but current teams are generated under assumptions about available moves and resources. A species-legal roster does not establish the time or capture history needed to obtain it. A practical answer needs teams drawn from an explicit catching route, followed by training within a stated time budget.",
         "status": "open",
         "source": "pokemon/emerald_encounters.py",
         "link": "moves.html"
@@ -46,7 +46,7 @@
       },
       {
         "q": "How long would it take to assemble a team within 95% of the best achievable performance?",
-        "a": "Unknown. We have neither established the best attainable team nor measured the distribution of preparation times. We must first define performance, such as the chance of reaching 35 wins, then estimate catching, breeding and training effort for teams close to that target. A simulated winning roster alone cannot supply the time estimate.",
+        "a": "Unknown. We have neither established the best attainable team nor measured the distribution of preparation times. We must first define performance, such as the chance of reaching 35 wins, then define 95% relative to that performance measure and estimate catching, breeding and training effort for teams close to that target. A simulated winning roster alone cannot supply the time estimate.",
         "status": "open",
         "source": "pokemon/results/p80.md",
         "link": "plots.html"

@@ -19,39 +19,43 @@ input{background:var(--paper);border:1px solid var(--line);border-radius:4px;pad
 <header><nav><a href="plots.html">← Tower streaks</a><a href="#variety">Teams</a><a href="#planning">Players</a><a href="#matchups">Matchups</a><a href="#questions">Questions</a></nav></header>
 <main>
 <p class="eyebrow">EMERALD · LEVEL 50 SINGLES</p>
-<h1 id="variety">Why do the best teams look so alike?</h1>
+<h1 id="variety">Why do the highest-scoring finalists look so alike?</h1>
 <p class="callout" id="concentration"></p>
 <p id="field"></p>
-<p>A streak counts trainers beaten in a row, up to 70. The same computer chose moves and switches for every team. Each entry specifies the three species, their order, moves, stats and items. We rank entries by their average streak over all attempts, including zeros.</p>
-<table><thead><tr><th>Top by mean</th><th>Entries</th><th>Species</th><th>Most common pair</th></tr></thead><tbody id="bands"></tbody></table>
-<small>Each row includes the rows above it. We round the cutoff up and include all ties. The number in parentheses counts teams containing the pair. Count each species once per entry, regardless of position. Tied pairs share the same count.</small>
+<p>In this simulation, an attempt starts at battle one. A streak counts trainers beaten in a row, ending at a loss, draw or turn limit, and stopping at 70 wins. The same computer chose moves and switches for every team. Each entry specifies the three species, their order, moves, stats and items. We rank entries by their average streak over all attempts, including zeros.</p>
+<table><thead><tr><th>Top by mean</th><th>Teams</th><th>Distinct species</th><th>Most common pair</th></tr></thead><tbody id="bands"></tbody></table>
+<small>Teams here are recorded entries, including different setups of the same three species. The species column counts distinct names across that row. Each row includes the rows above it. We round the cutoff up and include all ties. The number in parentheses counts teams containing the pair. Count each species once per entry, regardless of position. Tied pairs share the same count.</small>
 <details><summary>Which teams qualified, and who reached 35 or 70 wins?</summary>
-<p>The first test gave each combination of three different species from a 209-species catalog one order, one setup and one attempt. Each group faced its own trainers. Eight teams per group advanced to a second test. A bad matchup could eliminate a strong team.</p>
+<p>The first test gave each combination of three different species from a 209-species catalog one order, one setup and one attempt. The trios were divided into screening groups. Each group faced its own trainers. Eight teams per group advanced to a second test. A bad matchup could eliminate a strong team.</p>
 <p>Each setup specifies moves, ability, item, nature, inherited stats (IVs) and training (EVs). A different starting order or setup could change a score. Frequent teammates may simply be strong on their own. Showing that they help each other requires controlled replacements.</p>
 <p id="goals"></p></details>
-<h3>Which team did best with my Pokémon?</h3>
+<p>Use these finalists as tested starting points. Their scores describe this computer player and trainer schedule. They do not predict your cartridge streak or prove that other species cannot succeed.</p>
+<h3>Which tested team did best with my species?</h3>
 <label for="species" id="offered"></label><select id="species"></select>
 <div id="answer" aria-live="polite"></div>
-<small>The first Pokémon starts each battle. A species missing from this list never reached this test. A high score here may reflect lucky battles or strong teammates.</small>
+<small>The first Pokémon starts each battle. A species missing from this list never reached this test. A high score here may reflect lucky battles or strong teammates. Matching the species alone does not reproduce the result: moves, stats, items and order also matter.</small>
+<p>The highest average did not pass P80’s advance rule for replacing the previous leader: its gain fell short of one extra win per attempt. <a href="plots.html">Compare the challenger and previous leader.</a></p>
 <h3>Can you pick five teams with no species in common?</h3>
 <p id="proof"></p><div id="group"></div>
 <details><summary>What if we banned the most common species?</summary><p id="excluded"></p><p>Removing entries tells us who is left on this list. To measure the cost of a ban we would have to build teams again under the new rules.</p></details>
 <section id="copying">
 <p class="eyebrow">SEPARATE TESTS · LEVEL 50 · 108 SPECIES</p>
 <h2>Should we copy a winning trio or its individual Pokémon?</h2>
-<p>One lucky run can make a trio look good. If one Pokémon helps many different teams, we can give it credit across all those attempts. We tried both ways of finding teams.</p>
+<p>One lucky run can make a trio look good. If one Pokémon helps many different teams, we can give it credit across all those attempts. One search scores a species across its appearances in different trios and reuses high-scoring members. The other selects high-scoring trios and combines their members to make new ones. Neither method breeds Pokémon at the Day Care.</p>
 <table><thead><tr><th>How the computer built new teams</th><th>Mean wins on new lists</th></tr></thead><tbody id="rules"></tbody></table>
 <p id="pairedRules"></p>
+<p>The useful lesson is to test a promising Pokémon with several partners before copying an entire winning lineup. These results concern how to find a strong shortlist, not how to play its battles.</p>
 <details><summary>What stayed the same across the two methods?</summary>
 <p>Each method had 600 attempts per run, 40 in each of 15 rounds. For each method we used species and lead scores to choose four teams it had tested. We played each of the four on the same 32 new trainer lists. We averaged all four streak lengths across lists and runs. We resampled runs and trainer lists for the interval.</p>
 <p>Moves and stats were fixed for each species. Held items went with the slot. These two methods shared the same final selection rule. Changing that rule could change the result.</p>
-<p id="shortlist"></p>
+<p id="shortlist"></p><p id="partnerControl"></p>
 <small>Sources · P90 and P93. The battle player stayed fixed in each test.</small></details>
 </section>
 <section id="planning"><h2>What if the computer planned its first turn?</h2>
-<p>Two fixed trios each played 64 trainer lists with each of three players. Starting at battle 15, two players tried out different first moves and switches. One sampled possible opponents. The other could see the opponent’s actual hidden team.</p>
+<p>Two fixed trios each played 64 trainer lists with each of three players. Starting at battle 15, two players tried out different first moves and switches. One sampled possible opponents. The other could see the opponent’s actual hidden team, information unavailable to a player on a cartridge. Each table row averages 128 attempts: two trios times 64 lists.</p>
 <table><thead><tr><th>First turn</th><th>Mean streak</th><th>Reached 35</th></tr></thead><tbody id="planners"></tbody></table>
 <p id="publicResult"></p>
+<p>Trying possible teams did not establish an overall improvement here. The hidden-team comparison helps diagnose the cost of uncertainty. It is not an available playing strategy.</p>
 <details><summary>Did seeing hidden Pokémon help?</summary>
 <p id="revealResult"></p><p id="lossResult"></p>
 <p>The earlier test deliberately sampled more battles the usual player struggled with, then weighted each by the inverse of its chance of being drawn. The player could try another move at later turns too. This cannot tell us how many losses a human could prevent.</p>
@@ -60,9 +64,9 @@ input{background:var(--paper);border:1px solid var(--line);border-radius:4px;pad
 <section id="matchups">
 <p class="eyebrow">SEPARATE TEST · LEVEL 100 · GENERATIONS I–IV</p>
 <h2>Can one rating per team explain the results?</h2>
-<p>Suppose A usually beats B, B beats C and C beats A. No single ranking can put each winner above its victim. We counted those loops. The last column measures how much error remains when we model each matchup by subtracting the two teams’ ratings. Lower is a closer fit.</p>
+<p>Suppose A usually beats B, B beats C and C beats A. No single ranking can put each winner above its victim. We counted those loops. The last column measures how much error remains when we model each matchup by subtracting the two teams’ ratings. Lower is a closer fit. This matters when choosing a team for a particular opponent: a higher overall rating need not win that matchup.</p>
 <p id="format"></p>
-<table><thead><tr><th>Game gen.</th><th>Loops</th><th>Also in both halves</th><th>Squared margin left unexplained</th></tr></thead><tbody id="loops"></tbody></table>
+<table><thead><tr><th>Game gen.</th><th>Loops</th><th>Loops in both halves</th><th>Squared margin left unexplained</th></tr></thead><tbody id="loops"></tbody></table>
 <p id="loopText"></p>
 <details><summary>How to read the last column</summary>
 <p>Give one point for a win and half for a draw or timeout. A 75% point share gives a margin of 0.25 above even. Estimate each team’s strength by its average margin against the field, including zero against itself. Predict each pair’s margin by subtracting their strengths.</p>
@@ -72,7 +76,7 @@ input{background:var(--paper);border:1px solid var(--line);border-radius:4px;pad
 <p><a href="decisions.html#cycle">Inspect a loop and the full tables →</a></p>
 </section>
 <section id="questions"><h2>What can a player conclude?</h2>
-<p>Measured answers apply to the named test. Partial answers cover only part of the question. Open questions explain what evidence would settle them.</p>
+<p>Measured answers apply to the named test. Partial answers cover only part of the question. Open questions explain what evidence would settle them. “Measured” does not mean universal advice: each answer names its tested teams and rules. Search for a topic to see whether the evidence supports a choice you can make.</p>
 <div class="filters"><div><label for="term">Find a topic or Pokémon</label><input type="search" id="term" placeholder="Speed, breeding, Latios…"></div>
 <div><label for="status">Evidence</label><select id="status"></select></div></div>
 <label for="topic">Jump to a topic</label><select id="topic"></select>
@@ -106,6 +110,7 @@ function best(){
    s.append(node('strong',name));party.append(s);
   }
   const d=node('details');d.append(node('summary','Moves, items and stats'));
+  d.append(node('small','IVs are inherited stat values. EVs are training points. HP is health, Atk and Def are Attack and Defense, SpA and SpD are Special Attack and Special Defense, and Spe is Speed. These are inputs to the stats, not the displayed stats themselves.'));
   for(const m of t.builds[i]){
    d.append(node('b',m.species+' · '+m.nature+' · '+m.ability+' · '+m.item),node('p',m.moves.join(' / ')));
    for(const [k,v] of [['IVs',m.ivs],['EVs',m.evs]])d.append(node('small',k+' · '+Object.entries(v).map(([k,n])=>k+' '+n).join(' · ')));
@@ -122,6 +127,7 @@ const c=copying.primary;
 for(const [k,title] of [['content','Copy high-scoring Pokémon'],['success','Combine winning teams']])row('rules',title,copying.rules[k].mean.toFixed(2));
 set('pairedRules','Copying individual Pokémon averaged '+c.mean.toFixed(2)+' more consecutive wins per attempt than combining winning teams (95% interval '+interval(c)+'). It finished ahead in '+c.seeds_ahead+' of '+copying.rules.content.seeds.length+' runs. This compares groups of four finalists, so it does not establish which method found the single best team.');
 set('shortlist','In a separate test, the 24 trios chosen by adding up member and lead scores averaged '+p90.means.model.toFixed(2)+' wins on 64 new lists. The 24 previous finalists averaged '+p90.means.finalists.toFixed(2)+'. The two lists shared '+p90.shared_trios+' species sets. '+p90.both_names.model+' of the teams chosen by score contained Latios and Metagross.');
+set('partnerControl','For comparison, 24 trios with Latios, Metagross and a random partner averaged '+p90.means.anchor.toFixed(2)+' wins. The score-chosen list gained '+p90.model_minus_anchor.mean.toFixed(2)+' wins over that control (95% interval '+interval(p90.model_minus_anchor)+'). Much of its advantage over the previous finalists came from choosing those two species.');
 for(const [k,label] of [['usual','Usual rules'],['public','Try possible teams'],['revealed','See hidden team']])row('planners',label,planning.means[k].toFixed(2),planning.silver[k]+' / 128');
 const pub=planning.public_minus_usual, reveal=planning.revealed_minus_public, loss=p91.decisions;
 set('publicResult','Planning against possible teams minus the usual rules averaged '+pub.mean.toFixed(2)+' wins per attempt. The 95% interval ('+interval(pub)+' wins) '+(pub.interval[0]<=0&&pub.interval[1]>=0?'includes zero. Either player could have the edge.':'excludes zero.')+' The differences by team were '+pub.by_team.map(x=>x.toFixed(2)).join(' and ')+'.');

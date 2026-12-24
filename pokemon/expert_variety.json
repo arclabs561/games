@@ -66,7 +66,7 @@
       },
       {
         "q": "Which Pokémon tolerate poor IVs especially well?",
-        "a": "We cannot rank species for IV tolerance yet. Our specimen changes can alter nature, ability and IVs together. At level 50, losing one IV can leave a displayed stat unchanged because the formula rounds down. A small Speed loss can also cross an opponent's Speed, while IV parity can change Hidden Power. A useful test holds everything else fixed and measures specific stat thresholds against actual opponents.",
+        "a": "We cannot rank species for IV tolerance yet. IVs are inherited inputs to a Pokémon’s stats. Our specimen changes can alter nature, ability and IVs together. At level 50, losing one IV can leave a displayed stat unchanged because the formula rounds down. A small Speed loss can also cross an opponent's Speed, while changing whether IVs are odd or even can change Hidden Power’s type. A useful test holds everything else fixed and measures specific stat thresholds against actual opponents.",
         "status": "open",
         "source": "pokemon/results/frontier-foundations.md"
       },
