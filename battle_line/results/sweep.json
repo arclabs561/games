@@ -1,0 +1,105 @@
+{
+  "greedy": {
+    "stats": {
+      "turns": 4733,
+      "baseline_current": 3242,
+      "remote_tests": 21755,
+      "first_tests": 21288,
+      "links": 116,
+      "linked_turns": 101,
+      "multi": 14,
+      "rescan_flags": 21755,
+      "multi_remote_cards": 0,
+      "skipped": 4128,
+      "local_tests": 17055,
+      "current": 712,
+      "remote": 4124,
+      "local": 1323
+    },
+    "examples": []
+  },
+  "tactical": {
+    "stats": {
+      "turns": 1317,
+      "baseline_current": 1832,
+      "remote_tests": 12751,
+      "first_tests": 11496,
+      "links": 224,
+      "linked_turns": 189,
+      "multi": 26,
+      "rescan_flags": 12751,
+      "multi_remote_cards": 6,
+      "skipped": 1007,
+      "local_tests": 4465,
+      "current": 643,
+      "remote": 4338,
+      "local": 177
+    },
+    "examples": [
+      {
+        "seed": 51016,
+        "seat": 1,
+        "turn": 48,
+        "links": [
+          [
+            "O8",
+            1
+          ],
+          [
+            "O3",
+            6
+          ]
+        ],
+        "first": [
+          "O3",
+          5
+        ],
+        "owners": [
+          0,
+          -1,
+          1,
+          0,
+          0,
+          -1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "seed": 51017,
+        "seat": 1,
+        "turn": 42,
+        "links": [
+          [
+            "G5",
+            0
+          ],
+          [
+            "G4",
+            0
+          ],
+          [
+            "R1",
+            3
+          ]
+        ],
+        "first": [
+          "R1",
+          6
+        ],
+        "owners": [
+          -1,
+          -1,
+          1,
+          -1,
+          1,
+          1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    ]
+  }
+}
