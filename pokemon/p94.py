@@ -212,5 +212,5 @@ if __name__ == "__main__":
         )
         print(game, flush=True)
     data["analysis"] = analyze(data)
-    (HERE / "results/p94.json").write_text(json.dumps(plain(data), indent=1) + "\n")
+    (HERE / "results/p94.json").write_text(json.dumps(plain(data)) + "\n")
     print(json.dumps(plain(data["analysis"]), indent=1))

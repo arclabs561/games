@@ -72,6 +72,10 @@ The lemmas are exact, but m, v and r must be measured. We have five players,
 three of them variations on two ideas. They are not a random sample of all
 players, and a much stronger one could rank teams differently.
 
+[P94](p94.md) measured them. In Emerald and Platinum every player preferred one
+hand-written team to the other. The team our search found led with the simplest
+player and lost that lead with the one that looks ahead.
+
 ## What can a player see and do?
 
 Every player may use any legal command, including switching. Whether it does is
