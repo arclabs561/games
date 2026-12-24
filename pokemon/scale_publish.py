@@ -441,7 +441,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
     scale_review.publish(
         out / "choices.html", template.replace("CHOICE_DATA", choices.replace("<", r"\u003c"))
     )
-    extras = list(supplements)
+    extras = []
     if final:
         report = tower_results.report(base, root)
         report["portraits"] = data["portraits"]
@@ -533,6 +533,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
                 )
                 extras.append(path)
     files = [
+        *supplements,
         *extras,
         *outputs.glob("*.png"),
         *(
@@ -581,6 +582,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
     ]
     if final:
         reader.finish(out, files, images)
+        figure_book.verify_links(out, files)
     receipt = dict(
         step=step,
         study_11_selection_only=not final,

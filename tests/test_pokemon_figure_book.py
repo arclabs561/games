@@ -27,6 +27,10 @@ def test_scales_cannot_hide_observations():
 
 def check_outputs(out, sheets):
     charts, files = figure_book.render(out, sheets)
+    figure_book.verify_links(out, files)
+    for absent in files:
+        with pytest.raises(ValueError, match="Missing figure download"):
+            figure_book.verify_links(out, [path for path in files if path != absent])
     assert len(charts) == len(sheets)
     for s in sheets:
         html = charts[s["id"]]["html"]

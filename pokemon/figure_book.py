@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 from dataclasses import asdict
 from html import escape
 from pathlib import Path
@@ -154,3 +155,11 @@ def portable(out):
         )
         + "</section>"
     )
+
+
+def verify_links(out, files):
+    """Every figure download must be present in the verified publication."""
+    links = re.findall(r'href="([^"]+)"', navigation())
+    for name in links:
+        if out / name not in files:
+            raise ValueError(f"Missing figure download {name}")
