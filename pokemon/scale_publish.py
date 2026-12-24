@@ -182,6 +182,7 @@ def portable_studies(root):
         "selection": dict(
             load(RESULTS / "p79.json"),
             frameworks=load(RESULTS / "p79-frameworks.json"),
+            power=load(RESULTS / "p79-power.json"),
             banner=picture(HERE / "tower-reference.png"),
         ),
         "mating": dict(

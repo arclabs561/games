@@ -42,6 +42,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 3px;b
 <p>The interval draws 28 run indices and 24 list indices independently with replacement, preserves both methods in each pair, and averages the resulting 28×24 differences. We take the 2.5th and 97.5th percentiles of 10,000 replicates using seed 79. A separate two-sided random-sign test flips the 28 run differences 100,000 times and uses a plus-one correction. That test conditions on the observed lists and assumes symmetry under the null.</p><p id="uncertainty"></p>
 <p>The case selector is inspired by automatic epsilon-lexicase selection. The live runner implements its own recorded filtering procedure. This experiment does not call an evolutionary framework to make its decisions.</p>
 </details>
+<section id="power"><h2>Could we spot one extra win?</h2>
+<p>If a method really added one win per attempt, how often would a new study detect a difference from zero? Each row projects a fresh experiment. A full bar means 100% detection probability.</p>
+<div id="powerRows"></div>
+<p id="powerNote"></p>
+<details><summary>How much should we trust these projections?</summary>
+<p>Each run starts with a new population. Each list is a new sequence of opponents shared by all finalists. Averaging over more lists helps measure a particular pair of teams. We need new populations to see how often a method finds stronger teams.</p>
+<p id="budget"></p>
+<p>We estimated noise after seeing these results. The projections assume independent new runs and lists, a normal approximation and one two-sided test at 5%. They cannot tell us the probability that a method works. The original rule also required the measured gain to exceed one. At a true gain of exactly one, only half the estimates clear that threshold under this model.</p>
+</details></section>
 <section id="contest"><h2>Follow an actual parent contest</h2>
 <p>Each contest starts with three teams. The mean selector averages their four streaks. The case selector shuffles those four lists, then filters teams by the first list, the next, and so on.</p>
 <label for="example">Recorded contest</label><select id="example"></select>
@@ -139,6 +148,11 @@ function showOrder(){
  $('steps').innerHTML=result.steps.map((s,k)=>'<div class="case-step"><b>Step '+(k+1)+' · list '+(s.j+1)+'</b><p>Start with '+s.before.map(bid).join(', ')+'. Median '+num(s.m)+', median deviation '+num(s.mad)+', keep scores ≥ '+num(s.threshold)+'.</p><p>Survive · '+s.kept.map(bid).join(', ')+'.</p></div>').join('');
 }
 $('order').onchange=showOrder;
+const plan=d.power,percent=x=>Math.round(100*x)+'%';
+$('powerRows').innerHTML=[...plan.panels,plan.nominal].map(x=>'<div style="margin:.6rem 0">'+x.runs+' runs × '+x.lists+' lists <b style="float:right">'+percent(x.one)+'</b><div style="background:var(--wash)"><div style="height:10px;background:var(--green);width:'+100*x.one+'%"></div></div></div>').join('');
+const pilot=plan.panels[0];
+$('powerNote').textContent='About '+percent(pilot.variance[0]/pilot.se**2)+' of the estimated variance comes from differences between runs. With the original sample size, a gain of about '+num(pilot.mde80)+' wins would give 80% power.';
+$('budget').textContent='With more noise, the '+plan.nominal.runs+' × '+plan.nominal.lists+' design falls to '+percent(plan.stressed_nominal.one)+' power. Taking each source of variance at its own 95th percentile across 5,000 resamples gives a planning target of '+plan.stress.runs+' runs × '+plan.stress.lists+' lists for 90% power. This is a stress test, not a guarantee.';
 const diag=summary.diagnostics,sens=summary.sensitivity,probe=d.frameworks;
 $('different').textContent='On the '+diag.cases.contests.toLocaleString()+' case-method contests, the highest average would have picked a different parent '+diag.cases.disagreements+' times. On the mean-method contests, filtering by the stored list order would have changed '+diag.mean.disagreements+' choices.';
 $('sensitive').textContent='Changing only list order could change the selected parent in '+((sens.order_winners[2]||0)+(sens.order_winners[3]||0)).toLocaleString()+' of 3,360 contests across both methods.';
