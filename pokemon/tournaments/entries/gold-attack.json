@@ -1,0 +1,277 @@
+{
+  "team": [
+    {
+      "species": "Snorlax",
+      "item": "Leftovers",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Double-Edge",
+        "Rest"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    },
+    {
+      "species": "Zapdos",
+      "item": "Magnet",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Thunder",
+        "Drill Peck",
+        "Rest",
+        "Thunder Wave"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    },
+    {
+      "species": "Starmie",
+      "item": "Miracle Berry",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Surf",
+        "Ice Beam",
+        "Psychic",
+        "Recover"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    }
+  ],
+  "league": [
+    {
+      "species": "Snorlax",
+      "item": "Leftovers",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Double-Edge",
+        "Rest"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    },
+    {
+      "species": "Zapdos",
+      "item": "Magnet",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Thunder",
+        "Drill Peck",
+        "Rest",
+        "Thunder Wave"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    },
+    {
+      "species": "Starmie",
+      "item": "Miracle Berry",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Surf",
+        "Ice Beam",
+        "Psychic",
+        "Recover"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    },
+    {
+      "species": "Machamp",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Cross Chop",
+        "Earthquake",
+        "Rock Slide",
+        "Hidden Power"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    },
+    {
+      "species": "Heracross",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Megahorn",
+        "Earthquake",
+        "Rest",
+        "Return"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    },
+    {
+      "species": "Raikou",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Thunder",
+        "Roar",
+        "Rest",
+        "Quick Attack"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 45,
+      "gender": ""
+    }
+  ],
+  "source": "Our sets, not a published team"
+}

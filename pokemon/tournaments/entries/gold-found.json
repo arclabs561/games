@@ -1,0 +1,107 @@
+{
+  "team": [
+    {
+      "name": "",
+      "species": "Lanturn",
+      "speciesId": "lanturn",
+      "level": 50,
+      "moves": [
+        "rest",
+        "surf",
+        "sleeptalk",
+        "thunder"
+      ],
+      "ability": "No Ability",
+      "evs": {
+        "hp": 255,
+        "atk": 255,
+        "def": 255,
+        "spa": 255,
+        "spd": 255,
+        "spe": 255
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "item": "Leftovers",
+      "role": "Generalist",
+      "shiny": false,
+      "gender": "M",
+      "nature": "Serious"
+    },
+    {
+      "name": "",
+      "species": "Kangaskhan",
+      "speciesId": "kangaskhan",
+      "level": 50,
+      "moves": [
+        "rest",
+        "earthquake",
+        "doubleedge",
+        "sleeptalk"
+      ],
+      "ability": "No Ability",
+      "evs": {
+        "hp": 255,
+        "atk": 255,
+        "def": 255,
+        "spa": 255,
+        "spd": 255,
+        "spe": 255
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "item": "Leftovers",
+      "role": "Bulky Attacker",
+      "shiny": false,
+      "gender": "F",
+      "nature": "Serious"
+    },
+    {
+      "name": "",
+      "species": "Lapras",
+      "speciesId": "lapras",
+      "level": 50,
+      "moves": [
+        "icebeam",
+        "surf",
+        "sleeptalk",
+        "rest"
+      ],
+      "ability": "No Ability",
+      "evs": {
+        "hp": 255,
+        "atk": 255,
+        "def": 255,
+        "spa": 255,
+        "spd": 255,
+        "spe": 255
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "item": "Leftovers",
+      "role": "Generalist",
+      "shiny": false,
+      "gender": "M",
+      "nature": "Serious"
+    }
+  ],
+  "source": "Found by tournament_teams.py from Pokémon Showdown's random-battle sets"
+}

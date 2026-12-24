@@ -1,0 +1,30 @@
+{
+  "name": "gold-native",
+  "game": "gold",
+  "format": "native",
+  "rules": {
+    "simulator": "gen2",
+    "style": "singles",
+    "level": 45,
+    "turns": 1000
+  },
+  "teams": {
+    "size": 6,
+    "access": "trades",
+    "repeats": "any",
+    "banned": []
+  },
+  "opponents": {
+    "parties": "league",
+    "choices": "estimate"
+  },
+  "schedule": {
+    "battles": 5,
+    "start": 0,
+    "rise": 0,
+    "between": "full-heal",
+    "stop": "first-non-win"
+  },
+  "information": "public",
+  "score": "wins-before-first-non-win"
+}

@@ -1,0 +1,277 @@
+{
+  "team": [
+    {
+      "species": "Tauros",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Hyper Beam",
+        "Blizzard"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    },
+    {
+      "species": "Starmie",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Surf",
+        "Thunderbolt",
+        "Blizzard",
+        "Recover"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    },
+    {
+      "species": "Snorlax",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Hyper Beam",
+        "Blizzard"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 50,
+      "gender": ""
+    }
+  ],
+  "league": [
+    {
+      "species": "Tauros",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Hyper Beam",
+        "Blizzard"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    },
+    {
+      "species": "Starmie",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Surf",
+        "Thunderbolt",
+        "Blizzard",
+        "Recover"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    },
+    {
+      "species": "Snorlax",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Body Slam",
+        "Earthquake",
+        "Hyper Beam",
+        "Blizzard"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    },
+    {
+      "species": "Alakazam",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Psychic",
+        "Recover",
+        "Seismic Toss",
+        "Thunder Wave"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    },
+    {
+      "species": "Zapdos",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Thunderbolt",
+        "Drill Peck",
+        "Thunder Wave",
+        "Agility"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    },
+    {
+      "species": "Rhydon",
+      "item": "",
+      "nature": "Serious",
+      "ability": "No Ability",
+      "moves": [
+        "Earthquake",
+        "Rock Slide",
+        "Body Slam",
+        "Substitute"
+      ],
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "def": 252,
+        "spa": 252,
+        "spd": 252,
+        "spe": 252
+      },
+      "ivs": {
+        "hp": 30,
+        "atk": 30,
+        "def": 30,
+        "spa": 30,
+        "spd": 30,
+        "spe": 30
+      },
+      "level": 55,
+      "gender": ""
+    }
+  ],
+  "source": "Our sets, not a published team"
+}

@@ -57,3 +57,64 @@ use constrained program evolution as a smaller, inspectable comparison. This
 recommendation would change if model-proposed rules repeatedly improved
 held-out performance at a competitive total compute cost. None of the three
 sources establishes that outcome for this project.
+
+## What newer work changes
+
+Read on 24 December 2026. None of these results was reproduced here.
+
+**Search did more than training in one doubles agent.**
+[Yu's PokaiTrainer](https://arxiv.org/abs/2608.29197) solves each turn as a
+matrix game, because both sides choose at once and a fixed reply can be
+exploited. Its trained policy, played without search, lost to a shallow search
+with a simple score. With search it beat that baseline. It won 89 of 150
+best-of-three sets on Showdown's ladder and settled near 1350 to 1400 Elo,
+which is not superhuman. It played with open team sheets, so opponents' moves
+and items were known. Ours are hidden.
+
+Our `search` player differs in two ways worth fixing. It assumes one reply rule
+per simulated battle, where a matrix over both sides' commands would weigh every
+reply. It also samples luck through Showdown. The paper's engine enumerates
+outcomes and runs one line of play 26 times faster than Showdown.
+
+**A ready opponent exists.** [Foul Play](https://github.com/pmariglia/foul-play)
+searches singles battles in every generation. Its author says Generations 1 and
+2 have been checked least.
+
+**Practicing with more teams trades peak play for breadth.** In
+[VGC-Bench](https://arxiv.org/abs/2506.10326v1), an agent trained on one team
+beat an agent trained on 30 in 92 of 100 games when both used that one team. On
+teams neither had practiced, the 30-team agent won 67 of 100. The 10-team agent
+did about as well there. A second agent trained to beat each of the four
+strongest reached about 100% wins, and three players beat one another in a
+circle, so one rating can hide a bad matchup. These are doubles results.
+
+**A fixed judge invites overfitting.**
+[ASRO](https://arxiv.org/abs/2601.22896) has a language model write both solvers
+and harder problems, each answering a mixture of the other's best so far. It beat
+the same program search with a fixed test set on packing and routing problems.
+It did not test games between players. The matching step here is to keep a pool
+of players and a pool of teams, find the mixture of players that hurts the
+current teams most, and search for a team against that mixture.
+
+**Language models as mutation operators.** A
+[survey by Wu et al.](https://arxiv.org/abs/2401.10034) finds evidence mainly on
+small problems, notes trouble with constraints and says it is unclear whether
+gains come from reasoning or chance. That supports the equal-budget comparison
+with random mutation above. We read its sections on search operators, algorithm
+generation and open problems, not all of its applications.
+
+**A theory of endless evolution.**
+[Eberbach](https://arxiv.org/abs/2411.15008) studies what evolving machines could
+compute given unlimited generations. Keeping the best candidate and being able to
+reach every candidate guarantees the optimum only in the limit. The paper says it
+is not a practical guide, and it gives no rate for a finite search or a noisy
+score like ours. We read through its section on convergence.
+
+## A published neural player
+
+[Metamon's Kakuna](https://github.com/UT-Austin-RPL/metamon) has 142.8 million
+stored numbers and plays Generations 1 to 4 and 9. Its authors estimate that it
+would beat a random Showdown ladder player 82% of the time in Generation 1, 70%
+in 2, 63% in 3 and 64% in 4. Those figures are for six Pokémon and the ladder's
+rules. Our climbs use three at level 50 with other sets, so its strength here is
+unknown until it plays.
