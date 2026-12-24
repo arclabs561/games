@@ -1,0 +1,163 @@
+{
+  "ivs": {
+    "shape": [
+      3,
+      210,
+      12
+    ],
+    "means": [
+      11.47,
+      11.61,
+      14.13
+    ],
+    "perfect_minus_archived": {
+      "mean": 2.65,
+      "interval": [
+        2.33,
+        2.99
+      ]
+    },
+    "redrawn_minus_archived": {
+      "mean": 0.13,
+      "interval": [
+        -0.14,
+        0.39
+      ]
+    }
+  },
+  "slaking": {
+    "schedules": 1024,
+    "means": [
+      42.22,
+      40.26
+    ],
+    "silver": [
+      0.714,
+      0.695
+    ],
+    "gold": [
+      0.012,
+      0.017
+    ],
+    "gap": {
+      "mean": 1.96,
+      "interval": [
+        0.93,
+        3.0
+      ]
+    }
+  },
+  "shared_members": {
+    "1": {
+      "raw": 0.34,
+      "shared": 0.53,
+      "gain_interval": [
+        0.07,
+        0.32
+      ]
+    },
+    "2": {
+      "raw": 0.46,
+      "shared": 0.63,
+      "gain_interval": [
+        0.07,
+        0.29
+      ],
+      "top20": {
+        "raw": 43.82,
+        "shared": 44.28,
+        "gap": {
+          "mean": 0.46,
+          "interval": [
+            -0.86,
+            1.76
+          ]
+        }
+      }
+    },
+    "4": {
+      "raw": 0.74,
+      "shared": 0.83,
+      "gain_interval": [
+        0.02,
+        0.17
+      ],
+      "top20": {
+        "raw": 43.52,
+        "shared": 44.85,
+        "gap": {
+          "mean": 1.32,
+          "interval": [
+            0.44,
+            2.19
+          ]
+        }
+      }
+    }
+  },
+  "set_lookup": {
+    "level50": {
+      "means": [
+        11.77,
+        11.98,
+        12.01
+      ],
+      "lookup_minus_base": {
+        "mean": 0.22,
+        "interval": [
+          -0.1,
+          0.54
+        ]
+      },
+      "exact_minus_lookup": {
+        "mean": 0.03,
+        "interval": [
+          -0.03,
+          0.12
+        ]
+      }
+    },
+    "P34": {
+      "means": [
+        40.09,
+        41.57,
+        41.63
+      ],
+      "lookup_minus_base": {
+        "mean": 1.48,
+        "interval": [
+          0.16,
+          2.79
+        ]
+      },
+      "exact_minus_lookup": {
+        "mean": 0.06,
+        "interval": [
+          -0.41,
+          0.55
+        ]
+      }
+    },
+    "Slaking": {
+      "means": [
+        43.51,
+        43.67,
+        43.65
+      ],
+      "lookup_minus_base": {
+        "mean": 0.16,
+        "interval": [
+          -1.12,
+          1.45
+        ]
+      },
+      "exact_minus_lookup": {
+        "mean": -0.02,
+        "interval": [
+          -0.27,
+          0.23
+        ]
+      }
+    }
+  }
+}
