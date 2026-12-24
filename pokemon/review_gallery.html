@@ -23,26 +23,28 @@ article h3,article p,article dl.guide{margin:0}article .badge{display:none}artic
 article{display:block}article>details{margin:8px 0}article>details>summary{padding:10px 0}article>.evidence{margin:12px 0}.evidence>div{padding:9px 0;border-bottom:1px solid #466486}.evidence strong{display:block;color:#9af3c6}.figure div:not(.zoom){max-height:none}article .limit{font-size:14px;margin-top:10px}
 .questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.questions a{display:block;min-width:0;padding:18px;white-space:normal}.questions strong{display:block;font:700 19px/1.35 system-ui}.questions span{display:block;margin-top:8px;color:#c4d7e6;font:16px/1.45 system-ui}.archive-group{border-top:1px solid #567799;padding:16px 0}.archive-group>summary{font-size:18px;color:#87ebbe;padding:8px 0}.archive-group .grid{margin-top:16px}@media(max-width:600px){.questions{grid-template-columns:1fr}}
 </style></head><body>
-<header><div><small>EMERALD TOWER  /  SELECTION AND EARLIER STUDIES</small><h1>Build a better Tower team</h1><div id="stamp"></div></div></header>
+<header><div><small>EMERALD TOWER / TEAMS, BATTLES AND EARLIER EXPERIMENTS</small><h1>Build a better Tower team</h1></div></header>
 <main>
-<p>Choose a question to inspect the teams, the battles and the evidence. Each study names its player, opponents and sample size.</p>
+<p>You can change the Pokémon you bring, the moves they know or the decisions you make in battle. Which changes actually help you win more often?</p>
 <nav class="questions" aria-label="Team questions">
-<a href="challengers.html"><strong>How long do champions stay strong?</strong><span>Test evolving opponents across 64 searches per generation.</span></a>
+<a href="selection.html"><strong>Would you pick Rhyhorn’s team or Gloom’s?</strong><span>See four practice streaks and decide which trio to copy for the next attempt.</span></a>
+<a href="mating.html"><strong>Should you combine two teams?</strong><span>Compare mixing two successful trios with making small changes to just one.</span></a>
+<a href="challengers.html"><strong>How long do champions stay strong?</strong><span>Keep testing earlier winners as the computer develops new opposing teams.</span></a>
 <a href="decisions.html"><strong>What if I had played a different move?</strong><span>Compare every legal opening and inspect later turns in 320 battles.</span></a>
-<a href="decisions.html#teams"><strong>Does evolution beat random sampling?</strong><span>Compare generations I–IV and open every finalist.</span></a>
-<a href="retest.html"><strong>Which choices held up?</strong><span>Test close calls and lead rankings against new trainers.</span></a>
+<a href="decisions.html#teams"><strong>Does copying winning teams help?</strong><span>Compare that approach with trying random teams in Pokémon Generations I–IV.</span></a>
+<a href="retest.html"><strong>Which choices held up?</strong><span>See whether a small predicted advantage held up against new trainers.</span></a>
 <a href="scout.html#stability"><strong>Was it just luck?</strong><span>Replay the same matchups and see when a different team wins.</span></a>
 <a href="scout.html"><strong>Is scouting worth it?</strong><span>See which matchups changed the pick and test a fixed lead in the Tower.</span></a>
 <a href="picks.html"><strong>Which trio would you pick?</strong><span>See when learning teammate combinations and opponent matchups changed the choice.</span></a>
-<a href="rings.html"><strong>One change or several?</strong><span>Try random mutations and find teams that look alike to the model.</span></a>
+<a href="rings.html"><strong>One change or several?</strong><span>See how much the streak changes after one edit or several.</span></a>
 <a href="next.html"><strong>Which team should we try next?</strong><span>Compare three ways of choosing teams with the same battle budget.</span></a>
-<a href="wiggle.html"><strong>How much does one nature change?</strong><span>Keep a trio fixed and inspect its sensitivity to small changes.</span></a>
-<a href="p18.html#how"><strong>Which Pokémon should go first?</strong><span>Follow an opening-slot change in one evolved team.</span></a>
+<a href="wiggle.html"><strong>How much does one nature change?</strong><span>Keep the three species and change one Pokémon’s nature or a single move.</span></a>
+<a href="p18.html#how"><strong>Which Pokémon should go first?</strong><span>Watch what changed when one team sent a different Pokémon out first.</span></a>
 <a href="training.html#tower"><strong>Does the learned player win more?</strong><span>Compare players controlling the same teams.</span></a>
-<a href="doubles.html"><strong>What changes with two Pokémon active?</strong><span>Inspect the first doubles optimization pilot.</span></a>
+<a href="doubles.html"><strong>What changes with two Pokémon active?</strong><span>See which four Pokémon the computer chose for doubles.</span></a>
 <a href="p18.html"><strong>Which other teams did well?</strong><span>Browse the full singles lineup and inspect each build.</span></a>
 </nav>
-<h2>Earlier plots and diagnostics</h2>
+<h2>Earlier experiments</h2>
 <details class="archive-group"><summary>Case studies with preselected Pokémon</summary>
 <p>These studies answer questions about particular teams. Their fixed species restrict the comparisons.</p>
 <p><a href="national.html">Who joins Dragonite and Tyranitar?</a> Study 16 keeps those two species and compares the third slot at levels 60 and 100.</p>
@@ -52,12 +54,12 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <nav><a id="results" href="index.html" hidden>← Final results</a>
 <label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
 <a href="#notes">Review notes</a></nav>
-<p>Study 11 compares two procedures for building teams. The simpler procedure selects successful teams, crosses their builds and mutates them. The extra-rules procedure also evolves mate preferences, reuses archived donors and retires candidates. Older figures call these Control or Baseline (C), and Enhanced or Evolution (E). A green mark alone cannot identify a method because some earlier figures use different colors.</p>
+<p>Study 11 compares two procedures for building teams. The simpler procedure keeps successful teams, combines their Pokémon and changes moves, items or training. The procedure with extra rules also changes which teams it combines, reuses earlier winners and removes older teams. Older figures call these Control or Baseline (C), and Enhanced or Evolution (E). A green mark alone cannot identify a method because some earlier figures use different colors.</p>
 <p>A search is one complete attempt to build stronger teams. A generation is one round of proposing and selecting candidates within that attempt. A seed fixes the random draws so we can repeat the attempt. A player is the separate program that chooses moves and switches during a battle. A lead Pokémon is the first party member. When a result says one method “leads,” it means its team won more games.</p>
 <p>For each plot, first identify the teams being compared and what changed. Selection scores come from battles used to choose the winner. A fresh test uses opponents or random draws reserved until after that choice. A team with a higher selection score can lose its advantage on the fresh test.</p>
-<details><summary>Last selection scores · one attempt only</summary><div id="summary"></div></details>
+<details><summary>Latest practice scores from Study 11</summary><p id="stamp"></p><div id="summary"></div></details>
 <details class="review"><summary>Earlier critiques and methods</summary><section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Review 03 · The winning player label is not a skill rating</b>
-<p>The search chooses whole teams with a script. Ridge predicts their joint score. The battle scripts never update their weights. In the first five seeds only 7 of 5,000 enhanced generation winners faced their first panel with all five scripts.</p>
+<p>The computer chooses a team together with a program that makes its battle decisions. A regression model called Ridge predicts how many games that combination will win. The battle program itself keeps the same rules during a battle. In the first five seeds only 7 of 5,000 enhanced generation winners faced their first panel with all five scripts.</p>
 <details><summary>Read the training and player audit</summary><p>At checkpoint 5,020 Shedinja had Speed 53. With the same IVs and Attack, it could reach 85. Its 121 target was impossible. Across both methods and five seeds, 2,196 of 6,812 selected Shedinja entries invested in Special Attack despite having four physical moves.</p>
 <p>Both players can choose the same action because the same routine decides Counter and Mirror Coat before dispatching to a player. In matched baseline Damage and Tactical games with Wobbuffet or Wynaut leading, zero of 67,170 opening commands differed. The comparison cannot tell us which script is a better counter specialist.</p></details></section>
 <section class="review" id="R2"><b>Review 02 · The diversity headline fails its own test</b>
@@ -73,9 +75,9 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <a href="pressure.json">Read the fixed audit data</a></details>
 <small>Study 11 figures in this library show selection only. The audit uses four completed seeds, except the three-seed swap analysis. Earlier studies label their fresh results.</small></section>
 <details class="review"><summary>How were the teams evaluated?</summary>
-<p>Each arm starts with the same 32 teams. Each generation adds 32 challengers. Both arms play the same first 15 opponents with matching side assignments and battle seeds. The best 32 get 31 more games, the best 16 get 62 more and the final eight get 125 more. A win earns one point. Ties and games unresolved at turn 100 earn zero. The initial shuffle settles equal totals.</p>
+<p>Both team-building methods start with the same 32 teams. Each generation adds 32 challengers. Both arms play the same first 15 opponents with matching side assignments and battle seeds. The best 32 get 31 more games, the best 16 get 62 more and the final eight get 125 more. A win earns one point. Ties and games unresolved at turn 100 earn zero. The initial shuffle settles equal totals.</p>
 <p>The top 32 after ranking supply the next parents. Enhanced evolution can retire up to four older survivors while protecting its winner. Only the final generation winner per arm and seed enters the separate 4,900-game evaluation. <span id="seedCount">We planned 20 search seeds.</span> Repeated appearances and overlapping windows are dependent.</p>
-<p>Both searches use Ridge to screen candidates. Baseline evolution also mutates and crosses parents. In the held-out archive 63 of 64 builds include Latios. The test measures transfer to earlier winners, with no claim about average cartridge trainers.</p></details>
+<p>Both methods use a prediction model called Ridge to choose which proposed teams to simulate. Baseline evolution also mutates and crosses parents. In the held-out archive 63 of 64 builds include Latios. The test measures transfer to earlier winners, with no claim about average cartridge trainers.</p></details>
 <details class="review"><summary>Compare earlier windows</summary><p>Each record preserves the last 100 paired generations or the start of a seed, whichever is shorter. Overlapping windows share data.</p><select id="window" aria-label="Earlier paired window"></select><a id="previous" target="_blank">Open comparison plot ↗</a></details>
 </details><div id="plots"></div>
 <section id="notes"><h2>Review together</h2><p>Use a plot ID and checkpoint in chat, for example “S2, show how many teams were tied.” Your browser saves drafts locally when storage is available. Copy the notes into chat to share them. Nothing is sent automatically.</p>
@@ -86,7 +88,7 @@ article{display:block}article>details{margin:8px 0}article>details>summary{paddi
 <script>
 const s=JSON.parse(document.getElementById('state').textContent);
 document.getElementById('results').hidden=!s.final;
-if(s.final)document.getElementById('seedCount').textContent='All 20 search seeds finished.';
+if(s.final)document.getElementById('seedCount').textContent='All 20 runs finished.';
 const groups=[
 ['training','00 / What was trained, and what was actually compared?',[
 ['M1','Did changing the lead’s moves help these two teams?','p14.png','Inspect','Fixed P14 pilot','Read each row as a complete team win rate on the same 1,400 fresh opponents. Only the lead moves change. Streak attempts use separate schedules.','Each lead has one fixed specimen. The approximate opponent script incorrectly penalizes stat-lowering moves even when they could work. This pilot cannot rank species or identify the effect of one move.'],
@@ -130,7 +132,7 @@ const groups=[
 ['H7','Did width help six-on-six?','history/singles.png','Relabel','Study 7','This compares search methods within six-on-six. The width contrast has a broad paired interval.','It cannot measure transfer between formats. The panels differ. A pictured Wurmple may have contributed nothing. Test its replacement directly.']
 ]]];
 const get=id=>document.getElementById(id), make=(tag,t)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e};
-get("stamp").textContent="Seed "+s.seed+" · generation "+s.generation+" · checkpoint "+s.step+" · "+s.time;
+get("stamp").textContent="Run "+s.seed+", round "+s.generation+" of team building. We saved these scores after "+s.step.toLocaleString()+" rounds in total. Updated "+s.time.slice(0,10)+".";
 s.arms.forEach((a,i)=>{const p=make('p');p.append(make('b',i?'Baseline  ':'Enhanced  '),a.team.join(' → ')+'   /   '+a.player+'   /   '+a.wins+' of 233');get("summary").append(p)});
 const audit=s.pressure, e=audit.overall.evolution,b=audit.overall.control,sw=audit.lead_contrasts_seeds_1_to_3;
 const fill=(id,v)=>get(id).textContent=v, ratio=(n,d)=>(100*n/d).toFixed(1)+'%', num=n=>n.toLocaleString('en-US');

@@ -6,8 +6,8 @@
 <header><nav><a href="retest.html">Fresh test</a><a href="#stability">Replay results</a><a href="picks.html">Earlier predictions</a><a href="p18.html">Singles</a><a href="#tower">Tower leads</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">LEVEL 100 SINGLES · STUDIES 38–39</div>
 <h1>Is scouting worth it?</h1>
-<p>You have four prepared teams of three Pokémon. A prediction model chooses which team to enter. First it knows only the Tower round. Then we reveal the opposing team’s complete builds and let it choose again. Does the extra information help?</p>
-<p class="note">This first test allows full scouting. In the real Tower you commit to your team in advance. <a href="#tower">Jump to the fixed-lead test.</a></p>
+<p>You have four prepared teams of three Pokémon. A program trained on earlier battle outcomes predicts how often each team would win, then picks the highest prediction. First it knows only the Tower round. Then we reveal the opposing Pokémon, moves, items and stats and let it choose again. Does the extra information help?</p>
+<p class="note">This first test allows full scouting. In the real Tower you commit to your team in advance. <a href="#tower">See the test where we choose the starting Pokémon before entering.</a></p>
 <p>For example, the model might choose a team for round four in general, then choose a different one after seeing the specific trainer. We simulate both choices separately against that trainer, starting from the same random seed. The computer player making attacks and switches is identical in both battles. This is what a paired comparison means here.</p><section><h2 id="headline"></h2>
 <p class="answer" id="gain"></p><p id="change"></p>
 <div id="bars"></div><p class="note">Each bar spans 0–100% of the same 8,192 battles. The player making moves never sees extra information.</p>
@@ -24,7 +24,7 @@
 <p>For each of the 8,192 decisions, we averaged the paired difference in wins over 16 trials. We resampled team groups and opponents within each round 10,000 times. The interval describes these frozen models and simulated opponents. It does not cover new model training.</p></details></section>
 <section id="margin"><h2>When is the choice close?</h2>
 <p>We measured the gap between the two highest predicted win chances after scouting. For example, 72% versus 71% is a one-point gap.</p>
-<div id="agreement"></div><p class="note">Full bar = all five models agreed with the final pick every time. The final pick uses average predicted chances. Agreement measures how sensitive a choice is to training, not whether it wins.</p>
+<div id="agreement"></div><p class="note">Full bar = all five separately trained prediction programs agreed with the final pick every time. The final pick uses average predicted chances. Agreement measures how sensitive a choice is to training, not whether it wins.</p>
 <h3>Should we ignore small advantages?</h3>
 <label>Only switch if the new pick beats the old pick’s forecast by<select id="cut"></select></label><p class="answer" id="rule"></p>
 <p class="note">Here we compare the proposed team with the original team, which may rank below second. Both forecasts use the opponent’s full lineup. These rules reuse the same matchups. A new test would be needed to recommend a cutoff.</p></section>
@@ -37,10 +37,10 @@
 <details><summary>How to read the predictions</summary><p>With only the round known, the model averages its win chances against 32 other trainers in that round. With scouting, it uses the actual opponent’s complete lineup. The highest chance determines the pick. The first Pokémon shown is the lead.</p></details>
 </section>
 <section id="tower"><h2>Can we pick a better lead before entering the Tower?</h2>
-<p>No preview here. For each of 64 fixed three-Pokémon builds, the model chose which member should start every battle using 24 practice schedules. A schedule is an ordered list of trainers and battle random seeds. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
+<p>Here the opponent stays hidden. For each of 64 teams with specified moves, items and stats, the model chose which member should start every battle using 24 practice schedules. A schedule is an ordered list of trainers and battle random seeds. We compared it with the original order on 32 new schedules per trio. All moves, items, stats and player decisions follow the same rules.</p>
 <p id="fixed" class="answer"></p><p id="silver"></p>
 <p class="note">One win means beating a whole trainer. Your team heals after each win. A loss, draw or turn limit ends the attempt. The simulation stops at 70 wins.</p>
-<label>Compare the three leads<select id="family"></select></label><div id="team"></div>
+<label>Choose a trio and compare its three possible starting Pokémon<select id="family"></select></label><div id="team"></div>
 <table id="orders"></table><p id="reason"></p>
 <h3>Would the same lead stay first?</h3><p id="stableCount"></p>
 <label>Find an example<select id="jumpLead"><option>Use the trio above</option><option>Closest race</option><option>Most consistent leader</option></select></label>
@@ -61,10 +61,10 @@ function builds(t){const box=el("details","");box.append(el("summary","See moves
 $("headline").textContent=p.interval[0]>0?"Scouting won more battles":p.interval[1]<0?"Scouting cost wins":"No clear gain from scouting";
 $("gain").textContent="Win rate changed by "+pp(p.difference)+" percentage points. The paired 95% interval runs from "+p.interval.map(pp).join(" to ")+" points.";
 $("change").textContent="Scouting changed "+fmt(p.changed)+" picks. It turned "+fmt(p.gained)+" losses into wins and "+fmt(p.lost)+" wins into losses. The other "+fmt(p.changed-p.gained-p.lost)+" changes left the outcome unchanged.";
-for(const [name,n] of [["Round known",p.before],["Full scouting",p.after]]){
+for(const [name,n] of [["Only round revealed",p.before],["Opponent fully revealed",p.after]]){
  const track=el("div",""),bar=el("div","");track.style.cssText="height:12px;background:#94a9a755;margin:5px 0 14px";bar.style.cssText="width:"+100*n/p.n+"%;height:100%;background:#169b7d";track.append(bar);$("bars").append(el("b",name+" · "+fmt(n)+" wins ("+pct(n/p.n)+")"),track)
 }
-row($("rounds"),["Round","Round known","Full scouting"],true);p.rounds.forEach((v,i)=>row($("rounds"),[i+4,...v]));
+row($("rounds"),["Round","Only round revealed","Opponent fully revealed"],true);p.rounds.forEach((v,i)=>row($("rounds"),[i+4,...v]));
 const q=d.leadOnly;
 $("only").textContent="With a fixed trio, previewing the opponent changed the lead "+fmt(q.changed)+" times. Win rate moved from "+pct(q.before/q.n)+" to "+pct(q.after/q.n)+" ("+pp(q.difference)+" percentage points).";
 const replay=d.replays,rp=replay.primary;
@@ -102,7 +102,7 @@ function example(){
  const c=cases[+$("example").value];if(!c)return;
  const {i,j,a,b}=c,rival=d.foes[j].rival;$("round").textContent="Round "+(4+(j>>5))+" opponent";$("rival").replaceChildren(roster(rival),builds(rival));$("choices").replaceChildren();
  const r=replay.cases[+$("example").value];
- $("rematch").textContent="On 16 fresh replays the original pick won "+r[7]+" times and the scouted pick won "+r[8]+" times. Only the scouted team won in "+r[6]+", only the original in "+r[4]+". "+r[2]+" of five models favored the scouted pick.";
+ $("rematch").textContent="On 16 fresh replays the original pick won "+r[7]+" times and the scouted pick won "+r[8]+" times. Only the scouted team won in "+r[6]+", only the original in "+r[4]+". "+r[2]+" of five separately trained prediction programs favored the scouted pick.";
  for(const k of [a,b,...[0,1,2,3].filter(k=>k!==a&&k!==b)]){
  const t=d.teams[4*i+k],title=k===a?"Round-only pick":k===b?"Scouted pick":"Other team";
  $("choices").append(el("h3",title+" · "+(d.wins[i][k][0][j]?"Won":"Lost")),roster(t),el("p","Round only "+pct(d.prior[i][k][0][j>>5])+" · Scouted "+pct(d.known[i][k][0][j])),builds(t))
@@ -118,7 +118,7 @@ function lead(){
  const i=+$("family").value,t=d.teams[i*4];$("team").replaceChildren(roster(t));$("orders").replaceChildren();row($("orders"),["Lead","Practice","Test"],true);
  t.forEach((m,k)=>row($("orders"),[m.species,d.forecast[i][k].toFixed(2),avg(d.lengths[i][k]).toFixed(2)]));
  $("ranks").replaceChildren(...t.map((m,k)=>bar(m.species,replay.leads[i].shares[k],avg(d.lengths[i][k]).toFixed(2)+" average wins")));
- $("reason").textContent="Original lead · "+t[0].species+". Model pick · "+t[d.lead[i]].species+"."
+ $("reason").textContent="Original starting Pokémon · "+t[0].species+". Predicted best start · "+t[d.lead[i]].species+"."
 }
 $("jumpLead").onchange=()=>{const k=$("jumpLead").selectedIndex;if(k){$("family").selectedIndex=strength.indexOf(k===1?Math.min(...strength):Math.max(...strength));lead()}};
 $("family").selectedIndex=strength.indexOf(Math.min(...strength));$("family").onchange=()=>{$("jumpLead").selectedIndex=0;lead()};lead();

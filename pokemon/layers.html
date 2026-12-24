@@ -24,10 +24,10 @@ th:first-child,td:first-child{text-align:left}
 <main>
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P74</p>
 <h1>What helps a trio win more battles?</h1>
-<p>A build is one Pokémon’s exact setup. Give it a different move or item and you have another build. We tried changing builds alone, then the Pokémon themselves, then the rules for picking moves.</p>
+<p>Suppose your team keeps losing. Should you change its moves and training, replace a Pokémon, or change how you play? We let the computer try all three approaches.<br><br>The first approach keeps the species fixed and changes their setups. The second can also replace species. The third can also change up to three instructions used by our battle program, such as trying Reflect on the opening turn. Each comparison starts with the same teams.</p>
 <div class="spread"><div>
 <h2>Wins before the first loss</h2>
-<p>32 starting trios, each tested on 12 fresh lists of opponents. Every win heals the party. A loss, draw or timeout ends the attempt at once.</p>
+<p>We repeated the comparison from 32 starting trios. Each approach chose a team, then that team made 12 attempts against new sequences of Tower trainers. Eight victories followed by a loss scores eight. Every victory heals the party. A loss, draw or timeout ends the attempt, and we stop at 70 wins.</p>
 <table id="means" aria-label="Average streak length"></table>
 <p id="gap"></p>
 <details class="math"><summary>Score, pairing and uncertainty</summary>
@@ -38,8 +38,8 @@ th:first-child,td:first-child{text-align:left}
 <p id="inference"></p><p>We also multiply each D(s) by independent random ±1 signs in 100,000 draws and compare absolute sums with the observed absolute sum. The plus-one corrected p-value assumes exchangeability under a symmetric null. The preregistered decision required Δ &gt; 0.5 wins, a positive lower confidence bound and p &lt; 0.05. Failure to pass does not establish equivalence.</p>
 </details>
 </div><div>
-<h2>Swap the players</h2>
-<p>Keep the winning builds from each method intact. Play both teams with the usual player, then with the rules chosen alongside the last team.</p>
+<h2>Does the new battle program help another team?</h2>
+<p>Take the team chosen when only Pokémon setups could change, and the team chosen when battle instructions could change too. Have each team try both battle programs against the same opponents. This helps us see whether an improvement came from the team, the program, or their combination.</p>
 <table id="swap"><thead><tr><th>Chosen team</th><th>Usual player</th><th>Adapted</th></tr></thead><tbody></tbody></table>
 <p id="rules"></p>
 <details class="math"><summary>What the player swap identifies</summary>
@@ -68,7 +68,7 @@ th:first-child,td:first-child{text-align:left}
 <p>Every method tries 36 team builds per starting trio. The first eight are identical across methods. Each of four updates keeps a winner and adds seven new builds. We count the winner once, even if it stays for several rounds. We ignore move order when counting builds. Different rule lists can still choose identical moves.</p>
 <p>Only the 108 species represented in our starting archive can enter by replacement. Each replacement keeps the outgoing item. This sample cannot estimate coverage of all legal Emerald builds.</p></details>
 </section>
-<section id="inspect"><h2>What changed on my team?</h2>
+<section id="inspect"><h2>Inspect a team and the changes that produced it</h2>
 <label for="seed">Starting trio</label><select id="seed"></select>
 <label for="arm">What can change?</label><select id="arm"><option value="2">Builds, species, order and player rules</option><option value="1">Builds, species and order</option><option value="0">Builds only</option></select>
 <label for="candidate">All 36 candidates · numbers are local to this run</label><select id="candidate"></select>

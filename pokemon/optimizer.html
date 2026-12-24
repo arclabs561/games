@@ -12,11 +12,11 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 <main>
 <small>LEVEL 100 · THREE PER SIDE</small>
 <h1>Does the best team depend on who plays it?</h1>
-<p>Keep the teams fixed to test the player. Keep the player fixed to test the teams. Then swap players to see which rankings survive.</p>
-<div class="jump"><a href="landscape.html">All team tiers</a><a href="evolution.html">Player evolution and Tower tests</a><a href="#learning">Neural player</a><a href="#player">Battle AI</a><a href="#replay">Rematches</a><a href="#practice">Practice</a><a href="#finalists">Trio gallery</a></div>
+<p>A team with a recovery move needs a player that knows when to heal. A player that always attacks may do better with a different team. Here we give the same Pokémon to different computer players, then check whether the best teams change. Each team includes its moves, items, stats and starting order.</p>
+<div class="jump"><a href="landscape.html">Strong and weak teams</a><a href="evolution.html">Player evolution and Tower tests</a><a href="#learning">Neural player</a><a href="#player">Battle AI</a><a href="#replay">Rematches</a><a href="#practice">Practice</a><a href="#finalists">Trio gallery</a></div>
 <section id="learning"><small>P58 · GENERATIONS I–IV · LEVEL 100</small>
-<h2>Can the neural player beat our script?</h2>
-<p>We trained one network across four generations and repeated the training five times. Each copy started from random weights. It learned from 4,096 battles, half against our original player and half against earlier copies of itself.</p>
+<h2>Can a player trained through battles beat our written rules?</h2>
+<p>Our original computer player follows rules we wrote for choosing moves. The new player learns numbers that score each available move or switch. We trained five copies, each starting with random numbers and playing 4,096 battles across Generations I–IV. Half of those battles were against the original player, and half against earlier versions of the learning player.</p>
 <div id="learned"></div>
 <details><summary>How many different Pokémon and teams?</summary><div id="volume"></div><p>Each generation has five test collections of 48 builds per side. Each collection supplied 256 different ordered species trios. We count a species once per generation. A build includes its moves, item and stats. A trio here counts only ordered species, so a new move alone does not add another trio.</p></details>
 <details><summary>What changes when it learns?</summary>
@@ -35,7 +35,7 @@ pre{font-size:.82rem;line-height:1.5;background:var(--wash);padding:.75rem;white
 <p>Start with six trios. Keep the two that earned the most points against all 12 opponents, or keep the two that did best against their own toughest three. Replace one Pokémon in each of four copies and repeat for eight rounds.</p>
 <p>Test each winner against the same 32 new trios, eight games each. A win earns one point, a draw or timeout half. The toughest eight are the opponents that yielded the fewest points for that team.</p>
 <div id="risk"></div>
-<label for="case">Inspect a paired run</label><select id="case"></select><div id="duel"></div>
+<label for="case">Choose a trial to compare its two teams</label><select id="case"></select><div id="duel"></div>
 <details><summary>How much does bad luck matter?</summary><p>Picking the eight lowest scores also picks unlucky games. We checked by identifying each team’s toughest eight opponents in four games each and scoring them on the other four. We then swapped halves and averaged the answers.</p><p id="split"></p></details>
 <p>These are generated singles battles. Each run offers 48 fully evolved builds drawn from Pokémon Showdown random battles, with randomized IVs and about half the items removed. Moves and training stay with each build. This test uses the revised player on both sides. It skips Tower progression and acquisition costs.</p></section>
 <section id="player"><small>P56 · SAME TEAMS, DIFFERENT PLAYERS</small><h2>Who actually chooses a move?</h2>

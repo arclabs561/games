@@ -6,8 +6,8 @@
 <header><nav><a href="p18.html">Tower ladder</a><a href="index.html">← Level 50</a><a href="#rank">Third Pokémon</a><a href="#learn">Evolved AI</a><a href="#rules">Player code</a><a href="#trace">Battle log</a></nav></header>
 <main>
 <div class="tag">CASE STUDY · TWO SLOTS FIXED · STUDY 16</div>
-<h1>Who should join Dragonite and Tyranitar?</h1>
-<p>This case study began with a reader’s example. Every team here keeps those two species. It answers which third Pokémon did well with that pair under these test conditions. The broader team-building experiments allow all three species to change.</p>
+<h1>Which third Pokémon helps Dragonite and Tyranitar?</h1>
+<p>Suppose you bring Dragonite and Tyranitar. Which third Pokémon wins more battles alongside them? We tried 374 species in that last place. This is one fixed-pair experiment. Other pages let the computer change all three Pokémon.</p>
 <p>We tested each eligible third species with all Pokémon at level 60 and again at level 100. Emerald’s Open Level opponents match your highest-level entrant, with a minimum of 60. The buttons select those two test levels.</p>
 <p class="facts">The National Dex here covers the 386 species introduced in generations I–III. We allow trades and transferred specimens, then apply Emerald’s ten Frontier species bans. With Dragonite and Tyranitar fixed, 374 species remain for the third slot. We assume access to those specimens.</p>
 <div class="buttons"><button id="lv60">Level 60</button><button id="lv100">Level 100</button></div>
@@ -19,14 +19,14 @@
 <input type="search" id="search" placeholder="Find a third Pokémon" aria-label="Find a third Pokémon">
 <p class="facts" id="basis"></p>
 <div class="axis"><span>Third slot</span><span>Lv. 60</span><span>Lv. 100</span></div><div id="list"></div></section>
-<section id="inspect"><h2>Frontier builds</h2><p>The catalog contains 882 prescribed sets for 376 eligible species. A set specifies moves and training. Each species keeps one imperfect specimen. This third-slot comparison tested one set per species, so a low score can reflect that chosen set as well as the Pokémon.</p>
+<section id="inspect"><h2>See the Pokémon’s moves, items and training</h2><p>The catalog contains 882 prescribed sets for 376 eligible species. A set specifies moves and training. Each species keeps one imperfect specimen. This third-slot comparison tested one set per species, so a low score can reflect that chosen set as well as the Pokémon.</p>
 <label>Pokémon <select id="species"></select></label> <label>Preset <select id="preset"></select></label>
 <div id="build"></div></section>
 <section id="learn">
 <small>STUDY 17 · LEVEL 100 · SEPARATE PILOT</small>
-<h2>Can we evolve the player?</h2>
+<h2>Can changing the battle program help the same team win?</h2>
 <p class="call" id="gain"></p>
-<p>We kept the Pokémon fixed and evolved short lists of rules. Training used Dragonite and Tyranitar with either Metagross or Starmie. Every frozen player then faced the same 128 encounters with each new third Pokémon.</p>
+<p>We kept the Pokémon fixed and tried changes to the computer’s instructions for choosing a move. Training used Dragonite and Tyranitar with either Metagross or Starmie. After choosing the programs, we stopped changing them and tested each in 128 battles with each new third Pokémon.</p>
 <table><thead><tr><th>Player</th><th>Latias</th><th>Kingdra</th><th>Net wins</th></tr></thead><tbody id="aiScores"></tbody></table>
 <p class="facts">Wins out of 128 per column. Net wins subtract the original player’s total across the Latias trio and the Kingdra trio. Five searches shared one test panel. The two columns use Latias and Kingdra as third Pokémon excluded from player training. These are different games from the third-slot comparison above.</p>
 <h3>Read the winning rules</h3>
@@ -49,7 +49,7 @@
 <p class="call">A blind spot: the player scores Calm Mind explicitly but has no comparable rule for Dragon Dance. Teams that rely on setup can look weak here.</p>
 <p>These are the exact files from the run. The worker submits both commands to the local Showdown engine, which resolves the turn.</p><details><summary>Inspect the four original scripts</summary><div id="source"></div></details>
 </section>
-<section id="trace"><h2>First fresh battle</h2><p id="match"></p><p class="facts">Each row is a pair of requests. A forced replacement can add a row within a turn. Move numbers follow the active Pokémon’s move list. Switch numbers refer to the current party order. A dash means wait.</p>
+<section id="trace"><h2>Watch one battle from the final test</h2><p id="match"></p><p class="facts">Each row is a pair of requests. A forced replacement can add a row within a turn. Move numbers follow the active Pokémon’s move list. Switch numbers refer to the current party order. A dash means wait.</p>
 <table><thead><tr><th>Request</th><th>Our player</th><th>Trainer</th></tr></thead><tbody id="commands"></tbody></table>
 <details><summary>Raw inputs, seeds and commands</summary><pre id="raw"></pre></details></section>
 <details><summary>What this comparison can tell us</summary>
@@ -95,7 +95,7 @@ function draw(level){
  lv=level;for(const v of [60,100])$("lv"+v).setAttribute("aria-pressed",v===lv);
  const n=d.ranking[lv][0],r=d.rows[n],v=r.test[lv],x=d.examples[lv],ties=d.ranking[lv].filter(k=>d.rows[k].screen[lv]===r.screen[lv]).length;
  $("team").replaceChildren(...x.team.map(b=>{const a=el("div","");a.append(portrait(b.species),b.species);return a}));
- $("lead").textContent="Selected partner · "+n+" · "+pct(v/512)+" on new opponents";
+ $("lead").textContent="Third Pokémon chosen · "+n+" · "+pct(v/512)+" on new opponents";
  $("score").textContent="The third Pokémon selected from the first 64 trials at level "+lv+" won "+r.screen[lv]+"/64 in selection and "+v+"/512 against new opponents."+(ties>1?" "+ties+" species tied for first in selection. National Dex order broke the tie.":"");
  const top=d.finalists.slice().sort((a,b)=>d.rows[b].test[lv]-d.rows[a].test[lv])[0];
  $("score").textContent+=" "+top+" had the highest fresh count ("+d.rows[top].test[lv]+"/512). This small difference does not establish superiority.";

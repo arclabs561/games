@@ -10,13 +10,13 @@
 <div class="pill">EMERALD · LEVEL 50 · SINGLES</div>
 <h1>Would Reflect have saved the battle?</h1>
 <div class="field" id="match"></div>
-<p>Two programs play Gardevoir against the same Crobat in separate battles. The original program attacks. The program selected by evolution tries Reflect while Gardevoir is healthy.</p>
+<p>Two programs play Gardevoir against the same Crobat in separate battles. The original program attacks. The second program was made by repeatedly editing battle rules and keeping versions that won more practice battles. It tries Reflect while Gardevoir is healthy.</p>
 <div class="pair" id="clips"></div>
 <p>Reflect cuts ordinary physical damage. It does nothing against Giga Drain, a special attack, or Toxic. Crobat had time to poison Gardevoir in the second battle.</p>
 <details><summary>Read both battle logs</summary><p class="hint">Search seed 2, first test game. This example was chosen after seeing the result. Later choices and random outcomes can diverge.</p><div id="logs"></div></details>
 <section id="openings"><div class="pill">01 / ONE COMMAND CHANGES</div>
 <h2>Which openings helped most often?</h2>
-<p>We tried all six commands against the same 320 opponents. After that first decision the original player took over. Each matchup ran four times with different luck.</p>
+<p>We replayed the opening against the same 320 opponents, trying each of the six available commands in turn. After that first decision the original player took over. Each matchup ran four times with different luck.</p>
 <p class="hint">Each bar spans 320 matchups. Left to right, count how often the new opening won more, equally many or fewer of the four battles than the original player.</p>
 <div class="legend"><span><i class="gain"></i>More wins</span><span><i class="neutral"></i>Equal</span><span><i class="loss"></i>Fewer wins</span></div>
 <div id="bars"></div><div class="case" id="reflect"></div>
@@ -30,11 +30,11 @@
 <details><summary>How reliable is a reversal?</summary><p>Only openings were repeated. Later decisions use one random stream. A move that succeeds once might be a poor bet. A switch may change which Pokémon is hit and which random draws are used. A lost game with no rescue here might require changing several decisions together.</p></details>
 </section>
 <section id="teams"><div class="pill">03 / GENERATIONS I–IV</div><h2>Does evolution beat trying random trios?</h2>
-<p>Each method spent 32 evaluations on trios against 16 practice opponents. One kept the strongest two trios and replaced one Pokémon in each child. The other kept sampling fresh trios. Their winners faced the same 64 new opponents per search.</p>
+<p>We compared two ways of finding a team. Each tried 32 trios against 16 practice opponents. One repeatedly kept the two teams with the most wins, copied them and replaced one Pokémon in each copy. The other generated a new random trio every time. Each method then sent its best practice team against the same 64 new opponents. We repeated the whole comparison from different starting teams.</p>
 <p class="hint">Five searches per generation. Each bar runs from zero to 320 wins. Evolution can revisit a trio. The five boxes show extra wins for evolution in each search, out of 64. The interval estimates the difference in win percentage points by resampling the five searches.</p>
 <p class="case">Five searches are too few to declare a winner. Only the Generation I bootstrap interval excludes zero. Two of its five searches tied. None of the four comparisons passed a second check that swaps the sign of each paired difference and adjusts for four generations.</p><div id="generations"></div>
 <label>Game mechanics<select id="gen"></select></label>
-<label>Independent search<select id="rep"></select></label><p id="stability" class="case"></p><p>Open a Pokémon’s change panel to inspect what happens to the trio. The first score uses 64 test battles. The stability experiment uses a new set of 32, so it shows its own starting score.</p><div id="roster"></div>
+<label>Choose a repeated team-building experiment<select id="rep"></select></label><p id="stability" class="case"></p><p>Open a Pokémon’s change panel to inspect what happens to the trio. The first score uses 64 test battles. The stability experiment uses a new set of 32, so it shows its own starting score.</p><div id="roster"></div>
 <p class="hint">Hypothetical level-100 singles using Showdown sets, imperfect stats and a fixed greedy player. These are individual games. No cartridge acquisition or Tower streak claim. A first trial allowed duplicate items and weak unevolved founders. The comparison above uses fully evolved species and distinct held items.</p>
 <details><summary>Why the game version matters</summary><p>In Emerald, type determines the attacking stat. From Diamond and Pearl onward each move has its own category. Physical uses Attack and Defense. Special uses Special Attack and Special Defense. Earlier generations also differ in their stats and types.</p><div id="split"></div><small>Base categories only. Hidden Power and Weather Ball can change during battle. A dash means the move was unavailable.</small></details>
 </section>
@@ -52,7 +52,7 @@
 <p class="hint">Each bar is the chosen team’s score out of 32. A draw earns half. A score of 16 splits the points.</p><div id="against"></div></details>
 <details><summary>Can a random choice protect against counters?</summary><div id="equilibrium"></div></details>
 <details><summary>Did the original teams beat their descendants?</summary><p>None of the 20 finalists lost a majority to the first team from its own search. That first team need not be a genetic parent. The loops only appeared when we compared a wider field.</p><div id="family"></div></details>
-<details><summary>How many comparisons did we make?</summary><p>We tested all 420 pairs across four generations, including duplicate selections. We counted the direction of each non-tied pair of side-swapped battles and used two-sided sign tests. Holm’s adjustment limits the chance of false positives across this family under the test assumptions. We kept a loop only when all three edges passed. We chose this analysis after seeing the results. A missing loop does not prove a single ranking works.</p></details>
+<details><summary>How many comparisons did we make?</summary><p>Across the four game generations, we tested all 420 pairs of selected teams. Some selected teams were identical. We counted the direction of each non-tied pair of side-swapped battles and used two-sided sign tests. Holm’s adjustment limits the chance of false positives across this family under the test assumptions. We kept a loop only when all three edges passed. We chose this analysis after seeing the results. A missing loop does not prove a single ranking works.</p></details>
 </section>
 <section id="difficulty"><div class="pill">05 / SURVIVOR BIAS</div>
 <h2>Did the Tower get harder, or did we just run out of teams?</h2>
@@ -66,11 +66,11 @@
 <div id="memory"></div>
 <h3>Evolution of short rules</h3><div class="rule">if healthy → try Reflect<br>otherwise → use handwritten tactics</div>
 <p id="support"></p>
-<p>Evolution can insert, replace or delete a rule. Each program has at most three rules. Each rule pairs one of seven conditions with one of six actions. A human wrote the conditions, move checks and fallback. Search cannot invent a new observation or remember a plan.</p>
+<p>Evolution can insert, replace or delete a rule. Each program has at most three rules. Each rule pairs one of seven conditions with one of six actions. A human wrote the conditions, move checks and fallback. These edits cannot give the program new information or the ability to remember a plan.</p>
 <h3>Neural action ranking</h3><p id="neural"></p>
 <h3>Looking ahead</h3><p id="minimax"></p>
 </section>
-<section id="island"><div class="pill">07 / SEVEN FACILITIES</div><h2>What changes across the island?</h2><p>One seeded simulation per building. Open a row for the matchups and the rules still approximated. Different objectives and opponents make the counts unsuitable for ranking facilities.</p><div id="buildings"></div></section>
+<section id="island"><div class="pill">07 / SEVEN FACILITIES</div><h2>What changes across the island?</h2><p>We ran one recorded simulation of each building, with fixed starting random numbers so it can be replayed. Open a row for the matchups and the rules still approximated. Different objectives and opponents make the counts unsuitable for ranking facilities.</p><div id="buildings"></div></section>
 <details><summary>Reading these plots</summary><p>Intervals resample the unit that varied. One whole search is the unit for team selection. For the opening comparison it is one matchup with all four repeats. Replaying a turn does not give us another independent opponent.</p><p>Design references include <a href="https://bmjopen.bmj.com/content/9/9/e030215">KMunicate on survivor counts</a> and <a href="https://doi.org/10.1057/palgrave.ivs.9500092">Ghoniem, Fekete and Castagliola on reading graphs</a>, and <a href="https://acclab.github.io/robust-statistical-visualization.html">DABEST on paired differences</a>.</p></details>
 <footer><a href="decisions.json">Download the plot data</a> · <a href="moves.html">Move catalog</a> · <a href="papers/pokemon.html">Paper</a><p class="hint">Studies P19, P21, P41–48, P51 and P52 · Simulated battles · Exploratory comparisons</p></footer>
 </main><script id="data" type="application/json">__DATA__</script><script>
@@ -103,7 +103,7 @@ for(const [j,[key,g]] of entries.entries()){
  $("intervals").append(el("small","95% interval "+ci(g.interval)+" points"))
 }
 const r=d.openings.summary["move 4"]
-$("reflect").textContent="Reflect rescued "+r.initial_gain+" losses on the original draws. On three fresh draws, "+r.persisted+" still favored Reflect, "+r.vanished+" tied and "+r.reversed+" favored the original player."
+$("reflect").textContent="Choosing Reflect turned "+r.initial_gain+" recorded losses into wins. When repeated with three new sets of random numbers, "+r.persisted+" still favored Reflect, "+r.vanished+" tied and "+r.reversed+" favored the original player."
 $("basis").textContent="The original player won "+r.wins[0]+" of "+r.matches*4+". Each interval compares against that player, resampling entire matchups within the five panels 10,000 times. These are exploratory comparisons on previously used opponents."
 const rows=d.later.rows,summary=d.later.summary
 const flips=x=>x.branches.filter(v=>v.win!==x.win)
