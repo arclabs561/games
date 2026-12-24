@@ -13,7 +13,7 @@ from .sim import play
 from .strategy import tactical
 
 
-def first_win(v: View, troops: tuple[Move, ...], stats: Counter[str]):
+def first_win(v: View, troops: tuple[Move, ...], stats: Counter[str], *, prepare=None):
     """Standard rules. Assumes the engine's card-major legal order."""
     if v.advanced or v.phase != "play":
         raise ValueError("Expected standard play")
@@ -29,7 +29,11 @@ def first_win(v: View, troops: tuple[Move, ...], stats: Counter[str]):
     if not anywhere and not viable:
         stats["skipped"] += 1
         return None
-    fixed = {m.target for m in Game.public_position(v).claims()}
+    if prepare is None:
+        fixed = {m.target for m in Game.public_position(v).claims()}
+        needed = {}
+    else:
+        fixed, needed = prepare(v, full, stats)
     stats["current"] += len(full)
     unseen = v.unseen()
     for c, choices in groupby(troops, key=lambda m: m.card):
@@ -38,6 +42,8 @@ def first_win(v: View, troops: tuple[Move, ...], stats: Counter[str]):
         for i in full - fixed:
             f = v.flags[i]
             if len(f.sides[1 - p]) == f.size:
+                continue
+            if i in needed and c not in needed[i]:
                 continue
             stats["remote"] += 1
             if best(f.sides[p], (), f.size, f.fog) >= best(f.sides[1 - p], pool, f.size, f.fog):
