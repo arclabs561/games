@@ -1,0 +1,117 @@
+[
+  {
+    "title": "Which battle decisions turn a good team into a winner?",
+    "questions": [
+      {
+        "q": "How often does one Pokémon defeat all three opponents?",
+        "a": "We have not counted sweeps across the full field. A useful count would name the Pokémon that knocked out each opponent and distinguish an unaided sweep from one prepared by a teammate's paralysis, damage or stat reductions.",
+        "status": "open",
+        "source": "pokemon/emerald_worker.js"
+      },
+      {
+        "q": "When does using a turn to boost stats pay off?",
+        "a": "The opening matchup matters. In one test with Gardevoir leading a fixed trio, forcing Calm Mind first produced more wins than letting the player choose against 70 of 320 opponents, fewer against 73 and the same number against 177. Across four tries per opponent, Calm Mind won 335 battles and the usual player won 341. Those older tests also used a player with incomplete estimates of protective screens. They show why a rule such as always boost on turn one needs its own test.",
+        "status": "partial",
+        "source": "pokemon/results/p44.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "How many additional turns or wins does paralysis buy?",
+        "a": "We have not isolated paralysis across teams. In Emerald it can change who moves first and can prevent the opponent from acting. Our player sometimes chooses it when the opponent is faster. To measure its value, replay the same decision with a paralysis move and the best legal alternative, then continue with the same player.",
+        "status": "open",
+        "source": "pokemon/emerald_player.js"
+      },
+      {
+        "q": "When is healing better than attacking?",
+        "a": "Our current player favors healing when the estimated health recovered exceeds incoming damage. That local rule does not establish the best choice. Healing can preserve a teammate's future job, but it can also give an opponent a free turn to boost. We have no aggregate estimate of when those longer consequences justify recovery.",
+        "status": "partial",
+        "source": "pokemon/emerald_player.js"
+      },
+      {
+        "q": "When does switching preserve the Pokémon needed to win later?",
+        "a": "Switching helped some matchups and hurt others. Forcing Gardevoir to switch to Salamence on turn one beat the usual player’s win count against 65 of 320 opponents, fell short against 96 and tied against 159. We played each matchup four times per choice. These are fixed teams and an older player. The study does not identify a general rule for saving the Pokémon needed against an unseen reserve.",
+        "status": "partial",
+        "source": "pokemon/results/p44.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "When should a player let a Pokémon faint?",
+        "a": "We have not evaluated deliberate sacrifices as a general strategy. Letting a weakened member faint can bring a teammate in without taking an attack on the switch. The relevant comparison includes which enemy Pokémon remain, what the sacrificed member could still beat and whether the incoming member gets a useful turn.",
+        "status": "open",
+        "source": "pokemon/results/frontier-foundations.md"
+      },
+      {
+        "q": "How often does attack priority decide the result?",
+        "a": "We have not isolated its contribution across teams. Priority can make an attack go first even when the user is slower. Our player rewards a predicted knockout that happens before the opposing attack. A causal estimate would compare that command with the other available moves from the same state, including cases where the priority move lacks enough power.",
+        "status": "partial",
+        "source": "pokemon/emerald_player.js"
+      },
+      {
+        "q": "Does setting weather justify a move slot or a teammate?",
+        "a": "We have no matched team study that answers this. Our player can consider Rain Dance and Sunny Day by comparing damage before and after the weather change. That estimate does not capture every teammate benefit, lost turn or opposing weather user. Compare complete teams with and without the weather plan on fresh opponents before recommending it.",
+        "status": "partial",
+        "source": "pokemon/emerald_player.js"
+      },
+      {
+        "q": "How reliable is winning slowly through poison, protection and recovery?",
+        "a": "Our experiments have not established the reliability of a coordinated defensive team. Making support moves available did not itself produce better play. Five evolved programs using one fixed trio won 83 of 320 test battles, compared with 92 for the existing program. A long turn limit also makes some drawn-out battles count as failures. We need a player capable of carrying out the full plan to evaluate the team fairly.",
+        "status": "partial",
+        "source": "pokemon/results/p42.md",
+        "link": "decisions.html"
+      }
+    ]
+  },
+  {
+    "title": "Which teams benefit from a more capable player?",
+    "questions": [
+      {
+        "q": "Which species gain the most when a better player controls them?",
+        "a": "We do not yet have a species-level ranking that holds teammates and opponents comparable. We do have matched tests where only the player changes. Correcting the player's estimates on 210 fixed teams raised average Tower streaks by 0.195 wins, but 40 teams became worse and 60 improved when averaged over eight attempts. The remaining 110 teams tied. The 95% interval for the overall gain was 0.139 to 0.251 wins, resampling the eight trainer lists. A species may benefit only in particular teams.",
+        "status": "partial",
+        "source": "pokemon/results/p70.md",
+        "link": "refinement.html"
+      },
+      {
+        "q": "Which Pokémon are easy to use well?",
+        "a": "We have not tested novice humans, so we cannot rank ease of use. A practical proxy would compare the same build under a simple attacker and several stronger players. A small performance gap would suggest less reliance on those particular tactical skills. It would still require human testing before calling the Pokémon beginner-friendly.",
+        "status": "open",
+        "source": "pokemon/results/p64.md"
+      },
+      {
+        "q": "Which teams require precise decisions?",
+        "a": "Battle replays show that individual decisions can reverse the result. In 320 games with one fixed trio, trying legal alternatives at later turns found a changed ending in 217 games. These were opportunities found after seeing the outcomes, and different actions can change later luck. Repeated tests are needed to distinguish a reliably critical decision from a lucky branch.",
+        "status": "partial",
+        "source": "pokemon/results/p45.md",
+        "link": "decisions.html#replay"
+      },
+      {
+        "q": "Does stronger play make more species viable?",
+        "a": "We do not know. A stronger player might make recovery and setup teams useful, or make already dominant species harder to counter. To answer this, run equally funded team searches under each player and compare how many different species remain competitive on the same fresh opponents. Changing only the player on existing finalists cannot reveal teams the earlier search never found.",
+        "status": "open",
+        "source": "pokemon/results/p74.md",
+        "link": "layers.html"
+      },
+      {
+        "q": "Do weaker players overlook moves that could make a team strong?",
+        "a": "Yes as an implementation possibility, but the amount remains unresolved. Our original program never used Reflect in one fixed-team study. The programs chosen by evolution used Reflect 129 times. They won 83 of 320 games against the same opponents, down from 92. Other decisions changed too. A move becoming available to the policy is only the first step. Choosing it at useful times is the part that needs evidence.",
+        "status": "partial",
+        "source": "pokemon/results/p42.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "Will a team chosen for a weaker player stay good with a stronger one?",
+        "a": "There is no guarantee. In a study that evolved teams and a few extra battle rules together, the jointly chosen teams averaged 14.26 wins with their own players and 14.28 with the usual player. Teams chosen using the usual player averaged 15.48 with it. Those numbers show that changing the player can leave much of a team-selection gap intact. They do not establish a universally stronger player.",
+        "status": "partial",
+        "source": "pokemon/results/p74.md",
+        "link": "layers.html"
+      },
+      {
+        "q": "How much can better play compensate for a weaker team?",
+        "a": "We have measured average player improvements, but have not mapped how much team disadvantage they can overcome. One matched study found a corrected player gained 2.63 percentage points on existing finalists. That historical test included information about effective weather that could reveal a hidden ability. A fair compensation test needs players with the same permitted information, crossed over teams spanning weak to strong performance.",
+        "status": "partial",
+        "source": "pokemon/results/p55.md",
+        "link": "optimizer.html"
+      }
+    ]
+  }
+]

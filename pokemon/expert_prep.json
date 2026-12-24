@@ -1,0 +1,110 @@
+[
+  {
+    "title": "How much preparation is worth doing?",
+    "questions": [
+      {
+        "q": "How good can a casually caught team become?",
+        "a": "The project has not measured a representative player's catches. We can improve a given specimen's training while preserving its inherited stats, but current teams are generated under assumptions about available moves and resources. A practical answer needs teams drawn from an explicit catching route, followed by training within a stated time budget.",
+        "status": "open",
+        "source": "pokemon/emerald_encounters.py",
+        "link": "moves.html"
+      },
+      {
+        "q": "What does one additional hour of preparation buy?",
+        "a": "We cannot yet give a wins-per-hour estimate. The move checker permits repeatable resources without charging the time to earn money or Battle Points. An extra hour could buy training, another capture or a teaching resource. Those alternatives need measured completion times and a common set of test opponents.",
+        "status": "open",
+        "source": "pokemon/p69_pool.py",
+        "link": "moves.html"
+      },
+      {
+        "q": "When does breeding become worthwhile?",
+        "a": "Breeding is worthwhile when access to a needed move, nature or inherited stat improves the team's performance enough to justify the expected effort. That decision depends on the parents already available. Our experiments have not compared a cartridge breeding policy with keeping and training the current Pokémon. Combining teams in the search does not model breeding at the Day Care.",
+        "status": "open",
+        "source": "pokemon/results/frontier-cheat-sheet.md",
+        "link": "mating.html"
+      },
+      {
+        "q": "Which Pokémon are worth resetting for?",
+        "a": "There is no tested list yet. Resetting should target a property that changes a relevant matchup, such as enough Speed to move first. We would need the probability and time of obtaining it for the particular encounter. Finding the same roaming Pokémon again does not give it new inherited stats.",
+        "status": "open",
+        "source": "pokemon/results/frontier-cheat-sheet.md",
+        "link": "builds.html"
+      },
+      {
+        "q": "Which scarce TMs provide the greatest benefit?",
+        "a": "We track which Emerald teaching resources are limited and reject teams that require the same single-use resource twice. We have not measured the value of spending each TM. That requires comparing complete teams with and without access to it, allowing the team without it to find its best alternative moves.",
+        "status": "partial",
+        "source": "pokemon/p69_pool.py",
+        "link": "moves.html"
+      },
+      {
+        "q": "Is a mediocre specimen of a strong species better than a great specimen of a weak species?",
+        "a": "Species, typing, ability and moves can matter more than a few inherited stat points, but we have no general ranking of that tradeoff. Extra stats matter especially when they cross a Speed, survival or damage threshold. Our training code can adapt to the specimen's actual stats. A fair comparison must preserve achievable moves and test the complete trio.",
+        "status": "partial",
+        "source": "pokemon/stat_goals.py",
+        "link": "builds.html"
+      },
+      {
+        "q": "How long would it take to assemble a team within 95% of the best achievable performance?",
+        "a": "Unknown. We have neither established the best attainable team nor measured the distribution of preparation times. We must first define performance, such as the chance of reaching 35 wins, then estimate catching, breeding and training effort for teams close to that target. A simulated winning roster alone cannot supply the time estimate.",
+        "status": "open",
+        "source": "pokemon/results/p80.md",
+        "link": "plots.html"
+      }
+    ]
+  },
+  {
+    "title": "What changes between Pokémon generations?",
+    "questions": [
+      {
+        "q": "Did adding abilities increase the variety of useful teams?",
+        "a": "Abilities create new interactions, such as an immunity that makes switching safer. Our studies have not isolated their effect on team variety. Comparing different generations also changes available species, moves and other rules. To answer this question we would need a controlled comparison with a fixed pool and abilities as the only changed mechanic.",
+        "status": "open",
+        "source": "pokemon/results/p58.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "How much did the physical and special damage split change which species were useful?",
+        "a": "In Generations I through III, a damaging move's type determines whether it uses Attack or Special Attack. In Generation IV the individual move determines that category. A physical Dark move can therefore make a high-Attack Pokémon use its stats differently. Our player applies the generation's categories, but we have not measured the split's effect with all other rules held fixed.",
+        "status": "partial",
+        "source": "pokemon/generation_policy_v2.js",
+        "link": "decisions.html"
+      },
+      {
+        "q": "Which species benefited most from new mechanics?",
+        "a": "We have not separated mechanic changes from new moves, opponents and species. A species gaining rank in another generation could reflect any of those differences. We need matched versions of its complete build under a named rule change, tested against the same eligible opponents before calling that mechanic the cause.",
+        "status": "open",
+        "source": "pokemon/results/p46.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "Did power creep make exceptional stats more important?",
+        "a": "The project has not tested that. Stronger opponents can make a particular Speed or damage threshold more valuable, while new abilities and moves can make raw stats less decisive. We would need to measure how well stats predict battle results within each generation, then account for changes in the opponents and team-building rules.",
+        "status": "open",
+        "source": "pokemon/results/score-sensitivity.md",
+        "link": "landscape.html"
+      },
+      {
+        "q": "How did held items change the value of defensive play?",
+        "a": "Items can change survival, healing and the cost of staying in battle. That can alter whether recovery or switching pays off. Our comparisons have not isolated the introduction of held items. Existing cross-generation results change several things at once, so they cannot tell us how much defensive strategies gained from items alone.",
+        "status": "open",
+        "source": "pokemon/results/p46.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "Which strategies remain successful across generations?",
+        "a": "We can run the same player design under Generations I through IV, but that does not establish which strategies transfer. The shared neural player improved during training and still scored below the original scripted player in each generation. To identify transferable strategies, we need to test particular decisions or tactics on new generations and opponents.",
+        "status": "partial",
+        "source": "pokemon/results/p58.md",
+        "link": "optimizer.html"
+      },
+      {
+        "q": "Can we isolate rule changes from changes to moves and species?",
+        "a": "Yes, through a deliberately controlled simulation. Keep the species, builds, opponent distribution and player fixed, then change one mechanic and compare paired battles. Some resulting builds may have no legal cartridge equivalent, so the result would answer a question about that mechanic. Our current cross-generation tournaments do not yet provide this isolation.",
+        "status": "open",
+        "source": "pokemon/results/p46.md",
+        "link": "decisions.html"
+      }
+    ]
+  }
+]

@@ -23,6 +23,7 @@ from pokemon import (
     p30,
     p32_review,
     p61_trace,
+    p86,
     scale_alternates,
     scale_audit_plot,
     scale_branches,
@@ -174,6 +175,7 @@ def portable_studies(root):
     adaptive = load(RESULTS / "p77.json")
     coverage = trio_space.coverage(finalists, mating, load(RESULTS / "width.json"), adaptive)
     return {
+        "guide": p86.guide(),
         "challengers": dict(
             load(RESULTS / "p49.json"),
             aggregate=load(RESULTS / "frontier-synthesis.json")["aggregate"],
@@ -286,7 +288,7 @@ def publish(base, root, rebuild=False, limit=None):
     code = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
-        if p.suffix in {".py", ".html", ".js"}
+        if p.suffix in {".py", ".html", ".js"} or p.match("expert_*.json")
     }
     inputs = fixed_inputs(base)
     cache = out / "fixed-inputs.json"
@@ -564,6 +566,16 @@ def publish(base, root, rebuild=False, limit=None):
         review_inputs={
             name: digest((RESULTS / name).read_bytes())
             for name in (
+                "p80.json",
+                "p48.json",
+                "p81-screen.json.gz",
+                "p83-inputs.npz",
+                "p83.json",
+                "p84.json",
+                "p85.json",
+                "p90-summary.json",
+                "p92-summary.json",
+                "p93-summary.json",
                 "p14.json",
                 "p11-player-audit.json",
                 "p11-training-audit.json",

@@ -16,6 +16,15 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P90](p90.md) and [P93](p93.md) compare ways to choose a shortlist
+from individual Pokémon scores and team streaks. [P91](p91.md) samples
+losses even at stages a player would rarely reach. [P92](p92.md)
+tests planning against possible and revealed opponents on full attempts.
+
+[P86](p86.md) counts how many species and pairs recur among the finalists,
+finds teams with no shared species and measures how much a single rating
+misses in a separate head-to-head tournament.
+
 [Which Pokémon should go first?](p83.md) measures how often a swap
 changes a streak, how much a player can predict from species alone
 and how to spend three practice attempts. [Worker measurements](p82.md)

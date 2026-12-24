@@ -1,0 +1,1593 @@
+{
+  "tower": {
+    "attempts": 1024,
+    "teams": [
+      [
+        "Metagross",
+        "Latios",
+        "Ursaring"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Dodrio"
+      ],
+      [
+        "Metagross",
+        "Armaldo",
+        "Latios"
+      ],
+      [
+        "Granbull",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Gyarados",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Dodrio"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Manectric"
+      ],
+      [
+        "Crobat",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Houndoom",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Muk",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Registeel"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Walrein"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Magcargo"
+      ],
+      [
+        "Swellow",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Sudowoodo"
+      ],
+      [
+        "Swalot",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Kecleon"
+      ],
+      [
+        "Metagross",
+        "Golbat",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Relicanth"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Torkoal"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Flygon"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Swampert"
+      ],
+      [
+        "Graveler",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Miltank"
+      ],
+      [
+        "Metagross",
+        "Lanturn",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Banette",
+        "Latios"
+      ],
+      [
+        "Cacturne",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Spinda",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Dusclops",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Stantler"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Claydol"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Starmie"
+      ],
+      [
+        "Metagross",
+        "Tropius",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Metang",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Hariyama"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Breloom"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Sableye"
+      ],
+      [
+        "Magneton",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Quagsire",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Seviper",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Electrode",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Crawdaunt",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Ampharos",
+        "Latios"
+      ],
+      [
+        "Tentacruel",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Forretress"
+      ],
+      [
+        "Metagross",
+        "Doduo",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Geodude"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Walrein"
+      ],
+      [
+        "Mightyena",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Latios",
+        "Absol",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Vigoroth"
+      ],
+      [
+        "Walrein",
+        "Latios",
+        "Ursaring"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Vulpix"
+      ],
+      [
+        "Metagross",
+        "Wailmer",
+        "Latios"
+      ],
+      [
+        "Volbeat",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Donphan",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Loudred",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Rhydon",
+        "Latios"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Skarmory"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Castform"
+      ],
+      [
+        "Nosepass",
+        "Metagross",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Seadra",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Kadabra"
+      ],
+      [
+        "Metagross",
+        "Goldeen",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Noctowl",
+        "Latios"
+      ],
+      [
+        "Regirock",
+        "Whiscash",
+        "Latios"
+      ],
+      [
+        "Walrein",
+        "Metagross",
+        "Dodrio"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Nuzleaf"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Milotic"
+      ],
+      [
+        "Metagross",
+        "Magnemite",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Skarmory",
+        "Walrein"
+      ],
+      [
+        "Muk",
+        "Skarmory",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Smeargle",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Zubat"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Swablu"
+      ],
+      [
+        "Metagross",
+        "Xatu",
+        "Latios"
+      ],
+      [
+        "Electrike",
+        "Latios",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Koffing"
+      ],
+      [
+        "Dodrio",
+        "Lanturn",
+        "Metagross"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Miltank"
+      ],
+      [
+        "Metagross",
+        "Regirock",
+        "Salamence"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Crobat"
+      ],
+      [
+        "Ursaring",
+        "Walrein",
+        "Metagross"
+      ],
+      [
+        "Miltank",
+        "Registeel",
+        "Latios"
+      ],
+      [
+        "Ursaring",
+        "Latios",
+        "Starmie"
+      ],
+      [
+        "Dodrio",
+        "Salamence",
+        "Metagross"
+      ],
+      [
+        "Metagross",
+        "Voltorb",
+        "Latios"
+      ],
+      [
+        "Starmie",
+        "Metagross",
+        "Salamence"
+      ],
+      [
+        "Metagross",
+        "Staryu",
+        "Latios"
+      ],
+      [
+        "Breloom",
+        "Skarmory",
+        "Latios"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Azumarill"
+      ],
+      [
+        "Gyarados",
+        "Metagross",
+        "Salamence"
+      ],
+      [
+        "Metagross",
+        "Ampharos",
+        "Salamence"
+      ],
+      [
+        "Ursaring",
+        "Gyarados",
+        "Latios"
+      ],
+      [
+        "Crobat",
+        "Metagross",
+        "Whiscash"
+      ],
+      [
+        "Ursaring",
+        "Latios",
+        "Pelipper"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Magcargo"
+      ],
+      [
+        "Dodrio",
+        "Latios",
+        "Relicanth"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Walrein"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Horsea"
+      ],
+      [
+        "Walrein",
+        "Granbull",
+        "Metagross"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Regice"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Pikachu"
+      ],
+      [
+        "Latios",
+        "Metagross",
+        "Delcatty"
+      ],
+      [
+        "Latios",
+        "Ditto",
+        "Metagross"
+      ],
+      [
+        "Regirock",
+        "Metagross",
+        "Heracross"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Aggron"
+      ],
+      [
+        "Dodrio",
+        "Ludicolo",
+        "Metagross"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Sealeo"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Heracross"
+      ],
+      [
+        "Dodrio",
+        "Metagross",
+        "Gyarados"
+      ],
+      [
+        "Metagross",
+        "Latios",
+        "Zigzagoon"
+      ],
+      [
+        "Metagross",
+        "Walrein",
+        "Heracross"
+      ],
+      [
+        "Camerupt",
+        "Walrein",
+        "Latios"
+      ],
+      [
+        "Dodrio",
+        "Latios",
+        "Tentacruel"
+      ],
+      [
+        "Whiscash",
+        "Manectric",
+        "Latios"
+      ],
+      [
+        "Dodrio",
+        "Slaking",
+        "Latios"
+      ],
+      [
+        "Tentacruel",
+        "Metagross",
+        "Crobat"
+      ],
+      [
+        "Regirock",
+        "Latios",
+        "Shelgon"
+      ],
+      [
+        "Weezing",
+        "Regirock",
+        "Latios"
+      ],
+      [
+        "Metagross",
+        "Azurill",
+        "Latios"
+      ],
+      [
+        "Swampert",
+        "Metagross",
+        "Golbat"
+      ],
+      [
+        "Regirock",
+        "Dodrio",
+        "Metagross"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Cacturne"
+      ],
+      [
+        "Whiscash",
+        "Latios",
+        "Weezing"
+      ],
+      [
+        "Cradily",
+        "Metagross",
+        "Swampert"
+      ],
+      [
+        "Regirock",
+        "Bellossom",
+        "Metagross"
+      ],
+      [
+        "Golduck",
+        "Pelipper",
+        "Metagross"
+      ],
+      [
+        "Tropius",
+        "Metagross",
+        "Whiscash"
+      ]
+    ],
+    "totals": [
+      31147,
+      30246,
+      29784,
+      29237,
+      29190,
+      28761,
+      28630,
+      28602,
+      28600,
+      28567,
+      28536,
+      28510,
+      28493,
+      28033,
+      27976,
+      27974,
+      27965,
+      27949,
+      27906,
+      27812,
+      27809,
+      27746,
+      27722,
+      27678,
+      27628,
+      27574,
+      27395,
+      27389,
+      27284,
+      27205,
+      27184,
+      27176,
+      27066,
+      27055,
+      26870,
+      26856,
+      26830,
+      26771,
+      26688,
+      26640,
+      26622,
+      26525,
+      26503,
+      26502,
+      26407,
+      26396,
+      26349,
+      26345,
+      26317,
+      26295,
+      26290,
+      26243,
+      26215,
+      26200,
+      26075,
+      26025,
+      25945,
+      25934,
+      25835,
+      25748,
+      25706,
+      25589,
+      25503,
+      25449,
+      25442,
+      25411,
+      25409,
+      25294,
+      25287,
+      25244,
+      25141,
+      25110,
+      25040,
+      25013,
+      24973,
+      24968,
+      24935,
+      24935,
+      24895,
+      24889,
+      24871,
+      24769,
+      24701,
+      24617,
+      24509,
+      24484,
+      24465,
+      24377,
+      24349,
+      24304,
+      24283,
+      24253,
+      24249,
+      24226,
+      24226,
+      24124,
+      24114,
+      24084,
+      23971,
+      23917,
+      23901,
+      23899,
+      23832,
+      23799,
+      23711,
+      23661,
+      23613,
+      23527,
+      23491,
+      23395,
+      23353,
+      23309,
+      23290,
+      23257,
+      23218,
+      23046,
+      22905,
+      22854,
+      22813,
+      22748,
+      22639,
+      22545,
+      22489,
+      22360,
+      22281,
+      22169,
+      22054,
+      21888,
+      21828
+    ],
+    "bands": [
+      {
+        "percent": 1,
+        "entries": 2,
+        "species": 4,
+        "frequent": [
+          "Latios",
+          "Metagross"
+        ],
+        "appearances": 2,
+        "pairs": [
+          [
+            "Latios",
+            "Metagross"
+          ]
+        ],
+        "shared": 2
+      },
+      {
+        "percent": 5,
+        "entries": 7,
+        "species": 8,
+        "frequent": [
+          "Latios",
+          "Metagross"
+        ],
+        "appearances": 7,
+        "pairs": [
+          [
+            "Latios",
+            "Metagross"
+          ]
+        ],
+        "shared": 7
+      },
+      {
+        "percent": 10,
+        "entries": 13,
+        "species": 14,
+        "frequent": [
+          "Latios",
+          "Metagross"
+        ],
+        "appearances": 13,
+        "pairs": [
+          [
+            "Latios",
+            "Metagross"
+          ]
+        ],
+        "shared": 13
+      },
+      {
+        "percent": 100,
+        "entries": 129,
+        "species": 98,
+        "frequent": [
+          "Latios"
+        ],
+        "appearances": 107,
+        "pairs": [
+          [
+            "Latios",
+            "Metagross"
+          ]
+        ],
+        "shared": 80
+      }
+    ],
+    "group": [
+      58,
+      66
+    ],
+    "banned": [
+      "Latios",
+      "Metagross",
+      "Regirock",
+      "Dodrio",
+      "Whiscash",
+      "Walrein",
+      "Ursaring",
+      "Salamence",
+      "Crobat",
+      "Gyarados"
+    ],
+    "allowed": [],
+    "best": {
+      "Absol": [
+        49
+      ],
+      "Aggron": [
+        106
+      ],
+      "Ampharos": [
+        42
+      ],
+      "Armaldo": [
+        2
+      ],
+      "Azumarill": [
+        90
+      ],
+      "Azurill": [
+        120
+      ],
+      "Banette": [
+        25
+      ],
+      "Bellossom": [
+        126
+      ],
+      "Breloom": [
+        35
+      ],
+      "Cacturne": [
+        26
+      ],
+      "Camerupt": [
+        113
+      ],
+      "Castform": [
+        59
+      ],
+      "Claydol": [
+        30
+      ],
+      "Cradily": [
+        125
+      ],
+      "Crawdaunt": [
+        41
+      ],
+      "Crobat": [
+        7
+      ],
+      "Delcatty": [
+        103
+      ],
+      "Ditto": [
+        104
+      ],
+      "Dodrio": [
+        1
+      ],
+      "Doduo": [
+        45
+      ],
+      "Donphan": [
+        55
+      ],
+      "Dusclops": [
+        28
+      ],
+      "Electrike": [
+        76
+      ],
+      "Electrode": [
+        40
+      ],
+      "Flygon": [
+        20
+      ],
+      "Forretress": [
+        44
+      ],
+      "Geodude": [
+        46
+      ],
+      "Golbat": [
+        17
+      ],
+      "Goldeen": [
+        63
+      ],
+      "Golduck": [
+        127
+      ],
+      "Granbull": [
+        3
+      ],
+      "Graveler": [
+        22
+      ],
+      "Gyarados": [
+        4
+      ],
+      "Hariyama": [
+        34
+      ],
+      "Heracross": [
+        105
+      ],
+      "Horsea": [
+        99
+      ],
+      "Houndoom": [
+        8
+      ],
+      "Kadabra": [
+        62
+      ],
+      "Kecleon": [
+        16
+      ],
+      "Koffing": [
+        77
+      ],
+      "Lanturn": [
+        24
+      ],
+      "Latios": [
+        0
+      ],
+      "Loudred": [
+        56
+      ],
+      "Ludicolo": [
+        107
+      ],
+      "Magcargo": [
+        12
+      ],
+      "Magnemite": [
+        69
+      ],
+      "Magneton": [
+        37
+      ],
+      "Manectric": [
+        6
+      ],
+      "Metagross": [
+        0
+      ],
+      "Metang": [
+        33
+      ],
+      "Mightyena": [
+        48
+      ],
+      "Milotic": [
+        68
+      ],
+      "Miltank": [
+        23
+      ],
+      "Muk": [
+        9
+      ],
+      "Noctowl": [
+        64
+      ],
+      "Nosepass": [
+        60
+      ],
+      "Nuzleaf": [
+        67
+      ],
+      "Pelipper": [
+        95
+      ],
+      "Pikachu": [
+        102
+      ],
+      "Quagsire": [
+        38
+      ],
+      "Regice": [
+        101
+      ],
+      "Regirock": [
+        47
+      ],
+      "Registeel": [
+        10
+      ],
+      "Relicanth": [
+        18
+      ],
+      "Rhydon": [
+        57
+      ],
+      "Sableye": [
+        36
+      ],
+      "Salamence": [
+        80
+      ],
+      "Seadra": [
+        61
+      ],
+      "Sealeo": [
+        108
+      ],
+      "Seviper": [
+        39
+      ],
+      "Shelgon": [
+        118
+      ],
+      "Skarmory": [
+        58
+      ],
+      "Slaking": [
+        116
+      ],
+      "Smeargle": [
+        72
+      ],
+      "Spinda": [
+        27
+      ],
+      "Stantler": [
+        29
+      ],
+      "Starmie": [
+        31
+      ],
+      "Staryu": [
+        88
+      ],
+      "Sudowoodo": [
+        14
+      ],
+      "Swablu": [
+        74
+      ],
+      "Swalot": [
+        15
+      ],
+      "Swampert": [
+        21
+      ],
+      "Swellow": [
+        13
+      ],
+      "Tentacruel": [
+        43
+      ],
+      "Torkoal": [
+        19
+      ],
+      "Tropius": [
+        32
+      ],
+      "Ursaring": [
+        0
+      ],
+      "Vigoroth": [
+        50
+      ],
+      "Volbeat": [
+        54
+      ],
+      "Voltorb": [
+        86
+      ],
+      "Vulpix": [
+        52
+      ],
+      "Wailmer": [
+        53
+      ],
+      "Walrein": [
+        11
+      ],
+      "Weezing": [
+        119
+      ],
+      "Whiscash": [
+        58
+      ],
+      "Xatu": [
+        75
+      ],
+      "Zigzagoon": [
+        111
+      ],
+      "Zubat": [
+        73
+      ]
+    },
+    "species_sets": 128,
+    "original_indices": [
+      0,
+      128,
+      4,
+      29,
+      33,
+      28,
+      14,
+      69,
+      59,
+      11,
+      46,
+      25,
+      6,
+      17,
+      72,
+      82,
+      20,
+      1,
+      3,
+      26,
+      24,
+      35,
+      12,
+      84,
+      49,
+      8,
+      81,
+      126,
+      43,
+      42,
+      30,
+      2,
+      70,
+      45,
+      41,
+      23,
+      9,
+      83,
+      85,
+      107,
+      90,
+      71,
+      58,
+      86,
+      32,
+      10,
+      37,
+      19,
+      62,
+      52,
+      89,
+      117,
+      22,
+      80,
+      93,
+      54,
+      18,
+      31,
+      60,
+      55,
+      47,
+      5,
+      7,
+      16,
+      118,
+      21,
+      57,
+      64,
+      78,
+      34,
+      101,
+      109,
+      61,
+      48,
+      87,
+      63,
+      36,
+      116,
+      122,
+      38,
+      75,
+      111,
+      125,
+      50,
+      51,
+      127,
+      40,
+      56,
+      44,
+      13,
+      53,
+      97,
+      104,
+      74,
+      88,
+      100,
+      27,
+      123,
+      99,
+      66,
+      112,
+      92,
+      77,
+      115,
+      120,
+      103,
+      110,
+      67,
+      65,
+      39,
+      113,
+      15,
+      114,
+      106,
+      102,
+      91,
+      96,
+      121,
+      124,
+      98,
+      76,
+      108,
+      79,
+      105,
+      73,
+      68,
+      95,
+      94,
+      119
+    ],
+    "silver": [
+      280,
+      251,
+      251,
+      189,
+      190,
+      138,
+      178,
+      116,
+      233,
+      260,
+      101,
+      215,
+      182,
+      140,
+      153,
+      234,
+      165,
+      140,
+      97,
+      116,
+      131,
+      223,
+      160,
+      207,
+      215,
+      128,
+      106,
+      104,
+      129,
+      88,
+      95,
+      200,
+      111,
+      185,
+      86,
+      200,
+      64,
+      99,
+      221,
+      54,
+      202,
+      62,
+      161,
+      153,
+      173,
+      93,
+      105,
+      104,
+      78,
+      74,
+      169,
+      78,
+      91,
+      71,
+      145,
+      156,
+      84,
+      163,
+      92,
+      40,
+      62,
+      122,
+      133,
+      61,
+      67,
+      64,
+      26,
+      72,
+      149,
+      111,
+      52,
+      82,
+      60,
+      63,
+      30,
+      60,
+      36,
+      102,
+      81,
+      67,
+      65,
+      54,
+      41,
+      48,
+      49,
+      31,
+      81,
+      50,
+      80,
+      3,
+      44,
+      10,
+      34,
+      37,
+      30,
+      42,
+      52,
+      31,
+      82,
+      69,
+      7,
+      40,
+      60,
+      37,
+      23,
+      35,
+      87,
+      14,
+      32,
+      84,
+      7,
+      57,
+      59,
+      31,
+      12,
+      27,
+      12,
+      2,
+      18,
+      16,
+      41,
+      15,
+      11,
+      20,
+      41,
+      18,
+      10,
+      2,
+      11
+    ],
+    "gold": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "matchups": [
+    {
+      "generation": 1,
+      "cycles": 24,
+      "duplicates": 2,
+      "repeats": 5,
+      "entries": 15,
+      "residual": 0.2414027316
+    },
+    {
+      "generation": 2,
+      "cycles": 31,
+      "duplicates": 1,
+      "repeats": 13,
+      "entries": 15,
+      "residual": 0.374534504
+    },
+    {
+      "generation": 3,
+      "cycles": 49,
+      "duplicates": 0,
+      "repeats": 25,
+      "entries": 15,
+      "residual": 0.5811500676
+    },
+    {
+      "generation": 4,
+      "cycles": 61,
+      "duplicates": 0,
+      "repeats": 48,
+      "entries": 15,
+      "residual": 0.6084962771
+    }
+  ]
+}

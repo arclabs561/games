@@ -1,0 +1,109 @@
+[
+  {
+    "title": "What ends a winning streak?",
+    "questions": [
+      {
+        "q": "Which opposing Pokémon end more streaks than we would expect?",
+        "a": "Against Metagross, Latios and Whiscash, Snorlax appeared in 122 of 2,240 opposing lineups and was active before 8% of recorded faints in losing battles. The first count concerns teams, the second individual faints. Neither estimates the chance a Snorlax encounter ends a streak. That comparison needs losses per encounter at the same stage of the Tower.",
+        "status": "partial",
+        "source": "pokemon/results/p91.md",
+        "link": "#planning"
+      },
+      {
+        "q": "Which opposing moves cause the most unexpected losses?",
+        "a": "We have instructive losses, but no population ranking of dangerous moves. One recorded Metagross attempt ended after Ditto transformed into it and used Earthquake. The finishing move alone does not explain the loss. We would replay the earlier decisions and compare alternative move choices before calling a move the cause.",
+        "status": "partial",
+        "source": "pokemon/results/p14.md",
+        "link": "decisions.html#replay"
+      },
+      {
+        "q": "How many losses come from critical hits, misses, flinches or status?",
+        "a": "The share remains unknown. A missed move can appear in a battle the team would lose anyway. A useful estimate would replay the same battle with that event altered and also repeat it with fresh battle randomness. Those are different questions about the effect of one event and the team's overall reliability. The counts can overlap when several events contribute to one loss.",
+        "status": "open",
+        "source": "pokemon/results/p45.md",
+        "link": "decisions.html#replay"
+      },
+      {
+        "q": "Which losses could better decisions have prevented?",
+        "a": "In an audit of 320 recorded battles, changing one later command turned a loss into a win in 678 of 12,491 alternative continuations. The reverse happened in 1,434. Several branches can belong to the same battle. This identifies opportunities with hindsight. To show that a player could use them, a rule must choose the alternative from information available at that turn and succeed on fresh battles.",
+        "status": "partial",
+        "source": "pokemon/results/p45.md",
+        "link": "#planning"
+      },
+      {
+        "q": "Which teams have rare matchups that can destroy a long streak?",
+        "a": "A strong average can hide opponents that beat a team repeatedly. Our separate level-100 competition studies measured each team's hardest opponents, but that does not identify rare threats under Emerald's changing Tower schedule. A Tower answer needs the frequency of each threat at each stage and the chance of losing when it appears.",
+        "status": "partial",
+        "source": "pokemon/results/p55.md",
+        "link": "optimizer.html"
+      },
+      {
+        "q": "Should I give up some average performance to avoid disastrous matchups?",
+        "a": "That can be worth doing when your goal is a long uninterrupted streak. In our level-100 competition test, selecting teams partly for their hardest matchups did not show a clear improvement over selecting by average score. That experiment used independent battles. The Tower question should be judged by how often teams reach your target streak, with the same preparation budget.",
+        "status": "partial",
+        "source": "pokemon/results/p55.md",
+        "link": "optimizer.html"
+      },
+      {
+        "q": "How often is the best average team different from the best team for 35, 70 or 100 wins?",
+        "a": "It happened in the 56-team retest. The team with the longest average reached 35 wins on 49 of 200 attempts, while another reached it on 53. Those small counts do not establish which has the higher true chance. None reached 70, and the test stopped there, so it says nothing about 100. We need several independent team collections to estimate how frequently the two objectives favor different teams.",
+        "status": "partial",
+        "source": "pokemon/results/p78.md",
+        "link": "mating.html#repeat"
+      }
+    ]
+  },
+  {
+    "title": "Is there a best team?",
+    "questions": [
+      {
+        "q": "How much of team strength can a single ranking describe?",
+        "a": "A ranking can summarize average performance against a specified field, but it need not predict each direct matchup. We have measured complete matchup tables for selected teams. We fitted one number per team to all the pair scores in each generation. The table shows how much the fitted differences miss. To measure prediction, we would have to test those numbers on new battles.",
+        "status": "partial",
+        "source": "pokemon/results/p48.md",
+        "link": "#matchups"
+      },
+      {
+        "q": "How much of the game behaves like rock, paper, scissors?",
+        "a": "Cycles appeared in our selected team fields. In a fresh Generation III example, Alakazam’s trio beat Gengar’s in 64 of 64 battles, Gengar’s beat Tyranitar’s in 64 of 64, and Tyranitar’s beat Alakazam’s in 62 of 64. The names identify the leads of three fixed teams. Changing the order or the player could reverse an edge. Counting loops in a small selected field does not measure their prevalence among every legal team.",
+        "status": "partial",
+        "source": "pokemon/results/p52.md",
+        "link": "decisions.html#cycle"
+      },
+      {
+        "q": "How often can a low-ranked team reliably beat a champion?",
+        "a": "Our matchup tables contain teams that beat a higher-average team directly, but we have no general frequency for this. Reliability requires repeated fresh battles for the particular pair. A team can rank low because it loses to most of the field while still countering the champion's moves and lineup.",
+        "status": "partial",
+        "source": "pokemon/results/p48.md",
+        "link": "decisions.html#cycle"
+      },
+      {
+        "q": "How vulnerable are teams optimized against fixed opponents?",
+        "a": "The vulnerability can be substantial. In a separate level-100 competition study, the same 256 finalists scored 90.27% of available points when replaying the practice round that selected them, 83.26% with fresh luck, and 72.79% against new teams. These drops combine selection and opponent effects. They support testing on new opponents before trusting a practice score.",
+        "status": "measured",
+        "source": "pokemon/results/p55.md",
+        "link": "optimizer.html"
+      },
+      {
+        "q": "Does evolving both sides produce improvement, or just cycles?",
+        "a": "We found no clear extra benefit from evolving practice opponents in the tested setup. New challengers did better against old champions, but much of that improvement also happened with fixed practice opponents. A longer test kept changing winners without establishing a clear improvement against the saved champions. Changing team identities alone does not establish either progress or a performance cycle.",
+        "status": "partial",
+        "source": "pokemon/results/p50.md",
+        "link": "challengers.html"
+      },
+      {
+        "q": "How many teams would I need to cover every serious counter?",
+        "a": "We do not know. First define the opposing field and the win probability that counts as covering an opponent. Then choose the smallest collection with at least one adequate answer to every opponent, accounting for uncertainty. This describes a roster you can choose from before a match. In a Tower attempt you commit to one trio, so coverage must come from those three Pokémon together.",
+        "status": "open",
+        "source": "pokemon/results/frontier-foundations.md"
+      },
+      {
+        "q": "Which mix of teams would form a stable competitive equilibrium?",
+        "a": "An equal mixture of the three teams in a perfect win-loss cycle protects against those three choices, but another team can exploit the mixture. A defensible equilibrium requires a specified team pool, rules and players, plus tests against newly generated challengers. We have demonstrated the danger of restricting the pool, but have not established an equilibrium over all attainable teams.",
+        "status": "partial",
+        "source": "pokemon/decisions.html",
+        "link": "decisions.html#cycle"
+      }
+    ]
+  }
+]

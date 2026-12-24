@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What makes a strong Tower team?</title>
+<style>
+
+
+:root{color-scheme:light dark;--paper:#fffdf3;--ink:#133943;--muted:#48636a;--line:#a8bcb5;--green:#08775f;--blue:#286da0;--middle:#8b691c;--wash:#e6efe8}
+@media(prefers-color-scheme:dark){:root{--paper:#10282a;--ink:#fffbea;--muted:#c0d4cd;--line:#557876;--green:#66dcb4;--blue:#8fc5fa;--middle:#e5c674;--wash:#203c3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui}main,nav{max-width:900px;margin:auto;padding:1rem}header{background:#133943;border-bottom:5px solid #ffda68}nav{display:flex;gap:1rem;flex-wrap:wrap}nav a{color:#fff2b8}a{color:var(--green)}h1,h2{line-height:1.1;letter-spacing:-.025em;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.55rem}p{margin:.8rem 0}small,.eyebrow{color:var(--muted)}.eyebrow{font:700 .85rem ui-monospace,monospace}section{margin:1.8rem 0;border-top:2px solid var(--line);padding-top:1rem}label{display:block;font-weight:700;margin:.7rem 0 .3rem}select,button{min-height:44px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:.5rem;max-width:100%}select{width:100%}.callout{border-left:5px solid #e7b63a;padding:.7rem 1rem;background:var(--wash)}.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-weight:700}.legend span:before{content:'●';margin-right:.35rem}.low{color:var(--blue)}.middle{color:var(--middle)}.high{color:var(--green)}figure{margin:1rem 0}svg{width:100%;height:auto;display:block}svg text{fill:var(--ink);font:13px system-ui}.axis{stroke:var(--line)}.point{cursor:pointer;stroke:var(--paper);stroke-width:1;opacity:.75}.point:focus,.point.selected{outline:none;stroke:var(--ink);stroke-width:3;opacity:1}figcaption{font-size:.94rem;color:var(--muted)}.cards{display:grid;gap:1rem}.card{border:2px solid #315a60;border-radius:8px;overflow:hidden}.cap{background:#153841;color:#fffbea;padding:.5rem .7rem}.cap b{color:#ffe488}.party{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(#9be6c9 0 3px,#8eddc0 3px 5px);color:#133943;text-align:center}.party img{display:block;width:88px;max-width:100%;height:88px;object-fit:contain;margin:auto;image-rendering:pixelated}.party strong{display:block;background:#f7f2d9;font-size:.85rem;padding:.4rem .1rem;overflow-wrap:anywhere}.body{padding:.7rem}.body p{margin:.3rem 0}.card details{margin-top:.6rem}summary{cursor:pointer;font-weight:700;color:var(--green)}.build{border-top:1px solid var(--line);padding:.6rem 0;font-size:.91rem;overflow-wrap:anywhere}.build dl{display:grid;grid-template-columns:4.3rem 1fr;margin:.3rem 0;gap:.2rem}.build dt{font-weight:700}.build dd{margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;font-size:.86rem}.metrics strong{display:block;font-size:1.2rem}.model{border-top:1px solid var(--line);padding:.7rem 0}.model h3{margin:.2rem 0}#selection:empty{display:none}footer{border-top:2px solid var(--line);padding-top:1rem;color:var(--muted);font-size:.9rem}@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.cards .party img{height:70px;width:70px}}
+body{font-size:16px;font-variant-numeric:tabular-nums}header nav{padding:.75rem 1rem}nav{gap:.8rem}
+h1,h2{margin:.4em 0}h1{font-size:clamp(1.7rem,4vw,2.5rem)}h2{font-size:1.4rem}
+h3{font-size:1.06rem;margin:1.2em 0 .4em}section{margin:1.2rem 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+summary{padding:.65rem 0}details{border-bottom:1px solid var(--line)}summary span{display:block;font-size:.82rem;color:var(--muted)}
+input{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:.65rem;font:inherit;color:inherit;width:100%}
+#answer{margin:.6rem 0}.party img{height:66px;width:66px}#answer details{font-size:.92rem}
+#topics p{max-width:70ch}small{overflow-wrap:anywhere;display:block;margin:.4em 0}#topics details p{margin-top:0}
+@media(min-width:660px){.filters{display:grid;grid-template-columns:3fr 2fr;gap:1rem}#answer{max-width:490px}}
+</style>
+<header><nav><a href="plots.html">← Tower streaks</a><a href="#variety">Teams</a><a href="#planning">Players</a><a href="#matchups">Matchups</a><a href="#questions">Questions</a></nav></header>
+<main>
+<p class="eyebrow">EMERALD · LEVEL 50 SINGLES</p>
+<h1 id="variety">Why do the best teams look so alike?</h1>
+<p class="callout" id="concentration"></p>
+<p id="field"></p>
+<p>A streak counts trainers beaten in a row, up to 70. The same computer chose moves and switches for every team. Each entry specifies the three species, their order, moves, stats and items. We rank entries by their average streak over all attempts, including zeros.</p>
+<table><thead><tr><th>Top by mean</th><th>Entries</th><th>Species</th><th>Most common pair</th></tr></thead><tbody id="bands"></tbody></table>
+<small>Each row includes the rows above it. We round the cutoff up and include all ties. The number in parentheses counts teams containing the pair. Count each species once per entry, regardless of position. Tied pairs share the same count.</small>
+<details><summary>Which teams qualified, and who reached 35 or 70 wins?</summary>
+<p>The first test gave each combination of three different species from a 209-species catalog one order, one setup and one attempt. Each group faced its own trainers. Eight teams per group advanced to a second test. A bad matchup could eliminate a strong team.</p>
+<p>Each setup specifies moves, ability, item, nature, inherited stats (IVs) and training (EVs). A different starting order or setup could change a score. Frequent teammates may simply be strong on their own. Showing that they help each other requires controlled replacements.</p>
+<p id="goals"></p></details>
+<h3>Which team did best with my Pokémon?</h3>
+<label for="species" id="offered"></label><select id="species"></select>
+<div id="answer" aria-live="polite"></div>
+<small>The first Pokémon starts each battle. A species missing from this list never reached this test. A high score here may reflect lucky battles or strong teammates.</small>
+<h3>Can you pick five teams with no species in common?</h3>
+<p id="proof"></p><div id="group"></div>
+<details><summary>What if we banned the most common species?</summary><p id="excluded"></p><p>Removing entries tells us who is left on this list. To measure the cost of a ban we would have to build teams again under the new rules.</p></details>
+<section id="copying">
+<p class="eyebrow">SEPARATE TESTS · LEVEL 50 · 108 SPECIES</p>
+<h2>Should we copy a winning trio or its individual Pokémon?</h2>
+<p>One lucky run can make a trio look good. If one Pokémon helps many different teams, we can give it credit across all those attempts. We tried both ways of finding teams.</p>
+<table><thead><tr><th>How the computer built new teams</th><th>Mean wins on new lists</th></tr></thead><tbody id="rules"></tbody></table>
+<p id="pairedRules"></p>
+<details><summary>What stayed the same across the two methods?</summary>
+<p>Each method had 600 attempts per run, 40 in each of 15 rounds. For each method we used species and lead scores to choose four teams it had tested. We played each of the four on the same 32 new trainer lists. We averaged all four streak lengths across lists and runs. We resampled runs and trainer lists for the interval.</p>
+<p>Moves and stats were fixed for each species. Held items went with the slot. These two methods shared the same final selection rule. Changing that rule could change the result.</p>
+<p id="shortlist"></p>
+<small>Sources · P90 and P93. The battle player stayed fixed in each test.</small></details>
+</section>
+<section id="planning"><h2>What if the computer planned its first turn?</h2>
+<p>Two fixed trios each played 64 trainer lists with each of three players. Starting at battle 15, two players tried out different first moves and switches. One sampled possible opponents. The other could see the opponent’s actual hidden team.</p>
+<table><thead><tr><th>First turn</th><th>Mean streak</th><th>Reached 35</th></tr></thead><tbody id="planners"></tbody></table>
+<p id="publicResult"></p>
+<details><summary>Did seeing hidden Pokémon help?</summary>
+<p id="revealResult"></p><p id="lossResult"></p>
+<p>The earlier test deliberately sampled more battles the usual player struggled with, then weighted each by the inverse of its chance of being drawn. The player could try another move at later turns too. This cannot tell us how many losses a human could prevent.</p>
+<small>Sources · P91 sampled individual battles. P92 measured consecutive wins with Metagross / Latios / Whiscash and Metagross / Heracross / Latios.</small></details>
+</section>
+<section id="matchups">
+<p class="eyebrow">SEPARATE TEST · LEVEL 100 · GENERATIONS I–IV</p>
+<h2>Can one rating per team explain the results?</h2>
+<p>Suppose A usually beats B, B beats C and C beats A. No single ranking can put each winner above its victim. We counted those loops. The last column measures how much error remains when we model each matchup by subtracting the two teams’ ratings. Lower is a closer fit.</p>
+<p id="format"></p>
+<table><thead><tr><th>Game gen.</th><th>Loops</th><th>Also in both halves</th><th>Squared margin left unexplained</th></tr></thead><tbody id="loops"></tbody></table>
+<p id="loopText"></p>
+<details><summary>How to read the last column</summary>
+<p>Give one point for a win and half for a draw or timeout. A 75% point share gives a margin of 0.25 above even. Estimate each team’s strength by its average margin against the field, including zero against itself. Predict each pair’s margin by subtracting their strengths.</p>
+<p>Square each prediction error, add them up and divide by the sum of the squared observed margins. At 0% the ratings fit perfectly. At 100% they fit no better than calling every contest even. When every margin is zero the fraction is undefined.</p>
+<p>For a complete table of opposite margins, this choice of strengths minimizes total squared error. The errors in every row sum to zero, so they have zero inner product with any change to the fitted strength differences. Any change can only add squared error.</p>
+<p>We fitted and assessed the ratings on the same games. Noise and the choice of linear scale contribute to the errors. They cannot tell us what fraction of battles follow a cycle. The teams and rules differ between generations, so comparing rows cannot isolate a rule change.</p></details>
+<p><a href="decisions.html#cycle">Inspect a loop and the full tables →</a></p>
+</section>
+<section id="questions"><h2>What can a player conclude?</h2>
+<p>Measured answers apply to the named test. Partial answers cover only part of the question. Open questions explain what evidence would settle them.</p>
+<div class="filters"><div><label for="term">Find a topic or Pokémon</label><input type="search" id="term" placeholder="Speed, breeding, Latios…"></div>
+<div><label for="status">Evidence</label><select id="status"></select></div></div>
+<label for="topic">Jump to a topic</label><select id="topic"></select>
+<p id="count" aria-live="polite"></p><div id="topics"></div>
+</section>
+<footer>Sources in the games repository · P80 Tower finalists · P48 direct matchups · P86 analysis. Each answer lists its own source. <a href="plots.html">Back to plots</a></footer></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const {tower:t,matchups,groups,images,p90,p91,planning,copying}=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id), set=(id,s)=>el(id).textContent=s;
+const node=(tag,value)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n};
+const row=(id,...values)=>{const tr=node('tr');for(const v of values)tr.append(node('td',v));el(id).append(tr)};
+const fmt=n=>n.toLocaleString('en-US'), mean=i=>(t.totals[i]/t.attempts).toFixed(2);
+const field=t.teams.length, topBand=t.bands[2], pair=topBand.pairs[0], appearances=t.teams.filter(team=>pair.every(x=>team.includes(x))).length;
+set('concentration',pair.join(' and ')+' appeared together on '+topBand.shared+' of the '+topBand.entries+' teams with the longest average streaks. The pair was common among finalists overall, appearing on '+appearances+' of '+field+' entries.');
+set('field','We tested '+(field-1)+' qualifying teams and one previous winner on the same '+fmt(t.attempts)+' lists of trainers. Those '+field+' entries represent '+t.species_sets+' different sets of three species.');
+for(const b of t.bands)row('bands',b.percent===100?'All':b.percent+'%',b.entries,b.species,b.pairs.map(p=>p.join(' + ')).join(' or ')+' ('+b.shared+')');
+set('goals',[['Silver',35,t.silver],['Gold',70,t.gold]].map(([goal,k,a])=>{
+ const best=Math.max(...a);
+ return best?goal+' ('+k+' wins) was reached at most '+best+' times in '+fmt(t.attempts)+' attempts per entry. '+(a.some((x,i)=>x===best&&t.totals[i]===t.totals[0])?'A team with the best mean also met that mark.':'The highest mean and most successes belonged to different entries.'):'No team reached '+k+' wins. This cannot rule out a rare success.';
+}).join(' '));
+set('offered',Object.keys(t.best).length+' species in the final test');
+for(const name of Object.keys(t.best))el('species').add(new Option(name,name));
+el('species').value=t.teams[0][0];
+function best(){
+ const out=el('answer');out.replaceChildren();
+ for(const i of t.best[el('species').value]){
+  const party=node('div');party.className='party';
+  for(const name of t.teams[i]){
+   const s=node('span');if(images[name]){const img=node('img');img.src=images[name];img.alt='';s.append(img)}
+   s.append(node('strong',name));party.append(s);
+  }
+  const d=node('details');d.append(node('summary','Moves, items and stats'));
+  for(const m of t.builds[i]){
+   d.append(node('b',m.species+' · '+m.nature+' · '+m.ability+' · '+m.item),node('p',m.moves.join(' / ')));
+   for(const [k,v] of [['IVs',m.ivs],['EVs',m.evs]])d.append(node('small',k+' · '+Object.entries(v).map(([k,n])=>k+' '+n).join(' · ')));
+  }
+  out.append(party,node('p',mean(i)+' wins on average · '+t.silver[i]+' of '+fmt(t.attempts)+' attempts reached 35 · '+t.gold[i]+' reached 70.'),d);
+ }
+}
+el('species').onchange=best;best();
+set('proof',(t.group.length===5?'Yes. ':'At most '+t.group.length+' teams qualify here. ')+(t.teams.every(team=>pair.some(x=>team.includes(x)))?'Every entry contains '+pair.join(' or ')+'. A third team would have to repeat one of them. ':'')+'We tried to make the lowest average in the collection as high as possible. Here is one solution, with average wins per attempt.');
+for(const i of t.group)el('group').append(node('p',t.teams[i].join(' · ')+' — '+mean(i)));
+set('excluded',t.banned.join(', ')+'. We counted appearances across all '+field+' entries, breaking ties alphabetically. Removing every team with any of these species leaves '+t.allowed.length+' entries.');
+const interval=x=>x.interval.map(v=>v.toFixed(2)).join(' to ');
+const c=copying.primary;
+for(const [k,title] of [['content','Copy high-scoring Pokémon'],['success','Combine winning teams']])row('rules',title,copying.rules[k].mean.toFixed(2));
+set('pairedRules','Copying individual Pokémon averaged '+c.mean.toFixed(2)+' more consecutive wins per attempt than combining winning teams (95% interval '+interval(c)+'). It finished ahead in '+c.seeds_ahead+' of '+copying.rules.content.seeds.length+' runs. This compares groups of four finalists, so it does not establish which method found the single best team.');
+set('shortlist','In a separate test, the 24 trios chosen by adding up member and lead scores averaged '+p90.means.model.toFixed(2)+' wins on 64 new lists. The 24 previous finalists averaged '+p90.means.finalists.toFixed(2)+'. The two lists shared '+p90.shared_trios+' species sets. '+p90.both_names.model+' of the teams chosen by score contained Latios and Metagross.');
+for(const [k,label] of [['usual','Usual rules'],['public','Try possible teams'],['revealed','See hidden team']])row('planners',label,planning.means[k].toFixed(2),planning.silver[k]+' / 128');
+const pub=planning.public_minus_usual, reveal=planning.revealed_minus_public, loss=p91.decisions;
+set('publicResult','Planning against possible teams minus the usual rules averaged '+pub.mean.toFixed(2)+' wins per attempt. The 95% interval ('+interval(pub)+' wins) '+(pub.interval[0]<=0&&pub.interval[1]>=0?'includes zero. Either player could have the edge.':'excludes zero.')+' The differences by team were '+pub.by_team.map(x=>x.toFixed(2)).join(' and ')+'.');
+set('revealResult','Seeing the hidden team minus planning against possible teams averaged '+reveal.mean.toFixed(2)+' wins (95% interval '+interval(reveal)+'). Each interval resamples the 64 trainer lists, keeping both teams and all players together.');
+set('lossResult','A separate experiment sampled '+loss.battles+' individual battles with replacement. Giving the player hidden information and letting it try alternatives reduced the estimated loss rate by '+(100*loss.removed).toFixed(1)+'% relative to the usual player (95% interval '+loss.interval.map(x=>(100*x).toFixed(1)+'%').join(' to ')+'). This measures a relative reduction in losses per battle. It does not measure extra wins in a streak.');
+const n=matchups[0].entries, triples=n*(n-1)*(n-2)/6;
+set('format','In this simulated tournament, each generation had '+n+' selected entries and '+triples+' possible groups of three. Each pair played 32 battles with the same computer player on each side, reversing sides for each of 16 seeds. Some entries repeat a team. Each arrow in a loop means the winner took more than half the points. A draw counts as half a point.');
+for(const m of matchups)row('loops',m.generation,m.cycles,m.repeats,m.residual===null?'—':(100*m.residual).toFixed(1)+'%');
+const g=matchups.find(m=>m.generation===3);
+set('loopText','In Generation III, '+g.cycles+' of '+triples+' triples formed a loop. In '+g.repeats+' of those loops each team still beat the same rival when we counted the first and last eight seeds separately. Both halves contributed to the original result. A new test would need fresh battles.');
+const labels={measured:'Measured',partial:'Partial',open:'Open'}, all=groups.flatMap(g=>g.questions);
+el('status').add(new Option('All answers',''));
+for(const [k,v] of Object.entries(labels))el('status').add(new Option(v+' ('+all.filter(q=>q.status===k).length+')',k));
+function filter(){
+ const term=el('term').value.toLowerCase().trim(),scope=el('status').value;
+ const menu=el('topic'), container=el('topics');menu.replaceChildren(new Option('All matching topics',''));container.replaceChildren();
+ let count=0;
+ for(const [i,g] of groups.entries()){
+  const list=g.questions.filter(q=>(!scope||scope===q.status)&&[g.title,q.q,q.a,q.source].join(' ').toLowerCase().includes(term));
+  if(!list.length)continue;
+  const section=node('section');section.id='topic-'+i;section.append(node('h3',g.title));
+  menu.add(new Option(g.title,section.id));count+=list.length;
+  for(const q of list){
+   const entry=node('details'),summary=node('summary',q.q);summary.append(node('span',labels[q.status]));
+   entry.append(summary,node('p',q.a));
+   if(q.link){const a=node('a',q.link.startsWith('#')?'See the numbers':'Related study');a.href=q.link;entry.append(a)}
+   entry.append(node('small','Repository source · '+q.source));section.append(entry);
+  }
+  section.append(Object.assign(node('a','Back to filters'),{href:'#questions'}));container.append(section);
+ }
+ set('count',count+' of '+all.length+' questions'+(count?'':' · Try a different term or evidence level.'));
+}
+el('topic').onchange=()=>el(el('topic').value||'questions').scrollIntoView();
+el('term').oninput=el('status').onchange=filter;filter();
+</script></html>

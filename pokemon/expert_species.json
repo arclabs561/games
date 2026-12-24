@@ -1,0 +1,104 @@
+[
+  {
+    "title": "What makes a Pokémon good?",
+    "questions": [
+      {
+        "q": "Is Speed unusually valuable, and which Speed targets matter?",
+        "a": "An extra point matters most when it lets a Pokémon move before an opponent that would otherwise stop it. Priority moves, paralysis, weather and speed ties change that comparison. We can calculate the training needed to reach a target, but these studies have not measured how much each target improves Tower streaks across teams. That needs matched tests of the same Pokémon just below and just above opponent Speed values.",
+        "status": "partial",
+        "source": "pokemon/stat_goals.py",
+        "link": "radar.html"
+      },
+      {
+        "q": "Should I train to survive another attack or to deal more damage?",
+        "a": "Look for a change in the number of turns needed to win. Surviving an attack can give you a whole extra move. Extra damage can prevent the opponent taking that turn at all. Our code can find the least training needed to survive a specified hit, but it does not establish whether that survival is worth more than the offense you give up. Compare both allocations on the same opponents, including critical hits and damage rolls.",
+        "status": "partial",
+        "source": "pokemon/stat_goals.py",
+        "link": "builds.html"
+      },
+      {
+        "q": "How much attacking coverage do I need when my teammates can handle other types?",
+        "a": "A coverage move is valuable when it changes a difficult matchup that the rest of the team cannot handle safely. Counting the number of types hit super effectively cannot measure that value. Switching to a teammate costs a turn and may expose it to damage or status. We have tested move edits, but have not separated the value of a Pokémon's own coverage from the coverage supplied by its teammates.",
+        "status": "open",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      },
+      {
+        "q": "At the same base-stat total, are some distributions stronger than others?",
+        "a": "There is no measured answer here yet. Concentrating points in the attacking stat a moveset uses can avoid wasting points in the other one. Defensive investment depends jointly on HP, Defense and Special Defense. Speed has matchup thresholds. A fair experiment would hold typing, ability and moves fixed while redistributing a fixed stat budget. Those altered Pokémon would be a mechanics experiment rather than obtainable specimens.",
+        "status": "open",
+        "source": "pokemon/stat_goals.py"
+      },
+      {
+        "q": "Which Pokémon perform better than their stats suggest?",
+        "a": "We cannot name a reliable list from the current ranking. A species may have strong teammates, favorable opponents or a moveset our computer player uses well. To answer this, first predict performance using only stats on other teams, then test which species repeatedly exceed that prediction on new opponents. Performance divided by base-stat total would mix all those effects and can favor Pokémon with low totals for misleading reasons.",
+        "status": "open",
+        "source": "pokemon/results/p68.md",
+        "link": "landscape.html"
+      },
+      {
+        "q": "How much strength comes from ability, typing, moves and stats?",
+        "a": "These features work together, so there is no unique percentage attributable to each. An immunity can make switching safe, but only if the player uses it. The type of a move determines whether it uses physical or special stats in Emerald. We have compared complete build edits, including moves and training, but those tests do not isolate ability, typing and stats. Controlled substitutions could measure each contribution for a specified team and opponent distribution.",
+        "status": "partial",
+        "source": "pokemon/results/p75.md",
+        "link": "builds.html"
+      },
+      {
+        "q": "Which Pokémon are hardest to replace?",
+        "a": "That depends on the other two members and the job the Pokémon performs. We would measure the loss after replacing it with each legal alternative, allowing a stated amount of moveset adjustment and keeping opponents fixed. Frequent appearances among winners do not establish irreplaceability. Our existing replacement predictions can suggest candidates to test, but we have not measured the best replacement for every member across the full field.",
+        "status": "open",
+        "source": "pokemon/results/p68.md",
+        "link": "picks.html"
+      }
+    ]
+  },
+  {
+    "title": "When do teammates make each other better?",
+    "questions": [
+      {
+        "q": "Which pairs win more than their individual strength would predict?",
+        "a": "A model scoring each species and lead separately ranked 120 random trios with a rank correlation of 0.90 against their average streaks on 64 new lists. A perfect ordering would score 1. The model never compared teams with and without a particular pair effect. Strong overall predictions can still miss a partnership that decides close contests among finalists.",
+        "status": "partial",
+        "source": "pokemon/results/p90.md",
+        "link": "#copying"
+      },
+      {
+        "q": "Which teammates make each other worse?",
+        "a": "Teammates can compete for the same setup opportunity, duplicate a role or leave the same opponent unchecked. Those are reasons to investigate a pair. They are not yet measured conclusions about particular species. Test the pair against comparable teams that replace one member, then inspect which opponents account for the loss. A weak average can also come from the player failing to use the combination.",
+        "status": "open",
+        "source": "pokemon/results/p68.md"
+      },
+      {
+        "q": "Can the third Pokémon make an otherwise weak pair work?",
+        "a": "Yes as a team-building possibility, but the current results have not isolated a three-member interaction. The third Pokémon might remove a counter or give a teammate a safe chance to set up. To show more than the third member's own strength, compare its effect beside this pair with its effect beside other pairs. Keep the same builds and opponents for that comparison, then test the proposed explanation on fresh battles.",
+        "status": "open",
+        "source": "pokemon/results/p68.md"
+      },
+      {
+        "q": "Is covering defensive weaknesses more valuable than combining offensive threats?",
+        "a": "We do not have a population estimate. Defensive support can preserve a Pokémon for a later matchup. Offensive support can force damage onto an opponent that would stop a teammate. Their value depends on switching behavior and the opponents encountered. Separate tests should replace defensive support while preserving attacking options, and replace offensive support while preserving defensive options. Ordinary species swaps usually change both at once.",
+        "status": "open",
+        "source": "pokemon/results/frontier-foundations.md"
+      },
+      {
+        "q": "How dangerous is a weakness shared by two or three teammates?",
+        "a": "A shared weakness matters when opponents can exploit it before you can respond. The type chart alone misses immunities from abilities, differences in Speed and whether the threatening move can knock a Pokémon out. Count losses to opponents carrying that threat and compare otherwise similar teams with and without the shared weakness. Our current studies do not isolate a general penalty for sharing one.",
+        "status": "open",
+        "source": "pokemon/results/p68.md"
+      },
+      {
+        "q": "Does a Fire, Water and Grass core actually help?",
+        "a": "Those types offer useful ways to cover one another, but the type pattern does not guarantee a strong trio. Their actual moves, abilities, Speed and defensive stats determine whether that coverage can be used. We have not compared Fire, Water and Grass trios with equally strong alternatives under a matched budget. Selecting only the best examples after looking at the scores would overstate the core's general value.",
+        "status": "open",
+        "source": "pokemon/results/p68.md"
+      },
+      {
+        "q": "Are there several different ways to build an equally strong team?",
+        "a": "The archive contains different high-scoring lineups, but it does not establish equally strong strategic archetypes. In one test, Metagross, Heracross and Latios had a higher mean streak than Metagross, Whiscash and Latios, while the latter varied less across the tested build changes. To identify different successful strategies we also need battle behavior, such as switching, recovery and setup, and independent tests within a stated margin of performance.",
+        "status": "partial",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      }
+    ]
+  }
+]

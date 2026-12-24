@@ -1,0 +1,102 @@
+[
+  {
+    "title": "How many different strong teams are there?",
+    "questions": [
+      {
+        "q": "How many species appear among the top 1%, 5% and 10% of teams?",
+        "status": "measured",
+        "source": "pokemon/results/p86.json",
+        "link": "#variety",
+        "metric": "bands"
+      },
+      {
+        "q": "Are the strongest teams concentrated around a few pairs of Pokémon?",
+        "status": "measured",
+        "source": "pokemon/results/p86.json",
+        "link": "#variety",
+        "metric": "pair"
+      },
+      {
+        "q": "What if we banned the ten species appearing most often in the final test?",
+        "status": "partial",
+        "source": "pokemon/results/p86.json",
+        "metric": "ban",
+        "link": "#variety"
+      },
+      {
+        "q": "Can we pick five finalists without repeating a species?",
+        "status": "measured",
+        "source": "pokemon/results/p86.json",
+        "link": "#variety",
+        "metric": "group"
+      },
+      {
+        "q": "Which tested finalist did best with my Pokémon?",
+        "a": "Choose a species in the final test above. The finder lists every entry with the highest average streak among the teams that included it. Each entry shows the exact order, moves and stats. Species eliminated earlier have no score in this test.",
+        "status": "measured",
+        "source": "pokemon/results/p86.json",
+        "link": "#variety",
+        "metric": "finder"
+      },
+      {
+        "q": "How many different strategies can perform near the best teams?",
+        "a": "We have not established that count. Different species can play similar roles, and the same species can support different plans. Grouping by names alone will miss that distinction. We need battle evidence such as damage after setup, recovery turns, successful switches and which Pokémon finishes the opponent. Teams should count as similarly strong only after enough shared tests to resolve the chosen performance tolerance.",
+        "status": "open",
+        "source": "pokemon/results/p69.md",
+        "link": "builds.html"
+      }
+    ]
+  },
+  {
+    "title": "How much can a good team change before it stops being good?",
+    "questions": [
+      {
+        "q": "Are good teams surrounded by other good versions of the same team?",
+        "a": "Some are. In the 27-trio build study, many single edits changed the measured average streak by less than one win. Other edits cost several wins. Here a nearby version means a specified change to one move, held item, training allocation or specimen. Those edits have different sizes, so a single distance would hide useful differences. Similar observed scores still need enough battles to establish similarity reliably.",
+        "status": "partial",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      },
+      {
+        "q": "Are the highest scoring teams unusually fragile?",
+        "a": "The examples show that high score and tolerance of edits can disagree. Metagross, Heracross and Latios led one 27-trio test, while Metagross, Whiscash and Latios varied less across the 13 setups tried for each. We have not established a population trend. That requires equally sized edits to strong, middle and weak teams on the same new opponents.",
+        "status": "partial",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      },
+      {
+        "q": "Which Pokémon tolerate poor IVs especially well?",
+        "a": "We cannot rank species for IV tolerance yet. Our specimen changes can alter nature, ability and IVs together. At level 50, losing one IV can leave a displayed stat unchanged because the formula rounds down. A small Speed loss can also cross an opponent's Speed, while IV parity can change Hidden Power. A useful test holds everything else fixed and measures specific stat thresholds against actual opponents.",
+        "status": "open",
+        "source": "pokemon/results/frontier-foundations.md"
+      },
+      {
+        "q": "Which moves are effectively mandatory on a team?",
+        "a": "No move has been shown mandatory across these team studies. A move can be used rarely yet prevent the matchup that ends a long streak. Testing its value means replacing it with legal alternatives while keeping the other Pokémon and player fixed, then replaying shared opponents. The player's ability to use recovery or setup also changes the answer.",
+        "status": "open",
+        "source": "pokemon/results/p75.md",
+        "link": "decisions.html"
+      },
+      {
+        "q": "Are there large regions of interchangeable moves, items and stats?",
+        "a": "The recorded edits reveal patches of similar performance, but they do not map a whole region. In the 27-trio study, the median difference between the best and worst of 13 tested setups was 3.42 wins. A broad region would require many nearby setups to stay within a declared tolerance on new opponents. It also matters whether each edit is equally likely or reflects how players actually train Pokémon.",
+        "status": "partial",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      },
+      {
+        "q": "Can we move from one strong team to another without passing through a weak team?",
+        "a": "That remains open. Make each legal setup a point and connect two when one allowed edit changes one into the other. A path answers the question only if every setup along it has enough evidence of meeting the same performance standard. Good endpoints do not guarantee good intermediate teams, especially when two moves or teammates depend on each other.",
+        "status": "open",
+        "source": "pokemon/results/frontier-foundations.md"
+      },
+      {
+        "q": "Do different kinds of edits matter more as teams become stronger?",
+        "a": "We have not compared edit sensitivity across the full strength range. A move that improves a weak team may add nothing once its role is already covered. A small defensive change may become valuable when most remaining losses come from one rare threat. Measure each edit type within strength groups, choosing those groups on separate battles so lucky high scores do not automatically fall on retesting.",
+        "status": "open",
+        "source": "pokemon/results/p75.md",
+        "link": "finalists.html"
+      }
+    ]
+  }
+]
