@@ -17,36 +17,53 @@
 #patterns th:first-child,#patterns td:first-child{text-align:left}
 #patterns .math83{font:14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;background:#102742;padding:10px}
 #patterns svg{display:block;width:100%;max-width:590px;margin:auto}
-#patterns input{width:100%;accent-color:#ffe67e;min-height:30px}
+#patterns select{width:100%;font:16px system-ui;margin:4px 0}#patterns .demo td{text-align:left;font-size:clamp(12px,3.5vw,15px)}#patterns .demo th{text-align:left}#patterns .demo :is(td,th):last-child{text-align:right}#patterns .demo td:first-child{font-weight:700;color:#ffe67e}#patterns .rate{margin-top:5px}#patterns input{width:100%;accent-color:#ffe67e;min-height:30px}
 #patterns .swatch{color:#91e8c4}#patterns .gold{color:#ffe67e}
 @media(min-width:760px){#patterns .trial{grid-template-columns:1fr 1fr;gap:28px}}
 </style>
 <div id="patterns">
 <div class="trial">
 <div>
-<h2>Which swap changes a streak?</h2>
-<p>Keep all three Pokémon, their moves and their items. Switch who starts, or just reverse the two waiting on the bench. How often does the number of wins change?</p>
-<p id="population" class="context"></p>
-<div class="measure">
-<div class="rate">Change the lead <b id="leadRate"></b></div>
-<div class="rail83"><i id="leadBar"></i></div>
-<div class="rate">Swap the reserves <b id="benchRate"></b></div>
-<div class="rail83"><i class="bench" id="benchBar"></i></div>
-<small>Full bar = 100% of swaps. A change can go either way.</small>
-</div>
-<p id="patternVerdict"></p>
+<p>In this Tower simulation you bring three level 50 Pokémon. Your <b>lead</b> starts each battle. The other two wait in reserve. Beat a trainer and the team heals. We count consecutive wins until a loss, draw or timeout, stopping at 70.</p>
+<h2>Same three Pokémon, different order</h2>
+<p>For each trio, we replayed one list of trainers in all six team orders. Here are three of them. Each Pokémon kept its moves, stats and item. The same computer player chose moves and switches.</p>
+<table class="demo"><thead><tr><th>Lead</th><th>Second</th><th>Third</th><th>Wins</th></tr></thead><tbody id="sample83"></tbody></table>
+<p id="example83"></p>
+<details><summary>Compare all six orders or try another trio</summary>
+<label for="exampleChoice">First trios in the prediction test</label>
+<select id="exampleChoice"></select>
+<table class="demo"><thead><tr><th>Lead</th><th>Second</th><th>Third</th><th>Wins</th></tr></thead><tbody id="all83"></tbody></table>
+<p>Each row is a separate attempt. The two orders never battle each other. The simulation starts with matched random seeds. Different moves can use those random numbers differently.</p></details>
 </div>
 <div>
-<h2>Can you pick the better lead in advance?</h2>
+<h2>How often did the scores differ?</h2>
+<p>Compare two orders that swap just two slots. Count each pair once. No order is the default. We subtract the lower score from the higher one.</p>
+<p id="population" class="context"></p>
+<div class="measure">
+<div class="rate">Lead ↔ either reserve <b id="leadRate"></b></div>
+<div class="rail83"><i id="leadBar"></i></div>
+<div class="context" id="leadCount"></div>
+<div class="rate">Second ↔ third <b id="benchRate"></b></div>
+<div class="rail83"><i class="bench" id="benchBar"></i></div>
+<div class="context" id="benchCount"></div>
+</div>
+<p class="context">The bars show the percentage of pairs with unequal scores. Each trio supplies six lead swaps and three reserve swaps. Several comparisons reuse the same streak.</p>
+<h2>How far apart were the scores?</h2>
+<table><thead><tr><th>Average gap in wins</th><th>Lead swap</th><th>Reserve swap</th></tr></thead><tbody id="gaps83"></tbody></table>
+<p id="patternVerdict"></p>
+<details><summary>See the division for each average</summary><p id="divideLead"></p><p id="divideBench"></p>
+<p>These are separate simulations with the same starting conditions. Each trio had just one trainer list. We cannot tell which differences would persist on another list or with a different player.</p></details>
+</div></div>
+<h2>Can we pick a better lead before seeing the trainers?</h2>
 <p id="holdout"></p>
+<p>The expected score of a uniformly random order is the mean of all six scores. For each species we measured how far its score as lead rose above or fell below its own trio’s average on earlier teams. We pick the species with the highest average difference. We average the two orders with that Pokémon first.</p>
 <table><thead><tr><th>How we chose the lead</th><th>Average wins</th></tr></thead><tbody id="forecasts"></tbody></table>
 <p id="gain83"></p>
-<p class="context">The last row picks a lead after seeing every result. It sets an upper limit for this test. A player entering the Tower cannot see those results.</p>
-</div>
-</div>
+<p class="context" id="comparison83"></p>
+<details><summary>Why show a choice you cannot make?</summary><p id="hindsight83"></p><p>For each trio we picked the highest two-order average after seeing all six scores. This includes good luck on that particular list. It cannot tell us how many more wins a clever player could get in advance.</p></details>
 <h2>If you can try three orders, which three?</h2>
 <p id="budget83"></p>
-<table><thead><tr><th>Three attempts per trio</th><th>Missed the best streak</th><th>Wins missed on average</th></tr></thead><tbody id="subsets"></tbody></table>
+<table><thead><tr><th>Three orders per trio</th><th>Missed the best of six</th><th>Mean gap to best (wins)</th></tr></thead><tbody id="subsets"></tbody></table>
 <p id="cost83"></p>
 <details>
 <summary>How did we check every choice of three orders?</summary>
@@ -79,7 +96,7 @@
 </details>
 <details>
 <summary>Check the counts and the math</summary>
-<p>For a trio A, B, C there are six orders. ABC versus BAC swaps the first two slots. ABC versus CBA swaps the first and third. ABC versus ACB keeps A first. Counting each pair once gives three comparisons for each swap.</p>
+<p>For a trio A, B, C there are six orders. ABC versus BAC swaps the first two slots. ABC versus CBA swaps the first and third. ABC versus ACB keeps A first. Each of the six orders has exactly one partner for a given pair of slots. Dividing by two avoids counting the same pair backwards. This gives three pairs for each row below. The first two rows together count lead swaps.</p>
 <table><thead><tr><th>Slots</th><th>Changed / tried</th><th>Mean |Δ|</th></tr></thead><tbody id="edges83"></tbody></table>
 <p>Mean |Δ| counts the average number of wins gained or lost, ignoring the sign. If two streaks finish at six and eight, only targets seven and eight separate them. Summing all 70 points on a curve as fractions gives that swap’s mean absolute change.</p>
 <p class="math83">|x − y| = Σₖ |1[x ≥ k] − 1[y ≥ k]|</p>
@@ -103,17 +120,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  const fmt=n=>n.toLocaleString('en-US'),pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—';
  const sum=a=>a.reduce((x,y)=>x+y,0);
  const row=(id,values)=>{const tr=document.createElement('tr');for(const v of values){const node=document.createElement('td');node.textContent=v;tr.append(node)}el(id).append(tr)};
- const {sensitivity,policy,budget}=JSON.parse(el('state').textContent);
+ const {sensitivity,policy,budget,examples}=JSON.parse(el('state').textContent);
  const p=policy.primary;
- text('budget83','We went back to the first '+fmt(budget.trios)+' trios. Imagine testing only three of the six orders on the same trainers. How often would all three fall short of the best streak we actually saw?');
- for(const [label,option] of [['Any three at random',budget.random],['One per lead',budget.leads]])row('subsets',[label,pct(option.counts.miss,option.total),option.shortfall.toFixed(3)]);
- text('cost83','Trying each lead left fewer wins on the table in '+budget.improved+' of '+budget.gains.length+' groups. This measures what a cheaper screen would have missed on those trainers. It cannot tell you which order to take into a new battle.');
+ const choice=el('exampleChoice');
+ examples.forEach((rows,i)=>choice.add(new Option(rows[0].order.join(' · '),i)));
+ function showExample(){
+  const rows=examples[+choice.value], [first,bench]=rows, lead=rows[5];
+  el('sample83').replaceChildren();el('all83').replaceChildren();
+  for(const entry of [first,lead,bench])row('sample83',[...entry.order,entry.wins]);
+  for(const entry of rows)row('all83',[...entry.order,entry.wins]);
+  const gap=other=>Math.abs(first.wins-other.wins);
+  text('example83','Compare row 1 with row 2. Swapping '+first.order[0]+' and '+lead.order[0]+' gives a gap of '+gap(lead)+' wins. Compare row 1 with row 3. Keeping '+first.order[0]+' first and swapping the two reserves gives a gap of '+gap(bench)+' wins.');
+ }
+ choice.onchange=showExample;showExample();
+ text('budget83','We went back to the first '+fmt(budget.trios)+' trios. We kept the best of three scores and subtracted it from the best of all six on the same trainers. A tie counts as zero wins missed. The percentages count sets of three orders that missed every top score.');
+ for(const [label,option] of [['Any three at random',budget.random],['One per lead',budget.leads]])row('subsets',[label,pct(option.counts.miss,option.total)+' ('+fmt(option.counts.miss)+' / '+fmt(option.total)+')',option.shortfall.toFixed(3)]);
+ text('cost83','Trying each lead once came closer to the best score on average in '+budget.improved+' of '+budget.gains.length+' trainer groups. We counted every possible choice of three for each method. This tests how to spend practice attempts. It does not predict the winner on new trainers.');
  text('exact83','For each trio we checked all '+budget.random.subsets+' ways to choose three orders and all '+budget.leads.subsets+' ways to try each lead once. Matching the best score counts even when several orders tied. This follow-up was prompted by the first results. The full experiment still tests all six orders.');
  const margin=policy.hindsight_mean-policy.baseline_mean;
 
- text('holdout','We used earlier teams to learn which species to send out first. Then we tried the rule on '+fmt(policy.test_trios)+' different trios against '+policy.test_blocks+' new sequences of trainers.');
- for(const [name,value] of [['Random order',policy.baseline_mean],['Pick by species',policy.selected_mean],['Best lead in hindsight',policy.hindsight_mean]])row('forecasts',[name,value.toFixed(3)]);
- text('gain83','Choosing by species '+(p.mean<0?'cost ':'added ')+Math.abs(p.mean).toFixed(3)+' wins per attempt on average. It helped in '+policy.improved_blocks+' of '+policy.test_blocks+' groups. The 95% interval for the change was '+p.interval.map(v=>v.toFixed(3)).join(' to ')+' wins.'+(margin>0?' That is '+pct(p.mean,margin)+' of the possible gain with hindsight.':''));
+ text('holdout','We set aside a fixed sample from the study above. We learned from the first '+fmt(budget.trios-policy.test_trios)+' trios, then tested on '+fmt(policy.test_trios)+' different trios against '+policy.test_blocks+' new sequences of trainers.');
+ for(const [name,value] of [['Random order',policy.baseline_mean],['Pick by species',policy.selected_mean],['Best lead after seeing scores',policy.hindsight_mean]])row('forecasts',[name,value.toFixed(3)]);
+ text('gain83','Compared with random order, the species rule '+(p.mean<0?'lost ':'gained ')+Math.abs(p.mean).toFixed(3)+' wins per attempt on average. The 95% interval for rule minus random was '+p.interval.map(v=>v.toFixed(3)).join(' to ')+' wins. We calculated the difference before rounding.');
+ text('comparison83','The rule did better on average in '+policy.improved_blocks+' of '+policy.test_blocks+' trainer groups. Across '+fmt(policy.rule_trio_evaluations)+' comparisons ('+policy.rule_gains.length+' versions of the rule per trio), it beat the six-order average '+fmt(policy.counts.above)+' times, fell short '+fmt(policy.counts.below)+' times and tied '+fmt(policy.counts.equal)+' times.');
+ text('hindsight83','Choosing after the fact beat random order by '+margin.toFixed(3)+' wins on average.'+(margin>0?' The rule’s advantage divided by that gap is '+pct(p.mean,margin)+'.':''));
  text('fit83','We divided '+policy.training_blocks+' groups of teams among '+policy.rule_gains.length+' separate copies of the rule. Each copy learned from different teams. All faced the same test groups. This fixed comparison stays separate from the growing sample above.');
  text('limits83','Across the five rules, the gains ranged from '+Math.min(...policy.rule_gains).toFixed(3)+' to '+Math.max(...policy.rule_gains).toFixed(3)+' wins. The chance of clearing seven battles changed by '+(100*policy.seven_gain).toFixed(2)+' percentage points. The interval resamples rules and whole groups of trainers, keeping the paired scores together. There are only '+policy.test_blocks+' test groups. This measures a rule for choosing leads with the same battle program and fixed builds.');
  const f=sensitivity.summary;
@@ -135,10 +165,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   const t=data.totals,points=data.blocks,n=sum(points.map(r=>r[0])),a=sum(points.map(r=>r[1])),b=sum(points.map(r=>r[2]));
   const span=t.slice(0,71),lf=t.slice(71,141),le=t.slice(141,211),rf=t.slice(211,281),re=t.slice(281,351);
   const [la,ra,any,between,within,x1,x2,m1,m2]=t.slice(351);
-  text('population',fmt(n)+' trios · '+fmt(n*6)+' orders · '+points.length+' trainer sequences. '+(data.updated?'Updated '+new Date(data.updated*1000).toLocaleTimeString()+'.':'Fixed sample.')+' Each trio faced one sequence in all six orders. Only complete groups count.');
+  text('population',fmt(n)+' complete trios across '+fmt(points.length)+' trainer lists. '+(data.updated?'Updated '+new Date(data.updated*1000).toLocaleTimeString()+'.':'Fixed sample.')+' Each trio faced one list in all six orders.');
   text('leadRate',pct(a,n*6));text('benchRate',pct(b,n*3));
   el('leadBar').style.width=pct(a,n*6);el('benchBar').style.width=pct(b,n*3);
-  text('patternVerdict','Changing the lead moved the streak by '+(la/(6*n)).toFixed(2)+' wins on average in either direction. Swapping the reserves moved it by '+(ra/(3*n)).toFixed(3)+' wins.');
+  el('gaps83').replaceChildren();
+  const avg=(v,d,k)=>d?(v/d).toFixed(k):'—';
+  row('gaps83',['All pairs, ties count as zero',avg(la,6*n,2),avg(ra,3*n,3)]);
+  row('gaps83',['Unequal scores only',avg(la,a,2),avg(ra,b,2)]);
+  for(const [id,title,hits,count,total] of [['leadCount','Lead',a,6*n,la],['benchCount','Bench',b,3*n,ra]]){
+   text(id,fmt(hits)+' of '+fmt(count)+' pairs differed · '+fmt(count-hits)+' tied');
+   text('divide'+title,title+' swaps. Add up the gaps to get '+fmt(total)+' wins. Divide by '+fmt(count)+' for all pairs'+(hits?' or by '+fmt(hits)+' for unequal pairs only.':'. There were no unequal pairs.'));
+  }
+  text('patternVerdict','Reserve swaps gave identical scores in '+pct(3*n-b,3*n)+' of pairs. The first row includes all those zeros. Reversing the swap reverses the gain. If you start at random and swap at random, your expected gain is zero.');
   let total=0,l=0,r=0;const lead=[],reserve=[];
   for(const [size,v,u] of points){total+=size;l+=v;r+=u;lead.push(l/(6*total));reserve.push(r/(3*total))}
   text('cohorts','Changing the lead affected more streaks in '+points.filter(([,v,u])=>v>2*u).length+' of '+points.length+' groups. A reserve swap affected at least one streak in '+fmt(any)+' trios ('+pct(any,n)+').');

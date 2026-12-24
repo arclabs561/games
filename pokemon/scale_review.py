@@ -1,6 +1,7 @@
 """Publish a review gallery from completed Tower races and fixed diagnostic slices."""
 
 import argparse
+import gzip
 import json
 import statistics
 from datetime import datetime
@@ -361,6 +362,24 @@ def ordered_finalists(data, pictures):
     return dict(**group, study="P81", primary=result["primary"], picks=data["picks"])
 
 
+def order_examples():
+    """First records of the first test group, chosen independently of score."""
+    from pokemon.p83 import ORDERS, archived_blocks
+
+    results = Path(__file__).parent / "results"
+    with gzip.open(results / "p81-screen.json.gz") as stream:
+        names = sorted(json.load(stream)["presets"])
+    training = json.loads((results / "p84.json").read_bytes())["training_blocks"]
+    ids, scores = list(archived_blocks())[training]
+    return [
+        [
+            dict(order=[names[int(row[k])] for k in order], wins=int(wins))
+            for order, wins in zip(ORDERS, values, strict=True)
+        ]
+        for row, values in zip(ids[:12], scores[:12], strict=True)
+    ]
+
+
 def gallery_teams(root):
     from pokemon.national_review import portraits
 
@@ -477,6 +496,7 @@ def build(base, root, limit=None, *, page_name="index.html"):
                 dict(
                     state,
                     streaks=gallery_teams(root) if page_name == "plots.html" else None,
+                    examples=order_examples() if page_name == "plots.html" else [],
                     sensitivity=json.loads((here / "results/p83.json").read_bytes()),
                     policy=json.loads((here / "results/p84.json").read_bytes()),
                     budget=json.loads((here / "results/p85.json").read_bytes()),
