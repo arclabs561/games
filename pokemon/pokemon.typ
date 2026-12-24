@@ -344,6 +344,50 @@ Yes, for this measured table. The same solver used for types found a distributio
 
 A different question asks whether the final team lost to its own starting team. Across all four generations none of the 20 finalists lost a majority to the first randomly drawn team from its own search. That starting team was the comparison reference and need not have been the finalist’s genetic ancestor. Testing only those pairs would have missed the loop.
 
+#let advice = json("results/p87.json")
+#let lead-example = advice.learned.examples.first1
+#let members = lead-example.members
+#let scores = lead-example.scores
+#assert(advice.orders == ((0,1,2),(0,2,1),(1,0,2),(1,2,0),(2,0,1),(2,1,0)))
+#assert(scores.at(0) == scores.at(1) and scores.at(2) == scores.at(3) and scores.at(4) == scores.at(5))
+#assert(members.first().speed == calc.max(..members.map(m => m.speed)))
+#let lead-count(n) = str(n).clusters().enumerate().map(((i,c)) => if i > 0 and calc.rem(str(n).len()-i,3) == 0 { "," + c } else { c }).join()
+#let lead-round(n) = calc.round(n, digits: 3)
+#let lead-percent(n, total) = calc.round(100 * n / total, digits: 1)
+
+#context if target() == "html" { html.elem("span", attrs: (id: "lead-advice")) }
+#block(breakable: false)[
+== Should your fastest Pokémon go first? <lead-advice>
+
+Now choose a lead without seeing the next trainer. Keep the three Pokémon and all their moves, items and stats. In an Emerald level-50 test, the second recorded trio gave the following scores. A score counts consecutive trainer victories before the first loss, draw or timeout, capped at 70. The team heals between trainers.
+
+#figure(table(
+  columns: (1fr, auto, auto), inset: 4pt, align: (left, right, right),
+  table.hline(), table.header([First Pokémon], [Speed], [Wins]), table.hline(),
+  ..members.enumerate().map(((i,m)) => ([#m.name], [#m.speed], [#scores.at(2*i)])).flatten(),
+  table.hline(),
+), caption: [The fastest lead finished between the other two. Each order faced the same trainer list. Both reserve orders gave the same score for each lead in this example.])
+]
+
+Starting with #members.last().name, sending the fastest Pokémon first adds #(scores.first() - scores.last()) win and clears the first seven battles. Starting with #members.at(1).name, the same advice costs #(scores.at(2) - scores.first()) win. The reference order determines the sign.
+
+We compared fastest first with a learned rule. Each species earned its average difference between the two streaks it led and the average of all six orders of its training trios. The species with the highest score got the lead. Five versions learned from separate groups of earlier teams. They then faced the same #lead-count(advice.trios) other trios across #advice.lists new trainer lists. Each trio played all six orders on one list. A random order means the average of those six scores.
+
+#figure(table(
+  columns: (1fr, auto, auto), inset: 4pt, align: (left, right, right),
+  table.hline(), table.header([Lead rule], [Mean wins], [Over random]), table.hline(),
+  [Random order], [#lead-round(advice.random)], [0],
+  [Highest Speed], [#lead-round(advice.random + advice.fastest.gain)], [+#lead-round(advice.fastest.gain)],
+  [Learned species score], [#lead-round(advice.random + advice.learned.gain)], [+#lead-round(advice.learned.gain)],
+  table.hline(),
+), caption: [Mean streaks over every test trio, including zero wins. The learned row also averages all #advice.fits fitted rules. Tied lead choices split the weight equally.])
+
+Learned minus fastest was #lead-round(advice.primary.mean) wins per attempt. Across 100 attempts that is #calc.round(100 * advice.primary.mean,digits:1) extra wins, with a 95% interval from #calc.round(100 * advice.primary.interval.first(),digits:1) to #calc.round(100 * advice.primary.interval.last(),digits:1). The planned target was ten extra wins with the interval above zero. This result fell short. The interval resamples whole trainer lists and fitted rules, preserving the paired comparisons.
+
+How often did following the advice hurt? Start in each of the six orders equally often and swap the recommended Pokémon into first place. The learned rule shortened #lead-percent(advice.learned.shorter,advice.learned.units)% of streaks, lengthened #lead-percent(advice.learned.longer,advice.learned.units)% and left #lead-percent(advice.learned.equal,advice.learned.units)% unchanged. One third of starts already had its chosen lead. Among actual swaps, #lead-percent(advice.learned.shorter,advice.learned.units - advice.learned.no_swap)% shortened the streak.
+
+The average gain combines wins added on some attempts and wins lost on others. A small positive mean cannot promise a better result for this trio on its next trainer list. The comparison moved complete Pokémon, so it also cannot isolate the value of an extra Speed point. These are exploratory results for the recorded builds and one computer player.
+
 = What to take to a team builder
 
 A cover answers whether a weakness can be reached. It does not answer whether the attacker survives, moves first, can enter safely or has room for the necessary move. A defense sum answers an average under specified attacks. It does not identify the attacks a real opponent will choose. An equilibrium protects against the modeled opponent pool and payoff, not against omitted teams or different battle policies.
@@ -363,6 +407,8 @@ The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/score-s
 Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/")[2021 type-game article] motivates the duel model. The repository reproduces its single-type equilibrium. His #link("https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/")[2023 typing extension] disagrees with the repository's dual-typing equilibrium despite matching the published damage examples. The cause remains open.
 
 The Tower example uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
+
+The lead advice comparison reads `results/p87.json`. Its #link("https://github.com/arclabs561/games/blob/main/experiments/plans/P87.md")[P87 plan] was committed before comparing the rules on these trainer lists. Earlier live summaries had already counted unsigned score gaps from the same orders. Reproduce the estimates from the compact archive with `python -m pokemon.p87`. The experiment fits no rule on the test trios. It still gives each trio only one trainer list, which limits advice for any particular team.
 
 The three-team loop uses the P46 selections and P48 crossplay. The file `results/team-equilibrium.json` contains the exact weights and the multiple-comparison check. Rebuild it with `python -m pokemon.team_equilibrium`.
 
