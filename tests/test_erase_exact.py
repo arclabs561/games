@@ -141,7 +141,7 @@ def test_addition_with_any_number_of_center_cards_against_a_partition_search():
     for _ in range(1500):
         cards = rng.sample(deck, 11)
         hand, center = tuple(sorted(cards[:7])), tuple(sorted(cards[7:]))
-        bit = exact_variants.CENTERS.index(center)
+        bit = next(i for i, c in enumerate(exact_variants.CENTERS) if c == center)
         for limit, sizes in ((True, (1,)), (False, (1, 2, 3, 4))):
             sums = {sum(part) for k in sizes for part in combinations(center, k)}
             found = clears(hand, sums)
