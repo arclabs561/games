@@ -1,0 +1,71 @@
+import shutil
+import subprocess
+
+import pytest
+
+from pokemon.evolve import battles, check_general
+
+RACE = (battles.HERE / "general/race.js").read_text()
+pytestmark = pytest.mark.skipif(
+    not (shutil.which("prettier") and (battles.DEPS / "showdown").exists()),
+    reason="needs prettier and the local simulator",
+)
+
+
+def test_formatting_keeps_every_number_and_names_a_syntax_error(tmp_path):
+    from pokemon.evolve import tune
+
+    file = tmp_path / "1.js"
+    file.write_text(RACE.replace("\n", "\n\n\n").replace("  ", "      "))
+    assert check_general.tidy(file) is None
+    text = file.read_text()
+    assert "\n\n\n" not in text
+    assert [text[i:j] for i, j in tune.genes(text)] == [RACE[i:j] for i, j in tune.genes(RACE)]
+    file.write_text(RACE.replace("return value", "return value ("))
+    assert "SyntaxError" in check_general.tidy(file)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "said"),
+    [
+        ("const me = s.mine[i]", "const mine = s.mine[i]", "me"),
+        ("return v + 0.02", "if (v === NaN) v = 0;\n    return v + 0.02", "NaN"),
+        ("return v + 0.02", "return v;\n    v = 1;\n    return v + 0.02", "nreachable"),
+    ],
+)
+def test_the_linter_finds_mistakes_in_the_code(tmp_path, old, new, said):
+    file = tmp_path / "1.js"
+    file.write_text(RACE)
+    assert check_general.lint(file) == ([], [])
+    assert old in RACE
+    file.write_text(RACE.replace(old, new))
+    faults, _ = check_general.lint(file)
+    assert any(said in x for x in faults), faults
+
+
+def test_a_misspelt_field_is_found_even_inside_a_helper(tmp_path):
+    good, bad = tmp_path / "good.js", tmp_path / "bad.js"
+    good.write_text(RACE)
+    # Without this check `poisonTurn` is undefined, the score becomes NaN and only the answer looks odd.
+    bad.write_text(RACE.replace("me.hp - entry)", "me.hp - entry - 0 * (me.poisonTurn || 0))"))
+    assert good.read_text() != bad.read_text()
+    t = battles.splits("gold")
+    games = battles.matchups(t["train"], 3, "fields-test")
+    ask = [
+        dict(job="fields", rules=t["rules"], turns=300, player=str(f), against="plan", games=games)
+        for f in (good, bad)
+    ]
+    found = [r["ok"] for r in battles.Workers(tmp_path, 1).ask(ask)]
+    missing = [{k for k, v in f.items() if not v} - check_general.ABSENT for f in found]
+    assert missing == [set(), {"state.mine[i].poisonTurn"}]
+
+
+def test_every_state_field_in_the_writers_table_exists():
+    code = (battles.HERE / "rulebook.js").read_text()
+    guide = (battles.HERE / "writer.md").read_text()
+    table = guide[guide.index("| Field |") : guide.index("An action is")]
+    names = subprocess.run(
+        ["grep", "-oE", "`[a-zA-Z]+`"], input=table, capture_output=True, text=True
+    ).stdout.split()
+    assert len(names) > 25
+    assert [n for n in names if n.strip("`") not in code] == []

@@ -64,7 +64,7 @@ def guide(material: str, best: str, parents: list, part: int, how: str) -> str:
 def first(run: Path) -> None:
     """Folders for the writers of the starting programs."""
     base = battles.HERE / "general/race.js"
-    material = "## What you have\n\n`parent.js` is the 45-line program mentioned above. Improve on it or start afresh.\n"
+    material = "## What you have\n\n`parent.js` is the 60-line program mentioned above. Improve on it or start afresh.\n"
     best = f"`parent.js`, size {coevolve.size(base.read_text())}. It wins about 55% against an old rule player"
     for k in range(len(PARTS)):
         out = run / f"writers/start/{k}"

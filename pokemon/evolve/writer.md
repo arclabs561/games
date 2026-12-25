@@ -21,7 +21,7 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 | `give[i][j]` | damage your i does to foe j with its best move per turn, accuracy included |
 | `take[i][j]` | damage foe j does to your i the same way, from its seen moves and a guess for unseen ones |
 | `faster[i][j]` | 1 if your i is faster than foe j, 0 if slower, 0.5 if unclear |
-| `foeMoves` | the active foe's likely moves against your active Pokémon, described like actions, with `known` |
+| `foeMoves` | the active foe's likely moves against your active Pokémon, described like move actions but without `uses`, and with `known` |
 | `myHazards`, `foeHazards` | layers that hurt Pokémon coming in on that side |
 | `habits` | how often this opponent chose to leave, attack, boost or heal, and turns since each side last came in |
 
@@ -45,7 +45,7 @@ name. It cannot invent a rule. That is your job.
 
 ## What earlier rounds taught us
 
-- **A short, principled program goes far.** 45 lines that score each action by how it changes the race in front came within 1 to 6 points of a
+- **A short, principled program goes far.** 60 lines that score each action by how it changes the race in front came within 1 to 6 points of a
   600-line program full of named special cases, in all four games.
 - **Learning during the battle paid most.** The best idea so far compared each real hit with what was expected and corrected its picture of the opponent. (The rulebook
   now does this for damage. Other things can still be learned, such as habits.)
@@ -67,5 +67,6 @@ Write `1.js` and `2.js` in this folder, built on clearly different ideas within 
 {{"1": {{"parents": [{parents}], "idea": "the principle in one or two sentences, and why it should hold for any team"}}, "2": ...}}.
 
 Rules: deterministic, no Date, Math.random, require, process, eval, Function, constructor, prototype, console or async. No playing out whole battles. Aim for under
-150 lines each. Run the check on each: `{check} FILE`. It prints errors, names it found, time, and how often the program acts differently from `parent.js`. Fix what it
-reports. Use nothing outside this folder except the check. Do not run other battles, read other folders or commit anything.
+150 lines each. Run the check on each: `{check} FILE`. It formats the file, then prints mistakes in the
+code, fields you read that do not exist, crashes, names it found, time, and how often the program acts differently from `parent.js`. Fix what it
+reports and run it again. Use nothing outside this folder except the check. Do not run other battles, read other folders or commit anything.

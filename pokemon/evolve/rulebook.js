@@ -358,7 +358,7 @@ function look(side) {
     mine: side.pokemon.map((p, i) => ({...body(p, m, side.id + "a: " + p.name), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
     foes: foes.map(p => body(p, m, foeKey(p))), unseen: side.foe.pokemonLeft - foes.filter(p => !p.fainted).length, give, take, faster,
-    foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({known: x.known, ...describe(b, x.move, foe, me, false)})) : [],
+    foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false)})) : [],
     myHazards: hazards(side), foeHazards: hazards(side.foe), habits: habits(side, m), actions,
   };
   return {state, command, m};

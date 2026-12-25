@@ -101,7 +101,31 @@ function shuffled(q) {
   }
   return out;
 }
-const jobs = {trace, shuffled, match: q => q.games.map(g => play(q, g)), generated};
+// Every field a general player asks for, with whether it was ever there. A misspelt field gives undefined, which turns
+// scores into NaN without an error, so the check compares these over many battles.
+function fields(q) {
+  const fresh = load(q.player), seen = {}, wrapped = new WeakMap();
+  const watched = (x, place) => {
+    if (x === null || typeof x !== "object") return x;
+    if (!wrapped.has(x)) wrapped.set(x, new Proxy(x, {get(o, k) {
+      if (typeof k === "symbol" || k === "toJSON" || k in Object.prototype || (Array.isArray(o) && k in Array.prototype)) return o[k];
+      const spot = place + (/^\d+$/.test(k) ? "[i]" : "." + k);
+      seen[spot] ||= k in o;
+      return watched(o[k], spot);
+    }}));
+    return wrapped.get(x);
+  };
+  const bad = (x, place) => {
+    if (typeof x === "number" && !Number.isFinite(x)) throw Error("The rulebook gave a number that is not finite at " + place);
+    if (x && typeof x === "object") for (const k in x) bad(x[k], place + "." + k);
+  };
+  for (const g of q.games) {
+    const act = fresh().act, notes = {};
+    play({...q, player: "general", spy: s => { bad(s, "state"); return act(watched(s, "state"), notes); }}, g);
+  }
+  return seen;
+}
+const jobs = {trace, shuffled, fields, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

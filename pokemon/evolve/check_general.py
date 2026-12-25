@@ -1,18 +1,69 @@
-"""Check one general player: names, errors, speed, sameness and order. check_general.py FILE"""
+"""Format and check one general player: code, names, fields, errors, speed, sameness and order.
+
+check_general.py FILE
+"""
 
 import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from pokemon.evolve import battles, coevolve
 
+STATS = "attack defense specialAttack specialDefense speed accuracy evasion".split()
+
+# Rules that find mistakes, not matters of taste. An unused variable is only waste, so it is a fact.
+LINT = "no-undef no-unreachable no-const-assign no-redeclare no-self-compare no-constant-condition no-unsafe-negation use-isnan".split()
+# A stage that nothing changed is absent, and a move has no `to`. The writers are told so.
+ABSENT = {
+    *(f"state.{who}[i].stats.{k}" for who in ("mine", "foes") for k in STATS),
+    *(f"state.{who}[i].{own}.{k}" for who in ("actions", "foeMoves") for own in ("myStats", "foeStats") for k in STATS),
+}  # fmt: skip
+
+
+def tidy(file: Path) -> str | None:
+    """Format a program in place. Returns the syntax error if it has one.
+
+    Call it before a program joins a population: its text decides which kind it belongs to.
+    """
+    done = subprocess.run(
+        ["prettier", "--no-config", "--print-width", "120", "--write", str(file)],
+        capture_output=True, text=True,
+    )  # fmt: skip
+    return done.stderr.strip().split("\n")[0] if done.returncode else None
+
+
+def lint(file: Path) -> tuple[list, list]:
+    """Mistakes a reader of the code alone can see, and names it declares but never uses."""
+    with tempfile.TemporaryDirectory() as folder:
+        config = Path(folder) / "lint.json"
+        rules = {r: "error" for r in LINT} | {"no-unused-vars": ["warn", {"args": "none"}]}
+        config.write_text(
+            json.dumps(
+                dict(env=dict(es2022=True), globals=dict(module="writable"),
+                     categories=dict(correctness="off"), rules=rules)
+            )
+        )  # fmt: skip
+        tool = battles.DEPS / "showdown/node_modules/.bin/oxlint"
+        done = subprocess.run(
+            [str(tool), "-c", str(config), "-f", "json", str(file)], capture_output=True, text=True
+        )
+    found = json.loads(done.stdout)["diagnostics"]
+    rows = [
+        (d["severity"], f"line {d['labels'][0]['span']['line']}: {d['message']}") for d in found
+    ]
+    return [t for s, t in rows if s == "error"], [t for s, t in rows if s != "error"]
+
 
 def report(file: Path, parent: Path) -> dict:
     """Every fault that would keep a program out, and facts its writer should know."""
-    faults = []
+    for f in (parent, file):
+        if error := tidy(f):
+            return dict(faults=[f"{f.name} does not parse: {error}"], facts={})
+    faults, unused = lint(file)
     node = [
         "node",
         str(battles.HERE / "names.js"),
@@ -25,6 +76,8 @@ def report(file: Path, parent: Path) -> dict:
     if named:
         faults.append(f"names a move, Pokémon, item or ability: {named}")
     workers, facts = battles.Workers(file.parent, 2), dict(size=coevolve.size(file.read_text()))
+    if unused:
+        facts["unused"] = "; ".join(unused)
     asked = []
     for game in battles.GAMES:
         t = battles.splits(game)
@@ -36,6 +89,7 @@ def report(file: Path, parent: Path) -> dict:
                 base | dict(job="match", player=str(parent)),
                 base | dict(job="trace", parent=str(parent)),
                 base | dict(job="shuffled"),
+                base | dict(job="fields"),
             ]
     # Rare states break programs that pass a short trial, so play many more battles for errors alone.
     more = [
@@ -50,7 +104,12 @@ def report(file: Path, parent: Path) -> dict:
     errors = {r["error"] for r in replies if "error" in r}
     if errors:
         return dict(faults=[*faults, *sorted(errors)], facts=facts)
-    own, old, traces, orders = (replies[: len(asked)][k::4] for k in range(4))
+    own, old, traces, orders, reads = (replies[: len(asked)][k::5] for k in range(5))
+    missing = {k for r in reads for k in r["ok"]} - {
+        k for r in reads for k, v in r["ok"].items() if v
+    }
+    if missing - ABSENT:
+        faults.append(f"reads fields that were never there: {sorted(missing - ABSENT)}")
     differs = [x is not None for r in traces for x in r["ok"]]
     facts["times the parent's thinking time"] = round(
         sum(r["cpu"] for r in own) / sum(r["cpu"] for r in old), 1
