@@ -47,7 +47,9 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
   - phone, a narrow page readable at a phone's size (`sys.inputs.edition == "phone"`);
   - HTML, where drawings become inline SVG through `html.frame`.
 - The `papers` job and `just papers` read the same list in `book/catalog.json`.
-  CI compares the rebuilt PDFs and page index with the committed files. HTML is a build output.
+  PDFs and HTML are build outputs and stay out of Git. CI builds the PDFs, checks their pages
+  and compares the book's page index with the committed file. A `papers-YYYY-MM-DD` tag
+  releases them, and every page links to the newest release.
 - For a new paper, start with `tools/study.typ` or the closest existing paper. Add a
   chapter, index entry and worked check to the catalog. Keep the assumption that can
   change the conclusion beside the claim. Give the check a real, runnable test.
@@ -206,8 +208,8 @@ a picture still leaves the reader stranded if the example is on the previous pag
    Word boxes help detect overflow, but they do not establish that a drawing is understandable.
 5. Rebuild after fixes and inspect every page whose layout moved, including adjacent pages.
    For HTML, open the rendered page at phone and desktop widths and check math and SVGs.
-6. Rebuild from the source using the repo's pinned compiler, packages and fonts. Compare the
-   resulting PDF bytes with the deliverable, following the existing CI check.
+6. Rebuild from the source using the repo's pinned compiler, packages and fonts. A PDF records
+   no build date, so two builds of one source must have the same bytes.
 7. When collecting several PDFs, check destinations as well as appearances. The questions
    and notebooks both define `boggle` and `contents`. Resolve each local link in its own
    source before joining the books. Test the destination page after the merge. A perfect

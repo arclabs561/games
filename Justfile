@@ -61,7 +61,7 @@ papers:
 paper-html slug:
     uv run --no-project -m book.paper_site --slug "$1"
 
-# Build the offline HTML library with links to the repository's standalone PDFs.
+# Build the offline HTML library with the standalone PDFs that `just papers` last built.
 paper-site:
     uv run --no-project -m book.paper_site
 
@@ -87,7 +87,7 @@ book-check:
     uv run --locked erase/smt/z3_lemmas.py
     uv run --locked book/verify.py --self-test
 
-# Everything CI runs, except the script lock and z3 checks and the PDF rebuild.
+# Everything CI runs, except the script lock and z3 checks and the PDF build.
 ci: check fmt-check typecheck test notebooks
 
 # Review every PDF page with independent math, typography and layout reviewers.

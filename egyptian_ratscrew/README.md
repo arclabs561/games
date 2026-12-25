@@ -4,7 +4,7 @@ Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the
 
 Who wins the slaps still matters. Give every slap to the player with fewer cards in hand and the next one comes 35 cards later. Give it to the player with more and the gap is 57. The players exchange roles each time, so **each wins half the slaps either way**. Their win shares alone cannot tell you the pace of this game.
 
-[Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew-phone.pdf)
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
@@ -189,7 +189,7 @@ Choose each slap winner independently and uniformly. Given that player 1, 2 or 3
 
 Was that a freak deal? Shuffle those nine cards. Choose two places for the jacks and two of the remaining places for the twos. The five other ranks are all different, so permuting them cannot affect a slap or a challenge. Of the 756 equally likely patterns, 12 force a loop before any slap, 462 end with probability one and 282 allow both outcomes. The exact chance of playing forever is **54,219,031/2,154,275,676**, about **2.52%**. Every reachable pattern can get to a finish or a slap-free loop. The census rules out a trap with continuing slaps for three players through ten cards. The full deck remains open.
 
-The [paper](egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
+The [paper](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
 
 ### When does a third player change the answer?
 

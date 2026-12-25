@@ -2,7 +2,7 @@
 
 Buy Equipment at Port Kane, jump to Altia and sell it for 247 credits more per ton. Bring Medical Supplies back for another 187. That pays 217 credits per ton per jump. Two other round trips tie it. At the start of EV Nova 1.1.1, no loop with the six standard commodities earns more if you land once per system visit.
 
-[Paper](ev_nova.pdf) · [Phone edition](ev_nova-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/ev_nova.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/ev_nova-phone.pdf)
 
 A single jump can pay more than 217. Buy Medical Supplies at Joccika for 600 and sell at Vella for 937. The best load back is Industrial, from 350 to 437. That gives (337 + 87) / 2 = 212 per jump. Port Kane and Altia pay better because of the return cargo.
 

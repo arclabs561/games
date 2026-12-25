@@ -1,16 +1,16 @@
 # Games
 
-**Read the book** · [Phone](book/Games-Phone.pdf) · [Desktop](book/Games-Desktop.pdf) · [Individual papers](#read-without-running-code)
+**Read the book** · [Phone](https://github.com/arclabs561/games/releases/latest/download/Games-Phone.pdf) · [Desktop](https://github.com/arclabs561/games/releases/latest/download/Games-Desktop.pdf) · [Individual papers](#read-without-running-code)
 
 Each game has a short chapter and a full paper. Try the question first. Follow **Full paper** for the argument or **Check** to see which assumption makes the answer work.
 
 Shuffle T, E, E and A into the center and three corners of an otherwise empty 3 by 3 Boggle board. EAT and TEA average the same number of paths. Why does TEA score twice as often?
 
-[*One word, two ways*](docs/notebooks-phone.pdf) starts here. In each of the six problems, try changing what you count. In Boggle, a second path to a word earns you nothing. [Print edition](docs/notebooks.pdf).
+[*One word, two ways*](https://github.com/arclabs561/games/releases/latest/download/notebooks-phone.pdf) starts here. In each of the six problems, try changing what you count. In Boggle, a second path to a word earns you nothing. [Print edition](https://github.com/arclabs561/games/releases/latest/download/notebooks.pdf).
 
 ## Try a puzzle
 
-[Phone booklet](docs/puzzles-phone.pdf) · [Print edition](docs/puzzles.pdf)
+[Phone booklet](https://github.com/arclabs561/games/releases/latest/download/puzzles-phone.pdf) · [Print edition](https://github.com/arclabs561/games/releases/latest/download/puzzles.pdf)
 
 In [Erase](QUESTIONS.md#erase), pair two cards to make ten. Discard any you used from your hand. Cards on the table stay put. You hold a 1 and a 9, and there’s another 9 on the table. Which 9 should you use?
 
@@ -73,24 +73,24 @@ In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames gu
 
 | Chapter | Study | Phone | Print | Source |
 |---|---|---|---|---|
-| 1 | [Boggle](boggle/) | [Phone](boggle/boggle-phone.pdf) | [Print](boggle/boggle.pdf) | [Typst](boggle/boggle.typ) |
-| 2 | [Drive Ya Nuts](drive_ya_nuts/) | [Phone](drive_ya_nuts/drive_ya_nuts-phone.pdf) | [Print](drive_ya_nuts/drive_ya_nuts.pdf) | [Typst](drive_ya_nuts/drive_ya_nuts.typ) |
-| 3 | [Spot It](spot_it/) | [Phone](spot_it/spot_it-phone.pdf) | [Print](spot_it/spot_it.pdf) | [Typst](spot_it/spot_it.typ) |
-| 4 | [FreeCell](freecell/) | [Phone](freecell/freecell-phone.pdf) | [Print](freecell/freecell.pdf) | [Typst](freecell/freecell.typ) |
-| 5 | [Mastermind](mastermind/) | [Phone](mastermind/mastermind-phone.pdf) | [Print](mastermind/mastermind.pdf) | [Typst](mastermind/mastermind.typ) |
-| 6 | [Cannonballs](cannonballs/) | [Phone](cannonballs/cannonballs-phone.pdf) | [Print](cannonballs/cannonballs.pdf) | [Typst](cannonballs/cannonballs.typ) |
-| 7 | [Hanabi](hanabi/) | [Phone](hanabi/hanabi-phone.pdf) | [Print](hanabi/hanabi.pdf) | [Typst](hanabi/hanabi.typ) |
-| 8 | [Codenames](codenames/) | [Phone](codenames/codenames-phone.pdf) | [Print](codenames/codenames.pdf) | [Typst](codenames/codenames.typ) |
-| 9 | [Yu-Gi-Oh!](yugioh/) | [Phone](yugioh/yugioh-phone.pdf) | [Print](yugioh/yugioh.pdf) | [Typst](yugioh/yugioh.typ) |
-| 10 | [Egyptian Ratscrew](egyptian_ratscrew/) | [Phone](egyptian_ratscrew/egyptian_ratscrew-phone.pdf) | [Print](egyptian_ratscrew/egyptian_ratscrew.pdf) | [Typst](egyptian_ratscrew/egyptian_ratscrew.typ) |
-| 11 | [Chess ratings](chess_ratings/) | [Phone](chess_ratings/chess_ratings-phone.pdf) | [Print](chess_ratings/chess_ratings.pdf) | [Typst](chess_ratings/chess_ratings.typ) |
-| 12 | [Peggle](peggle/) | [Phone](peggle/peggle-phone.pdf) | [Print](peggle/peggle.pdf) | [Typst](peggle/peggle.typ) |
-| 13 | [Erase](erase/) | [Phone](erase/paper/erase-phone.pdf) | [Print](erase/paper/erase.pdf) | [Typst](erase/paper/erase.typ) |
-| 14 | [Tenzi](tenzi/) | [Phone](tenzi/tenzi-phone.pdf) | [Print](tenzi/tenzi.pdf) | [Typst](tenzi/tenzi.typ) |
-| 15 | [Yahtzee](yahtzee/) | [Phone](yahtzee/yahtzee-phone.pdf) | [Print](yahtzee/yahtzee.pdf) | [Typst](yahtzee/yahtzee.typ) |
-| 16 | [Escape Velocity Nova](ev_nova/) | [Phone](ev_nova/ev_nova-phone.pdf) | [Print](ev_nova/ev_nova.pdf) | [Typst](ev_nova/ev_nova.typ) |
-| 17 | [Pokémon](pokemon/) | [Phone](pokemon/pokemon-phone.pdf) | [Print](pokemon/pokemon.pdf) | [Typst](pokemon/pokemon.typ) |
-| 18 | [Maps](maps/) | [Phone](maps/maps-phone.pdf) | [Print](maps/maps.pdf) | [Typst](maps/maps.typ) |
+| 1 | [Boggle](boggle/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/boggle-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/boggle.pdf) | [Typst](boggle/boggle.typ) |
+| 2 | [Drive Ya Nuts](drive_ya_nuts/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/drive_ya_nuts-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/drive_ya_nuts.pdf) | [Typst](drive_ya_nuts/drive_ya_nuts.typ) |
+| 3 | [Spot It](spot_it/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/spot_it-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/spot_it.pdf) | [Typst](spot_it/spot_it.typ) |
+| 4 | [FreeCell](freecell/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/freecell-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/freecell.pdf) | [Typst](freecell/freecell.typ) |
+| 5 | [Mastermind](mastermind/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/mastermind-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/mastermind.pdf) | [Typst](mastermind/mastermind.typ) |
+| 6 | [Cannonballs](cannonballs/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/cannonballs-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/cannonballs.pdf) | [Typst](cannonballs/cannonballs.typ) |
+| 7 | [Hanabi](hanabi/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/hanabi-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/hanabi.pdf) | [Typst](hanabi/hanabi.typ) |
+| 8 | [Codenames](codenames/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/codenames-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/codenames.pdf) | [Typst](codenames/codenames.typ) |
+| 9 | [Yu-Gi-Oh!](yugioh/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/yugioh-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/yugioh.pdf) | [Typst](yugioh/yugioh.typ) |
+| 10 | [Egyptian Ratscrew](egyptian_ratscrew/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew.pdf) | [Typst](egyptian_ratscrew/egyptian_ratscrew.typ) |
+| 11 | [Chess ratings](chess_ratings/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/chess_ratings-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/chess_ratings.pdf) | [Typst](chess_ratings/chess_ratings.typ) |
+| 12 | [Peggle](peggle/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/peggle-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/peggle.pdf) | [Typst](peggle/peggle.typ) |
+| 13 | [Erase](erase/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/erase-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/erase.pdf) | [Typst](erase/paper/erase.typ) |
+| 14 | [Tenzi](tenzi/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/tenzi-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/tenzi.pdf) | [Typst](tenzi/tenzi.typ) |
+| 15 | [Yahtzee](yahtzee/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/yahtzee-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/yahtzee.pdf) | [Typst](yahtzee/yahtzee.typ) |
+| 16 | [Escape Velocity Nova](ev_nova/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/ev_nova-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/ev_nova.pdf) | [Typst](ev_nova/ev_nova.typ) |
+| 17 | [Pokémon](pokemon/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/pokemon-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/pokemon.pdf) | [Typst](pokemon/pokemon.typ) |
+| 18 | [Maps](maps/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/maps-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/maps.pdf) | [Typst](maps/maps.typ) |
 
 The [shared Erase page](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU) keeps earlier editions and their changelog.
 
@@ -113,8 +113,8 @@ just ci                          # lint, formatting, types, tests and notebook r
 For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
 
 For HTML papers, `just paper-html pokemon` builds one paper. `just paper-site`
-builds the full library at `dist/papers/index.html`, including links to the
-tracked phone and print PDFs. The [book guide](book/README.md) describes the
+builds the full library at `dist/papers/index.html`, with the phone and print
+PDFs that `just papers` last built. The [book guide](book/README.md) describes the
 shared catalog and edition commands.
 
 To compare revisions at phone and desktop sizes, [review the rendered pages](docs/review.md). The reviewer saves the strongest version it has seen for each reader task.
@@ -159,7 +159,9 @@ uv run erase/smt/z3_lemmas.py
 
 The five puzzles and their answers come from [QUESTIONS.md](QUESTIONS.md). Run `just papers` to rebuild both booklets and all the papers. Run `just book` to include both bound editions and the independent link checks.
 
-Each paper above has a Typst source beside its PDFs. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes. CI rebuilds every PDF and fails if one differs from the committed file (`just papers`).
+The PDFs are not in Git. The links above download the newest [release](https://github.com/arclabs561/games/releases/latest), and pushing a tag named `papers-` and the date publishes a new one. CI builds and checks every PDF on each push and keeps them with the run for 14 days.
+
+Each paper has a Typst source in its game's folder. `uv run tools/typst_vendor.py peggle/peggle.typ` builds one, even when the Typst package registry is unreachable. It uses only Typst's own fonts and any committed beside the paper, and the PDFs record no build date, so a rebuild gives the same bytes.
 
 To build just the notebook collection without Jupyter, run `uv run --group tools python tools/read_notebooks.py`. To execute a notebook, use its folder's dependency group:
 

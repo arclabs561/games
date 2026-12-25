@@ -50,7 +50,7 @@ six-card subset above still makes ten.
 ## Seven cards, by hand
 
 Outside those two kinds of hand and that exception, any seven nonzero
-cards make ten together. The [paper](paper/erase.pdf) proves it in an
+cards make ten together. The [paper](https://github.com/arclabs561/games/releases/latest/download/erase.pdf) proves it in an
 appendix. Two ideas do most of the work.
 
 **Five cards always hide a zero.** Take any five cards from 1 to 10. Two

@@ -153,3 +153,4 @@ rules = { missing-union-attribute = "ignore" }
 testpaths = ["tests"]
 pythonpath = ["erase"]  # the Erase scripts are not a package
 strict = true
+markers = ["pdf: reads the PDFs that `just book` builds"]

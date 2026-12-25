@@ -10,7 +10,7 @@ Roll ten dice until they all match. You keep four sixes, then roll **2 2 2 2 2 3
 
 *The first two turns of a seeded game. Shaded dice show the kept face and stay put; the rest are rolled again.*
 
-[Paper](tenzi.pdf) · [Phone edition](tenzi-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/tenzi.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/tenzi-phone.pdf)
 
 ## Does switching save time?
 
@@ -26,7 +26,7 @@ Suppose each roll takes one second. You collect matches as usual. Looking throug
 
 Why stop at four? The six dice left over have missed your number. Each can show any of five other faces. To beat four, you need five alike or all six alike. Only 125 of the 15,625 equally likely rolls work. Once you have five matches, the rest can at best tie.
 
-How much time could you afford to spend looking? With one-second rolls, the limit is **849 milliseconds** at two matches, **154** at three and only **7.66** at four. The [paper](tenzi-phone.pdf) shows why the value of a single look gives the cutoff even if you can look again. [`speed.py`](speed.py) counts rolls and checks separately.
+How much time could you afford to spend looking? With one-second rolls, the limit is **849 milliseconds** at two matches, **154** at three and only **7.66** at four. The [paper](https://github.com/arclabs561/games/releases/latest/download/tenzi-phone.pdf) shows why the value of a single look gives the cutoff even if you can look again. [`speed.py`](speed.py) counts rolls and checks separately.
 
 Nobody timed players. If checking slows **every roll** by the same fraction, a slowdown of just 0.35% wipes out the saving from always switching.
 
@@ -180,4 +180,4 @@ uv run python -m tenzi.figures   # the figures in figures/
 - `report.py` writes `results.json`, every number that the README and `tenzi.typ` quote.
 - `docs/`: the sections that the README and the write-up share, with placeholders for the numbers in `results.json`.
 - `figures.py` draws the figures in `figures/`; a test checks they are current.
-- `tenzi.typ` is the write-up; `tenzi.pdf` and `tenzi-phone.pdf`, a narrow page for reading on a phone, are built from it. The HTML page that `--all` also writes is not committed.
+- `tenzi.typ` is the write-up; `tenzi.pdf` and `tenzi-phone.pdf`, a narrow page for reading on a phone, are built from it. Neither they nor the HTML page that `--all` writes are committed.

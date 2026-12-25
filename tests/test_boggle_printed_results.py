@@ -8,6 +8,7 @@ from boggle.word_probability import RESULTS
 from book.catalog import ROOT
 
 
+@pytest.mark.pdf
 @pytest.mark.parametrize(
     "edition",
     [

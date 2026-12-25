@@ -9,7 +9,7 @@ import pytest
 from pypdf import PdfReader
 from pypdf.generic import DecodedStreamObject, NameObject
 
-from book.catalog import ROOT, catalog, check_cases, source, validate
+from book.catalog import DOWNLOADS, ROOT, catalog, check_cases, collect, editions, validate
 from book.verify import verify_opening_piles
 
 
@@ -44,6 +44,7 @@ def test_standalone_maps_spreads_have_the_same_art_and_hide_the_solution(tmp_pat
         )
 
 
+@pytest.mark.pdf
 @pytest.mark.parametrize("suffix", ["", "-phone"])
 def test_first_pile_is_visible_with_the_example_even_if_caption_survives(suffix):
     path = ROOT / "cannonballs" / f"cannonballs{suffix}.pdf"
@@ -59,6 +60,7 @@ def test_first_pile_is_visible_with_the_example_even_if_caption_survives(suffix)
         verify_opening_piles(page)
 
 
+@pytest.mark.pdf
 def test_maps_desktop_keeps_the_measurement_beside_the_figure():
     pages = PdfReader(ROOT / "maps/maps.pdf").pages
     texts = [" ".join(page.extract_text().split()) for page in pages]
@@ -76,14 +78,30 @@ def test_every_study_has_two_standalone_editions_and_a_chapter():
     rows = catalog()
     assert len(rows) == 18
     for row in rows:
-        path = source(ROOT, row.slug)
         readme = (ROOT / row.slug / "README.md").read_text()
         for ending in [".pdf", "-phone.pdf"]:
-            pdf = path.with_name(row.slug + ending)
-            assert pdf.read_bytes().startswith(b"%PDF-")
-            assert f"({pdf.relative_to(ROOT / row.slug).as_posix()})" in readme
+            assert f"({DOWNLOADS}/{row.slug}{ending})" in readme
     credits = (ROOT / "book/voices.typ").read_text()
     assert re.findall(r'^#note\("([^"]+)"', credits, re.M) == [row.name for row in rows]
+
+
+def test_pages_link_only_to_published_pdfs():
+    """A release holds the catalog's editions. A link to any other file, or to a PDF in the
+    checkout, would break for a reader on GitHub."""
+    published = {pdf.name for pdf in editions(catalog())}
+    linked = set()
+    for page in [ROOT / "README.md", *ROOT.glob("*/*.md"), *ROOT.glob("*/*.ipynb")]:
+        text = page.read_text()
+        assert not re.findall(r"\]\((?!https?:)[^)\s]+\.pdf\)", text), page
+        linked |= set(re.findall(re.escape(DOWNLOADS) + r"/([^)\s]+)", text))
+    assert linked == published
+
+
+@pytest.mark.pdf
+def test_collect_gathers_every_edition(tmp_path):
+    rows = catalog()
+    collect(rows, tmp_path / "release")
+    assert {p.name for p in (tmp_path / "release").iterdir()} == {p.name for p in editions(rows)}
 
 
 def test_catalog_rejects_duplicate_and_permuted_studies():

@@ -1,2 +1,0 @@
-# Typst PDFs can start with several pages of plain text before the first NUL.
-*.pdf binary

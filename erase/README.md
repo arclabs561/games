@@ -41,7 +41,7 @@ Now allow subtraction and multiplication too. A zero can take any spare cards wi
 comparison, and what changes when more arithmetic is allowed. The [proof notes](proof-notes.md)
 show why some deals can never clear.
 
-[Paper](paper/erase.pdf) · [Phone edition](paper/erase-phone.pdf) · [Earlier editions and changelog](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/erase.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/erase-phone.pdf) · [Earlier editions and changelog](https://docs.google.com/document/d/1VdsI4VDYDi-eOqQqQE0bXnzDgYPOyanYno4YNuDiPMU)
 
 ## Rules as modeled
 
@@ -65,7 +65,7 @@ The sheet lists a variation: "Players may use more than 2 cards to make a 10." I
 
 All results are exact. A deal is *stuck* when no way of playing erases all seven of your cards. Under the printed rules you can usually still erase some of them. With +, − and ×, a stuck deal lets you erase none.
 
-A row that names no version of the rules is for the puzzle version, with +, − and × and at most one center card in a group. The *theorem on big hands* says that seven or more nonzero cards always make 10 together, apart from two kinds of hand that never do and one odd exception. The two kinds are hands of 3s, 6s and 9s, and hands of 4s and 8s with at most one odd card. The exception is 1 6 6 7 7 7 7. The last row is about targets other than 10. The [paper](paper/erase.pdf) also compares Erase with Countdown and the 24 game.
+A row that names no version of the rules is for the puzzle version, with +, − and × and at most one center card in a group. The *theorem on big hands* says that seven or more nonzero cards always make 10 together, apart from two kinds of hand that never do and one odd exception. The two kinds are hands of 3s, 6s and 9s, and hands of 4s and 8s with at most one odd card. The exception is 1 6 6 7 7 7 7. The last row is about targets other than 10. The [paper](https://github.com/arclabs561/games/releases/latest/download/erase.pdf) also compares Erase with Countdown and the 24 game.
 
 <!-- shared:results -->
 

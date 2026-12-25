@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -10,6 +11,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+
+# The PDFs are build outputs. Each `papers-*` tag publishes them as a GitHub release, and the
+# pages link to the newest one.
+DOWNLOADS = "https://github.com/arclabs561/games/releases/latest/download"
 
 # Studies in the README's index that have no paper or chapter yet.
 NOT_IN_BOOK = {"battle_line"}
@@ -40,6 +45,14 @@ def source(root: Path, slug: str) -> Path:
     if slug == "erase":
         folder /= "paper"
     return folder / f"{slug}.typ"
+
+
+def editions(rows: list[Study]) -> list[Path]:
+    """Every published PDF, relative to the repository: books, booklets and papers."""
+    sources = [Path("docs/notebooks.typ"), Path("docs/puzzles.typ")]
+    sources += [source(Path(), row.slug) for row in rows]
+    pdfs = [doc.with_name(doc.stem + end) for doc in sources for end in (".pdf", "-phone.pdf")]
+    return [Path("book/Games-Desktop.pdf"), Path("book/Games-Phone.pdf"), *pdfs]
 
 
 def catalog(root: Path = ROOT) -> list[Study]:
@@ -75,7 +88,7 @@ def validate(root: Path, rows: list[Study]) -> None:
         if row.related == row.slug or row.related not in slugs:
             raise ValueError(f"Bad related study for {row.slug}")
         path = source(root, row.slug).relative_to(root).with_suffix("").as_posix()
-        expected = f"| {i} | [{row.name}]({row.slug}/) | [Phone]({path}-phone.pdf) | [Print]({path}.pdf) | [Typst]({path}.typ) |"
+        expected = f"| {i} | [{row.name}]({row.slug}/) | [Phone]({DOWNLOADS}/{row.slug}-phone.pdf) | [Print]({DOWNLOADS}/{row.slug}.pdf) | [Typst]({path}.typ) |"
         if expected not in index.splitlines():
             raise ValueError(f"Paper index disagrees with chapter {i}")
         if not source(root, row.slug).is_file() or not (root / row.slug / "README.md").is_file():
@@ -103,6 +116,19 @@ def rebuild(rows: list[Study], *, booklets: bool = True, html_only: bool = False
         compile_one(source(ROOT, row.slug), "--html-only" if html_only else "--all")
     for booklet in ("puzzles", "notebooks") if booklets else ():
         compile_one(ROOT / "docs" / (booklet + ".typ"), "--html-only" if html_only else "--all")
+
+
+def collect(rows: list[Study], dest: Path) -> None:
+    """Copy the built PDFs into one folder. A release has no folders, so names must differ."""
+    pdfs = editions(rows)
+    if len({pdf.name for pdf in pdfs}) != len(pdfs):
+        raise ValueError("Two editions share a file name")
+    for pdf in pdfs:
+        if not (ROOT / pdf).read_bytes().startswith(b"%PDF-"):
+            raise ValueError(f"Not a PDF: {pdf}")
+    dest.mkdir(parents=True)
+    for pdf in pdfs:
+        shutil.copy(ROOT / pdf, dest)
 
 
 def check_examples(entries: list[Study]) -> None:
@@ -142,15 +168,17 @@ def check_cases(report: ET.Element, entries: list[Study]) -> None:
 def main(argv: list[str] | None = None) -> None:
     entries = catalog()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("paper", "papers", "examples"))
+    parser.add_argument("command", choices=("paper", "papers", "collect", "examples"))
     parser.add_argument("slug", nargs="?", choices=[row.slug for row in entries])
     args = parser.parse_args(argv)
     if (args.command == "paper") != (args.slug is not None):
-        parser.error("paper requires a game slug; papers and examples take no slug")
+        parser.error("paper requires a game slug; the other commands take no slug")
     if args.command == "paper":
         rebuild([row for row in entries if row.slug == args.slug], booklets=False)
     elif args.command == "papers":
         rebuild(entries)
+    elif args.command == "collect":
+        collect(entries, ROOT / "dist/release")
     else:
         check_examples(entries)
 

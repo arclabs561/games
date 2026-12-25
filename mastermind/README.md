@@ -2,7 +2,7 @@
 
 How much does it cost to guarantee a win in five guesses? Play once against each of the 1,296 possible codes. The strategy with the best average takes 5,625 guesses in all. The best one that always finishes in five takes 5,626. One extra guess buys the guarantee across the whole set. Koyama and Lai found both totals in 1993. Here an exhaustive search reproduces them, and you can replay both [strategies](#what-is-the-best-strategy) against every code.
 
-[Paper](mastermind.pdf) · [Phone edition](mastermind-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/mastermind.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/mastermind-phone.pdf)
 
 That one-guess margin depends on how secrets are chosen. If 5343 is twice as likely as each other code, [the same two trees trade places](#who-pays-the-extra-guess).
 

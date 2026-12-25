@@ -2,7 +2,7 @@
 
 Dark, Electric, Fighting, Flying, Ground, Ice and Poison. With a move of each type, you can hit all 18 single types for super-effective damage. Drop any one and you lose coverage. There are ten sets of seven that work, and no set of six does. Fighting and Ground appear in all ten. What else hits Normal or Electric for double damage?
 
-[Paper](pokemon.pdf) · [Phone edition](pokemon-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/pokemon.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/pokemon-phone.pdf)
 
 Now face a Water/Ground Pokémon with those seven attacks. Electric cannot hurt it. Ice hits Ground for twice the damage, but Water halves it again. None of the seven is super-effective. Covering each type separately does not cover every combination.
 

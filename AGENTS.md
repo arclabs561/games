@@ -18,7 +18,7 @@ uv run ruff check . && uv run ruff format --check . && TY_UV=scripts uv run ty c
 ```
 
 - **Notebooks:** `uv run pytest -p tests.nbval_figures --nbval --nbval-current-env --nbval-sanitize-with tests/nbval_sanitize.cfg <notebook>`. Save outputs with `uv run jupyter execute --inplace <notebook>` after a restart, never from a session with hidden state.
-- **Papers:** `uv run tools/typst_vendor.py <doc>.typ` (add `--all` for the phone PDF and the HTML page). Committed PDFs rebuild byte for byte; CI checks this.
+- **Papers:** `uv run tools/typst_vendor.py <doc>.typ` (add `--all` for the phone PDF and the HTML page). Build and read PDFs locally at any time, but don't commit them: `.gitignore` leaves them out, CI builds them on each push, and a `papers-YYYY-MM-DD` tag publishes them as a release. Pages link to the newest release.
 - **READMEs:** `readcost check <file>.md` passes for every README you touch.
 
 ## Layout

@@ -13,6 +13,7 @@ from pypdf import PdfReader
 
 from tools import review_pages
 
+pytestmark = pytest.mark.pdf
 PDF = Path(__file__).resolve().parents[1] / "cannonballs/cannonballs.pdf"
 
 
