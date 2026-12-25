@@ -148,3 +148,27 @@ def test_offspring_pass_real_resource_and_showdown_checks():
             verify_team(row["team"], row["stats"])
             assert s.pool.valid(row["team"])
         assert all(ask(proc, dict(teams=[c["team"] for c in children], level=50)))
+
+
+def test_move_order_can_survive_an_inner_proposal_gate(monkeypatch):
+    from pokemon import team_genome
+
+    sampler, a, _ = configured_stub()
+    monkeypatch.setattr(p98_ops, "OPERATIONS", (("moveset", 1),))
+    monkeypatch.setattr(
+        p98_ops, "moves", lambda sampler, rng, mon, count: list(reversed(mon["moves"]))
+    )
+    # No move membership, EV, item or species can change with these parents.
+    with pytest.raises(NoCrossError):
+        p98_ops.child(sampler, random.Random(108), a, a, set())
+    new = p98_ops.child(
+        sampler,
+        random.Random(108),
+        a,
+        a,
+        set(),
+        key_for=team_genome.identity,
+        donors=team_genome.contributions,
+    )
+    assert identity(new["team"]) == identity(a["team"])
+    assert team_genome.identity(new["team"]) != team_genome.identity(a["team"])

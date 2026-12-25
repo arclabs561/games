@@ -107,7 +107,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
   const source=document.getElementById('data');
   if(!source)return;
-  const payload=JSON.parse(source.textContent),data=payload.p101;
+  const payload=typeof d==='undefined'?JSON.parse(source.textContent):d,data=payload.p101;
   if(!data)return;
   const root=document.getElementById('p101'),get=id=>root.querySelector('#'+id);
   const labels={random:'Fresh draws',standard:'Standard evolution',refined:'Revised evolution'};

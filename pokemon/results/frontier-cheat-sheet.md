@@ -2,7 +2,7 @@
 
 **What are we trying to find?** The strongest team a dedicated player could assemble for a given format, preparation budget and skill level. We have promising simulated teams. The one-save optimum and its preparation cost are open questions.
 
-**What would I try first?** Latios, Regice and Shedinja finished the first Study 11 search as the enhanced algorithm's pick. Seed two has also favored Latios, Metagross and Shedinja. Treat them as candidates. The test opponents heavily favor Latios, and some scripts struggle against Shedinja.
+**What would I try first?** For the solo Tower, compare [the 1,024-attempt finalists](p80.md) and [their lead orders](p81.md). For a baseline algorithm, keep standard evolution with look-ahead for final decisions. [P101](p101.md) did not establish an advantage for the revised method. No study proves a globally best attainable team.
 
 ## 1 / Reading the screen
 
@@ -24,15 +24,15 @@
 
 **Can I pick just one?** Yes. Study 8 tested blind one-on-one and secret pick-one-from-three after preview. Both were custom modes. One imperfect Latios won 56/56 fresh blind games against 43 distinct species. That is a small panel.
 
-**What about the other facilities?** The Dome pilot registered trios and chose pairs after scouting. A complete Dome needs a 16-entry bracket. Arena needs ordered replacements and three-turn judging. Palace needs nature and low-HP behavior. Factory needs rental drafts and swaps. Pike and Pyramid need persistent health, encounters and supplies. Doubles, complete brackets and cross-format transfer remain open.
+**What about the other facilities?** The [island pilot](island.json) includes all seven facilities and lists approximations for each. The Factory uses rentals. These pilots do not establish which teams transfer across facilities.
 
-**Are these real Tower streaks?** The simulator heals between games. Seven straight wins in a recorded block count as a perfect set. The cartridge also has trainer progression, NPC logic and Frontier Brain encounters. The present studies do not reproduce those.
+**What does a streak count?** In P101 it is consecutive wins before the first loss, draw or timeout, up to 70. The team heals between wins. Trainer pools change in blocks of seven, with Anabel at 35 and 70. Our trainer scripts approximate Emerald. We exclude apprentices and record mixing. P11 instead scored individual encounters against archived winners.
 
 ## 3 / What can I actually obtain?
 
 **Why 209 Pokémon?** Start with 220 across solo Emerald choices, then 212 on one save. Remove Kyogre, Groudon and Rayquaza for Frontier eligibility. The catalog chooses Mudkip, Latios and Delcatty. It allows an in-game NPC trade and breeding with Ditto. External trades, events and cloning are excluded. Counts for other games require the same filters.
 
-**Are imperfect IVs allowed?** Yes. Each species has one fixed imperfect specimen during selection. A 31 in one stat is possible. The search cannot reroll an individual to win a matchup. The final sensitivity test uses five new IV draws with the same nature and ability, then recalculates EVs.
+**Are imperfect IVs allowed?** Yes. Study 11 fixed a specimen by species during selection. Later studies sample another specimen as a unit. [P102](p102.md) changes one innate value or training allocation to measure sensitivity. [P106](p106.md) crosses high and low values of all six IVs. The controls are hypothetical and cannot serve as capture instructions.
 
 **What does background change?** Level and nature affect final stats. Training can redirect EVs to offense, bulk or a speed target. The decision rules use these stats to different degrees. Ability, status, item, weather and the matchup also change what works.
 
@@ -40,7 +40,7 @@
 
 ## 4 / How the evolutionary algorithm works
 
-**What is an individual?** An ordered trio plus one player policy earns a team score. Each member has a species, training goal, item and optional move replacement. Its species supplies the fixed specimen. A complete member can transfer to another team. Individual Pokémon do not earn separate tournament fitness.
+**What is an individual?** One ordered trio. Its members carry species, level, gender, ability, nature, IVs, EVs, moves, held item and friendship. Level can be fixed and friendship derived. Calculated stats are outputs. [P104](p104.md) also gives each team a mate preference, separate from battle identity. Earlier Study 11 carried a player script and used a smaller catalog of builds.
 
 **Flat or hierarchical?** The roster is hierarchical. Selection operates on whole teams, mating can exchange one complete build and mutation can edit one field. A flat feature vector helps predict promising proposals. A separate tournament of Pokémon followed by a tournament of teams would be a different experiment. It might discard useful specialists too early.
 
@@ -50,27 +50,29 @@
 
 **Are we using NSGA-II?** No. The current objective is wins. NSGA-II could preserve tradeoffs among wins, cost and reliability once acquisition has an explicit price. A Pareto frontier would show which teams offer more wins only by spending more time.
 
-**What is fitness?** Count battle wins. Each arm races 32 incumbents and 32 challengers. The 64 entries play 15 games each. Half advance for 31 more, then 16 get 62 more, then eight get 125 more. Wins accumulate. Ties follow the initial shuffled order. Each arm spends 3,944 games and retains 32 parents.
+**What is fitness?** P108 scores teams by wins in a row on two practice lists. A fresh test follows selection. Study 11 counted individual battle wins. Each arm races 32 incumbents and 32 challengers. The 64 entries play 15 games each. Half advance for 31 more, then 16 get 62 more, then eight get 125 more. Wins accumulate. Ties follow the initial shuffled order. Each arm spends 3,944 games and retains 32 parents.
 
-**What changes during evolution?** Species, lead, item, move choice, training goal and player can change. Crossover combines parents. Some attempted changes produce duplicate or invalid children and are rejected. Nature, ability and initial IVs stay fixed by species.
+**What changed in Study 11?** Species, lead, item, move choice, training goal and player can change. Crossover combines parents. Some attempted changes produce duplicate or invalid children and are rejected. Nature, ability and initial IVs stay fixed by species.
 
-**What does sklearn do?** Ridge regression learns from recent first-round outcomes and screens proposals. Simulated wins determine survival. Current additive features lose some detail about who holds an item or knows a move. Pair interactions and direct synergy tests are still needed.
+**Do we use DEAP?** [P79](p79.md) checks DEAP and PyGAD in an isolated script. The Tower studies run our own Python operators.
+
+**What did sklearn do in Study 11?** Ridge regression learns from recent first-round outcomes and screens proposals. Simulated wins determine survival. Current additive features lose some detail about who holds an item or knows a move. Pair interactions and direct synergy tests are still needed.
 
 **Can teams choose mates, age or transfer genes?** Yes. Enhanced evolution inherits mate preferences and a probability of mutating a mating child. Donors can be behaviorally near, far, complementary, random or preferred by Ridge. Similarity uses results against 15 shared opponents. Lexicase favors specialists by filtering on shuffled opponents. The champion is protected. Up to four older survivors retire. A rolling archive transfers builds from earlier teams. This models horizontal transfer without a separate virus population.
 
-**What is the control?** Study 11 compares enhanced evolution against simpler evolution with mutation, crossover and Ridge screening. Both get the same battle counts. Only earlier comparisons used direct random search. The enhanced arm adds immigrants, transfers, sibling comparisons, adaptive operator weights and retirement. A difference cannot identify which addition caused it.
+**What is the control?** Study 11 compares enhanced evolution against simpler evolution with mutation, crossover and Ridge screening. Both get the same battle counts. P101 includes independent draws as a separate comparison. The enhanced arm adds immigrants, transfers, sibling comparisons, adaptive operator weights and retirement. A difference cannot identify which addition caused it.
 
 ## 5 / Player intelligence and realism
 
-**Are we co-optimizing the player?** Yes. A team carries a script choice. Power uses a move heuristic. Damage estimates immediate damage. Tactical considers survival, switching and selected setup or field effects. Safe and Bold vary thresholds. The scripts include special cases. This is discrete policy selection, without reinforcement learning or learned battle weights.
+**Are we co-optimizing the player?** That depends on the study. The battles in P102–P108 used the fixed historical P70 player. P105 only enumerated teams. Study 11 did select a player. A team there carries a script choice. Power uses a move heuristic. Damage estimates immediate damage. Tactical considers survival, switching and selected setup or field effects. Safe and Bold vary thresholds. The scripts include special cases. This is discrete policy selection, without reinforcement learning or learned battle weights.
 
-**Could we import a stronger player?** Foul Play and Metamon are candidates to investigate. Compatibility with these exact rules and hidden information needs testing. Compare scripts, search and learned players on identical teams, sides, opponents and seeds. Measure win rate and time per decision.
-
-**Can we import another player?** Foul Play and Metamon are candidates to investigate. Compatibility with this exact format and information limits is unverified. Compare them on identical matchups, with hidden sets masked, and record both win rate and decision time.
+**Is look-ahead learned?** It samples plausible hidden teams and plays moves forward with hand-written rules. See [the matched player comparison](p100.md) and [the implementation](../search_player.js). A separate [trained network](p58.md) improved over initialization but trailed the script. The [player notes](player-research.md) cover external models and their limits.
 
 **How can we separate team and player strength?** Freeze the team and swap the player. Then keep the player and swap the team. Study 11 retests each finalist with its selected player and the common Damage player. A further independent-IV comparison tests sensitivity to specimens.
 
-**Does weather work?** Showdown resolves weather. Tests exercise rain, sun, sand, hail, abilities, hazards and screens. The player can still reason badly. Tactical estimates Shedinja at 79 HP instead of one and can predict zero weather damage. Power and Damage do not switch voluntarily out of bad matchups. Paralysis can round speed differently in Showdown and Emerald.
+**Why do two tactical players disagree about Counter?** The historical player dropped the fixed-damage rule when it estimated a reflected hit. The tournament player named `gen3` now keeps that rule. Against a repeated level-50 Seismic Toss it estimates 100 damage with Counter if the user can survive the hit. This is still a prediction. The opponent can choose a different action.
+
+**Does weather work?** Showdown resolves weather. Tests exercise rain, sun, sand, hail, abilities, hazards and screens. The player can still reason badly. An early script misestimated Shedinja. The current rule player recognizes its one HP. Power and Damage do not switch voluntarily out of bad matchups. Paralysis can round speed differently in Showdown and Emerald.
 
 **What happened to the five damage disagreements?** All five Study 2 hits replayed correctly under burn. The old checker forgot persistent burn when the attacker returned after switching and compared against unburned rolls.
 
@@ -86,9 +88,9 @@
 
 **Studies 9 and 10 — longer runs.** Study 9 had tie-order and Levitate issues. Study 10 corrected them and tested inherited preferences. Enhanced evolution scored 99.02% versus baseline 99.27% on the fresh synthetic panel. The paired interval included zero. Those opponents left little room for improvement.
 
-**Study 11 — archived opponents.** Twenty paired seeds of 1,000 generations are planned. Every finalist gets 4,900 shared fresh games under each of seven conditions. The primary comparison uses selected policies. Its interval resamples paired search seeds and opponent species trios. The final comparison is pending.
+**Study 11 — archived opponents.** Completed 20 paired runs of 1,000 generations. Against the shared archive, the enhanced method won 93,759 of 98,000 games and the simpler method won 93,843. The comparison concerns two ways of evolving teams. Neither the benefit over random draws nor the chance of a cartridge streak follows from it. See the completed local scale-run/results.json and the [selection audit](p11-selection-audit.md).
 
-## 7 / What could mislead us?
+## 7 / What could mislead us in Study 11?
 
 **Is the sample biased?** Yes. Latios appears in 62/64 training and 63/64 held-out builds. The splits share no unordered trios, yet the 64 test builds represent just 28 trios. Three trios occupy 39 slots. Power or Damage runs 58/64 test builds. This measures performance against a concentrated archive of prior winners. It cannot estimate the average Emerald trainer or a human player.
 
@@ -106,7 +108,7 @@
 
 **What is the budget?** Study 11 allows 159,132,000 scored battles, 14 local workers, up to 48 hours and $0 in paid compute. It saves a checkpoint after each paired generation and final evaluation unit. The timing pilot measured 2,322 battles/s with 14 workers and 2,312 with 16 at their best tested schedules. Live rates vary with battle length and machine load.
 
-**Do opponents evolve too?** Study 11 freezes two banks of earlier winners. They retain their recorded builds and players. No opponent learns during this run. A future test could evolve challengers against champions while preserving independent reference opponents.
+**Do opponents evolve too?** Study 11 freezes two banks of earlier winners. They retain their recorded builds and players. No opponent learns during this run. [P49](p49.md) later evolved challengers against fixed and changing practice opponents in separate level-100 competitions.
 
 **Where can I check the evidence?** In the games repository, experiments/plans contains the study protocols. Under pokemon/results, see p2-forensics.md for damage, dome.md for early selection, frontier.md for formats and width, mating.md for methods and references, and p11-selection-audit.md for cutoffs. The local study folders contain the manifests and raw results.
 

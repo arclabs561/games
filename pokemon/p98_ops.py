@@ -129,7 +129,7 @@ def recombine(rng, a, b, mapping, copy_first):
     return team, states, masks
 
 
-def child(sampler, rng, a, b, seen):
+def child(sampler, rng, a, b, seen, *, key_for=identity, donors=contributions):
     """Return one new legal build, preserving both inputs and recording provenance."""
     mapping = align(a, b)
     for attempt in range(400):
@@ -199,11 +199,11 @@ def child(sampler, rng, a, b, seen):
             shuffled_moves=shuffled,
             proposal_attempts=attempt + 1,
         )
-        if op == "crossover" and contributions(candidate, [a, b]) != [0, 1]:
+        if op == "crossover" and donors(candidate, [a, b]) != [0, 1]:
             sampler.rejected["p98_single_source"] += 1
             continue
-        key = identity(team)
-        if key in seen or key in (identity(a["team"]), identity(b["team"])):
+        key = key_for(team)
+        if key in seen or key in (key_for(a["team"]), key_for(b["team"])):
             sampler.rejected["p98_duplicate"] += 1
             continue
         if sampler.accepted(team):

@@ -43,13 +43,15 @@ judges.
 ### Which ideas are still untested?
 
 Islands, and a bonus for rare members, ran only in P93's simulated Tower and did
-not beat mating there. We have not tried learned gene groups (GOMEA), choosing
-mates by complementary failures, an archive of different kinds of strong team
-(MAP-Elites), or indirect encodings that grow a team from a smaller recipe.
+not beat mating there. [P104](p104.md) included mate choice by extra wins
+on two lists. That rule cannot detect complementarity on individual battles
+hidden behind a streak ending. Learned gene groups (GOMEA), a diverse
+archive (MAP-Elites) and indirect encodings remain possible directions.
 
 [P98](p98.md) tried more movesets but fewer ordered lineups at the same budget.
-[P99](../../experiments/plans/P99.md) asks whether member scores also
-help when the stronger player judges.
+[P110](../../experiments/plans/P110.md) replaces the unrun P99 proposal.
+It asks about knockout selection and individual member scores in a field
+of improved teams. Its objective differs from beating successive Tower trainers.
 
 ## When does a parent only look good?
 
@@ -364,3 +366,85 @@ DEAP reproduced the filtering decisions given our draws and tie rule.
 A PyGAD fixture exposed stale elite scores under changing objectives.
 We kept both frameworks in an isolated verification script. The
 measured gain did not meet the rule for changing parent selection.
+
+## Which traits belong together?
+
+Suppose an early lead with a Water attack wins by moving first. A second
+team has a harder Water attack but misses that Speed threshold. Inheriting
+the attack and losing the Speed can make the new team worse. Scoring each
+trait on its own misses this possibility.
+
+Three questions about the same edit have different denominators.
+
+1. **Conditional effect.** Keep this team, opponent and player fixed. Compare
+   the win probabilities of two values of one stat over fresh battle luck.
+2. **Marginal effect.** Average that difference over a stated distribution
+   of teammates, opponents and the other stats. [P102](p102.md) includes
+   recorded builds, independently drawn IVs and constant backgrounds. Weight
+   by practice slots when the question is what the optimizer encountered.
+   Weighting each species equally would answer a different question.
+3. **Interaction.** Repeat the first comparison with a second stat high
+   and low. Subtract the changes. A positive answer means raising the
+   first stat helped more when the second was high, on the win-probability
+   scale. It need not imply a direct interaction in the damage formula.
+   A tie for move order, a switch, or a knockout threshold can suffice.
+
+[Hill, Goddard and Visscher](https://doi.org/10.1371/journal.pgen.1000008)
+explain why much of the observed variance can be additive even when the
+underlying mechanisms interact. [Poelwijk and colleagues](https://doi.org/10.1371/journal.pcbi.1004771)
+distinguish a change at a chosen background from an effect averaged over
+backgrounds. [Weinreich and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC5986866/)
+give the Walsh transform for complete two-level designs. [P106](p106.md)
+uses it on a game simulator. It tests 64 IV vectors for one party member.
+It says nothing about effects unique to intermediate values.
+
+For a fixed matchup, let c be a coefficient of the expected win probability
+and write the observed coefficient on roll r as c + eᵣ. If errors are
+independent across rolls and have zero mean, the expected square of one
+observation is c² + Var(eᵣ). The expected product from two different rolls
+is c². This is why we multiply across rolls before averaging over matchups.
+Averaging signed effects first and squaring afterward would let opposite
+effects on different teams cancel. The corrected estimate can be negative
+in a small sample. Its uncertainty matters more than its rank.
+
+## What should the optimizer inherit?
+
+Keep a specimen's IVs attached to its nature, ability and gender. The
+single-IV experiments ask about mechanics. Actual evolution samples a
+new specimen as a block. Training, moves and held item are separate.
+Preserve move order for battle identity when a player breaks ties by
+slot. A shuffled move list can retain membership without retaining order.
+The [P101 ancestry records](p101-provenance.json) retain the original masks,
+member alignment and accepted edits. Rejected paths cannot be recovered.
+
+A preference for a mate changes the distribution of children. It never
+enters Showdown. A popular preference might simply have belonged to the
+winning team. [Todd and Miller](http://www.unm.edu/~gfmiller/new_papers2/todd%201997%20biodiversity.pdf)
+study evolving preferences. [Otto and Barton](https://pmc.ncbi.nlm.nih.gov/articles/PMC1208206/)
+consider selection on modifiers of recombination. [P104](p104.md) asks
+whether maintaining the association helps. Its shuffled group transmits
+the reassigned labels. It tests persistent association, including changes
+in descendants. It does not isolate an immediate preference effect.
+To isolate that effect, permute only the active choice rule while retaining
+the original rule for transmission. Measure matched siblings before survival.
+Do not infer its value from frequency alone.
+
+[Potter and De Jong](https://direct.mit.edu/evco/article-abstract/8/1/1/859/Cooperative-Coevolution-An-Architecture-for)
+study coadapted components. [Bijma](https://www.nature.com/articles/hdy201315)
+discusses effects on other individuals. For a future component search, score
+a Pokémon on several common pairs of teammates. Subtract the result of
+another legal member in that same slot. Report how often the sign reverses
+across pairs. A good partner for one lead can look poor under random pairing.
+That is why retaining whole trios alongside a library of individual builds
+is worth testing before replacing team-level selection.
+
+[Research on mixed variables](https://homepages.cwi.nl/~bosman/publications/2016_learningandexploiting.pdf)
+motivates keeping related traits together. [P105](p105.md) enumerates
+feasible whole-member transfers. [P107](p107.md) tests a single choice
+with [one entry per distinct team in a tie check](p107-unique.md).
+[P108](p108.md) tests this operation across generations. None of these
+studies learned a general dependency graph. Until an operation improves
+performance on fresh opponents, keep it optional. If we later
+[adapt operation frequencies](https://doi.org/10.1145/1389095.1389272),
+count the rejected proposals and time as well as accepted children.
+Reward performance on new practice lists and keep final evaluation separate.
