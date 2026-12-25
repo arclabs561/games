@@ -272,7 +272,7 @@ def mating_plot(rows):
         y = 191 + (i + 0.5) * 304 / 5
         page.text(48, y, label, 11)
         page.text(936, y, f"{row['pairs']:,}", 11, INK, "right")
-        page.text(1035, y, f"{row['points']:+.2f}", 11, GREEN, "right")
+        page.text(1035, y, f"{row['points']:+.3f}", 11, GREEN, "right")
         page.text(1146, y, f"{sum(x > 0 for x in values)}/{n}", 11, INK, "right")
     page.text(245, 544, "Random pick better", 11, VIOLET)
     page.text(839, 544, "Rule picked better", 11, GREEN, "right")

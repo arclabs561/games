@@ -261,6 +261,8 @@ def figures(out, rounds, winners, choices):
         0.5, ceil(2 * max(abs(v) for row in rows for v in [row.value, *(row.dots or [])])) / 2
     )
     predicted = variety["mating"]["predict"]
+    runs = predicted["by_seed"]
+    better = sum(run["preferred"] > run["alternative"] for run in runs)
     result["S9"] = Figure(
         "How should we fill the open spot?",
         [
@@ -271,10 +273,10 @@ def figures(out, rounds, winners, choices):
                 lo=-bound,
                 hi=bound,
                 unit="pp",
-                key="Small dots show runs. The large dot pools battles. One point means one extra win per 100 battles.",
+                key="Small dots show runs. The large dot pools battles. One percentage point (pp) is one extra win per 100 battles.",
                 reference=0,
             ),
         ],
-        f"Across {predicted['pairs']:,} pairs, predicting the new trio’s wins from past battles gave {rows[0].value:+.2f} percentage points over a random alternative. The next three rules picked a Pokémon by its old team’s record. The options varied across rules.",
+        f"Prediction beat random in {better} of {len(runs)} runs. Across {predicted['pairs']:,} pairs the gap was {rows[0].value:+.2f} percentage points. Prediction used past battles to rate the new trio. The next three rules used the old team’s record. Options varied across rules.",
     )
     return result

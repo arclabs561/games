@@ -131,7 +131,12 @@ def figure_html(sheet, drawing):
             for row in p["rows"]:
                 detail = escape(row["text"])
                 if row["dots"]:
-                    detail += " · " + ", ".join(f"{x:.2f}" for x in row["dots"]) + escape(p["unit"])
+                    digits = 3 if p["unit"] == "pp" else 2
+                    detail += (
+                        " · "
+                        + ", ".join(f"{x:.{digits}f}" for x in row["dots"])
+                        + escape(p["unit"])
+                    )
                 lines.append(f"{escape(row['label'])} · {detail}")
         else:
             for row in p["cells"]:

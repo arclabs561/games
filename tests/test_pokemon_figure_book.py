@@ -92,6 +92,8 @@ def test_every_figure_draws_with_the_same_checkpoint(tmp_path):
         ["Random", "Registeel · no item", "0 / 15"],
     ]
     assert pooled["rows"][0]["value"] == pytest.approx(100 * (301_677 - 300_414) / (15 * 21_179))
+    assert "20 of 20 runs" in charts["S9"]["html"]
+    assert "−0.002" in charts["S9"]["html"] or "-0.002" in charts["S9"]["html"]
     archive = (figure_book.HERE / "review_gallery.html").read_text()
     ids = re.findall(r"^\['([A-Z]\d+)',", archive, re.M)
     assert set(ids) == {k for k in charts if not k.startswith("D")}

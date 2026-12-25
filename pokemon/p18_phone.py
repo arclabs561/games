@@ -78,7 +78,7 @@ def readings(out):
         r = v["mating"][k]
         rows["S9"].append(
             [
-                f"{label} · {r['points']:+.2f} percentage points",
+                f"{label} · {r['points']:+.3f} percentage points",
                 f"{r['preferred']:,} wins vs. {r['alternative']:,} at random in {15 * r['pairs']:,} battles each ({r['pairs']:,} pairs).",
             ]
         )

@@ -223,8 +223,8 @@ for(const [index,r] of f.entries()){
  break;
 }
 $('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
-$('max').textContent='Both bars run from zero to '+limit+' wins';
-$('gap').textContent=(g.advance?'This passed the rule for keeping mating in this search: mean gain above one win and lower interval endpoint above zero.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
+$('max').textContent=limit+' wins per attempt';
+$('gap').textContent='We agreed in advance to keep combining teams if the average gain exceeded one win and the entire 95% interval stayed above zero. '+(g.advance?'The result met both conditions.':'The result fell short of that standard.');
 $('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
 $('exploration').textContent='Across all 28 runs, combining two teams tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct groups of three species, ignoring order. Changing one team tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
 $('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';
@@ -319,19 +319,20 @@ function node(id){
  const row=f[current],tree=row.lineage,n=tree[id];
  $('birth').textContent='B'+(id+1)+' first appeared in generation '+n.generation+'. '+(n.parents.length===2?'The final setup retained distinguishing traits from '+n.sources.length+' of its two parents.':n.parents.length?'One parent supplied the starting setup.':'No parent was selected.');
  $('back').hidden=id===row.id;
- $('path').textContent=n.parents.length?'Tap a source team to see where it came from. The arrow points to the new trio. The labels show what the program copied before the last edit.':'This trio was in the original group of 64.';
+ $('path').textContent=n.parents.length?'Tap a source team to follow it back. Each B number identifies one team setup in this run. The arrow points to the new trio.':'This trio was in the original group of 64.';
  $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Source team '+(j+1)+' · B'+(p+1)+icons(tree[p].team)+'</button>').join('');
  for(const b of $('history').children)b.onclick=()=>{node(Number(b.dataset.id));$('path').scrollIntoView()};
  const keys=['hp','atk','def','spa','spd','spe'];
- const fields=['specimen','moves','item','training'];
- $('node').innerHTML='<h3>'+(n.parents.length?'↓ ':'')+'B'+(id+1)+' · Generation '+n.generation+' · '+esc(n.op)+'</h3>'+icons(n.team)+'<div class="roster">'+n.team.map((m,j)=>{
+ const fields=['innate traits','moves','item','training'];
+ const change={founder:'Starting trio',species:'Replaced a Pokémon',lead:'Changed the lead',move:'Changed a move',item:'Changed an item',training:'Changed training',specimen:'Changed innate traits'}[n.op]||n.op;
+ $('node').innerHTML='<h3>'+(n.parents.length?'↓ ':'')+'B'+(id+1)+' · Round '+n.generation+' · '+esc(change)+'</h3>'+icons(n.team)+'<div class="roster">'+n.team.map((m,j)=>{
  const slot=n.order?n.order[j]:j;
  let source='';
  if(n.parents.length===2){
  const a=tree[n.parents[0]].team[slot],b=tree[n.parents[1]].team[n.second_slots[slot]];
  source=n.op==='species'&&slot===n.slot?'New species':a.species!==b.species?'From team '+(1+n.inherited[slot][0]):fields.map((k,t)=>k+' from team '+(1+n.inherited[slot][t])).join(' · ');
  }
- const edit=n.slot===slot?(source?' · ':'')+esc(n.op)+' edit':'';
+ const edit=n.slot===slot?(n.op==='species'?' · Kept the previous item':(source?' · ':'')+esc(change)):'';
  return '<div class="member"><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.ability)+'<br>'+esc(m.item||'No item')+'<p>'+m.moves.map(esc).join(' / ')+'</p><small>'+source+edit+'</small><details><summary>'+(id===row.id?'Stats, IVs and EVs':'IVs and EVs')+'</summary><small>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</small>'+[...(id===row.id?[row.stats[j]]:[]),m.ivs,m.evs].map((v,k)=>'<p>'+['Stats','IVs','EVs'][k+(id===row.id?0:1)]+' · '+keys.map(x=>v[x]).join(' / ')+'</p>').join('')+'<p>'+esc(m.gender)+' · Friendship '+m.happiness+'</p></details></div>'}).join('')+'</div>';
 }
 function select(i){
