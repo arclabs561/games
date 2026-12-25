@@ -32,7 +32,7 @@ def genes(source: str) -> list[tuple[int, int]]:
     """Where each tunable number is. Only the decision itself is open, not the damage formula."""
     out, at, inside = [], 0, False
     for line in source.splitlines(keepends=True):
-        inside = inside or line.startswith("function plan(")
+        inside = inside or line.startswith(("function plan(", "function choose("))
         code = line.split("//")[0]
         if inside and not any(f in code for f in FACTS):
             out += [(at + m.start(), at + m.end()) for m in NUMBER.finditer(code)]
