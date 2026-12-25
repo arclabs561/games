@@ -69,3 +69,15 @@ def test_every_state_field_in_the_writers_table_exists():
     ).stdout.split()
     assert len(names) > 25
     assert [n for n in names if n.strip("`") not in code] == []
+
+
+def test_a_word_field_used_as_yes_or_no_is_a_fault(tmp_path):
+    # Three of the eight programs that began P127 cut the expected damage after every move this way.
+    file = tmp_path / "1.js"
+    good = 'if (a.screen !== "none" && s.myScreens.status) x = a.returns === "none" ? 1 : 2;'
+    bad = "const x = a.screen ? 0.75 : 1;\nif (!m.status) y = a.heal && a.returns;\nz = a.inflicts || 1;"
+    file.write_text(f"function f(a, s, m) {{ let x, y, z; {good} return [x, y, z]; }} module.exports = f;")  # fmt: skip
+    assert check_general.lint(file) == ([], [])
+    file.write_text(f"function f(a, m) {{ let y, z; {bad} return [x, y, z]; }} module.exports = f;")
+    faults, _ = check_general.lint(file)
+    assert [f.split("`")[1] for f in faults] == ["screen", "status", "inflicts"]

@@ -55,7 +55,15 @@ def lint(file: Path) -> tuple[list, list]:
     rows = [
         (d["severity"], f"line {d['labels'][0]['span']['line']}: {d['message']}") for d in found
     ]
-    return [t for s, t in rows if s == "error"], [t for s, t in rows if s != "error"]
+    node = ["node", str(battles.HERE / "truths.js"), str(battles.DEPS / "showdown/node_modules")]
+    words = json.loads(
+        subprocess.run([*node, str(file)], capture_output=True, text=True, check=True).stdout
+    )
+    faults = [t for s, t in rows if s == "error"] + [
+        f'line {n}: `{field}` is a word, and "none" counts as true; compare it with "none"'
+        for n, field in words
+    ]
+    return faults, [t for s, t in rows if s != "error"]
 
 
 def report(file: Path, parent: Path) -> dict:

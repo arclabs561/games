@@ -34,6 +34,8 @@ An action is `{{kind: "switch", to: i}}` or `{{kind: "move", ...}}` with:
 `passesStats`, `curesSelf`, `sleepsLater` (the foe sleeps after its next turn), `endsBoth` (both faint in three turns unless they leave), `guardsTeam` (stops statuses),
 `repeats` (same as your last move), `uses` (left).
 
+"none" is a word, and every word counts as true in an `if`. Write `a.screen !== "none"`, not `a.screen`. The check finds this.
+
 Damage numbers already include types, stats, stages, weather, items, abilities and what earlier hits showed about the opponent. Trust them
 and do not rebuild them.
 
