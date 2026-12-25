@@ -55,6 +55,7 @@ from pokemon import (
 from pokemon.overnight import Box, revision
 from pokemon.scale_audit import verify
 from pokemon.scale_coverage import digest
+from pokemon.tower_play import banner
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
@@ -191,7 +192,7 @@ def portable_studies(root):
             load(RESULTS / "p79.json"),
             frameworks=load(RESULTS / "p79-frameworks.json"),
             power=load(RESULTS / "p79-power.json"),
-            banner=picture(HERE / "tower-reference.png"),
+            banner=banner(),
         ),
         "mating": dict(
             mating,
@@ -199,28 +200,28 @@ def portable_studies(root):
             adaptive=adaptive,
             transmission=load(RESULTS / "p76-transmission.json"),
             replication=load(RESULTS / "p78.json"),
-            banner=picture(HERE / "tower-reference.png"),
+            banner=banner(),
         ),
         "finalists": dict(
             finalists,
             curve=edit_budget.curve(finalists),
             coverage=coverage["screen"],
-            banner=picture(HERE / "tower-reference.png"),
+            banner=banner(),
         ),
-        "layers": dict(load(RESULTS / "p74.json"), banner=picture(HERE / "tower-reference.png")),
+        "layers": dict(load(RESULTS / "p74.json"), banner=banner()),
         "refinement": dict(
             player=load(RESULTS / "p70.json"),
             search=load(RESULTS / "p71.json"),
             opponents=confirmation_opponents(root),
             width=load(RESULTS / "p73.json"),
-            banner=picture(HERE / "tower-reference.png"),
+            banner=banner(),
         ),
-        "builds": dict(load(RESULTS / "p69.json"), banner=picture(HERE / "tower-reference.png")),
+        "builds": dict(load(RESULTS / "p69.json"), banner=banner()),
         "landscape": dict(
             tower=load(RESULTS / "p67.json"),
             singles=load(RESULTS / "p66.json"),
             models=load(RESULTS / "p68.json"),
-            banner=picture(HERE / "tower-reference.png"),
+            banner=banner(),
         ),
         "evolution": evolution_data(),
         "optimizer": dict(

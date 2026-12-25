@@ -353,7 +353,8 @@ uses reconstructed Emerald scripts. Pokémon Showdown resolves battles.
 A new fight restores health and PP. Losses and draws end the attempt.
 The simulator stops after 70 wins. No ROM or account is needed.
 The server binds to loopback. Inactive sessions expire after 15 minutes.
-The banner comes from the supplied Tower reference.
+The banner is read from `~/Data/Pokemon/Assets/tower-reference.png`.
+It isn't in the repository, and the pages work without it.
 
 The [team comparison](results/p66.md) includes high, middle and low
 examples. In the [Tower](results/p67.md) those groups stayed separated

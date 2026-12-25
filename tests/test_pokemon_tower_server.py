@@ -97,3 +97,13 @@ def test_saved_build_and_schedule_replay():
         assert state["state"]["choices"]
     finally:
         sessions.close(key)
+
+
+def test_banner_is_optional(tmp_path, monkeypatch):
+    from pokemon import tower_play
+
+    monkeypatch.setattr(tower_play, "BANNER", tmp_path / "missing.png")
+    assert tower_play.banner() == ""
+    (tmp_path / "art.png").write_bytes(b"art")
+    monkeypatch.setattr(tower_play, "BANNER", tmp_path / "art.png")
+    assert tower_play.banner() == "data:image/png;base64,YXJ0"

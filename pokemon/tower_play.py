@@ -17,6 +17,14 @@ from pokemon.frontier_setup import verified_inputs
 from pokemon.national_review import portraits
 
 HERE = Path(__file__).parent
+# Third-party art, kept out of the repository. Pages go without it when it is missing.
+BANNER = Path.home() / "Data/Pokemon/Assets/tower-reference.png"
+
+
+def banner():
+    if not BANNER.exists():
+        return ""
+    return "data:image/png;base64," + base64.b64encode(BANNER.read_bytes()).decode()
 
 
 def variants():
@@ -254,8 +262,7 @@ def handler(sessions, port):
                     .read_bytes()
                     .replace(
                         b"__TOWER__",
-                        b"data:image/png;base64,"
-                        + base64.b64encode((HERE / "tower-reference.png").read_bytes()),
+                        banner().encode(),
                         1,
                     ),
                     kind="text/html; charset=utf-8",
