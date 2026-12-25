@@ -27,3 +27,10 @@ def test_rules_of_the_game_are_not_genes():
     changed = tune.build(SOURCE, PLACES, np.ones(len(PLACES)))
     for fact in (r'"par" \? 0\.25', r"\? 0\.25 : 0\.125\) : 0\.0625", r"0\.92\b", r"\) x \*= 1\.5"):
         assert len(re.findall(fact, changed)) == len(re.findall(fact, SOURCE)) > 0, fact
+
+
+def test_a_gene_stays_a_gene_when_it_drifts_next_to_a_fact():
+    source = 'function choose() {\n  a = 0.5 * b;\n  c = 0.92 * d;\n  e = x === "par" ? 0.7 : 1;\n}\n'
+    assert [source[a:b] for a, b in tune.genes(source)] == ["0.5", "0.7"]
+    drifted = tune.build(source, tune.genes(source), np.log([0.92493 / 0.5, 0.25311 / 0.7]))
+    assert [drifted[a:b] for a, b in tune.genes(drifted)] == ["0.92493", "0.25311"]

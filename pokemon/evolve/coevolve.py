@@ -381,4 +381,7 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
 
 if __name__ == "__main__":
     os.nice(19)
+    # The saved state must name this module, not `__main__`, so that other programs can open it.
+    from pokemon.evolve.coevolve import run
+
     run(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int((sys.argv[4:] or [3])[0]))

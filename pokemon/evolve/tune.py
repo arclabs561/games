@@ -25,6 +25,8 @@ AGAINST = (str(BASE), "plan", "estimate", "gen3")
 PAIRS, MATCHUPS, SPREAD, RATE = 24, 10, 0.2, 0.15
 # Paralysis speed, critical hits, damage rolls and healing amounts are rules of the game.
 FACTS = ('=== "par" ? 0.25', "const crit", "const pko", "const back", "0.92", "key: j.heal.id")
+# Exact numbers only: a gene that drifts to 0.92493 is still a gene.
+FACT = re.compile("(?:" + "|".join(map(re.escape, FACTS)) + r")(?!\d)")
 NUMBER = re.compile(r"(?<![\w.])\d*\.\d+(?![\w.])")
 
 
@@ -34,7 +36,7 @@ def genes(source: str) -> list[tuple[int, int]]:
     for line in source.splitlines(keepends=True):
         inside = inside or line.startswith(("function plan(", "function choose("))
         code = line.split("//")[0]
-        if inside and not any(f in code for f in FACTS):
+        if inside and not FACT.search(code):
             out += [(at + m.start(), at + m.end()) for m in NUMBER.finditer(code)]
         at += len(line)
     return out
