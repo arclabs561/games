@@ -13,6 +13,9 @@ says when a ranking carries over to another player.
 - [Frontier study records](frontier-studies.md)
 - [How much can five searches establish?](uncertainty.md)
 - [Data and licenses](data.md)
+- [Commit ids](revisions.csv): some results name a commit by the id it had before
+  one image was taken out of the history. This table gives its published id.
+  Each pair differs only by that image.
 
 ## Which team should I bring to the Tower?
 
