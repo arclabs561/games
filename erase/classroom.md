@@ -43,6 +43,44 @@ On average a hand played this way keeps 2.71 cards. Picking legal pairs at
 random keeps 2.94, and taking every center match first keeps 3.25. All
 seven cards come out in only 3.98% of deals.
 
+## Which hands need a second look?
+
+Look for a ten in your own hand with one of its two numbers on the table.
+You hold 1 and 9, and the center shows a 9 but no 1. Spend your 1 on the
+center and your 9 may be stuck. The same goes for a center 1 and no 9.
+
+If the center shows both numbers, both of yours will go. If it shows
+neither, they can only go with each other. And 5 + 5 never matters: a
+center 5 erases every 5 you have. In all those cases, any order leaves the
+same number of cards.
+
+So the sign is exact, and it turns up in 45.81% of hands. When it does,
+between one and three cards are at stake, 1.18 on average.
+
+## What does a missed pair cost?
+
+The numbers so far are for players who find every ten. Now suppose a
+player takes hand pairs first but never notices that 3 and 7 make ten,
+in the hand or with the center.
+
+| What goes wrong | Extra cards left per hand |
+|---|---:|
+| Never spots 3 + 7 | 0.79 |
+| Takes every center match first | 0.54 |
+| Never spots 5 + 5 | 0.35 |
+| Picks any legal pair | 0.24 |
+
+Missing one pair of numbers costs more than the worst order of play. Any
+of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same, since the deck
+holds four of each number. Learning the missing pair improves 37.85% of
+five-round matches against someone who misses nothing.
+
+That suggests an order for teaching: first find the tens, then ask which
+one to take. A player who misses the same pair every time is made up. A
+child who misses a ten once may spot it on the next turn.
+
+Run `python3 erase/printed_choices.py` for the exact counts.
+
 ## Does that win a match?
 
 Deal two seven-card hands and one shared four-card center from four copies

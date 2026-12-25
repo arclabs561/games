@@ -6,15 +6,20 @@ Use your own. Then take 2 + 8 and 3 + 7, and let the center 6 erase your 4. Noth
 
 **Take pairs from your hand before using the center.** No other order of play leaves fewer cards, whatever the deal ([why](classroom.md#why-hand-pairs-first-minimizes-the-score)). The center cards are what make this a choice. Without them, as in the original version of the game, every order of pairing leaves you the same cards.
 
-How much is the rule worth? Play the same five deals twice against someone who takes hand pairs first, once with an old habit and once with the rule.
+**When does it matter?** Look for a ten in your own hand whose twin is on the table: you hold 1 and 9, and the center shows a 9 but no 1, or a 1 but no 9. That happens in {{printed_choices.matters_rate:.2%}} of hands. In all the others, any order leaves the same number of cards.
 
-| How you play | Cards left per hand | Matches that go better with the rule |
+How much is the rule worth? Play the same five deals twice against someone who takes hand pairs first and misses nothing. Play once in the way shown, then again as well as they do.
+
+| How you play | Cards left per hand | Matches that go better the second time |
 |---|---:|---:|
 | Hand pairs first | {{printed_cards_left.optimal:.2f}} | — |
 | Any legal pair, at random | {{printed_cards_left.random:.2f}} | {{printed_random_change.improved:.2%}} |
 | Every center match first | {{printed_cards_left.center:.2f}} | {{printed_policy_change.improved:.2%}} |
+| Hand pairs first, but never spotting 3 + 7, even with the center | {{printed_choices.forgotten_pair_left:.2f}} | {{printed_choices.forgotten_pair_match.improved:.2%}} |
 
-All three keep going until no pair is left. No order of play leaves more cards than taking center matches first, so {{printed_policy_change.improved:.2%}} is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
+**Missing one pair of numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
+
+The first three players keep going until no pair is left. No order of play leaves more cards than taking center matches first, so {{printed_policy_change.improved:.2%}} is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
 
 Erase is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling, written for classrooms. We analyze the companion instructions, which add the four center cards and score the number of cards left. The original teacher page uses seven dice or cards and scores the sum left.
 

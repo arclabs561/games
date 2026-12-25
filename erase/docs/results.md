@@ -1,10 +1,11 @@
 | Result | Value | How it is known |
 |---|---|---|
 | Deals stuck under the printed rules (pairs that sum to 10) | {{pairs.zero.percent:.2f}}% | proved by hand<!--raw-typst  (@prop-pairs)-->, then counted over every deal (`count.py --pairs`) |
+| Hands where the order of pairing can change your score, under the printed rules | {{printed_choices.matters_rate:.2%}} | exact count (`printed_choices.py`) |
 | Deals stuck with addition only | {{addition.zero.percent:.2f}}% | exact count (`count.py --addition`) |
 | The same, with any number of center cards in a group | {{addition_any_center.zero.percent:.2f}}% | exact count (`exact_variants.py`) |
-| **Deals stuck with +, − and ×** | **{{deals.stuck}} of {{deals.total}}, about 1 in {{deals.one_in}}** | brute-force count (`count.py`); the classification<!--raw-typst  (@thm-class)--> is proved using the theorem on big hands, by induction from the seven-card base |
-| Groups needed to clear a deal | one: the whole hand plus at most one center card | proved<!--raw-typst  (@thm-single)--> using the theorem on big hands<!--raw-typst  (@thm-big)-->, with {{certificates.by_size.7}} classified seven-card cases |
+| **Deals stuck with +, − and ×** | **{{deals.stuck}} of {{deals.total}}, about 1 in {{deals.one_in}}** | brute-force count (`count.py`); the classification<!--raw-typst  (@thm-class)--> is proved using the theorem on big hands |
+| Groups needed to clear a deal | one: the whole hand plus at most one center card | proved<!--raw-typst  (@thm-single)--> using the theorem on big hands<!--raw-typst  (@thm-big)-->, which is proved by hand<!--raw-typst  (@app-seven)--> and checked on all {{certificates.by_size.7}} seven-card hands |
 | Stuck hands without a 0 | caught by a remainder argument, mod 3 or mod 4 | proved<!--raw-typst  (@thm-class)--> using the theorem on big hands |
 | Cards 1 to 10 only (40 cards) | {{no_zero.stuck}} of {{no_zero.total}} deals stuck, about 1 in {{no_zero.one_in:million}} | brute-force count (`count.py --no-zero`), and proved<!--raw-typst  (@prop-oneten)--> using the theorem on big hands |
 | With the four kings as wild cards | {{wild.stuck}} of {{wild.total}} deals stuck, about 1 in {{wild.one_in}} | proved by hand: a deal with a wild card clears in one group<!--raw-typst  (@prop-wild)--> |

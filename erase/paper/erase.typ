@@ -105,7 +105,7 @@
 #let green = rgb("#009E73")
 #let amber = rgb("#a15c00")
 #let orange = rgb("#E69F00")
-#let purple = rgb("#AA4499")   // case-checked by computer
+#let purple = rgb("#AA4499")   // uses the big-hands theorem
 #let slate = rgb("#5b6770")    // neutral: puzzle boxes
 // darker shades of the same hues for text: the Okabe-Ito colors are for lines and fills, and
 // as text on white they fall below 4.5:1 (vermilion 3.9:1, green 3.4:1)
@@ -161,7 +161,7 @@
   ..sets.pos().enumerate().map(((i, s)) => (text(size: 10pt)[(#"abcdefgh".at(i))], box(cards(..s)))).flatten())))
 
 // diagram helpers, in the style of the fletcher gallery: pastel fill, same-hue stroke
-// dashed: a result that rests on the case-checked Theorem 15, so the kind of box is not told by color alone
+// dashed: a result that uses the theorem on big hands, so the kind of box is not told by color alone
 #let blob(pos, label, tint: luma(50%), dashed: false, ..args) = node(pos, align(center, { set par(justify: false); label }),
   fill: tint.lighten(88%), stroke: if dashed { (paint: tint, thickness: 0.8pt, dash: "dashed") } else { 0.8pt + tint },
   corner-radius: 4pt, inset: 6pt, ..args)
@@ -323,7 +323,7 @@ The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, i
 
 Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Without center cards every order of pairing leaves the same cards, so the center is what makes this a choice. Suppose your opponent follows the rule. If you had been picking any legal pair at random, following it too improves the outcome of #dp(100 * R.printed_random_change.improved, 2)% of five-round matches on the same deals. If you had been taking every center match first, which leaves the most cards of any order, the figure is #dp(100 * R.printed_policy_change.improved, 2)%. These counts compare specified policies. They cannot establish which rules teach children more.
 
-With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result from one verified base size.
+With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result.
 
 = The answer at a glance
 
@@ -405,7 +405,7 @@ The proof never asks what a calculation _does_ with the cards, only what kind of
 
 The numbers in @tab-readings are about perfect play on one hand. A few practical points change how it feels at the table.
 
-*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
+*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. The order matters when you hold both numbers of a ten and the center shows just one of them, in #dp(100 * R.printed_choices.matters_rate, 2)% of hands. Spotting the tens matters more. A player who never notices $3 + 7$ keeps #dp(R.printed_choices.forgotten_pair_costs, 2) extra cards a hand, against #dp(R.printed_choices.worst_order_costs, 2) for taking every center match first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
 
 #block(breakable: false, width: 100%)[
   This deal can be cleared, but one easy ten too many loses it. Can you clear it?
@@ -519,7 +519,7 @@ The proof of @prop-dead used one trick. The next five sections turn it into a co
 
 + *Silent cards* (@sec-silent). Looking at remainders mod $m$, every card divisible by $m$ behaves like 0. If at most one or two cards are not silent, the possible results are few, and 10 may not be among them. The proof of @prop-dead is the case of the four-hour clock.
 + *The wastebasket* #bin() (@sec-waste). A real 0 can swallow any cards you don't need. Multiply them by 0 and add. So a hand containing a 0 can be cleared if _some_ of its cards, perhaps with one center card, make 10, and otherwise not at all.
-+ *Big hands* (@sec-big). Seven or more nonzero cards almost always make 10 using every card. Big hands are the one step proved by checking cases, and the computer supplies a certificate for each case.
++ *Big hands* (@sec-big). Seven or more nonzero cards almost always make 10 using every card. This is the longest argument, and its cases for seven cards fill @app-seven.
 
 Only the second idea needs a 0 card. In a deck of cards 1 to 10 it drops out, and the other two still give the whole answer (@prop-oneten). @fig-map, in @sec-check, shows which result rests on which.
 
@@ -863,15 +863,15 @@ Even a hand with no repeated card manages.
 
 #tryit[Make 10 from 1, 2, 3, 4, 5, 6 and 7, using every card exactly once, with $+$, $-$ and $times$.]
 
-At seven cards, the two families and one exceptional hand account for every failure to make 10 with all the cards. The proof checks that size by computer, then reduces every larger hand to it. The induction reaches the entire forty-card nonzero deck.
+At seven cards, the two families and one exceptional hand account for every failure to make 10 with all the cards. The proof settles that size by cases (@app-seven), then reduces every larger hand to it. The induction reaches the entire forty-card nonzero deck.
 
-#idea[certificates][Finding an expression that makes 10 can take a long search, but checking one takes a minute with pencil and paper. A _certificate_ is such a checkable answer, written down. The archive has #fmt(R.certificates.cases) of them, covering seven and eight cards. You can check any one by hand, and a short, separate program checks them all.]
+#idea[certificates][Finding an expression that makes 10 can take a long search, but checking one takes a minute with pencil and paper. A _certificate_ is such a checkable answer, written down. Our proof does not need them, but a search that knows nothing about the proof found #fmt(R.certificates.cases) of them, covering seven and eight cards. You can check any one by hand, and a short, separate program checks them all.]
 
-#theorem(title: [big hands; seven-card base and induction])[
+#theorem(title: [big hands])[
   Let $M$ be a multiset of seven to forty nonzero cards, with at most four of each value, that is in neither family. Then $M$ makes 10, using every one of its cards, with exactly one exception, $M = #ms(1,6,6,7,7,7,7)$. That multiset has a part that makes 10, namely $1 + 7 + 7 + 7 - 6 - 6$, but all seven cards together cannot.
 ] <thm-big>
 
-#proof(title: [Seven-card base and induction])[For seven cards the independent checker covers #fmt(R.certificates.by_size.at("7")) eligible multisets. All but the displayed exception have whole-hand witnesses. The next argument proves its impossibility by hand. The archive retains the eight-card witnesses as a separate check, but the induction no longer needs them.
+#proof(title: [Proof by induction])[@app-seven proves the case of seven cards. The argument after this proof shows that the exception cannot use all seven. A program follows the appendix on all #fmt(R.certificates.by_size.at("7")) eligible seven-card multisets, and a separate search found its own expressions for the same hands and for eight cards.
 
 For example, start with $1,2,3,4,5,6,7,8$. Reserve 1 and 2. Replace the free 3 and 4 by $4-3=1$, leaving $1,1,2,5,6,7,8$. Any expression for these seven cards expands to one for the original eight when we put $4-3$ back. The reservations keep the smaller hand out of the two forbidden families.
 
@@ -892,7 +892,7 @@ A branch with $k$ surviving inputs has magnitude at most $k$. Addition and subtr
 
 Only $+3$ between $-3$ and $+3$ has the right remainder. All three inputs must therefore contribute $+1$, with no multiplication above any of them. Restore the original numbers. Their signs force $1-6-6=-11$. The four sevens now owe us 21.
 
-Without multiplication, four signed sevens give an even multiple of 7. With multiplication, every product uses only sevens and so is divisible by 49. At most two sevens remain outside products. Their signed sum can give only $0, plus.minus 7$ or $plus.minus 14$ modulo 49. None gives 21. This proves the exception. The other hands still need their witnesses.
+Without multiplication, four signed sevens give an even multiple of 7. With multiplication, every product uses only sevens and so is divisible by 49. At most two sevens remain outside products. Their signed sum can give only $0, plus.minus 7$ or $plus.minus 14$ modulo 49. None gives 21. This proves the exception.
 
 *Why seven?* Call a multiset _ten-free_ if no part of it with two or more cards makes 10. @fig-seven counts the nonzero ten-free multisets that are in neither family.
 
@@ -966,7 +966,7 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
     block(width: 100%, above: 7pt, inset: 7pt, stroke: (paint: purple, thickness: 0.7pt, dash: "dashed"), radius: 3pt)[
       *No 0 in hand* \ #fmt(no-zero-hand) deals (#pct(no-zero-hand, R.deals.stuck))
 
-      Caught at modulus 3 or 4. Uses @thm-big and its computer-checked base.
+      Caught at modulus 3 or 4. Uses @thm-big.
     ]
   } else { diagram(
     spacing: (5mm, 10mm), edge-stroke: 0.8pt, mark-scale: 70%,
@@ -978,7 +978,7 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
     edge(<all>, <z>, "-|>", stroke: green), edge(<all>, <nz>, "-|>", stroke: purple),
     edge(<z>, <zt>, "-|>", stroke: green), edge(<z>, <zl>, "-|>", stroke: green),
   ) },
-  caption: if phone { [Where the stuck deals live. The indented counts split the hands with a 0. The dashed box also relies on the computer-checked base.] } else { [Where the stuck deals live. Green boxes with solid borders are proved by hand; the purple box with a dashed border also uses @thm-big.] },
+  caption: if phone { [Where the stuck deals live. The indented counts split the hands with a 0. The dashed box also uses @thm-big.] } else { [Where the stuck deals live. The purple box with a dashed border uses @thm-big; the green boxes do not.] },
 ) <fig-status>
 
 *Cards 1 to 10.* Suppose you play with cards 1 to 10, four of each: 40 cards, or playing cards with aces as 1 and the queens, which stand for 0, left out. How much of the argument needs a 0? Only @sec-waste, where a real 0 throws cards away. The silent cards of @sec-silent and the big hands of @sec-big do not: @thm-big is about nonzero cards, and most of its expressions make their own 0s and 1s from pairs such as $7 - 7$ and $9 - 8$. So with no 0 in the deck the wastebasket section drops out, every deal that is not stuck still clears in a single group (@thm-single), and only the two families can block a deal.
@@ -1156,7 +1156,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 = How this was checked <sec-check>
 
-@tab-status distinguishes the hand proofs, finite checks, exhaustive counts and simulations. @fig-map shows which results depend on the finite checks.
+@tab-status distinguishes the hand proofs, exhaustive counts and simulations. @fig-map shows which results use the theorem on big hands.
 
 #[
 #show figure: set block(breakable: phone)
@@ -1169,18 +1169,17 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
     table.hline(stroke: 0.6pt),
     table.header([Method], [Claims]),
     table.hline(stroke: 0.4pt),
-    [By hand], [@prop-dead; silent cards, the congruence test and the five moduli (@thm-test, @thm-five); the wastebasket and hands with a zero (@thm-zero); three ones (@prop-ones); parity and pairs only, with exact counts; wild cards (@prop-wild)],
-    [By computer, every case], [@thm-big, and through it @thm-single, @thm-class, @thm-any and @prop-oneten],
+    [By hand], [@prop-dead; silent cards, the congruence test and the five moduli (@thm-test, @thm-five); the wastebasket and hands with a zero (@thm-zero); three ones (@prop-ones); parity and pairs only, with exact counts; wild cards (@prop-wild); big hands (@thm-big, @app-seven), and through it @thm-single, @thm-class, @thm-any and @prop-oneten],
     [By exhaustive count], [the count of #fmt(R.deals.stuck) and the other exact entries of @tab-readings, including pairs only and addition only; the playing rules in @sec-play, the whole-deck target study, the hand-size table; the counts with division and with no center cards; @fig-seven and @app-lists],
     [By simulation], [seeded comparisons with the exact play counts, including the addition-only check in @sec-other],
-    [Open], [the question in @sec-open],
+    [Open], [the questions in @sec-open],
     table.hline(stroke: 0.6pt),
   ) <phone-breaks>],
 ) <tab-status>
 ]
 
 #figure(
-  alt: "A map of the proof. Silent cards lead to the congruence test, then to the five moduli, and to the two families. Negatives flip and the wastebasket lead to hands with a 0. The two families, hands with a 0 and big hands lead to the single group theorem, and the single group theorem and the two families lead to the classification. Big hands is checked by computer, and the single group theorem and the classification rest on it.",
+  alt: "A map of the proof. Silent cards lead to the congruence test, then to the five moduli, and to the two families. Negatives flip and the wastebasket lead to hands with a 0. The two families, hands with a 0 and big hands lead to the single group theorem, and the single group theorem and the two families lead to the classification. The single group theorem and the classification rest on big hands.",
   kind: image,
   if phone { text(10.5pt, {
     set par(leading: 0.35em)
@@ -1222,15 +1221,15 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
       carry(<single>, <class>, purple)
     },
   ) },
-  caption: if phone { [The dependencies of the proof. The first four rows are proved by hand. The last two use the computer-checked big-hands result (@thm-big). @thm-any, for groups that may use any number of center cards, also uses the families, the wastebasket and @thm-big.] }
-    else { [The map of the proof. Green boxes with solid borders are proved by hand; purple boxes with dashed borders use the case-checked @thm-big. Arrows carry silent cards and the families (green), the wastebasket (grey) or big hands (purple). @thm-any, for groups that may use any number of center cards, rests on the families, the wastebasket and @thm-big.] },
+  caption: if phone { [The dependencies of the proof. The last two rows use the theorem on big hands (@thm-big). @thm-any, for groups that may use any number of center cards, also uses the families, the wastebasket and @thm-big.] }
+    else { [The map of the proof. Purple boxes with dashed borders are the theorem on big hands (@thm-big) and what uses it; green boxes with solid borders do not need it. Arrows carry silent cards and the families (green), the wastebasket (grey) or big hands (purple). @thm-any, for groups that may use any number of center cards, rests on the families, the wastebasket and @thm-big.] },
 ) <fig-map>
 
-*Certificates for @thm-big.* The search emits one expression per eligible hand at sizes seven and eight. The checker enumerates the cases independently and parses expressions with Python’s own parser. It accepts only card values and the three operations. @lst-check shows the actual check on the value and leaves. The checker also rejects missing cases and duplicate records.
+*Certificates for @thm-big.* The proof in @app-seven does not need them; they are a second check. The search emits one expression per eligible hand at sizes seven and eight. The checker enumerates the cases independently and parses expressions with Python’s own parser. It accepts only card values and the three operations. @lst-check shows the actual check on the value and leaves. The checker also rejects missing cases and duplicate records.
 
 #figure(
   kind: raw,
-  caption: [Checking a witness for the seven-card base or the eight-card cross-check.],
+  caption: [Checking an expression, from the search or from the proof in @app-seven.],
   wide(w: 5.4in)[#raw("def check(" + read("../verify_certs.py").split("def check(").last().split("def main(").first().trim(at: end), block: true, lang: "python")],
 ) <lst-check>
 
@@ -1304,6 +1303,155 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 #counter(heading).update(0)
 #set heading(hanging-indent: 0pt)
 #set heading(numbering: (..n) => "Appendix " + numbering("A.", ..n.pos()))
+
+= Seven cards, by hand <app-seven>
+
+This appendix proves the seven-card case of @thm-big. Take seven nonzero cards, at most four of each value, in neither family and different from $#ms(1,6,6,7,7,7,7)$. We find a few cards that make 10 and look at the cards left over. If those contain a homemade 0, multiply it by the rest of the spare cards and add it to the 10. If nothing is left over, there is nothing to do.
+
+A homemade 0 need not come from two equal cards. Two separate groups with the same sum will do, as $(1 + 4) - 5$.
+
+#lemma(title: [five cards hide a zero])[
+  Any five cards with values from 1 to 10 contain two equal cards or two separate groups with the same sum.
+] <lem-five>
+
+#proof[
+  Suppose not. The five cards $x_1, dots, x_5$ have $2^5 = 32$ parts, counting the empty one, and all their sums differ: if two parts had the same sum, removing the cards they share would leave two separate groups with the same sum. Put a sign in front of each card instead. The value $plus.minus x_1 plus.minus x_2 plus.minus dots.c plus.minus x_5$ is twice the sum of the plus cards minus the sum of all five, so the 32 signed values also differ, and all have the same parity. Each comes with its negative, so none is 0. The 16 positive ones are at least $1, 3, 5, dots, 31$, and the average of all the squares is at least
+
+  #eqalt("(1 squared plus 3 squared plus and so on up to 31 squared) divided by 16 equals 341.", $ (1^2 + 3^2 + dots.c + 31^2) / 16 = 341. $)
+
+  Now multiply the squares out. The mixed terms $plus.minus 2 x_i x_j$ cancel in the average, which is therefore $x_1^2 + dots.c + x_5^2$. The cards are different, so this is at most $100 + 81 + 64 + 49 + 36 = 330$, a contradiction.
+]
+
+*Step 1. A 10, or two cards that make 10.* At least five cards are left over, and @lem-five finds their 0. This settles #fmt(R.hand_proof.ten + R.hand_proof.pair) of the #fmt(R.certificates.by_size.at("7") - 1) hands.
+
+From here on no two cards make 10. So the hand has no 10, at most one 5, and only one value from each of the pairs 1 and 9, 2 and 8, 3 and 7, 4 and 6. If it has a 5, it has no 2.
+
+*Step 2. Four or more different values.* Some three or four different values make 10, one card of each. If there is a 5, look for a 1 or a 9 and for a 4 or a 6:
+
+#eqalt("1+4+5, 5+6-1, 5+9-4, 6+9-5.", $ 1 + 4 + 5, quad 5 + 6 - 1, quad 5 + 9 - 4, quad 6 + 9 - 5. $)
+
+If either pair of values is missing, the hand has an 8 (a 2 is ruled out) and a 3 or a 7: use $5 + 8 - 3$ or $7 + 8 - 5$. If there is no 5, the hand has exactly one value from each of the four pairs, and @tab-four lists all sixteen cases.
+
+#figure(
+  kind: table,
+  caption: [Four values with no 5 and no two making 10. The last column is a zero hidden in the four values themselves.],
+  [#table(
+    columns: (auto, auto, auto), align: (left, left, left), inset: (x: 7pt, y: 3pt),
+    table.hline(stroke: 0.6pt),
+    table.header([Values], [Make 10], [Equal sums]),
+    table.hline(stroke: 0.4pt),
+    [1 2 3 4], [$2 times (1 + 4)$], [$1 + 2 = 3$],
+    [1 2 3 6], [$1 + 3 + 6$], [$1 + 2 = 3$],
+    [1 2 4 7], [$1 + 2 + 7$], [$1 + 2 + 4 = 7$],
+    [1 2 6 7], [$1 + 2 + 7$], [$1 + 6 = 7$],
+    [1 3 4 8], [$3 + 8 - 1$], [$1 + 3 = 4$],
+    [1 3 6 8], [$1 + 3 + 6$], [$1 + 8 = 3 + 6$],
+    [1 4 7 8], [$4 + 7 - 1$], [$1 + 7 = 8$],
+    [1 6 7 8], [$1 + 7 + 8 - 6$], [see below],
+    [2 3 4 9], [$3 + 9 - 2$], [$2 + 3 + 4 = 9$],
+    [2 3 6 9], [$3 + 9 - 2$], [$3 + 6 = 9$],
+    [2 4 7 9], [$2 times 7 - 4$], [$2 + 7 = 9$],
+    [2 6 7 9], [$7 + 9 - 6$], [$2 + 7 = 9$],
+    [3 4 8 9], [$4 + 9 - 3$], [$3 + 9 = 4 + 8$],
+    [3 6 8 9], [$3 times 6 - 8$], [$3 + 6 = 9$],
+    [4 7 8 9], [$8 + 9 - 7$], [see below],
+    [6 7 8 9], [$8 + 9 - 7$], [$6 + 9 = 7 + 8$],
+    table.hline(stroke: 0.6pt),
+  ) <phone-breaks>],
+) <tab-four>
+
+Now find the 0. Suppose we can set aside two equal cards and still have four different values among the other five. Make the 10 from those four values, and the two equal cards are left over. This works with five different values, since some value repeats. It also works with four values if one of them appears three times.
+
+Otherwise three of the four values appear twice and the fourth once. A 5 can only be the single card, and every recipe with a 5 uses it. Whenever a three-card recipe uses the single card, the four cards left over come from three values, so two are equal. If it does not, the cards left over are one of each value, and the last column of @tab-four gives the 0.
+
+Two rows need care. For 1 6 7 8 with two 8s, use $8 + 8 - 6$. The four cards left over come from 1, 6 and 7. They include a repeated value, because at least one of those three appeared twice and lost no card. With a single 8, use $1 + 7 + 8 - 6$, which leaves 1, 6 and 7, and $1 + 6 = 7$. For 4 7 8 9, the listed recipe uses the single card unless that is the 4. Then use $7 + 7 - 4$, which leaves 8 8 9 9.
+
+*Step 3. At most three values, joined by a repeated card.* A three-card recipe now always leaves four cards from at most three values, so two are equal. @tab-double lists the recipes that use two copies of a value $a$ and one of another value $b$.
+
+#figure(
+  kind: table,
+  caption: [Two copies of $a$ and one of $b$. The last column holds the values that are neither listed with $a$ nor make 10 with it.],
+  [#table(
+    columns: (auto, 1fr, auto), align: (center, left, left), inset: (x: 6pt, y: 3.5pt),
+    table.hline(stroke: 0.6pt),
+    table.header([$a$], [Recipes], [Other $b$]),
+    table.hline(stroke: 0.4pt),
+    [1], [$5 times (1 + 1)$, #h(0.3em) $1 + 1 + 8$], [2 3 4 6 7],
+    [2], [$2 times (2 + 3)$, #h(0.3em) $2 + 2 times 4$, #h(0.3em) $2 + 2 + 6$, #h(0.3em) $2 times (7 - 2)$], [1 9],
+    [3], [$1 + 3 times 3$, #h(0.3em) $3 + 3 + 4$], [2 5 6 8 9],
+    [4], [$2 + 4 + 4$], [1 3 5 7 8 9],
+    [6], [$6 + 6 - 2$], [1 3 5 7 8 9],
+    [7], [$7 + 7 - 4$], [1 2 5 6 8 9],
+    [8], [$8 + 8 - 6$], [1 3 4 5 7 9],
+    [9], [$9 + 9 - 8$], [2 3 4 5 6 7],
+    table.hline(stroke: 0.6pt),
+  ) <phone-breaks>],
+) <tab-double>
+
+If no recipe applies, then every value in the hand is in the last column for each repeated value. At least two values repeat, since otherwise the hand has at most $4 + 1 + 1 = 6$ cards. Two repeated values must each be in the other's last column. Reading the table, that leaves fourteen pairs: 12, 14, 16, 17, 29, 36, 38, 39, 48, 49, 67, 69, 78 and 79.
+
+*Step 4. Exactly two values.* Both repeat, four of one and three of the other. The pairs 36, 39, 69 and 48 are in the families. For seven more, a short recipe leaves at least three cards from two values, so two are equal:
+
+#eqalt("2 times (1+2+2), 1+1+4+4, 6+6-1-1.", $ 2 times (1 + 2 + 2), quad 1 + 1 + 4 + 4, quad 6 + 6 - 1 - 1, $)
+#eqalt("1+1+1+7, 2 times (9-2-2).", $ 1 + 1 + 1 + 7, quad 2 times (9 - 2 - 2), $)
+#eqalt("8+8-3-3, 9+9-4-4.", $ 8 + 8 - 3 - 3, quad 9 + 9 - 4 - 4. $)
+
+The pairs 67, 78 and 79 give six hands. In the first six rows of @tab-listed, either the recipe uses every card or two equal cards are left.
+
+*Step 5. Exactly three values.* Let $a$ and $b$ be two repeated values from the fourteen pairs. The third value $c$ must be in the last column for both. It appears only once, unless all three values repeat. Then each two of them are among the fourteen pairs, which happens only for #box[1 6 7], #box[3 6 9] and #box[6 7 9]. @tab-third lists what remains. Nothing remains for 12 and 29. For 48 the third value is a single odd card, so the hand is in the 4-family.
+
+#figure(
+  kind: table,
+  caption: [Two repeated values and a third. Hands of 3s, 6s and 9s are in the 3-family.],
+  [#table(
+    columns: (auto, 1fr), align: (left, left), inset: (x: 6pt, y: 3.5pt),
+    table.hline(stroke: 0.6pt),
+    table.header([$a b$], [Third value and recipe]),
+    table.hline(stroke: 0.4pt),
+    [14], [3: $3 times 4 - 1 - 1$; #h(0.3em) 7: $4 + 7 - 1$],
+    [16], [3: $1 + 3 + 6$; #h(0.3em) 7: @tab-listed],
+    [17], [2: $1 + 2 + 7$; #h(0.3em) 6: @tab-listed],
+    [36], [5: $3 times 6 - 5 - 3$; #h(0.3em) 8: $3 times 6 - 8$; #h(0.3em) 9: 3-family],
+    [38], [5: $5 + 8 - 3$; #h(0.3em) 9: $3 times (9 - 3) - 8$],
+    [39], [2: $3 + 9 - 2$; #h(0.3em) 5: $9 + 9 - 5 - 3$; #h(0.3em) 6: 3-family],
+    [49], [3: $4 + 9 - 3$; #h(0.3em) 5: $5 + 9 - 4$; #h(0.3em) 7: $4 times 7 - 9 - 9$],
+    [67], [5: $5 + 6 + 6 - 7$; #h(0.3em) 9: $7 + 9 - 6$; #h(0.3em) 1 or 8: @tab-listed],
+    [69], [3: 3-family; #h(0.3em) 5: $6 + 9 - 5$; #h(0.3em) 7: $7 + 9 - 6$],
+    [78], [1: $1 + 8 + 8 - 7$; #h(0.3em) 5: $7 + 8 - 5$; #h(0.3em) 9: $8 + 9 - 7$],
+    [79], [2: $2 times (7 + 7 - 9)$; #h(0.3em) 5: $5 times (9 - 7)$; #h(0.3em) 6: $7 + 9 - 6$],
+    table.hline(stroke: 0.6pt),
+  ) <phone-breaks>],
+) <tab-third>
+
+A three-card recipe leaves four cards from three values, so two are equal. A four-card recipe leaves three cards. It uses $c$, which appears only once in those rows, so the three left over come from two values and two are equal.
+
+*Step 6. The last hands.* With 6, 7 and 8, the 8 appears once, because $8 + 8 - 6$ is a recipe. That gives three hands. With 1, 6 and 7, suppose there are at least two 1s and two 6s. Then $6 + 6 - 1 - 1$ leaves three cards from 1, 6 and 7. Either two are equal or $1 + 6 = 7$. Otherwise there is a single 6 or a single 1, which gives six hands. One of them is the exception, and @tab-listed settles the other five. #h(1fr)$qed$
+
+#figure(
+  kind: table,
+  caption: [The hands settled one at a time, with the cards left over.],
+  [#table(
+    columns: (auto, 1fr, auto), align: (left, left, left), inset: (x: 5pt, y: 3.5pt),
+    table.hline(stroke: 0.6pt),
+    table.header([Hand], [Makes 10], [Left]),
+    table.hline(stroke: 0.4pt),
+    [6 6 6 6 7 7 7], [$6 times 7 - 7 - 7 - 6 - 6 - 6$], [none],
+    [6 6 6 7 7 7 7], [$7 + 7 + 7 + 7 - 6 - 6 - 6$], [none],
+    [7 7 7 7 8 8 8], [$8 + 8 + 8 - 7 - 7$], [7 7],
+    [7 7 7 8 8 8 8], [$8 + 8 + 8 times (8 - 7) - 7 - 7$], [none],
+    [7 7 7 7 9 9 9], [$7 + 7 + 7 times (9 - 7) - 9 - 9$], [none],
+    [7 7 7 9 9 9 9], [$(9 - 7) times (7 + 7 - 9)$], [9 9],
+    [6 6 6 6 7 7 8], [$6 + 6 + 6 - 8$], [6 7 7],
+    [6 6 6 7 7 7 8], [$6 + 6 + 6 - 8$], [7 7 7],
+    [6 6 7 7 7 7 8], [$7 + 7 + 8 - 6 - 6$], [7 7],
+    [1 1 1 1 6 7 7], [$(1 + 1) times (6 - 1)$], [1 7 7],
+    [1 1 1 6 7 7 7], [$(1 + 1) times (6 - 1)$], [7 7 7],
+    [1 1 6 7 7 7 7], [$1 + 1 + 7 + 7 - 6$], [7 7],
+    [1 6 6 6 6 7 7], [$6 + 6 + 6 - 7 times (7 - 6) - 1$], [none],
+    [1 6 6 6 7 7 7], [$6 + 6 + 6 - 7 - 1$], [7 7],
+    table.hline(stroke: 0.6pt),
+  ) <phone-breaks>],
+) <tab-listed>
 
 = Sample certificates <app-certs>
 

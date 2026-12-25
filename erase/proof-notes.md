@@ -47,12 +47,36 @@ At most two sevens remain outside products; their signed sum is one of
 whole-hand impossibility. It does not make the hand a dead deal: the
 six-card subset above still makes ten.
 
+## Seven cards, by hand
+
+Outside those two kinds of hand and that exception, any seven nonzero
+cards make ten together. The [paper](paper/erase.pdf) proves it in an
+appendix. Two ideas do most of the work.
+
+**Five cards always hide a zero.** Take any five cards from 1 to 10. Two
+are equal, or two separate groups of them have the same sum. Suppose not.
+Then the 32 ways to choose some of the cards have 32 different sums. Put a
+plus or minus in front of each card instead. The 32 results are all odd or
+all even, and all different, and each comes with its negative. So their
+sizes are at least 1, 3, 5, up to 31, each twice, and their squares average
+at least 341. But that average is the sum of the squares of the five cards,
+at most 100 + 81 + 64 + 49 + 36 = 330.
+
+**So a ten and five spare cards are enough.** If the hand holds a 10, or two
+cards that make ten, five or six cards are left. Make their zero, multiply
+it by whatever remains, and add it to the ten. Of the 10,854 hands, 9,804 go
+this way.
+
+In the other 1,050 no two cards make ten, so only a few mixtures of values
+are possible. Three or four of the cards make ten, and the cards left over
+usually contain two that are equal. The appendix lists the recipes.
+[hand_constructions.py](hand_constructions.py) follows the same cases on
+every hand, and [verify_certs.py](verify_certs.py) checks each expression.
+
 ## Eight cards need no new base case
 
-Every larger hand can be reduced by one card at a time, so only the 10,855
-seven-card cases need checking, including the exception. The certificate
-archive also covers the eight-card hands, 32,939 cases in all, as a
-separate check.
+Every larger hand can be reduced by one card at a time, so only the seven-card
+hands need a proof of their own.
 
 Reserve one card not divisible by three. Also reserve a 2, 6 or 10 if
 possible, otherwise two odd cards. At most three cards are reserved,
@@ -81,31 +105,22 @@ exception only seven occurs at least three times.
 Now use the seven-card result repeatedly. Whenever the smaller hand's
 expression uses the new card, substitute the difference that made it.
 Every original card occurs once. The proof works up to the full deck.
-The seven-card constructions still need their case checks.
 
-## A second construction for seven cards
+## What the computer checks
 
-[hand_constructions.py](hand_constructions.py) holds a
-table-based construction separately from [make_certs.py](make_certs.py).
-Its seven-card case splits build expressions from small identities and
-equal subset sums; its eight-card step replaces two different cards by
-their positive difference, then expands that difference back afterward.
-Run `python3 erase/hand_constructions.py` to check its tables and every
-eligible base hand with [verify_certs.py](verify_certs.py):
+Run `python3 erase/hand_constructions.py`. It follows the proof on every
+eligible hand and checks each expression with a separate parser:
 
-| Cards | Whole-hand witnesses | Never makes ten | Subset-only exception |
+| Cards | Hands that make ten | Never makes ten | Subset-only exception |
 |---|---:|---:|---:|
 | Seven | 10,854 | 35 | 1 |
 | Eight | 22,084 | 26 | 0 |
 
-Tests check both constructions with the same independent expression
-checker, including exact card usage and coverage of both base sizes.
-They also reproduce the exceptional hand's impossibility using the
-separate pairwise-move enumerator. These are finite verification results.
-The short impossibility proofs above are checked separately; passing the
-construction checks does not certify every sentence of a
-longer hand proof. The [paper](paper/erase.pdf) now uses the reduction above for its induction.
-Its seven-card base remains computer-checked.
+[make_certs.py](make_certs.py) searches for its own expressions for the same
+hands, without using the proof. The two agree on which hands make ten. The
+exception is confirmed by a third program that tries every way to combine
+its cards. These checks cover the cases and recipes. The arguments between
+them are for a reader to check.
 
 ## Related puzzles use different rules
 
