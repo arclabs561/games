@@ -1,6 +1,6 @@
 """P121 after the rounds: choose the final program, then test it once.
 
-python -m pokemon.evolve.final choose | test | lessons
+python -m pokemon.evolve.final choose | test | lessons | control
 """
 
 import itertools
@@ -154,6 +154,47 @@ def lessons() -> None:
     print(json.dumps(out, indent=1))
 
 
+def control() -> None:
+    """Ten programs written without scores or a second round, judged like a round's."""
+    teams = {g: battles.splits(g) for g in battles.GAMES}
+    workers = battles.Workers(RUN / "programs")
+    names = [f"control/{i}/{k}" for i in (1, 2) for k in range(1, 6)]
+    steps = {}
+    for split, count, label, keep in (
+        ("train", 150, "p121-control-screen", 3),
+        ("train", 600, "p121-control-second", 1),
+    ):
+        found = battles.score(
+            workers, {n: path(n) for n in names}, teams, split, AGAINST, count, label
+        )
+        steps[label] = {n: table(r) for n, r in found.items()}
+        fit = [n for n in names if steps[label][n]["score"] is not None]
+        names = sorted(fit, key=lambda n: -steps[label][n]["score"])[:keep]
+    final = rows("chosen.json")["final"]
+    play = {n: path(n) for n in (names[0], final)}
+    last = battles.score(workers, play, teams, "choose", AGAINST, 1000, "p121-choose")
+    # Both play the same matchups, so compare them matchup by matchup.
+    gaps = []
+    for game, rival in last[final]["scores"]:
+        games = battles.matchups(teams[game]["choose"], 1000, f"p121-choose-{game}-{rival}")
+        a, b = (np.array(last[n]["scores"][game, rival]) for n in (final, names[0]))
+        gaps.append(by_trio(teams[game]["choose"], games, a - b))
+    gap = summary(np.mean([g["draws"] for g in gaps], axis=0), fmean(g["mean"] for g in gaps), 0)
+    save(
+        "control.json",
+        dict(
+            best=names[0],
+            final=final,
+            gap=gap,
+            steps=steps,
+            last={n: table(r) for n, r in last.items()},
+        ),
+    )
+    for n, r in last.items():
+        print(n, f"{100 * table(r)['score']:.2f}")
+    print("final over control", gap)
+
+
 if __name__ == "__main__":
     os.nice(19)
-    dict(choose=choose, test=test, lessons=lessons)[sys.argv[1]]()
+    dict(choose=choose, test=test, lessons=lessons, control=control)[sys.argv[1]]()
