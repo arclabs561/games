@@ -89,6 +89,9 @@ def trees(asks: list[dict]) -> list[dict]:
 # "genes" moved numbers only, "mix" took rules from two parents, "tree" had a rule changed.
 BRED = dict(genes=0.15, mix=0.25, tree=0.4)
 APART = dict(anchor=1.0, start=0.5, model=0.4) | BRED
+# A changed rule usually hurts: 1.8 points on average in P127's first trial. Expecting no loss
+# made ratings climb a little with every generation.
+LEAN = dict(tree=-0.07)
 
 
 def prior(players: list[dict]) -> np.ndarray:
@@ -102,10 +105,20 @@ def prior(players: list[dict]) -> np.ndarray:
     return d.T @ d
 
 
-def ratings(pairs, scores, before: np.ndarray, steps: int = 12) -> tuple[np.ndarray, np.ndarray]:
+def expected(players: list[dict]) -> np.ndarray:
+    """Each player's strength before any contest: its parents' average, less what such a change costs."""
+    out = np.zeros(len(players))
+    for i, p in enumerate(players):  # Parents always come before their children.
+        out[i] = LEAN.get(p["how"], 0) + (out[p["parents"]].mean() if p["parents"] else 0)
+    return out
+
+
+def ratings(
+    pairs, scores, before: np.ndarray, center: np.ndarray | float = 0.0, steps: int = 12
+) -> tuple[np.ndarray, np.ndarray]:
     """Bradley-Terry strength in log odds, with its covariance."""
     n = len(before)
-    w, h = np.zeros(n), before
+    w, h = np.zeros(n) + center, before
     # Contests between the same two players add up, so long runs stay cheap.
     won, count = np.zeros((n, n)), np.zeros((n, n))
     np.add.at(won, (pairs[:, 0], pairs[:, 1]), scores)
@@ -115,7 +128,7 @@ def ratings(pairs, scores, before: np.ndarray, steps: int = 12) -> tuple[np.ndar
         miss, info = won - count * p, count * p * (1 - p)
         info = info + info.T
         h = before + np.diag(info.sum(1)) - info
-        w = w + np.linalg.solve(h, miss.sum(1) - miss.sum(0) - before @ w)
+        w = w + np.linalg.solve(h, miss.sum(1) - miss.sum(0) - before @ (w - center))
     return w, np.linalg.inv(h)
 
 
@@ -148,7 +161,7 @@ def judge(rng, world: "World", draws: int = 24) -> tuple:
     """
     pairs, scores = world.judged()
     n = len(world.players)
-    w, cov = ratings(pairs, scores, prior(world.players))
+    w, cov = ratings(pairs, scores, prior(world.players), expected(world.players))
     members = league(world, w)
     own = np.ix_(members, members)
     weights = [
@@ -286,11 +299,19 @@ def player_contests(
     world: World, rng, teams: dict, alive: list, weights, generation: int, count: int
 ) -> None:
     """All living players meet the same opponents with the same teams and luck."""
-    # Half from the strongest mix and half from its members alike. The mix alone can be nearly one
-    # program, as in P127's trial, and then players only learn to beat that one.
-    slots, inside = [], [i for i in np.flatnonzero(weights) if not world.players[i].get("broken")]
+
+    # A quarter from the strongest mix and a quarter from its members alike. The mix alone can be
+    # nearly one program, and then players only learn to beat that one.
+    # The other half are the players that every generation meets. Without them, each generation is
+    # compared only with the last one. P127's first trial then rated its leaders 7 points too high.
+    def sound(places):
+        return [int(i) for i in places if not world.players[i].get("broken")]
+
+    slots, inside = [], sound(np.flatnonzero(weights))
+    fixed = sound(i for i, p in enumerate(world.players) if p["how"] in ("anchor", "start"))
     chosen = np.zeros(len(weights))
-    chosen[inside] = 0.5 * weights[inside] + 0.5 / len(inside)
+    chosen[inside] += 0.25 * weights[inside] + 0.25 / len(inside)
+    chosen[fixed] += 0.5 / max(len(fixed), 1)
     chosen /= chosen.sum()
     for game, t in teams.items():
         for k in range(count // len(teams)):

@@ -98,7 +98,7 @@ def moved(old: str, new: str, most: int = 6) -> list[str]:
 def standings(world, values, error, weights, kinds: dict, leaders: list) -> str:
     players = world.players
     pairs, scores = world.judged()
-    w, _ = coevolve.ratings(pairs, scores, coevolve.prior(players))
+    w, _ = coevolve.ratings(pairs, scores, coevolve.prior(players), coevolve.expected(players))
     rates = coevolve.table(pairs, scores, w)
 
     def label(i):

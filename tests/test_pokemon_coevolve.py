@@ -247,7 +247,7 @@ def test_a_contest_swaps_the_teams_and_everyone_meets_the_same_opponents(tmp_pat
         return dict(ok=[[float(sum(g["team"]) > sum(g["rival"])), 9, 0] for g in q["games"]])
 
     world = coevolve.World(tmp_path)
-    world.players = [{} for _ in range(5)]
+    world.players = [dict(how="genes") for _ in range(5)]
     world.players[4]["broken"] = "crashed"
     world.workers = Fake(reply)
     weights = np.array([0, 0.5, 0.3, 0, 0.2])
@@ -263,6 +263,29 @@ def test_a_contest_swaps_the_teams_and_everyone_meets_the_same_opponents(tmp_pat
     }
     assert met[0] == met[3]
     assert len(seen) == 80
+    # A starting player stays an opponent for good, in about half of the contests.
+    world.contests, world.players[2]["how"] = [], "start"
+    weights = np.array([0, 1.0, 0, 0, 0])
+    coevolve.player_contests(world, np.random.default_rng(0), {"g": Trios()}, [0], weights, 9, 200)
+    assert 70 < sum(c["b"] == 2 for c in world.contests) < 130
+
+
+def test_a_changed_rule_is_expected_to_cost_a_little():
+    """Players that nobody has tried must not look as good as the parents they may have spoiled."""
+    players = [
+        dict(how="start", parents=[]),
+        dict(how="tree", parents=[0]),
+        dict(how="genes", parents=[1]),
+        dict(how="tree", parents=[0, 2]),
+    ]
+    lean = coevolve.LEAN["tree"]
+    assert lean < 0
+    center = coevolve.expected(players)
+    np.testing.assert_allclose(center, [0, lean, lean, 1.5 * lean])
+    none = np.zeros((0, 2), int), np.zeros(0)
+    np.testing.assert_allclose(
+        coevolve.ratings(*none, coevolve.prior(players), center)[0], center, atol=1e-9
+    )
 
 
 def test_an_interrupted_generation_leaves_nothing_behind(tmp_path):
