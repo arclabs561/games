@@ -12,6 +12,7 @@ import os
 import sys
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 
 home, source, sink = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 os.environ.update(
@@ -31,7 +32,7 @@ import logging  # noqa: E402
 
 # These belong to Metamon's environment.
 torch = import_module("torch")
-transformer = import_module("amago.nets.transformer")
+transformer: Any = import_module("amago.nets.transformer")
 
 torch.set_num_threads(int(os.environ.get("KAKUNA_THREADS", "2")))
 

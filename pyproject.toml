@@ -130,7 +130,10 @@ module-name = ["battle_line", "boggle", "cannonballs", "chess_ratings", "codenam
 line-length = 100
 
 [tool.ruff.format]
-exclude = ["*.ipynb"]  # lint the notebooks, but keep their authors' formatting
+exclude = [
+    "*.ipynb",  # lint the notebooks, but keep their authors' formatting
+    "pokemon/p81_orders.py",  # recorded results pin its checksum
+]
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "N", "UP", "W"]
@@ -138,6 +141,13 @@ ignore = ["E501"]  # line length is left to the formatter
 
 [tool.ty.environment]
 extra-paths = ["erase"]  # the Erase scripts import each other by bare name
+
+[tool.ty.src]
+exclude = ["pokemon/eo_framework_probe.py"]  # its own environment needs Python 3.12
+
+[[tool.ty.overrides]]
+include = ["pokemon/p80.py"]  # recorded results pin its checksum
+rules = { missing-union-attribute = "ignore" }
 
 [tool.pytest]
 testpaths = ["tests"]

@@ -69,7 +69,7 @@ def test_delayed_credit_requires_next_round_and_tracks_retained_child():
     assert sum(credited) == pytest.approx(1)
     assert credited[2] > credited[0] == credited[1]
     assert min(credited) >= 0.25 / 3
-    current["totals"][0] = 0
+    current["totals"] = [0, 0]
     assert weights([previous, current])[2] < credited[2]
 
 
