@@ -80,6 +80,18 @@ def test_every_figure_draws_with_the_same_checkpoint(tmp_path):
     assert len(charts) == 32
     assert "216 → 237" in charts["T3"]["html"]
     assert "2,986" in charts["S6"]["html"]
+    panels = {s["id"]: s["panels"] for s in sheets}
+    opening = panels["S5"][0]["rows"]
+    counts = [int(row["text"].split(" / ")[0].replace(",", "")) for row in opening]
+    assert counts == sorted(counts, reverse=True)
+    assert [row["value"] for row in opening] == pytest.approx([100 * n / 40_000 for n in counts])
+    example, pooled = panels["S9"]
+    assert "Latios (Leftovers)" in example["heading"]
+    assert example["cells"] == [
+        ["Prediction", "Latios · Shell Bell", "5 / 15"],
+        ["Random", "Registeel · no item", "0 / 15"],
+    ]
+    assert pooled["rows"][0]["value"] == pytest.approx(100 * (301_677 - 300_414) / (15 * 21_179))
     archive = (figure_book.HERE / "review_gallery.html").read_text()
     ids = re.findall(r"^\['([A-Z]\d+)',", archive, re.M)
     assert set(ids) == {k for k in charts if not k.startswith("D")}

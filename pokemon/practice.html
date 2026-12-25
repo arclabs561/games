@@ -38,6 +38,9 @@
 #practice .p-matrix td button{font:.85rem var(--ui);padding:.3rem;min-width:3rem;min-height:38px;background:var(--soft);border:0;color:var(--link)}
 #practice .p-key{list-style:none;padding:0;margin:.6rem 0;font:.9rem/1.4 var(--ui)}
 #practice .p-key li{padding:.4rem 0;border-bottom:1px solid var(--rule)}
+#practice .p-key small{display:block;margin-left:1.8rem;color:var(--secondary);font:.82rem/1.4 var(--ui)}
+#practice .p-matrix caption{text-align:left;font:.86rem/1.35 var(--ui);padding:.3rem 0;color:var(--secondary)}
+#practice .p-gap{font:700 1rem var(--ui);padding:.6rem;border-left:3px solid var(--gold);background:var(--soft)}
 #practice .p-key b{display:inline-block;background:var(--deep);color:white;padding:.1rem .4rem;margin-right:.35rem}
 #practice .p-result{border-top:1px solid var(--rule);padding:.5rem 0}
 #practice .p-result>summary{cursor:pointer;font:600 .94rem/1.4 var(--ui);color:var(--link);padding:.3rem 0}
@@ -49,16 +52,16 @@
 <summary>Simulate your own matchups</summary>
 <p>Would the same trio win with a different player? Pick a team and check two programs, or give two teams the same program.</p>
 <p class="p-note">Emerald singles · Level 50. Each battle starts at full health. Practice results stay separate from Tower streaks.</p>
-<details><summary>Did the opposing player change the winner?</summary>
+<details><summary>A worked comparison · two teams, three opposing programs</summary>
 <div id="practice-study"></div>
 </details>
 <fieldset id="practice-inputs">
 <label class="p-note">Who should the teams face?<select id="practice-format"><option value="outside">The same outside opponents</option><option value="robin">Each other · round robin</option></select></label>
 <div id="practice-outside">
-<p class="p-note">Draw fresh Emerald Tower parties. Every entrant faces those same parties under each opposing player you check, from both sides.</p>
+<p class="p-note">Choose the programs that control the opposing teams. Your selected teams will all face the same Pokémon.</p>
 <div id="practice-against" class="p-players"></div>
 <label class="p-note">Which part of the Tower?<select id="practice-window"><option value="late">Late opponents · battles 43–70</option><option value="all">All opponents · battles 1–70</option></select></label>
-<p class="p-note">Each repeat draws one battle number uniformly from that range, then a party for that position. These are separate full-health battles. Emerald script uses the reconstructed trainer rules and sees actual stats.</p>
+<p class="p-note">Every battle starts at full health. Each opponent comes from a randomly chosen position in this range. The Emerald script can see actual opposing stats, as the cartridge AI does.</p>
 </div>
 <div id="practice-teams"></div>
 <button type="button" id="practice-add">＋ Add a team</button>
@@ -68,7 +71,7 @@
 </details>
 <label class="p-note"><input type="checkbox" id="practice-items"> Allow repeated held items in practice</label>
 <div class="p-settings">
-<label>Repeats per starting side<input id="practice-repeats" type="number" min="1" max="128" step="1" value="8"></label>
+<label>Opponent draws / repeats<input id="practice-repeats" type="number" min="1" max="128" step="1" value="8"></label>
 <label>Random seed<input id="practice-seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
 </div>
 <p id="practice-budget" class="p-budget" aria-live="polite"></p>
@@ -90,19 +93,24 @@ function initPractice(){
  const playerName=id=>id==='tower'?'Emerald script':players.find(p=>p[0]===id)?.[1]||id;
  const study=get('study'),{request:trial,analysis:observed}=data.opponent_test;
  const tested=trial.entries.map(e=>data.teams[Number(e.team.split(':')[1])-1]);
- const named=tested.map(t=>'№ '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));
- study.append(node('p','We kept the tactical player on these two teams. We sampled '+trial.repeats.toLocaleString('en-US')+' late Tower opponents and gave every lineup to three different programs. Each pair played from both sides.','p-note'));
+ const named=tested.map((t,i)=>'AB'[i]+' · '+t.members.map(m=>m.species).join(' → '));
+ const signed=n=>(n>0?'+':'')+n.toFixed(2);
+ study.append(node('p','Both teams used the Tactical program. The opponent roster stayed fixed while we changed the program playing it.','p-note'));
  for(const name of named)study.append(node('p',name,'p-note'));
  const scores=node('table',undefined,'p-matrix'),header=node('tr');
- header.append(node('th','Opponent'),...tested.map(t=>node('th','№ '+t.rank)));scores.append(header);
+ scores.append(node('caption','Win rates on '+trial.repeats.toLocaleString('en-US')+' shared opponent draws, played from both seats.'));
+ header.append(node('th','Opposing program'),node('th','A'),node('th','B'),node('th','A − B'));scores.append(header);
  trial.against.forEach((p,j)=>{
-   const row=node('tr');row.append(node('th',playerName(p)),...observed.wins.map(w=>node('td',(100*w[j]/(2*trial.repeats)).toFixed(2)+'%')));scores.append(row)
+   const gap=100*(observed.wins[0][j]-observed.wins[1][j])/(2*trial.repeats);
+   const row=node('tr');row.append(node('th',playerName(p)),...observed.wins.map(w=>node('td',(100*w[j]/(2*trial.repeats)).toFixed(2)+'%')),node('td',signed(gap)));scores.append(row)
  });
  const frame=node('div',undefined,'p-scroll');frame.append(scores);
- const [low,high]=observed.interval;
- study.append(frame,node('p','Each percentage counts wins in '+(2*trial.repeats).toLocaleString('en-US')+' battles. Reading down a column changes only who controls the opponents.','p-note'),
- node('p','The first team narrowly led against the Emerald script. The second led against the planner. The change in the gap was '+observed.interaction_points.toFixed(2)+' percentage points. Its 95% interval ran from '+low.toFixed(2)+' to '+high.toFixed(2)+', so the reversal could be sampling noise.','p-note'),
- node('p','Study P95 resampled whole opposing lineups, keeping the twelve battles per draw together. Only the script and planner comparison was planned. These programs approximate different styles of play.','p-note'));
+ const [low,high]=observed.interval,ti=trial.against.indexOf('tower'),pi=trial.against.indexOf('plan');
+ const gap=j=>100*(observed.wins[0][j]-observed.wins[1][j])/(2*trial.repeats);
+ study.append(frame,node('p','A − B is the win-rate difference in percentage points. Positive favors A. Each rate uses '+(2*trial.repeats).toLocaleString('en-US')+' battles.','p-note'),
+ node('p','Changing the opponent from Emerald script to Planner changed A’s advantage by '+signed(gap(pi))+' − ('+signed(gap(ti))+') = '+signed(observed.interaction_points)+' points.','p-gap'),
+ node('p',(low<=0&&high>=0?'We could not distinguish this change from sampling noise. ':'The interval stays on one side of zero. ')+'The 95% interval runs from '+signed(low)+' to '+signed(high)+' points.','p-note'),
+ node('p','P95 sampled positions 43–70 uniformly. It kept all twelve battles with each opposing lineup together when estimating uncertainty. The Damage row is descriptive. These rates concern these two teams and these programs.','p-note'));
  const fields=['species','item','nature','ability','moves','ivs','evs','level','gender','happiness','shiny'];
  const rows=[];
  let busy=false;
@@ -151,7 +159,7 @@ function initPractice(){
   const custom=node('option','Paste or edit a team…');custom.value='custom';select.append(custom);select.selectedIndex=position%data.teams.length;
   const faces=node('div',undefined,'p-faces'),edit=node('button','Edit this recorded team','p-edit');edit.type='button';
   const editor=node('textarea');editor.setAttribute('aria-label','Three Pokémon as Showdown export or JSON');editor.spellcheck=false;editor.hidden=true;editor.placeholder='Paste a three-Pokémon Showdown export or a JSON array of full sets.';
-  const help=node('p','Preserve the order. The first member leads. Custom sets are checked before any battles run.','p-note');
+  const help=node('p','The first member leads. Custom sets are checked before battle.','p-note');
   const defaults=node('p','A Showdown export can omit values and use simulator defaults, including perfect IVs. Use “Edit this recorded team” to retain the measured IVs and training.','p-note');defaults.hidden=true;
   const legend=node('p','Programs playing this team','p-note'),choices=node('div',undefined,'p-players');
   for(const [id,label] of players){const wrap=node('label'),input=node('input');input.type='checkbox';input.value=id;input.checked=id==='gen3';input.onchange=budget;wrap.append(input,node('span',label));choices.append(wrap)}
@@ -191,23 +199,23 @@ function initPractice(){
   const out=get('results');out.replaceChildren();
   const heading=node('h2','What happened in these matchups?'),save=node('button','Save results');save.type='button';save.onclick=()=>download(r,'pokemon-matchups-results.json');
   const n=r.entries.length,total=r.battles??r.pairs.reduce((s,p)=>s+p.wins+p.losses+p.draws+p.caps,0);
-  out.append(heading,node('p',total+' battles · seed '+r.seed+' · '+r.repeats+' repeats from each starting side. '+(r.uniqueItems?'Different held items required.':'Repeated items allowed.'),'p-note'),save);
+  out.append(heading,node('p',total+' battles · seed '+r.seed+'. Each pairing was played from both simulator seats. Seats do not decide which Pokémon attacks first.','p-note'),save);
   const key=node('ol',undefined,'p-key');
-  r.entries.forEach((e,i)=>{const li=node('li');li.append(node('b',String(i+1)),node('span',e.team.map(m=>m.species).join(' → ')+' · '+playerName(e.player)));key.append(li)});out.append(key);
+  r.entries.forEach((e,i)=>{const li=node('li');li.append(node('b',String(i+1)),node('span',e.team.map(m=>m.species).join(' → ')),node('small','Played by '+playerName(e.player)));key.append(li)});out.append(key);
   const outside=Boolean(r.against?.length),columns=outside?r.against.length:n;
   if(outside){
-   out.append(node('p','Every entrant faced the same '+r.draws.length+' sampled Tower parties from '+(r.window==='late'?'battles 43–70':'battles 1–70')+'. Each column changes only the program controlling those parties. Each cell gives entrant wins / battles.','p-note'));
-   const summary=node('p',r.summary.map((s,i)=>'Entrant '+(i+1)+' won '+s.wins+' / '+s.battles).join(' · '),'p-budget');out.append(summary,node('p','Totals weight the selected opposing players equally. A different opponent range or mix of players can change the result. Shared parties help compare the entrants, but this small sample does not establish a universal ranking.','p-note'));
-  }else out.append(node('p','Each cell gives the row entrant’s wins / battles against the column entrant. Tap a cell for the full counts and one recorded battle. A turn limit is shown separately. Small samples can reverse with new seeds.','p-note'));
-  const scroll=node('div',undefined,'p-scroll'),table=node('table',undefined,'p-matrix'),head=node('tr');head.append(node('th','Entrant ↓'));for(let j=0;j<columns;j++)head.append(node('th',outside?playerName(r.against[j]):String(j+1)));table.append(head);
+   out.append(node('p','Each row faced the same '+r.draws.length+' opposing lineups from '+(r.window==='late'?'battles 43–70':'battles 1–70')+'. Across columns, only the opposing program changes.','p-note'));
+  }else out.append(node('p','Rows play columns. The numbers identify the team and program listed above.','p-note'));
+  const scroll=node('div',undefined,'p-scroll'),table=node('table',undefined,'p-matrix'),head=node('tr');table.append(node('caption','Outright wins / all battles. Tap a cell for losses, draws and replay.'));head.append(node('th','Entry ↓'));for(let j=0;j<columns;j++)head.append(node('th',outside?playerName(r.against[j]):String(j+1)));table.append(head);
   const details=new Map();
   for(const p of r.pairs){
    const opponent=outside?playerName(r.against[p.b-n]):'Entrant '+(p.b+1);
-   const d=node('details',undefined,'p-result'),sum=node('summary','Entrant '+(p.a+1)+' vs '+opponent+' · '+p.wins+'–'+p.losses+' wins');
-   d.append(sum,node('p','Entrant '+(p.a+1)+' won '+p.wins+'. '+opponent+' won '+p.losses+'. Draws '+p.draws+'. Turn limits '+p.caps+'.','p-note'));
+   const d=node('details',undefined,'p-result'),sum=node('summary','Entry '+(p.a+1)+' vs '+opponent+' · '+p.wins+' wins / '+(p.wins+p.losses+p.draws+p.caps)+' battles');
+   d.append(sum,node('p','For entry '+(p.a+1)+', '+p.wins+' wins, '+p.losses+' losses, '+p.draws+' draws and '+p.caps+' turn limits. All four outcomes count in the denominator.','p-note'));
+   if(typeof p.results==='string'){const seatWins=[0,1].map(seat=>[...p.results].filter((c,i)=>i%2===seat&&c==='w').length);d.append(node('p','Entry '+(p.a+1)+' won '+seatWins[0]+' / '+r.repeats+' from seat 1 and '+seatWins[1]+' / '+r.repeats+' from seat 2.','p-note'))}
    if(p.fallbacks?.some(Boolean))d.append(node('p','Showdown chose a default action after repeated rejected commands '+p.fallbacks[0]+' times for entrant '+(p.a+1)+' and '+p.fallbacks[1]+' times for '+opponent+'.','p-note'));
    if(outside&&r.draws[0]){const first=r.draws[0];d.append(node('p','First recorded opponent · battle '+first.position+' · '+first.team.map(m=>m.species).join(' → ')+'. Opposing player · '+opponent+'.','p-note'));
-    const counts=node('details');counts.append(node('summary','Outcomes by shared opponent draw'));
+    const counts=node('details');counts.append(node('summary','Every sampled opponent and both outcomes'),node('p','First result puts your entry in seat 1. Second puts it in seat 2. The sampled opponent stays the same.','p-note'));
     r.draws.forEach((draw,k)=>{const codes=typeof p.results==='string'?p.results.slice(2*k,2*k+2):p.results?.[k];const text=Array.isArray(codes)?codes.join(''):codes||'';counts.append(node('p','Draw '+(k+1)+' · battle '+draw.position+' · '+draw.team.map(m=>m.species).join(' / ')+' · '+[...text].map(c=>({w:'win',l:'loss',d:'draw',c:'turn limit'}[c]||c)).join(' / '),'p-note'))});d.append(counts);
    }
    if(p.log?.length)d.append(replay(p,outside?opponent:null));
@@ -221,8 +229,12 @@ function initPractice(){
     else{const p=r.pairs.find(p=>outside?p.a===i&&p.b===n+j:p.a===i&&p.b===j||p.a===j&&p.b===i);if(p){const games=p.wins+p.losses+p.draws+p.caps,b=node('button',(p.a===i?p.wins:p.losses)+' / '+games);b.type='button';b.setAttribute('aria-label','Entrant '+(i+1)+' against '+(outside?playerName(r.against[j]):j+1)+', open battle details');b.onclick=()=>{const d=details.get(p.a+':'+p.b);d.open=true;d.scrollIntoView({block:'start'})};td.append(b)}else td.textContent='—'}tr.append(td)
    }table.append(tr)
   }
-  scroll.append(table);out.append(scroll,...details.values());
-  const setups=node('details'),label=node('summary','Exact teams, players and opponent draws');setups.append(label,node('pre',JSON.stringify(outside?{entries:r.entries,against:r.against,draws:r.draws}:r.entries,null,2)));out.append(setups);
+  scroll.append(table);out.append(scroll);
+  const unscored=r.pairs.reduce((a,p)=>a+p.draws+p.caps,0);
+  out.append(node('p',(unscored?'Draws and turn limits count as no win for either side. ':'Every battle had a winner. ')+(outside?'Each program has equal weight in a total. Changing this mix can change the preferred team.':'Changing the entered teams changes everyone’s opposition.'),'p-note'));
+  if(outside){const totals=node('details');totals.append(node('summary','Totals across the opposing programs'),node('p',r.summary.map((s,i)=>'Entry '+(i+1)+' won '+s.wins+' / '+s.battles).join(' · '),'p-note'));out.append(totals)}
+  out.append(...details.values());
+  const setups=node('details'),label=node('summary','Exact teams, players and opponent draws');setups.append(label,node('p',r.uniqueItems?'Teammates had to hold different items.':'Repeated held items were allowed.','p-note'),node('pre',JSON.stringify(outside?{entries:r.entries,against:r.against,draws:r.draws}:r.entries,null,2)));out.append(setups);
  }
  get('add').onclick=()=>addTeam(rows.length);
  get('repeats').oninput=get('seed').oninput=budget;

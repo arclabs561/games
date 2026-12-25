@@ -33,7 +33,7 @@ header h1{font:800 clamp(23px,4vw,32px)/1.14 system-ui;margin-top:4px}
 .lineup h3{margin:0;padding:6px 9px;font:700 14px system-ui;color:#fff3ad}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:repeating-linear-gradient(#97e6c1 0 3px,#8adab8 3px 5px);padding:4px 0}
 .trio span{font:700 13px system-ui;color:#0a3540;text-align:center}
-.trio img{display:block;margin:auto;width:58px;height:58px;image-rendering:pixelated;object-fit:contain}
+.trio img{display:block;margin:auto;width:58px;height:58px;image-rendering:pixelated;object-fit:cover;object-position:top}
 .record{display:flex;gap:1em;justify-content:space-between;padding:6px 10px;align-items:baseline;font-size:14px}
 .record span{display:grid;text-align:center;flex:1}.record b{font-size:19px;color:#fff1b2}
 #matchup summary{font:650 16px system-ui;padding:8px 0;color:#a3ecd6}
@@ -84,7 +84,7 @@ __ORDER_TRENDS__
 <h2>One trio, six orders</h2>
 <p id="orderSetup"></p>
 <div class="trio" id="orderSprites"></div>
-<table id="six"><thead><tr><th>First out</th><th>Average wins</th><th>Reached 35</th></tr></thead><tbody id="leadRows"></tbody></table>
+<table id="six"><thead><tr><th>First out</th><th>Mean streak</th><th>Silver wins</th></tr></thead><tbody id="leadRows"></tbody></table>
 <p id="orderFinding"></p>
 <details><summary>Did switching the two reserves matter?</summary>
 <p id="swapAnswer"></p><div id="orderRows"></div>
@@ -92,17 +92,17 @@ __ORDER_TRENDS__
 </details>
 </details>
 <div id="matchup" hidden><h2>Which lineups reached your goal?</h2>
-<p>Choose how far you want a streak to go. Clearing seven battles finishes one round. Defeating Anabel in battle 35 earns Silver and defeating her in battle 70 earns Gold.</p><p>These are simulated results for fixed teams and one computer player. They cannot give your personal odds. The trainer rules approximate Emerald, and we have not verified every catch and teaching step.</p>
+<p>A team that wins the longest streak on average may reach your target less often. Choose a target and compare how many attempts reached it. Seven wins finish a round, 35 earn Silver and 70 earn Gold.</p>
 <p id="field"></p><details id="primary" hidden><summary>What did we decide to test before seeing these scores?</summary><p id="confirm" class="reading"></p></details>
 <label for="target">Target · <output id="goal"></output> wins in a row</label>
 <input id="target" type="range" min="1" max="70" value="35">
 <div id="quick"><button value="7">First 7</button><button value="35">Silver · 35</button><button value="70">Gold · 70</button></div>
 <p id="decision" aria-live="polite"></p><div id="lineups"></div>
 <p id="takeaway" class="reading"></p>
-<p id="paired"></p>
+<details><summary>Which team lasted longer on each trainer list?</summary><p id="paired"></p><p>This counts any difference in streak length. Two teams can both miss the chosen target while one lasts longer.</p></details>
 <p class="footnote">The automatic comparison picks two leaders after seeing these scores. That can flatter a lucky team. Small gaps may disappear on another set of trainers.</p>
-<details id="compare" open><summary>Compare two teams of your choice</summary>
-<p>Pick two entries to keep them on screen while you move the target. A full bar means the team reached the target on every attempt. Each attempt counts once, even an immediate loss.</p>
+<details id="compare"><summary>Choose another pair and inspect the matched attempts</summary>
+<p>Pick two entries to hold them fixed while you move the target. Each tried the same trainer lists separately.</p>
 <label>Team A<select id="one"></select></label><label>Team B<select id="two"></select></label>
 <p id="fieldRange"></p><div id="hit" aria-live="polite"></div><p id="common"></p>
 <button id="resetPair">Show the leading two for this target</button>
@@ -139,21 +139,21 @@ __ORDER_TRENDS__
 <a href="p18.html"><strong>Who made it to Anabel at level 100?</strong><span>See the moves and items of each team in the race to 70 wins.</span></a>
 </nav>
 </details>
-<h2 id="figures">What did the team-building experiments find?</h2>
-<p><a href="identity.html">Did the same three Pokémon keep winning?</a> Follow 40 runs and inspect the changes behind the names.</p>
+<h2 id="figures">Why do the same Pokémon keep winning?</h2>
+<p>A lead can win often simply because it entered often. Start with <a href="#S5">which trios finished first</a>, then <a href="#S6">divide by how often each lead entered</a>. One winner here means first place among 64 practice teams.</p>
+<nav class="plot-picker"><label for="jump">Choose a figure</label> <select id="jump"><option value="">Browse by question</option></select></nav>
+<div id="plots"></div>
+<p><a href="identity.html">Did the winners keep the same moves and training?</a> Follow individual teams through the last 100 rounds.</p>
+<p><a id="results" href="index.html" hidden>How did the finalists do against new opponents?</a></p>
 __FIGURE_NAV__
 <details class="archive-group"><summary>Case studies with preselected Pokémon</summary>
 <p>These studies answer questions about particular teams. Their fixed species restrict the comparisons.</p>
 <p><a href="national.html">Who joins Dragonite and Tyranitar?</a> Study 16 keeps those two species and compares the third slot at levels 60 and 100.</p>
 <p><a href="challenge.html">Can a new team beat the reference trio?</a> Study 24 compares consecutive wins against the same trainer schedules.</p>
 </details>
-<p>The earlier experiments below asked why the computer kept choosing similar teams. A team can appear often because it was tried often. Compare the <a href="#S5">most common lineups</a> with the <a href="#S6">share of entries that finished first</a>. Neither figure measures how long a team can keep winning in the Tower.</p>
-<nav><a id="results" href="index.html" hidden>Study 11 · Results on new opponents</a>
-<label for="jump">Jump to a plot</label> <select id="jump" style="min-width:0;max-width:100%;width:480px;font-size:16px"><option value="">Choose a question</option></select>
-<a href="#notes">Review notes</a></nav>
-<p>Study 11 compares two procedures for building teams. The simpler procedure keeps successful teams, combines their Pokémon and changes moves, items or training. The procedure with extra rules also changes which teams it combines, reuses earlier winners and removes older teams. Older figures call these Control or Baseline (C), and Enhanced or Evolution (E). A green mark alone cannot identify a method because some earlier figures use different colors.</p>
-<p>A search is one complete attempt to build stronger teams. A generation is one round of proposing and selecting candidates within that attempt. A seed fixes the random draws so we can repeat the attempt. A player is the separate program that chooses moves and switches during a battle. A lead Pokémon is the first party member. When a result says one method “leads,” it means its team won more games.</p>
-<p>For each plot, first identify the teams being compared and what changed. Selection scores come from battles used to choose the winner. A fresh test uses opponents or random draws reserved until after that choice. A team with a higher selection score can lose its advantage on the fresh test.</p>
+<details id="study-rules"><summary>How did the two methods build teams?</summary>
+<p>Basic rules combine successful teams and change moves, items or training. Extra rules also favor certain pairings, reuse earlier winners and retire older teams. The original figures call these methods Control and Enhanced.</p>
+<p>One search runs through 1,000 rounds of choosing teams. The player is a separate program that picks moves and switches. Practice battles decide which teams advance. The final test uses opponents reserved until after selection.</p></details>
 <details><summary>Latest practice scores from Study 11</summary><p id="stamp"></p><div id="summary"></div></details>
 <details class="review"><summary>How much can we infer from practice scores?</summary><section class="review" id="R3"><a href="review-03.md">Full critique and research notes ↗</a><br><b>Did the winning team benefit from its player?</b>
 <p>The computer chooses a team and a program that makes its battle decisions. To isolate the program, give every program the same team and opponents. In the first five runs with the extra rules, only 7 of 5,000 winning lineups were tested with all five programs in their first round.</p>
@@ -176,7 +176,7 @@ __FIGURE_NAV__
 <p>The top 32 after ranking qualify to supply the next teams. Enhanced evolution can retire up to four older survivors while protecting its winner. At the end of each run, each method sends just its last winner to play 4,900 games against opponents reserved for testing. <span id="seedCount">We planned 20 runs.</span> Counting the same team in many rounds does not give us more independent runs.</p>
 <p>Both methods combine teams and make random edits. Both use a statistical model called Ridge to predict which candidates are worth testing in battle. Latios appeared on 62 of the 64 practice teams and 63 of the 64 teams reserved for testing. That leaves only one test team without Latios. Results on that archive tell us little about opponents without it.</p></details>
 <details class="review"><summary>Compare earlier windows</summary><p>Each record preserves the last 100 paired generations or the start of a seed, whichever is shorter. Overlapping windows share data.</p><select id="window" aria-label="Earlier paired window"></select><a id="previous" target="_blank">Open comparison plot ↗</a></details>
-</details><div id="plots"></div>
+</details>
 <section id="notes"><h2>Review together</h2><p>Use a plot ID and checkpoint in chat, for example “S2, show how many teams were tied.” Your browser saves drafts locally when storage is available. Copy the notes into chat to share them. Nothing is sent automatically.</p>
 <button id="copy">Copy review notes</button> <button id="save">Export text</button> <span id="feedback" role="status"></span><p id="reviewed"></p></section>
 <footer>Study 11 compared two team-building methods against an archive of previous winners. The Tower streak tests above use a different schedule and stop at the first non-win. <a href="../Frontier-guide.html">Open the field guide</a></footer>
@@ -200,7 +200,7 @@ const groups=[
 ['S2','How often did a tie decide who advanced?','funnel.png','Runs 1–3','At the first cut, 32 of 64 teams advance after just 15 battles. Equal scores on opposite sides of the cut leave the decision to the initial shuffle.','A single tie could affect two entries or dozens. We cannot recover the later scores of eliminated teams.'],
 ['S7','How many species ever made a winning team?','variety-'+s.step+'.png','Cumulative','Count a Pokémon in any of the three positions. A species that won once gets a portrait just like a fixture of the winning teams.','The three members each get credit for the same result. Frequent appearances cannot tell us how often a member even entered battle.','variety.json','All species counts'],
 ['S8','Did winning lineups become less varied?','convergence-'+s.step+'.png','Completed runs','For each independent run, count the species that appeared among the first 100 winners. Repeat for the last 100. A count of three means the same three species won every round in that window.','These counts ignore changes to order, stats, moves and player.','variety.json','Read the paired counts'],
-['S9','Did a preferred second parent help?','mating-'+s.step+'.png','Completed runs','Start with one team and replace the same slot twice. One replacement comes from the preferred donor and one from a random alternative. Compare wins on the same 15 opponents.','Only eligible new pairs enter the comparison. Different rules had different donors available. This comparison cannot rank the final teams.','variety.json','Inspect paired counts'],
+['S9','Which Pokémon should fill the open spot?','mating-'+s.step+'.png','Completed runs','Prediction uses previous practice battles to estimate wins for each possible new trio. Similar and different compare which battles the two source teams won. The third rule looks for a team that won when the starting trio lost. The last row compares two random choices.','The computer lists distinct new trios that pass the species and item rules. After the first pick it draws uniformly from the remaining options. Each row uses different starting teams. The scores cover practice battles only.','variety.json','Inspect paired counts'],
 ['S5','Which teammates kept appearing with the most common lead?','branches-'+s.step+'.png','Cumulative','Follow the most frequent choice at each slot. The first count includes every winner. Each later count keeps only teams with the preceding names in the same order.','This path need not be the most common complete trio. A team that kept winning appears repeatedly.','winners.html','Explore every branch'],
 ['S6','Did the most frequent winner also win at the highest rate?','leads-'+s.step+'.png','Cumulative','For each lead setup, count how often its team finished first among 64 entrants. Compare that count with how often the setup entered.','A commonly tried setup has more chances to win. This is a rate of finishing first in practice, not a battle win rate.','choices.html','Lock a species or a build'],
 ['S3','What did the final practice winner actually use?',s.card,'Snapshot','Read the moves and item beside each Pokémon. Then compare the two programs and their scores in the same round.','The original card shows only the extra-rule winner. Its HP bars show starting health. They say nothing about how much health remained.','winners.html','Browse all selection winners'],
@@ -214,7 +214,7 @@ const groups=[
 ['E1','Are new lineups still appearing?','../coverage/coverage.png','Cumulative','Count the first time three species appear in a particular order. A familiar trio with a new lead counts again.','A restart adds many new teams at once. The counter includes teams eliminated after one round.'],
 ['E2','Did trying almost every individual setup cover the team space?','../coverage/variables.png','Cumulative','For one Pokémon, count distinct combinations of its species, moves, item and training. For a team, count three of those setups in order plus a player.','The denominator is restricted to this catalog. It fixes each species’ inherited values, ability and nature.','../coverage/variables.html','Inspect one species'],
 ['E3','Which options were slowest to appear?','../coverage/discovery.png','Cumulative','Each curve keeps every option ever tried, even if the team immediately lost. Read the individual setup curves separately from the curves for single choices like items.','A rising curve can coexist with fewer different winners. Compare S8 to see which species remained.'],
-['E4','Which choices kept returning?','../coverage/frequency.png','Cumulative','Count one player per team and one held item per Pokémon. Returning teams count again. Only the extra rules kept preferences for selecting a second parent.','Carrying a move does not mean the player used it. Repeated copies can make one inherited setting look popular.','../coverage/variables.html','Filter by species and team-building method']
+['E4','Which choices kept returning?','../coverage/frequency.png','Cumulative','Count one player per team and one held item per Pokémon. Returning teams count again. Only the extra rules let teams pass on how to pick a replacement and how often to try another edit.','Carrying a move does not mean the player used it. Repeated copies can make one inherited setting look popular.','../coverage/variables.html','Filter by species and team-building method']
 ]],
 ['operations','Simulation speed',[
 ['P1','Which worker schedule ran these battles fastest?','history/emerald-speed.png','Timing pilot','Each worker runs simulations on the same machine. Sending small batches as workers finish can keep a long battle from holding up the rest.','Only three passes per setting, always in the same worker-count order. The two leading rates are close enough that machine load could change their order.']
@@ -224,7 +224,7 @@ const groups=[
 ['H2','Does the same player help both teams?','history/tower.png','Study 5','Each run began with a trio and a program that chose its moves. The computer then picked a trio and a program based on practice battles. We tried all four pairings against the same test opponents. Read across each line to see what happened when we kept the trio and swapped programs.','A run could pick the original program again. The interval compares the starting pair with the selected pair. It cannot tell us whether the player alone reliably helped either team.'],
 ['H3','Did replacing one member beat drawing another roster?','history/fitness.png','Study 3','In this Dome pilot, each roster has six Pokémon. One method changed successful rosters. The other drew new ones. Compare their chosen rosters on opponents saved for testing.','The best practice score so far cannot fall. The fresh interval allows either method to come out ahead. We ran each method once.'],
 ['H4','When did the two Dome rosters disagree?','history/scouting.png','Study 3','A roster registers two trios. Each trio faces the same opposing trios and picks two members after scouting. Compare the same column and registration across the two rosters.','Picking a Pokémon often says little about whether replacing it would cost wins. The duration panel includes practice battles too.'],
-['H5','Could the first move hit harder? How close were the team forecasts?','history/audit.png','Studies 3–4','The top chart checks a battle decision. Was another move likely to do more damage without sacrificing accuracy or priority? The bottom chart checks a separate decision before battle. Could we predict how many of 24 battles a trio would win?','An attack can trade damage for a useful effect. A small prediction error can still put the wrong team first.'],
+['H5','Could the first move hit harder? How close were the team forecasts?','history/audit.png','Dome forecast','We predicted how many of 24 battles a trio would win. The original diagram also includes a separate check of opening moves.','A forecast can be close and still recommend the wrong team.'],
 ['H6','When only one Pokémon fights, how many teams should we try at once?','history/duel.png','Study 8','Choose one of three Pokémon after seeing the opposing species. Compare different numbers of candidates per round at the same overall budget.','The separate blind test withholds the preview. It answers a different question. The displayed team comes from one run.'],
 ['H7','Did larger rounds help in six-on-six singles?','history/singles.png','Study 7','Each side brings six Pokémon and battles with one active at a time. Compare the new-opponent scores for teams chosen with 16 or 64 candidates per round.','The opponents and team sizes differ from Emerald Tower singles. This result cannot settle which method to use for a trio.']
 ]]];
@@ -282,7 +282,7 @@ if(s.streaks){
  const demo=s.streaks.demo;
  if(demo){
   const tries=demo.scores[0].length;
-  get('orderSetup').textContent='The broad order test above gave each trio one trainer list. Could one good opening matchup explain the difference? We took one selected team and tested each order on the same '+tries+' trainer lists. Each row covers two reserve orders. A range means the two scores differed. The last column counts attempts with at least 35 wins.';
+  get('orderSetup').textContent='We kept these three Pokémon, their moves, training and held items. Each of the six orders played the same '+tries+' trainer lists under the same program. In each row, the two reserve orders were tested separately. A range gives their two results. Silver counts attempts reaching 35 wins.';
   const leads=[],swaps=[];
   demo.names.forEach((name,i)=>{
    const icon=make('img'),item=make('span',name);
@@ -317,7 +317,7 @@ if(s.streaks){
  const count=r=>counts.get(r);
  const ordered=()=>teams.map((t,i)=>({t,i})).sort((a,b)=>count(b.t)-count(a.t)||avg(b.t)-avg(a.t)||a.i-b.i);
  const speciesSets=new Set(teams.map(r=>r.team.map(m=>m.species).sort().join('/'))).size;
- get('field').textContent='We tested '+teams.length+' level '+s.streaks.level+' lineups representing '+speciesSets+' sets of three species. Each played the same '+n.toLocaleString('en-US')+' trainer lists. The score counts consecutive wins before a loss, draw or timeout, up to 70.';
+ get('field').textContent='We tested '+teams.length+' level '+s.streaks.level+' lineups representing '+speciesSets+' sets of three species. Each played the same '+n.toLocaleString('en-US')+' trainer lists. One computer player controlled every lineup. We count consecutive wins before a loss, draw or timeout, up to 70.';
  get('qualifying').textContent=s.streaks.study==='P80'?'In this earlier test, one order per species trio entered practice. The final test included '+(teams.length-1)+' qualifiers and a previous winner. The six-order study uses a separate ranking.':s.streaks.study==='P81'?'All six orders of each qualifying trio entered the final test. The earlier winner also appears as a reference.':'Each team-building run supplied one finalist per method.';
  get('primary').hidden=!['P80','P81'].includes(s.streaks.study);
  if(s.streaks.study==='P80'){
@@ -349,8 +349,8 @@ if(s.streaks){
   const k=+get('target').value;
   get('goal').textContent=k;
   for(const b of get('quick').children)b.setAttribute('aria-pressed',String(+b.value===k));
-  get('decision').textContent=!values.length?'No completed attempts.':!best?'None of these teams reached '+k+' wins. The longest streak was '+Math.max(...teams.map(t=>Math.max(...t.scores)))+'.':(ties===1?names(rows[0].t)+' reached '+k+' wins most often.':ties+' teams shared the best result.')+' The best result was '+best+' out of '+n+' attempts. Half the teams did it '+Math.floor(middle)+' times or fewer.';
-  get('fieldRange').textContent=values.length?'Across '+values.length+' entries, the fewest successful attempts were '+values[0]+'/'+n+', the median was '+middle+'/'+n+' and the most were '+best+'/'+n+'. '+(best===0?'No team reached this target.':ties>1?ties+' entries tied for the most successes.':'One entry had the most successes.')+' Ties in the menus use average streak, then archive order.':'No teams are available.';
+  get('decision').textContent=!values.length?'No completed attempts.':!best?'None of these teams reached '+k+' wins. The longest streak was '+Math.max(...teams.map(t=>Math.max(...t.scores)))+'.':(ties===1?names(rows[0].t)+' reached '+k+' wins most often.':ties+' teams shared the best result.')+' The best result was '+best+' out of '+n+' attempts.';
+  get('fieldRange').textContent=values.length?'Across all '+values.length+' entries, successful attempts ranged from '+values[0]+' to '+best+' out of '+n+'. The median was '+middle+'. Menus break ties by average streak, then archive order.':'No teams are available.';
  }
  for(const [j,menu] of menus.entries())menu.onchange=()=>{
   automatic=false;
@@ -378,27 +378,24 @@ if(s.streaks){
     get('sheets').append(sheet);
    }
    const score=make('span'),success=make('span');
-   score.append(make('b',avg(r).toFixed(3)),' average wins');success.append(make('b',count(r)+'/'+n),' reached '+get('target').value);
+   score.append(make('b',avg(r).toFixed(2)),' average wins');success.append(make('b',count(r)+'/'+n),' reached '+get('target').value);
    record.append(score,success);box.append(make('h3',title(r,i)),trio,record);get('lineups').append(box);
   });
   const gap=count(a)-count(b),meanGap=avg(a)-avg(b);
-  get('takeaway').textContent=automatic&&count(a)===0?'There is no winner at this target. These two had the longest average streaks.':(automatic?'Top two by times reaching the goal. ':'Showing your chosen pair. ')+(gap===0?'They reached the target equally often. ':'Team '+(gap>0?'A':'B')+' reached the target on '+Math.abs(gap)+' more attempts. ')+(Math.abs(meanGap)<1e-12?'Their average streaks also match.':'Team '+(meanGap>0?'A':'B')+' averaged '+Math.abs(meanGap).toFixed(3)+' more wins.');
+  get('takeaway').textContent=automatic&&count(a)===0?'No entry reached this target. The displayed pair had the longest average streaks.':(automatic?'The two entries with the most successes are shown. ':'Your selected pair is shown. ')+(gap===0?'Their success counts match on these lists.':'Team '+(gap>0?'A':'B')+' reached the target '+Math.abs(gap)+' more times.')+(gap*meanGap<0?' Team '+(meanGap>0?'A':'B')+' had the longer average streak, so the preferred team depends on your goal.':'');
   const longer=a.scores.filter((x,i)=>x>b.scores[i]).length,shorter=a.scores.filter((x,i)=>x<b.scores[i]).length;
   get('paired').textContent='Comparing one sequence at a time, '+who(0)+' lasted longer '+longer+' times, '+who(1)+' lasted longer '+shorter+' times and they tied '+(n-longer-shorter)+' times.';
   function target(){
    const k=+get('target').value;
    get('goal').textContent=k;
    get('hit').replaceChildren();
-   [a,b].forEach((r,i)=>{
-    const count=r.scores.filter(x=>x>=k).length;
-    const track=make('div'),bar=make('i');track.className='track-line';
-    bar.style.width=100*count/n+'%';track.append(bar);
-    get('hit').append(make('b',labels[i]+' · '+lead(r)+' first · '+count+' / '+n+' ('+(100*count/n).toFixed(1)+'%)'),track);
-   });
    const both=a.scores.filter((x,i)=>x>=k && b.scores[i]>=k).length;
    const neither=a.scores.filter((x,i)=>x<k && b.scores[i]<k).length;
    const aOnly=count(a)-both,bOnly=count(b)-both;
-   get('common').textContent='Each team tried each trainer list separately. On '+both+' of '+n+' lists, A and B each reached '+k+' wins. On '+neither+', neither team did. Only the '+(aOnly+bOnly)+' lists where they disagreed separate their success counts. A alone reached the target on '+aOnly+' and B alone on '+bOnly+'.';
+   const table=make('table'),head=make('tr');head.append(make('th','Reached '+k+' wins'),make('th','Trainer lists'));table.append(head);
+   for(const [label,value] of [['A only',aOnly],['B only',bOnly],['Both',both],['Neither',neither]]){const row=make('tr');row.append(make('td',label),make('td',value.toLocaleString()));table.append(row)}
+   get('hit').append(table);
+   get('common').textContent='Only '+(aOnly+bOnly)+' of the '+n+' shared lists separate these success counts. '+aOnly+' − '+bOnly+' = '+gap+' extra successes for A. A negative result favors B.';
   }
   target();
  }
@@ -428,6 +425,7 @@ for(const [key,title,src,scope,meaning,limit,link,action] of plots){
  const question=plate?.title||title;
  get('jump').add(new Option(key+' · '+question,key));
  const a=make('article');a.id=key;const row=make('div');row.className='row';const ref=make('a',key+'  /  '+scope);ref.className='id';ref.href='#'+key;row.append(ref);a.append(row,make('h3',question));
+ if(key==='S9')a.append(make('p','The first team supplies two Pokémon. The second supplies one, including its moves, item and training. Those two teams are the “parents.” Can a rule pick a better replacement than a random draw?'));
  if(plate)a.insertAdjacentHTML('beforeend',plate.html);
  const fig=make("div");fig.className="figure";
  const zoom=make("button","Zoom & pan"),full=make("a","Open PNG ↗"),pane=make("div"),im=make("img");
@@ -465,9 +463,19 @@ for(const [key,title,src,scope,meaning,limit,link,action] of plots){
  if(link){const l=make('a',action+' ↗');l.href=link;a.append(l)}
  const details=make('details'),summary=make('summary','Review '+key),input=make('textarea');input.placeholder='Keep, change or remove? What decision should this support?';input.setAttribute("aria-label","Review "+key);input.value=drafts[key]?.text||'';
  input.oninput=()=>{drafts[key]={text:input.value,step:s.step};try{localStorage.setItem('towerPlotNotes',JSON.stringify(drafts))}catch{storage=false}preview()};
- details.append(summary,input);a.append(details);grid.append(a)
+ details.append(summary,input);target.append(details);
+ if(plate){
+   const values=a.querySelector('.figure-values');
+   if(values)evidence.prepend(evidence.querySelector('summary'),values);
+   evidence.querySelector('summary').textContent='Values, method and review notes';
+ }
+ if(key==='S5'||key==='S6')get('plots').append(a);else grid.append(a)
 }
-get('plots').append(section)}
+if(grid.children.length){
+ section.querySelector('summary').textContent=name+' · '+grid.children.length+(grid.children.length===1?' plot':' plots');
+ get('plots').append(section)
+}}
+get('plots').prepend(get('S5'),get('S6'));
 get('jump').onchange=()=>{if(get('jump').value){location.hash=get('jump').value;revealHash()}};
 preview();
 get("copy").onclick=async()=>{try{await navigator.clipboard.writeText(notes());get("feedback").textContent='Copied'}catch{get('feedback').textContent='Select the text below or export it.'}};

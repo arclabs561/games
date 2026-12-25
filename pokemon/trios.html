@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fifty trios · Emerald Battle Tower</title>
+<title>Ranking the trios · Emerald Battle Tower</title>
 <style>
 #field{--deep:#123845;--green:#006757;--gold:#ffcf53;--foam:#f7faf1;--mint:#acf0ce;max-width:37rem;margin:auto}
 #field *{box-sizing:border-box}
@@ -80,13 +80,13 @@
 </style></head><body><main>
 <div id="field">
 <div class="running"><b>EMERALD</b> BATTLE TOWER <span>Lv. 50</span></div>
-<h1>Fifty trios</h1>
-<p class="g-intro">Which team would you take to the Tower? The first Pokémon opens each battle. Tap a sprite to see its stats and moves.</p>
-<p class="download"><a href="papers/tower-50-phone.pdf">Phone guide</a><a href="papers/tower-50.pdf">Print spreads</a><a href="#sample">How we ranked</a></p>
+<h1>Which trio would you take?</h1>
+<p class="g-intro" id="test-context"></p>
+<p class="download"><a href="#teams">Skip to teams</a><a href="papers/tower-50-phone.pdf">Top 50 PDF</a><a href="papers/tower-50.pdf">Print</a><a href="#sample">Method</a></p>
 __PRACTICE__
 <details id="compare">
 <summary>Compare two trios</summary>
-<p class="sub">Choose from the full list, numbered by average streak. The first Pokémon leads.</p>
+<p class="sub">A and B show rank by average streak. Each trio’s first Pokémon leads.</p>
 <select id="leftTeam" aria-label="Trio A"></select>
 <select id="rightTeam" aria-label="Trio B"></select>
 <div class="seg" id="lens" role="group" aria-label="What to compare">
@@ -134,7 +134,7 @@ function compare(){
  const teams=selectors.map(s=>d.teams[s.selectedIndex]);
  const label=i=>'AB'[i]+' · № '+teams[i].rank;
  const value=(t,i)=>route?share(t.entrants[i+1],t.entrants[i]):t.answers[names[i]].join(', ')||'None';
- out.replaceChildren(el('h2',route?'Where do the streaks end?':'Who resists each attack type?'));
+ out.replaceChildren(el('h2',route?'Who gets through each stretch?':'Who resists Anabel’s attacks?'));
  out.append(el('p',route?
   'Start at the top. Each spoke shows the share of attempts that won every battle in that stretch, out of those that entered it. Each ring adds 20 percentage points. Anabel alone is battle 35.':
   'Anabel uses five damaging types at battle 35. Count one ring for each teammate whose typing halves the hit or better, including immunity. The rim means all three.','sub'));
@@ -160,14 +160,20 @@ function compare(){
  if(route){
   const [a,b]=teams,visits=t=>t.entrants.at(-2);
   const gap=a.silver-b.silver,rateGap=a.silver*visits(b)-b.silver*visits(a);
-  let text='Across '+fmt(d.n)+' starts each, A earned Silver '+a.silver+' times and B earned it '+b.silver+' times.';
+  let text=gap?'In '+fmt(d.n)+' starts each, '+(gap>0?'A':'B')+' earned Silver '+Math.abs(gap)+' more times than '+(gap>0?'B':'A')+'.':'Each team earned Silver '+a.silver+' times in '+fmt(d.n)+' starts.';
   if(gap*rateGap<0)text+=' '+(gap>0?'A':'B')+' won a smaller share against Anabel but reached her '+Math.abs(visits(a)-visits(b))+' more times.';
-  out.append(el('p',text,'finding'),el('p','Each fraction gives finishes / starts for that stretch. Later rows can include different trainer lists for A and B.','sub'));
+  const shared=Array.from(a.silver_by_start).filter((v,i)=>v==='1'&&b.silver_by_start[i]==='1').length;
+  const split=el('div',undefined,'paired'),counts=[a.silver-shared,shared,b.silver-shared,d.n-a.silver-b.silver+shared];
+  ['A only','Both','B only','Neither'].forEach((label,j)=>{
+   const cell=el('div',label);cell.append(el('b',fmt(counts[j])));split.append(cell)
+  });
+  out.append(el('h3','Who earned Silver on the same lists?'),split,el('p',text,'finding'),
+   el('p','Each row below divides the number of streaks that cleared a stretch by the number that entered it. A and B can reach Anabel on different lists.','sub'));
  }else{
   const changes=names.filter(k=>teams[0].answers[k].length!==teams[1].answers[k].length);
   const who=names.filter(k=>[...teams[0].answers[k]].sort().join()!==[...teams[1].answers[k]].sort().join());
   const finding=changes.length?'The counts differ for '+changes.join(', ')+'.':who.length?'Same shape, different Pokémon covering '+who.join(', ')+'.':'The same Pokémon cover each type in both trios.';
-  out.append(el('p',finding+' The table names each one. Abilities, items, stats and earlier knockouts can change whom you would send in.','finding'))
+  out.append(el('p',finding+' Abilities, items and remaining HP also matter when choosing a switch.','finding'))
  }
  out.append(table);
  if(!route)out.append(el('p','Alakazam has Thunder Punch, Fire Punch and Ice Punch. Entei has Fire Blast and Return. Snorlax has Body Slam and Shadow Ball. Each type appears once, however many moves use it.','sub'));
@@ -184,7 +190,7 @@ if(location.hash==='#compare')get('compare').open=true;
 function card(t,primary){
  const art=el('article');art.id='team-'+t.index;
  const header=el('div',undefined,'rank');
- const mean=t.mean+' wins', silver='Silver '+pct(t.silver);
+ const mean=t.mean+' avg. wins', silver='Silver '+pct(t.silver);
  header.append(el('span','№ '+t[primary],'place'),el('span',primary==='rank'?mean:silver),el('span',primary==='rank'?silver:mean));
  art.setAttribute('aria-label','Rank '+t[primary]+' · '+t.members.map(m=>m.species).join(', '));
  const party=el('div',undefined,'party'),panel=el('div',undefined,'profile'),open=el('button','＋ Stats, moves and streaks','open');
@@ -208,7 +214,7 @@ function card(t,primary){
    panel.append(el('h3','How far did this trio get?'),el('p','Attempts reaching each target out of '+fmt(d.n)+'. Each full bar means 100%.','sub'));
    const bars=el('div',undefined,'g-bars');
    for(let j=0;j<5;j++){const unit=el('span',(j+1)*7+' wins'),meter=el('span',undefined,'meter'),fill=el('i');fill.style.width=100*t.rounds[j]/d.n+'%';meter.append(fill);unit.append(meter,el('b',fmt(t.rounds[j])));bars.append(unit)}
-   panel.append(bars,el('p','Mean rank '+t.rank+' · Silver rank '+t.srank+' of '+d.teams.length+'.','sub'));
+   panel.append(bars,el('p',fmt(t.entrants.at(-2))+' attempts reached Anabel. '+fmt(t.silver)+' beat her.','sub'),el('p',t.note,'flavor'));
  };
  t.members.forEach((m,i)=>{const b=el('button'),image=el('img');image.src=d.pictures[m.species];image.alt='';b.append(image,el('span',m.species),el('small',i?'RESERVE '+i:'LEAD'));b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-pressed','false');b.onclick=()=>pick(i);party.append(b)});
  open.onclick=()=>pick(selected,panel.hidden);
@@ -218,7 +224,7 @@ function card(t,primary){
    if(selectors[1].value===selectors[0].value)selectors[1].selectedIndex=selectors[0].selectedIndex===0?1:0;
    get('compare').open=true;compare();get('compare').querySelector('summary').focus();get('compare').scrollIntoView()
  };
- actions.append(open,versus);art.append(header,party,el('p',t.note,'flavor'),actions,panel);
+ actions.append(open,versus);art.append(header,party,actions,panel);
  return art
 }
 function render(){
@@ -228,12 +234,13 @@ function render(){
  const shown=all.filter(t=>t[sort]<=last);
  const pair=shown.filter(t=>t.pair).length;
  const population=q?'Ranks stay global. '+fmt(all.length)+' entries qualify. ':(pair===shown.length?'All '+pair:pair+' of these '+shown.length)+' teams include both Metagross and Latios. ';
- get('overview').textContent=population+(q==='pair'?'Each omits Metagross, Latios or both. ':'')+'Each team tried the same '+fmt(d.n)+' trainer lists. Silver takes 35 wins in a row.';
+ get('overview').textContent=population+(q==='pair'?'Each omits Metagross, Latios or both.':'');
  const list=get('teams');list.replaceChildren();
  shown.forEach((t,i)=>{list.append(card(t,sort));if((i+1)%10===0){const a=el('a','Back to ranking options ↑','toplink');a.href='#size';list.append(a)}});
  for(const b of get('size').children)b.setAttribute('aria-pressed',String(+b.value===limit))
 }
-get('study').textContent='Study P80 tested '+d.teams.length+' complete entries against '+fmt(d.n)+' shared trainer lists each. Earlier screening tried one order per species trio in a catalog of 209 species. These finalists cover only part of that field.';
+get('test-context').textContent='One computer player tried each trio on the same '+fmt(d.n)+' trainer lists. A loss ends the streak. Beat Anabel at battle 35 to earn Silver.';
+get('study').textContent='Study P80 tested '+d.teams.length+' finalists. Earlier screening tried one order per species trio in a catalog of 209 species. These finalists cover only part of that field.';
 get('sort').onchange=get('filter').onchange=render;
 for(const b of get('size').children)b.onclick=()=>{limit=+b.value;render()};
 render();

@@ -78,10 +78,10 @@
     "method": "A downward line shows fewer species among late winners in that run. Three means every champion in the window used the same species trio. Their order, moves, items, training and battle programs may still differ. The chart measures variety, not whether the teams became stronger."
   },
   "S9": {
-    "axes": "Each row is a rule for choosing a second parent. Horizontal position is its child’s win rate minus a random sibling’s, in percentage points (extra wins per 100 battles). Right of zero favors the rule.",
+    "axes": "Each row tests a way to fill one spot. Subtract the random replacement’s win rate from the rule’s rate. A point to the right of zero means the rule won more often. One percentage point is one extra win per 100 battles.",
     "marks": "Purple dots give one difference per completed seed. Vertical offsets only separate dots. Green diamonds pool all pairs. Seeds + counts seeds with a positive difference.",
-    "sample": "Eligible matched sibling pairs from completed runs. Each pair shares a first parent, slot and battle program. Both teams face the same 15 first-round opponents. Pairs gives the number of team pairs, not battles.",
-    "method": "Divide the difference in wins by 15 times the pair count, then multiply by 100. Pooling weights pairs equally. A positive value suggests a first-round advantage worth retesting. Eligibility, shared ancestry and different parent populations prevent a causal ranking of the rules. No confidence interval is shown."
+    "sample": "Each pair compares two replacements for the same slot. Keep the other two Pokémon and the battle program fixed. Each trio faces the same 15 opponents. Pairs counts comparisons.",
+    "method": "Divide the difference in wins by 15 times the pair count, then multiply by 100. Pooling weights pairs equally. A positive value suggests a first-round advantage worth retesting. The rules started from different teams and could reuse earlier lineups, so their scores cannot establish which rule is best. No confidence interval is shown."
   },
   "N1": {
     "axes": "For training, moves and items, start at the most common setup. For the two teammates, start at the most common pair of species. Each row counts changes from its own starting point. Horizontal bar length is observed distinct choices divided by possible choices at that distance.",
@@ -114,10 +114,10 @@
     "method": "An earlier rise means the search tried its first examples sooner. A plateau at 100% means every catalog option appeared, not that it performed well. Counts use each panel’s fixed catalog denominator, ignore repetitions and never fall when an option disappears from the population. No uncertainty estimate is shown."
   },
   "E4": {
-    "axes": "Rows name options. Bars show percentages. Items, training and moves divide by all evaluated member slots. Player divides by all evaluated teams. Mating preference and mutation rate divide by retained enhanced teams.",
-    "marks": "Green is enhanced evolution and orange baseline. Mating preference and mutation-rate panels contain enhanced survivors only.",
+    "axes": "Rows name options. Bars show percentages. Items, training and moves divide by all evaluated member slots. Player divides by all evaluated teams. Replacement rule and edit chance divide by retained enhanced teams.",
+    "marks": "Green is enhanced evolution and orange baseline. Replacement and edit panels contain enhanced survivors only.",
     "sample": "Cumulative evaluated entries through the displayed checkpoint. Item, training and move panels count member slots. Player counts teams. Heritable traits count retained enhanced teams.",
-    "method": "Use these shares to see which settings dominated recorded entries, not which caused success. Returning parents count again. Stock means no TM override even if a stock move matches a named TM. Mutation rate is the chance of extra mutation after mating, not the overall fraction of teams changed."
+    "method": "Use these shares to see which settings dominated recorded entries, not which caused success. Returning teams count again. Stock means no TM override even if a stock move matches a named TM. Edit chance controls how often the program tries a further change after combining teams."
   },
   "P1": {
     "axes": "Horizontal groups are 12, 14 and 16 workers. Vertical position is end-to-end battles per second, starting at zero.",

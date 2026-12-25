@@ -67,7 +67,7 @@ def figures(out, rounds, winners, choices):
         result[f"T{j + 1}"] = Figure(
             f"{method} · Where did the training go?",
             matrix,
-            "Gain compares the level 50 stat with zero training. Lines show inherited points (IV) out of 31, training points (EV) out of 252 and each stat relative to its own catalog maximum.",
+            "Gain subtracts this same specimen’s level 50 stat with zero EVs. Nature and IVs stay fixed. Lines divide IVs by 31, EVs by 252 and stats by their separate catalog maxima. Compare numbers within a row, not line lengths across rows.",
         )
         speed.append((method, rows))
         cards.append(
@@ -90,7 +90,7 @@ def figures(out, rounds, winners, choices):
             )
             for method, rows in speed
         ],
-        "The number beside each Pokémon is its Speed. Each bar counts ties broken by one more point. Priority moves and weather can still change who acts first.",
+        f"The number beside each Pokémon is its Speed. Each bar counts opposing sets tied at that Speed, out of {len(radar['opponents']):,}. One extra point puts those sets behind it. This does not count extra battle wins.",
     )
     result["S3"] = Figure(
         "What did the last two winners bring?",
@@ -150,6 +150,6 @@ def figures(out, rounds, winners, choices):
                 "Lines show 95% intervals for the difference.",
             ),
         ],
-        "We kept teammates, items, stats and player fixed. Changing the entire moveset tells us how the four moves worked together. It cannot isolate any single move.",
+        "Only the lead’s whole moveset changed. Teammates, items, stats and player stayed fixed. The positive intervals support these replacements on the sampled trainers. They do not identify the useful move or establish interaction between moves.",
     )
     return result

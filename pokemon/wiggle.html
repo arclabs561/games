@@ -12,18 +12,18 @@
 <p id="original"></p><p class="note">Eight shared attempts per build. Bars show the percentage of edits within your tolerance, from 0 to 100%. Choose a row to see the edits.</p><div id="rings"></div>
 <p id="overall" class="note"></p></section>
 <section id="changes"><h2>Which edit mattered?</h2><label>Compare<select id="type"><option>One nature</option><option>One move</option><option>Two natures</option></select></label>
-<p class="note">Edits are sorted from largest observed loss to largest gain. The first shown is the worst observed edit in this group, not a typical change.</p><label>Exact change<select id="change"></select></label>
+<p class="note">Edits run from the largest observed loss to the largest gain. We initially show the middle edit in that order. Choose either end to inspect the most harmful or helpful recorded change.</p><label>Exact change<select id="change"></select></label>
 <p class="answer" id="effect"></p><p id="range"></p><div id="paths"></div>
 <p class="note">Each row compares the original and edit on one trainer sequence. The first loss ends an attempt. The displayed rank compares their eight-attempt average with the other five fixed lineups. Those five are comparison entries, not their battle opponents. The edited team replaces its original in that ranking. Equal averages share a rank.</p></section>
 <section id="forecast"><h2>Can we estimate an edited team’s streak before testing it extensively?</h2>
-<p>We chose 24 nature changes and 24 move changes, then tested them on 32 new sequences of trainers. Each number below measures how far forecasts missed the new average streak, in wins. Smaller is better.</p>
+<p>We chose 24 nature changes and 24 move changes, then tested them on 32 new sequences of trainers. The table compares forecast errors in wins. Smaller is better. A forecast can have a low average error and still choose the wrong team when two scores are close.</p>
 <p class="note">Errors are root mean squared errors (RMSE): square each forecast error, average, then take the square root. Large misses count more. “Edit alone” and “Original alone” use their eight-attempt averages; “Midpoint” averages those two. The remaining rows start from the original’s 64-attempt average and add the named share of the eight-attempt difference. Compare rows with the same information budget.</p><table id="errors"></table><p id="forecast-verdict"></p><p id="learned" class="answer"></p>
-<p>Start with the original’s average over 64 attempts. Compare the edit and original on eight shared attempts. Add a fraction of that difference to the original’s 64-attempt score.</p>
+
 <p id="worked"></p><p id="uncertainty" class="note"></p>
 <details><summary>What did the model learn?</summary>
 <p>Each edit has a real effect plus noise from which trainers appeared. We estimate noise from how much the paired changes vary across schedules. We subtract that noise from the average squared change, flooring the signal at zero. The fraction retained is signal divided by signal plus noise.</p>
 <p>We fit each weight on the other five team families, separately for moves and natures. This exploratory empirical Bayes model assumes changes center on zero. Estimates from the same schedules are related. It predicts only nearby edits. We still rank teams by played results.</p>
-<p>Errors are root mean squared errors. The first three forecasts use only the eight-schedule test. The remaining forecasts have extra information from 64 earlier starts. The fixed midpoint was the planned comparison. The learned weight was added after simulation, before inspecting errors.</p></details></section>
+<p>The fixed midpoint was the planned comparison. The learned weight was added after simulation, before inspecting errors.</p></details></section>
 <section id="all"><h2>Do the same three Pokémon fill the top spots?</h2>
 <p id="concentration"></p><label>List<select id="view"><option>All builds, including repeated trios</option><option>Highest observed build per trio</option></select></label>
 <p class="note">Six originals and all tested single edits. Ordered by mean streak on the same eight schedules. Ranks count all builds with a higher mean, even when grouped. This small test exaggerates the apparent advantage of winners. Switch to one build per trio before choosing a different team family; a long list of near-identical winners is not independent evidence.</p>
@@ -54,7 +54,7 @@ function detail(){
 }
 function choices(){
  const rows=group($("type").selectedIndex);
- $("change").replaceChildren();rows.map((r,i)=>[r,i]).sort(([a],[b])=>a.difference-b.difference).forEach(([r,i])=>$("change").add(new Option(signed(r.difference)+" · "+edit(r),i)));detail()
+ $("change").replaceChildren();rows.map((r,i)=>[r,i]).sort(([a],[b])=>a.difference-b.difference).forEach(([r,i])=>$("change").add(new Option(signed(r.difference)+" · "+edit(r),i)));$("change").selectedIndex=Math.floor((rows.length-1)/2);detail()
 }
 function render(){
  const b=selected(),ok=r=>Math.abs(r.difference)<=+$("eps").value;

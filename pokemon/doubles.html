@@ -5,7 +5,8 @@
 </style>
 <header><nav><a href="p18.html">Singles</a><a href="wiggle.html">Stability</a><a href="doubles.html">Doubles</a><a href="training.html">Learned player</a></nav></header>
 <main><div class="tag">EMERALD · LEVEL 100</div><h1>Did a small search find a stronger doubles team?</h1>
-<p>This is a level-100, four-member doubles simulation: two Pokémon per side fight at once. Winning means defeating the opposing team. It tests separate battles, with no Tower streak or Frontier Brain.</p><p>We tried 24 four-Pokémon teams and picked one using practice battles. It then faced the same 64 new opponents as our first randomly generated team.</p><p class="answer" id="openingResult"></p><section><h2>Did the selected team beat more opponents?</h2><div id="pairs"></div><p class="answer" id="gap"></p><p class="note">64 fresh opposing teams, one battle each. The interval resamples opponents in pairs. This compares the selected winner with one unselected starting team. It does not establish an advantage over spending the same budget on fresh random teams. One run cannot measure reliability across independent searches. The selected team and the reference differ in all four species, so this does not isolate the effect of one replacement.</p></section>
+<p>Two Pokémon fight at a time. We chose one team of four from 24 candidates and tested it against the same new opponents as the very first team we drew.</p>
+<section><h2>Who won against the same opponents?</h2><div id="pairs"></div><p class="answer" id="openingResult"></p><p id="gap"></p><p class="note">The interval resamples opponents, keeping both results together. We compared one selected team with one random team. This cannot tell us whether selection beats trying 24 independent random teams.</p></section>
 <section><h2>Which teams did we try?</h2><p>Start with 12 random teams. Keep the four teams with the most wins against 24 opponents. Make 12 new teams, each by copying one of those four and replacing one Pokémon. Pick the highest score across both batches before the fresh test. A child differs by one member from its own parent. That parent need not be the first random team used as the reference.</p>
 <label>Training wins out of 24<select id="which"></select></label><div id="build"></div></section>
 <details><summary>How close is this to the Tower?</summary><p>This small experiment uses Pokémon Showdown to simulate Generation III doubles. Each active Pokémon scores attacks by power, accuracy, same-type bonus and type matchup. It discounts friendly fire. Forced replacements are automatic. It lacks coordinated tactics and deliberate switching. Both sides use this same attack rule. A draw earns no win. A battle still unfinished when the simulation stops after turn 300 also earns no win.</p>
@@ -17,9 +18,12 @@ function party(i){
  const group=el("div","");group.className="roster";group.style.gridTemplateColumns="repeat(2,1fr)";
  for(const m of d.teams[i]){const c=el("span",""),im=new Image();im.alt="";im.src=d.images[m.species];c.append(im,el("span",m.species));group.append(c)}return group
 }
-$("openingResult").textContent="The selected team won "+wins(d.test[1])+" of "+d.test[1].length+" battles. The starting team won "+wins(d.test[0])+". Each battle starts with a healed team. This was one experiment, so we do not yet know how reliably it repeats.";
+const won=r=>r.winner==='p1'&&!r.capped;
+const pickedOnly=d.test[1].filter((r,i)=>won(r)&&!won(d.test[0][i])).length;
+const firstOnly=d.test[0].filter((r,i)=>won(r)&&!won(d.test[1][i])).length;
+$("openingResult").textContent='Only the selected team won against '+pickedOnly+' opponents. Only the first team won against '+firstOnly+'. That leaves '+(d.test[0].length-pickedOnly-firstOnly)+' opponents where the two agreed.';
 for(const j of [1,0])$("pairs").append(el("h3",(j?"Selected":"First random team")+" · "+wins(d.test[j])+" / "+d.test[j].length+" wins"),party(j?d.selected:0));
-$("gap").textContent="Difference · "+(100*d.difference).toFixed(1)+" percentage points. The 95% uncertainty interval for the difference, keeping each opponent comparison together, runs from "+d.interval.map(x=>(100*x).toFixed(1)).join(" to ")+".";
+$("gap").textContent="Selected minus first · "+(100*d.difference).toFixed(1)+" percentage points (95% interval "+d.interval.map(x=>(100*x).toFixed(1)).join(" to ")+").";
 d.train.map((x,i)=>[wins(x),i]).sort(([a],[b])=>b-a).forEach(([w,i])=>$("which").add(new Option(w+" · "+(i<12?"Random ":"Child ")+(i%12+1)+" · "+d.teams[i].map(m=>m.species).join(" / "),i)));
 function show(){const i=+$("which").value;$("build").replaceChildren(party(i));for(const m of d.teams[i])$("build").append(el("h3",m.species+" · "+m.item),el("p",m.ability+" · "+m.nature),el("p",m.moves.join(" / ")))}
 $("which").value=d.selected;$("which").onchange=show;show();

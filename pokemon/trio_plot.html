@@ -21,17 +21,22 @@
 #trio-map .tm-values strong{display:block;font:700 1.5rem var(--book)}
 #trio-map .tm-values small{display:block;font:.8rem/1.35 var(--ui);color:var(--secondary)}
 #trio-map .tm-link{display:block;margin-top:.55rem;font:.9rem var(--ui)}
+#trio-map .tm-card p{border-top:1px solid var(--rule);padding-top:.5rem;margin-top:.6rem}
+#trio-map .tm-card button{width:100%;background:none;color:var(--link);margin-top:.3rem}
+#trio-map .tm-grid{stroke-dasharray:2 3}
+#trio-map .tm-pair{stroke:var(--text);stroke-width:1.25;stroke-dasharray:3 3}
+#trio-map .tm-other{fill:var(--page);stroke:var(--text);stroke-width:1.7}
 @media(prefers-color-scheme:dark){#trio-map{--tm-mark:#8ce3bf;--tm-other:#647572;--tm-picked:#ffcf53}}
 </style>
 <section id="trio-map" aria-labelledby="tm-title">
-<h2 id="tm-title">Longer streaks or more Silver wins?</h2>
+<h2 id="tm-title">Do the same teams top both lists?</h2>
 <p id="tm-intro"></p>
 <div class="tm-legend"><span><i class="tm-dot"></i><span id="tm-highlight"></span></span><span><i class="tm-dot" style="background:var(--tm-other)"></i>Other tested trios</span><span><i class="tm-dot" style="background:var(--tm-picked)"></i>Inspected</span></div>
 <svg id="tm-svg" class="tm-svg" viewBox="0 0 360 278" role="img" tabindex="0" aria-label="Average streak against share earning Silver. Use left and right arrows to inspect trios in rank order."></svg>
-<p>Tap a dot to see its three Pokémon. Use the arrows or list to separate nearby dots.</p>
+<p>Tap a dot or use the arrows. The hollow square marks the closest average streak among the other finalists.</p>
 <div class="tm-controls"><button id="tm-prev" aria-label="Inspect previous trio">←</button><select id="tm-select" aria-label="Trio to inspect"></select><button id="tm-next" aria-label="Inspect next trio">→</button></div>
 <div id="tm-card" class="tm-card" aria-live="polite"></div>
-<p>These finalists all used one battle program. Silver requires 35 consecutive wins, so both axes depend on the same attempts. Earlier eliminations are missing from this field.</p>
+<p>Both scores come from the same attempts. A long streak raises the average and, once it reaches 35 wins, also counts toward Silver.</p>
 </section>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
@@ -44,8 +49,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  const xmax=Math.max(xmin+2,Math.ceil(Math.max(...teams.map(t=>t.total/data.n))/2)*2),ymax=Math.max(5,Math.ceil(Math.max(...teams.map(t=>100*t.silver/data.n))/5)*5);
  const X=v=>44+294*(v-xmin)/(xmax-xmin),Y=v=>226-190*v/ymax;
  const fmt=v=>v.toLocaleString('en-US');
- const example=teams.findIndex(t=>t.srank===2),featured=teams[example];
- $('tm-intro').textContent='Each dot is one of '+teams.length+' ordered trios with its recorded moves, stats and items. Each faced the same '+fmt(data.n)+' trainer lists.'+(featured?' The team led by '+featured.members[0].species+' ranked '+featured.rank+' by average streak and '+featured.srank+' by Silver wins.':'');
+ const example=teams.findIndex(t=>t.srank===2);
+ function neighbor(t){
+  return teams.filter(u=>u!==t).reduce((a,b)=>Math.abs(t.total-a.total)<=Math.abs(t.total-b.total)?a:b)
+ }
  teams.forEach((t,i)=>{const o=html('option','№ '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));o.value=i;select.append(o)});
  function draw(){
   plot.replaceChildren(svg('text',{x:44,y:17,class:'tm-label'},'Attempts earning Silver (%)'));
@@ -53,7 +60,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   for(let n=xmin;n<=xmax;n+=2){plot.append(svg('line',{x1:X(n),y1:36,x2:X(n),y2:226,class:'tm-grid'}),svg('text',{x:X(n),y:247,'text-anchor':'middle',class:'tm-axis'},n))}
   plot.append(svg('text',{x:191,y:271,'text-anchor':'middle',class:'tm-label'},'Average wins in a row'));
   teams.forEach(t=>{const c=svg('circle',{cx:X(t.total/data.n),cy:Y(100*t.silver/data.n),r:visible.has(t.index)?3.7:3,fill:visible.has(t.index)?'var(--tm-mark)':'var(--tm-other)',opacity:visible.has(t.index)?1:.8,'pointer-events':'none'});c.append(svg('title',{},'№ '+t.rank+' · '+t.members.map(m=>m.species).join(', ')));plot.append(c)});
-  const t=teams[selected];plot.append(svg('circle',{cx:X(t.total/data.n),cy:Y(100*t.silver/data.n),r:6,fill:'var(--tm-picked)',stroke:'var(--text)','stroke-width':1.5,'pointer-events':'none'}));
+  const t=teams[selected],u=neighbor(t),x=X(t.total/data.n),y=Y(100*t.silver/data.n),x2=X(u.total/data.n),y2=Y(100*u.silver/data.n);
+  plot.append(svg('line',{x1:x,y1:y,x2,y2,class:'tm-pair'}),svg('rect',{x:x2-5,y:y2-5,width:10,height:10,class:'tm-other'}),svg('circle',{cx:x,cy:y,r:5,fill:'var(--tm-picked)',stroke:'var(--text)','stroke-width':1.5,'pointer-events':'none'}));
  }
  function inspect(i){
   selected=(i+teams.length)%teams.length;select.value=String(selected);const t=teams[selected],card=$('tm-card');card.replaceChildren();
@@ -61,9 +69,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   const values=html('div',undefined,'tm-values'),mean=html('div'),silver=html('div');
   mean.append(html('strong',(t.total/data.n).toFixed(2)),html('span','average wins in a row'),html('small','Rank '+t.rank+' of '+teams.length));
   silver.append(html('strong',(100*t.silver/data.n).toFixed(1)+'%'),html('span',fmt(t.silver)+' / '+fmt(data.n)+' earned Silver'),html('small','Silver rank '+t.srank+' of '+teams.length));
-  values.append(mean,silver);const link=html('a','Inspect the complete setup ↓','tm-link');link.href='#team-'+t.index;card.append(members,values,link);draw();
+  const other=neighbor(t),difference=t.silver-other.silver;
+  const note=html('p','□ '+other.members.map(m=>m.species).join(' / ')+' averaged '+other.mean+' wins. '+(difference?'It earned Silver on '+fmt(Math.abs(difference))+(difference>0?' fewer':' more')+' attempts.':'The Silver totals match.'));
+  const compare=html('button','Compare Silver wins on shared lists ↑');
+  compare.onclick=()=>{
+   $('leftTeam').value=t.index;$('rightTeam').value=other.index;
+   $('compare').open=true;$('lens').firstElementChild.click();$('compare').scrollIntoView()
+  };
+  values.append(mean,silver);const link=html('a','Inspect the complete setup ↓','tm-link');link.href='#team-'+t.index;card.append(members,values,note,compare,link);draw();
  }
- function refresh(){visible=new Set([...document.querySelectorAll('#teams article')].map(e=>Number(e.id.slice(5))));$('tm-highlight').textContent=visible.size+' in the current list';draw()}
+ function refresh(){
+  visible=new Set([...document.querySelectorAll('#teams article')].map(e=>Number(e.id.slice(5))));
+  $('tm-highlight').textContent=visible.size+' listed';
+  const k=Number($('size').querySelector('[aria-pressed=true]').value)||10;
+  const overlap=teams.filter(t=>t.rank<=k&&t.srank<=k).length;
+  $('tm-intro').textContent='Across all '+teams.length+' finalists, '+overlap+' trios made the top '+k+' by both average streak and Silver wins, including ties. Each dot represents one ordered trio with its tested moves, stats and items.';
+  if(!visible.has(teams[selected].index)&&visible.size)inspect(teams.findIndex(t=>visible.has(t.index)));else draw()
+ }
  select.addEventListener('change',()=>inspect(Number(select.value)));$('tm-prev').onclick=()=>inspect(selected-1);$('tm-next').onclick=()=>inspect(selected+1);
  plot.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();inspect(selected+(e.key==='ArrowRight'?1:-1))}});
  function pick(e){const box=plot.getBoundingClientRect(),x=(e.clientX-box.left)*360/box.width,y=(e.clientY-box.top)*278/box.height;let closest=-1,dist=Infinity;teams.forEach((t,i)=>{const d=Math.hypot(X(t.total/data.n)-x,Y(100*t.silver/data.n)-y);if(d<dist){dist=d;closest=i}});if(dist<19&&closest!==selected)inspect(closest)}

@@ -13,8 +13,8 @@
 <p>Each run started with Latios / Tyranitar / Dragonite and three earlier finalists. For each batch we randomly chose one of the four strongest teams so far. We made eight new builds and played four of them.</p>
 <p>Single changes and mixed changes use the first four legal draws. Mixed draws choose one, two or three edits uniformly. Guided draws use the graph model to choose four of eight mixed proposals. The model considers the predicted streak and uncertainty.</p>
 <p>Each method spent 2,400 battles trying teams on two schedules and 1,200 more comparing four finalists. Only completed comparisons count. The same tactical player controls all builds. Emerald trainer decisions are approximate. Availability assumes trades and postgame resources.</p></details></section>
-<section><h2>Did the best Tyranitar build hold up?</h2>
-<p>We separately retested three recorded versions of Latios / Tyranitar / Dragonite. The scores below come from new trainer sequences.</p>
+<section><h2>Did one promising pair of changes hold up?</h2>
+<p>This worked example keeps Latios / Tyranitar / Dragonite fixed and retests three setups on new trainer sequences. It does not represent the whole search.</p>
 <table id="check"></table><p id="fresh" class="answer"></p>
 <p>The original Tyranitar had Earthquake. The next version used Brick Break. The last also moved training from Special Attack to HP, with 252 HP, 252 Attack and 4 Special Defense EVs. Latios and Dragonite stayed the same.</p></section>
 <section><h2>How often did larger edits preserve the practice score?</h2>
@@ -39,7 +39,7 @@ const $=id=>document.getElementById(id),d=JSON.parse($("data").textContent),p=d.
 const labels={single:"One change",mixed:"One to three changes",guided:"Model picks changes",incumbent:"Previous favorite"},rows=d.rows.slice(0,60);
 function tr(id,arr,tag="td"){const r=el("tr","");for(const v of arr)r.append(el(tag,v));$(id).append(r)}
 $("verdict").textContent=p.interval[0]>0?"Mixed changes helped":p.interval[1]<0?"One change worked better":"Changing several things at once showed no clear advantage";
-$("practical").textContent=p.interval[0]<=0&&p.interval[1]>=0?"Start with a change you can explain and test. At equal search budgets, mixing one to three edits did not clearly beat one edit: the interval allows "+Math.abs(p.interval[0]).toFixed(2)+" fewer to "+p.interval[1].toFixed(2)+" more wins per attempt. This compares automated search methods, not the safety of a particular edit.":"Compare the fresh-attempt result below before choosing how broadly to change a team. This is an automated-search comparison, not a guarantee for a particular edit.";
+$("practical").textContent=p.interval[0]<=0&&p.interval[1]>=0?"This test did not identify a better number of edits. The comparison below keeps the simulation budget fixed and asks whether broader changes find teams that last longer against new trainers.":"Compare the fresh-attempt result below before choosing how broadly to change a team. This is an automated-search comparison, not a guarantee for a particular edit.";
 $("gap").textContent="Changing one to three parts, compared with changing exactly one · "+sign(p.difference)+" wins per attempt. The paired 95% interval runs from "+p.interval.map(sign).join(" to ")+".";
 tr("totals",["How edits were chosen","Average streak","Attempts reaching 35 wins"],"th");
 for(const [k,name] of Object.entries(labels)){
@@ -84,7 +84,7 @@ function show(){
  const parent=d.rows[r.parentIndex],c=r.changes.find(v=>v.child===r.winner);
  $("parent").replaceChildren(el("h3","Parent · "+mean(parent).toFixed(2)+" wins"),roster(parent.team),...describe(parent.team,r.team),el("p","Change on the fresh schedules · "+sign(mean(r)-mean(parent))+" wins."))
  }
- $("near").replaceChildren(roster(s.team));$("neighbor").textContent="Match score "+s.cosine.toFixed(3)+". This is a model suggestion. This pair has no head-to-head result here.";
+ $("near").replaceChildren(roster(s.team));$("neighbor").textContent="Similarity "+s.cosine.toFixed(3)+" on a scale from −1 to 1. The model gives these teams similar feature patterns. We have no matched-opponent test showing that one can replace the other.";
  $("members").replaceChildren();
  for(const [j,a] of s.members.entries()){
  const m=r.team[j];$("members").append(el("h3",m.species+" → "+a.mon.species+" · "+a.cosine.toFixed(3)));

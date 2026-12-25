@@ -9,7 +9,7 @@ from statistics import median
 
 import numpy as np
 
-from pokemon.figure_model import Figure, Panel, Row
+from pokemon.figure_model import Figure, Matrix, Panel, Row
 from pokemon.mating import PREFERENCES, RATES
 from pokemon.overnight import ITEMS
 from pokemon.scale_variables import MOVES, PLAYERS, TRAINING
@@ -57,24 +57,23 @@ def figures(out, rounds, winners, choices):
         f"All {total:,} seen so far cover {total / possible:.2%} of the catalog's ordered trios, including immediate losers.",
     )
     coverage = arms["Combined"]["coverage"]
-    rows = []
+    counts = []
     for key, label in (
         ("Items", "Species + item"),
-        ("Moves", "Species + move option"),
-        ("Training", "Species + training"),
+        ("Moves", "Species + moves"),
+        ("Training", "Species + training goal"),
         ("Player", "Species + player"),
-        ("Realized member", "Individual setup"),
-        ("Complete team", "Full team + player"),
+        ("Realized member", "Complete member"),
+        ("Complete team", "Ordered trio + player"),
     ):
         seen, possible = coverage[key]
-        pct = _share(seen, possible)
-        rows.append(Row(label, pct, f"{pct:.2f}%" if pct >= 0.01 else f"{pct:.7f}%"))
+        counts.append([label, f"{seen:,}", f"{possible:,}"])
     seen, possible = coverage["Complete team"]
-    builds, build_space = coverage["Realized member"]
+    _, build_space = coverage["Realized member"]
     result["E2"] = Figure(
         "How much of the team catalog did we try?",
-        [Panel("Catalog choices tried at least once", rows)],
-        f"The search tried {builds:,} of {build_space:,} individual setups but only {seen:,} of {possible:,} full combinations. One sighting counts, regardless of success.",
+        [Matrix("Distinct combinations", ["What counts", "Tried", "Possible"], counts)],
+        f"About one in {possible / seen:,.0f} possible teams with a player appeared. A complete member fixes species, moves, item and training. Combine three in order with one program to get the last row.",
     )
     packed = np.frombuffer(
         gzip.decompress(base64.b64decode(choices["packed"])), dtype="<u2"
@@ -101,7 +100,16 @@ def figures(out, rounds, winners, choices):
         "Moves": [x or "Stock" for x in MOVES],
         "Training": TRAINING,
         "Player": PLAYERS,
-        "Preference": PREFERENCES,
+        "Preference": [
+            {
+                "near": "Similar results",
+                "far": "Different results",
+                "cover": "Cover losses",
+                "predict": "Best forecast",
+                "random": "Random",
+            }[k]
+            for k in PREFERENCES
+        ],
         "Mutation rate": [f"{r:.0%}" for r in RATES],
     }
     rows, traits = [], []
@@ -110,8 +118,8 @@ def figures(out, rounds, winners, choices):
         ("Moves", "Moves"),
         ("Training", "Training"),
         ("Player", "Player"),
-        ("Preference", "Mate"),
-        ("Mutation rate", "Mutation"),
+        ("Preference", "Rule"),
+        ("Mutation rate", "Edit chance"),
     ):
         source = "Evolution" if key in ("Preference", "Mutation rate") else "Combined"
         totals = arms[source]["totals"][key]
@@ -155,11 +163,11 @@ def figures(out, rounds, winners, choices):
             for r in metagross[key]
             if r["distance"] and r["possible"]
         ]
-        panels.append(Panel(heading, rows, key="Bar = share tried · label = tried/possible"))
+        panels.append(Panel(heading, rows))
     result["N1"] = Figure(
         "Did we try as many teammates as setups?",
         panels,
-        "Extra-rule runs 1–3 tried every neighboring Metagross setup but few partner pairs. Each distance starts from its own most common setup or partner pair, and one appearance counts as tried.",
+        "Hold Metagross fixed. One setup edit changes one recorded setting. One teammate edit replaces one of its two partners. The starting points are the most common setup and partner pair in extra-rule runs 1–3. A single appearance counts as tried.",
     )
     rows = []
     for record in lead_options(load("alternates.json")):
@@ -181,7 +189,7 @@ def figures(out, rounds, winners, choices):
                 key="Open = Latios only · solid = other only",
             )
         ],
-        "Five most-compared alternatives in extra-rule runs 1–3, with teammates and player fixed. Both-win and neither-win pairs remain in the denominator, capped pairs are excluded and builds can differ.",
+        "Compare Latios with each named lead against the same opponents. The two teammates and player stay fixed. Count all pairs that finished, even when both teams won or both lost. The builds can differ.",
     )
     timing = load("../scale/benchmark.json")["choices"]
     rows = []

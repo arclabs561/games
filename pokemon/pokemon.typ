@@ -1,7 +1,7 @@
 #import "/tools/study.typ": study
 #import "/tools/editions.typ": phone, fitw, visb, vis
 #show: study.with(title: "A weakness for everything", game: "Pokémon")
-#import "field_graphics.typ": sea, ink, mint, gold, matchup, crossing, gauge, ring-match
+#import "field_graphics.typ": sea, ink, mint, gold, matchup, crossing, gauge, ring-match, survival-counts, attacking-stats
 #show heading: set text(fill:sea)
 #set table(fill:(x,y) => if y == 0 {mint} else if calc.odd(y) {rgb("f2f8f5")} else {white})
 #show table: set text(fill:ink)
@@ -137,7 +137,7 @@ $ D_("Flying/Steel")(x) = 27/2. $
 
 *How many extra Ground hits would change your pick?* Steel/Fairy begins a quarter point ahead and loses two points per added hit. They meet when $2x = 1/4$, or $x = 1/8$.
 
-#figure(visb(crossing(8*53/4,8*27/2)), caption:[At the gold dot both defenders take 108 damage. Steel/Fairy starts at 106 and takes two more points per Ground hit. Steel/Flying stays at 108. Lower is better.])
+#figure(visb(crossing(53/4,27/2)), caption:[The gold dot marks the tie at one extra Ground hit per eight rounds. The vertical axis sums the eighteen baseline type multipliers and the added Ground damage. These are chart units, with all base hits set to one. Lower is better.])
 
 *Proposition 4, using the recorded chart sums.* Steel/Fairy is the unique winner below $x=1/8$. The two typings tie there. Steel/Flying is the unique winner above it.
 
@@ -223,7 +223,6 @@ Ursaring’s team lasted longer on #comparison.longer paired attempts, tied on #
 
 *Keep the old team under the planned rule.* The gain had to exceed one win, with a positive lower interval bound and $p < 0.05$. It missed the first condition. We also changed the other two Pokémon. Metagross lost Shadow Ball. Latios traded Dragon Claw for Psychic. The Lum Berry and Leftovers also traded places. The new catalog allowed only repeatable teaching routes. The search screened one of six orders for each of 1,499,784 species trios, with one fixed build per species. The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.md")[P80 record] gives the full comparison, including 10,000 paired bootstrap redraws and 100,000 sign flips with seed 80. The comparison tells us what happened to the whole lineup.
 
-#import "trio_radar.typ": route, wheel
 #let finalists = podium.slice(0,2)
 #assert(finalists.map(r => r.names.last()) == ("Ursaring","Dodrio"))
 #let passages = finalists.map(r => {
@@ -247,14 +246,7 @@ Multiply the fraction that reached Anabel by the fraction that beat her once the
 
 Ursaring’s lineup finished #(bear.last() - bird.last()) Silver wins ahead. The teams reached Anabel on different subsets of the original #bear.first() lists. To answer the question about starting there, we would have to play her on every list.
 
-#figure(visb(block(width:if phone {170pt} else {352pt},[
-  #grid(columns:if phone {(170pt,)} else {(170pt,170pt)},gutter:10pt,
-    ..finalists.enumerate().map(((i,r)) => block(fill:rgb("#f7faf1"),[
-      #block(width:100%,inset:4pt,fill:rgb("#352f60"),align(center,text(fill:white,weight:"bold",r.names.last()+"’s trio")))
-      #route(passages.at(i))
-      #block(width:100%,fill:rgb("#eae6f6"),inset:4pt,align(center,text(fill:ink,size:10pt)[#passages.at(i).at(5) met Anabel · #passages.at(i).last() won]))
-    ])))
-])), caption:[Ursaring’s team got #(bear.at(5) - bird.at(5)) more chances at Silver. Read clockwise from battles 1–7. A spoke gives the share of attempts that finished that stretch among those that started it. Rings mark 20% steps. Only the last spoke covers one battle.])
+#figure(visb(survival-counts(bear,bird,bear.first())), caption:[Ursaring’s lineup reached Anabel on #(bear.at(5)-bird.at(5)) more attempts and earned #(bear.last()-bird.last()) more Silver Symbols. Every bar uses the original #bear.first() starts, so its shortening shows the attempts lost along the way.])
 
 #let opening-trio = tower-search.teams.at(podium.first().index)
 #let tower-bases = json("results/width.json").details
@@ -274,15 +266,9 @@ Ursaring’s lineup finished #(bear.last() - bird.last()) Silver wins ahead. The
 #let portraits = (metagross,latios)
 #assert(metagross.species == "Metagross" and latios.species == "Latios")
 
-#figure(visb(block(width:if phone { 170pt } else { 352pt },[
-  #grid(columns: if phone { (170pt,) } else { (170pt,170pt) }, gutter: 10pt,
-    ..portraits.map(m => block(fill:rgb("#f7faf1"),[
-      #block(width:100%,fill:rgb("#184951"),inset:4pt,align(center,text(fill:white,weight:"bold",m.species)))
-      #wheel(attack-stats(m))
-    ])))
-])), caption: [The two teammates favor different attacks. Each ring adds 50 points, up to 250. These are level 50 stats before items and battle effects.])
+#figure(visb(attacking-stats(attack-stats(metagross),attack-stats(latios))), caption:[Metagross has the higher Attack, while Latios has the higher Special Attack. In Emerald, Earthquake uses Attack and Psychic uses Special Attack.])
 
-Compare the top right spoke (Attack) with the top left (Special Attack). Metagross has #attack-stats(metagross).at(1) Attack. Latios has only #attack-stats(latios).at(1), yet its Special Attack reaches #attack-stats(latios).at(3). In Emerald, Earthquake uses Attack and Psychic uses Special Attack. The two Pokémon give you different ways through a tough defense.
+Whether either can break a particular defender also depends on the move, typing and the defender’s corresponding stat. These two recorded values alone do not establish that the pair works well together.
 
 == Can one replacement beat a fresh draw?
 
@@ -510,7 +496,7 @@ The #link("https://github.com/arclabs561/games/blob/main/pokemon/results/score-s
 
 Schmitz's #link("https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/")[2021 type-game article] motivates the duel model. The repository reproduces its single-type equilibrium. His #link("https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/")[2023 typing extension] disagrees with the repository's dual-typing equilibrium despite matching the published damage examples. The cause remains open.
 
-The team ranking and the six stretches to Silver use the final scores from #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.json")[P80]. The individual stat charts combine the saved specimens with base stats from `results/width.json`.
+The team ranking and the six stretches to Silver use the final scores from #link("https://github.com/arclabs561/games/blob/main/pokemon/results/p80.json")[P80]. The attack comparison combines the saved specimens with base stats from `results/width.json`.
 
 The Tower replay uses studies P24 and P28, with 10,000 paired redraws and seed zero for the first interval. The file `results/silver-replays.json` records the two battles in each order. Replaying the archived inputs with `tower_story.py` checks the commands, winner and turn count. The estimates and scores were reconstructed during replay. Showdown checks whether the attacker has fainted in `sim/battle.ts`, in `runAction`. The player rule is in `emerald_player.js`. Our trainer scripts approximate Emerald. We did not measure the time to obtain the team.
 

@@ -64,7 +64,7 @@
   for r in p.rows {
     v(if web {7.5pt} else {5pt})
     grid(columns:(1fr,auto),column-gutter:3pt,align:(left,right),text(if web {12.6pt} else {11.6pt},r.label),text(if web {12.6pt} else {11.6pt},weight:"semibold",r.text))
-    v(1pt)
+    v(if r.dots != none {3pt} else {1pt})
     track(p,r)
   }
   v(1pt)
@@ -87,9 +87,12 @@
       } else {cells.push(cell)}
     }
   }
-  table(columns:if stats {(auto,)+(1fr,)*(p.columns.len()-1)} else {(27%,25%,48%)},
-    inset:(x:1pt,y:if stats {2.4pt} else {3pt}),stroke:none,
-    align:(x,y)=> if x==0 or not stats {left} else {center},
+  let counts = p.columns == ("What counts", "Tried", "Possible")
+  let trial = p.columns == ("Choice", "New lead", "Wins")
+  table(columns:if stats {(auto,)+(1fr,)*(p.columns.len()-1)} else if counts {(1fr,auto,auto)} else if trial {(26%,54%,20%)} else {(27%,25%,48%)},
+    inset:(x:if counts {4pt} else {1pt},y:if stats {2.4pt} else if counts {5pt} else {3pt}),stroke:none,
+    align:(x,y)=> if x==0 {left} else if counts {right} else if stats {center} else {left},
+    fill:(x,y)=>if (counts or trial) and calc.odd(y) {rgb("#e5f2ed")} else {none},
     table.hline(stroke:.5pt+ink),
     ..p.columns.map(s=>text(size:if web {11.6pt} else {10.5pt},weight:"bold",s)),
     table.hline(stroke:.45pt+faint),

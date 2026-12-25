@@ -19,17 +19,17 @@ input{background:var(--paper);border:1px solid var(--line);border-radius:4px;pad
 <header><nav><a href="plots.html">← Tower streaks</a><a href="#variety">Teams</a><a href="#planning">Players</a><a href="#matchups">Matchups</a><a href="#questions">Questions</a></nav></header>
 <main>
 <p class="eyebrow">EMERALD · LEVEL 50 SINGLES</p>
-<h1 id="variety">Why do the highest-scoring finalists look so alike?</h1>
+<h1 id="variety">How often do the top teams share a pair?</h1>
 <p class="callout" id="concentration"></p>
 <p id="field"></p>
-<p>In this simulation, an attempt starts at battle one. A streak counts trainers beaten in a row, ending at a loss, draw or turn limit, and stopping at 70 wins. The same computer chose moves and switches for every team. Each entry specifies the three species, their order, moves, stats and items. We rank entries by their average streak over all attempts, including zeros.</p>
+<p>The same program played every team. We ranked them by average trainers beaten in a row, counting every start. A loss, draw or timeout ended the streak. We stopped at 70 wins.</p>
 <table><thead><tr><th>Top by mean</th><th>Teams</th><th>Distinct species</th><th>Most common pair</th></tr></thead><tbody id="bands"></tbody></table>
-<small>Teams here are recorded entries, including different setups of the same three species. The species column counts distinct names across that row. Each row includes the rows above it. We round the cutoff up and include all ties. The number in parentheses counts teams containing the pair. Count each species once per entry, regardless of position. Tied pairs share the same count.</small>
+<small>Each row includes the rows above it. We rounded the cutoff up and included ties. Parentheses count teams containing the pair in any order.</small>
 <details><summary>Which teams qualified, and who reached 35 or 70 wins?</summary>
 <p>The first test gave each combination of three different species from a 209-species catalog one order, one setup and one attempt. The trios were divided into screening groups. Each group faced its own trainers. Eight teams per group advanced to a second test. A bad matchup could eliminate a strong team.</p>
 <p>Each setup specifies moves, ability, item, nature, inherited stats (IVs) and training (EVs). A different starting order or setup could change a score. Frequent teammates may simply be strong on their own. Showing that they help each other requires controlled replacements.</p>
 <p id="goals"></p></details>
-<p>Use these finalists as tested starting points. Their scores describe this computer player and trainer schedule. They do not predict your cartridge streak or prove that other species cannot succeed.</p>
+<p>Two strong Pokémon could both make the cut without helping each other. To test whether they work better together, we would have to replace each in turn. <a href="trios.html#trio-map">See all the finalists and their Silver results.</a></p>
 <h3>Which tested team did best with my species?</h3>
 <label for="species" id="offered"></label><select id="species"></select>
 <div id="answer" aria-live="polite"></div>

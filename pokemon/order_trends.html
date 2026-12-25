@@ -48,8 +48,7 @@
 </div>
 <div>
 <h2>How often did the scores differ?</h2>
-<p>Use this comparison to decide what to test first: the lead or the reserve order. A difference shows that order mattered on these trainers. It does not identify the better order in advance.</p>
-<p>Compare two orders that swap just two slots. Count each pair once. No order is the default. We subtract the lower score from the higher one.</p>
+<p>Which deserves a trial first, a new lead or the two reserves reversed? Compare two orders that swap just two slots. Count each pair once and measure the higher streak minus the lower one. This measures how much a swap mattered, without choosing a preferred order.</p>
 <p id="population" class="context"></p>
 <div class="measure">
 <div class="rate">Lead ↔ either reserve <b id="leadRate"></b></div>
@@ -71,11 +70,11 @@
 </div></div>
 <h2>Can we pick a better lead before seeing the trainers?</h2>
 <p id="holdout"></p>
-<p>The expected score of a uniformly random order is the mean of all six scores. For each species we measured how far its score as lead rose above or fell below its own trio’s average on earlier teams. We pick the species with the highest average difference. We average the two orders with that Pokémon first.</p>
+<p>The species rule gives each Pokémon credit for how much longer its team lasted when it led, averaged over earlier trios. For a new trio, choose the member with the highest score. Random order averages all six recorded orders.</p>
 <table><thead><tr><th>How we chose the lead</th><th>Mean wins<br>per attempt</th></tr></thead><tbody id="forecasts"></tbody></table>
 <p id="gain83"></p>
 <p class="context" id="comparison83"></p>
-<p>The first two rows compare choices available before battle. The final row uses the test results themselves and is a hindsight reference. It is not a playable rule or a forecast of an achievable improvement.</p>
+<p>The first two choices require no knowledge of the coming trainers. The last row chooses after seeing the outcomes and includes luck on those trainers.</p>
 <details><summary>Why show a choice you cannot make?</summary><p id="hindsight83"></p><p>For each trio we picked the highest two-order average after seeing all six scores. This includes good luck on that particular list. It cannot tell us how many more wins a clever player could get in advance.</p></details>
 <h2>If you can try three orders, which three?</h2>
 <p id="budget83"></p>
@@ -90,9 +89,9 @@
 <details open>
 <summary>When did a swap make the difference between clearing a round and losing?</summary>
 <p>A team that wins six battles and then loses misses the first round by one win. A new order that wins eight clears it. The same swap makes no difference to a target of ten.</p>
-<p class="context">Each point counts swaps where exactly one order reached the target. The vertical axis is the percentage of order pairs that disagree about reaching the target on the horizontal axis. All pairs count, even if both orders lost early. A curve near zero at a high target can mean almost every order failed, rather than that order stopped mattering.</p>
+<p>For each target, count a swap only when one order reached it and the other fell short. Divide by all swaps of that kind, including pairs that both lost early. At a high target, a low curve may mean nearly every order failed.</p>
 <figure class="plot83"><div id="thresholdChart"></div>
-<figcaption>Both panels share the same percentage scale. Move the target below to compare the two kinds of swap.</figcaption>
+<figcaption>A higher curve means more swaps changed whether the target was reached. Solid line changes the lead. Dashed line reverses the reserves.</figcaption>
 <details><summary>Read the target percentages as a table</summary><div class="data83"><table><thead><tr><th scope="col">Wins needed</th><th scope="col">Change lead</th><th scope="col">Swap reserves</th></tr></thead><tbody id="thresholdData83"></tbody></table></div></details></figure>
 <label for="milestone83">Target · <b id="k83"></b> consecutive wins</label>
 <input id="milestone83" type="range" min="1" max="70" value="7">
@@ -103,7 +102,7 @@
 <p id="cohorts"></p>
 <p class="context">Each group faced a different trainer sequence. Each line shows the cumulative percentage of swaps that changed streak length, starting with the first group. The order of groups was fixed before the battles. These are running averages, not the result for each new group: a flat line can hide recent changes. The group count above checks whether the direction held separately in each group.</p>
 <figure class="plot83"><div id="history83"></div>
-<figcaption>Both panels share the same percentage scale. Each point includes all trainer groups up to that point.</figcaption>
+<figcaption>Solid line changes the lead. Dashed line reverses the reserves. Each point includes all trainer groups up to that point.</figcaption>
 <details><summary>Read the running percentages as a table</summary><div class="data83"><table><thead><tr><th scope="col">Groups included</th><th scope="col">Change lead</th><th scope="col">Swap reserves</th></tr></thead><tbody id="historyData83"></tbody></table></div></details></figure><p id="fixedGap"></p>
 </details>
 <details>
@@ -161,30 +160,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  for(const [name,value] of [['Random order',policy.baseline_mean],['Pick by species',policy.selected_mean],['Hindsight: best lead',policy.hindsight_mean]])row('forecasts',[name,value.toFixed(3)]);
  text('gain83','Compared with random order, the species rule '+(p.mean<0?'lost ':'gained ')+Math.abs(p.mean).toFixed(3)+' wins per attempt on average. The 95% interval for rule minus random was '+p.interval.map(v=>v.toFixed(3)).join(' to ')+' wins. We calculated the difference before rounding. This is a small average gain, not a promise of an extra win on each attempt.');
  text('comparison83','The rule did better on average in '+policy.improved_blocks+' of '+policy.test_blocks+' trainer groups. Across '+fmt(policy.rule_trio_evaluations)+' comparisons ('+policy.rule_gains.length+' versions of the rule per trio), it beat the six-order average '+fmt(policy.counts.above)+' times, fell short '+fmt(policy.counts.below)+' times and tied '+fmt(policy.counts.equal)+' times. These counts reuse every test trio for each version of the rule.');
- text('hindsight83','Choosing after the fact beat random order by '+margin.toFixed(3)+' wins on average.'+(margin>0?' The rule’s advantage divided by that gap is '+pct(p.mean,margin)+'.':''));
+ text('hindsight83','Choosing after the fact beat random order by '+margin.toFixed(2)+' wins on average. This gives a scale for the differences available on the recorded attempts.');
  text('fit83','We divided '+policy.training_blocks+' groups of teams among '+policy.rule_gains.length+' separate copies of the rule. Each copy learned from different teams. All faced the same test groups. This fixed comparison stays separate from any live updates above and from the later fastest-first comparison at the top of the page.');
  text('limits83','Across the five rules, the gains ranged from '+Math.min(...policy.rule_gains).toFixed(3)+' to '+Math.max(...policy.rule_gains).toFixed(3)+' wins. The chance of clearing seven battles changed by '+(100*policy.seven_gain).toFixed(2)+' percentage points. The interval resamples rules and whole groups of trainers, keeping the paired scores together. There are only '+policy.test_blocks+' test groups. This measures a rule for choosing leads with the same battle program and fixed builds.');
  const f=sensitivity.summary;
  text('fixedGap','In the first '+sensitivity.blocks.length+' groups ('+fmt(f.trios)+' trios), the lead change rate minus the reserve change rate was '+f.gap.toFixed(2)+' percentage points. The 95% interval was '+f.interval.map(x=>x.toFixed(2)).join(' to ')+'. We resampled whole groups 10,000 times because trios in one group share opponents. This interval uses the original fixed sample. Live updates to the curve do not update it.');
  function plot(id,a,b,label,cursor){
-  const w=Math.max(260,Math.round(el(id).getBoundingClientRect().width)||500),h=372,left=42,right=w-12;
+  const w=Math.max(260,Math.round(el(id).getBoundingClientRect().width)||500),h=252,left=42,right=w-12;
   const high=Math.max(10,Math.ceil(10*Math.max(...a,...b))*10);
   const x=i=>left+(right-left)*i/Math.max(1,a.length-1);
   const description=cursor?'Share of order pairs where only one streak reached the target.':'Cumulative share of order pairs with different streak lengths as trainer groups accumulate.';
-  let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="'+id+'Title '+id+'Desc"><title id="'+id+'Title">'+description+'</title><desc id="'+id+'Desc">Change lead is the upper panel; swap reserves is the lower panel. Both use a zero to '+high+' percent scale. Exact percentages are in the table below.</desc><g font-size="13" fill="currentColor">';
+  let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-labelledby="'+id+'Title '+id+'Desc"><title id="'+id+'Title">'+description+'</title><desc id="'+id+'Desc">The solid line changes the lead; the dashed line swaps the reserves. Both use a zero to '+high+' percent scale. Exact percentages are in the table below.</desc><g font-size="13" fill="currentColor">';
   for(const [panel,values] of [a,b].entries()){
-   const top=38+panel*172,bottom=top+106,y=v=>bottom-(bottom-top)*v*100/high;
+   const top=66,bottom=204,y=v=>bottom-(bottom-top)*v*100/high;
    const index=cursor?cursor-1:values.length-1,value=values[index]>0 && values[index]<0.0001? '&lt;0.01%':(100*values[index]).toFixed(2)+'%';
-   svg+='<text x="'+left+'" y="'+(top-17)+'" font-weight="650">'+(panel?'Swap reserves':'Change lead')+'</text>';
-   svg+='<text text-anchor="end" x="'+right+'" y="'+(top-17)+'">'+value+(cursor?' at '+cursor:' latest')+'</text>';
-   for(const tick of [0,high/2,high]){const v=y(tick/100);svg+='<path class="grid83" d="M'+left+' '+v+' H'+right+'"/><text x="'+(left-7)+'" text-anchor="end" y="'+(v+4)+'">'+tick+'%</text>'}
+   svg+='<text x="'+left+'" y="'+(18+panel*23)+'" font-weight="650">'+(panel?'– – Swap reserves':'━ Change lead')+'</text>';
+   svg+='<text text-anchor="end" x="'+right+'" y="'+(18+panel*23)+'">'+value+(cursor?' at '+cursor:' latest')+'</text>';
+   for(const tick of (panel?[]:[0,high/2,high])){const v=y(tick/100);svg+='<path class="grid83" d="M'+left+' '+v+' H'+right+'"/><text x="'+(left-7)+'" text-anchor="end" y="'+(v+4)+'">'+tick+'%</text>'}
    const ticks=cursor?(w<420?[1,14,28,49,70]:[1,7,14,21,28,35,49,70]):[1,Math.ceil(a.length/2),a.length];
-   for(const k of [...new Set(ticks)])svg+='<text text-anchor="middle" x="'+x(k-1)+'" y="'+(bottom+20)+'">'+k+'</text>';
+   for(const k of (panel?[]:[...new Set(ticks)]))svg+='<text text-anchor="middle" x="'+x(k-1)+'" y="'+(bottom+20)+'">'+k+'</text>';
    svg+='<path class="series83" '+(panel?'stroke-dasharray="6 4"':'')+' d="'+values.map((v,j)=>(j?'L':'M')+x(j)+' '+y(v)).join(' ')+'"/>';
    if(cursor)svg+='<path class="cursor83" d="M'+x(index)+' '+top+' V'+bottom+'"/>';
    svg+='<circle class="point83" cx="'+x(index)+'" cy="'+y(values[index])+'" r="4"/>';
   }
-  el(id).innerHTML=svg+'<text text-anchor="middle" x="'+((right+left)/2)+'" y="367">'+label+'</text></g></svg>';
+  el(id).innerHTML=svg+'<text text-anchor="middle" x="'+((right+left)/2)+'" y="249">'+label+'</text></g></svg>';
  }
  const plotData=(id,a,b)=>{el(id).replaceChildren();a.forEach((v,i)=>row(id,[i+1,(100*v).toFixed(2)+'%',(100*b[i]).toFixed(2)+'%']))};
  let current,redraw;

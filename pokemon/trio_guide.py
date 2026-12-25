@@ -104,6 +104,7 @@ def field():
                 total=totals[pos],
                 mean=f"{totals[pos] / n:.2f}",
                 silver=count,
+                silver_by_start="".join("1" if score >= 35 else "0" for score in scores),
                 rounds=checkpoints,
                 **silver_profile(t, catalog, scores),
                 members=t,

@@ -34,7 +34,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p class="eyebrow">EMERALD · BATTLE TOWER SINGLES · LEVEL 50</p>
 <h1>Which team would you build on?</h1>
 <p id="decision"></p>
-<p>The computer is choosing a team whose species and build details it will copy into a new candidate, combine with a second team, then edit. This is a search in software, not Day Care breeding.<br><br>Each row below is a three-Pokémon team, named for its lead. Each numbered column is one attempt against a sequence of trainers. Eight wins then a loss scores eight. All three teams faced the same four sequences.</p>
+<p>The computer chooses two teams to copy from. We call them parents. It combines parts of their lineups and makes one change, such as replacing a move. The table shows how it chose one of those teams.<br><br>Each row below is a three-Pokémon team, named for its lead. Each numbered column is one attempt against a sequence of trainers. Eight wins then a loss scores eight. All three teams faced the same four sequences.</p>
 <table><caption>Wins in a row on each attempt</caption><thead><tr><th>First out</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Avg.</th></tr></thead><tbody id="opening"></tbody></table>
 <p id="contrast"></p>
 <details><summary>What if a different attempt counted first?</summary>
@@ -48,7 +48,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p>We tried two ways to choose the teams to copy. <b>Best average</b> counts all four practice streaks equally. <b>One set at a time</b> starts with a random set, drops teams too far behind the best score and checks another set only if several teams remain.</p>
 <p>We started both rules with the same 12 teams, then gave each rule 30 new candidates to make over three updates. Only the rule for picking parents changed. The same computer player made every battle decision. Both methods kept survivors and chose finalists by average score. We repeated this with 28 different starting groups.</p>
 <p>Each rule picked one final trio per group. We gave every finalist the same 24 new sets of trainers. Here’s how long their streaks lasted on average.</p>
-<div class="results" id="results"></div><p id="effect"></p><p>This gives no reason to replace best-average selection at this budget. It also leaves room for a useful benefit from checking one set at a time. Choosing different parents is not enough: the descendants must win more against new trainers.</p>
+<div class="results" id="results"></div><p id="effect"></p><p id="adoption"></p>
 <figure><b id="split"></b>
 <div class="high" id="upperGap"></div>
 <div id="gaps"></div>
@@ -57,8 +57,8 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p id="tip" aria-live="polite"></p><a href="#teams">Compare these trios on all 24 sets ↓</a></figure>
 <details class="math"><summary>How did 12 teams become one finalist?</summary>
 <p>We tested the 12 teams on four sets of trainers. We kept the two with the best averages and filled the ten empty places with new trios. To make each trio, we drew three teams at random and used the rule to pick one. We repeated the draw without the first pick to find a second team.</p>
-<p>We call those two teams “parents.” Our program combined parts of their lineups and made a random change, such as replacing a move. This happens in software. Pokémon breeding at the Day Care plays no part here.</p>
-<p>We did this three times, testing all 12 teams on four fresh sets each time. That makes 12 + 3 × 10 = 42 different lineups or variations under each rule. We took the best team by average from each of the four rounds, tested those teams on six new sets and chose the best average as the finalist.</p>
+
+<p>We did this three times, testing all 12 teams on four fresh sets each time. That makes 12 + 3 × 10 = 42 candidate builds under each rule. The same species can appear in several builds. We took the best team by average from each of the four rounds, tested those teams on six new sets and chose the best average as the finalist.</p>
 </details>
 <details><summary>How precise is the difference between the rules?</summary>
 <p>Each rule produced 28 finalists. For every starting group and every final set of trainers, we subtracted the streak under “best average” from the streak under “one set at a time.” That gives 28 × 24 = 672 differences. A positive number favors one set at a time.</p>
@@ -78,7 +78,7 @@ caption{text-align:left;font-weight:650;margin-top:1em}
 <p>We estimated noise after seeing these results. The projections assume independent new groups and sets, a normal approximation and one two-sided test at 5%. They cannot tell us the probability that a method works. The original rule also required the measured gain to exceed one. At a true gain of exactly one, only half the estimates clear that threshold under this model.</p>
 </details></section>
 <section id="contest"><h2>Try choosing a team to copy</h2>
-<p>Choose a recorded contest, predict the parent from the average column, then change the order of the four sets. The steps show which teams survive each cutoff. Bold scores mark the recorded pick. Changing the menu replays this decision only. It does not generate new descendants or new battles. Examples where the rules disagree appear first, so this menu is not a random sample of decisions.</p>
+<p>Choose a recorded contest, predict which team gets picked from the average column, then change the order of the four sets. The steps show which teams survive each cutoff. Bold scores mark the recorded pick. Changing the menu replays this decision only. It does not generate new descendants or new battles. Examples where the rules disagree appear first, so this menu is not a random sample of decisions.</p>
 <label for="example">Pick a recorded decision</label><select id="example"></select>
 <p id="context"></p>
 <div id="choices"></div>
@@ -137,6 +137,7 @@ const summary=d.summary,primary=summary.primary;
 $('results').innerHTML=['mean','cases'].map((a,i)=>'<div>'+['Best average','One set at a time'][i]+'<b>'+num(summary.means[a])+'</b></div>').join('');
 const signedWins=x=>num(Math.abs(x))+(x<0?' fewer wins':x>0?' more wins':' wins difference');
 $('effect').textContent='Judging one set at a time produced '+signedWins(primary.mean)+' per attempt. The 95% interval runs from '+signed(primary.interval[0])+' to '+signed(primary.interval[1])+' wins. '+(primary.interval[0]>0?'The interval favors judging one set at a time.':primary.interval[1]<0?'The interval favors choosing the best average.':'The interval includes zero, so these results leave either rule ahead.');
+$('adoption').textContent=primary.advance?'The result met our planned rule for adopting this parent-selection method at this budget.':'The result did not meet our planned rule for changing methods. The interval above gives the gains and losses this test still allows.';
 $('uncertainty').textContent='The middle half of group differences averaged '+signed(primary.middle)+' wins. The test gave p = '+Number(primary.p).toPrecision(3)+'. '+(primary.advance?'The result met':'The result did not meet')+' the prespecified requirements for switching methods, a gain above one win, a positive lower interval bound and p below .05.';
 let examples=[];
 for(const group of d.rows){
@@ -193,7 +194,7 @@ child.team.forEach((m,j)=>{
  for(const key of ['ivs','evs'])for(const stat of Object.keys(m[key]))if(base[key][stat]!==m[key][stat])differences.push(m.species+' changed '+stat.toUpperCase()+' '+key.toUpperCase()+' from '+base[key][stat]+' to '+m[key][stat]);
 });
 const otherParent=child.parents.find(i=>i!==chosen);
-$('offspring').textContent='The second team it drew from was '+names(first.r.candidates[otherParent].team)+'. '+(differences.length?differences.join('. ')+'.':'The setup stayed the same.');
+$('offspring').textContent='The other team it drew from was '+names(first.r.candidates[otherParent].team)+'. '+(differences.length?differences.join('. ')+'.':'The setup stayed the same.');
 const again=first.r.rounds[first.g].scores[first.id];
 $('follow').textContent=again?.length?'The new streaks were '+again.join(', ')+' wins, averaging '+num(mean(again))+'. These attempts used new trainers. Comparing them with the parent’s earlier scores would mix the team change with the opponent change.':'No subsequent scores were recorded for this trio.';
 $('example').replaceChildren(...examples.map((e,i)=>new Option('Group '+(e.r.seed+1)+' · choice '+(2*(e.id-12)+e.k+1)+(e.average!==e.calculated.winner?' · rules differ':''),i)));

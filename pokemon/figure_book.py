@@ -47,18 +47,23 @@ def collect(out=None, rounds=None, winners=None, choices=None):
         "T1": "Extra rules affect which teams combine and retire. Stat maximums use 209 specimens with eight training plans apiece.",
         "T2": "The basic method combines and edits winners. Stat maximums use the same 209 specimens and eight training plans as T1.",
         "S1": "In each of the last 100 rounds the two winners faced the same opponents. Basic selection combines and edits teams. Extra rules change pairing and retirement.",
+        "S2": "First three runs. The shuffle matters only when a tie spans the last place that advances.",
         "S4": "The first 1,400 rounds of both methods covered 11,043,200 practice battles. A timeout counted as a loss for selection.",
-        "S6": "Numbers after items give Special Defense. Band means Choice Band and Sitrus means Sitrus Berry. Returning teams count each time.",
+        "S6": "SpD is Special Defense. Band means Choice Band and Sitrus means Sitrus Berry. Returning teams count each time.",
         "S3": "One winning trio per method in the final practice round.",
-        "S5": "All winning entries from both methods. Order matters.",
+        "S5": "Each method contributes one winner per round. Following the most common next pick can miss a more frequent complete trio.",
+        "S9": "The table shows one pair from run 1, round 2. Only one slot changes. Each version uses the same battle program against the same 15 opponents. These are individual wins, not streaks.",
         "S8": "A line filling a cell means all runs had that species count. Order, items and training can still vary.",
         "S7": "Count each species once per winning trio, in any position.",
+        "N1": "Tried means entered at least once. Each bar divides the first count by the second.",
+        "N2": "Extra rules, runs 1–3. Each group of 15 opponents can contribute several comparisons.",
         "E3": "Two methods tested 64 teams each per round. The catalog fixes each species’ ability, nature and inherited stats.",
-        "E4": "Items, moves and training count team members. Programs count teams. Inherited traits count retained teams under the extra rules.",
-        "H1": "Each run kept the first perfect score in 14 practice battles. We evaluated that winner on 56 new battles. Five runs per method.",
-        "H2": "Five runs at each level. Each pairing played the same 56 test battles within a level. The power rule favors immediate damage.",
+        "E4": "The rule picks a replacement Pokémon. The edit chance controls how often the program tries another change after combining teams. Frequency alone cannot tell us which settings win.",
+        "P1": "A fixed schedule assigns all jobs up front. In a queue each free worker takes another batch.",
+        "H1": "The first team to win all 14 practice battles won the selection tie. The random method drew each team independently.",
+        "H2": "Five runs per level with 56 matched battles each. The power rule adjusts move power for accuracy, type matchup and same-type bonus.",
         "H4": "For each roster, two registered trios each faced the same 48 opponents.",
-        "H5": "Each move choice counts once. For team predictions, all orders of one species trio stayed in the same group.",
+        "H5": "All orders of a species trio stayed together when splitting the teams between training and testing.",
     }
     sheets = [dict(registry[k], sample=samples.get(k, keys[k]["sample"])) for k in keys]
     data = winner_identity.load()
@@ -66,7 +71,7 @@ def collect(out=None, rounds=None, winners=None, choices=None):
         raise ValueError("The recorded winners differ from the study snapshot")
     notes = {
         "D1": "Count winners within each of 20 runs per method. Each row adds a distinction. EVs are training points. The brackets show the lowest and highest counts.",
-        "D2": "The last 100 rounds give 99 adjacent pairs per run. These are differences between winners, not necessarily edits made to a parent.",
+        "D2": "The last 100 rounds give 99 adjacent pairs per run. Successive winners can come from different teams, so a difference need not be a deliberate edit.",
         "D3": "20 final winners per method, one per run. Each row requires all preceding features to match too.",
         "D4": "Separate level 50 pilot. Each program faced the same 56 test battles on each trio. An unchanged program gets a zero by design.",
     }

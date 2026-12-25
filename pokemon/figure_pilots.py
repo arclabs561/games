@@ -72,7 +72,7 @@ def _tower(data):
     pairs, changes = [], []
     games = len(data["panels"]["test"])
     for level, section in data["levels"].items():
-        for roster, label in (("founder", "Starter"), ("selected", "Selected")):
+        for roster, label in (("founder", "Starting trio"), ("selected", "Selected trio")):
             searches = section["searches"]
             base = [r["test"][roster + "_base"] for r in searches]
             chosen = [r["test"][roster + "_chosen"] for r in searches]
@@ -96,7 +96,7 @@ def _tower(data):
                 pairs,
                 50,
                 80,
-                key="Open circle = power rule · filled = selected",
+                key="Open circle = power rule · filled = chosen program",
             ),
             Panel(
                 "Combined roster and program change",
@@ -108,8 +108,7 @@ def _tower(data):
                 reference=0,
             ),
         ],
-        "Hold each trio fixed to isolate the program swap. "
-        "The intervals cover the combined change in percentage points.",
+        "Within a row, only the player changes. Below, compare the selected trio and its player with the starting trio under the power rule. Those intervals combine the effects of changing the team and the player.",
     )
 
 
@@ -169,31 +168,16 @@ def _dome(data):
     return comparison, disagreement
 
 
-def _audit(data, scout):
-    matchup, example = max(data["examples"].items(), key=lambda item: item[1]["count"])
-    damage = []
-    for key, label in (("selected", "Chosen"), ("better", "Alternative")):
-        move = example[key]
-        damage.append(
-            Row(
-                f"{label} · {move['name']}",
-                (move["min"] + move["max"]) / 2,
-                f"{move['min']}–{move['max']} HP",
-                interval=(move["min"], move["max"]),
-            )
-        )
+def _audit(scout):
     errors = scout["errors"]
     values = [
-        ("Constant", errors["mean"]["mae"]),
-        ("Extra Trees", mean(v["mae"] for k, v in errors.items() if k.startswith("trees-"))),
-        ("Ridge", errors["ridge"]["mae"]),
+        ("Predict the average", errors["mean"]["mae"]),
+        ("Tree models", mean(v["mae"] for k, v in errors.items() if k.startswith("trees-"))),
+        ("Linear model", errors["ridge"]["mae"]),
     ]
     return Figure(
-        "Could the move hit harder? How close were the forecasts?",
+        "Which forecast came closest to the team’s score?",
         [
-            Panel(
-                matchup, damage, hi=100, unit=" HP", key="Possible damage without a critical hit"
-            ),
             Panel(
                 "Team forecast error · lower is better",
                 [Row(label, value, f"{value:.2f} wins") for label, value in values],
@@ -202,8 +186,8 @@ def _audit(data, scout):
                 key="Mean absolute error in wins out of 24",
             ),
         ],
-        f"The model predicted more damage in {data['dominated']}/{data['opening']} checks. "
-        "More damage need not win the battle, and lower prediction error need not select the best trio.",
+        f"Predictions cover {scout['rows']} recorded teams in {scout['groups']} species groups. "
+        "Tree errors are averaged across seeds. The smallest average miss need not identify the winning team.",
     )
 
 
@@ -217,7 +201,7 @@ def figures(out, rounds, winners, choices):
             wide=1024,
         ),
         "H2": _tower(_load("tower")),
-        "H5": _audit(_load("dome-audit"), _load("dome-scout")),
+        "H5": _audit(_load("dome-scout")),
         "H6": _width(
             _load("duel"),
             "Do larger rounds help in one-on-one battles?",

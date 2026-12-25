@@ -13,7 +13,7 @@ These are descriptions of the reference images and the decisions they informed. 
 | Blue party menu, six entries with HP strips | Name, number and gauge on one line of sight. A visible empty track even at zero. | [Dragonite replay](field_graphics.typ). Both bars start at the left and use the same maximum. Label the estimate separately from the actual result. |
 | Glass Battle Tower against deep blue sky | Dark blue structure, pale light, warm focal accent | Navy running heads with a yellow rank tab. Keep sky imagery out of the text column. |
 | Printed Japanese game covers and graphic tributes | One recognizable subject, bold silhouettes and a limited set of inks | Make the Pokémon or the comparison the focal point. Leave the paper quiet around it. Preserve clean plotting surfaces. |
-| Six-spoke individual stats | Recognizable hexagon with direct labels and values | [Shared radar](trio_radar.typ) in the paper and web inspector. HP at noon. Clockwise from there, Attack, Defense, Speed, Special Defense, Special Attack. |
+| Six-spoke individual stats | Recognizable hexagon with direct labels and values | [Team inspector](trio_radar.typ) and [training comparison](radar_view.html). HP at noon. Clockwise from there, Attack, Defense, Speed, Special Defense, Special Attack. When the question concerns only two stats, show the pair on aligned tracks. |
 | Games series, print and phone | New Computer Modern, one readable measure, mathematical notation and small numbered captions | [Paper](pokemon.typ) and [figure book](figure_book.typ). Keep calculations, proofs and caveats in the reading order. |
 
 The guide uses navy `#123845`, emerald `#006757`, mint `#acf0ce`, yellow `#ffcf53` and warm paper `#fffdf3`. Reserve rust `#aa3c35` for contrasts. Use a different shape, line pattern or direct label as well as color. Keep image interpolation off for sprites. A dark screen changes the surrounding sheet, while the sprite and radar fields retain their light backgrounds. The web paper uses the serif stack in [reader.css](reader.css) with system controls. Do not typeset paragraphs in a pixel font.
@@ -38,9 +38,11 @@ The page numbers below count PDF pages from the cover. The Prima scan has 242 pa
 
 ## How to vary the pace
 
+Explain what the computer copies before using family terms. In [the replacement test](review_gallery.html#S9) it takes one whole Pokémon from a second trio. In [the two-team trial](mating.html) it can take moves and training separately, then make an edit. In [the player trial](evolution.html) it copies settings from battle programs. Show a recorded example beside the aggregate. Keep the comparison team distinct from the teams that supplied the parts.
+
 Open with a decision the reader can try. An early diagram should expose the simplest counterexample. When a threshold matters, draw the crossing and mark the tie. When an estimate failed, show the forecast beside the recorded outcome. Keep a proof uninterrupted when the algebra is already the shortest explanation. Read a contact sheet of the whole chapter and look for long sequences of nearly identical pages. Change the explanation before adding ornament.
 
-The recurring visual checks are Water/Ground on page one, the gold tie in the Ground sensitivity figure, the top three Tower entries, the paired Metagross and Latios wheels, Dragonite’s empty HP gauge and the three-team loop. Navigate by topic because page breaks change. Keep the paper title and section links functional in the bound book. Use the actual ranking data when placing sprites into the web edition. A table remains usable without the game artwork in the standalone paper.
+Check Water/Ground on page one and the gold tie in the Ground sensitivity figure. In the Tower section compare the three leaders, survival counts, Metagross’s Attack and Latios’s Special Attack. Check Dragonite’s empty HP gauge and the three-team loop. Navigate by topic because page breaks change. Keep the paper title and section links functional in the bound book. Use the actual ranking data when placing sprites into the web edition. A table remains usable without the game artwork in the standalone paper.
 
 ## A single trio on a phone page
 
@@ -55,6 +57,10 @@ Keep one 352 × 700 pt phone page per trio. Use approximately 12 pt body text, e
 ## What must stay comparable
 
 On the interactive plot, keep all finalists on the same axes when the list changes. Highlight the listed entries and show the inspected trio with a separate outline. A selector must reach overlapping dots. Show both ranks, the exact Silver count and the common number of attempts. Both outcomes come from the same streaks.
+
+Compare the selected dot with the nearest mean streak in the full field. Use the unrounded totals, breaking ties by the original ranking order. A nearby mean does not imply similar streak lengths on any particular list. Count who won Silver on each shared list before explaining the gap. Keep survivor percentages conditional on entering a stage separate from the original-start counts.
+
+In the practice gallery put the counts for the most frequent sequence of species beside rates per entry. Keep a common denominator down the sequence. A popular lead has more chances to finish first. The rate plot still mixes different teammates and players.
 
 Practice tables put the entrant in the row. For shared opponents, each column changes the opposing program. A round robin changes the opponent team as well. Keep this distinction visible and show the actual opponent for the first replay. Keep generated practice scores out of the guide ranking.
 

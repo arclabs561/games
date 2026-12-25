@@ -245,10 +245,10 @@ def mating_plot(rows):
         ("random", "Random control"),
     ]
     n = len(rows["predict"]["by_seed"])
-    page = Screen("MATE CHOICE", f"{n} complete seeds    /    15 shared opponents per pair", 710)
-    page.text(30, 96, "Did the preferred child win more often than its random sibling?", 16, CREAM)
+    page = Screen("FILL ONE SLOT", f"{n} complete seeds    /    15 shared opponents per pair", 710)
+    page.text(30, 96, "Did the rule pick a better replacement than a random draw?", 16, CREAM)
     page.panel(20, 128, 1160, 452)
-    page.text(48, 164, "MATING RULE", 11)
+    page.text(48, 164, "CHOICE RULE", 11)
     page.text(525, 164, "WIN RATE DIFFERENCE  /  PERCENTAGE POINTS", 11, INK, "center")
     page.text(936, 164, "PAIRS", 11, INK, "right")
     page.text(1035, 164, "POOLED", 11, INK, "right")
@@ -274,8 +274,8 @@ def mating_plot(rows):
         page.text(936, y, f"{row['pairs']:,}", 11, INK, "right")
         page.text(1035, y, f"{row['points']:+.2f}", 11, GREEN, "right")
         page.text(1146, y, f"{sum(x > 0 for x in values)}/{n}", 11, INK, "right")
-    page.text(245, 544, "Random sibling better", 11, VIOLET)
-    page.text(839, 544, "Preferred child better", 11, GREEN, "right")
+    page.text(245, 544, "Random pick better", 11, VIOLET)
+    page.text(839, 544, "Rule picked better", 11, GREEN, "right")
     page.text(
         30,
         610,
@@ -286,7 +286,7 @@ def mating_plot(rows):
     page.text(
         30,
         645,
-        "Same parent, slot and player. Each sibling faces the same 15 opponents. Shared ancestry limits inference.",
+        "Two trios differ in one slot. Keep the player and 15 opponents fixed. Some trios share earlier teams.",
         11,
         CREAM,
     )

@@ -23,7 +23,7 @@ SECTIONS = (
     (
         "Choose a team",
         (
-            ("trios", "Fifty Tower trios, with sprites and stat charts"),
+            ("trios", "Compare Tower finalists by streak or Silver wins"),
             ("plots", "Should the fastest Pokémon go first? Compare all six orders"),
             ("guide", "Find a team by species and explore player questions"),
             ("finalists", "How far apart were the finalists after changing one move or item?"),

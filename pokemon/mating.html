@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Does mating improve Tower teams?</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is it better to copy one team or combine two?</title>
 <style>
 
 
@@ -28,14 +28,16 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 #family:focus{outline:none}
 @media(min-width:700px){#ranking,.intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro{gap:28px}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<header><nav><a href="finalists.html">← Trios</a><a href="#repeat">Retest</a><a href="#spread">Traits</a><a href="#space">Coverage</a><a href="#adapt">Edits</a><a href="#teams">Teams</a><a href="#family">Parents</a><a href="selection.html">Which teams should we copy? →</a></nav></header>
+<header><nav><a href="finalists.html">← Trios</a><a href="#repeat">Retest</a><a href="#spread">Traits</a><a href="#space">Coverage</a><a href="#adapt">Edits</a><a href="#teams">Teams</a><a href="#family">Source teams</a><a href="selection.html">Which teams should we copy? →</a></nav></header>
 <main>
 <p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
 <h1>Is it better to copy one team or combine two?</h1>
 <div class="intro"><div>
-<p id="lead-answer"></p><p>Here, “combine” means copying species or build details from two selected teams before making one random edit. “Change one” copies from one selected team before that edit. Both methods start with the same 64 builds and try 300 new candidates over five updates. This is software search, not Day Care breeding.</p><div id="lead-teams"></div><p><a href="#teams">Inspect these teams and the other results ↓</a></p>
-<details><summary>What does combining teams mean?</summary><p>The computer copies parts of two successful teams into a new team, then makes a random change. The comparison copies and changes just one successful team. Both start from the same 64 teams and use the same battle program. We repeated this process 28 times with new starting teams. This is a software procedure, with no Day Care breeding.</p></details>
-<h2>Average wins before losing</h2><p>Each method chose 28 teams. Every chosen team then made 24 Tower attempts against the same sequences of trainers. An attempt ends at the first loss, draw or timeout. Eight wins followed by a loss scores eight.</p>
+<p>A <b>parent</b> is a team the computer copies from. To make a new team, we either copy one trio or combine parts of two. In either case we then make one random change, such as replacing a move. This happens between simulated battles.</p>
+<p id="lead-answer"></p>
+<div id="lead-teams"></div>
+
+<h2>Average wins before losing</h2><p>In each of 28 runs, the two methods started with the same 64 trios and each tried 300 new teams over five rounds. Each method picked one finalist per run. All 56 finalists played the same 24 new sequences of trainers. Eight wins followed by a loss scores eight. A draw or timeout also ends the attempt.</p>
 <div class="chart" id="result"></div>
 <div class="scale"><span>0 wins</span><span id="max"></span></div>
 <p id="gap"></p>
@@ -53,33 +55,31 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p>Each generation gets two new lists per run shared across methods. A returning winner must play again. The winners of six generations, after removing repeat winners, face six fresh lists. The highest mean wins. Earlier candidate numbers break ties. The final 24 lists are common to every run and method.</p>
 <table><thead><tr><th>Stage</th><th>Requested</th><th>Played</th><th>Battles</th></tr></thead><tbody id="work"></tbody></table>
 <p>Requested counts one setup on one trainer list, including repeat requests. Played counts attempts actually simulated after identical requests were shared. Battles counts the individual fights inside those attempts, including the terminating failure. Equal candidate budgets therefore do not mean equal battle costs. Within a run and stage we reuse identical ordered battle inputs and player settings, including move order. This is stricter than counting distinct builds, where we ignore move order. There were 30 turn caps in the trial. None occurred on the 24 final lists.</p>
-</details><details><summary>How do the teams earn a score?</summary>
-<p>Each attempt starts with a full party. A win heals everyone. The first loss, draw or timeout ends the attempt. Beat eight opponents and lose to the ninth, and the score is eight. We stop at 70 wins.</p>
-<p>Every finalist faced the same 24 lists of trainers. To estimate uncertainty, we resampled the 28 paired runs and the 24 shared lists separately 10,000 times. The interval concerns the average advantage of mating. Individual ranks are noisier.</p></details>
+</details>
 </div><div>
 <h2>Did the teams become alike?</h2>
 <p>After each round of improvements, count how many different sets of three species remain among the 64 teams. Average that count over the 28 repetitions. A higher number means more species combinations survived. Different moves or a different lead alone do not increase this count.</p>
-<table><thead><tr><th>Generation</th><th>Mating</th><th>One parent</th></tr></thead><tbody id="progress"></tbody></table>
+<table><thead><tr><th>Round</th><th>Combine two</th><th>Copy one</th></tr></thead><tbody id="progress"></tbody></table>
 <p id="exploration"></p><p>Combining parents preserved more species combinations while finding stronger finalists. These outcomes occurred together. This table cannot show that diversity caused the gain. It helps check whether the search quickly collapsed to variations of the same trio.</p>
 <details class="math"><summary>Population diversity and selection probabilities</summary>
 <p>For run r at generation g, replace every team by its sorted species names, then count different triples. Call this U(r,g). The table averages U over 28 populations. Pooling the entire history first answers a different question because the same trio can occur in several runs and generations.</p>
 <p class="equation">Mean variety(g) = Σ<sub>r</sub> U(r,g) / 28<br>1 ≤ U(r,g) ≤ 64</p>
 <p>Each birth starts by drawing three different candidates uniformly. Rank the population from best (1) to worst (64) by mean streak and break ties by earlier ID. For rank k to win the first contest it must be drawn alongside two worse ranks.</p>
 <p class="equation">Pr(first parent = rank k) = C(64 − k, 2) / C(64, 3)</p>
-<p>The best wins with probability 3/64, about 4.69%. The bottom two cannot win. For the second parent remove the first and recompute ranks among 63 candidates. These probabilities apply before feasibility rejections and redraws. The four automatic survivors bypass the contest.</p>
+<p>The best wins with probability 3/64, about 4.69%. The bottom two cannot win. To pick another team to copy, leave out the first winner and rank the 63 remaining teams. These probabilities apply before feasibility rejections and redraws. The four automatic survivors bypass the contest.</p>
 <p>Separate runs never exchange parents. This resembles isolated populations with zero migration. Diversity is an observed outcome here. We did not reward novelty or use an archive to select mates.</p></details>
 <details class="math"><summary>How do parents pass on their traits?</summary>
 <p>Draw three teams and select the highest average on two new opponent lists. Repeat without the first winner to choose a second. When both parents have the same species, the child can inherit its specimen, moves, training and item separately. Different species travel as whole Pokémon. One edit follows.</p>
 <p>We change a species, the lead, one move, an item, training or an entire specimen. We reject invalid teams and repeated setups. At each update four winners stay and 60 new children replace the other teams. We rescore all 64 together. Six generations produce 364 distinct team setups per run and method.</p>
-<p>Align the second parent to the first by shared species, then fill remaining slots in their original order. This prevents a cyclic lead swap from duplicating a species. For a shared species, flip four independent fair coins, one each for the linked specimen, moves, item and training. For different species, one coin chooses the entire member.</p>
+<p>Line up matching species from the two teams, then fill the remaining slots in their original order. This prevents a cyclic lead swap from duplicating a species. For a shared species, flip four independent fair coins, one each for the linked specimen, moves, item and training. For different species, one coin chooses the entire member.</p>
 <p class="equation">P76 proposal weights out of 72<br>Species 24 · lead 6 · move 21<br>Item 7 · training 7 · specimen 7</p>
-<p>Species replacement keeps the outgoing item. A move edit fills a gap first and otherwise replaces a random slot. The linked specimen includes IVs, nature, gender and ability. We recompute friendship from the moves. The control supplies the first parent twice. Both methods reject invalid teams, repeats and masks lacking both donor labels outside the edit slot. Thus the weights describe proposals, and accepted frequencies can differ.</p>
+<p>Species replacement keeps the outgoing item. A move edit fills a gap first and otherwise replaces a random slot. The linked specimen includes IVs, nature, gender and ability. We recompute friendship from the moves. To copy one team, we use it for both sets of choices. Both methods reject invalid teams, repeats and masks lacking both donor labels outside the edit slot. Thus the weights describe proposals, and accepted frequencies can differ.</p>
 <p id="effective"></p><p id="credit"></p>
-<p>One-parent children follow the same code with the first parent in both positions. The accepted edits can differ because each method rejects illegal or duplicate children.</p></details>
+</details>
 </div></div>
 <section id="repeat">
 <p class="eyebrow">P78 · SAME 56 FINALISTS · 200 NEW LISTS</p>
-<h2>Did the mating advantage hold up?</h2>
+<h2>Did combining two teams still help on new trainer lists?</h2>
 <p>We reused the 28 finalist pairs from the mating trial, one two-parent team and one single-parent team per run. Every move, item, stat, lead and player stayed fixed. Each finalist faced 200 new lists. This checks whether the advantage survives new opponents for these teams. It does not repeat the search. The headline interval below varies opponents only. The wider interval in the details also varies the sampled runs.</p>
 <p id="repeat-result" class="callout"></p>
 <p id="fresh-means"></p><p id="stability"></p>
@@ -87,7 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <select id="recheck"></select><div id="recheck-team"></div>
 <table><thead><tr><th>Test</th><th>Mean wins</th><th>Rank</th><th>35 wins</th><th>70 wins</th></tr></thead><tbody id="recheck-table"></tbody></table>
 <p id="recheck-ci"></p>
-<button id="inspect-team">See this build and its parents</button>
+<button id="inspect-team">See this setup and the teams it came from</button>
 <details class="math"><summary>Which observations count as independent?</summary>
 <p>For each list j, compute D(r,j) as the mating finalist’s streak minus the single-parent finalist’s streak from the same starting population r. Use the 28 pairs to make one number for that list.</p>
 <p class="equation">dⱼ = Σᵣ D(r,j) / 28<br>Δ = Σⱼ dⱼ / 200</p>
@@ -96,7 +96,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <label for="list-id">Recalculate one of the 200 list differences</label><select id="list-id"></select><p id="list-math"></p>
 <p>Under the null that list differences are independent and symmetric around zero, independently flip the sign of each dⱼ. For each of 100,000 draws compare the absolute signed mean to |Δ|. Adding one to the extreme count and the draw count prevents an estimate of zero. Each random procedure starts with NumPy seed 78. We required Δ above one win, a positive primary lower endpoint and a two-sided p below 0.05.</p>
 <p id="signs"></p>
-<table><thead><tr><th>Mating vs. one parent</th><th>Longer</th><th>Tied</th><th>Shorter</th></tr></thead><tbody id="pairs"></tbody></table>
+<table><thead><tr><th>Combine vs. copy</th><th>Longer</th><th>Tied</th><th>Shorter</th></tr></thead><tbody id="pairs"></tbody></table>
 <p>Run compares the two 200-list means. List compares the 28-pair averages. Attempt compares one pair on one list. The rows describe different groupings of the same scores. They are not three independent replications.</p>
 <table><thead><tr><th>List numbers</th><th>Mean gap in wins</th></tr></thead><tbody id="blocks"></tbody></table>
 <p>These five blocks split the lists in generation order. All start at trainer one. Later blocks do not represent higher Tower floors.</p></details>
@@ -110,10 +110,10 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <h2>Why did a species spread?</h2>
 <p>Track a species through the accepted teams. A popular teammate can spread because it travels with another strong Pokémon. A frequency increase alone cannot identify its effect on wins.</p>
 <div class="intro"><div><label for="species">Species</label><select id="species"></select></div>
-<div><label for="mechanism">Reproduction</label><select id="mechanism"><option value="mate">Combine two teams</option><option value="clone">Change one team</option></select></div></div>
+<div><label for="mechanism">Reproduction</label><select id="mechanism"><option value="mate">Combine two teams</option><option value="clone">Copy one team</option></select></div></div>
 <p id="spread-result" class="callout"></p>
-<p>Each row follows one generation update across 28 populations of 64 teams. Start and End count teams carrying this species. Parents credits selected parents and survivors. Mix measures what copying their parts changes. Edit measures the final random change. Add the three signed columns to Start to get End. Half units arise because each of two parents receives half credit. This is an accounting identity, not a test of whether the species helps win.</p>
-<table><thead><tr><th>Step</th><th>Start</th><th>Parents</th><th>Mix</th><th>Edit</th><th>End</th></tr></thead><tbody id="spread-rows"></tbody></table>
+<p>Each row follows one generation update across 28 populations of 64 teams. Start and End count teams carrying this species. Copy counts how much the total would change if each new team got half credit from each source team. Teams kept intact get full credit. Mix measures what copying their parts changes. Edit measures the final random change. Add the three signed columns to Start to get End. Half units arise because each of two parents receives half credit. This is an accounting identity, not a test of whether the species helps win.</p>
+<table><thead><tr><th>Step</th><th>Start</th><th>Copy</th><th>Mix</th><th>Edit</th><th>End</th></tr></thead><tbody id="spread-rows"></tbody></table>
 <details class="math"><summary>Derive the three changes from the family tree</summary>
 <p>For the selected species give a team indicator 1 if it contains the species, otherwise 0. A counts teams in the old populations. To compute P, count each automatic survivor once and each new child as the mean of its parents’ indicators. A single-parent child gets its sole parent’s value. M counts teams reconstructed after copying the recorded blocks but before mutation. B counts actual new teams, including survivors.</p>
 <p class="equation">B − A = (P − A) + (M − P) + (B − M)<br>Change in share = (B − A) / (28 × 64)</p>
@@ -180,13 +180,13 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p>For each finalist average its 24 capped streaks. Rank in descending order with ties in archive input order (run, then mating before single parent). Filtering the display keeps the overall rank. The choice among generation winners used separate data, but finding the largest of 56 final means can still exaggerate the top team’s expected score.</p>
 <p class="equation">Mean = Σ Lⱼ / 24<br>Silver rate = Σ 1{Lⱼ ≥ 35} / 24<br>Gold rate = Σ 1{Lⱼ ≥ 70} / 24</p>
 <p id="rank-example"></p><p>A team that wins 34 and loses to Anabel has reached the battle but has not won Silver. The average streak and the probability of a milestone can rank teams differently.</p></details>
-<label for="filter">Show</label><select id="filter"><option value="">All 56 finalists</option><option value="mate">Combine two teams</option><option value="clone">Change one team</option></select>
+<label for="filter">Show</label><select id="filter"><option value="">All 56 finalists</option><option value="mate">Combine two teams</option><option value="clone">Copy one team</option></select>
 <div id="ranking"></div></section>
 <section id="family" tabindex="-1"><h2 id="name"></h2><p id="performance"></p>
-<details><summary>All 24 attempts and the paired team</summary><p id="rival"></p>
-<table><thead><tr><th>List</th><th>This team</th><th>Paired team</th></tr></thead><tbody id="tests"></tbody></table></details>
+<details><summary>Compare with the other method’s finalist on all 24 attempts</summary><p id="rival"></p>
+<table><thead><tr><th>List</th><th>This team</th><th>Other finalist</th></tr></thead><tbody id="tests"></tbody></table></details>
 <details class="math"><summary>Verify this pair’s score difference</summary><p id="pair-proof"></p>
-<p>The comparison is always mating minus one parent, even when the selected row is the one-parent team. The two teams started from identical populations but later encountered different decisions. A paired difference describes a search outcome, not the effect of a particular move.</p></details>
+<p>Subtract the streak for copying one team from the streak for combining two. This order stays fixed whichever finalist you select. The difference includes every decision the two methods made after starting with the same teams.</p></details>
 <h2>Where did this team come from?</h2>
 <p id="path"></p><details class="math"><summary>Read this birth record</summary><p id="birth"></p><p>Build numbers restart in every method and run. B1–B64 are founders. Otherwise the birth generation is 2 + ⌊(B − 65) / 60⌋. An arrow goes from an immediate parent to a child. The same ancestor can be reached through several paths. Parent labels trace the copied block before the final edit. A shared value alone cannot identify its donor.</p></details><div id="history"></div>
 <div id="node"></div><button id="back">Return to finalist</button>
@@ -200,21 +200,33 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 const d=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,num=n=>n.toFixed(2),signed=n=>(n>0?'+':'')+num(n);
-const arm=a=>a==='mate'?'Combine two teams':'Change one team',name=t=>t.map(m=>m.species).join(' / ');
+const arm=a=>a==='mate'?'Combine two teams':'Copy one team',name=t=>t.map(m=>m.species).join(' / ');
 const icons=t=>'<div class="sprites">'+t.map(m=>'<span><img alt="" src="'+esc(d.images[m.species])+'">'+esc(m.species)+'</span>').join('')+'</div>';
 const f=d.finalists,s=d.summary,g=s.primary,kinds=['mate','clone'];
 document.querySelector('header').style.backgroundImage='url('+d.banner+')';
 const means=kinds.map(a=>mean(f.filter(r=>r.arm===a).map(r=>r.mean))),limit=5*Math.ceil(Math.max(...means)/5);
 const pairCount=new Set(f.map(r=>r.seed)).size;
-const conclusion=g.interval[0]>0?'The interval favors combining teams.':g.interval[1]<0?'The interval favors changing one team.':'The uncertainty interval includes no difference, so this test leaves the better method unresolved.';
-$('lead-answer').textContent='Combining two teams '+(g.mean>0?'averaged '+num(g.mean)+' more':g.mean<0?'averaged '+num(-g.mean)+' fewer':'averaged the same number of')+' consecutive wins per Tower attempt compared with changing one team. We started each method from the same group of teams, then tested its winner on the same '+f[0].test.length+' new trainer lists. The 95% interval for combining minus changing one was '+g.interval.map(signed).join(' to ')+' wins across '+pairCount+' pairs of winners. '+conclusion;
-const exampleTop=f.reduce((a,b)=>b.mean>a.mean?b:a),examplePair=f.filter(r=>r.seed===exampleTop.seed).sort((a,b)=>a.arm==='mate'?-1:1);
-$('lead-teams').innerHTML=examplePair.map(r=>'<div><b>'+arm(r.arm)+' · '+num(r.mean)+' wins</b>'+icons(r.team)+'</div>').join('')+'<small>This is an unusually large gap, shown because the pair includes the highest observed team. Both faced the same '+exampleTop.test.length+' attempts. The average above includes all '+pairCount+' comparisons.</small>';
+const conclusion=g.interval[0]<=0&&g.interval[1]>=0?' This range includes a tie.':'';
+$('lead-answer').textContent='Across '+pairCount+' starting groups, finalists built by combining teams averaged '+(g.mean>0?num(g.mean)+' more':g.mean<0?num(-g.mean)+' fewer':'the same number of')+' wins in a row per attempt '+(g.mean===0?'as':'than')+' finalists built by copying one. The 95% interval for the difference was '+g.interval.map(signed).join(' to ')+' wins.'+conclusion;
+// Show where the second source matters, without selecting for a large score gap.
+for(const [index,r] of f.entries()){
+ const n=r.lineage[r.id];
+ if(n.parents.length!==2||n.op!=='species')continue;
+ const [a,b]=n.parents.map(i=>r.lineage[i]);
+ const copied=n.names.findIndex((v,j)=>j!==n.slot&&v!==a.names[j]&&v===b.names[n.second_slots[j]]);
+ if(copied<0)continue;
+ const old=n.inherited[n.slot][0]===0?a.names[n.slot]:b.names[n.second_slots[n.slot]];
+ $('lead-teams').innerHTML='<h2>What did the second team contribute?</h2><table><caption>Run '+(r.seed+1)+' · in battle order</caption><tbody>'+
+   [['First team',a],['Second team',b],['New trio',n]].map(([label,t])=>'<tr><th>'+label+'</th><td>'+esc(t.names.join(' / '))+'</td></tr>').join('')+'</tbody></table>'+
+   '<p>The program took '+esc(n.names[copied])+' from the second team, moves and all. Then it replaced '+esc(old)+' with '+esc(n.names[n.slot])+'. When both teams have the same species, the program can copy its moves from one and its item from the other.</p><button>Trace this trio back to both teams ↓</button>';
+ $('lead-teams').querySelector('button').onclick=()=>{$('filter').value='';list();select(index);$('family').scrollIntoView()};
+ break;
+}
 $('result').innerHTML=kinds.map((a,i)=>'<div class="'+a+'"><span>'+arm(a)+'</span><b>'+num(means[i])+'</b><span class="track"><i style="width:'+100*means[i]/limit+'%"></i></span></div>').join('');
 $('max').textContent='Both bars run from zero to '+limit+' wins';
-$('gap').textContent='Combining two teams minus changing one team averaged '+signed(g.mean)+' wins per attempt. Our 95% uncertainty interval for that difference runs from '+g.interval.map(signed).join(' to ')+'. '+(g.advance?'This passed the rule for keeping mating in this search: mean gain above one win and lower interval endpoint above zero.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
+$('gap').textContent=(g.advance?'This passed the rule for keeping mating in this search: mean gain above one win and lower interval endpoint above zero.':'This did not clear our decision rule of a gain above one win and a positive lower bound.');
 $('progress').innerHTML=s.progress.mate.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(r.trios)+'</td><td>'+num(s.progress.clone[i].trios)+'</td></tr>').join('');
-$('exploration').textContent='Across all 28 runs, mating tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct trios. The one-parent method tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
+$('exploration').textContent='Across all 28 runs, combining two teams tested '+s.diversity.mate.unordered_species_trios.toLocaleString()+' distinct groups of three species, ignoring order. Changing one team tested '+s.diversity.clone.unordered_species_trios.toLocaleString()+'. Some trios appeared in both.';
 $('effective').textContent='Of '+s.inheritance.children.toLocaleString()+' two-parent children, '+s.inheritance.both.toLocaleString()+' kept a species or trait group unique to each parent. The others retained distinguishing traits from at most one.';
 const coverage=d.coverage,trial=d.adaptive;
 $('coverage').innerHTML=[['P75','screen'],['P76','mating'],['P77','adaptive'],['All','total']].map(([label,key])=>{
@@ -230,7 +242,7 @@ $('edits').innerHTML=trial.kinds.map((k,i)=>'<tr><th>'+['Species','Lead','Move',
 const sum=a=>a.reduce((x,y)=>x+y,0),fmt=n=>n.toLocaleString('en-US'),pct=x=>(100*x).toFixed(2)+'%';
 const interval=a=>a.map(signed).join(' to ');
 const totals=k=>sum(f.filter(x=>x.arm===k).map(x=>sum(x.test)));
-$('arithmetic').textContent='Mating produced '+fmt(totals('mate'))+' wins and one parent produced '+fmt(totals('clone'))+'. Divide the difference of '+fmt(totals('mate')-totals('clone'))+' by 28 × 24 to get '+signed(g.mean)+' wins per attempt.';
+$('arithmetic').textContent='Combining two produced '+fmt(totals('mate'))+' wins and copying one produced '+fmt(totals('clone'))+'. Divide the difference of '+fmt(totals('mate')-totals('clone'))+' by 28 × 24 to get '+signed(g.mean)+' wins per attempt.';
 $('middle').textContent='As a sensitivity check, average each run over 24 lists, sort the 28 differences and drop seven at each end. The remaining 14 averaged '+signed(g.middle)+' wins.';
 $('work').innerHTML=Object.entries(d.counts).map(([k,c])=>'<tr><th>'+(k.startsWith('round')?'Generation '+(1+Number(k.slice(-1))):k)+'</th><td>'+fmt(c.requested)+'</td><td>'+fmt(c.starts)+'</td><td>'+fmt(c.games)+'</td></tr>').join('');
 $('credit').textContent='Count a differing species when it survives, or a block when the parents differed and the final block still matches its assigned donor. Ignore replaced species slots. '+fmt(s.inheritance.one)+' children retained evidence of one donor and '+fmt(s.inheritance.neither)+' of neither. A recorded parent can contribute no distinguishing trait.';
@@ -278,10 +290,10 @@ $('list-id').replaceChildren(...d.replication.rows.map(r=>new Option('List '+(r.
 function listMath(){
  const v=d.replication.rows[+$('list-id').value].scores;
  const [a,b]=groups.map(rows=>sum(rows.map(r=>v[r.index])));
- $('list-math').textContent='For these 28 pairs, mating earned '+a+' wins and one parent earned '+b+'. The difference on this list is ('+a+' − '+b+') / 28 = '+signed((a-b)/28)+' wins.';
+ $('list-math').textContent='For these 28 pairs, mating earned '+a+' wins and copying one earned '+b+'. The difference on this list is ('+a+' − '+b+') / 28 = '+signed((a-b)/28)+' wins.';
 }
 $('list-id').onchange=listMath;listMath();
-$('repeat-result').textContent=difference('Mating minus one parent',pr)+(pr.advance?' The mean exceeded one win, the interval excluded zero and the sign-flip p was below 0.05.':' The gain missed at least one decision check.');
+$('repeat-result').textContent=difference('Combine two minus copy one',pr)+(pr.advance?' The mean exceeded one win, the interval excluded zero and the sign-flip p was below 0.05.':' The gain missed at least one decision check.');
 $('stability').textContent='The original leader, '+name(f[rep.old_leader.index].team)+', placed #'+rep.old_leader.rank+' of 56 on the new lists. Rank correlation was '+num(rep.rank_correlation)+'.';
 $('crossed').textContent='The interval that also varies the runs is '+interval(rep.crossed_interval)+' wins. Averaging the middle 14 run differences gives '+signed(rep.central14)+'.';
 $('signs').textContent='Two-sided p = '+pr.p.toPrecision(4)+'. Across all 200 lists we played '+fmt(d.replication.totals.games)+' battles, with '+d.replication.totals.caps+' turn caps.';
@@ -307,8 +319,8 @@ function node(id){
  const row=f[current],tree=row.lineage,n=tree[id];
  $('birth').textContent='B'+(id+1)+' first appeared in generation '+n.generation+'. '+(n.parents.length===2?'The final setup retained distinguishing traits from '+n.sources.length+' of its two parents.':n.parents.length?'One parent supplied the starting setup.':'No parent was selected.');
  $('back').hidden=id===row.id;
- $('path').textContent=n.parents.length?'Tap a parent to trace it further. The arrow points to the child. Parent labels show inheritance before the edit.':'This is a starting team, drawn before any mating.';
- $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Parent '+(j+1)+' · B'+(p+1)+icons(tree[p].team)+esc(tree[p].names.join(' / '))+'</button>').join('');
+ $('path').textContent=n.parents.length?'Tap a source team to see where it came from. The arrow points to the new trio. The labels show what the program copied before the last edit.':'This trio was in the original group of 64.';
+ $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Source team '+(j+1)+' · B'+(p+1)+icons(tree[p].team)+'</button>').join('');
  for(const b of $('history').children)b.onclick=()=>{node(Number(b.dataset.id));$('path').scrollIntoView()};
  const keys=['hp','atk','def','spa','spd','spe'];
  const fields=['specimen','moves','item','training'];
@@ -317,7 +329,7 @@ function node(id){
  let source='';
  if(n.parents.length===2){
  const a=tree[n.parents[0]].team[slot],b=tree[n.parents[1]].team[n.second_slots[slot]];
- source=n.op==='species'&&slot===n.slot?'New species':a.species!==b.species?'From parent '+(1+n.inherited[slot][0]):fields.map((k,t)=>k+' from parent '+(1+n.inherited[slot][t])).join(' · ');
+ source=n.op==='species'&&slot===n.slot?'New species':a.species!==b.species?'From team '+(1+n.inherited[slot][0]):fields.map((k,t)=>k+' from team '+(1+n.inherited[slot][t])).join(' · ');
  }
  const edit=n.slot===slot?(source?' · ':'')+esc(n.op)+' edit':'';
  return '<div class="member"><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.ability)+'<br>'+esc(m.item||'No item')+'<p>'+m.moves.map(esc).join(' / ')+'</p><small>'+source+edit+'</small><details><summary>'+(id===row.id?'Stats, IVs and EVs':'IVs and EVs')+'</summary><small>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</small>'+[...(id===row.id?[row.stats[j]]:[]),m.ivs,m.evs].map((v,k)=>'<p>'+['Stats','IVs','EVs'][k+(id===row.id?0:1)]+' · '+keys.map(x=>v[x]).join(' / ')+'</p>').join('')+'<p>'+esc(m.gender)+' · Friendship '+m.happiness+'</p></details></div>'}).join('')+'</div>';
@@ -327,7 +339,7 @@ function select(i){
  $('name').textContent='#'+(i+1)+' · '+name(r.team);
  $('performance').textContent=arm(r.arm)+' · run '+(r.seed+1)+' · '+num(r.mean)+' wins on average. The first Pokémon leads.';
  const mate=r.arm==='mate'?r:other,single=mate===r?other:r;
- $('pair-proof').textContent='Run '+(r.seed+1)+'. Mating earned '+sum(mate.test)+' wins and one parent earned '+sum(single.test)+'. The mean gap was ('+sum(mate.test)+' − '+sum(single.test)+') / 24 = '+signed((sum(mate.test)-sum(single.test))/24)+' wins.';
+ $('pair-proof').textContent='Run '+(r.seed+1)+'. Combining two teams earned '+sum(mate.test)+' wins and copying one earned '+sum(single.test)+'. The mean gap was ('+sum(mate.test)+' − '+sum(single.test)+') / 24 = '+signed((sum(mate.test)-sum(single.test))/24)+' wins.';
  $('rival').textContent=arm(other.arm)+' · '+name(other.team)+' averaged '+num(other.mean)+' wins.';
  $('tests').innerHTML=r.test.map((v,k)=>'<tr><td>'+(k+1)+'</td><td>'+v+'</td><td>'+other.test[k]+'</td></tr>').join('');
  for(const b of $('ranking').children)b.setAttribute('aria-pressed',Number(b.dataset.rank)===i);

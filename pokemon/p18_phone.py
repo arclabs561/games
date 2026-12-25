@@ -68,9 +68,19 @@ def readings(out):
                 f"First vs last 100 rounds · {len(w['last'])} seeds",
             ]
         )
-    for k, r in v["mating"].items():
+    for k, label in (
+        ("predict", "Best predicted trio"),
+        ("near", "Similar wins and losses"),
+        ("cover", "Beat teams we lost to"),
+        ("far", "Different wins and losses"),
+        ("random", "Random vs. random"),
+    ):
+        r = v["mating"][k]
         rows["S9"].append(
-            [k, f"{r['points']:+.2f} percentage points across {r['pairs']:,} eligible pairs"]
+            [
+                f"{label} · {r['points']:+.2f} percentage points",
+                f"{r['preferred']:,} wins vs. {r['alternative']:,} at random in {15 * r['pairs']:,} battles each ({r['pairs']:,} pairs).",
+            ]
         )
     moves = result("p14.json")
     for n, r in moves["results"]["contrasts"].items():

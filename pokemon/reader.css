@@ -181,7 +181,7 @@ html body main[data-study=index] :is(table,math,pre){max-width:100%}
 #tower-path{display:flex;flex-wrap:wrap;gap:.4rem 1rem;justify-content:center;
   font:500 .89rem/1.3 var(--ui);margin:.5rem 0 1rem}
 #tower-path a{padding:.35rem 0}
-#plots .archive-group article{background:none!important;border:0;border-top:1px solid var(--rule);
+#plots article{background:none!important;border:0;border-top:1px solid var(--rule);
   margin:0;padding:1rem 0 1.35rem}
 #plots article .sample,#plots article p.limit{font: .93rem/1.45 var(--ui);margin:.5rem 0;color:var(--secondary)!important}
 #plots article .evidence{background:var(--soft);padding:0 .85rem;font: .94rem/1.45 var(--ui)}
@@ -189,6 +189,13 @@ html body main[data-study=index] :is(table,math,pre){max-width:100%}
 #plots article .evidence>div:last-child{border-bottom:none}
 #plots .guide{font:.94rem/1.5 var(--ui)}
 #plots .guide dt{color:var(--link)!important}
+html body main .plot-picker{display:block;padding:.5rem 0 .85rem;font:.95rem var(--ui)}
+html body main .plot-picker select{display:block;width:100%;padding:.4rem;margin:.4rem 0}
+#plots article .interpret>details{margin:.4rem 0}
+#plots article .interpret summary{font:.94rem var(--ui)}
+#plots article .interpret p{font:1rem/1.4 var(--book)}
+#plots article>h3{margin:.6rem 0}
+#plots article>a{display:inline-block;padding:.5rem 0}
 #plots article .figure{position:static}
 
 /* The chart is drawn at the width of the text in the phone paper. */
@@ -227,6 +234,10 @@ main[data-study=index] figure:has(.podium) {overflow:visible}
   main[data-study=index] .podium>div:first-child{font-size:.72rem}
 }
 main[data-study=index] :is(h2,h3){color:var(--good)!important}
+#field .paired{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;font:.86rem/1.4 var(--ui);text-align:center}
+#field .paired div{background:var(--soft);padding:.35rem 0}
+#field .paired b{display:block;font:700 1.2rem/1.4 var(--book)}
+#field .paired div:nth-child(odd){color:var(--good);border-bottom:2px solid currentColor}
 main[data-study=index] thead th{background:#acf0ce;color:#123845}
 main[data-study=index] tbody tr:nth-child(2n){background:var(--soft)}
 main[data-study=index] figure svg {max-width:100%;height:auto!important}

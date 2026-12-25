@@ -35,6 +35,7 @@ def test_ranks_keep_order_and_measured_setups():
         assert t["rank"] == 1 + sum(sum(scores) > t["total"] for scores in a["scores"])
         assert t["srank"] == 1 + sum(u["silver"] > t["silver"] for u in d["teams"])
         assert t["silver"] == t["rounds"][4] == sum(n >= 35 for n in a["scores"][i])
+        assert [int(x) for x in t["silver_by_start"]] == [v >= 35 for v in a["scores"][i]]
         assert t["rounds"] == sorted(t["rounds"], reverse=True)
         for m, original in zip(t["members"], a["teams"][i], strict=True):
             assert m["species"] == original["species"] and m["moves"] == original["moves"]
@@ -48,6 +49,9 @@ def test_ranks_keep_order_and_measured_setups():
     assert "Shadow Ball" not in first["members"][0]["moves"]
     assert "Shadow Ball" in old["members"][0]["moves"]
     assert top[9]["members"][0]["species"] == "Muk" and top[9]["srank"] == 2
+    assert sum(t["srank"] <= 10 for t in top[:10]) == 5
+    paired = list(zip(top[9]["silver_by_start"], top[10]["silver_by_start"], strict=True))
+    assert [paired.count(tuple(k)) for k in ("10", "11", "01", "00")] == [237, 23, 78, 686]
     assert top[1]["srank"] == top[2]["srank"] == 3
 
 

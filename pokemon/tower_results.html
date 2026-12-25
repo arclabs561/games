@@ -892,13 +892,10 @@
             validation
           </div>
           <h1 id="title"></h1>
-          <p id="intro"></p><p>We let a computer improve 32 starting teams through 1,000 rounds of simulated battles and changes to the teams.</p>
-          <p><b class="base">Basic rules</b> let the computer copy Pokémon from successful teams and change things like their moves or items.</p>
-          <p><b class="evo">Extra rules</b> also let it bring back past winners, favor certain pairings, retire older teams and try newcomers. We tested those changes together.</p>
-          <p>We repeated this 20 times. In each run the two methods began with identical teams. Each method picked one final trio and a program to choose moves and switches. Then we gave the two trios the same opponents in separate battles.</p>
-          <p class="small">
-            Each finalist played 4,900 separate games against a saved set of opponents. We reset the battle after each game. The opponents did not get harder after wins. These percentages cannot predict a Tower streak. Use this test to compare team-building methods on these archived opponents, not to choose a guaranteed Tower team.
-          </p>
+          <p>We started with the same 32 teams and gave two methods 1,000 rounds to improve them.</p>
+          <p><b class="base">Basic rules</b> combine successful teams and edit moves, items or training. <b class="evo">Extra rules</b> also change pairings, bring back past winners, retire older teams and introduce newcomers.</p>
+          <p>In each of 20 runs, each method chose a trio and a player program. The two entries faced identical opponents in separate battles. We reset after every battle, so these wins tell us little about streaks.</p>
+          <p id="intro"></p>
         </div>
         <aside>
           <div class="scores" id="summary"></div>
@@ -908,7 +905,7 @@
             <span>−5 points</span><span>0</span><span>+5 points</span>
           </div>
           <div id="limits" class="key"></div>
-          <p class="small">The interval is too wide to call the methods equivalent. This test does not establish that the extra rules help. It also does not rule out an advantage worth pursuing. It tests the rules together, so it cannot credit or reject any one added rule.</p>
+          <p class="small">Either method could have an advantage on this archive. We changed several rules together, so this test cannot tell us which of them helped.</p>
           <details class="stripe">
             <summary>How to read the estimate</summary>
             <p>
@@ -930,7 +927,7 @@
       <section class="panel" id="robust">
         <div class="kicker">01 / Does the player change which team wins more?</div>
         <h2 id="flipTitle"></h2>
-        <p>Each row compares two finalists from one run. Basic rules built a trio by combining and changing teams. Extra rules also chose mates, reused past winners and retired older teams. They fought the same opponents in separate games. The number is the Extra rules team’s win percentage minus the Basic rules team’s.</p>
+        <p>Each row compares one run’s two finalists. A positive number means the extra rules team won more often. A negative number favors basic rules. The gap is in percentage points.</p>
         <ol class="small">
           <li><b>Original</b> keeps the player program each method chose for its team.</li>
           <li><b>Damage</b> keeps the Pokémon and gives each team the same program, which favors the biggest estimated hit.</li>
@@ -1113,7 +1110,7 @@
         <div class="kicker">03 / Search history · Selection only</div>
         <h2>When did the teams start using the same Pokémon?</h2>
         <p>
-          Each round of team building tests 64 teams. Selection keeps 32 parents for the next round. Extra rules can then replace parents through retirement. The retained line counts the pool after those replacements.
+          Each round of team building tests 64 teams. The computer keeps 32 teams to copy from in the next round. The extra rules can replace older teams. The retained line counts the teams left after those replacements.
           Count distinct three-species combinations in each group, ignoring
           order, moves, items and player. Lines and tables show the median
           across 20 runs. Shading spans the middle half of runs.
@@ -1885,7 +1882,7 @@
         const modes = ["selected","damage","iv"];
         const rows = R.seeds.map((_,i)=>modes.map(m=>delta(i,m)));
         const flips = rows.filter(([a,b])=>a*b<0).length;
-        $("flipTitle").textContent = "Changing the player reversed the result in " + flips + " of " + K + " runs";
+        $("flipTitle").textContent = "The observed gap changed sign in " + flips + " of " + K + " runs";
         const max = Math.ceil(Math.max(1,...rows.flat().map(Math.abs)));
         $("leftEnd").textContent = $("rightEnd").textContent = max;
         const grid = $("matrix");

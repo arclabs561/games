@@ -29,13 +29,13 @@ footer{padding:14px 0;font-size:15px}summary{font-size:16px}
 </style>
 <header><nav><b>EMERALD / READER REVIEW</b><a href="story.html">The 35th trainer</a></nav></header>
 <main>
-<h1>Which advice survives a closer look?</h1>
+<h1>Would you act on this forecast?</h1>
 <p><strong>Try changing the order before breeding a new team.</strong> For one fixed trio, paired attempts and a new set of trainer schedules favored Latios first. That supports trying this order for those builds. It does not establish a best lead for every team. We still can’t tell you the strongest team you could raise on one Emerald save with a given number of hours.</p>
 <p>This page checks earlier results. Some experiments choose the three Pokémon before entering the Tower. Others change the moves chosen during battle. A third group gives the computer information a cartridge player would never see. Those experiments answer different questions.</p>
-<h2>Three different decisions behind the results</h2>
+<details><summary>Team selection, battle decisions and full scouting</summary>
 <p><b>Before the streak.</b> Pick three Pokémon and their order. The <a href="story.html">Dragonite and Latios story</a> changes the order and keeps the builds and the player fixed.</p>
 <p><b>During a battle.</b> The player chooses a move or sends in a reserve. It can be wrong. The player used in the studies reviewed here judged danger from the last move it saw, or guesses from the opposing Pokémon’s type. That implementation could forget a previously revealed Ice Beam. Later studies test a player that retains revealed attacks.</p>
-<p><b>In a separate thought experiment.</b> Give a predictor the opponent’s whole team, moves, items and stats, then let it change which team enters. We called that “switching” too. You can’t do this in ordinary Tower singles.</p>
+<p><b>In a separate thought experiment.</b> Give a predictor the opponent’s whole team, moves, items and stats, then let it change which team enters. We called that “switching” too. You can’t do this in ordinary Tower singles.</p></details>
 <h2>Should a small predicted advantage change your team?</h2>
 <p>Suppose four complete trios are available before one battle. Which trio should enter? A program trained on previous battle outcomes predicts each trio’s chance of winning. The same computer player chooses moves for every trio. One forecast averages over 32 practice trainers from that Tower round. Another is allowed to inspect the particular opposing trio below. This preview is a hypothetical advantage unavailable in ordinary Tower singles.</p>
 <div id="foe" class="roster"></div>
@@ -62,7 +62,7 @@ footer{padding:14px 0;font-size:15px}summary{font-size:16px}
 <h2>What should we investigate next?</h2>
 <p>A useful recommendation needs an example we can inspect, many battles to check whether it repeats, and new opponents to test it again. The pages linked above provide those checks where they exist.</p>
 <p>Give the next chapter a concrete constraint. You have one Earthquake TM. Does it go to Salamence or Metagross? That question brings us back to the reason for doing this.</p>
-<details><summary>Review scope and sources</summary><p>Six Claude Opus 5.6 reviews covered research design, statistics and storytelling using brief descriptions. A separate Opus 5.5 read covered the opening. Ten GPT‑5.6 reviews covered local code, screenshots and study evidence. Claude had no repository access. We checked findings against records before including them.</p>
+<details><summary>Review scope and sources</summary><p>This review covers the historical studies named below. It does not certify the current simulator. Check the rules and opponent program attached to each result.</p>
 <p>The roster checks cover studies 18, 24, 31 and 32. Counts include duplicate builds. Battle records for the story come from studies 24 and 28. The scouting example comes from study 40, group 1, opponent 3. <a href="audit.json">Example data</a> · <a href="story.html">Story and editorial references</a> · <a href="plots.html">Study archive</a>.</p></details></main>
 <style>td:first-child{text-align:left;overflow-wrap:anywhere}td,th{font-size:15px;padding:10px 4px}td b{display:block;font-size:12px}code{overflow-wrap:anywhere}</style>
 <script id="data" type="application/json">__DATA__</script><script>

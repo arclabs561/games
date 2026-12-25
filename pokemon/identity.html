@@ -40,7 +40,7 @@ __D1__
 <div class="pickers"><label>Method<select id="method"><option>Basic</option><option selected>Extra</option></select></label>
 <label>Run<select id="run"></select></label><label>Rounds<select id="period"></select></label></div>
 <p id="distinct"></p>
-<p class="hint">Each strip compares 99 pairs of consecutive winners. Blue marks a difference. Tap a strip or move the slider to see what changed.</p>
+<p class="hint">Each strip compares the same 99 pairs of consecutive winners. The first three rows add distinctions. The last checks only the player, regardless of team changes. Colored marks show differences. Tap a strip or move the slider to inspect one pair.</p>
 <div id="bands"></div>
 <div class="period"><span id="first"></span><span id="last"></span></div>
 <div class="stepper"><button id="prev" aria-label="Previous comparison">←</button><input type="range" min="1" max="99" value="1" id="round" aria-label="Compare adjacent winners"><button id="next" aria-label="Next comparison">→</button></div>
@@ -66,7 +66,7 @@ __NAV__
 const data=JSON.parse(document.getElementById('winners').textContent);
 const get=id=>document.getElementById(id), node=(t,s)=>{const n=document.createElement(t);n.textContent=s;return n};
 const members=r=>r.slice(0,3).map(i=>data.builds[i]), names=r=>members(r).map(m=>m.name);
-const fields=['Species','Order or species','Builds or order','Player'];
+const fields=['Three species','Species + order','Species + order + builds','Player alone'];
 const keys=r=>[names(r).sort().join(),names(r).join(),r.slice(0,3).join(),r[3]];
 const slider=get('round');
 for(let i=0;i<20;i++)get('run').add(new Option(i+1,i));

@@ -6,11 +6,53 @@ from math import ceil
 from pathlib import Path
 from statistics import median
 
+from pokemon.ecology_state import _decode
 from pokemon.figure_model import Figure, Matrix, Panel, Row
+from pokemon.mating import transfer
+from pokemon.race_store import Store
 from pokemon.scale_branches import branches
 from pokemon.scale_pick_plot import counts
 
 ARMS = (("evolution", "Extra rules"), ("control", "Basic rules"))
+
+
+def replacement_example(run):
+    """Read the first recorded pair counted after initialization, without opening a writer."""
+    reader = Store.__new__(Store)
+    reader.root = run / "checkpoints"
+    state, payload = reader.read(2)
+    records = _decode(state["pop"]["evolution"]["fields"])["births"]
+    pair = {meta["op"]: (team, meta) for team, meta in records.items() if meta["pair"] == 0}
+    _, base = pair["preferred"]
+    original, slot = base["a"], base["slot"]
+    batch = payload["batches"][0]
+    if base["preference"] != "predict" or slot != 0 or len(batch["opponents"]) != 15:
+        raise ValueError("Unexpected first replacement trial")
+    rows = []
+    for op, label in (("preferred", "Prediction"), ("paired_random", "Random")):
+        team, meta = pair[op]
+        if (
+            meta["a"] != original
+            or meta["slot"] != slot
+            or team[slot] not in meta["b"][:3]
+            or transfer(original, slot, team[slot]) != team
+        ):
+            raise ValueError("The recorded teams changed more than one slot")
+        member = team[slot]
+        encoded = [list(m) for m in team[:3]] + [team[3]]
+        outcomes = batch["results"][batch["teams"].index(encoded)]
+        rows.append(
+            [
+                label,
+                member[0] + (" · " + member[2] if member[2] else " · no item"),
+                f"{sum(x[0] for x in outcomes)} / {len(outcomes)}",
+            ]
+        )
+    return Matrix(
+        f"Keep {original[1][0]} and {original[2][0]}. Replace {original[0][0]} ({original[0][2] or 'no item'}) in front.",
+        ["Choice", "New lead", "Wins"],
+        rows,
+    )
 
 
 def _build_labels(builds, indices):
@@ -31,9 +73,7 @@ def _build_labels(builds, indices):
                 break
             if len({builds[i]["stats"][k] for i in group}) > 1:
                 for i in group:
-                    labels[i] += (
-                        f" · {builds[i]['stats'][k]}{'' if stat_names[k] == 'SpD' else ' ' + stat_names[k]}"
-                    )
+                    labels[i] += f" · {builds[i]['stats'][k]} {stat_names[k]}"
         duplicate = Counter(labels[i] for i in group)
         for i in group:
             if duplicate[labels[i]] > 1:
@@ -87,7 +127,7 @@ def figures(out, rounds, winners, choices):
     result["S2"] = Figure(
         "How often did a cutoff tie?",
         panels,
-        f"Across {funnel['steps']:,} races per search, equal scores across the cut let the initial shuffle decide who advanced. These ties do not tell us whether the eventual champion changed.",
+        f"In {funnel['steps']:,} rounds per method, we counted how often the last team through and the first team out had equal scores. The game count accumulates across the four cuts.",
     )
 
     audit = json.loads((Path(__file__).parent / "results/p11-selection-audit.json").read_bytes())
@@ -110,15 +150,18 @@ def figures(out, rounds, winners, choices):
 
     branch_counts, children = branches(winners)
     prefix, rows = (), []
+    total_winners = branch_counts[prefix]
     for position in ("1", "2", "3"):
         ((child, n),) = children(prefix, 1)[0]
-        denom = branch_counts[prefix]
-        rows.append(Row(f"{position} · {child[-1]}", 100 * n / denom, f"{n:,} / {denom:,}"))
+        label = f"{position} · " + ("+ " if prefix else "") + child[-1]
+        rows.append(Row(label, 100 * n / total_winners, f"{n:,} / {total_winners:,}"))
         prefix = child
     result["S5"] = Figure(
         "Who followed the most common lead?",
-        [Panel("Share keeping the preceding picks", rows)],
-        "Follow the most common next pick at each step. Each denominator keeps only earlier picks in this path, and repeated champions count again.",
+        [Panel("Winning teams with this opening sequence", rows)],
+        f"Of the {branch_counts[prefix[:1]]:,} winners that led with {prefix[0]}, "
+        f"{n:,} also brought {prefix[1]} second and {prefix[2]} third. "
+        f"That’s {n / total_winners:.1%} of all winners, counting repeats.",
     )
 
     entries, wins = counts(choices)
@@ -128,21 +171,29 @@ def figures(out, rounds, winners, choices):
         Row(
             labels[i],
             float(100 * wins[i] / entries[i]),
-            f"{int(wins[i]):,} · {100 * wins[i] / entries[i]:.2f}%",
+            f"{int(wins[i]):,}/{int(entries[i]):,}",
         )
         for i in top
     ]
+    frequent = rows[0]
+    highest = max(rows, key=lambda row: row.value)
+    contrast = (
+        f"{frequent.label} also had the highest rate here ({frequent.value:.2f}%)."
+        if frequent.value == highest.value
+        else f"{frequent.label} won most often by count. {highest.label} won a larger share of its entries ({highest.value:.2f}% versus {frequent.value:.2f}%)."
+    )
     result["S6"] = Figure(
-        "Which common leads won most per entry?",
+        "Which lead builds kept winning practice?",
         [
             Panel(
-                "First places · share of entries winning",
+                "Winning teams / entered teams with this lead",
                 rows,
                 hi=max(4, ceil(max(r.value for r in rows))),
                 reference=100 / 64,
             )
         ],
-        "The dashed line marks one winner per 64 entries. The eight leads are ordered by total first places. Their teammates and players can explain differences in rates.",
+        contrast
+        + " Rows follow total first places. The dashed line marks one winner per 64 entries. Teammates and players also vary.",
     )
 
     variety = load("variety.json")
@@ -189,16 +240,16 @@ def figures(out, rounds, winners, choices):
         panels,
         "Each row counts runs. Compare the first and last 100 winners in each run. "
         + ", and ".join(changes).capitalize()
-        + ". Three species means one trio throughout the window, though builds can still differ.",
+        + ". Three species means one species set throughout the window. Order and builds can still differ.",
     )
 
     rows = []
     for mode, label in (
-        ("predict", "Ridge prediction"),
-        ("near", "Similar results"),
-        ("cover", "Covers losses"),
-        ("far", "Different results"),
-        ("random", "Random control"),
+        ("predict", "Best predicted trio"),
+        ("near", "Similar wins and losses"),
+        ("cover", "Beat teams we lost to"),
+        ("far", "Different wins and losses"),
+        ("random", "Random vs. random"),
     ):
         data = variety["mating"][mode]
         value = 100 * (data["preferred"] - data["alternative"]) / (15 * data["pairs"])
@@ -209,19 +260,21 @@ def figures(out, rounds, winners, choices):
     bound = max(
         0.5, ceil(2 * max(abs(v) for row in rows for v in [row.value, *(row.dots or [])])) / 2
     )
+    predicted = variety["mating"]["predict"]
     result["S9"] = Figure(
-        "Did a preferred second parent help?",
+        "How should we fill the open spot?",
         [
+            replacement_example(out.parent / "scale-run"),
             Panel(
-                "Win-rate gain over a random sibling",
+                "Win rate with each rule minus random",
                 rows,
                 lo=-bound,
                 hi=bound,
                 unit="pp",
-                key="Small dots show runs. The large dot pools all games. Units are percentage points.",
+                key="Small dots show runs. The large dot pools battles. One point means one extra win per 100 battles.",
                 reference=0,
-            )
+            ),
         ],
-        "Each sibling pair faced the same 15 opponents. Positive values favor the preferred donor, but eligible pairs and available parents differ between rules, so this is no causal ranking.",
+        f"Across {predicted['pairs']:,} pairs, predicting the new trio’s wins from past battles gave {rows[0].value:+.2f} percentage points over a random alternative. The next three rules picked a Pokémon by its old team’s record. The options varied across rules.",
     )
     return result
