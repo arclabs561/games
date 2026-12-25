@@ -33,6 +33,8 @@ Win rates of the parent now, against three other players (50% is even):
   activeTurns, getStat(). A side has id, n, name, pokemon, active, pokemonLeft, sideConditions, foe, battle, and your own has
   activeRequest. `side.foe.pokemon` lists only opponents that have appeared. A battle has dex, field.weather,
   field.effectiveWeather(), turn, gen, log. Reading or writing anything else ends the program's trial, even inside try/catch.
+- `battle.log` is Showdown's public log. HP there is a percentage for both sides, as in "|-damage|p2a: Snorlax|63/100 brn", unlike the
+  opponent's `hp` field, which is in 48ths. Private "|split|" lines are already removed.
 - Not allowed: require, process, eval, Function, constructor, prototype, Date, Math.random, async, console. Keep it deterministic.
 - Keep it fast: at most about twice the parent's time per choice. No battle simulation of whole games.
 - Strength comes first, and a longer program is fine if it wins more. Do not add code that you do not expect to win battles,
