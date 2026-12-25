@@ -432,7 +432,7 @@ How much does each habit cost? Take the deals that can be cleared, follow the ha
 
 Can even the first pair be fatal? Hold #box[3 3 3 3 4 6 9] with #box[6 6 9 9] in the center. The only pair is $4+6$. Take it and _every_ remaining card is divisible by three. Keep the 4 and you can play $4+3+3+(3-3) times 6 times 9$.
 
-*Two pairs buy one safe move.* If the hand contains two disjoint pairs, take _any_ hand pair. Five cards remain, still containing a pair. Of the 1,550 legal five-card multisets containing a pair, all but #box[1 5 8 9 9] clear without help. Even that one clears with any single center value. For instance, with a 1 in the center, use $5 times (1+1)$ and $9+9-8$. This is a finite check (`tests/test_erase.py`). It also explains why choosing the best first pair gives no advantage over choosing arbitrarily.
+*Two pairs buy one safe move.* If your hand holds two pairs that make 10 and share no card, take _any_ hand pair. Five cards remain, and two of them still make 10. The deck allows 1,550 such sets of five cards, and all but #box[1 5 8 9 9] clear without help. Even that one clears with any single center value. For instance, with a 1 in the center, use $5 times (1+1)$ and $9+9-8$. A program checked every set (`tests/test_erase.py`). So with two such pairs it does not matter which you take first.
 
 The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center. Take $3+7$. Now $1+9$ leaves $8+4-2=10$. But $2+8$ leaves #box[1 4 9], which the solver checks cannot clear even with a reusable 10.
 
@@ -442,7 +442,12 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 
 Now try to do it without brackets, as a running total that takes in one new card at each step. A zero either does nothing or restarts the calculation, so only the ones and the center card count. With a center 1 or 2 the total stays below ten in size. With the center 4 there are three cases. Add or subtract it, and the total ends at seven at most. Multiply by it after at most two of the ones, and the total ends at nine at most. Multiply after all three, and the total is a multiple of four. Leaving cards out does not help, so no card can be erased this way. Exactly #fmt(play.zero.brackets_only) otherwise solvable deals need brackets. On the deck without zeros every solvable deal admits running totals.
 
-*Spotting a stuck deal.* With only $+$ and $-$, count the odd cards (@prop-parity). With $times$ allowed, ask two questions instead. First: is every card on the table, yours and the center's, a 0, 3, 6 or 9? Second: are your cards all 0s, 4s and 8s, apart from at most one odd card, with no 2, 6 or 10 in the center, and no odd center card if you hold an odd one? If either answer is yes, nothing can be erased, and you can say so before trying a single sum (@def-families; @fig-families draws both). With cards 1 to 10 these two questions find every stuck deal (@prop-oneten). With cards 0 to 10 the first three rows of @tab-shapes find about 95% of stuck deals. The other modular tests catch most of the rest. The hands that all five tests miss have at least two zeros, and no combination of their few other cards makes 10.
+*Spotting a stuck deal.* With only $+$ and $-$, count the odd cards (@prop-parity). With $times$ allowed, look for either of two patterns.
+
++ Every card on the table, yours and the center's, is a 0, 3, 6 or 9.
++ Your cards are all 0s, 4s and 8s, apart from at most one odd card. The center has no 2, 6 or 10, and no odd card if you hold one.
+
+Either way, nothing can be erased (@def-families, @fig-families). With cards 1 to 10 these patterns cover every stuck deal (@prop-oneten). With cards 0 to 10 the first three rows of @tab-shapes find about 95% of stuck deals. The other modular tests catch most of the rest. The hands that all five tests miss have at least two zeros, and no combination of their few other cards makes 10.
 
 *If your table plays differently.* House rules vary, and the sheet leaves several points open. @tab-house collects what each choice changes.
 
@@ -906,9 +911,11 @@ Without multiplication, four signed sevens give an even multiple of 7. With mult
   caption: [How many ten-free multisets of nonzero cards lie outside both families, by number of cards. Look at the last bar: at seven cards none is left. Exhaustive count.],
 ) <fig-seven>
 
-Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies. The tenth survivor, three 6s with three 7s, has no such explanation. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3. It was checked directly. At seven cards nothing survives, and seven is exactly the number of cards Erase deals. That follows from @thm-big: such a hand makes 10 with all its cards, and the exception does it with six. Looking only for a smaller ten-making part misses at least one hand. In ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
+Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies.
 
-Now we can draw the consequences.
+The tenth survivor, three 6s with three 7s, was checked directly. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3.
+
+At seven cards, the number Erase deals, nothing survives. That follows from @thm-big: such a hand makes 10 with all its cards, and the exception does it with six. Looking only for a smaller ten-making part misses at least one hand. In ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
 
 #mnote[All or nothing!]
 #theorem(title: [single group])[
