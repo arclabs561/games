@@ -59,3 +59,19 @@ def test_real_operator_budget_local_probes_and_ordinary_recombination():
 
 def test_run_bootstrap_has_no_second_resampling_stage():
     assert interval([[0, 4] * 4] * 12)["interval"] == [2, 2]
+
+
+def test_published_report_rebuilds_from_recorded_run_results(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+
+    from pokemon import p111
+
+    root = Path(p111.__file__).parent
+    recorded = json.loads((root / "results/p111.json").read_text())
+    text = (root / "results/p111.md").read_text()
+    (tmp_path / "results").mkdir()
+    monkeypatch.setattr(p111, "HERE", tmp_path)
+    p111.report(recorded)
+    assert json.loads((tmp_path / "results/p111.json").read_text()) == recorded
+    assert (tmp_path / "results/p111.md").read_text() == text

@@ -1,4 +1,4 @@
-"""Bounded matched P111 expanded crossover trial."""
+"""Bounded matched P111 memetic local refinement trial."""
 
 import argparse
 import subprocess
@@ -196,8 +196,27 @@ def report(raw):
         arm: dict(sum((Counter(r["diagnostics"]) for r in rows if r["arm"] == arm), Counter()))
         for arm in ARMS
     }
-    result = dict(
+    result: dict = dict(
         plan="P111",
+        control="ordinary",
+        treatment="memetic",
+        method="Matched P70 EA; two local EV-threshold or lead-swap probes versus ordinary offspring; identical strict paired improvement gate; 12 independent run pairs, three updates, two practice and eight held-out streaks; one-stage bootstrap of run means.",
+        source="Moscato (1989), On Evolution, Search, Optimization, Genetic Algorithms and Martial Arts: Towards Memetic Algorithms, Caltech report 826.",
+        mechanism={
+            arm: dict(
+                duels=sum(
+                    len(stage["duels"]) for r in rows if r["arm"] == arm for stage in r["rounds"]
+                ),
+                improved=sum(
+                    d["improved"]
+                    for r in rows
+                    if r["arm"] == arm
+                    for stage in r["rounds"]
+                    for d in stage["duels"]
+                ),
+            )
+            for arm in ARMS
+        },
         status="complete",
         revision=raw["revision"],
         runs=RUNS,
@@ -237,6 +256,7 @@ runtime {raw["wall"]:.1f} seconds, three workers, $0.
     for arm, c in counts.items():
         text += f"| {arm} | {c} |\n"
     text += "\nEach update retains three survivors, produces one ordinary P98 child and two matched probes. Memetic probes change the lead or reach an exact EV threshold without reducing other stats. Control probes use ordinary offspring. Both arms compare each probe against its parent on fresh common practice schedules and accept a replacement only after strict improvement. Selection ranks the two duel winners, the third parent and the ordinary child. Full candidates, duel outcomes, schedules and source provenance are archived; entries and rounds are in p111.json.\n\nMotivation: Pablo Moscato (1989), On Evolution, Search, Optimization, Genetic Algorithms and Martial Arts: Towards Memetic Algorithms, Caltech report826. This bounded adaptation does not reproduce that work.\n"
+    text += f"\nPractice probe improvements: ordinary {result['mechanism']['ordinary']['improved']}/72; memetic {result['mechanism']['memetic']['improved']}/72. These are descriptive practice counts, not independent held-out evidence. The frozen-record audit checks exact local changes, nondecreasing displayed EV stats, unique survivors and every strict duel decision.\n"
     (HERE / "results/p111.md").write_text(text)
 
 
