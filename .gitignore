@@ -6,6 +6,10 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Local files
+.agents/*
+!.agents/skills
+.impeccable/
+.serena/
 .env
 .env.*
 .state/
@@ -17,6 +21,14 @@ __pycache__/
 *.sqlite
 *.sqlite3
 *.db
+# Game files and model weights stay outside the repository
+*.gba
+*.gb
+*.gbc
+*.nds
+*.sav
+*.safetensors
+*.ckpt
 .venv/
 dist/
 build/
