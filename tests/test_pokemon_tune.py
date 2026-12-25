@@ -30,7 +30,9 @@ def test_rules_of_the_game_are_not_genes():
 
 
 def test_a_gene_stays_a_gene_when_it_drifts_next_to_a_fact():
-    source = 'function choose() {\n  a = 0.5 * b;\n  c = 0.92 * d;\n  e = x === "par" ? 0.7 : 1;\n}\n'
+    source = (
+        'function choose() {\n  a = 0.5 * b;\n  c = 0.92 * d;\n  e = x === "par" ? 0.7 : 1;\n}\n'
+    )
     assert [source[a:b] for a, b in tune.genes(source)] == ["0.5", "0.7"]
     drifted = tune.build(source, tune.genes(source), np.log([0.92493 / 0.5, 0.25311 / 0.7]))
     assert [drifted[a:b] for a, b in tune.genes(drifted)] == ["0.92493", "0.25311"]
