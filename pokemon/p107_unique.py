@@ -43,15 +43,17 @@ class ReplayMatches(p101.Matches):
                 raise ValueError("Invalid original cache record")
             p101.streak(saved["records"])
             return saved["records"]
+        if self.replay_only and not (self.out / f"{job[0]}.json").exists():
+            raise ValueError("Report recovery cannot simulate missing records")
         return super().play(job)
 
 
-def run(deps, source, out):
+def run(deps, source, out, *, resume=False):
     start = time.time()
-    if out.exists():
+    if out.exists() and not resume:
         raise ValueError("Expected a fresh sidecar directory")
-    out.mkdir(parents=True)
-    (out / "matches").mkdir()
+    out.mkdir(parents=True, exist_ok=resume)
+    (out / "matches").mkdir(exist_ok=resume)
     old = json.loads((source / "raw.json").read_text())
     frozen = json.loads((source / "frozen.json").read_text())
     schedules = json.loads((source / "schedules.json").read_text())
@@ -84,7 +86,13 @@ def run(deps, source, out):
         changed=changed,
         started=start,
     )
-    atomic(out / "manifest.json", manifest)
+    if resume:
+        manifest = json.loads((out / "manifest.json").read_text())
+        assert manifest["source_sha256"] == digest(source / "raw.json")
+        assert manifest["changed"] == changed
+        start = manifest["started"]
+    else:
+        atomic(out / "manifest.json", manifest)
     prior = [m for game in schedule(Streak(root), "P107-prior", 70, True) for m in game["rival"]]
     with ExitStack() as stack:
         judges = [Judge(deps, prior) for _ in range(6)]
@@ -97,6 +105,7 @@ def run(deps, source, out):
             out / "matches", guard, judges, executor, p101.fingerprint([old["files"], engine])
         )
         matches.source = source / "matches"
+        matches.replay_only = resume
         values = iter(map(p101.streak, matches.batch(work)))
         by_pair = {(r["run"], r["entry"]): r for r in rows}
         for change in changed:
@@ -112,7 +121,7 @@ def run(deps, source, out):
             primary=p107.summarize(rows),
             original=p107.summarize(old["rows"]),
             rows=rows,
-            changed=changed,
+            recovery_revision=revision(HERE) if resume else None,
             requested=matches.requested,
             unique=len(matches.jobs),
             new_simulations=actual,
@@ -157,5 +166,8 @@ if __name__ == "__main__":
     cli.add_argument("--deps", type=Path, required=True)
     cli.add_argument("--source", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument(
+        "--resume", action="store_true", help="Recover a report from complete cached records only"
+    )
     args = cli.parse_args()
-    run(args.deps, args.source, args.out)
+    run(args.deps, args.source, args.out, resume=args.resume)
