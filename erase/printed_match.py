@@ -105,28 +105,34 @@ def results(p1, p2):
 
 
 @cache
-def paired_round(copies=4, hand=7, center=4, pairs=5, policy="center"):
+def paired_round(copies=4, hand=7, center=4, pairs=5, policy="center", forgets=None):
     """Joint score gaps before and after changing A's policy on one physical deal.
 
     A changes from `policy` to hand pairs first. B always takes hand pairs first.
     Positive gaps mean A wins. Each value class is allocated to A, B, center and the
     undealt deck. A random policy multiplies every weight by one common factor.
+
+    With `forgets`, A already takes hand pairs first but never sees one way to make ten:
+    "pair" for one pair of values (the five are interchangeable), "fives" for 5 + 5.
     """
+    assert forgets is None or policy == "hand"
     parts = {
         (x, u, a): comb(copies, x) * comb(copies - x, u) * comb(copies - x - u, a)
         for x, u, a in product(range(copies + 1), repeat=3)
         if x + u + a <= copies
     }
     local = Counter()
+    blind = Counter()  # a pair of values that A never matches
     prev = Counter()
     for (x, u, a), w in parts.items():
         d = 0 if a else u % 2 - x % 2
-        prev[x, u, a, d, d] += w
+        prev[x, u, a, (0 if a else u % 2) - x if forgets == "fives" else d, d] += w
         for (y, v, b), z in parts.items():
             if x + y > hand or u + v > hand or a + b > center:
                 continue
             opponent = optimal(u, v, a, b)
             after = optimal(x, y, a, b)
+            blind[x + y, u + v, a + b, opponent - x - y, opponent - after] += w * z
             for before, p in scores(x, y, a, b, policy).items():
                 assert after <= before
                 local[x + y, u + v, a + b, opponent - before, opponent - after] += w * z * p
@@ -136,7 +142,9 @@ def paired_round(copies=4, hand=7, center=4, pairs=5, policy="center"):
         current = Counter()
         remaining = 2 * copies * (pairs - stage - 1)
         for (i, j, k, d, e), n in prev.items():
-            for (u, v, w, g, h), weight in local.items():
+            for (u, v, w, g, h), weight in (
+                blind if forgets == "pair" and stage == 0 else local
+            ).items():
                 ni, nj, nk = i + u, j + v, k + w
                 if (
                     ni <= hand
@@ -158,9 +166,9 @@ def paired_round(copies=4, hand=7, center=4, pairs=5, policy="center"):
     return gap
 
 
-def policy_change(rounds=5, policy="center"):
+def policy_change(rounds=5, policy="center", forgets=None):
     """Exact paired outcome changes, including ties, over fresh deals each round."""
-    gap = paired_round(policy=policy)
+    gap = paired_round(policy=policy, forgets=forgets)
     states = {(0, 0): 1}
     for _ in range(rounds):
         next_states = Counter()

@@ -27,6 +27,8 @@ def test_cheap_sections_are_current():
         "printed_policy_change",
         "printed_random_change",
         "printed_cards_left",
+        "printed_choices",
+        "hand_proof",
         "addition_any_center",
         "alone",
         "twenty_four",

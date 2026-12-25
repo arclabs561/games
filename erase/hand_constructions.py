@@ -1,10 +1,10 @@
-"""Check the proposed finite constructions against the independent certificate checker.
+"""The hand proof that seven nonzero cards make ten, followed step by step.
 
     python3 -B erase/hand_constructions.py
 
-This preserves a second construction of the seven- and eight-card witnesses.
-It imports the independent certificate checker and state enumerator, not the
-original expression solver. It does not certify the exposition of a hand proof.
+`seven` takes the cases in the order of the paper's appendix and fails if a hand falls outside
+them or a recipe does not leave what the proof says it leaves. It imports the independent
+certificate checker and state enumerator, not the original expression solver.
 """
 
 import argparse
@@ -15,36 +15,67 @@ from itertools import combinations, combinations_with_replacement
 from pathlib import Path
 
 EXCEPTION = (1, 6, 6, 7, 7, 7, 7)
-DIGITS = range(1, 10)
-PARTNERS = (
-    "23467",
-    "19",
-    "25689",
-    "135789",
-    "",
-    "135789",
-    "125689",
-    "134579",
-    "234567",
-)
-EDGES = [
-    "12",
-    "14",
-    "16",
-    "17",
-    "29",
-    "36",
-    "38",
-    "39",
-    "48",
-    "49",
-    "67",
-    "69",
-    "78",
-    "79",
-]
-SPECIAL_FOUR = {"1234": "2*(1+4)", "1678": "1+7+8-6", "2479": "2*7-4", "3689": "3*6-8"}
-PAIR_EXTRAS = ("5*(1+1)", "2*(2+3)", "2+2*4", "2*(7-2)", "1+3*3")
+SINGLES = [x for x in range(1, 10) if x != 5]  # values that can repeat once 5 + 5 is gone
+# Four different values, no two of them making ten. With a 5, use one of FIVE.
+FIVE = ("1+4+5", "5+6-1", "5+9-4", "6+9-5", "5+8-3", "7+8-5")
+FOUR = {
+    "1234": "2*(1+4)",
+    "1236": "1+3+6",
+    "1247": "1+2+7",
+    "1267": "1+2+7",
+    "1348": "3+8-1",
+    "1368": "1+3+6",
+    "1478": "4+7-1",
+    "1678": "1+7+8-6",
+    "2349": "3+9-2",
+    "2369": "3+9-2",
+    "2479": "2*7-4",
+    "2679": "7+9-6",
+    "3489": "4+9-3",
+    "3689": "3*6-8",
+    "4789": "8+9-7",
+    "6789": "8+9-7",
+}
+# Two copies of the first value and one of the second.
+DOUBLE = {
+    1: {5: "5*(1+1)", 8: "1+1+8"},
+    2: {3: "2*(2+3)", 4: "2+2*4", 6: "2+2+6", 7: "2*(7-2)"},
+    3: {1: "1+3*3", 4: "3+3+4"},
+    4: {2: "2+4+4"},
+    6: {2: "6+6-2"},
+    7: {4: "7+7-4"},
+    8: {6: "8+8-6"},
+    9: {8: "9+9-8"},
+}
+# Two repeated values that no recipe in DOUBLE joins, then the third value. FAMILY marks hands
+# that never make ten; HANDS lists the recipes for 1, 6, 7 and 6, 7, 8.
+FAMILY, HANDS = "family", "hands"
+THIRD = {
+    "12": {},
+    "14": {3: "3*4-1-1", 7: "4+7-1"},
+    "16": {3: "1+3+6", 7: HANDS},
+    "17": {2: "1+2+7", 6: HANDS},
+    "29": {},
+    "36": {5: "3*6-5-3", 8: "3*6-8", 9: FAMILY},
+    "38": {5: "5+8-3", 9: "3*(9-3)-8"},
+    "39": {2: "3+9-2", 5: "9+9-5-3", 6: FAMILY},
+    "48": {1: FAMILY, 3: FAMILY, 5: FAMILY, 7: FAMILY, 9: FAMILY},
+    "49": {3: "4+9-3", 5: "5+9-4", 7: "4*7-9-9"},
+    "67": {1: HANDS, 5: "5+6+6-7", 8: HANDS, 9: "7+9-6"},
+    "69": {3: FAMILY, 5: "6+9-5", 7: "7+9-6"},
+    "78": {1: "1+8+8-7", 5: "7+8-5", 9: "8+9-7"},
+    "79": {2: "2*(7+7-9)", 5: "5*(9-7)", 6: "7+9-6"},
+}
+SPECIAL = {
+    "1111677": "(1+1)*(6-1)",
+    "1116777": "(1+1)*(6-1)",
+    "1167777": "1+1+7+7-6",
+    "1666677": "6+6+6-7*(7-6)-1",
+    "1666777": "6+6+6-7-1",
+    "6666778": "6+6+6-8",
+    "6667778": "6+6+6-8",
+    "6677778": "7+7+8-6-6",
+}
 TWO = {
     "12": "2*(1+2+2)",
     "14": "1+1+4+4",
@@ -60,57 +91,6 @@ TWO = {
     "7777999": "7+7+7*(9-7)-9-9",
     "7779999": "(9-7)*(7+7-9)",
 }
-OUT = {
-    "14": "7",
-    "16": "3",
-    "17": "2",
-    "36": "8",
-    "38": "5",
-    "39": "2",
-    "49": "35",
-    "67": "9",
-    "69": "57",
-    "78": "59",
-    "79": "56",
-}
-THREE = {
-    "143": "3*4-1-1",
-    "365": "3*6-5-3",
-    "389": "3*(9-3)-8",
-    "395": "9+9-5-3",
-    "497": "4*7-9-9",
-    "675": "5+6+6-7",
-    "781": "1+8+8-7",
-    "792": "2*(7+7-9)",
-}
-MIXED = (
-    "1+3+6",
-    "1+2+7",
-    "4+7-1",
-    "3*6-8",
-    "5+8-3",
-    "3+9-2",
-    "4+9-3",
-    "5+9-4",
-    "7+9-6",
-    "6+9-5",
-    "7+8-5",
-    "8+9-7",
-    "5*(9-7)",
-)
-LAST = {
-    "1166667": "6+6-1-1",
-    "1116667": "1+1+1+7",
-    "1111667": "1+1+1+7",
-    "1167777": "1+1+7+7-6",
-    "1116777": "(1+1)*(6-1)",
-    "1111677": "(1+1)*(6-1)",
-    "1666677": "6+6+6-7*(7-6)-1",
-    "1666777": "6+6+6-7-1",
-    "6677778": "7+7+8-6-6",
-    "6667778": "6+6+6-8",
-    "6666778": "6+6+6-8",
-}
 
 
 def key(cards):
@@ -121,63 +101,49 @@ def leaves(expr):
     return tuple(sorted(map(int, re.findall(r"\d+", expr))))
 
 
+def makes_ten(a, b):
+    return a + b == 10 or a * b == 10
+
+
 def check_tables(checker):
-    partners = {x: set(map(int, s)) for x, s in enumerate(PARTNERS, 1)}
-    for a in DIGITS:
-        permitted = set()
-        for b in DIGITS:
-            if a == b or a == 5 or a + b == 10 or a * b == 10:
-                continue
-            if (
-                2 * a + b == 10
-                or abs(2 * a - b) == 10
-                or any(leaves(f) == tuple(sorted((a, a, b))) for f in PAIR_EXTRAS)
-            ):
-                continue
-            permitted.add(b)
-        assert permitted == partners[a], (a, permitted)
-    edges = [(a, b) for a, b in combinations(DIGITS, 2) if b in partners[a] and a in partners[b]]
-    assert [key(p) for p in edges] == EDGES
-    triangles = [t for t in combinations(DIGITS, 3) if all(p in edges for p in combinations(t, 2))]
-    assert [key(t) for t in triangles] == ["167", "369", "679"]
-    assert [set.intersection(*(partners[x] for x in t)) for t in triangles] == [
-        set(),
-        {5},
-        {5},
-    ]
+    """Every table entry equals ten, and the tables have exactly the rows the proof derives."""
+    recipes = [*FIVE, *FOUR.values(), *SPECIAL.values(), *TWO.values()]
+    recipes += [e for row in DOUBLE.values() for e in row.values()]
+    recipes += [e for row in THIRD.values() for e in row.values() if e not in (FAMILY, HANDS)]
+    for expr in recipes:
+        assert checker.value(expr, []) == 10, expr
+    for a, row in DOUBLE.items():
+        assert all(leaves(e) == tuple(sorted((a, a, b))) for b, e in row.items())
+    # The squares argument: five different cards below eleven always have two equal sums.
+    assert sum(k * k for k in range(1, 32, 2)) == 16 * 341
+    assert max(sum(x * x for x in c) for c in combinations(range(1, 11), 5)) == 330 < 341
+    for four in combinations(range(1, 10), 4):
+        if not any(makes_ten(a, b) for a, b in combinations(four, 2)):
+            assert (
+                any(set(leaves(e)) <= set(four) for e in FIVE) if 5 in four else key(four) in FOUR
+            )
+    unjoined = {
+        a: {b for b in range(1, 10) if b != a and not makes_ten(a, b) and b not in DOUBLE[a]}
+        for a in SINGLES
+    }
+    edges = [(a, b) for a, b in combinations(SINGLES, 2) if b in unjoined[a] and a in unjoined[b]]
+    assert [key(e) for e in edges] == list(THIRD)
     for a, b in edges:
-        common = partners[a] & partners[b]
-        discarded = {z for z in common if any(leaves(f) == tuple(sorted((a, b, z))) for f in MIXED)}
-        assert key(discarded) == OUT.get(key((a, b)), ""), (a, b, discarded)
-        for z in common - discarded:
-            hand = (a, a, a, b, b, b, z)
-            if not checker.in_families(hand):
-                assert key((a, b)) + str(z) in THREE or key((a, b, z)) in ("167", "678")
-    residual = []
-    for four in combinations(DIGITS, 4):
-        if any(a + b == 10 or a * b == 10 for a, b in combinations(four, 2)):
-            continue
-        if not any(a + b + c == 10 or b + c - a == 10 for a, b, c in combinations(four, 3)):
-            residual.append(key(four))
-    assert residual == list(SPECIAL_FOUR)
-    for group in (
-        PAIR_EXTRAS,
-        MIXED,
-        TWO.values(),
-        SPECIAL_FOUR.values(),
-        THREE.values(),
-        LAST.values(),
-    ):
-        for expr in group:
-            assert checker.value(expr, []) == 10, expr
+        third = THIRD[key((a, b))]
+        assert unjoined[a] & unjoined[b] == set(third), (a, b)
+        for c, expr in third.items():
+            assert (expr == FAMILY) == checker.in_families((a, a, a, b, b, b, c)), (a, b, c)
+            assert expr in (FAMILY, HANDS) or set(leaves(expr)) == {a, b, c}
 
 
-def finish(hand, expr):
+def finish(hand, expr, repeat=True):
+    """Add a zero made from the unused cards. The proof usually finds it in a repeated card."""
     rest = list(hand)
     for v in leaves(expr):
         rest.remove(v)
     if not rest:
         return expr
+    assert not repeat or len(set(rest)) < len(rest), (hand, expr, rest)
     seen = {}
     for size in range(len(rest) + 1):
         for sub in combinations(range(len(rest)), size):
@@ -194,48 +160,72 @@ def finish(hand, expr):
     raise ValueError((hand, expr, rest))
 
 
-def seven(h):
+def four_values(values):
+    if 5 in values:
+        return next(e for e in FIVE if set(leaves(e)) <= set(values))
+    return FOUR[key(values[:4])]
+
+
+def seven(h, cases=None):
+    """Make ten from an eligible seven-card hand. `cases` tallies the step that settled it."""
+    copies = Counter(h)
+    values = sorted(copies)
+
+    def step(name, expr, repeat=True):
+        if cases is not None:
+            cases[name] += 1
+        return finish(h, expr, repeat)
+
     if 10 in h:
-        return finish(h, "10")
+        return step("ten", "10", repeat=False)
     for a, b in combinations(h, 2):
-        if a + b == 10 or a * b == 10:
-            return finish(h, f"{a}+{b}" if a + b == 10 else f"{a}*{b}")
-    reps = sorted(x for x in set(h) if h.count(x) >= 2)
-    if len(set(h)) >= 4:
-        for r in reps:
-            rest = list(h)
-            rest.remove(r)
-            rest.remove(r)
-            d = sorted(set(rest))
-            if len(d) >= 4:
-                for a, b, c in combinations(d[:4], 3):
-                    if a + b + c == 10:
-                        return finish(h, f"{a}+{b}+{c}")
-                    if b + c - a == 10:
-                        return finish(h, f"{b}+{c}-{a}")
-                return finish(h, SPECIAL_FOUR[key(d[:4])])
-    for a in reps:
-        for b in sorted(set(h) - {a}):
-            if a + a + b == 10:
-                return finish(h, f"{a}+{a}+{b}")
-            if a + a - b == 10:
-                return finish(h, f"{a}+{a}-{b}")
-            for f in PAIR_EXTRAS:
-                if leaves(f) == tuple(sorted((a, a, b))):
-                    return finish(h, f)
-    if len(set(h)) == 4:
-        assert set(h) in ({3, 5, 6, 9}, {5, 6, 7, 9})
-        return finish(h, "6+9-5")
-    if len(set(h)) == 2:
-        return finish(h, TWO[key(reps)] if key(reps) in TWO else TWO[key(h)])
-    if len(reps) == 3:
-        return finish(h, {"167": "6+6-1-1", "679": "7+9-6"}[key(reps)])
-    for expr in MIXED:
-        if set(leaves(expr)) == set(h):
-            return finish(h, expr)
-    (z,) = set(h) - set(reps)
-    code = key(reps) + str(z)
-    return finish(h, THREE[code] if code in THREE else LAST[key(h)])
+        if makes_ten(a, b):
+            return step("pair", f"{a}+{b}" if a + b == 10 else f"{a}*{b}", repeat=False)
+    if len(values) >= 4:
+        for r in values:
+            others = [v for v in values if v != r or copies[r] > 2]
+            if copies[r] >= 2 and len(others) >= 4:
+                return step("four values", four_values(others))
+        # Otherwise three values appear twice and one appears once.
+        (single,) = [v for v in values if copies[v] == 1]
+        if key(values) == "1678" and copies[8] == 2:
+            return step("four values", "8+8-6")
+        if key(values) == "4789" and single == 4:
+            return step("four values", "7+7-4")
+        # Either the recipe uses the single card, or the four values have two equal sums.
+        return step("four values", four_values(values), repeat=False)
+    for a in values:
+        for b, expr in DOUBLE.get(a, {}).items():
+            if copies[a] >= 2 and b in values:
+                return step("two and one", expr)
+    if len(values) == 2:
+        expr = TWO.get(key(values)) or TWO[key(h)]
+        return step("two values", expr)
+    repeated = [v for v in values if copies[v] >= 2]
+    a, b = repeated[:2]
+    (c,) = set(values) - {a, b}
+    expr = THIRD[key((a, b))][c]
+    if expr != HANDS:
+        return step("three values", expr)
+    if copies[1] >= 2 and copies[6] >= 2:
+        return step("listed", "6+6-1-1", repeat=False)  # may leave 1, 6, 7, where 1+6=7
+    return step("listed", SPECIAL[key(h)])
+
+
+def base_hands(checker):
+    """The seven-card hands the proof must settle: legal, in neither family, not the exception."""
+    for h in combinations_with_replacement(range(1, 11), 7):
+        if max(Counter(h).values()) <= 4 and not checker.in_families(h) and h != EXCEPTION:
+            yield h
+
+
+def case_counts():
+    import verify_certs as checker
+
+    cases = Counter()
+    for h in base_hands(checker):
+        checker.check(h, {"uses": "all", "expr": seven(h, cases)})
+    return dict(cases)
 
 
 def reduce_hand(h):

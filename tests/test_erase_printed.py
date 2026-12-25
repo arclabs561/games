@@ -12,6 +12,7 @@ from pathlib import Path
 import hand_constructions
 import make_certs
 import printed_check
+import printed_choices
 import printed_match
 import verify_certs
 from printed_scores import exhaustive_best, optimal
@@ -296,3 +297,96 @@ def test_smallest_distinct_free_values_avoid_a_fifth_copy():
     assert (a, b) == (1, 3)
     assert smaller == (1, 1, 1, 2, 2, 4, 6)
     verify_certs.check(hand, {"uses": "all", "expr": hand_constructions.whole_hand(hand)})
+
+
+@cache
+def every_ending(hand, center):
+    """Cards left at the end of every order of play."""
+    ends = set()
+    for i, card in enumerate(hand):
+        if 10 - card in center:
+            ends |= every_ending(hand[:i] + hand[i + 1 :], center)
+        for j in range(i + 1, len(hand)):
+            if card + hand[j] == 10:
+                ends |= every_ending(hand[:i] + hand[i + 1 : j] + hand[j + 1 :], center)
+    return frozenset(ends or {len(hand)})
+
+
+def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
+    deck = [v for v in range(11) for _ in range(4)]
+    rng = random.Random(4611)
+    games = 20000
+    matters = stake = pair = fives = 0
+    for _ in range(games):
+        deal = rng.sample(deck, 11)
+        hand, center = tuple(sorted(deal[:7])), tuple(sorted(set(deal[7:])))
+        ends = every_ending(hand, center)
+        sign = any(
+            a + b == 10 and a != b and (a in center) != (b in center)
+            for a, b in combinations(hand, 2)
+        )
+        assert sign == (len(ends) > 1), (hand, center)
+        matters += sign
+        stake += max(ends) - min(ends)
+        for missed in ((3, 7), (5,)):
+            seen = tuple(c for c in hand if c not in missed)
+            extra = len(hand) - len(seen) + min(every_ending(seen, center)) - min(ends)
+            assert extra >= 0
+            if missed == (5,):
+                fives += extra
+            else:
+                pair += extra
+    saved = json.loads(Path(printed_match.__file__).with_name("results.json").read_text())
+    exact = saved["printed_choices"]
+    # No standard deviation here exceeds 1.1, so 0.04 is more than five standard errors.
+    for total, name in (
+        (matters, "matters_rate"),
+        (stake, "worst_order_costs"),
+        (pair, "forgotten_pair_costs"),
+        (fives, "forgotten_fives_costs"),
+    ):
+        assert abs(total / games - exact[name]) < 0.04, name
+
+
+def test_missed_pair_matches_agree_with_dealt_cards():
+    deck = [v for v in range(11) for _ in range(4)]
+    rng = random.Random(4612)
+    matches = 6000
+    improved = Counter()
+    for _ in range(matches):
+        gaps = Counter()
+        for _ in range(5):
+            deal = rng.sample(deck, 18)
+            center = tuple(sorted(set(deal[14:])))
+            mine, theirs = tuple(sorted(deal[:7])), tuple(sorted(deal[7:14]))
+            other = min(every_ending(theirs, center))
+            for missed in ((), (3, 7), (5,)):
+                seen = tuple(c for c in mine if c not in missed)
+                gaps[missed] += other - (7 - len(seen)) - min(every_ending(seen, center))
+        for missed in ((3, 7), (5,)):
+            before, after = gaps[missed], gaps[()]
+            improved[missed] += (after > 0) - (after < 0) > (before > 0) - (before < 0)
+    exact = printed_choices.report()
+    for missed, name in (((3, 7), "forgotten_pair_match"), ((5,), "forgotten_fives_match")):
+        rate = exact[name]["improved"]
+        assert abs(improved[missed] / matches - rate) < 5 * (rate * (1 - rate) / matches) ** 0.5
+
+
+def test_classroom_page_quotes_the_choice_results():
+    saved = json.loads(Path(printed_match.__file__).with_name("results.json").read_text())
+    r = saved["printed_choices"]
+    page = " ".join(Path(printed_match.__file__).with_name("classroom.md").read_text().split())
+    for text in (
+        f"it turns up in {r['matters_rate']:.2%} of hands",
+        f"{r['mean_stake_if_matters']:.2f} on average",
+        f"Never spots 3 + 7 | {r['forgotten_pair_costs']:.2f} |",
+        f"Takes every center match first | {r['worst_order_costs']:.2f} |",
+        f"Never spots 5 + 5 | {r['forgotten_fives_costs']:.2f} |",
+        f"Picks any legal pair | {r['random_order_costs']:.2f} |",
+        f"improves {r['forgotten_pair_match']['improved']:.2%} of five-round matches",
+    ):
+        assert text in page, text
+    assert set(r["by_stake"]) == {"0", "1", "2", "3"}  # "between one and three cards"
+    proof = saved["hand_proof"]
+    notes = Path(printed_match.__file__).with_name("proof-notes.md").read_text()
+    assert f"{proof['ten'] + proof['pair']:,} go" in notes and sum(proof.values()) == 10854

@@ -24,6 +24,8 @@ import countdown
 import deck_study
 import exact_play
 import exact_variants
+import hand_constructions
+import printed_choices
 import printed_match
 import printed_scores
 import simulate
@@ -296,6 +298,8 @@ SECTIONS = {
         name.split()[0]: float(mean) for name, mean in printed_scores.means().items()
     },
     "addition_any_center": lambda data: exact_variants.addition(),
+    "printed_choices": lambda data: printed_choices.report(),
+    "hand_proof": lambda data: hand_constructions.case_counts(),
 }
 ORDER = list(SECTIONS)
 
