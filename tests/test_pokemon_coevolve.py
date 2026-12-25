@@ -353,3 +353,14 @@ def test_a_short_run_stops_weak_players_early_and_can_continue(tmp_path, monkeyp
     assert min(count[a] for a in log[1]["rounds"][0]) > max(
         n for a, n in count.items() if a not in log[1]["rounds"][0]
     )
+
+
+def test_a_note_without_parents_or_an_idea_is_left_out():
+    from pokemon.evolve.brief import missing
+
+    assert missing({"parents": [0, 4], "idea": "Count poison."}, 5) is None
+    assert missing(None, 5) == "no note"
+    assert missing({"idea": "Count poison."}, 5) == "no parents"
+    assert missing({"parents": [5], "idea": "Count poison."}, 5) == "a parent that does not exist"
+    assert missing({"parents": ["4"], "idea": "Count poison."}, 5) == "a parent that does not exist"
+    assert missing({"parents": [4]}, 5) == "no idea"

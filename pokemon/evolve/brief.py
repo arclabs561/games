@@ -239,8 +239,21 @@ def patch(old: str, new: str) -> tuple[str, int]:
     return "\n".join(lines) + "\n", sum(x[0] in "+-" for x in lines[2:])
 
 
+def missing(note: object, players: int) -> str | None:
+    """What a writer's note lacks. The evolution stops on a program without parents or an idea."""
+    if not isinstance(note, dict):
+        return "no note"
+    parents = note.get("parents")
+    if not isinstance(parents, list) or not parents:
+        return "no parents"
+    if not all(type(p) is int and 0 <= p < players for p in parents):
+        return "a parent that does not exist"
+    return None if isinstance(note.get("idea"), str) and note["idea"].strip() else "no idea"
+
+
 def take(run: Path) -> None:
-    generation = pickle.loads((run / "state.pkl").read_bytes())["generation"]
+    state = pickle.loads((run / "state.pkl").read_bytes())
+    generation, players = state["generation"], len(state["world"].players)
     for k in range(WRITERS):
         folder = run / f"writers/{generation}/{k}"
         ideas = json.loads((folder / "ideas.json").read_text())
@@ -254,13 +267,16 @@ def take(run: Path) -> None:
             print("  lines added or removed:", lines)
             if found["faults"]:
                 continue
-            (run / f"inbox/{k}-{n}.js").write_bytes((folder / f"{n}.js").read_bytes())
-            note = ideas[str(n)]
-            if n == 1 and list(folder.glob("best/1-player*.js")):
+            note = ideas.get(str(n))
+            if note and n == 1 and list(folder.glob("best/1-player*.js")):
                 # The first program is a patch of the leader, whatever its note says.
                 note["parents"] = [
                     int(re.findall(r"\d+", p.stem)[-1]) for p in folder.glob("best/1-player*.js")
                 ]
+            if lack := missing(note, players):
+                print("  left out:", lack)
+                continue
+            (run / f"inbox/{k}-{n}.js").write_bytes((folder / f"{n}.js").read_bytes())
             (run / f"inbox/{k}-{n}.json").write_text(json.dumps(note))
 
 
