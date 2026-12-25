@@ -69,10 +69,10 @@ th:first-child,td:first-child{text-align:left}
 <p>Only the 108 species represented in our starting archive can enter by replacement. Each replacement keeps the outgoing item. This sample cannot estimate coverage of all legal Emerald builds.</p></details>
 </section>
 <section id="inspect"><h2>Inspect a team and the changes that produced it</h2>
-<p>Choose a starting trio, then a method and candidate. Compare the selected build with its original to see exactly what changed. Candidate scores from different rounds used different opponents. Use the twelve final lists below for a matched comparison of the chosen teams.</p>
+<p>Choose a starting trio, then a method and candidate. “Setup 1” is the original team. Each later number identifies one complete team and player configuration for this run and method. Compare the selected setup with its original to see exactly what changed. Candidate scores from different rounds used different opponents. Use the twelve final lists below for a matched comparison of the chosen teams.</p>
 <label for="seed">Starting trio</label><select id="seed"></select>
 <label for="arm">What can change?</label><select id="arm"><option value="2">Builds, species, order and player rules</option><option value="1">Builds, species and order</option><option value="0">Builds only</option></select>
-<label for="candidate">All 36 candidates · numbers are local to this run</label><select id="candidate"></select>
+<label for="candidate">All 36 setups · numbers restart for each run and method</label><select id="candidate"></select>
 <details class="math"><summary>Read one actual selection decision</summary><p id="worked"></p><p>A candidate ID belongs only to this run and method. The two source numbers identify the earlier teams the computer copied from. Parent labels record transmission before mutation. Shared attributes may be identical in both parents, so two labels do not prove two distinct contributions.</p></details><div id="example"></div>
 <details><summary>Finalists on each of the 12 fresh lists</summary>
 <p>Each row starts at opponent one. A team with eight wins stopped at battle nine. Only the final choices and original enter this test.</p>
@@ -92,6 +92,7 @@ th:first-child,td:first-child{text-align:left}
 const d=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id);
 const summary=d.summary,m=summary.means, gap=summary.primary;
 const num=x=>x.toFixed(2), signed=x=>(x>0?'+':'')+num(x), mean=a=>a.reduce((v,w)=>v+w,0)/a.length;
+const change=op=>({preset:'Original setup',move:'Changed one move',item:'Changed an item',training:'Changed training',specimen:'Changed innate traits',species:'Replaced a Pokémon',lead:'Changed the lead'}[op]||op);
 const names=b=>b.team.map(x=>x.species).join(' / '), opt=(name,i)=>new Option(name,i);
 const arms=['build','roster','joint'], labels=['Original','Builds only','+ Species and order','+ Player rules'];
 document.querySelector('header').style.backgroundImage='url('+d.banner+')';
@@ -112,14 +113,14 @@ function card(b,label){
 function show(){
  const i=+$('seed').value,r=d.rows[i][+$('arm').value],j=+$('candidate').value,b=r.candidates[j],t=d.tests[i];
  const sel=r.selection,chosen=sel.winner;
-$('worked').textContent='Run '+(i+1)+' used four fresh selection lists. '+sel.ids.map(k=>'B'+(k+1)+' scored ['+sel.scores[k].join(', ')+'], mean '+num(mean(sel.scores[k]))).join('. ')+'. B'+(chosen+1)+' won. Its final twelve streaks were ['+t[r.arm].join(', ')+'], mean '+num(mean(t[r.arm]))+'. These final results did not choose the winner.';
+$('worked').textContent='Run '+(i+1)+' used four fresh selection lists. '+sel.ids.map(k=>'Setup '+(k+1)+' scored ['+sel.scores[k].join(', ')+'], mean '+num(mean(sel.scores[k]))).join('. ')+'. Setup '+(chosen+1)+' won. Its final twelve streaks were ['+t[r.arm].join(', ')+'], mean '+num(mean(t[r.arm]))+'. These final results did not choose the winner.';
  const score=j===r.selection.winner?num(mean(t[r.arm]))+' wins on fresh lists':j===0?num(mean(t.original))+' wins on fresh lists':'No final test for this candidate';
- $('example').innerHTML='<p>'+score+'. '+(b.parents.length?'Copied from ' +b.parents.map(n=>'B'+(n+1)).join(' + '):'Starting build')+'</p><div class="spread">'+card(b,'B'+(j+1)+' · '+b.op)+(j?card(r.candidates[0],'B1 · original'):'')+'</div>';
+ $('example').innerHTML='<p>'+score+'. '+(b.parents.length?'Copied from ' +b.parents.map(n=>'Setup '+(n+1)).join(' + '):'Starting setup')+'</p><div class="spread">'+card(b,'Setup '+(j+1)+' · '+change(b.op))+(j?card(r.candidates[0],'Setup 1 · original'):'')+'</div>';
  $('scores').querySelector('tbody').innerHTML=t.original.map((v,k)=>'<tr><td>'+(k+1)+'</td>'+['original',...arms].map(a=>'<td>'+t[a][k]+'</td>').join('')+'</tr>').join('');
 }
 function pick(){
  const r=d.rows[+$('seed').value][+$('arm').value];
- $('candidate').replaceChildren(...r.candidates.map((b,i)=>opt('B'+(i+1)+(r.selection.winner===i?' · selected':'')+' · '+b.op+' · '+names(b),i)));
+ $('candidate').replaceChildren(...r.candidates.map((b,i)=>opt('Setup '+(i+1)+(r.selection.winner===i?' · selected':'')+' · '+change(b.op)+' · '+names(b),i)));
  $('candidate').value=r.selection.winner;show();
 }
 $('seed').replaceChildren(...d.rows.map((g,i)=>opt((i+1)+'. '+names(g[0].candidates[0]),i)));

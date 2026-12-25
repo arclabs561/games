@@ -82,11 +82,12 @@
 <div class="running"><b>EMERALD</b> BATTLE TOWER <span>Lv. 50</span></div>
 <h1>Which trio would you take?</h1>
 <p class="g-intro" id="test-context"></p>
+<p>These teams were shortlisted for strong earlier scores. For contrast, <a href="mating.html#starters">inspect ordinary and weak starting teams</a> from the separate evolution experiment. The two studies use different test opponents, so their ranks are separate.</p>
 <p class="download"><a href="#teams">Skip to teams</a><a href="papers/tower-50-phone.pdf">Top 50 PDF</a><a href="papers/tower-50.pdf">Print</a><a href="#sample">Method</a></p>
 __PRACTICE__
 <details id="compare">
 <summary>Compare two trios</summary>
-<p class="sub">A and B show rank by average streak. Each trio’s first Pokémon leads.</p>
+<p class="sub">A and B identify the two teams you are comparing. “Rank” gives their place among the tested finalists by average streak. Each trio’s first Pokémon leads.</p>
 <select id="leftTeam" aria-label="Trio A"></select>
 <select id="rightTeam" aria-label="Trio B"></select>
 <div class="seg" id="lens" role="group" aria-label="What to compare">
@@ -132,7 +133,7 @@ const share=(n,total)=>n<total&&n/total>.9995?'<100%':(100*n/total).toFixed(1)+'
 function compare(){
  const out=get('figures'),route=lens==='route',names=route?stages:d.attacks;
  const teams=selectors.map(s=>d.teams[s.selectedIndex]);
- const label=i=>'AB'[i]+' · № '+teams[i].rank;
+ const label=i=>'AB'[i]+' · rank '+teams[i].rank;
  const value=(t,i)=>route?share(t.entrants[i+1],t.entrants[i]):t.answers[names[i]].join(', ')||'None';
  out.replaceChildren(el('h2',route?'Who gets through each stretch?':'Who resists Anabel’s attacks?'));
  out.append(el('p',route?
@@ -179,7 +180,7 @@ function compare(){
  if(!route)out.append(el('p','Alakazam has Thunder Punch, Fire Punch and Ice Punch. Entei has Fire Blast and Return. Snorlax has Body Slam and Shadow Ball. Each type appears once, however many moves use it.','sub'));
 }
 selectors.forEach((s,i)=>{
- for(const t of d.teams){const o=el('option','AB'[i]+t.rank+'  '+t.members.map(m=>m.species).join(' / '));o.value=t.index;s.append(o)}
+ for(const t of d.teams){const o=el('option','AB'[i]+' · rank '+t.rank+' · '+t.members.map(m=>m.species).join(' / '));o.value=t.index;s.append(o)}
  s.selectedIndex=i;s.onchange=compare
 });
 for(const button of get('lens').children)button.onclick=()=>{
@@ -239,7 +240,7 @@ function render(){
  shown.forEach((t,i)=>{list.append(card(t,sort));if((i+1)%10===0){const a=el('a','Back to ranking options ↑','toplink');a.href='#size';list.append(a)}});
  for(const b of get('size').children)b.setAttribute('aria-pressed',String(+b.value===limit))
 }
-get('test-context').textContent='One computer player tried each trio on the same '+fmt(d.n)+' trainer lists. A loss ends the streak. Beat Anabel at battle 35 to earn Silver.';
+get('test-context').textContent='One computer player tried these '+d.teams.length+' shortlisted trios on the same '+fmt(d.n)+' trainer lists. A loss ends the streak. Beat Anabel at battle 35 to earn Silver.';
 get('study').textContent='Study P80 tested '+d.teams.length+' finalists. Earlier screening tried one order per species trio in a catalog of 209 species. These finalists cover only part of that field.';
 get('sort').onchange=get('filter').onchange=render;
 for(const b of get('size').children)b.onclick=()=>{limit=+b.value;render()};

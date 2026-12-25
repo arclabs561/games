@@ -21,8 +21,9 @@ button.primary{font-size:16px;box-shadow:none;padding:8px}details{margin:6px 0;p
 <div class="toolbar"><label for="teams">Choose your trio</label><button id="shuffle">Random team</button></div>
 <select id="teams" aria-label="Choose your trio"></select>
 <div id="variants" hidden>
-<label for="build">Moves and training</label>
+<label for="build">Team setup · moves, items and traits</label>
 <select id="build"></select>
+<p class="note">Setup 1 is the original. Later numbers identify tested changes to this trio and restart when you choose another trio. They do not indicate rank.</p>
 <label for="trial">Opponents</label>
 <select id="trial"><option value="">New opponents</option></select>
 <p class="note" id="benchmark"></p>
@@ -63,7 +64,7 @@ function preview(){
  const selected=variants[$('build').selectedIndex],roster=selected?.team||team().team;
  const trial=$('trial').value;
  $('seed').disabled=!!trial;
- $('benchmark').textContent=!trial?'Choose a saved attempt to face the study’s trainers in order.':lead!==0?'You changed the lead. The original score used the first Pokémon.':selected?.scores?'The study player won '+selected.scores[Number(trial)]+' in a row on this schedule with this build.':'This build was screened but had no separate confirmation score.';
+ $('benchmark').textContent=!trial?'Choose a saved attempt to face the study’s trainers in order.':lead!==0?'You changed the lead. The original score used the first Pokémon.':selected?.scores?'The study player won '+selected.scores[Number(trial)]+' in a row on this trainer list with this setup.':'This setup had practice scores only. It was not tested on this saved trainer list.';
  $('party').innerHTML=roster.map((m,i)=>'<button aria-pressed="'+(i===lead)+'"><div class="sprite">'+sprite(m.species)+'</div>'+m.species+'<span>'+m.item+'</span><div class="tag">'+(i===lead?'LEAD':'RESERVE')+'</div></button>').join('');
  [...$('party').children].forEach((b,i)=>b.onclick=()=>{lead=i;preview()});
  $('builds').innerHTML=roster.map(m=>'<p><b>'+m.species+'</b> · '+m.nature+' · '+m.ability+'<br>'+m.moves.join(' / ')+'<br><small>HP / Atk / Def / SpA / SpD / Spe</small><br>'+['ivs','evs'].map(k=>k.toUpperCase()+' '+['hp','atk','def','spa','spd','spe'].map(s=>m[k][s]).join(' / ')).join('<br>')+'</p>').join('');
@@ -127,6 +128,7 @@ async function leave(){
  if(game)await request('close',{session:game.session}).catch(()=>{});
  game=null;document.body.classList.remove('play');$('battle').hidden=true;$('lobby').hidden=false;
 }
+const change=op=>({preset:'Original setup',move:'Changed one move',item:'Changed an item',training:'Changed training',specimen:'Changed innate traits'}[op]||op);
 async function pickTeam(index=0){
  lead=0;variants=[];$('build').replaceChildren();$('trial').selectedIndex=0;
  $('variants').hidden=!team().variants;
@@ -134,7 +136,7 @@ async function pickTeam(index=0){
    variants=await request('builds/'+team().id);
    for(const b of variants){
      const labels=b.winners.map(a=>a==='random'?'independent pick':'evolution pick');
-     $('build').add(new Option(['B'+(b.index+1),b.op,...labels].join(' · '),b.index));
+     $('build').add(new Option(['Setup '+(b.index+1),change(b.op),...labels].join(' · '),b.index));
    }
    $('build').selectedIndex=Number.isInteger(index)&&index>=0&&index<variants.length?index:0;
  }

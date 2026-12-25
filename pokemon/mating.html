@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is it better to copy one team or combine two?</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How much can we improve a starting trio?</title>
 <style>
 
 
@@ -26,12 +26,64 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 .chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .chart b{font-size:22px;display:block}.chart span{font-size:14px}
 #family:focus{outline:none}
+ #starters .p98-chart text{font-size:13px;fill:var(--ink)}#starters .p98-chart .axis{stroke:var(--line)}
+#starters .p98-chart{max-width:38rem;margin:auto}
+#starters .p98-point{fill:var(--green);opacity:.5;cursor:pointer}
+#starters .p98-point[aria-current=true]{fill:#e7b63a;stroke:var(--ink);stroke-width:1.8;opacity:1}
+#starters .p98-mean{stroke:var(--ink);stroke-width:2}
+#starters .p98-select{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#starters .p98-shortcuts{display:flex;gap:.4rem;margin:.5rem 0;flex-wrap:wrap}
+#starters .p98-shortcuts button{flex:1;font-size:.9rem;min-width:4.6rem}
+#starters .p98-member{border-top:1px solid var(--line);padding:.7rem 0}
+#starters .p98-member img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;float:right;margin-left:.6rem}
+#starters .p98-member h3{margin:.1rem 0;font-size:1.1rem}
+#starters .p98-member p{font-size:.94rem}
+#starters .p98-stats{font-size:clamp(.72rem,3.5vw,.85rem);clear:both}#gene-counts table{table-layout:fixed}#gene-counts th{overflow-wrap:anywhere}
+#starters .p98-stats th,#starters .p98-stats td{padding:4px 2px}
+#starters .p98-stats abbr{border:0;text-decoration:none}
+#starters .p98-counts{display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem}
+#starters .p98-counts strong{display:block;font-size:1.3rem}
+#starters .p98-attempts{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center;font-size:.9rem}
+#starters .p98-attempts span{padding:3px;background:var(--wash)}
+#starters .p98-attempts small{display:block;font-size:.72rem}
 @media(min-width:700px){#ranking,.intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro{gap:28px}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <header><nav><a href="finalists.html">← Trios</a><a href="#repeat">Retest</a><a href="#spread">Traits</a><a href="#space">Coverage</a><a href="#adapt">Edits</a><a href="#teams">Teams</a><a href="#family">Source teams</a><a href="selection.html">Which teams should we copy? →</a></nav></header>
 <main>
-<p class="eyebrow">EMERALD TOWER · LEVEL 50 · P76</p>
-<h1>Is it better to copy one team or combine two?</h1>
+<p class="eyebrow">EMERALD TOWER · LEVEL 50 · SINGLES</p>
+<h1>How much can we improve a starting trio?</h1>
+<section id="starters" hidden aria-labelledby="p98-title">
+<p class="eyebrow">P98 · FRESH COMPARISON · EXPLORATORY</p>
+<h2 id="p98-title">Where are the ordinary teams?</h2>
+<p id="p98-sample"></p>
+<p>A dot shows one trio’s average wins in a row. Eight victories followed by a loss scores eight. Every trio faced the same fresh trainer lists with the same battle program. A loss, draw or timeout ends an attempt. We stop at 70 wins.</p>
+<figure class="p98-chart"><svg id="p98-plot" viewBox="0 0 340 330" role="img" aria-label="Average Tower streaks for untouched starting teams and finalists from three methods"></svg><figcaption>Left to right measures average wins. The vertical line gives each group’s average. Dots are spread vertically to show overlap. Tap one, or use the menus to reach every trio.</figcaption></figure>
+<p id="p98-gap"></p><p id="p98-draws"></p>
+<details><summary>How were these teams sampled and improved?</summary>
+<p id="p98-method"></p>
+<p>For each proposed starting team, a fair coin chooses between fixed species presets and freshly drawn builds. Fresh builds draw the specimen, moves, item and training. Invalid teams are rejected, so the accepted teams need not split evenly between the two sources. Species come from the 209-species solo Emerald catalog.</p>
+<p>Best of fresh draws chooses among independent teams from that mixture. Combine and edit combines two earlier teams and changes one part. Varied edits also allows a combination without another change, a wider choice of replacement builds and edits aimed at useful moves. Each method receives the same candidate allowance. This comparison changes several operations together, so it cannot identify which new operation helped.</p>
+<p>Untouched teams include every accepted start. The other groups contain only finalists chosen using earlier battles. This unequal selection explains part of their difference. None of these fresh scores was used to choose a finalist. The nearby P76 and P78 results use different tests.</p>
+</details>
+<details id="gene-counts"><summary>How many different setups did we actually try?</summary>
+<p id="gene-scope"></p>
+<label for="gene-species">Compare the setups tried for one species</label><select id="gene-species"><option value="">All species</option></select>
+<table><thead><tr><th>What differs</th><th>Fresh draws</th><th>Combine and edit</th><th>Varied edits</th></tr></thead><tbody id="gene-rows"></tbody></table>
+<p>Each trait row counts combinations of species and that trait. Two Latios with the same moves count once in the moves row, even if they carried different items. A complete trio includes all three members in order with every trait. Rearranging moves alone does not count as a new setup.</p>
+<p id="gene-ev"></p>
+<details><summary>Raw choices and their limits</summary>
+<p id="gene-raw"></p>
+<p>For each species, we copy or redraw all six IVs together with nature, gender and ability. We can replace a single move, redraw a moveset or change the held item. For half the move proposals, we favor attacks that fit the Pokémon’s stats and type. Power and accuracy also affect those choices. Status moves and weak attacks remain possible.</p>
+<p>We exclude egg-only moves and check shared resources such as single-use TMs. We assume access to earlier evolution stages, repeatable resources and moves taught through Sketch. The simulation does not establish how many catches, resets or hours each exact trio would require.</p>
+</details></details>
+<div class="p98-select"><div><label for="p98-group">Which teams?</label><select id="p98-group"></select></div><div><label for="p98-origin">Starting material</label><select id="p98-origin"><option value="">All sources</option><option value="preset">Preset builds</option><option value="draw">Freshly drawn builds</option><option value="evolved">Edited teams</option></select></div></div>
+<p id="p98-filter-note"></p>
+<label for="p98-team">Inspect a trio, highest average first</label><select id="p98-team"></select>
+<div class="p98-shortcuts"><button type="button" data-p98-pick="last">Lowest</button><button type="button" data-p98-pick="middle">Middle</button><button type="button" data-p98-pick="first">Highest</button></div>
+<article id="p98-detail" aria-live="polite"></article>
+</section>
+<h2>Is it better to copy one team or combine two?</h2>
+<p class="eyebrow">P76 · 28 STARTING GROUPS · 24 FRESH ATTEMPTS</p>
 <div class="intro"><div>
 <p>A <b>parent</b> is a team the computer copies from. To make a new team, we either copy one trio or combine parts of two. In either case we then make one random change, such as replacing a move. This happens between simulated battles.</p>
 <p id="lead-answer"></p>
@@ -109,6 +161,8 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <p class="eyebrow">P76 · RETROSPECTIVE · 28 POPULATIONS OF 64</p>
 <h2>Why did a species spread?</h2>
 <p>Track a species through the accepted teams. A popular teammate can spread because it travels with another strong Pokémon. A frequency increase alone cannot identify its effect on wins.</p>
+<h2>Is it better to copy one team or combine two?</h2>
+<p class="eyebrow">P76 · 28 STARTING GROUPS · 24 FRESH ATTEMPTS</p>
 <div class="intro"><div><label for="species">Species</label><select id="species"></select></div>
 <div><label for="mechanism">Reproduction</label><select id="mechanism"><option value="mate">Combine two teams</option><option value="clone">Copy one team</option></select></div></div>
 <p id="spread-result" class="callout"></p>
@@ -188,7 +242,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <details class="math"><summary>Verify this pair’s score difference</summary><p id="pair-proof"></p>
 <p>Subtract the streak for copying one team from the streak for combining two. This order stays fixed whichever finalist you select. The difference includes every decision the two methods made after starting with the same teams.</p></details>
 <h2>Where did this team come from?</h2>
-<p id="path"></p><details class="math"><summary>Read this birth record</summary><p id="birth"></p><p>Build numbers restart in every method and run. B1–B64 are founders. Otherwise the birth generation is 2 + ⌊(B − 65) / 60⌋. An arrow goes from an immediate parent to a child. The same ancestor can be reached through several paths. Parent labels trace the copied block before the final edit. A shared value alone cannot identify its donor.</p></details><div id="history"></div>
+<p id="path"></p><details class="math"><summary>Find this setup in the data</summary><p id="birth"></p><p>The setup number records creation order within a run and method. The first 64 teams formed the starting group. Each later round added 60. The data file starts counting at zero. Labels trace what the program copied before its final edit. The two teams can supply identical values.</p></details><div id="history"></div>
 <div id="node"></div><button id="back">Return to finalist</button>
 </section>
 <footer><p>These are simulations against reconstructed Emerald trainers, using the 209-species solo-save catalog. We omit record mixing and apprentices. The initial specimens do not have certified encounter histories. The separate 20,000-trio trial used other opponents, so its scores cannot be ranked against these.</p>
@@ -317,22 +371,25 @@ function list(){
 }
 function node(id){
  const row=f[current],tree=row.lineage,n=tree[id];
- $('birth').textContent='B'+(id+1)+' first appeared in generation '+n.generation+'. '+(n.parents.length===2?'The final setup retained distinguishing traits from '+n.sources.length+' of its two parents.':n.parents.length?'One parent supplied the starting setup.':'No parent was selected.');
+ $('birth').textContent='P76 · '+arm(row.arm)+' · run '+(row.seed+1)+' · setup '+(id+1)+' (B'+(id+1)+', data key '+id+'). First tested in round '+n.generation+'. '+(n.parents.length===2?'Outside any replaced slot, this setup retained distinguishing traits from '+n.sources.length+' of its two parents.':n.parents.length?'One parent supplied the starting setup.':'No parent was selected.');
  $('back').hidden=id===row.id;
- $('path').textContent=n.parents.length?'Tap a source team to follow it back. Each B number identifies one team setup in this run. The arrow points to the new trio.':'This trio was in the original group of 64.';
- $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Source team '+(j+1)+' · B'+(p+1)+icons(tree[p].team)+'</button>').join('');
+ $('path').textContent=(id===row.id?'Finalist':'Earlier team')+' · '+name(n.team)+'. '+(n.parents.length?'Tap a source team to trace it back another step.':'This trio was in the original group of 64.');
+ $('history').innerHTML=n.parents.map((p,j)=>'<button data-id="'+p+'">Team '+(j+1)+' · round '+tree[p].generation+icons(tree[p].team)+esc(name(tree[p].team))+'</button>').join('');
  for(const b of $('history').children)b.onclick=()=>{node(Number(b.dataset.id));$('path').scrollIntoView()};
  const keys=['hp','atk','def','spa','spd','spe'];
  const fields=['innate traits','moves','item','training'];
  const change={founder:'Starting trio',species:'Replaced a Pokémon',lead:'Changed the lead',move:'Changed a move',item:'Changed an item',training:'Changed training',specimen:'Changed innate traits'}[n.op]||n.op;
- $('node').innerHTML='<h3>'+(n.parents.length?'↓ ':'')+'B'+(id+1)+' · Round '+n.generation+' · '+esc(change)+'</h3>'+icons(n.team)+'<div class="roster">'+n.team.map((m,j)=>{
+ const sourceAt=(slot,field)=>n.parents.length===1?0:n.inherited[slot][field];
+ const prior=(slot,field)=>{const i=sourceAt(slot,field);return tree[n.parents[i]].team[i?n.second_slots[slot]:slot]};
+ const action=n.op==='species'?prior(n.slot,0).species+' → '+n.team[n.slot].species:n.op==='lead'?n.team[0].species+' now leads':n.parents.length?change+' · '+n.team[n.slot].species:change;
+ $('node').innerHTML='<h3>Round '+n.generation+' · '+esc(action)+'</h3>'+icons(n.team)+'<div class="roster">'+n.team.map((m,j)=>{
  const slot=n.order?n.order[j]:j;
  let source='';
  if(n.parents.length===2){
  const a=tree[n.parents[0]].team[slot],b=tree[n.parents[1]].team[n.second_slots[slot]];
  source=n.op==='species'&&slot===n.slot?'New species':a.species!==b.species?'From team '+(1+n.inherited[slot][0]):fields.map((k,t)=>k+' from team '+(1+n.inherited[slot][t])).join(' · ');
  }
- const edit=n.slot===slot?(n.op==='species'?' · Kept the previous item':(source?' · ':'')+esc(change)):'';
+ const edit=n.slot===slot?(n.op==='species'?(source?' · ':'')+(m.item?'Kept '+esc(m.item):'Kept the empty item slot')+' from team '+(sourceAt(slot,2)+1):(source?' · ':'')+esc(change)):'';
  return '<div class="member"><b>'+esc(m.species)+'</b> · '+esc(m.nature)+' · '+esc(m.ability)+'<br>'+esc(m.item||'No item')+'<p>'+m.moves.map(esc).join(' / ')+'</p><small>'+source+edit+'</small><details><summary>'+(id===row.id?'Stats, IVs and EVs':'IVs and EVs')+'</summary><small>HP / Attack / Defense / Sp. Atk / Sp. Def / Speed</small>'+[...(id===row.id?[row.stats[j]]:[]),m.ivs,m.evs].map((v,k)=>'<p>'+['Stats','IVs','EVs'][k+(id===row.id?0:1)]+' · '+keys.map(x=>v[x]).join(' / ')+'</p>').join('')+'<p>'+esc(m.gender)+' · Friendship '+m.happiness+'</p></details></div>'}).join('')+'</div>';
 }
 function select(i){
@@ -347,4 +404,110 @@ function select(i){
  node(r.id)
 }
 $('filter').onchange=()=>{list();select(Number($('ranking').firstChild.dataset.rank))};$('back').onclick=()=>node(f[current].id);list();select(0);
+
+// P98 keeps every initial trio visible on the same fresh test as the finalists.
+(()=>{
+ const trial=d.breadth;if(!trial)return;
+ const arms={start:'Untouched starts',random:'Fresh draws',standard:'Combine and edit',mixed:'Varied edits'};
+ const origins={preset:'Preset builds',draw:'Freshly drawn build',evolved:'Edited team'};
+ const rows=trial.rows.map((r,i)=>({...r,index:i,mean:mean(r.test)}));
+ if(!rows.length||rows.some(r=>!(r.arm in arms)||r.team.length!==3||r.test.length!==trial.attempts||r.test.some(x=>!Number.isInteger(x)||x<0||x>70)))throw Error('Incomplete P98 team scores');
+ const groups=Object.keys(arms).map(key=>({key,rows:rows.filter(r=>r.arm===key)}));
+ if(groups.some(g=>!g.rows.length))throw Error('Missing P98 comparison group');
+ $('starters').hidden=false;
+ const starting=groups[0].rows.length;
+ $('p98-sample').textContent='Here are all '+starting+' starting trios, plus the '+(rows.length-starting)+' finalists chosen by three methods. They came from '+trial.runs+' groups of '+trial.width+' starts. Of the starts, '+trial.summary.start.origins.draw+' had freshly sampled traits and '+trial.summary.start.origins.preset+' used preset builds. Each team made '+trial.attempts+' fresh attempts.';
+ const allowance=trial.width+(trial.rounds-1)*(trial.width-1);
+ $('p98-method').textContent='Each method starts with the same '+trial.width+' teams in a run. Over '+trial.rounds+' rounds it evaluates '+allowance+' distinct setups. Each round uses two practice lists, keeps one team and fills the other places. The round winners compete on six further lists to choose a finalist. We then test every starting trio and each finalist on the same '+trial.attempts+' new trainer lists. Our fixed rule-based battle program (P70) chooses every move and switch throughout.';
+ const gap=trial.summary.gap;
+ $('p98-gap').textContent='Varied edits averaged '+num(Math.abs(gap.mean))+(gap.mean<0?' fewer':' more')+' wins per attempt than combining and editing. The 95% interval is '+gap.interval.map(signed).join(' to ')+' wins. It resamples starting groups and trainer lists together. '+(gap.interval[0]>0?'This experiment favors the combined new operations.':gap.interval[1]<0?'This experiment favors the earlier procedure.':'The interval includes a tie and allows both gains and losses.');
+ const starts=groups[0].rows;
+ const sourceMean=k=>num(mean(starts.filter(r=>r.origin===k).map(r=>r.mean)));
+ const vs=trial.summary.vs_draws.mixed;
+ $('p98-draws').textContent='Of the '+trial.runs+' fresh-draw finalists, '+(trial.summary.random.origins.preset||0)+' used presets. Even before selection, preset trios averaged '+sourceMean('preset')+' wins versus '+sourceMean('draw')+' for trios with random traits. The groups also differ in species. Varied edits minus fresh draws averaged '+signed(vs.mean)+' wins (95% interval '+vs.interval.map(signed).join(' to ')+').';
+ const methods=['random','standard','mixed'], span=trial.coverage;
+ $('gene-scope').textContent='Each method tried '+fmt(trial.runs*allowance)+' setups across '+trial.runs+' runs. Count each distinct result once within a method. A setup can appear in several runs.';
+ const fields=[['Full trios','distinct'],['Ordered species','ordered'],['Species','species'],['IV spreads','ivs'],['Training','evs'],['Movesets','moves'],['Held items','item'],['Natures','nature'],['Abilities','ability'],['Gender','gender']];
+ const speciesMenu=$('gene-species');
+ for(const n of [...new Set(methods.flatMap(a=>Object.keys(span[a].per_species)))].sort())speciesMenu.add(new Option(n,n));
+ function genes(){
+  const n=speciesMenu.value;
+  const list=n?[['Entries','entries'],['Setups','setups'],...fields.slice(3)]:fields;
+  function count(a,key){
+   if(!n)return span[a][key]??span[a].species_trait[key];
+   return (key==='entries'?span[a].appearances[n]:span[a].per_species[n]?.[key])??0
+  }
+  $('gene-rows').innerHTML=list.map(([label,key])=>'<tr><th>'+label+'</th>'+methods.map(a=>'<td>'+fmt(count(a,key))+'</td>').join('')+'</tr>').join('');
+ }
+ speciesMenu.onchange=genes;genes();
+ $('gene-ev').textContent='Of '+span.mixed.training_edits+' training edits in the varied method, '+span.mixed.changed_stats+' changed a level-50 stat. For small shifts alone that was '+span.mixed.local_stat_changes+' of '+span.mixed.local_edits+'. We undo just the EV change to check. A point spent on training can disappear in rounding.';
+ const space=trial.spaces;
+ $('gene-raw').textContent='Three different species in order give 209 × 208 × 207 = '+fmt(space.ordered_lineups)+' lineups. For just one Pokémon, six IVs from 0 to 31 give '+fmt(space.iv_vectors)+' numerical combinations. The EV limits allow '+fmt(space.ev_vectors)+' allocations. Dividing each EV by four and dropping fractions leaves '+fmt(space.effective_ev_vectors)+' inputs before level and nature rounding. Acquisition and moves constrain which choices can coexist.';
+ const group=$('p98-group'),origin=$('p98-origin'),menu=$('p98-team'),plot=$('p98-plot');
+ for(const key of Object.keys(arms))group.add(new Option(arms[key],key));
+ const maximum=Math.max(5,Math.ceil((Math.max(...rows.map(r=>r.mean))+1)/5)*5),x=v=>18+304*v/maximum;
+ const svg=(tag,attrs,text)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e};
+ for(let tick=0;tick<=maximum;tick+=5){
+  plot.append(svg('line',{x1:x(tick),x2:x(tick),y1:28,y2:276,class:'axis','stroke-dasharray':'2 4'}));
+  plot.append(svg('text',{x:x(tick),y:296,'text-anchor':'middle'},tick));
+ }
+ plot.append(svg('text',{x:170,y:319,'text-anchor':'middle'},'Average wins in a row'));
+ const dots=new Map();
+ for(const [j,g] of groups.entries()){
+  const y=20+j*66;
+  plot.append(svg('rect',{x:0,y:y-15,width:340,height:19,fill:'var(--paper)'}));
+  plot.append(svg('text',{x:4,y,'font-weight':'600'},arms[g.key]+' · '+g.rows.length+' teams'));
+  plot.append(svg('text',{x:337,y,'text-anchor':'end','font-weight':'600'},num(trial.summary[g.key].mean)+' wins'));
+  for(const r of g.rows){
+   const cy=y+25+(((r.run*17+r.id*31)%13)-6)*1.6;
+   const dot=svg('circle',{cx:x(r.mean),cy,r:3,class:'p98-point','data-index':r.index});
+   dot.append(svg('title',{},name(r.team)+' · '+num(r.mean)+' wins · run '+r.run));
+   dot.onclick=()=>{group.value=r.arm;origin.value='';refresh(r.index);};
+   dots.set(r.index,dot);plot.append(dot);
+  }
+  const average=mean(g.rows.map(r=>r.mean));
+  const mark=svg('line',{x1:x(average),x2:x(average),y1:y+11,y2:y+39,class:'p98-mean'});
+  mark.append(svg('title',{},'Group average '+num(average)+' wins'));plot.append(mark);
+ }
+ let shown=[];
+ const stats=['hp','atk','def','spa','spd','spe'];
+ const abbreviations=['HP','Atk','Def','SpA','SpD','Spe'];
+ const expanded=['HP','Attack','Defense','Special Attack','Special Defense','Speed'];
+ function train(plan,values){
+  const options=stats.filter(k=>plan.choices[k]);
+  const note=plan.unused+' EVs were unspent. Another '+plan.recoverable+' can be freed by rounding training down to the minimum that gives these same stats.';
+  if(!options.length)return '<p>'+note+' No stat can rise without another falling.</p>';
+  const rows=options.map(k=>{
+   const o=plan.choices[k];
+   return '<tr><th>'+abbreviations[stats.indexOf(k)]+' '+values[k]+' → '+o.value+'</th>'+stats.map(s=>'<td>'+o.evs[s]+'</td>').join('')+'</tr>';
+  });
+  return '<details><summary>Can any stat rise without lowering another?</summary><p>'+note+' Each row is a separate EV plan. Read across for the full allocation. These are calculated alternatives. We did not battle-test the changes here.</p><table class="p98-stats"><thead><tr><th>Raise</th>'+abbreviations.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></details>';
+ }
+ function inspect(){
+  const r=rows[Number(menu.value)],detail=$('p98-detail');
+  for(const [i,dot] of dots)dot.setAttribute('aria-current',String(i===r?.index));
+  if(!shown.length){for(const dot of dots.values())dot.removeAttribute('aria-current');detail.textContent='No teams match these filters.';return;}
+  const rank=1+shown.filter(v=>v.mean>r.mean).length;
+  const silver=r.test.filter(v=>v>=35).length,gold=r.test.filter(v=>v>=70).length;
+  const heading='<h3>'+esc(name(r.team))+'</h3><p>'+esc(arms[r.arm])+' · run '+r.run+' · '+esc(origins[r.origin]||r.origin)+'. Rank '+rank+' of '+shown.length+' under these filters, with ties sharing rank.</p>';
+  const numbers='<div class="p98-counts"><div><strong>'+num(r.mean)+'</strong>average wins</div><div><strong>'+silver+' / '+trial.attempts+'</strong>earned Silver</div><div><strong>'+gold+' / '+trial.attempts+'</strong>earned Gold</div></div>';
+  const attempts='<details><summary>Read all '+trial.attempts+' streaks</summary><p>Each numbered cell identifies the same trainer list for every team. The number below it counts wins before the first failure.</p><div class="p98-attempts">'+r.test.map((wins,i)=>'<span><small>List '+(i+1)+'</small>'+wins+'</span>').join('')+'</div></details>';
+  detail.innerHTML=heading+numbers+attempts+r.team.map((m,i)=>{
+   const pic=d.images[m.species]?'<img alt="" src="'+esc(d.images[m.species])+'">':'';
+   const matrix=[['Stat',r.stats[i]],['IV',m.ivs],['EV',m.evs]].map(([label,values])=>'<tr><th scope="row">'+label+'</th>'+stats.map(k=>'<td>'+values[k]+'</td>').join('')+'</tr>').join('');
+   return '<div class="p98-member">'+pic+'<h3>'+esc(m.species)+' · Lv. '+m.level+'</h3><small>'+(i?'Reserve '+i:'Lead')+' · '+esc(m.gender==='N'?'Genderless':m.gender==='F'?'Female':'Male')+'</small><p>'+esc(m.item||'No item')+' · '+esc(m.nature)+' · '+esc(m.ability)+'</p><p>'+m.moves.map(esc).join(' / ')+'</p><details><summary>Stats, all IVs and EVs</summary><table class="p98-stats"><thead><tr><th></th>'+abbreviations.map((v,k)=>'<th scope="col"><abbr title="'+expanded[k]+'">'+v+'</abbr></th>').join('')+'</tr></thead><tbody>'+matrix+'</tbody></table><p>IVs are innate values from 0 to 31. EVs are training points. Friendship '+m.happiness+'.</p>'+train(r.training[i],r.stats[i])+'</details></div>';
+  }).join('');
+ }
+ function refresh(preferred){
+  shown=rows.filter(r=>r.arm===group.value&&(!origin.value||r.origin===origin.value)).sort((a,b)=>b.mean-a.mean||a.run-b.run||a.id-b.id);
+  menu.replaceChildren();for(const r of shown)menu.add(new Option(num(r.mean)+' wins · '+name(r.team)+' · run '+r.run,r.index));
+  menu.disabled=!shown.length;for(const button of document.querySelectorAll('[data-p98-pick]'))button.disabled=!shown.length;
+  $('p98-filter-note').textContent=shown.length+' teams match. Lowest, middle and highest refer to these fresh-test averages. The plot always keeps every group visible on the same axis.';
+  if(shown.length)menu.value=String(shown.some(r=>r.index===preferred)?preferred:shown[Math.floor(shown.length/2)].index);
+  inspect();
+ }
+ group.onchange=()=>{origin.value='';refresh()};origin.onchange=()=>refresh();menu.onchange=inspect;
+ for(const button of document.querySelectorAll('[data-p98-pick]'))button.onclick=()=>{const position={first:0,middle:Math.floor(shown.length/2),last:shown.length-1}[button.dataset.p98Pick];menu.value=String(shown[position].index);inspect()};
+ refresh();
+})();
 </script></html>
