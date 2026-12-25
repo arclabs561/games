@@ -32,6 +32,9 @@ ROUNDS = ((24, 40), (12, 80), (6, 160))
 # A program must win this much more, in win rate, for every 1,000 words and signs of code.
 # P126 bought about 2 points with its last 4,200, so new code has to pay at least that well.
 PRICE = 0.005
+# In P127's trials, children that chose differently from their parent more often than this lost
+# 12 points on average, against 1 for the others.
+BOLD = 0.2
 # A newly written program gets this many tuned children, over two generations, before it can be dropped.
 NURSE = 8
 ANCHORS = ("plan", "estimate", "gen3")  # Old players that cannot breed but still have to be beaten.
@@ -459,7 +462,7 @@ def meet(world: World, rng, teams: dict, player: int) -> Path:
 
 
 def novel(world: World, states: Path, mothers: list, children: list[dict]) -> list[dict]:
-    """Children that run and that act differently from every parent and every earlier sibling."""
+    """Children that run, act unlike every parent and earlier sibling, but mostly like their own."""
     assert world.workers
     trial = world.out / "trial"
     trial.mkdir(exist_ok=True)
@@ -472,10 +475,14 @@ def novel(world: World, states: Path, mothers: list, children: list[dict]) -> li
     picks = []
     for part, r in zip(parts, world.workers.ask(asked), strict=True):
         picks += r.get("ok", ["stopped"] * len(part))
-    seen = {str(p) for p in picks[: len(mothers)]}
+    acts = dict(zip(mothers, picks, strict=False))
+    seen = {str(p) for p in acts.values()}
     out = []
     for x, p in zip(children, picks[len(mothers) :], strict=True):
-        if isinstance(p, list) and str(p) not in seen:
+        own = acts[x["parents"][0]]
+        if not isinstance(p, list) or not isinstance(own, list) or str(p) in seen:
+            continue
+        if np.mean([a != b for a, b in zip(p, own, strict=True)]) <= BOLD:
             seen.add(str(p))
             out.append(x)
     return out

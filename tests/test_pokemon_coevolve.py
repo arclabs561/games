@@ -123,21 +123,29 @@ def test_a_good_player_can_return_and_a_broken_one_cannot(tmp_path):
 
 
 @needs
-def test_children_that_crash_or_act_like_a_parent_are_dropped(tmp_path):
+def test_children_that_crash_copy_or_change_too_much_are_dropped(tmp_path):
     (tmp_path / "players").mkdir()
     world = coevolve.World(tmp_path)
     world.workers = battles.Workers(tmp_path, 1)
     rng = np.random.default_rng(0)
     world.add(RACE, how="start", parents=[], born=0)
     states = coevolve.meet(world, rng, teams(rng), 0)
+    # Take another action than the parent, in about one position of `every`.
+    other = """
+const whole = module.exports.act;
+module.exports = { act: (s, notes) => {
+  const move = whole(s, notes);
+  return JSON.stringify(s).length % EVERY ? move : (move + 1) % s.actions.length;
+} };"""
     sources = {
         "same": RACE + "\n// a remark",
         "crash": "module.exports = { act: s => s.nothing.here };",
-        "first": "module.exports = { act: s => 0 };",
-        "first again": "module.exports = { act: () => 0 };",
+        "a little": RACE + other.replace("EVERY", "10"),
+        "a little again": RACE + "\n" + other.replace("EVERY", "10"),
+        "nearly all": RACE + other.replace("EVERY", "1"),
     }
-    children = [dict(name=n, source=x) for n, x in sources.items()]
-    assert [x["name"] for x in coevolve.novel(world, states, [0], children)] == ["first"]
+    children = [dict(name=n, source=x, parents=[0]) for n, x in sources.items()]
+    assert [x["name"] for x in coevolve.novel(world, states, [0], children)] == ["a little"]
 
 
 def test_longer_code_must_win_more():
@@ -380,7 +388,9 @@ def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
     spec = battles.splits("emerald")
     games = battles.matchups(spec["train"], 2, "forks")
     ask = dict(rules=spec["rules"], turns=300, player=str(files["parent"]), against="plan")
-    ask |= dict(games=games, samples=2, children=[str(files[k]) for k in ("same", "late", "broken")])
+    ask |= dict(
+        games=games, samples=2, children=[str(files[k]) for k in ("same", "late", "broken")]
+    )
     [got] = battles.Workers(tmp_path, 1).ask([dict(ask, job="forks")])
     out = got["ok"]
     assert out["errors"] == [None, None, "no"]
