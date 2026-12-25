@@ -1,0 +1,6640 @@
+{
+  "source_sha256": "e9021f03dc5aa8497529f0ce62b311887f0880fdc8971df9a75c1a2e0d6b538a",
+  "implementation_sha256": "26c948fac49803f5522bf1f0596e233c8b2640916c0879187eba917f8018f62a",
+  "revision": "c40c6921efeee3981f890085ef550982bca23794",
+  "validation": {
+    "status": "p18_validated",
+    "checked": 2928,
+    "rejected": 0,
+    "script_sha256": "4bc54e3b3f233058def965864467b1b4b4726887f84040547105312da17ccd22"
+  },
+  "pairs": 264,
+  "coverage": {
+    "ordered": {
+      "positional": 657,
+      "expanded": 2928,
+      "added": 2271
+    },
+    "unordered": {
+      "positional": 653,
+      "expanded": 1834,
+      "added": 1181
+    },
+    "trios": {
+      "positional": 545,
+      "expanded": 1563,
+      "added": 1018
+    }
+  },
+  "improved_pairs": {
+    "ordered": 226,
+    "unordered": 213,
+    "trios": 213
+  },
+  "empty_pairs": {
+    "positional": 43,
+    "expanded": 12
+  },
+  "records": [
+    {
+      "run": 1,
+      "entry": 20,
+      "parents": [
+        15,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 21,
+      "parents": [
+        15,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 22,
+      "parents": [
+        2,
+        9
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 23,
+      "parents": [
+        15,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 24,
+      "parents": [
+        4,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 25,
+      "parents": [
+        1,
+        13
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 26,
+      "parents": [
+        8,
+        13
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 27,
+      "parents": [
+        9,
+        12
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 28,
+      "parents": [
+        0,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 29,
+      "parents": [
+        8,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 30,
+      "parents": [
+        1,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 35,
+      "parents": [
+        22,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 36,
+      "parents": [
+        18,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 37,
+      "parents": [
+        20,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 38,
+      "parents": [
+        21,
+        30
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 39,
+      "parents": [
+        26,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 11,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 6,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 40,
+      "parents": [
+        21,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 41,
+      "parents": [
+        20,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 42,
+      "parents": [
+        18,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 43,
+      "parents": [
+        18,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 44,
+      "parents": [
+        25,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 45,
+      "parents": [
+        20,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 50,
+      "parents": [
+        44,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 51,
+      "parents": [
+        41,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 52,
+      "parents": [
+        15,
+        40
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 53,
+      "parents": [
+        44,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 54,
+      "parents": [
+        45,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 55,
+      "parents": [
+        34,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 15,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 56,
+      "parents": [
+        44,
+        41
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 57,
+      "parents": [
+        34,
+        31
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 58,
+      "parents": [
+        41,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 59,
+      "parents": [
+        15,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 1,
+      "entry": 60,
+      "parents": [
+        40,
+        31
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 20,
+      "parents": [
+        1,
+        11
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 21,
+      "parents": [
+        10,
+        12
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 22,
+      "parents": [
+        1,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 23,
+      "parents": [
+        4,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 24,
+      "parents": [
+        1,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 25,
+      "parents": [
+        10,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 26,
+      "parents": [
+        1,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 27,
+      "parents": [
+        1,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 28,
+      "parents": [
+        4,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 29,
+      "parents": [
+        11,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 30,
+      "parents": [
+        1,
+        3
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 35,
+      "parents": [
+        18,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 36,
+      "parents": [
+        26,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 37,
+      "parents": [
+        23,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 38,
+      "parents": [
+        21,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 5,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 5,
+          "added": 3
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 39,
+      "parents": [
+        1,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 40,
+      "parents": [
+        21,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 41,
+      "parents": [
+        17,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 42,
+      "parents": [
+        26,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 6,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 5,
+          "added": 1
+        },
+        "trios": {
+          "positional": 3,
+          "expanded": 4,
+          "added": 1
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 43,
+      "parents": [
+        1,
+        20
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 44,
+      "parents": [
+        1,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 45,
+      "parents": [
+        1,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 50,
+      "parents": [
+        37,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 51,
+      "parents": [
+        42,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 52,
+      "parents": [
+        42,
+        37
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 53,
+      "parents": [
+        42,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 54,
+      "parents": [
+        31,
+        41
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 55,
+      "parents": [
+        41,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 15,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 56,
+      "parents": [
+        36,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 57,
+      "parents": [
+        31,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 58,
+      "parents": [
+        31,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 59,
+      "parents": [
+        38,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 8,
+          "added": 2
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 5,
+          "added": 1
+        }
+      }
+    },
+    {
+      "run": 2,
+      "entry": 60,
+      "parents": [
+        43,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 20,
+      "parents": [
+        2,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 21,
+      "parents": [
+        14,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 22,
+      "parents": [
+        4,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 23,
+      "parents": [
+        4,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 24,
+      "parents": [
+        14,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 25,
+      "parents": [
+        2,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 26,
+      "parents": [
+        6,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 27,
+      "parents": [
+        6,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 28,
+      "parents": [
+        4,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 29,
+      "parents": [
+        3,
+        2
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 30,
+      "parents": [
+        11,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 35,
+      "parents": [
+        28,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 36,
+      "parents": [
+        27,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 37,
+      "parents": [
+        27,
+        22
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 38,
+      "parents": [
+        28,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 39,
+      "parents": [
+        22,
+        16
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 40,
+      "parents": [
+        23,
+        19
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 41,
+      "parents": [
+        26,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 42,
+      "parents": [
+        26,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 43,
+      "parents": [
+        24,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 44,
+      "parents": [
+        16,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 45,
+      "parents": [
+        19,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 50,
+      "parents": [
+        23,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 51,
+      "parents": [
+        32,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 52,
+      "parents": [
+        40,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 53,
+      "parents": [
+        40,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 54,
+      "parents": [
+        42,
+        36
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 3,
+          "added": 1
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 3,
+          "added": 1
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 3,
+          "added": 1
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 55,
+      "parents": [
+        32,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 56,
+      "parents": [
+        23,
+        32
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 57,
+      "parents": [
+        35,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 58,
+      "parents": [
+        23,
+        38
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 59,
+      "parents": [
+        36,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 3,
+      "entry": 60,
+      "parents": [
+        32,
+        40
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 20,
+      "parents": [
+        1,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 21,
+      "parents": [
+        6,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 22,
+      "parents": [
+        14,
+        2
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 23,
+      "parents": [
+        6,
+        2
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 24,
+      "parents": [
+        8,
+        5
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 25,
+      "parents": [
+        2,
+        13
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 26,
+      "parents": [
+        3,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 27,
+      "parents": [
+        0,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 28,
+      "parents": [
+        14,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 11,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 6,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 29,
+      "parents": [
+        9,
+        2
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 30,
+      "parents": [
+        6,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 35,
+      "parents": [
+        30,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 36,
+      "parents": [
+        30,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 37,
+      "parents": [
+        26,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 38,
+      "parents": [
+        18,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 39,
+      "parents": [
+        25,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 40,
+      "parents": [
+        26,
+        22
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 41,
+      "parents": [
+        18,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 42,
+      "parents": [
+        22,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 43,
+      "parents": [
+        22,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 44,
+      "parents": [
+        30,
+        22
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 11,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 6,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 45,
+      "parents": [
+        22,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 50,
+      "parents": [
+        43,
+        31
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 51,
+      "parents": [
+        40,
+        33
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 52,
+      "parents": [
+        37,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 53,
+      "parents": [
+        40,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 54,
+      "parents": [
+        40,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 55,
+      "parents": [
+        43,
+        38
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 56,
+      "parents": [
+        35,
+        37
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 57,
+      "parents": [
+        38,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 58,
+      "parents": [
+        41,
+        37
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 59,
+      "parents": [
+        40,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 4,
+      "entry": 60,
+      "parents": [
+        40,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 20,
+      "parents": [
+        15,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 21,
+      "parents": [
+        11,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 22,
+      "parents": [
+        15,
+        12
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 23,
+      "parents": [
+        13,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 24,
+      "parents": [
+        12,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 25,
+      "parents": [
+        12,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 26,
+      "parents": [
+        15,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 27,
+      "parents": [
+        12,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 28,
+      "parents": [
+        1,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 29,
+      "parents": [
+        11,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 30,
+      "parents": [
+        1,
+        10
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 35,
+      "parents": [
+        26,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 36,
+      "parents": [
+        26,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 37,
+      "parents": [
+        20,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 15,
+          "added": 11
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 38,
+      "parents": [
+        24,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 39,
+      "parents": [
+        15,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 40,
+      "parents": [
+        28,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 41,
+      "parents": [
+        26,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 42,
+      "parents": [
+        15,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 43,
+      "parents": [
+        25,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 44,
+      "parents": [
+        15,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 45,
+      "parents": [
+        15,
+        25
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 50,
+      "parents": [
+        35,
+        33
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 51,
+      "parents": [
+        41,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 52,
+      "parents": [
+        39,
+        33
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 15,
+          "added": 11
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 53,
+      "parents": [
+        33,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 54,
+      "parents": [
+        44,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 55,
+      "parents": [
+        43,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 56,
+      "parents": [
+        33,
+        42
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 57,
+      "parents": [
+        31,
+        40
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 58,
+      "parents": [
+        33,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 59,
+      "parents": [
+        42,
+        38
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 5,
+      "entry": 60,
+      "parents": [
+        33,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 20,
+      "parents": [
+        1,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 21,
+      "parents": [
+        3,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 22,
+      "parents": [
+        15,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 23,
+      "parents": [
+        11,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 24,
+      "parents": [
+        8,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 25,
+      "parents": [
+        11,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 26,
+      "parents": [
+        14,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 27,
+      "parents": [
+        14,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 28,
+      "parents": [
+        1,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 29,
+      "parents": [
+        13,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 30,
+      "parents": [
+        14,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 35,
+      "parents": [
+        18,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 36,
+      "parents": [
+        28,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 37,
+      "parents": [
+        20,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 38,
+      "parents": [
+        16,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 8,
+          "added": 4
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 7,
+          "added": 3
+        },
+        "trios": {
+          "positional": 3,
+          "expanded": 5,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 39,
+      "parents": [
+        20,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 40,
+      "parents": [
+        16,
+        22
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 41,
+      "parents": [
+        22,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 7,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 42,
+      "parents": [
+        22,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 7,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 43,
+      "parents": [
+        26,
+        28
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 44,
+      "parents": [
+        24,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 45,
+      "parents": [
+        23,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 15,
+          "added": 11
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 50,
+      "parents": [
+        44,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 51,
+      "parents": [
+        35,
+        38
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 15,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 52,
+      "parents": [
+        44,
+        33
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 53,
+      "parents": [
+        1,
+        32
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 54,
+      "parents": [
+        35,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 55,
+      "parents": [
+        33,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 15,
+          "added": 11
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 56,
+      "parents": [
+        32,
+        1
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 57,
+      "parents": [
+        39,
+        32
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 15,
+          "added": 11
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 10,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 58,
+      "parents": [
+        39,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 1,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 59,
+      "parents": [
+        32,
+        33
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 6,
+      "entry": 60,
+      "parents": [
+        35,
+        40
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 20,
+      "parents": [
+        14,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 21,
+      "parents": [
+        11,
+        9
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 22,
+      "parents": [
+        14,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 23,
+      "parents": [
+        4,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 24,
+      "parents": [
+        2,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 11,
+          "added": 5
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 6,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 25,
+      "parents": [
+        6,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 26,
+      "parents": [
+        14,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 27,
+      "parents": [
+        13,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 28,
+      "parents": [
+        9,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 29,
+      "parents": [
+        8,
+        2
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 30,
+      "parents": [
+        14,
+        6
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 35,
+      "parents": [
+        24,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 7,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 7,
+          "added": 3
+        },
+        "trios": {
+          "positional": 3,
+          "expanded": 5,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 36,
+      "parents": [
+        8,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 37,
+      "parents": [
+        21,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 3,
+          "expanded": 16,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 3,
+          "expanded": 11,
+          "added": 8
+        },
+        "trios": {
+          "positional": 3,
+          "expanded": 11,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 38,
+      "parents": [
+        21,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 39,
+      "parents": [
+        17,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 40,
+      "parents": [
+        29,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 41,
+      "parents": [
+        17,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 42,
+      "parents": [
+        17,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 43,
+      "parents": [
+        24,
+        20
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 44,
+      "parents": [
+        21,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 3,
+          "expanded": 16,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 3,
+          "expanded": 11,
+          "added": 8
+        },
+        "trios": {
+          "positional": 3,
+          "expanded": 11,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 45,
+      "parents": [
+        25,
+        18
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 50,
+      "parents": [
+        39,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 51,
+      "parents": [
+        43,
+        17
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 52,
+      "parents": [
+        32,
+        45
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 53,
+      "parents": [
+        38,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 54,
+      "parents": [
+        45,
+        32
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 55,
+      "parents": [
+        45,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 56,
+      "parents": [
+        44,
+        36
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 57,
+      "parents": [
+        36,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 58,
+      "parents": [
+        36,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 59,
+      "parents": [
+        36,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 7,
+      "entry": 60,
+      "parents": [
+        17,
+        35
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 20,
+      "parents": [
+        1,
+        12
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 21,
+      "parents": [
+        1,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 21,
+          "added": 15
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 14,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 22,
+      "parents": [
+        3,
+        4
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 23,
+      "parents": [
+        14,
+        12
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 24,
+      "parents": [
+        13,
+        15
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 25,
+      "parents": [
+        13,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 26,
+      "parents": [
+        14,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 27,
+      "parents": [
+        3,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 28,
+      "parents": [
+        3,
+        7
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 29,
+      "parents": [
+        7,
+        3
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 30,
+      "parents": [
+        8,
+        14
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 9,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 6,
+          "added": 6
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 35,
+      "parents": [
+        30,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 36,
+      "parents": [
+        24,
+        22
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 4,
+          "expanded": 21,
+          "added": 17
+        },
+        "unordered": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 14,
+          "added": 10
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 37,
+      "parents": [
+        25,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 38,
+      "parents": [
+        8,
+        24
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 15,
+          "added": 9
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 10,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 39,
+      "parents": [
+        26,
+        8
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 40,
+      "parents": [
+        26,
+        23
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 2,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 41,
+      "parents": [
+        30,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        },
+        "trios": {
+          "positional": 1,
+          "expanded": 3,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 42,
+      "parents": [
+        29,
+        26
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 9,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 8,
+          "added": 2
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 5,
+          "added": 1
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 43,
+      "parents": [
+        23,
+        21
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 27,
+          "added": 21
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        },
+        "trios": {
+          "positional": 6,
+          "expanded": 18,
+          "added": 12
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 44,
+      "parents": [
+        8,
+        29
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 45,
+      "parents": [
+        8,
+        30
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 5,
+          "added": 3
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 5,
+          "added": 3
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 50,
+      "parents": [
+        38,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 7,
+          "added": 1
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 4,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 51,
+      "parents": [
+        45,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 52,
+      "parents": [
+        42,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 4,
+          "added": 2
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 53,
+      "parents": [
+        39,
+        43
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 54,
+      "parents": [
+        38,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 7,
+          "added": 1
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 4,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 55,
+      "parents": [
+        38,
+        36
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 56,
+      "parents": [
+        8,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        },
+        "trios": {
+          "positional": 0,
+          "expanded": 0,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 57,
+      "parents": [
+        38,
+        36
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 2,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 58,
+      "parents": [
+        39,
+        38
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 6,
+          "expanded": 7,
+          "added": 1
+        },
+        "unordered": {
+          "positional": 6,
+          "expanded": 6,
+          "added": 0
+        },
+        "trios": {
+          "positional": 4,
+          "expanded": 4,
+          "added": 0
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 59,
+      "parents": [
+        41,
+        44
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 9,
+          "added": 7
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 6,
+          "added": 4
+        }
+      }
+    },
+    {
+      "run": 8,
+      "entry": 60,
+      "parents": [
+        43,
+        39
+      ],
+      "coverage": {
+        "ordered": {
+          "positional": 2,
+          "expanded": 15,
+          "added": 13
+        },
+        "unordered": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        },
+        "trios": {
+          "positional": 2,
+          "expanded": 10,
+          "added": 8
+        }
+      }
+    }
+  ]
+}
