@@ -24,13 +24,26 @@ class Workers:
     """A few worker processes that answer requests in any order."""
 
     def __init__(self, programs: Path, count: int = 3, code: Path = HERE.parent):
-        node = subprocess.run(["which", "node"], capture_output=True, text=True, check=True).stdout.strip()
+        node = subprocess.run(
+            ["which", "node"], capture_output=True, text=True, check=True
+        ).stdout.strip()
         reads = [DEPS, code, HERE, programs]
         allow = "\n".join(f'(allow file-read* (subpath "{p.resolve()}"))' for p in reads)
         profile = PROFILE.format(home=Path.home(), allow=allow)
-        self.command = ["nice", "-n", "19", "sandbox-exec", "-p", profile, node,
-                        "--disallow-code-generation-from-strings", "--max-semi-space-size=64",
-                        str(HERE / "worker.js"), str(DEPS / "showdown/dist/sim"), str(code)]
+        self.command = [
+            "nice",
+            "-n",
+            "19",
+            "sandbox-exec",
+            "-p",
+            profile,
+            node,
+            "--disallow-code-generation-from-strings",
+            "--max-semi-space-size=64",
+            str(HERE / "worker.js"),
+            str(DEPS / "showdown/dist/sim"),
+            str(code),
+        ]
         self.count = count
 
     def ask(self, requests: list, limit: float = 600) -> list:
@@ -47,7 +60,9 @@ class Workers:
                         break
                     i = todo.pop()
                 if process is None or process.poll() is not None:
-                    process = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                    process = subprocess.Popen(
+                        self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+                    )
                 assert process.stdin and process.stdout
                 timer = threading.Timer(limit, process.kill)
                 timer.start()
@@ -58,7 +73,11 @@ class Workers:
                 except BrokenPipeError:
                     line = ""
                 timer.cancel()
-                out[i] = json.loads(line) if line else {"error": "Worker stopped or ran out of time", "fault": 0}
+                out[i] = (
+                    json.loads(line)
+                    if line
+                    else {"error": "Worker stopped or ran out of time", "fault": 0}
+                )
                 if not line:
                     process.kill()
                     process = None
@@ -79,12 +98,23 @@ def splits(game: str) -> dict:
     trios = p97.pool(spec, DEPS, game)
     found = json.loads((HERE.parent / "results/p97.json").read_text())["found"][game]["rounds"][0]
     best = [n for n, _ in found]
-    key = lambda n: hashlib.sha256(f"p121-{game}-{n}".encode()).hexdigest()
+
+    def key(n):
+        return hashlib.sha256(f"p121-{game}-{n}".encode()).hexdigest()
+
     test = set(sorted(best, key=key)[:20])
     rest = sorted((n for n in trios if n not in test), key=key)
     choose = set(rest[: len(rest) // 5])
-    pick = lambda names: [trios[n] for n in sorted(names)]
-    return dict(rules=spec["rules"]["simulator"], train=pick(set(rest) - choose), choose=pick(choose), test=pick(test))
+
+    def pick(names):
+        return [trios[n] for n in sorted(names)]
+
+    return dict(
+        rules=spec["rules"]["simulator"],
+        train=pick(set(rest) - choose),
+        choose=pick(choose),
+        test=pick(test),
+    )
 
 
 def matchups(teams: list, count: int, label: str) -> list:
@@ -97,7 +127,16 @@ def matchups(teams: list, count: int, label: str) -> list:
     return games
 
 
-def score(workers: Workers, players: dict, teams: dict, split: str, against: tuple, count: int, label: str, chunk: int = 50) -> dict:
+def score(
+    workers: Workers,
+    players: dict,
+    teams: dict,
+    split: str,
+    against: tuple,
+    count: int,
+    label: str,
+    chunk: int = 50,
+) -> dict:
     """Matchup scores by player, game and opponent. A player that breaks a rule gets its error instead."""
     where, requests = [], []
     for game in teams:
@@ -106,7 +145,16 @@ def score(workers: Workers, players: dict, teams: dict, split: str, against: tup
             for name, path in players.items():
                 for i in range(0, len(games), chunk):
                     where.append((name, game, rival))
-                    requests.append(dict(job="match", rules=teams[game]["rules"], turns=300, player=str(path), against=str(rival), games=games[i : i + chunk]))
+                    requests.append(
+                        dict(
+                            job="match",
+                            rules=teams[game]["rules"],
+                            turns=300,
+                            player=str(path),
+                            against=str(rival),
+                            games=games[i : i + chunk],
+                        )
+                    )
     out: dict = {n: dict(scores={}, cpu=0.0, error=None, slips=0, long=0) for n in players}
     for (name, game, rival), r in zip(where, workers.ask(requests), strict=True):
         mine = out[name]
@@ -117,7 +165,9 @@ def score(workers: Workers, players: dict, teams: dict, split: str, against: tup
             continue
         mine["cpu"] += r["cpu"]
         won = [x[0] for x in r["ok"]]
-        mine["scores"].setdefault((game, rival), []).extend((won[i] + won[i + 1]) / 2 for i in range(0, len(won), 2))
+        mine["scores"].setdefault((game, rival), []).extend(
+            (won[i] + won[i + 1]) / 2 for i in range(0, len(won), 2)
+        )
         mine["slips"] += sum(x[2] for x in r["ok"])
         mine["long"] += sum(x[1] > 300 for x in r["ok"])
     return out
@@ -137,12 +187,22 @@ def lesson_code(program: Path, out: Path) -> None:
         assert text.count(old) == 1, (name, old)
         (out / name).write_text(text.replace(old, new))
 
-    change("search_player.js", "    return best;\n  };", "    globalThis.referee?.({side, options, usual, best, trial});\n    return best;\n  };")
+    change(
+        "search_player.js",
+        "    return best;\n  };",
+        "    globalThis.referee?.({side, options, usual, best, trial});\n    return best;\n  };",
+    )
     change("tournament_worker.js", "mod: rules});", "mod: rules, debug: false});")
-    change("tournament_worker.js", "const jobs = {prepare,", 'const lessons = q => require("./lessons")({play, stream}, q);\nconst jobs = {lessons, prepare,')
+    change(
+        "tournament_worker.js",
+        "const jobs = {prepare,",
+        'const lessons = q => require("./lessons")({play, stream}, q);\nconst jobs = {lessons, prepare,',
+    )
 
 
-def lessons(program: Path, code: Path, teams: dict, against: tuple, battles: int, label: str, count: int = 3) -> tuple[list, dict]:
+def lessons(
+    program: Path, code: Path, teams: dict, against: tuple, battles: int, label: str, count: int = 3
+) -> tuple[list, dict]:
     """Costly choices the program made in lost practice battles, worst first."""
     lesson_code(program, code)
     workers = Workers(code, count)
@@ -151,10 +211,32 @@ def lessons(program: Path, code: Path, teams: dict, against: tuple, battles: int
     for game in teams:
         for rival in against:
             for g in matchups(teams[game]["train"], battles // 2, f"{label}-{game}-{rival}"):
-                requests.append(dict(job="lessons", rules=teams[game]["rules"], turns=300, game=game, against=rival, aiSeed=rng.getrandbits(32),
-                                     pick=rng.getrandbits(32), most=6, share=0.4, screen=16, check=48, least=0.12, **g))
+                requests.append(
+                    dict(
+                        job="lessons",
+                        rules=teams[game]["rules"],
+                        turns=300,
+                        game=game,
+                        against=rival,
+                        aiSeed=rng.getrandbits(32),
+                        pick=rng.getrandbits(32),
+                        most=6,
+                        share=0.4,
+                        screen=16,
+                        check=48,
+                        least=0.12,
+                        **g,
+                    )
+                )
     replies = workers.ask(requests)
     errors = [r["error"] for r in replies if "error" in r]
     good = [r["ok"] for r in replies if "ok" in r]
     found = sorted((x for r in good for x in r["found"]), key=lambda x: -x["gain"])
-    return found, dict(battles=len(replies), lost=sum(r["lost"] for r in good), judged=sum(r["judged"] for r in good), costly=len(found), errors=errors[:3], failed=len(errors))
+    return found, dict(
+        battles=len(replies),
+        lost=sum(r["lost"] for r in good),
+        judged=sum(r["judged"] for r in good),
+        costly=len(found),
+        errors=errors[:3],
+        failed=len(errors),
+    )

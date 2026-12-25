@@ -24,10 +24,15 @@ def build(program: Path, out: Path) -> None:
     (out / "plan_fresh.js").write_bytes(program.read_bytes())
     search = (out / "search_player.js").read_text()
     assert search.count('require("./plan_player")') == 1
-    (out / "search_fresh.js").write_text(search.replace('require("./plan_player")', 'require("./plan_fresh")'))
+    (out / "search_fresh.js").write_text(
+        search.replace('require("./plan_player")', 'require("./plan_fresh")')
+    )
     worker = (out / "tournament_worker.js").read_text()
     for old, new in (
-        ("const PLAYERS = {", 'const PLAYERS = {\n  fresh: q => require("./search_fresh").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: 8}),\n  freshplan: () => require("./plan_fresh").choose,'),
+        (
+            "const PLAYERS = {",
+            'const PLAYERS = {\n  fresh: q => require("./search_fresh").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: 8}),\n  freshplan: () => require("./plan_fresh").choose,',
+        ),
         ("mod: rules});", "mod: rules, debug: false});"),
     ):
         assert worker.count(old) == 1, old
@@ -45,8 +50,22 @@ def follow(count: int) -> list:
             ai = rng.getrandbits(32)
             for name in ("fresh", "freshplan", "plan"):
                 for seat in (0, 1):
-                    out.append(dict(job=[name, game, k, seat], request=dict(job="play", rules=teams["rules"], turns=1000, choices="entrant",
-                                    player=name, rivalPlayer="search", aiSeed=ai, rivalAiSeed=ai ^ 0x55AA55AA, **games[2 * k + seat])))
+                    out.append(
+                        dict(
+                            job=[name, game, k, seat],
+                            request=dict(
+                                job="play",
+                                rules=teams["rules"],
+                                turns=1000,
+                                choices="entrant",
+                                player=name,
+                                rivalPlayer="search",
+                                aiSeed=ai,
+                                rivalAiSeed=ai ^ 0x55AA55AA,
+                                **games[2 * k + seat],
+                            ),
+                        )
+                    )
     return sorted(out, key=lambda r: r["job"][2])
 
 
@@ -56,8 +75,22 @@ def jobs(count: int) -> list:
         teams, rng = battles.splits(game), random.Random(f"p121-inside-ai-{game}")
         for i, g in enumerate(battles.matchups(teams["test"], count, f"p121-inside-{game}")):
             ai = rng.getrandbits(32) if i % 2 == 0 else ai  # noqa: F821
-            out.append(dict(job=[game, i // 2, i % 2], request=dict(job="play", rules=teams["rules"], turns=1000, choices="entrant",
-                            player="fresh", rivalPlayer="search", aiSeed=ai, rivalAiSeed=ai ^ 0x55AA55AA, **g)))
+            out.append(
+                dict(
+                    job=[game, i // 2, i % 2],
+                    request=dict(
+                        job="play",
+                        rules=teams["rules"],
+                        turns=1000,
+                        choices="entrant",
+                        player="fresh",
+                        rivalPlayer="search",
+                        aiSeed=ai,
+                        rivalAiSeed=ai ^ 0x55AA55AA,
+                        **g,
+                    ),
+                )
+            )
     return sorted(out, key=lambda r: r["job"][1])
 
 
@@ -69,8 +102,17 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
     lock = threading.Lock()
 
     def drive():
-        p = subprocess.Popen(["node", "--max-semi-space-size=64", str(code / "tournament_worker.js"), str(battles.DEPS / "showdown/dist/sim")],
-                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        p = subprocess.Popen(
+            [
+                "node",
+                "--max-semi-space-size=64",
+                str(code / "tournament_worker.js"),
+                str(battles.DEPS / "showdown/dist/sim"),
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
         assert p.stdin and p.stdout
         while True:
             with lock:
@@ -86,7 +128,17 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
                     print(j["job"], reply["error"], flush=True)
                 else:
                     r = reply["ok"]
-                    f.write(json.dumps(dict(job=j["job"], won={"p1": 1, "p2": 0}.get(r["winner"], 0.5), turns=r["turns"], seconds=round(time.time() - start, 1))) + "\n")
+                    f.write(
+                        json.dumps(
+                            dict(
+                                job=j["job"],
+                                won={"p1": 1, "p2": 0}.get(r["winner"], 0.5),
+                                turns=r["turns"],
+                                seconds=round(time.time() - start, 1),
+                            )
+                        )
+                        + "\n"
+                    )
         p.kill()
 
     threads = [threading.Thread(target=drive) for _ in range(count)]

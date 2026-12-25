@@ -66,7 +66,11 @@ def tried(number: int) -> str:
     for r in range(1, number):
         result = rows(f"round{r}.json")
         for folder in sorted((RUN / f"programs/r{r}").iterdir()):
-            ideas = json.loads((folder / "ideas.json").read_text()) if (folder / "ideas.json").is_file() else {}
+            ideas = (
+                json.loads((folder / "ideas.json").read_text())
+                if (folder / "ideas.json").is_file()
+                else {}
+            )
             parent = result["parents"][int(folder.name[0])]
             for k in range(1, 6):
                 name = f"r{r}/{folder.name}/{k}"
@@ -76,10 +80,16 @@ def tried(number: int) -> str:
                     note = "failed: " + str(mine.get("error", "missing"))
                 else:
                     note = f"{100 * (mine['score'] - table[parent]['score']):+.1f} points against its parent"
-                lines.append(f"- {name}: {note}. {' '.join(str(ideas.get(str(k), 'no note')).split())[:400]}")
+                lines.append(
+                    f"- {name}: {note}. {' '.join(str(ideas.get(str(k), 'no note')).split())[:400]}"
+                )
     if not lines:
         return ""
-    return "\n## Tried so far\n\nGains under about 2 points may be luck. Build on what worked and do not repeat what failed.\n\n" + "\n".join(lines) + "\n"
+    return (
+        "\n## Tried so far\n\nGains under about 2 points may be luck. Build on what worked and do not repeat what failed.\n\n"
+        + "\n".join(lines)
+        + "\n"
+    )
 
 
 def rows(name: str) -> dict:
@@ -102,7 +112,14 @@ def size(path: Path) -> int:
 
 def table(result: dict) -> dict:
     cells = {"/".join(k): round(fmean(v), 4) for k, v in result["scores"].items()}
-    return dict(score=total(result), error=result["error"], cpu=round(result["cpu"], 1), slips=result["slips"], long=result["long"], cells=cells)
+    return dict(
+        score=total(result),
+        error=result["error"],
+        cpu=round(result["cpu"], 1),
+        slips=result["slips"],
+        long=result["long"],
+        cells=cells,
+    )
 
 
 def parents(number: int) -> list[str]:
@@ -116,7 +133,14 @@ def brief(number: int) -> None:
     play = {n: RUN / f"programs/{n}.js" for n in set(names)}
     rates = battles.score(workers, play, teams, "train", AGAINST, 300, f"p121-brief-{number}")
     for i, name in enumerate(names):
-        found, info = battles.lessons(play[name], RUN / f"lessons/r{number}-{i}", teams, AGAINST, 30, f"p121-lessons-{number}-{i}")
+        found, info = battles.lessons(
+            play[name],
+            RUN / f"lessons/r{number}-{i}",
+            teams,
+            AGAINST,
+            30,
+            f"p121-lessons-{number}-{i}",
+        )
         # One lesson per position, so a single long battle cannot fill the list.
         seen, chosen = set(), []
         for x in found:
@@ -129,7 +153,9 @@ def brief(number: int) -> None:
             out = RUN / f"programs/r{number}/{i}-{arm}"
             out.mkdir(parents=True, exist_ok=True)
             (out / "parent.js").write_bytes(play[name].read_bytes())
-            cells = "\n".join(f"- {k}: {100 * v:.1f}%" for k, v in table(rates[name])["cells"].items())
+            cells = "\n".join(
+                f"- {k}: {100 * v:.1f}%" for k, v in table(rates[name])["cells"].items()
+            )
             check = f"{sys.executable} {battles.HERE / 'check.py'}"
             step = " and `lessons.json`" if arm == "lessons" else ""
             text = BRIEF.format(rates=cells, check=check, lesson_step=step, tried=tried(number))
@@ -141,35 +167,92 @@ def brief(number: int) -> None:
 
 def check(path: Path) -> None:
     teams = {g: battles.splits(g) for g in battles.GAMES}
-    r = battles.score(battles.Workers(path.resolve().parent, 2), {"it": path.resolve()}, teams, "train", AGAINST, 20, "p121-check")["it"]
-    old = battles.score(battles.Workers(path.resolve().parent, 2), {"it": path.resolve().parent / "parent.js"}, teams, "train", AGAINST, 20, "p121-check")["it"]
-    print(r["error"] or f"No errors. Time per battle: {r['cpu'] / old['cpu']:.1f} times the parent's. Refused commands: {r['slips']}.")
+    r = battles.score(
+        battles.Workers(path.resolve().parent, 2),
+        {"it": path.resolve()},
+        teams,
+        "train",
+        AGAINST,
+        20,
+        "p121-check",
+    )["it"]
+    old = battles.score(
+        battles.Workers(path.resolve().parent, 2),
+        {"it": path.resolve().parent / "parent.js"},
+        teams,
+        "train",
+        AGAINST,
+        20,
+        "p121-check",
+    )["it"]
+    print(
+        r["error"]
+        or f"No errors. Time per battle: {r['cpu'] / old['cpu']:.1f} times the parent's. Refused commands: {r['slips']}."
+    )
 
 
 def judge(number: int) -> None:
     teams = {g: battles.splits(g) for g in battles.GAMES}
     names = parents(number)
-    fresh = {f"r{number}/{i}-{arm}/{k}": RUN / f"programs/r{number}/{i}-{arm}/{k}.js" for i in (0, 1) for arm in ("lessons", "none") for k in range(1, 6)}
+    fresh = {
+        f"r{number}/{i}-{arm}/{k}": RUN / f"programs/r{number}/{i}-{arm}/{k}.js"
+        for i in (0, 1)
+        for arm in ("lessons", "none")
+        for k in range(1, 6)
+    }
     absent = [n for n, p in fresh.items() if not p.is_file()]
     old = {n: RUN / f"programs/{n}.js" for n in names}
     play = old | {n: p for n, p in fresh.items() if n not in absent}
     workers = battles.Workers(RUN / "programs")
-    screen = {n: table(r) for n, r in battles.score(workers, play, teams, "train", AGAINST, 150, f"p121-screen-{number}").items()}
-    ranked = sorted((n for n in fresh if n not in absent and screen[n]["score"] is not None), key=lambda n: -screen[n]["score"])
+    screen = {
+        n: table(r)
+        for n, r in battles.score(
+            workers, play, teams, "train", AGAINST, 150, f"p121-screen-{number}"
+        ).items()
+    }
+    ranked = sorted(
+        (n for n in fresh if n not in absent and screen[n]["score"] is not None),
+        key=lambda n: -screen[n]["score"],
+    )
     second = {n: play[n] for n in [*old, *ranked[:6]]}
-    again = {n: table(r) for n, r in battles.score(workers, second, teams, "train", AGAINST, 600, f"p121-second-{number}").items()}
+    again = {
+        n: table(r)
+        for n, r in battles.score(
+            workers, second, teams, "train", AGAINST, 600, f"p121-second-{number}"
+        ).items()
+    }
     scores = {n: r["score"] for n, r in again.items() if r["score"] is not None}
     sizes = {n: size(p) for n, p in play.items()}
-    writer = lambda n: n.rsplit("/", 1)[0]
+
+    def writer(n):
+        return n.rsplit("/", 1)[0]
+
     order = sorted(scores, key=lambda n: -scores[n])
     following = [order[0], next(n for n in order if writer(n) != writer(order[0]))]
-    save(f"round{number}.json", dict(sizes=sizes, parents=names, screen=screen, second=again, absent=absent, next=following))
+    save(
+        f"round{number}.json",
+        dict(
+            sizes=sizes, parents=names, screen=screen, second=again, absent=absent, next=following
+        ),
+    )
     for n in [*old, *fresh]:
-        print(n, screen.get(n, {}).get("error") or f"{100 * screen[n]['score']:.1f}" if n in screen else "absent",
-              f"{100 * again[n]['score']:.1f}" if n in again else "", "size", sizes.get(n), flush=True)
+        print(
+            n,
+            screen.get(n, {}).get("error") or f"{100 * screen[n]['score']:.1f}"
+            if n in screen
+            else "absent",
+            f"{100 * again[n]['score']:.1f}" if n in again else "",
+            "size",
+            sizes.get(n),
+            flush=True,
+        )
     print("next parents", following)
 
 
 if __name__ == "__main__":
     os.nice(19)
-    {"brief": lambda x: brief(int(x)), "check": lambda x: check(Path(x)), "judge": lambda x: judge(int(x))}[sys.argv[1]](sys.argv[2])
+    {
+        "brief": lambda x: brief(int(x)),
+        "check": lambda x: check(Path(x)),
+        "judge": lambda x: judge(int(x)),
+    }[sys.argv[1]](sys.argv[2])
