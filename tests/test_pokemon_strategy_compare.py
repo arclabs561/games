@@ -69,6 +69,17 @@ def test_all_six_studies_and_secondary_outcomes():
         )
     shared = read(ROOT / "p118.json")
     assert charts[9]["study"] == 118
+    counts = charts[9]["decisions"]
+    assert counts["better"] + counts["worse"] <= counts["different"] <= counts["starts"]
+    assert counts["net"] * 100 / (2 * counts["starts"]) == pytest.approx(charts[9]["change"])
+    assert counts["flat"] == sum(
+        all(
+            len(set(x["result"][k : k + 64].translate(str.maketrans("CD", "00")))) == 1
+            for k in (128, 192)
+        )
+        for x in read(ROOT / "p106.json")["cases"]
+        if x["run"] > 2
+    )
     for name, key in [("shared", "value"), ("local", "baseline")]:
         assert charts[9][key] == pytest.approx(
             100 * mean(mean(t[name]["test"]) for r in shared["rows"] for t in r["trials"])

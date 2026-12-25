@@ -82,6 +82,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         el('p','The new method led in '+r.ahead+' comparisons, trailed in '+r.behind+' and tied in '+(r.n-r.ahead-r.behind)+'. Leaving out one paired group at a time gave average changes from '+r.omitted.map(signed).join(' to ')+' '+unit+'.','method-guide'));
       section.append(svg,el('p',signed(r.change)+' '+unit+' · 95% interval '+r.interval.map(signed).join(' to '),'method-diff'),
         el('p',fmt(r.value)+suffix+' vs '+fmt(r.baseline)+suffix+' · '+r.n+' paired '+([113,118].includes(r.study)?'matchups':'groups'),'method-guide'),note);
+      if(r.decisions){
+        const c=r.decisions;
+        section.append(el('p','Sharing past results changed the chosen IVs in '+c.different.toLocaleString('en')+' of '+c.starts.toLocaleString('en')+' starts. The team won more test battles in '+c.better+' starts and fewer in '+c.worse+'.'),
+          el('p','Why so few? In '+c.flat+' of '+r.n+' matchups, all 64 IV combinations gave the same win or loss for each of the two test rolls. That leaves little room to tell the methods apart. This check looks back at recorded outcomes.','method-guide'));
+      }
       box.append(section);
     }
   }

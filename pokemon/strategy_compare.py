@@ -8,6 +8,37 @@ from pokemon.scale_audit import verify
 FILES = tuple(f"p{i}.json" for i in range(111, 119))
 
 
+def edit_outcomes(transfer, source):
+    """Separate changing IVs, changing the score and having room to change it."""
+    cases = {r["i"]: r["result"] for r in source["cases"]}
+    flat = better = worse = net = different = 0
+    for row in transfer["rows"]:
+        raw = cases[row["case"]]
+        verify(len(raw) == 256 and not set(raw) - set("01CD"), "Incomplete IV outcomes")
+        flat += all(len({v == "1" for v in raw[k : k + 64]}) == 1 for k in (128, 192))
+        verify(len(row["trials"]) == transfer["starts"], "Missing paired start")
+        for trial in row["trials"]:
+            a, b = trial["shared"], trial["local"]
+            different += a["selected"] != b["selected"]
+            for arm in (a, b):
+                m = arm["selected"]
+                verify(
+                    0 <= m < 64 and arm["test"] == [int(raw[k + m] == "1") for k in (128, 192)],
+                    "Wrong held-out IV score",
+                )
+            delta = sum(a["test"]) - sum(b["test"])
+            better += delta > 0
+            worse += delta < 0
+            net += delta
+    n = transfer["n"] * transfer["starts"]
+    verify(
+        different == transfer["primary"]["different"]
+        and isclose(net / (2 * n), transfer["primary"]["mean"]),
+        "Unpaired IV decisions",
+    )
+    return dict(flat=flat, better=better, worse=worse, net=net, starts=n, different=different)
+
+
 def panel(root):
     local, continuous, gp, soft, policy, archive, ranking, transfer = [
         read(root / name) for name in FILES
@@ -159,6 +190,7 @@ def panel(root):
         f"Using the same 24 options per group, we replayed the earlier proposals against new trainers and added the four highest model scores. The uniform method averaged {uniform:.2f} wins on these new lists. We chose this follow-up after seeing the earlier result. It tests the same edit pools, so it cannot establish transfer to unfamiliar teams.",
     )
     p = transfer["primary"]
+    counts = edit_outcomes(transfer, read(root / "p106.json"))
     add(
         118,
         "points",
@@ -168,6 +200,7 @@ def panel(root):
         transfer["arms"]["local"],
         p,
         transfer["n"],
-        f"Each method tried eight sets of IVs for one Pokémon. A step changed one stat between 3 and 31. Both sampled how often raising each stat might help or hurt, then tried the edit with the largest sampled gain. One method started with evidence from {len(transfer['training'])} earlier matchups. It picked different IVs in {p['different']:,} of {transfer['n'] * transfer['starts']:,} starts. Each matchup contributes one average over {transfer['starts']} starts. Only battle luck changed at test time.",
+        f"Each method tried eight sets of IVs for one Pokémon. A step changed one stat between 3 and 31. Both sampled how often raising each stat might help or hurt, then tried the edit with the largest sampled gain. One method started with evidence from {len(transfer['training'])} earlier matchups. Each matchup contributes one average over {transfer['starts']} starts. Only battle luck changed at test time.",
     )
+    rows[-1]["decisions"] = counts
     return rows
