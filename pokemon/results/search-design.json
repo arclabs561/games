@@ -1,0 +1,219 @@
+{
+ "runs": 80,
+ "p48": [
+  {
+   "generation": 1,
+   "strength": 1.47,
+   "matchup": 1.01
+  },
+  {
+   "generation": 2,
+   "strength": 1.54,
+   "matchup": 1.61
+  },
+  {
+   "generation": 3,
+   "strength": 1.19,
+   "matchup": 2.06
+  },
+  {
+   "generation": 4,
+   "strength": 1.18,
+   "matchup": 1.96
+  }
+ ],
+ "rows": [
+  {
+   "matchup": 1.83,
+   "battles": 160,
+   "last_champion": {
+    "knockout": 43.6,
+    "four_knockouts": 39.3,
+    "league": 31.2,
+    "members": 31.1,
+    "mixed": 43.3,
+    "random": 24.3,
+    "outsiders": 28.5
+   },
+   "playoff": {
+    "knockout": 47.6,
+    "four_knockouts": 38.5,
+    "league": 46.2,
+    "members": 48.5,
+    "mixed": 51.7,
+    "random": 42.7,
+    "outsiders": 49.6
+   },
+   "playoff_error": 1.7,
+   "run_spread": 14.9
+  },
+  {
+   "matchup": 1.83,
+   "battles": 320,
+   "last_champion": {
+    "knockout": 47.0,
+    "four_knockouts": 44.7,
+    "league": 38.5,
+    "members": 40.5,
+    "mixed": 51.8,
+    "random": 23.9,
+    "outsiders": 30.6
+   },
+   "playoff": {
+    "knockout": 55.9,
+    "four_knockouts": 47.1,
+    "league": 54.4,
+    "members": 62.5,
+    "mixed": 58.8,
+    "random": 48.1,
+    "outsiders": 55.9
+   },
+   "playoff_error": 1.6,
+   "run_spread": 14.7
+  },
+  {
+   "matchup": 1.83,
+   "battles": 640,
+   "last_champion": {
+    "knockout": 54.3,
+    "four_knockouts": 52.0,
+    "league": 45.7,
+    "members": 50.7,
+    "mixed": 59.7,
+    "random": 24.1,
+    "outsiders": 34.1
+   },
+   "playoff": {
+    "knockout": 62.5,
+    "four_knockouts": 54.5,
+    "league": 61.7,
+    "members": 66.7,
+    "mixed": 66.6,
+    "random": 54.3,
+    "outsiders": 59.8
+   },
+   "playoff_error": 1.5,
+   "run_spread": 13.7
+  },
+  {
+   "matchup": 1.83,
+   "battles": 1280,
+   "last_champion": {
+    "knockout": 58.9,
+    "four_knockouts": 57.1,
+    "league": 47.4,
+    "members": 58.9,
+    "mixed": 64.4,
+    "random": 24.8,
+    "outsiders": 30.7
+   },
+   "playoff": {
+    "knockout": 69.0,
+    "four_knockouts": 61.4,
+    "league": 67.1,
+    "members": 69.7,
+    "mixed": 71.1,
+    "random": 58.4,
+    "outsiders": 63.0
+   },
+   "playoff_error": 1.4,
+   "run_spread": 12.1
+  },
+  {
+   "matchup": 1.83,
+   "battles": 2560,
+   "last_champion": {
+    "knockout": 56.5,
+    "four_knockouts": 62.6,
+    "league": 43.6,
+    "members": 64.6,
+    "mixed": 68.5,
+    "random": 20.1,
+    "outsiders": 28.9
+   },
+   "playoff": {
+    "knockout": 74.0,
+    "four_knockouts": 66.5,
+    "league": 72.5,
+    "members": 72.3,
+    "mixed": 73.8,
+    "random": 63.8,
+    "outsiders": 66.5
+   },
+   "playoff_error": 1.2,
+   "run_spread": 11.2
+  },
+  {
+   "matchup": 1.83,
+   "battles": 5120,
+   "last_champion": {
+    "knockout": 55.6,
+    "four_knockouts": 64.1,
+    "league": 45.2,
+    "members": 67.9,
+    "mixed": 70.8,
+    "random": 23.0,
+    "outsiders": 34.5
+   },
+   "playoff": {
+    "knockout": 75.0,
+    "four_knockouts": 70.1,
+    "league": 73.6,
+    "members": 74.7,
+    "mixed": 74.9,
+    "random": 66.1,
+    "outsiders": 68.5
+   },
+   "playoff_error": 1.2,
+   "run_spread": 10.7
+  },
+  {
+   "matchup": 0.96,
+   "battles": 1280,
+   "last_champion": {
+    "knockout": 62.8,
+    "four_knockouts": 65.0,
+    "league": 50.4,
+    "members": 67.7,
+    "mixed": 74.1,
+    "random": 19.2,
+    "outsiders": 28.7
+   },
+   "playoff": {
+    "knockout": 76.0,
+    "four_knockouts": 70.1,
+    "league": 75.5,
+    "members": 78.0,
+    "mixed": 78.4,
+    "random": 61.3,
+    "outsiders": 69.8
+   },
+   "playoff_error": 1.2,
+   "run_spread": 10.6
+  },
+  {
+   "matchup": 3.65,
+   "battles": 1280,
+   "last_champion": {
+    "knockout": 49.3,
+    "four_knockouts": 47.2,
+    "league": 43.2,
+    "members": 48.1,
+    "mixed": 52.1,
+    "random": 30.4,
+    "outsiders": 38.8
+   },
+   "playoff": {
+    "knockout": 57.2,
+    "four_knockouts": 47.7,
+    "league": 58.2,
+    "members": 60.0,
+    "mixed": 62.0,
+    "random": 54.5,
+    "outsiders": 56.1
+   },
+   "playoff_error": 1.6,
+   "run_spread": 14.0
+  }
+ ]
+}
