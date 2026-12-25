@@ -45,14 +45,18 @@ finally:
 assert all(p.poll() is not None for p in workers.workers)
 print(json.dumps(dict(seconds=time.monotonic()-started, codes=[p.returncode for p in workers.workers])))
 """
-    result = subprocess.run(
-        [sys.executable, "-B", "-c", script, str(worker), str(tmp_path)],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=60,  # a blocked reader never returns; a busy machine only starts slowly
-        check=True,
-    )
+    try:
+        result = subprocess.run(
+            [sys.executable, "-B", "-c", script, str(worker), str(tmp_path)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=60,  # a blocked reader never returns; a busy machine only starts slowly
+            check=True,
+        )
+    finally:
+        # If the script itself times out, its worker would outlive it. The path is unique.
+        subprocess.run(["pkill", "-9", "-f", str(worker)], check=False)
     data = json.loads(result.stdout)
     assert data["seconds"] < 20
     assert data["codes"] == ([-9] if ignore_term else [-15])
