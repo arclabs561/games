@@ -128,11 +128,21 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
       } finally { c.destroy(); }
     };
     const base = worlds.map(w => trial(usual, w));
-    if (base.every(x => x === 1)) return usual;
+    // No trial can score above 1, so room[i] is the most an option can gain in world i.
+    const room = base.map(x => 1 - x), order = worlds.map((_, i) => i).sort((x, y) => room[y] - room[x]);
+    const total = room.reduce((a, x) => a + x, 0);
     let best = usual, top = 0;
     for (const o of options) {
       if (o === usual) continue;
-      const d = worlds.map((w, i) => trial(o, w) - base[i]);
+      // Stop as soon as winning every remaining world would still not be enough.
+      const d = [], enough = Math.max(0.04, top) * samples - 1e-9;
+      let most = total;
+      for (const i of order) {
+        if (most < enough) break;
+        d[i] = trial(o, worlds[i]) - base[i];
+        most += d[i] - room[i];
+      }
+      if (most < enough) continue;
       const mean = d.reduce((a, x) => a + x, 0) / d.length;
       const spread = Math.sqrt(d.reduce((a, x) => a + (x - mean) ** 2, 0) / (d.length - 1) / d.length);
       // Ask for more than a lucky lead before leaving the plan.

@@ -2,6 +2,8 @@
 // Plays tournament battles under any game's rules. Reads one JSON request per line.
 const readline = require("node:readline");
 const {Battle, Dex, TeamValidator, Teams} = require(process.argv[2]);
+// Set ENGINE_EVENTS=1 to use the engine's own event lookup, which gives the same battles more slowly.
+if (!process.env.ENGINE_EVENTS) require("./fast_events").install(require(process.argv[2]));
 const script = require("./emerald_script");
 const tables = process.argv[3] ? script.load(process.argv[3]) : null;
 const PLAYERS = {

@@ -86,7 +86,8 @@ function damage(b, from, to, move, own) {
   return x;
 }
 function job(b, p) {
-  const moves = p.moveSlots.filter(s => s.pp > 0).map(s => ({...b.dex.moves.get(s.id), slot: s}));
+  // Borrow each move rather than copy it: this runs for every Pokémon on every turn of every trial.
+  const moves = p.moveSlots.filter(s => s.pp > 0).map(s => Object.create(b.dex.moves.get(s.id), {slot: {value: s, enumerable: true}}));
   const has = f => moves.find(f);
   const attacks = moves.filter(m => m.category !== "Status");
   const boost = has(m => m.category === "Status" && m.target === "self" && m.boosts &&
