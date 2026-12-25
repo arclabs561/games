@@ -21,7 +21,7 @@ How much is the rule worth? Play the same five deals twice against someone who t
 | Every center match first | 3.25 | 31.01% |
 | Hand pairs first, but never spotting 3 + 7, even with the center | 3.50 | 37.85% |
 
-**Missing one pair of numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
+**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
 
 The first three players keep going until no pair is left. No order of play leaves more cards than taking center matches first, so 31.01% is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
 
@@ -123,7 +123,7 @@ The paper gives the full references.
 
 <!-- shared:open -->
 
-- Which tens do children miss, and how often? Never spotting one pair of numbers costs 0.79 cards a hand, more than any order of play. That figure is for a made-up player who always misses the same pair. We have no records of real games.
+- Which tens do children miss, and how often? Never spotting one pair of different numbers costs 0.79 cards a hand, more than any order of play. That figure is for a made-up player who always misses the same pair. We have no records of real games.
 - Can the other targets be done by hand? The appendix proves the theorem on big hands for target 10. For the other targets from 1 to 131, only a computer has checked the hand sizes in the results table.
 
 <!-- /shared -->
