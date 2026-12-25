@@ -12,6 +12,9 @@ from pokemon import p97, tournament
 HERE = Path(__file__).resolve().parent
 DEPS = Path.home() / "Data/Pokemon/Simulator"
 GAMES = ("emerald", "gold")
+PUBLIC_LOG = """
+function publicLog(log) { return log.filter((x, i) => !x.startsWith("|split|") && !log[i - 1]?.startsWith("|split|")); }
+"""
 # Generated code may read the simulator and players, and nothing else of the user's.
 PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (allow file-write* (literal "/dev/null"))(deny process-fork)
@@ -179,7 +182,9 @@ def lesson_code(program: Path, out: Path) -> None:
         (out / f.name).write_bytes(f.read_bytes())
     for name in ("lessons.js", "decisions.js"):
         (out / name).write_bytes((HERE / name).read_bytes())
-    (out / "plan_player.js").write_bytes(program.read_bytes())
+    # The simulator's own log also holds private lines, with exact HP. Evolution hides them, so hide them here too.
+    text = program.read_text().replace("side.battle.log", "publicLog(side.battle.log)")
+    (out / "plan_player.js").write_text(text + PUBLIC_LOG)
 
     def change(name, old, new):
         text = (out / name).read_text()

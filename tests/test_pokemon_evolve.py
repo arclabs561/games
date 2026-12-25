@@ -1,7 +1,9 @@
 """Generated players must see only public facts, and must not hang or reach the machine."""
 
+import json
 import os
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -116,6 +118,16 @@ def test_the_log_hides_exact_hp(tmp_path):
         "if (side.battle.log.some(x => x.startsWith('|debug|') || /^\\|(switch|-damage|-heal)\\|p2a/.test(x) && !/\\/(48|100)\\b|fnt/.test(x))) throw Error('exact HP');",
     )
     assert "ok" in r, r
+
+
+def test_lessons_hide_exact_hp_too(tmp_path):
+    program = tmp_path / "p.js"
+    program.write_text("exports.read = side => side.battle.log;")
+    battles.lesson_code(program, tmp_path / "code")
+    log = ["|move|a", "|split|p1", "|-damage|p1a: A|123/300", "|-damage|p1a: A|41/100", "|turn|2"]
+    script = f"console.log(JSON.stringify(require('{tmp_path}/code/plan_player.js').read({{battle: {{log: {json.dumps(log)}}}}})))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(out.stdout) == [log[0], log[3], log[4]]
 
 
 def test_only_seen_opponents_are_listed(tmp_path):
