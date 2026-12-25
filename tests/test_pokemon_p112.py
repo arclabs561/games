@@ -61,3 +61,25 @@ def test_result_replays_and_only_selected_member_evs_change():
                     assert mon["evs"] == decode(candidate["logits"])
                 else:
                     assert mon == source
+
+
+def test_snes_scale_increases_when_large_deviations_rank_first():
+    optimizer = Search("snes")
+    noise = np.zeros((6, 6))
+    noise[:, 0] = [3, -3, 2, -2, 1, -1]
+    optimizer.update(optimizer.propose(noise), noise, list(range(6)))
+    assert optimizer.scales[0] > 1
+    np.testing.assert_allclose(optimizer.scales[1:], 1, atol=1e-15)
+
+
+def test_published_generation_zero_is_identical_across_arms():
+    result = json.loads((HERE / "results/p112.json").read_bytes())
+    for group in range(12):
+        rows = [r for r in result["rows"] if r["group"] == group]
+        assert {r["arm"] for r in rows} == {"cma", "snes", "iid"}
+        first = rows[0]
+        for row in rows[1:]:
+            assert row["source"] == first["source"]
+            assert row["member"] == first["member"]
+            assert row["candidates"][:6] == first["candidates"][:6]
+            assert row["rounds"][0]["scores"] == first["rounds"][0]["scores"]

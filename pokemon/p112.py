@@ -59,9 +59,16 @@ def summarize(rows):
 
 
 def report(raw):
-    result = dict(
+    result: dict = dict(
         raw, **summarize(raw["rows"]), runs=RUNS, tests=TESTS, plan="P112", status="complete"
     )
+    result["limitations"] = [
+        "IID is a fixed-distribution generational control: only its final six draws can be selected. It is not best-of-18 random search; earlier iid evaluations are unused for selection.",
+        "Only three generations and four held-out attempts per group; underpowered for one-win gains.",
+        "Small in-tree positive-weight CMA and separable NES implementations, not validated reference packages.",
+        "One member's constrained 508-EV allocation in a fixed P101 empirical team field; no acquisition or global optimality claim.",
+    ]
+    result["baseline"] = "memoryless_final_generation_iid"
     p = result["primary"]
     result["advance"] = p["mean"] > 1 and p["interval"][0] > 0
     atomic(HERE / "results/p112.json", result)
@@ -87,6 +94,11 @@ This is a small in-tree positive-weight CMA-ES and separable NES pilot,
 not a validated reference optimizer comparison. Six logits map to capped
 508-EV allocations on one fixed member. Each group starts from a sampled
 P101 team. All other traits stay fixed. No acquisition or optimality claim.
+IID is a memoryless generational control: only its final six proposals can
+win selection. Earlier iid evaluations do not inform that choice. This is
+not a comparison against best-of-18 random search, despite equal requested
+budgets. It cannot establish superiority over an efficient random-search baseline.
+
 Three generations are a severe optimization limit; four held-out attempts
 per group are noisy. The design was underpowered for a one-win difference;
 null intervals do not establish equivalence. Secondary comparisons and
@@ -128,7 +140,7 @@ def run(deps, out):
     try:
         tower = Streak(root)
         slots = p102.field()
-        rows = []
+        rows: list[dict] = []
         optimizers = []
         for i in range(RUNS):
             rng = random.Random(f"P112-group-{i}")
