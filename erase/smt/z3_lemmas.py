@@ -87,7 +87,7 @@ prove("size: |a-b| <= |a|+|b|", absz(a - b) <= absz(a) + absz(b))
 prove("size: |ab| = |a||b|", absz(a * b) == absz(a) * absz(b))
 
 
-# Theorem 8 (five moduli), the modulus-8 step, by enumeration over every loud hand
+# Proposition 8 (five moduli), the modulus-8 step, by enumeration over every loud hand
 # card x and center card c in 0..10: if the mod-8 test passes, so does the mod-4 test.
 def reach(xx, cc, mm):
     forms = [0, xx, -xx, cc, -cc, xx + cc, xx - cc, -xx + cc, -xx - cc, xx * cc, -xx * cc]

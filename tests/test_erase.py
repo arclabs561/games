@@ -194,7 +194,7 @@ def test_puzzle_deal_claims():
 
 
 def test_cards_one_to_ten_stuck_deals():
-    # Proposition 18: with no 0s in the deck, only the two families block a deal.
+    # Corollary 18: with no 0s in the deck, only the two families block a deal.
     from math import comb
 
     from count import ways

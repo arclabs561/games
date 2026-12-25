@@ -1,4 +1,4 @@
-- **Deck.** Four of each value from 0 to 10, 44 cards. The sheet says only "0-10 deck of cards." The original teacher page allows playing cards with aces as 1 and queens as 0, which gives four of each. We also count a deck of 1 to 10.<!--raw-typst  See @prop-oneten.-->
+- **Deck.** Four of each value from 0 to 10, 44 cards. The sheet says only "0-10 deck of cards." The original teacher page allows playing cards with aces as 1 and queens as 0, which gives four of each. We also count a deck of 1 to 10.<!--raw-typst  See @cor-oneten.-->
 - **Players.** Two to four. The sheet sets no order of play. Nobody can take your cards or use up a center card, so the order does not matter.
 - **Deal.** Each player gets seven cards. Four more go face up in the middle as *center cards*, shared by everyone.
 - **Erase.** Two of your own cards that make 10 are both erased. One of your cards and a center card that make 10 erase only your card. The center card stays, and anyone may use it again. A 10 needs a 0.
