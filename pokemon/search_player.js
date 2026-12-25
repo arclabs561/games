@@ -83,7 +83,9 @@ function value(b, name, seat) {
   return Math.min(0.95, Math.max(0.05, 0.5 + 0.5 * (part(b.sides[seat]) - part(b.sides[seat].foe))));
 }
 // `depth` is how many turns each trial plays; `judge` then gives this side's chance from there.
-function player(Battle, {pool, seed, samples, depth = 40, judge}) {
+// `tough` is the share of trials against the plan player rather than the simple one, and
+// `margin` is the gain a command needs before it replaces the plan's.
+function player(Battle, {pool, seed, samples, depth = 40, judge, tough = 0.5, margin = 0.04}) {
   let s = seed >>> 0;
   const rng = () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
   const appeared = new Set();
@@ -102,7 +104,7 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
     state.log = []; state.inputLog = []; state.lastMoveLine = -1;
     const m = {...plan.watch(side), appeared};
     const worlds = Array.from({length: samples}, () => ({
-      luck: [0, 0, 0, 0].map(() => Math.floor(rng() * 65536)), guess: Math.floor(rng() * 2 ** 32), tough: rng() < 0.5}));
+      luck: [0, 0, 0, 0].map(() => Math.floor(rng() * 65536)), guess: Math.floor(rng() * 2 ** 32), tough: rng() < tough}));
     const trial = (choice, w) => {
       const c = Battle.fromJSON(structuredClone(state));
       let g = w.guess;
@@ -135,7 +137,7 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
     for (const o of options) {
       if (o === usual) continue;
       // Stop as soon as winning every remaining world would still not be enough.
-      const d = [], enough = Math.max(0.04, top) * samples - 1e-9;
+      const d = [], enough = Math.max(margin, top) * samples - 1e-9;
       let most = total;
       for (const i of order) {
         if (most < enough) break;
@@ -146,7 +148,7 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
       const mean = d.reduce((a, x) => a + x, 0) / d.length;
       const spread = Math.sqrt(d.reduce((a, x) => a + (x - mean) ** 2, 0) / (d.length - 1) / d.length);
       // Ask for more than a lucky lead before leaving the plan.
-      if (mean > 0.04 && mean > spread && mean > top) { best = o; top = mean; }
+      if (mean > margin && mean > spread && mean > top) { best = o; top = mean; }
     }
     return best;
   };

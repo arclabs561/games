@@ -16,7 +16,7 @@ const PLAYERS = {
     return side => { const all = require("./search_player").commands(side); return all.length ? all[Math.floor(rng() * all.length)] : null; };
   },
   plan: () => require("./plan_player").choose,
-  search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8}),
+  search: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8, ...q.tune}),
   // The same look-ahead, but a trained critic judges the position after a few turns.
   critic: q => require("./search_player").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: q.samples || 8,
     depth: q.depth || 4, judge: require("./critic").judge(require("./critic.json"))}),
@@ -179,7 +179,7 @@ function play(q, look) {
   const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
     p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
   b.trainer = q.trainer;
-  const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, {...q, aiSeed: q.rivalAiSeed ?? q.aiSeed}) : PLAYERS.estimate();
+  const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, {...q, tune: q.rivalTune, aiSeed: q.rivalAiSeed ?? q.aiSeed}) : PLAYERS.estimate();
   let entered = 0, active = null;
   const fallbacks = [0, 0];
   const reply = side => {
