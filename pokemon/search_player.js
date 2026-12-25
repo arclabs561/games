@@ -96,10 +96,10 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
     appeared.add(enemy.active[0].position0);
     const options = commands(side);
     if (options.length < 2 || req.teamPreview || enemy.active[0].transformed || side.active[0].transformed) return usual;
-    const log = b.log, input = b.inputLog;
-    b.log = []; b.inputLog = [];
     const state = b.toJSON();
-    b.log = log; b.inputLog = input;
+    // A delayed hit can annotate the previous move before a trial logs a new one.
+    // Discard the trial's log cursor along with its history. Leave the live battle intact.
+    state.log = []; state.inputLog = []; state.lastMoveLine = -1;
     const m = {...plan.watch(side), appeared};
     const worlds = Array.from({length: samples}, () => ({
       luck: [0, 0, 0, 0].map(() => Math.floor(rng() * 65536)), guess: Math.floor(rng() * 2 ** 32), tough: rng() < 0.5}));
