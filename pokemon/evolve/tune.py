@@ -75,9 +75,16 @@ def run(steps: int, count: int) -> None:
             value[n] = fmean(fmean(v) for v in r["scores"].values())
         gain = np.array([value[f"{i}+"] - value[f"{i}-"] for i in range(PAIRS)])
         slope = (gain[:, None] * z).mean(0) / (gain.std() + 1e-9)
-        speed = 0.8 * speed + 0.2 * slope
+        speed, mean_before = 0.8 * speed + 0.2 * slope, mean
         mean = np.clip(mean + RATE * speed, -1.5, 1.5)
         row = dict(step=step, score=fmean(value.values()), gain=float(np.abs(gain).mean()))
+        # Every child and matchup is kept, so that later work can ask who was good at what.
+        with (RUN / "history.jsonl").open("a") as f:
+            for n, r in result.items():
+                i, sign = int(n[:-1]), 1 if n[-1] == "+" else -1
+                moves = (mean_before + sign * SPREAD * z[i]).round(4).tolist()
+                scores = {"/".join((g, Path(a).stem)): v for (g, a), v in r["scores"].items()}
+                f.write(json.dumps(dict(step=step, child=n, moves=moves, scores=scores)) + "\n")
         with log.open("a") as f:
             f.write(json.dumps(row | dict(mean=mean.tolist(), speed=speed.tolist())) + "\n")
         print(step, f"{100 * row['score']:.1f}", f"moved {np.abs(mean).mean():.3f}", flush=True)

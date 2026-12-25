@@ -13,6 +13,7 @@ parents mix, how changes are made, and how variety is kept.
 | [Mutation without variation](https://arxiv.org/abs/2606.05408) | abstract, discussion | Without selection, a model's edits kept returning to the same few program shapes. Classic random mutation did not. One small language was tested. |
 | [Dictionaries, not Darwin](https://arxiv.org/abs/2607.04108) | introduction, limits | In equation discovery, asking a model to combine two parents did worse than starting afresh. Collecting parts from many proposals and choosing the best *set* did far better. The authors do not claim this for free-form programs, where mixing helped on some hard cases. |
 | [GRAFT](https://arxiv.org/abs/2611.23509) | abstract, ablation, limits | Showing the parents' successes and failures while mixing them helped by 35 points on one task and 1 on another. |
+| [GEPA](https://arxiv.org/abs/2507.19457) | abstract, method outline | A model reads saved traces, explains what went wrong and proposes one change. Every candidate that is best on at least one task stays a possible parent. It improved prompts by 6% on average over reinforcement learning, with up to 35 times fewer trials. |
 | [Hill Sampling](https://arxiv.org/abs/2609.25510) | abstract, introduction | Always editing the best program so far was enough on three mathematics problems. This disagrees with ShinkaEvolve. |
 | [Code-Space Response Oracles](https://arxiv.org/abs/2603.10098) | abstract, results, limits | In two small games, a model wrote programs against a growing pool of opponents. Refining them improved on one attempt. |
 
@@ -51,11 +52,18 @@ The whole program stays open. No list of parameters is fixed in advance.
    that way, the model merges them with both in view.
 5. **Evolution reports back**: which rules never fire, which are worth points, which numbers ran to
    an extreme, and which opponents still win. The model writes its next ideas from that.
-6. **Variety is kept by behavior**, such as how often a player switches or boosts, and not by
-   how its code looks. Near-copies are rejected before they use battles.
-7. **Opponents change.** The pool includes past winners and the network from P123, with one
+6. **Nothing is thrown away.** Every program keeps its parents, the reason for each change, its score in
+   every matchup, and battles that can be replayed from their seeds. The model reads this history
+   to choose a direction, much as a gradient would, but with a reason attached. It is only
+   a guess, so battles still decide. P121 kept averages, not matchups, and showed the
+   model 14 mistakes from one parent. Those added nothing we could measure. A comparison of parent and child
+   on the same battles, showing where play first differed and who then won, may teach more.
+7. **Variety is kept by behavior**, such as how often a player switches or boosts, and not by
+   how its code looks. A program that is best in some matchups stays a parent even if its average is
+   lower. Near-copies are rejected before they use battles.
+8. **Opponents change.** The pool includes past winners and the network from P123, with one
    opponent held back for the test.
-8. **Baselines** get the same battles: one-shot programs, the model alone, and tuning alone.
+9. **Baselines** get the same battles: one-shot programs, the model alone, and tuning alone.
 
 [P125](../../experiments/plans/P125.md) tests tuning alone. It shows how much the numbers
 matter, which decides how much of each budget step 3 deserves.
