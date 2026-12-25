@@ -2,24 +2,42 @@
 
 import json
 import os
+import pickle
 import sys
 from pathlib import Path
 
 import numpy as np
 
 from pokemon import p110
-from pokemon.evolve import battles
+from pokemon.evolve import battles, coevolve
 from pokemon.evolve.final import by_trio
 from pokemon.evolve.rounds import RUN, rows
 from pokemon.p110_report import holm
 
 COUNT = 1000  # Matchups per game.
+RETEST = 100  # Matchups per game and opponent.
 
 
-def champion(run: Path, generation: int = -1) -> str:
-    """The player that scored best against the mix at the end of a generation."""
-    log = [json.loads(x) for x in (run / "log.jsonl").open()]
-    return str(run / f"players/{log[generation]['best']}.js")
+def champion(run: Path, workers, teams: dict) -> tuple[str, dict]:
+    """The winner of a retest among the five best players of a run.
+
+    The highest score of hundreds is partly luck, so new battles choose between the leaders.
+    """
+    state = pickle.loads((run / "state.pkl").read_bytes())
+    world = state["world"]
+    values, weights, _ = coevolve.judge(np.random.default_rng(126), world.players, *world.judged())
+
+    def path(i):
+        return world.players[i].get("old") or str(run / f"players/{i}.js")
+
+    best = sorted(coevolve.made(world), key=lambda i: -values[i])[:5]
+    rivals = {path(int(i)) for i in np.argsort(-weights)[:8]} | set(coevolve.ANCHORS)
+    found = battles.score(
+        workers, {path(i): path(i) for i in best}, teams, "train", tuple(sorted(rivals)), RETEST,
+        "p126-retest",
+    )  # fmt: skip
+    again = {n: np.mean([np.mean(v) for v in r["scores"].values()]) for n, r in found.items()}
+    return max(again, key=lambda n: again[n]), {n: round(float(x), 4) for n, x in again.items()}
 
 
 def summary(draws: np.ndarray, mean: float, null: float) -> dict:
@@ -81,9 +99,10 @@ def main() -> None:
     if out.exists():
         raise SystemExit("The final tests were already run")
     teams = {g: battles.splits(g) for g in battles.GAMES}
-    best, other = champion(both), champion(genes)
     past = str(RUN / f"programs/{rows('chosen.json')['final']}.js")
     workers = battles.Workers(both.parent)
+    best, again = champion(both, workers, teams)
+    other, others = champion(genes, workers, teams)
     # Programs outside this run's folder have to be readable too.
     copy = both.parent / "past.js"
     copy.write_bytes(Path(past).read_bytes())
@@ -93,7 +112,7 @@ def main() -> None:
         team_over_past=team_gap(both, old),
     )
     holm(tests)
-    tests["champions"] = dict(both=best, genes=other)
+    tests["champions"] = dict(both=best, genes=other, retest=dict(both=again, genes=others))
     out.write_text(json.dumps(tests, indent=1) + "\n")
     print(json.dumps(tests, indent=1))
 

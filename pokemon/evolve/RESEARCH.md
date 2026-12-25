@@ -8,14 +8,16 @@ parents mix, how changes are made, and how variety is kept.
 |---|---|---|
 | [AlphaEvolve](https://arxiv.org/abs/2506.13131) | method, ablations | The model writes edits to a parent after seeing other good programs. A database inspired by MAP-Elites and islands keeps variety. Repeatedly editing the first program did worse than evolving. The ablations do not test the islands or mixing parents alone. |
 | [ShinkaEvolve](https://arxiv.org/abs/2509.19349) | method, ablations | On circle packing, choosing parents by score and by how few children they have beat always using the best one, which rose fast and then stalled. Rejecting near-copies helped a lot. |
-| [CodeEvolve](https://arxiv.org/abs/2510.14150) | method, ablation text | Showing two or three other programs while editing helped. This is its form of mating. |
-| [Simple baselines](https://arxiv.org/abs/2602.16805) | method, first results, discussion | With equal budgets, plain repeated sampling matched or beat evolution in many tasks. What could be changed, and what the prompt knew, mattered more than the search method. |
-| [Mutation without variation](https://arxiv.org/abs/2606.05408) | abstract, discussion | Without selection, a model's edits kept returning to the same few program shapes. Classic random mutation did not. One small language was tested. |
+| [CodeEvolve](https://arxiv.org/abs/2510.14150) | method, ablation text | Showing two or three other programs while editing helped, its form of mating. Showing ancestors as well did best. |
+| [Simple baselines](https://arxiv.org/abs/2602.16805) | method, first results, discussion | With equal budgets, asking afresh matched or beat ShinkaEvolve on 4 of 9 problems, and showing random earlier programs did on 6 of 9. What could be changed, and what the prompt knew, mattered more than the search method. |
+| [Mutation without variation](https://arxiv.org/abs/2606.05408) | abstract, discussion | Without selection, a model's edits kept returning to the same few program shapes. Classic random mutation did not. The effect depended strongly on the model and prompt. One small language was tested. |
 | [Dictionaries, not Darwin](https://arxiv.org/abs/2607.04108) | introduction, limits | In equation discovery, asking a model to combine two parents did worse than starting afresh. Collecting parts from many proposals and choosing the best *set* did far better. The authors do not claim this for free-form programs, where mixing helped on some hard cases. |
 | [GRAFT](https://arxiv.org/abs/2611.23509) | abstract, ablation, limits | Showing the parents' successes and failures while mixing them helped by 35 points on one task and 1 on another. |
-| [GEPA](https://arxiv.org/abs/2507.19457) | abstract, method outline | A model reads saved traces, explains what went wrong and proposes one change. Every candidate that is best on at least one task stays a possible parent. It improved prompts by 6% on average over reinforcement learning, with up to 35 times fewer trials. |
-| [Hill Sampling](https://arxiv.org/abs/2609.25510) | abstract, introduction | Always editing the best program so far was enough on three mathematics problems. This disagrees with ShinkaEvolve. |
+| [GEPA](https://arxiv.org/abs/2507.19457) | abstract, method outline | A model reads saved traces, explains what went wrong and proposes one change. A candidate that is best on some task, and not beaten everywhere by another, stays a possible parent. With one small model it beat reinforcement learning by 6% on average, with up to 35 times fewer trials, but lost on one task. |
+| [Hill Sampling](https://arxiv.org/abs/2609.25510) | abstract, introduction | Always editing the best program so far won on two mathematics problems. On the third it showed no clear gain and stayed below AlphaEvolve. This partly disagrees with ShinkaEvolve. |
 | [Code-Space Response Oracles](https://arxiv.org/abs/2603.10098) | abstract, results, limits | In two small games, a model wrote programs against a growing pool of opponents. Refining them improved on one attempt. |
+| [AgonEvolve](https://arxiv.org/abs/2606.10389) | method, ablation | The closest to our setting: programs evolve against a pool that takes in winners. Without new opponents, win rate on unseen ones was 26%, not 53%, over three runs each. New opponents without deep retests did no better than a fixed pool. |
+| [Digital Red Queen](https://arxiv.org/abs/2601.03335) | method, experiments | Facing the last ten winners, not only the last one, cut rock-paper-scissors cycles by 77%. |
 
 The papers disagree about archives and mating. They agree more on two things: what the
 search is allowed to change matters, and comparisons need a plain baseline.
@@ -61,7 +63,7 @@ The whole program stays open. No list of parameters is fixed in advance.
 7. **Variety is kept by behavior**, such as how often a player switches or boosts, and not by
    how its code looks. A program that is best in some matchups stays a parent even if its average is
    lower. Near-copies are rejected before they use battles.
-8. **Opponents change.** The pool includes past winners and the network from P123, with one
+8. **Opponents change**, and leaders are retested on new battles before they count. The pool includes past winners and the network from P123, with one
    opponent held back for the test.
 9. **Baselines** get the same battles: one-shot programs, the model alone, and tuning alone.
 
