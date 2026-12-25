@@ -1,7 +1,10 @@
 """Report the registered P100 contrast and the distinct, retrospective P98 audit."""
 
 import argparse
+import hashlib
 import json
+import re
+import subprocess
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -9,7 +12,7 @@ import numpy as np
 
 from pokemon.overnight import HERE, atomic
 from pokemon.p55 import digest
-from pokemon.p100 import ARMS, PLAYERS
+from pokemon.p100 import ARMS, FILES, PLAYERS
 from pokemon.scale_audit import verify
 
 RESULTS = HERE / "results"
@@ -92,7 +95,15 @@ def report(folder):
     verify(read("status.json")["stage"] == "complete", "Incomplete P100")
     raw = read("raw.json")
     verify(all(raw[k] == v for k, v in read("manifest.json").items()), "Manifest mismatch")
-    verify(all(digest(HERE / f) == v for f, v in raw["files"].items()), "Input changed")
+    verify(set(raw["files"]) == set(FILES), "Missing P100 inputs")
+    for f, expected in raw["files"].items():
+        if digest(HERE / f) == expected:
+            continue
+        # A later look-ahead fix changed the live player. Verify the original at its commit.
+        rev = raw["revision"]
+        verify(f == "search_player.js" and re.fullmatch("[0-9a-f]{40}", rev), "Input changed")
+        original = subprocess.check_output(["git", "show", f"{rev}:pokemon/{f}"], cwd=HERE)
+        verify(hashlib.sha256(original).hexdigest() == expected, "Archived player changed")
     verify(digest(folder / "jobs.json") == raw["jobs_sha256"], "Changed schedule")
     study = json.loads((RESULTS / "p98.json").read_bytes())
     teams = {(r["run"], r["arm"]): r["team"] for r in study["rows"] if r["arm"] in ARMS}

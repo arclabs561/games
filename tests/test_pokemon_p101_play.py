@@ -167,3 +167,23 @@ def test_search_is_reproducible_and_uses_the_same_eight_world_controller():
     finally:
         judge.close()
         control.close()
+
+
+@pytest.mark.skipif(
+    not EMERALD_ROOT.exists() or not SHOWDOWN_ROOT.exists(), reason="Pinned battle dependencies"
+)
+def test_lookahead_can_resolve_future_sight_without_a_previous_log_line():
+    from pokemon.p101 import panel
+
+    tower = Streak(EMERALD_ROOT)
+    prior = [m for p in panel(tower, "prior", 4) for game in p for m in game["rival"]]
+    spot = panel(tower, "3-test", 2)[0][6]
+    data = json.loads((HERE / "results/p101.json").read_bytes())
+    row = next(r for r in data["rows"] if r["run"] == 3 and r["arm"] == "random")
+    assert any("Future Sight" in m["moves"] for m in spot["rival"])
+    judge = p101_play.Judge(SHOWDOWN_ROOT.parents[2], prior)
+    try:
+        game = judge.battle(row["team"], spot)
+        assert game == row["final"]["search"][0][6] == outcome(turns=13)
+    finally:
+        judge.close()
