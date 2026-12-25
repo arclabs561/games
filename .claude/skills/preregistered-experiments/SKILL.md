@@ -49,11 +49,6 @@ A deterministic enumeration belongs to `game-solvability-analysis`. Use a partic
 - Never choose a seed by its result. Use fixed seeds (0, or 1 to 5) and print them.
 - Resample the units that were independently collected or trained. Report dependence between games with shared players and the spread across training seeds. An interval containing zero does not establish equivalence; use the plan's margin or state the differences still allowed.
 
-## Constraints
-
-- Commit aggregates only. Per-item strings derived from a dataset whose license is unclear can reconstruct it, and a pushed commit stays reachable by its SHA even after a rewrite.
-- Record the license of every dataset and model in the README before the first run.
-
 ## 6. Retain enough evidence to replay the result
 
 Keep one row per arm and evaluation unit, such as a board, deal or turn. Retain stable IDs, inputs, actions, unrounded scores and seeds. For model calls, record the provider, reply hash and cost. Use null for unavailable fields.
@@ -61,6 +56,11 @@ Keep one row per arm and evaluation unit, such as a board, deal or turn. Retain 
 For Codenames, use `SCHEMA`, `record`, `write_parquet` and `load` in `codenames/diagnose_records.py`. Keep raw replies and per-turn records in approved private storage. Older records lack fields. For example, `codenames.diagnose_c3` recovers the absent C3 clues from saved weights and checks the picks against recorded values.
 
 Use `codenames.diagnose case` to replay a board. Check the chosen clue under the actual rulebook. In C10, “residency” passed the substring test with RESIDENCE on the board. A stricter test flagged 28% of population picks and 7% of first choices (see `codenames/results/diagnostics/legality.md`). A common filter can favor one policy. Check the paired difference on boards where both pass, and report that subset separately.
+
+## Constraints
+
+- Commit aggregates only. Per-item strings derived from a dataset whose license is unclear can reconstruct it, and a pushed commit stays reachable by its SHA even after a rewrite.
+- Record the license of every dataset and model in the README before the first run.
 
 ## Completion and composition
 

@@ -34,7 +34,8 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
 6. Give each table or figure a numbered caption in smaller type. Use the first sentence
    for the finding and the rest to explain marks, units or the comparison. In a sequence,
    follow one object through every panel. Say whether a mark is an observation, an estimate
-   or a representative. Repeated swatches can hide most of a fixed set of books.
+   or a representative. If a figure draws only some
+   of the items, say how many it leaves out.
 7. Read the rendered desktop pages in order after a structural edit. Check the phone edition
    separately. Revisit every page affected by a changed break. Keep the motivating example
    with its figure and the defining sentence with its equation.
