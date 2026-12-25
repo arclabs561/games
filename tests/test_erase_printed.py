@@ -317,6 +317,7 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
     rng = random.Random(4611)
     games = 20000
     matters = stake = pair = fives = 0
+    showing = Counter()
     for _ in range(games):
         deal = rng.sample(deck, 11)
         hand, center = tuple(sorted(deal[:7])), tuple(sorted(set(deal[7:])))
@@ -332,6 +333,11 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
             seen = tuple(c for c in hand if c not in missed)
             extra = len(hand) - len(seen) + min(every_ending(seen, center)) - min(ends)
             assert extra >= 0
+            # The missed cards never leave the hand, so look for a ten among them at the end.
+            kept = [c for c in hand if c in missed]
+            showing[missed] += any(10 - c in center for c in kept) or any(
+                a + b == 10 for a, b in combinations(kept, 2)
+            )
             if missed == (5,):
                 fives += extra
             else:
@@ -344,6 +350,8 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
         (stake, "worst_order_costs"),
         (pair, "forgotten_pair_costs"),
         (fives, "forgotten_fives_costs"),
+        (showing[3, 7], "forgotten_pair_shows"),
+        (showing[5,], "forgotten_fives_shows"),
     ):
         assert abs(total / games - exact[name]) < 0.04, name
 
@@ -383,6 +391,8 @@ def test_classroom_page_quotes_the_choice_results():
         f"Takes every center match first | {r['worst_order_costs']:.2f} |",
         f"Never spots 5 + 5 | {r['forgotten_fives_costs']:.2f} |",
         f"Picks any legal pair | {r['random_order_costs']:.2f} |",
+        f"leaves one showing in {r['forgotten_pair_shows']:.2%} of hands",
+        f"five rounds {r['forgotten_pair_shows_in_five']:.2%} of the time",
         f"improves {r['forgotten_pair_match']['improved']:.2%} of five-round matches",
     ):
         assert text in page, text

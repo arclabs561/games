@@ -76,6 +76,21 @@ def forgotten():
     }
 
 
+def left_showing():
+    """Chance that a ten a player never spots can still be seen when the hand is over."""
+    pair = sum(
+        w * z * comb(36, HAND - x - y) * comb(29 + x + y, CENTER - a - b)
+        for (x, a, w), (y, b, z) in product(splits(), repeat=2)
+        if x + y <= HAND and a + b <= CENTER and ((x and (y or b)) or (y and a))
+    )
+    fives = sum(
+        w * comb(40, HAND - x) * comb(33 + x, CENTER - a)
+        for x, a, w in splits()
+        if x > 1 or (x and a)
+    )
+    return pair / DEALS, fives / DEALS
+
+
 def report():
     deals = choices()
     assert sum(s * w for (_, s), w in deals.items()) == DEALS * (
@@ -87,6 +102,7 @@ def report():
         by_stake[s] += w
     order = means()
     lost = forgotten()
+    pair_shows, fives_show = left_showing()
     return {
         "deals": DEALS,
         "matters": some,
@@ -98,6 +114,9 @@ def report():
         "forgotten_pair_left": float(order["optimal"] + lost["pair"]),
         "forgotten_pair_costs": float(lost["pair"]),
         "forgotten_fives_costs": float(lost["fives"]),
+        "forgotten_pair_shows": pair_shows,
+        "forgotten_pair_shows_in_five": 1 - (1 - pair_shows) ** 5,
+        "forgotten_fives_shows": fives_show,
         "forgotten_pair_match": policy_change(policy="hand", forgets="pair"),
         "forgotten_fives_match": policy_change(policy="hand", forgets="fives"),
     }
