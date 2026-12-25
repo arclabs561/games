@@ -1,0 +1,112 @@
+<style>
+#methods .method-band{margin:1rem 0 .2rem}
+#methods h3{margin-top:1.5rem}
+#methods .method-band h4{margin:0;font:600 .96rem/1.3 var(--ui,system-ui)}
+#methods .method-axis{width:100%;height:2.5rem;display:block}
+#methods .method-line{stroke:var(--text);stroke-width:2}
+#methods .method-band p{margin:.22rem 0}
+#methods .method-diff{font-size:.95rem;font-variant-numeric:tabular-nums}
+#methods .method-guide{font-size:.9rem;color:var(--secondary)}
+#methods .method-labels{display:flex;justify-content:space-between;padding:0 .45rem;font:600 .78rem var(--ui,system-ui)}
+#methods details{border-bottom:1px solid var(--rule)}
+#methods details summary{padding:.42rem 0}
+#methods select{width:100%;min-height:42px;font-size:1rem}
+#methods table{table-layout:fixed;width:100%;font:clamp(.75rem,3.3vw,.9rem)/1.35 var(--ui)}
+#methods th:first-child{width:56%;text-align:left}
+#methods tr[data-chosen]{background:var(--soft)}
+#methods .option-party{display:flex;justify-content:space-evenly;align-items:center;background:#b6efd5}
+#methods .option-party img{image-rendering:pixelated;width:64px;height:64px}
+</style>
+<section id="methods" hidden aria-labelledby="methods-title">
+<p class="eyebrow">Choosing what to test · Level 50 singles</p>
+<h2 id="methods-title">Which four changes would you try?</h2>
+<p>Start with 24 ways to change a move, item or teammate. Choose four. Give each version one practice streak, then take the winner into two fresh Tower attempts.</p>
+<table id="method-summary"><caption>Mean wins before the first loss</caption>
+<thead><tr><th>How we picked four</th><th>First test</th><th>New lists</th></tr></thead><tbody></tbody></table>
+<p id="method-highlights"></p>
+<details id="edit-demo"><summary>Inspect all three choices on the new lists</summary>
+<p>Each method faced the same trainers and starting luck. We tried five draws for each starting trio. The top four predictions stayed fixed across draws, while the trainers changed.</p>
+<label for="edit-run">Starting trio and draw</label><select id="edit-run"></select>
+<div id="edit-outcome" aria-live="polite"></div>
+<p class="method-guide">Model rank 1 means the highest predicted score among the 24 edits. Practice counts wins before a loss on one list. A seeded draw settles a tie. Only the chosen edit gives us a score on the two fresh lists.</p>
+</details>
+<h3>Which differences might be luck?</h3>
+<p class="method-guide">Each row compares two ways to spend the same budget. Teams and budgets vary across experiments. The dot shows the first method’s average minus the second’s. The line shows a 95% interval. If it crosses zero, the direction is uncertain. These exploratory intervals do not adjust for trying multiple ideas.</p>
+<div id="method-results"></div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const payload=typeof d==='undefined'?JSON.parse(document.getElementById('data').textContent):d;
+  const rows=payload.methods;
+  if(!rows)return;
+  const root=document.getElementById('methods'),box=document.getElementById('method-results');
+  const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+  const decimals=new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'halfEven'});
+  const fmt=x=>decimals.format(x),signed=x=>(x>0?'+':'')+fmt(x);
+  const first=rows.find(r=>r.study===114),follow=rows.find(r=>r.study===117);
+  const summary=document.querySelector('#method-summary tbody');
+  const uniform=payload.proposals.reduce((s,r)=>s+r.arms.uniform.test[0]+r.arms.uniform.test[1],0)/(2*payload.proposals.length);
+  for(const [label,a,b] of [['At random',fmt(first.baseline),uniform],['Favor high scores',fmt(first.value),follow.value],['Take the top four','—',follow.baseline]]){
+    const tr=summary.insertRow();tr.append(el('th',label),el('td',a),el('td',fmt(b)));
+  }
+  document.getElementById('method-highlights').textContent=
+    'A model scored edits using earlier battles. We tried the top four only in the second test, with new trainers for the same '+follow.n+
+    ' trios. Giving higher scores better odds instead of taking the top four changed the average by '+signed(follow.change)+' wins (95% interval '+follow.interval.map(signed).join(' to ')+').';
+  const parts=[
+    ['wins','One team · wins in a row','A Tower attempt starts at battle one. Each win heals the team. A loss, draw or timeout ends the streak. We count up to 70 wins.'],
+    ['points','One battle · percentage points','A fresh, healthy battle scores one for a win and zero otherwise. Each comparison changes a different decision.'],
+    ['cells','Several teams · wins per category','Suppose you want more than one type of team to choose from. The score rewards filling four different categories. The single-team result above uses the same archive experiment.']
+  ];
+  for(const [key,title,help] of parts){
+    const group=rows.filter(r=>r.unit===key);
+    const limit=Math.max(1,Math.ceil(Math.max(...group.flatMap(r=>r.interval.map(Math.abs)))));
+    box.append(el('h3',title),el('p',help,'method-guide'));
+    const axis=el('div',undefined,'method-labels');
+    for(const v of ['−'+limit,'0','+'+limit])axis.append(el('span',v));box.append(axis);
+    for(const r of group){
+      const section=el('div',undefined,'method-band'),id='P'+r.study;
+      const unit=key==='points'?'points':key==='wins'?'wins':'wins per category';
+      section.append(el('h4',r.method+' vs '+r.control));
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 340 38');svg.setAttribute('preserveAspectRatio','none');
+      svg.setAttribute('class','method-axis');svg.setAttribute('aria-hidden','true');
+      function shape(tag,attr){const s=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attr))s.setAttribute(k,String(v));svg.append(s)}
+      const x=n=>170+154*n/limit;
+      shape('line',{x1:16,y1:19,x2:324,y2:19,stroke:'var(--rule)'});
+      shape('line',{x1:170,y1:1,x2:170,y2:37,stroke:'var(--secondary)','stroke-dasharray':'3 3'});
+      shape('line',{x1:x(r.interval[0]),y1:19,x2:x(r.interval[1]),y2:19,class:'method-line'});
+      for(const n of r.interval)shape('line',{x1:x(n),y1:13,x2:x(n),y2:25,class:'method-line'});
+      shape('circle',{cx:x(r.change),cy:19,r:5,fill:'var(--good)',stroke:'var(--page)','stroke-width':1});
+      const note=el('details'),suffix=key==='points'?'%':'';
+      note.append(el('summary','What changed in '+id+'?'),el('p',r.detail),
+        el('p','The new method led in '+r.ahead+' comparisons, trailed in '+r.behind+' and tied in '+(r.n-r.ahead-r.behind)+'. Leaving out one paired group at a time gave average changes from '+r.omitted.map(signed).join(' to ')+' '+unit+'.','method-guide'));
+      section.append(svg,el('p',signed(r.change)+' '+unit+' · 95% interval '+r.interval.map(signed).join(' to '),'method-diff'),
+        el('p',fmt(r.value)+suffix+' vs '+fmt(r.baseline)+suffix+' · '+r.n+' paired '+([113,118].includes(r.study)?'matchups':'groups'),'method-guide'),note);
+      box.append(section);
+    }
+  }
+  const menu=document.getElementById('edit-run'),output=document.getElementById('edit-outcome');
+  const labels=t=>t.map(m=>m.species).join(' / ');
+  payload.proposals.forEach((r,i)=>menu.add(new Option(labels(payload.edits[r.group].base)+' · draw '+(r.seed+1),i)));
+  function show(){
+    const r=payload.proposals[menu.selectedIndex],pool=payload.edits[r.group];
+    const portraits=team=>{const wrap=el('div',undefined,'option-party');for(const m of team){
+      const i=el('img');i.src=payload.images[m.species];i.alt=m.species;wrap.append(i)
+    }return wrap};
+    output.replaceChildren(el('h4',labels(pool.base)),portraits(pool.base));
+    for(const [key,label]of [['uniform','At random'],['relaxed','Favor high scores'],['direct','Take the top four']]){
+      const arm=r.arms[key],table=el('table'),head=table.insertRow();
+      for(const h of ['Edit','Model rank','Practice'])head.append(el('th',h));
+      for(const [j,id] of arm.picks.entries()){
+        const e=pool.options[id],old=pool.base[e.slot],next=e.team[e.slot];
+        const desc=e.kind==='species'?old.species+' → '+next.species:e.kind==='item'?old.species+' · '+(old.item||'No item')+' → '+(next.item||'No item'):
+          old.species+' · '+(old.moves.find(m=>!next.moves.includes(m))||'Open slot')+' → '+next.moves.find(m=>!old.moves.includes(m));
+        const tr=table.insertRow();if(arm.winner===id)tr.dataset.chosen='';
+        tr.append(el('th',desc+(arm.winner===id?' · chosen':'')),el('td',pool.direct_ranking.indexOf(id)+1),el('td',arm.practice[j]));
+      }
+      output.append(el('h4',label),table,el('p','The chosen team scored '+arm.test.join(' and ')+' wins on the fresh lists.'));
+    }
+  }
+  menu.onchange=show;show();root.hidden=false;
+});
+</script>

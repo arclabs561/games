@@ -16,6 +16,23 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+Open mating.html#methods to compare [local refinement](p111.md),
+[training allocations](p112.md), [a Gaussian process](p113.md),
+[categorical edits](p114.md), [program evolution](p115.md) and
+[strategy archives](p116.md). Each comparison has its own control.
+Two studies measure individual battles. The others use Tower streaks.
+The archive study also gives an empty strategy category zero credit.
+[P117](p117.md) checks whether gradients add anything beyond taking
+the four highest predictions. It reuses the [P114 options](p114-options.json)
+and draws new trainer lists. The gallery reports the effect of leaving
+one paired group out at a time. That range describes sensitivity to
+which groups were sampled, separately from the bootstrap interval.
+
+[P118](p118.md) compares two ways to pick the next IV edit. One starts
+with evidence from 20 earlier matchups. The other learns from the current
+matchup alone. Both try eight IV vectors. The 32 starts per matchup reuse
+the same battles, so we count 76 test matchups.
+
 [P102](p102.md) varies one IV or training allocation while holding the
 matchup fixed. [P106](p106.md) varies all six IVs together and measures
 which effects repeat across independent battle luck. See mating.html#p102

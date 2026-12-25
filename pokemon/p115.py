@@ -99,7 +99,7 @@ def run(deps, out):
                 for entry in row["entries"]:
                     unique.setdefault(identity(entry["team"]), entry["team"])
         teams = random.Random("P115-teams").sample([unique[k] for k in sorted(unique)], RUNS)
-        rows = []
+        rows: list[dict] = []
         for i, team in enumerate(teams):
             rng = random.Random(f"P115-{i}-founders")
             programs = [[]]

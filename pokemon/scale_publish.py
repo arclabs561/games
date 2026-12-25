@@ -44,6 +44,7 @@ from pokemon import (
     scale_variety,
     selection_readings,
     singles_report,
+    strategy_compare,
     tower_probe_report,
     tower_report,
     tower_results,
@@ -200,6 +201,9 @@ def portable_studies(root):
             trace=load(RESULTS / "p98-trace.json"),
             players=load(RESULTS / "p100.json"),
             p101=load(RESULTS / "p101.json"),
+            methods=strategy_compare.panel(RESULTS),
+            edits=load(RESULTS / "p114-options.json"),
+            proposals=load(RESULTS / "p117.json")["rows"],
             families=load(RESULTS / "p104-family.json"),
             unique=load(RESULTS / "p107-unique.json"),
             **{f"p{i}": load(RESULTS / f"p{i}.json") for i in range(102, 109)},
@@ -263,7 +267,7 @@ def render_studies(out, studies, images, *, guide_url=None):
         ).replace("<", r"\u003c")
         template = (HERE / (name + ".html")).read_text()
         if name == "mating":
-            for fragment in ("genome", "p102", "p106", "p101"):
+            for fragment in ("methods", "genome", "p102", "p106", "p101"):
                 marker = f"<!-- {fragment.upper()} -->"
                 verify(template.count(marker) == 1, "Missing reader location")
                 template = template.replace(marker, (HERE / f"{fragment}_view.html").read_text())
@@ -655,6 +659,8 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
                     "p98-trace.json",
                     "p104-family.json",
                     "p107-unique.json",
+                    *strategy_compare.FILES,
+                    "p114-options.json",
                     *(f"p{i}.json" for i in range(100, 109)),
                 )
                 if final
