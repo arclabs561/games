@@ -12,6 +12,7 @@ import json
 import os
 import pickle
 import sys
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,7 @@ ALIVE, SLOTS, KEEP = 16, 40, 5
 ANCHORS = ("plan", "estimate", "gen3")  # Old players that cannot breed but still have to be beaten.
 
 
+@cache
 def species(source: str) -> str:
     """Two programs that differ only in their genes can mate gene by gene."""
     places, out, last = tune.genes(source), [], 0
@@ -275,11 +277,12 @@ def evolve_teams(world: World, rng, t: Teams, weights, generation: int) -> None:
     t.now[-12:] = by_members(pilots, rng, t.log, 12)
 
 
-def breed_players(world: World, rng, alive: list, value: np.ndarray, generation: int) -> list:
-    """Keep the best, at most two of a kind, and fill up with children of relatives."""
-    order = sorted(
-        (a for a in alive if not world.players[a].get("broken")), key=lambda a: -value[a]
-    )
+def breed_players(world: World, rng, value: np.ndarray, generation: int) -> list:
+    """Take the best players ever made, at most two of a kind, and add children of relatives.
+
+    A good player that had one bad generation can therefore come back.
+    """
+    order = sorted(made(world), key=lambda a: -value[a])
     kind = {a: species(world.source(a)) for a in order}
     kept: list = []
     for a in order:
@@ -302,6 +305,11 @@ def breed_players(world: World, rng, alive: list, value: np.ndarray, generation:
         seen.add(source)
         out.append(world.add(source, born=generation, parents=[mother, father], how="genes"))
     return out
+
+
+def made(world: World) -> list:
+    """Every working program of this run, alive or not."""
+    return [i for i, p in enumerate(world.players) if not p.get("old") and not p.get("broken")]
 
 
 def adopt(world: World, generation: int) -> list:
@@ -349,7 +357,7 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
         value, weights, error = judge(rng, world.players, *world.judged())
         for t in teams.values():
             evolve_teams(world, rng, t, weights, generation)
-        best = max(alive, key=lambda a: value[a])
+        best = max(made(world), key=lambda a: value[a])
         row = dict(
             generation=generation,
             best=best,
@@ -364,7 +372,7 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
             f.write(json.dumps(row) + "\n")
         print(generation, "best", best, f"{value[best]:.3f}", "mix", row["mix"], flush=True)
         s |= dict(weights=weights, generation=generation + 1)
-        s["alive"] = breed_players(world, rng, alive, value, generation)
+        s["alive"] = breed_players(world, rng, value, generation)
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))
         (out / "state.tmp").replace(saved)

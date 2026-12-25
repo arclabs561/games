@@ -17,7 +17,7 @@ COUNT = 1000  # Matchups per game.
 
 
 def champion(run: Path, generation: int = -1) -> str:
-    """The living player that scored best against the mix at the end of a generation."""
+    """The player that scored best against the mix at the end of a generation."""
     log = [json.loads(x) for x in (run / "log.jsonl").open()]
     return str(run / f"players/{log[generation]['best']}.js")
 

@@ -67,3 +67,22 @@ def test_a_child_starts_from_its_parents_and_luck_does_not_own_the_mix():
     _, p, error = coevolve.judge(np.random.default_rng(0), players, pairs, scores)
     assert p[2] < 0.6 and p[0] + p[4] > 0.2
     assert error[2] > error[0] * 0.9
+
+
+def test_a_good_player_can_return_and_a_broken_one_cannot(tmp_path):
+    (tmp_path / "players").mkdir()
+    world = coevolve.World(tmp_path)
+    world.add("", old="plan", how="anchor", parents=[])
+    other = SOURCE.replace("const kill = best", "const kill = !doll && best", 1)
+    for k in range(4):
+        for source in (SOURCE, other):
+            places = tune.genes(source)
+            moves = np.full(len(places), 0.1 * k)
+            world.add(tune.build(source, places, moves), how="start", parents=[], born=0)
+    world.players[8]["broken"] = "looked at a hidden set"
+    value = np.array([0.9, 0.6, 0.1, 0.55, 0.2, 0.5, 0.3, 0.45, 0.8])
+    alive = coevolve.breed_players(world, np.random.default_rng(0), value, 1)
+    # Players 1 and 3 lead one kind, 6 and 4 the other. The rule player and the broken one stay out.
+    assert alive[:4] == [1, 3, 6, 4]
+    assert all(a > 8 for a in alive[4:])
+    assert len(alive) == coevolve.ALIVE
