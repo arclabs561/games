@@ -10,9 +10,20 @@ const stage = n => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
 
 // An item or ability becomes public when the game names it. An empty item is one used up.
 function announced(m, f, foe) {
-  const of = f.find(x => x.startsWith("[of] ")), owner = of ? of.slice(5) : f[2];
+  // "[of]" names the holder, except when the holder is the one that is healed.
+  const of = f.find(x => x.startsWith("[of] ")), owner = of && f[1] !== "-heal" ? of.slice(5) : f[2];
   const note = (who, kind, name) => { if (who?.startsWith(foe)) m[kind].set(who, id(name)); };
   if (f[1] === "-ability") note(f[2], "abilities", f[3]);
+  if (f[1] === "-ability" && f.includes("[from] ability: Trace")) {
+    // Both now have the ability that was copied. The copy lasts until its user leaves.
+    note(owner, "abilities", f[3]);
+    if (f[2].startsWith(foe)) m.traced.add(f[2]);
+    return;
+  }
+  if ((f[1] === "switch" || f[1] === "drag") && f[2].startsWith(foe)) {
+    for (const who of m.traced) m.abilities.set(who, "trace");
+    m.traced.clear();
+  }
   for (const x of f.slice(3)) {
     const hit = /^(?:\[from\] )?(ability|item): (.+)$/.exec(x);
     if (hit) note(x.startsWith("[from]") ? owner : f[2], hit[1] === "item" ? "items" : "abilities", hit[2]);
@@ -23,7 +34,7 @@ function announced(m, f, foe) {
 function watch(side) {
   // Read only announced events, never the opponent's request or set.
   let m = memory.get(side);
-  if (!m) memory.set(side, m = {at: 0, foe: "", seen: new Map(), nap: new Map(), items: new Map(), abilities: new Map(), last: "", mine: "", switched: -9, protect: -9});
+  if (!m) memory.set(side, m = {at: 0, foe: "", seen: new Map(), nap: new Map(), items: new Map(), abilities: new Map(), last: "", mine: "", traced: new Set(), wished: new Map(), turn: 0, front: {}});
   // Turns of poison or sleep since each Pokémon came in, and what its Hidden Power could be.
   m.tox ||= new Map(); m.slept ||= new Map(); m.hp ||= new Map();
   // What real hits showed about each opponent: its strength (off) and bulk (def) against our guesses.
@@ -32,6 +43,8 @@ function watch(side) {
   for (; m.at < log.length; m.at++) {
     const f = log[m.at].split("|");
     announced(m, f, foe);
+    if (f[1] === "move" && f[3] === "Wish") m.wished.set(f[2].slice(0, 2), m.turn);
+    if (f[1] === "turn") m.turn = +f[2];
     measure(side, m, f);
     if (m.probe) readProbe(side, m, f);
     if (["switch", "drag"].includes(f[1])) m.tox.delete(f[2]);
@@ -62,16 +75,26 @@ const TYPES = ["Bug","Dark","Dragon","Electric","Fighting","Fire","Flying","Ghos
 // The opponent's EVs and Choice Band are never announced, but every hit shows them. Compare the
 // HP a hit really took with what our guess of the stats would give.
 const ODD = ["hiddenpower","flail","reversal","magnitude","present","counter","mirrorcoat","bide","endeavor","superfang","psywave","eruption","waterspout","pursuit","rollout","furycutter"];
+// The public HP is out of 100 in some games and out of 48 in others.
+const percent = x => { const [now, all] = x.split("/").map(parseFloat); return 100 * now / (all || 100); };
 function measure(side, m, f) {
   const b = side.battle, kind = f[1], foeTag = side.foe.id + "a: ", ours = side.id + "a: ";
   const stages = who => { if (!m.stages.has(who)) m.stages.set(who, {atk: 0, def: 0, spa: 0, spd: 0, spe: 0}); return m.stages.get(who); };
   if (kind === "switch" || kind === "drag") {
-    m.stages.delete(f[2]); m.pct.set(f[2], parseInt(f[4])); m.swing = null;
+    const team = f[2].slice(0, 3), before = m.front[team];
+    const passed = f.includes("[from] Baton Pass") && m.stages.get(before);
+    m.stages.delete(f[2]);
+    if (passed) m.stages.set(f[2], {...passed});
+    m.front[team] = f[2];
+    m.pct.set(f[2], percent(f[4])); m.swing = null;
     if (f[2].startsWith(foeTag)) m.used.clear();
   } else if (kind === "-boost" || kind === "-unboost") {
     const s = stages(f[2]);
     s[f[3]] = Math.max(-6, Math.min(6, (s[f[3]] || 0) + (kind === "-boost" ? 1 : -1) * +f[4]));
-  } else if (kind === "-clearallboost") m.stages.clear();
+  } else if (kind === "-setboost") stages(f[2])[f[3]] = +f[4];
+  else if (kind === "-copyboost") m.stages.set(f[2], {...stages(f[3])});
+  else if (kind === "-clearnegativeboost") { const s = stages(f[2]); for (const k in s) s[k] = Math.max(0, s[k]); }
+  else if (kind === "-clearallboost") m.stages.clear();
   else if (kind === "move") {
     m.swing = {from: f[2], on: f[4], move: id(f[3]), crit: false};
     if (f[2].startsWith(foeTag) && !f.some(x => x.startsWith("[from]"))) {
@@ -80,9 +103,9 @@ function measure(side, m, f) {
       if (m.used.size > 1) { m.noband.add(f[2]); if (m.items.get(f[2]) === "choiceband") m.items.delete(f[2]); }
     }
   } else if (kind === "-crit" && m.swing) m.swing.crit = true;
-  else if (kind === "-heal" || kind === "-sethp") m.pct.set(f[2], parseInt(f[3]));
+  else if (kind === "-heal" || kind === "-sethp") m.pct.set(f[2], percent(f[3]));
   else if (kind === "-damage") {
-    const before = m.pct.get(f[2]) ?? 100, now = parseInt(f[3]), s = m.swing;
+    const before = m.pct.get(f[2]) ?? 100, now = percent(f[3]), s = m.swing;
     m.pct.set(f[2], now);
     if (!s || s.on !== f[2] || s.crit || f.length > 4 || before <= now) return;
     m.swing = null;
@@ -129,8 +152,11 @@ function readProbe(side, m, f) {
   });
   if (fits.length) m.hp.set(q.who, fits);
 }
+// This ability halves attack and speed for the first five turns. Only our own turns in are known.
+const slow = p => !(p.activeTurns > 5);
 function guess(p, stat, gen) {
-  const invested = gen <= 2 ? 30 + 63 : 31 + 40;
+  // Full effort in every stat in the first two generations, an even split (85 each) later.
+  const invested = gen <= 2 ? 30 + 63 : 31 + 21;
   const core = Math.floor((2 * p.species.baseStats[stat] + invested) * p.level / 100);
   return stat === "hp" ? core + p.level + 10 : core + 5;
 }
@@ -162,7 +188,8 @@ function damage(b, from, to, move, own, raw) {
   if (move.category === "Status" || (!struggle && !b.dex.getImmunity(type, to.species))) return 0;
   const shield = abilityOf(to, !own);
   if (!struggle && ((shield === "levitate" && type === "Ground") || (shield === "voltabsorb" && type === "Electric") ||
-      (shield === "waterabsorb" && type === "Water") || (shield === "flashfire" && type === "Fire"))) return 0;
+      (shield === "motordrive" && type === "Electric") ||
+      (["waterabsorb", "dryskin"].includes(shield) && type === "Water") || (shield === "flashfire" && type === "Fire"))) return 0;
   if (move.ohko) return shield === "sturdy" ? 0 : (own ? guess(to, "hp", b.gen) : to.maxhp) * 0.3;
   if (move.damage === "level") return from.level;
   if (typeof move.damage === "number") return move.damage;
@@ -187,34 +214,50 @@ function damage(b, from, to, move, own, raw) {
   }
   if (move.id === "magnitude") power = 71;
   if (move.id === "present") power = 40;
-  if (move.id === "lowkick" && b.gen > 2) {
+  if ((move.id === "lowkick" && b.gen > 2) || move.id === "grassknot") {
     const w = to.species.weightkg;
     power = w < 10 ? 20 : w < 25 ? 40 : w < 50 ? 60 : w < 100 ? 80 : w < 200 ? 100 : 120;
   }
   if (move.id === "facade" && ["brn", "par", "psn", "tox"].includes(from.status)) power *= 2;
   if (["eruption", "waterspout"].includes(move.id)) power = Math.max(1, 150 * from.hp / from.maxhp);
+  if (move.id === "gyroball") power = Math.min(150, 25 * quickness(b, to, !own) / Math.max(1, quickness(b, from, own)));
+  if (move.id === "payback" && quickness(b, from, own) < quickness(b, to, !own)) power *= 2;
+  if (move.id === "brine" && to.hp * 2 <= to.maxhp) power *= 2;
   if (move.multihit) power *= Array.isArray(move.multihit) ? 3 : move.multihit;
   let x = ((2 * from.level / 5 + 2) * power * attack * stage(from.boosts[a] || 0) /
     (defense * stage(to.boosts[d] || 0)) / 50 + 2) * 0.925;
-  if (!struggle) {
-    if (from.types.includes(type)) x *= 1.5;
-    x *= 2 ** b.dex.getEffectiveness(type, to.species);
-  }
+  const power2 = abilityOf(from, own), match = struggle ? 0 : b.dex.getEffectiveness(type, to.species);
+  if (!struggle && from.types.includes(type)) x *= power2 === "adaptability" ? 2 : 1.5;
+  x *= 2 ** match;
+  if (match > 0 && ["filter", "solidrock"].includes(shield)) x *= 0.75;
+  if (match < 0 && power2 === "tintedlens") x *= 2;
   if (shield === "thickfat" && ["Fire", "Ice"].includes(type)) x /= 2;
-  const power2 = abilityOf(from, own);
+  if (type === "Fire" && shield === "heatproof") x /= 2;
+  if (type === "Fire" && shield === "dryskin") x *= 1.25;
+  if (power2 === "technician" && power <= 60) x *= 1.5;
+  if ((power2 === "ironfist" && move.flags?.punch) || (power2 === "reckless" && move.recoil)) x *= 1.2;
+  if (phys && power2 === "hustle") x *= 1.5;
+  if (phys && power2 === "slowstart" && (!own || slow(from))) x /= 2;
   if (phys && ["hugepower", "purepower"].includes(power2)) x *= 2;
   if (own) {
     if (phys && from.item === "choiceband") x *= 1.5;
-    if (phys && from.item === "thickclub" && ["Marowak", "Cubone"].includes(from.species.name)) x *= 2;
-    if (!phys && from.item === "lightball" && from.species.name === "Pikachu") x *= 2;
-    if (BOOSTER[from.item] === type) x *= 1.1;
-  }
+    if (!phys && from.item === "choicespecs") x *= 1.5;
+    if (from.item === "lifeorb") x *= 1.3;
+    if (from.item === "expertbelt" && match > 0) x *= 1.2;
+    if (from.item === (phys ? "muscleband" : "wiseglasses")) x *= 1.1;
+    if (!phys && from.item === "souldew" && ["Latios", "Latias"].includes(from.species.name)) x *= 1.5;
+    // In the second generation the game already counts these two in the stat.
+    if (b.gen > 2 && phys && from.item === "thickclub" && ["Marowak", "Cubone"].includes(from.species.name)) x *= 2;
+    if (b.gen > (phys ? 3 : 2) && from.item === "lightball" && from.species.name === "Pikachu") x *= 2;
+    if (BOOSTER[from.item] === type || b.dex.items.get(from.item).onPlate === type) x *= b.gen > 3 ? 1.2 : 1.1;
+  } else if (!phys && to.item === "souldew" && ["Latios", "Latias"].includes(to.species.name)) x /= 1.5;
   if (phys && power2 === "guts" && from.status) x *= 1.5;
   else if (phys && from.status === "brn") x /= 2;
   const PINCH = {overgrow:"Grass", blaze:"Fire", torrent:"Water", swarm:"Bug"};
   if (PINCH[power2] === type && from.hp * 3 <= from.maxhp) x *= 1.5;
   if (phys && shield === "marvelscale" && to.status) x /= 1.5;
-  const weather = b.field.weather;
+  const weather = b.field.effectiveWeather();
+  if (b.gen > 3 && !phys && weather === "sandstorm" && to.types.includes("Rock")) x /= 1.5;
   if (weather === "raindance") x *= type === "Water" ? 1.5 : type === "Fire" ? 0.5 : 1;
   if (weather === "sunnyday") x *= type === "Fire" ? 1.5 : type === "Water" ? 0.5 : 1;
   if (to.side.sideConditions[phys ? "reflect" : "lightscreen"]) x /= 2;
@@ -225,26 +268,20 @@ function damage(b, from, to, move, own, raw) {
   }
   return x;
 }
-function speed(b, p) {
-  const a = abilityOf(p, true), w = b.field.weather;
-  const quick = (a === "swiftswim" && w === "raindance") || (a === "chlorophyll" && w === "sunnyday");
-  return p.getStat("spe", false, true) * (quick ? 2 : 1) * (p.status === "par" ? 0.25 : 1);
-}
 // A status that fails wastes the turn: types, abilities, Safeguard, a substitute and sleep clause all stop it.
 const BLOCKS = {psn:["immunity"], tox:["immunity"], slp:["insomnia","vitalspirit"], par:["limber"], brn:["waterveil"]};
-function canStatus(b, move, foe) {
+function canStatus(b, move, foe, own = true) {
   const s = move.status || "tox";
   if (foe.status || foe.volatiles.substitute || foe.side.sideConditions.safeguard) return false;
   if (!b.dex.getImmunity(s === "tox" ? "psn" : s, foe.species)) return false;
   if (move.id === "thunderwave" && !b.dex.getImmunity("Electric", foe.species)) return false;
-  if (BLOCKS[s]?.includes(abilityOf(foe, false))) return false;
+  if (BLOCKS[s]?.includes(abilityOf(foe, !own))) return false;
   return !(s === "slp" && foe.side.pokemon.some(p => !p.fainted && p.status === "slp"));
 }
 
 const STATUS = {brn: "burn", par: "paralysis", slp: "sleep", frz: "freeze", psn: "poison", tox: "badPoison"};
 const STATS = {atk: "attack", def: "defense", spa: "specialAttack", spd: "specialDefense", spe: "speed", accuracy: "accuracy", evasion: "evasion"};
 const stats = o => { const out = {}; for (const k in STATS) if (o?.[k]) out[STATS[k]] = o[k]; return out; };
-const chance = x => x === true ? 1 : x / 100;
 // What the game's data does not say in a field of its own.
 const HALF = new Set("recover softboiled milkdrink slackoff roost healorder morningsun synthesis moonlight swallow".split(" "));
 const SUN = new Set(["morningsun", "synthesis", "moonlight"]);
@@ -274,46 +311,122 @@ function knockout(b, move, dealt, left, shield) {
   const crit = ["battlearmor", "shellarmor"].includes(shield) ? 0 : move.critRatio > 1 ? (b.gen < 3 ? 0.25 : 0.125) : 0.0625;
   return (1 - crit) * over(dealt / 0.93) + crit * over(2 * dealt / 0.93);
 }
+const HARD = new Set(["clearbody", "whitesmoke"]);
+const capped = (p, change) => Object.entries(change).every(([k, n]) => (p.boosts[k] || 0) * Math.sign(n) >= 6);
+// Whether a move that is no attack would change nothing if used now.
+function idle(b, move, from, to, own, m) {
+  const mine = from.side, theirs = to.side, has = (p, x) => Boolean(p.volatiles?.[x]), kind = move.volatileStatus;
+  const last = own ? m.last : m.mine;
+  if ((HALF.has(move.id) || move.id === "rest") && from.hp >= from.maxhp) return true;
+  if (move.boosts && !kind) {
+    if (move.target === "self") return capped(from, move.boosts);
+    return capped(to, move.boosts) || HARD.has(abilityOf(to, !own)) || Boolean(theirs.sideConditions.mist || has(to, "mist"));
+  }
+  if (move.weather) return b.field.weather === id(move.weather) && (b.gen > 2 || id(move.weather) === "sandstorm");
+  if (move.sideCondition) {
+    const up = (move.target === "foeSide" ? theirs : mine).sideConditions[id(move.sideCondition)];
+    const most = {spikes: b.gen < 3 ? 1 : 3, toxicspikes: 2}[id(move.sideCondition)] || 1;
+    return Boolean(up) && !move.stallingMove && up.layers >= most;
+  }
+  switch (move.id) {
+    case "rest": return from.status === "slp" || ["insomnia", "vitalspirit"].includes(abilityOf(from, own));
+    case "substitute": return has(from, "substitute") || from.hp * 4 <= from.maxhp;
+    case "bellydrum": return from.hp * 2 <= from.maxhp || from.boosts.atk >= 6;
+    case "curse": return from.types.includes("Ghost") ? has(to, "curse") : capped(from, {atk: 1, def: 1});
+    case "nightmare": return to.status !== "slp" || has(to, "nightmare");
+    case "yawn": return has(to, "yawn") || !canStatus(b, {id: move.id, status: "slp"}, to, own);
+    case "refresh": return !["brn", "par", "psn", "tox"].includes(from.status);
+    case "healbell": case "aromatherapy": return mine.pokemon.every(p => p.fainted || !p.status);
+    case "sleeptalk": case "snore": return from.status !== "slp";
+    case "wish": return b.turn - (m.wished.get(mine.id) ?? -9) < 2;
+    case "batonpass": case "healingwish": case "lunardance": return mine.pokemonLeft <= 1;
+    case "whirlwind": case "roar": return b.gen < 2 || theirs.pokemonLeft <= 1 || has(to, "ingrain") || abilityOf(to, !own) === "suctioncups";
+    case "encore": case "disable": return !last || has(to, move.id);
+    case "leechseed": return to.types.includes("Grass") || has(to, "leechseed");
+    case "attract": return has(to, "attract") || !from.gender || !to.gender || [from.gender, to.gender].includes("N") || from.gender === to.gender || abilityOf(to, !own) === "oblivious";
+  }
+  if (kind && !move.stallingMove && !["destinybond", "charge"].includes(kind)) return has(move.target === "self" ? from : to, kind) && !move.boosts;
+  return false;
+}
+// The chance to hit, with accuracy and evasion stages, weather and abilities.
+function aim(b, move, from, to, own) {
+  if (move.accuracy === true || move.accuracy === undefined) return 1;
+  const a = abilityOf(from, own), z = abilityOf(to, !own), w = b.field.effectiveWeather();
+  if (a === "noguard" || z === "noguard") return 1;
+  if (move.ohko) return 0.3;
+  let base = move.accuracy;
+  if (move.id === "thunder" && b.gen > 1 && w === "raindance") return 1;
+  if (move.id === "thunder" && b.gen > 1 && w === "sunnyday") base = 50;
+  if (move.id === "blizzard" && b.gen > 3 && w === "hail") return 1;
+  const n = Math.max(-6, Math.min(6, (from.boosts?.accuracy || 0) - (to.boosts?.evasion || 0)));
+  base *= n >= 0 ? (3 + n) / 3 : 3 / (3 - n);
+  if (a === "compoundeyes") base *= 1.3;
+  if (a === "hustle" && move.category !== "Status" && physical(move, b.gen)) base *= 0.8;
+  if ((z === "sandveil" && w === "sandstorm") || (z === "snowcloak" && w === "hail")) base *= 0.8;
+  return Math.min(1, base / 100);
+}
 // One move's effects, in general terms. `own` says whose move it is; HP is always a share.
-function describe(b, move, from, to, own) {
+function describe(b, move, from, to, own, m) {
   const foeMax = own ? guess(to, "hp", b.gen) : to.maxhp, left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
   const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(to, !own), doll = Boolean(to.volatiles?.substitute);
-  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), hits = !attack || dealt > 0;
+  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, hits = !attack || dealt > 0;
   const list = attack ? move.secondaries || (move.secondary ? [move.secondary] : []) : [];
   const ill = move.status || (move.id === "toxic" ? "tox" : "") || list.find(x => x.status)?.status || "";
   const confuses = move.volatileStatus === "confusion" || list.some(x => x.volatileStatus === "confusion");
-  const inflicts = ill && hits && canStatus(b, {id: move.id, status: ill}, to) ? STATUS[ill] : confuses && !doll && !to.volatiles?.confusion ? "confusion" : "none";
-  const extra = list.find(x => x.status || x.boosts || x.self || x.volatileStatus), sun = b.field.weather;
+  const inflicts = ill && hits && canStatus(b, {id: move.id, status: ill}, to, own) ? STATUS[ill] : confuses && !doll && shield !== "owntempo" && !to.volatiles?.confusion ? "confusion" : "none";
+  const extra = list.find(x => x.status || x.boosts || x.self || x.volatileStatus), sun = b.field.effectiveWeather();
   const self = move.target === "self" || curse, change = curse ? {atk: 1, def: 1, spe: -1} : move.boosts;
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
   const twice = (move.flags?.charge && !(move.id === "solarbeam" && sun === "sunnyday")) || false;
   return {
-    attack, damage: Math.min(9, dealt / foeMax), knockout: knockout(b, move, dealt, left, shield), accuracy: chance(move.accuracy ?? true), priority: move.priority || 0,
+    attack, damage: Math.min(9, dealt / foeMax), knockout: knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
     physical: attack && physical(move, b.gen),
     heal: move.id === "rest" ? 1 : HALF.has(move.id) ? (SUN.has(move.id) && sun ? (sun === "sunnyday" ? 2 / 3 : 0.25) : 0.5) : move.heal ? move.heal[0] / move.heal[1] : move.id === "wish" ? 0.5 :
       move.drain ? Math.min(dealt, left) * move.drain[0] / move.drain[1] / mine : 0,
     healsLater: move.id === "wish", sleepsUser: move.id === "rest",
-    cost: spent ? from.hp / from.maxhp : move.recoil ? Math.min(dealt, left) * move.recoil[0] / move.recoil[1] / mine : move.id === "substitute" ? 0.25 : move.id === "bellydrum" ? 0.5 : 0,
+    cost: spent ? from.hp / from.maxhp : move.recoil ? Math.min(dealt, left) * move.recoil[0] / move.recoil[1] / mine : move.id === "substitute" ? 0.25 : move.id === "bellydrum" || haunts ? 0.5 : 0,
     spendsUser: spent, inflicts, inflictChance: inflicts === "none" ? 0 : attack ? (list.find(x => x.status || x.volatileStatus === "confusion")?.chance || 100) / 100 : 1,
     flinch: (list.find(x => x.volatileStatus === "flinch")?.chance || 0) / 100,
     myStats: move.id === "bellydrum" ? {attack: 6} : stats(self ? change : move.self?.boosts || extra?.self?.boosts), foeStats: doll ? {} : stats(self ? null : move.boosts || extra?.boosts),
     statChance: extra && (extra.boosts || extra.self) ? (extra.chance || 100) / 100 : 1,
-    wear: seeds ? 0.125 : move.volatileStatus === "partiallytrapped" && hits ? 0.0625 : 0, wearHeals: seeds,
+    wear: haunts || move.id === "nightmare" ? 0.25 : seeds ? 0.125 : move.volatileStatus === "partiallytrapped" && hits ? 0.0625 : 0, wearHeals: seeds,
     blocks: Boolean(move.stallingMove) && move.id !== "endure", decoy: move.id === "substitute", forcesOut: OUT.has(move.id) && b.gen > 1, clearsStats: move.id === "haze",
     trapsFoe: HOLD.has(move.id), hazard: move.sideCondition === "spikes" || move.sideCondition === "stealthrock" || move.sideCondition === "toxicspikes", clearsHazard: move.id === "rapidspin",
     curesTeam: CURE.has(move.id), screen: move.sideCondition === "reflect" ? "physical" : move.sideCondition === "lightscreen" ? "special" : "none", weather: move.weather ? 1 : 0,
     stopsRepeats: move.id === "torment" && !to.volatiles?.torment, forcesRepeat: move.id === "encore" && !to.volatiles?.encore, stopsStatusMoves: move.volatileStatus === "taunt",
     returns: PINCHED[move.id] || "none", takesFoeAlong: move.id === "destinybond", onlyAsleep: ASLEEP.has(move.id), sharesHP: move.id === "painsplit",
-    waits: twice, rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && move.target !== "foeSide" && !OUT.has(move.id)),
+    passesStats: move.id === "batonpass", curesSelf: move.id === "refresh", sleepsLater: move.id === "yawn", endsBoth: move.id === "perishsong", guardsTeam: move.sideCondition === "safeguard",
+    waits: twice, rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
+      (attack ? move.id !== "snore" || from.status === "slp" : !idle(b, move, from, to, own, m) && !((ill || confuses) && inflicts === "none" && !move.boosts)),
   };
 }
-function body(p, m, key) {
-  return {hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
+// HP lost and regained at the end of each turn in front.
+function wears(b, p, m, key) {
+  const old = b.gen < 2, w = b.field.effectiveWeather(), v = p.volatiles;
+  if (abilityOf(p, false) === "magicguard") return 0;
+  let x = p.status === "brn" || p.status === "psn" ? (old ? 1 / 16 : 1 / 8) : p.status === "tox" ? ((m.tox.get(key) || 0) + 1) / 16 : 0;
+  if (v.leechseed) x += old ? 1 / 16 : 1 / 8;
+  if (v.curse || (v.nightmare && p.status === "slp")) x += 1 / 4;
+  if (v.partiallytrapped && !old) x += 1 / 16;
+  if (w === "sandstorm" && !p.types.some(y => ["Rock", "Ground", "Steel"].includes(y))) x += b.gen < 3 ? 1 / 8 : 1 / 16;
+  if (w === "hail" && !p.types.includes("Ice")) x += 1 / 16;
+  return x;
+}
+function body(b, p, m, key, own) {
+  const item = own ? p.item : m.items.get(key);
+  return {wear: wears(b, p, m, key), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
     selfSleep: Boolean(p.status === "slp" && m.slept.get(key)?.rest), decoy: Boolean(p.volatiles.substitute), seeded: Boolean(p.volatiles.leechseed), confused: Boolean(p.volatiles.confusion),
     mustRest: Boolean(p.volatiles.mustrecharge), noRepeats: Boolean(p.volatiles.torment), repeating: Boolean(p.volatiles.encore), yawning: Boolean(p.volatiles.yawn)};
 }
 function quickness(b, p, own) {
-  return own ? speed(b, p) * stage(p.boosts.spe || 0) : guess(p, "spe", b.gen) * stage(p.boosts.spe || 0) * (p.status === "par" ? 0.25 : 1);
+  // Our own number from the game has the stages in it, and the paralysis too in the first two generations.
+  let x = own ? p.getStat("spe", false, true) : guess(p, "spe", b.gen) * stage(p.boosts.spe || 0);
+  const a = abilityOf(p, own), w = b.field.effectiveWeather();
+  if (a === "slowstart" && (!own || slow(p))) x /= 2;
+  if ((a === "swiftswim" && w === "raindance") || (a === "chlorophyll" && w === "sunnyday")) x *= 2;
+  if (own && p.item === "choicescarf") x *= 1.5;
+  if (p.status && a === "quickfeet") return x * 1.5;
+  return p.status === "par" && (!own || b.gen > 2) ? x / 4 : x;
 }
 // Habits of the opponent, from the public log: how often it leaves, attacks, boosts and heals.
 function habits(side, m) {
@@ -335,31 +448,35 @@ function habits(side, m) {
 }
 function look(side) {
   const req = side.activeRequest, b = side.battle, m = watch(side);
-  const foes = side.foe.pokemon, foeKey = p => p.side.id + "a: " + p.name, me = side.active[0], foe = side.foe.active[0], forced = Boolean(req.forceSwitch);
+  // Places stay the same all battle: ours in the order of the first turn, theirs as they appeared.
+  const team = m.team ||= side.pokemon, foes = m.met ||= [];
+  for (const p of side.foe.pokemon) if (!foes.includes(p)) foes.push(p);
+  const foeKey = p => p.side.id + "a: " + p.name, me = side.active[0], foe = side.foe.active[0], forced = Boolean(req.forceSwitch);
   const menace = foes.map(p => p.fainted ? [] : threats(b, m, p, foeKey(p), p.isActive));
-  const kit = side.pokemon.map(p => p.moveSlots.filter(s => s.pp > 0).map(s => b.dex.moves.get(s.id)));
+  const kit = team.map(p => p.moveSlots.filter(s => s.pp > 0).map(s => b.dex.moves.get(s.id)));
   const worth = x => x.damage * x.accuracy * (x.waits || x.rests ? 0.5 : 1);
   // Every one of ours against every opponent seen: the best hit each way, as a share of full HP.
-  const give = side.pokemon.map((p, i) => foes.map(q => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(describe(b, x, p, q, true))))));
-  const take = side.pokemon.map(p => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(describe(b, x.move, q, p, false))))));
-  const faster = side.pokemon.map(p => foes.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
+  const give = team.map((p, i) => foes.map(q => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(describe(b, x, p, q, true, m))))));
+  const take = team.map(p => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(describe(b, x.move, q, p, false, m))))));
+  const faster = team.map(p => foes.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
   const actions = [], command = [], now = req.active?.[0];
   if (!forced) now.moves.forEach((x, k) => {
     if (x.disabled || x.pp === 0) return;
     const move = b.dex.moves.get(x.id);
-    actions.push({kind: "move", repeats: m.mine === move.id, uses: x.pp ?? 1, ...describe(b, move, me, foe, true)}); command.push([`move ${k + 1}`, move.id]);
+    actions.push({kind: "move", repeats: m.mine === move.id, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m)}); command.push([`move ${k + 1}`, move.id]);
   });
-  if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) side.pokemon.forEach((p, i) => {
-    if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${i + 1}`, ""]); }
+  if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) team.forEach((p, i) => {
+    if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${side.pokemon.indexOf(p) + 1}`, ""]); }
   });
-  const hazards = s => s.sideConditions.spikes?.layers || 0;
+  const hazards = s => ["spikes", "stealthrock", "toxicspikes"].reduce((n, x) => n + (s.sideConditions[x]?.layers || 0), 0);
+  const screens = s => ({physical: Boolean(s.sideConditions.reflect), special: Boolean(s.sideConditions.lightscreen), status: Boolean(s.sideConditions.safeguard)});
   const state = {
-    turn: b.turn, forced, active: side.pokemon.indexOf(me), foeActive: Math.max(0, foes.indexOf(foe)),
-    mine: side.pokemon.map((p, i) => ({...body(p, m, side.id + "a: " + p.name), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
+    turn: b.turn, forced, active: team.indexOf(me), foeActive: Math.max(0, foes.indexOf(foe)),
+    mine: team.map((p, i) => ({...body(b, p, m, side.id + "a: " + p.name, true), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
-    foes: foes.map(p => body(p, m, foeKey(p))), unseen: side.foe.pokemonLeft - foes.filter(p => !p.fainted).length, give, take, faster,
-    foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false)})) : [],
-    myHazards: hazards(side), foeHazards: hazards(side.foe), habits: habits(side, m), actions,
+    foes: foes.map(p => body(b, p, m, foeKey(p), false)), unseen: side.foe.pokemonLeft - foes.filter(p => !p.fainted).length, give, take, faster,
+    foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
+    myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: habits(side, m), actions,
   };
   return {state, command, m};
 }

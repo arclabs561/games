@@ -15,21 +15,23 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 | Field | Meaning |
 |---|---|
 | `turn`, `forced` | turn number; `forced` is true when you must send in a replacement |
-| `active`, `foeActive` | places of the two Pokémon in front, in `mine` and `foes` |
-| `mine[i]`, `foes[j]` | `hp`, `fainted`, `status` ("none", "burn", "paralysis", "sleep", "freeze", "poison", "badPoison"), `stats` (stages by name: attack, defense, specialAttack, specialDefense, speed, accuracy, evasion; absent means 0), `poisonTurns`, `sleepTurns`, `selfSleep`, `decoy`, `seeded`, `confused`, `mustRest`, `noRepeats`, `repeating`, `yawning`. Yours also: `canBoost`, `canHeal`, `actsAsleep` |
+| `active`, `foeActive` | places of the two Pokémon in front, in `mine` and `foes`. A Pokémon keeps its place all battle, so `notes` can store facts about it by place |
+| `mine[i]`, `foes[j]` | `hp`, `fainted`, `status` ("none", "burn", "paralysis", "sleep", "freeze", "poison", "badPoison"), `stats` (stages by name: attack, defense, specialAttack, specialDefense, speed, accuracy, evasion; absent means 0), `poisonTurns`, `sleepTurns`, `selfSleep`, `decoy`, `seeded`, `confused`, `mustRest`, `noRepeats`, `repeating`, `yawning`, `wear` and `regains` (HP lost and regained at the end of each turn in front). Yours also: `canBoost`, `canHeal`, `actsAsleep` |
 | `unseen` | opponents that have not appeared yet. `foes` holds only those seen |
-| `give[i][j]` | damage your i does to foe j with its best move per turn, accuracy included |
+| `give[i][j]` | damage your i does to foe j with its best move per turn, accuracy included. Moves that take two turns count half, and moves that make the user faint are left out |
 | `take[i][j]` | damage foe j does to your i the same way, from its seen moves and a guess for unseen ones |
 | `faster[i][j]` | 1 if your i is faster than foe j, 0 if slower, 0.5 if unclear |
 | `foeMoves` | the active foe's likely moves against your active Pokémon, described like move actions but without `uses`, and with `known` |
-| `myHazards`, `foeHazards` | layers that hurt Pokémon coming in on that side |
-| `habits` | how often this opponent chose to leave, attack, boost or heal, and turns since each side last came in |
+| `myHazards`, `foeHazards` | layers that hurt or poison Pokémon coming in on that side |
+| `myScreens`, `foeScreens` | what protects that side now: `physical`, `special`, `status`, each true or false |
+| `habits` | counts of what this opponent chose: `leaves`, `attacks`, `boosts`, `heals`, `other`. Also `turnsIn` and `myTurnsIn`, turns since each side last came in |
 
 An action is `{{kind: "switch", to: i}}` or `{{kind: "move", ...}}` with:
-`attack`, `damage`, `knockout` (chance, before accuracy), `accuracy`, `priority`, `physical`, `works` (false if it would do nothing), `heal`,
+`attack`, `damage`, `knockout` (chance, before accuracy), `accuracy`, `priority`, `physical`, `works` (false if it would do nothing as things stand), `heal`,
 `healsLater`, `sleepsUser`, `cost` (HP it costs you), `spendsUser` (you faint), `inflicts` (a status, "confusion" or "none"), `inflictChance`, `flinch`, `myStats`, `foeStats`,
 `statChance`, `wear` (damage each turn after), `wearHeals`, `blocks`, `decoy`, `forcesOut`, `clearsStats`, `trapsFoe`, `hazard`, `clearsHazard`, `curesTeam`,
-`screen`, `weather`, `stopsRepeats`, `forcesRepeat`, `stopsStatusMoves`, `returns`, `takesFoeAlong`, `onlyAsleep`, `sharesHP`, `waits`, `rests`, `failsIfHit`,
+`screen` ("physical", "special" or "none"), `weather` (1 if it changes the weather), `stopsRepeats`, `forcesRepeat`, `stopsStatusMoves`, `returns` (sends back "physical" or "special" damage, else "none"), `takesFoeAlong`, `onlyAsleep`, `sharesHP`, `waits`, `rests`, `failsIfHit`,
+`passesStats`, `curesSelf`, `sleepsLater` (the foe sleeps after its next turn), `endsBoth` (both faint in three turns unless they leave), `guardsTeam` (stops statuses),
 `repeats` (same as your last move), `uses` (left).
 
 Damage numbers already include types, stats, stages, weather, items, abilities and what earlier hits showed about the opponent. Trust them
@@ -40,8 +42,10 @@ and do not rebuild them.
 Score = win rate against the strongest mix of all players so far, minus {price} points for every 1,000 words and signs of code. Comments are free. Best so far:
 {best}
 
-After you, evolution tunes your decimal numbers over many battles, so write a number you are unsure of as a plain decimal such as `0.35`, once, with a
-name. It cannot invent a rule. That is your job.
+After you, evolution works on your program without any language model. It tunes your numbers, so write one you are unsure of as a plain decimal such as
+`0.35`, once, with a name. It also drops, copies and reverses single conditions, terms and rules, and mixes in rules from other programs. So small
+variations are its job. Yours is a new idea: a quantity nobody has computed, or a new way to compare actions. Short separate rules, each adding to
+one score, are easiest for it to recombine.
 
 ## What earlier rounds taught us
 

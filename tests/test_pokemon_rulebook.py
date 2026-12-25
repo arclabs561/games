@@ -75,3 +75,80 @@ for (let seed = 1; seed < 20; seed++) {
     code = code.replace("RULES", json.dumps(str(battles.HERE / "rulebook.js")))
     done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
     assert json.loads(done.stdout) == [0, 0, False]
+
+
+def in_battle(body: str) -> dict:
+    code = f"""
+const {{Battle}} = require({json.dumps(str(battles.DEPS / "showdown/dist/sim"))}), {{player}} = require({json.dumps(str(battles.HERE / "view.js"))});
+// What a player is shown, and the command that each action stands for.
+const seats = new WeakMap();
+const look = side => {{
+  if (!seats.has(side)) {{ const x = {{k: 0}}; x.ask = player(() => ({{act: s => {{ x.state = s; return x.k; }}}})); seats.set(side, x); }}
+  const x = seats.get(side), command = [];
+  x.k = 0; x.ask(side);
+  for (x.k = 0; x.k < x.state.actions.length; x.k++) command.push(x.ask(side));
+  return {{state: x.state, command}};
+}};
+const start = (gen, mine, foes) => {{
+  const team = list => list.map(([species, moves, more]) => ({{species, moves, level: 50, nature: "Serious", evs: {{}}, ability: "Pressure", ...more}}));
+  const b = new Battle({{formatid: `gen${{gen}}customgame`, seed: [1, 2, 3, 4], p1: {{name: "a", team: team(mine)}}, p2: {{name: "b", team: team(foes)}}}});
+  if (b.p1.activeRequest.teamPreview) b.makeChoices("team 123", "team 123");
+  return b;
+}};
+{body}
+"""  # noqa: E501
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
+def test_each_pokemon_keeps_its_place_when_others_switch():
+    found = in_battle("""
+const b = start(3, [["Snorlax", ["rest"]], ["Pikachu", ["agility"]]], [["Blissey", ["rest"]], ["Weezing", ["splash"]]]);
+const seen = [];
+const note = () => { const {state: s, command} = look(b.p1); seen.push([s.active, s.foeActive, s.foes.length, s.mine.map(x => x.stats.speed || 0), command.find(c => c.startsWith("switch"))]); };
+note();
+b.makeChoices("switch 2", "switch 2"); note();
+b.makeChoices("move 1", "move 1"); note();
+console.log(JSON.stringify(seen));
+""")
+    # The game's own slots swap, so the command is always "switch 2".
+    assert found[0] == [0, 0, 1, [0, 0], "switch 2"]
+    assert found[1] == [1, 1, 2, [0, 0], "switch 2"]
+    assert found[2] == [1, 1, 2, [0, 2], "switch 2"]
+
+
+def test_moves_that_would_do_nothing_are_marked():
+    found = in_battle("""
+const out = {};
+const works = b => Object.fromEntries(look(b.p1).state.actions.map((a, k) => [b.p1.activeRequest.active[0].moves[k]?.id, a.works]).filter(([x]) => x));
+let b = start(3, [["Snorlax", ["rest", "roar", "refresh", "sleeptalk"]]], [["Blissey", ["splash"]]]);
+out.fresh = works(b);
+b = start(3, [["Snorlax", ["raindance", "spikes", "reflect", "wish"]]], [["Blissey", ["splash"]]]);
+out.before = works(b);
+b.makeChoices("move 1", "move 1"); out.rain = works(b).raindance;
+b.makeChoices("move 3", "move 1"); out.reflect = works(b).reflect;
+b.makeChoices("move 2", "move 1"); out.spikes1 = works(b).spikes;
+b.makeChoices("move 2", "move 1"); b.makeChoices("move 2", "move 1"); out.spikes3 = works(b).spikes;
+b.makeChoices("move 4", "move 1"); out.wish = works(b).wish;
+b.makeChoices("move 1", "move 1"); out.later = works(b).wish;
+console.log(JSON.stringify(out));
+""")
+    assert found["fresh"] == dict.fromkeys(["rest", "roar", "refresh", "sleeptalk"], False)
+    assert found["before"] == dict.fromkeys(["raindance", "spikes", "reflect", "wish"], True)
+    assert (found["rain"], found["reflect"], found["spikes1"]) == (False, False, True)
+    assert (found["spikes3"], found["wish"], found["later"]) == (False, False, True)
+
+
+def test_the_numbers_match_what_the_simulator_does():
+    for gen in (1, 2, 3, 4):
+        script = battles.HERE / "calibrate.js"
+        done = subprocess.run(
+            ["node", str(script), str(battles.DEPS / "showdown/dist/sim"), str(gen), "50"],
+            capture_output=True, text=True, check=True,
+        )  # fmt: skip
+        found = json.loads(done.stdout)
+        assert 0.93 < found["damage"]["median"] < 1.05, (gen, found["damage"])
+        wrong, total = found["order"]["plain"]
+        assert wrong <= 0.03 * total, (gen, found["order"])
+        assert found["knockouts"][0]["came"] < 0.03 and found["knockouts"][-1]["came"] > 0.9
+        assert found["places"] == [0, 1, 2]
