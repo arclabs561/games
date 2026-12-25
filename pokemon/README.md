@@ -370,7 +370,8 @@ set won 6.41 more battles per attempt than one chosen by each trio's own
 streaks. The best teams still [lose one battle in four](results/p91.md) late
 in a run, and [planning the first turn](results/p92.md) showed no clear gain.
 A search that [copies good members](results/p93.md) beat one that mates
-winning teams by 3.42 wins, each with 600 attempts.
+winning teams by 3.42 wins, each with 600 attempts. One table sums up
+[every test of evolution](results/evolution-research.md#what-have-our-own-tests-shown).
 
 ### Can a battle log tell us which player rule to change?
 
@@ -382,7 +383,16 @@ also found no clear improvement in streak length.
 
 ### Does a better player change which team wins?
 
-The [player comparison](results/p55.md) found ranking reversals.
+Yes, in some games. Our team search found trios that beat a hand-written
+Emerald team by 8.8 wins when a player that only hits hard used them. With
+[a player that looks ahead](results/p94.md) they trailed that team by 2.0,
+though that gap could be luck. In Gold the found team trailed by 4.0. Looking
+ahead won about 3 more battles per climb in Emerald and Platinum. We could not
+confirm a gain in Blue or Gold. [Asking a trained critic](results/p96.md) who is
+winning showed no gain. These climbs follow one
+[tournament definition](results/tournaments.md) that works for any game.
+
+An earlier [player comparison](results/p55.md) also found ranking reversals.
 Our [shared neural player](results/p58.md) improved during training
 but trailed the original script in all five runs. See the
 [question tree](results/frontier-foundations.md) for the difference

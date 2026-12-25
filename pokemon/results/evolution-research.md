@@ -1,5 +1,57 @@
 # When should we mate two Tower teams?
 
+Mate teams when you change species. To find good trios, scoring each member
+across all its teams did better still.
+
+## What have our own tests shown?
+
+Gains are extra wins per attempt against opponents that are new to the search,
+unless a unit is given. Brackets hold 95% intervals.
+
+| Idea | Compared with | Gain | Verdict |
+|---|---|---:|---|
+| Change species and lead, not only builds ([P74](p74.md)) | builds only | +3.68 [2.26, 5.15] | Helps |
+| Copy members on their own merit ([P93](p93.md)) | mating winning teams | +3.42 [0.77, 5.95] | Helps |
+| Mate two parents, then mutate ([P78](p78.md)) | mutating one parent | +2.72 [1.48, 4.04] | Helps, and held on fresh lists |
+| Evolve builds of a fixed trio ([P71](p71.md)) | independent edits | +0.12 [−0.05, 0.26] | No clear gain |
+| Evolve random builds of a fixed trio ([P69](p69.md)) | more random builds | +0.03 [−0.14, 0.21] | No clear gain |
+| Mate from a larger pool ([P72](p72.md)) | independent edits | +0.03 [−0.13, 0.20] | No clear gain |
+| 16 teams per generation ([P73](p73.md)) | 4 teams, more generations | −0.05 [−0.15, 0.04] | No clear gain |
+| Inherit mutation rates ([P77](p77.md)) | fixed rates | +0.26 [−0.78, 1.40] | No clear gain |
+| Let specialists be parents ([P79](p79.md)) | highest average | +0.42 [−0.91, 1.90] | No clear gain |
+| Evolve player rules with the team ([P74](p74.md)) | the usual player | −1.22 [−2.92, 0.49] | No clear gain |
+| Pass on a tried change, Lamarck ([P93](p93.md)) | judge by it only, Baldwin | −0.13 [−2.21, 1.83] | No clear gain |
+| Copy a winning team whole ([P93](p93.md)) | mating | −3.08 [−5.91, −0.28] | Unclear after correction |
+| Copy members common among winners ([P93](p93.md)) | mating | −2.15 [−4.18, −0.40] | Unclear after correction |
+| Let a model propose player rules ([P65](p65.md)) | random changes | +0.82 points [−0.16, 1.86] | No clear gain |
+
+The pattern is that who is on the team matters more than how the search is
+tuned. One lucky streak can crown a team, while a species appears in many teams
+and its luck averages out. Member scores fitted to one attempt per trio also
+chose a [better shortlist](p90.md) than retesting whole trios did, by 6.41 wins
+[4.51, 8.34].
+
+P78 retested the finalists of [P76](p76.md), so the two are one set of 28
+searches. The P74 gain was a secondary comparison and also includes mating.
+
+Most of these tests use one simple player, level-50 Emerald singles and preset
+builds. P65 used level-100 singles. A [stronger player](p94.md) can rank teams
+differently, so the table does not say which search works best when that player
+judges.
+
+### Which ideas are still untested?
+
+Islands, and a bonus for rare members, ran only in P93's simulated Tower and did
+not beat mating there. We have not tried learned gene groups (GOMEA), choosing
+mates by complementary failures, an archive of different kinds of strong team
+(MAP-Elites), or indirect encodings that grow a team from a smaller recipe.
+
+Two tests are planned. [P98](../../experiments/plans/P98.md) varies more parts of a
+team at once. [P99](../../experiments/plans/P99.md) asks whether member scores also
+help when the stronger player judges.
+
+## When does a parent only look good?
+
 A parent can look excellent because it happened to meet opponents it
 beats. A child can have two parents in the log and still inherit every
 distinguishing trait from one. The useful test is whether crossing
@@ -108,9 +160,8 @@ on that matrix alongside the official-style streak objective.
 
 These are design leads from selected primary papers and abstracts.
 Their experiments cover different tasks and noise models. We have
-implemented the mating ablation. The proposed racing, learned blocks,
-complementary mating and archive experiments above require their own
-preregistered comparisons. A result on a restricted preset screen
+tested mating. The learned blocks, complementary mating and archive
+experiments above still require their own preregistered comparisons. A result on a restricted preset screen
 cannot settle them.
 
 ## Can one gene be more likely to change than another?
@@ -148,9 +199,8 @@ The strategy affects proposals only. Equal battle configurations
 still count as duplicates. A change to strategy alone earns no new
 evaluation. We tested inheritance and legality in two-generation
 fixtures with the pinned engine. P75 and P76 did not use this
-operator. To test it fairly, compare against the same local transfers
-and species neighborhoods with inheritance noise disabled. Keep
-parent choice, opponents, budget and final evaluation fixed.
+operator. [P77](p77.md) compared it with the same local transfers and
+species neighborhoods at fixed settings and found no clear gain.
 
 ## What can a descendant learn after it inherits a team?
 
@@ -193,6 +243,8 @@ Evaluate descendants twice on fresh lists, before and after their own
 adaptation. Give both arms identical total training effort. An advantage
 only after adaptation suggests that the inherited recipe benefits
 from coaching. A gain before adaptation is a different finding.
+[P93](p93.md) tried both arms with one changed member per newborn and
+could not tell them apart.
 
 A third possibility comes from [Reynolds and Sverdlik](https://doi.org/10.1109/ICEC.1994.349983).
 Keep an archive of transferable lessons outside any one lineage.

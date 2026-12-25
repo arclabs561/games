@@ -5,6 +5,10 @@ result belongs to the teams, player and opponents it used.
 [What is a tournament?](tournaments.md) defines those parts for any game and
 says when a ranking carries over to another player.
 
+A code such as P94 is a study number: the 94th planned Pokémon experiment. Its
+plan is `experiments/plans/P94.md`, and its write-up, if there is one, is `p94.md`
+here. The numbers give the order of planning, not importance.
+
 ## Start here
 
 - [What is a tournament, in any Pokémon game?](tournaments.md)
@@ -73,6 +77,7 @@ These keep teams fixed and change the player, or cross the two.
 
 These compare search methods. The teams they find carry the player limits above.
 
+- Start here, one table for every test below · [When should we mate two Tower teams?](evolution-research.md)
 - P76 · [Did mating help?](p76.md)
 - P77 · [Should teams inherit how often and how far to mutate?](p77.md)
 - P78 · [Did mating still help on 200 fresh opponent lists?](p78.md)
@@ -89,7 +94,6 @@ These compare search methods. The teams they find carry the player limits above.
 - P52 · [One edge of the loop depends strongly on team order](p52.md)
 - P48 · [A good field score can hide a bad direct matchup](p48.md)
 - [Which teammates should breed?](mating.md)
-- [When should we mate two Tower teams?](evolution-research.md)
 - [What changed after six generations?](dome.md)
 - P9 · [Do the overnight races measure team strength?](p9-audit.md)
 - P11 · [How often could the 100-turn limit change selection?](p11-selection-audit.md)
