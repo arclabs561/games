@@ -54,6 +54,7 @@ These keep teams fixed and change the player, or cross the two.
 - P94 · [Does the best team stay best when a better player uses it?](p94.md)
 - P96 · [Does a trained judge of positions make a better player?](p96.md)
 - P97 · [Does choosing teams with a stronger player find a stronger team?](p97.md)
+- P110 · [Can evolution find better teams than we wrote?](p110.md)
 - P121 · [Can a language model improve a battle player by rewriting its code?](p121.md)
 - P100 · [Can a player who looks ahead use the same teams better?](p100.md)
 - P55 · [Is a trio good because of the team, the player or the matchup?](p55.md)
