@@ -31,19 +31,31 @@ search is allowed to change matters, and comparisons need a plain baseline.
   children moved no win rate by more than a point.
 - **Opponents.** They never changed, and were also used in the test.
 
-## A better design
+## A better design: use each for what it does well
 
-1. **Genes** are named rules that can be turned on or off, and their numbers. A program is a set
-   of both.
-2. **The model writes new rules.** It is good at ideas. It does not choose the set or the numbers.
-3. **Ordinary evolution mixes and tunes.** Children take each rule and its numbers from one parent
-   or the other, then a few numbers move at random. A battle costs about 0.01 seconds, so this can
-   try thousands of children.
-4. **Variety is kept by behavior**, such as how often a player switches or boosts, and not by
-   how its code looks.
-5. **Opponents change.** The pool includes past winners and the
-   network from P123, with one opponent held back for the test.
-6. **Baselines** get the same battles: random sets of rules, and one-shot programs.
+The whole program stays open. No list of parameters is fixed in advance.
 
-The first test should be the cheapest: tune only the final program's numbers. If that gains
-nothing on new teams and a held-back opponent, the rest is unlikely to pay for itself.
+| | Language model | Ordinary evolution |
+|---|---|---|
+| Good at | new rules, new structure, game knowledge, merging code that must fit together | picking numbers, picking sets of rules, thousands of cheap trials, admitting noise |
+| Poor at | choosing numbers, judging its own ideas, staying varied | inventing a rule, making code that runs |
+
+1. **The model changes anything.** It may add, delete or rewrite rules, or replace the whole way of
+   deciding, as the short duel in P121's last round did.
+2. **Genes come from the program, not the other way round.** Each new program's numbers are found again by
+   reading its code. Rules it marks as separate can also be switched off. A new rule brings its own
+   genes.
+3. **A new idea is tuned before it is judged.** P121 rejected ideas with the first
+   numbers the model guessed. A good rule with a bad number looked like a bad rule.
+4. **Evolution mixes** rules and numbers between relatives. When two programs differ too much to mix
+   that way, the model merges them with both in view.
+5. **Evolution reports back**: which rules never fire, which are worth points, which numbers ran to
+   an extreme, and which opponents still win. The model writes its next ideas from that.
+6. **Variety is kept by behavior**, such as how often a player switches or boosts, and not by
+   how its code looks. Near-copies are rejected before they use battles.
+7. **Opponents change.** The pool includes past winners and the network from P123, with one
+   opponent held back for the test.
+8. **Baselines** get the same battles: one-shot programs, the model alone, and tuning alone.
+
+[P125](../../experiments/plans/P125.md) tests tuning alone. It shows how much the numbers
+matter, which decides how much of each budget step 3 deserves.
