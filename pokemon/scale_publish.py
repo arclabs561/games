@@ -197,6 +197,8 @@ def portable_studies(root):
         "mating": dict(
             mating,
             **({"breadth": load(RESULTS / "p98.json")} if (RESULTS / "p98.json").is_file() else {}),
+            trace=load(RESULTS / "p98-trace.json"),
+            players=load(RESULTS / "p100.json"),
             coverage=coverage,
             adaptive=adaptive,
             transmission=load(RESULTS / "p76-transmission.json"),
@@ -638,7 +640,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
                 "width.json",
                 "p11-pressure.json",
             )
-            + (("p98.json",) if final and (RESULTS / "p98.json").is_file() else ())
+            + (("p98.json", "p98-trace.json", "p100.json") if final else ())
         },
         checkpoint_receipts_sha256=receipt_chain(run, 20140 if final else step),
         historical=load(cache),

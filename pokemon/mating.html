@@ -46,6 +46,12 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 #starters .p98-attempts{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center;font-size:.9rem}
 #starters .p98-attempts span{padding:3px;background:var(--wash)}
 #starters .p98-attempts small{display:block;font-size:.72rem}
+#trace table{table-layout:fixed;font-variant-numeric:tabular-nums}
+#trace th:first-child{width:34%}
+#trace th,#trace td{padding:.4rem .15rem;font-size:clamp(.75rem,3.6vw,.94rem);overflow-wrap:anywhere}
+#trace .count{display:block;background:var(--green);height:4px;margin:.3em 0 0 auto}
+#trace .swing{border-left:3px solid var(--green);padding-left:.7em}
+#trace [hidden]{display:none}
 @media(min-width:700px){#ranking,.intro{display:grid;grid-template-columns:1fr 1fr;gap:12px}.intro{gap:28px}.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <header><nav><a href="finalists.html">← Trios</a><a href="#repeat">Retest</a><a href="#spread">Traits</a><a href="#space">Coverage</a><a href="#adapt">Edits</a><a href="#teams">Teams</a><a href="#family">Source teams</a><a href="selection.html">Which teams should we copy? →</a></nav></header>
@@ -55,6 +61,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <section id="starters" hidden aria-labelledby="p98-title">
 <p class="eyebrow">P98 · FRESH COMPARISON · EXPLORATORY</p>
 <h2 id="p98-title">Where are the ordinary teams?</h2>
+<p><a href="#trace">Follow four rounds of team building</a> · <a href="#players">Change the player on the same teams</a></p>
 <p id="p98-sample"></p>
 <p>A dot shows one trio’s average wins in a row. Eight victories followed by a loss scores eight. Every trio faced the same fresh trainer lists with the same battle program. A loss, draw or timeout ends an attempt. We stop at 70 wins.</p>
 <figure class="p98-chart"><svg id="p98-plot" viewBox="0 0 340 330" role="img" aria-label="Average Tower streaks for untouched starting teams and finalists from three methods"></svg><figcaption>Left to right measures average wins. The vertical line gives each group’s average. Dots are spread vertically to show overlap. Tap one, or use the menus to reach every trio.</figcaption></figure>
@@ -81,6 +88,34 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{text
 <label for="p98-team">Inspect a trio, highest average first</label><select id="p98-team"></select>
 <div class="p98-shortcuts"><button type="button" data-p98-pick="last">Lowest</button><button type="button" data-p98-pick="middle">Middle</button><button type="button" data-p98-pick="first">Highest</button></div>
 <article id="p98-detail" aria-live="polite"></article>
+</section>
+<section id="trace" hidden>
+<p class="eyebrow">P98 · REPLAY OF THE SAVED DECISIONS</p>
+<h2>How did 16 teams turn into so few lineups?</h2>
+<p>Each round has 16 slots. Two teams with the same three species in the same order count as one lineup here, even when their moves or stats differ. The table averages the count across 24 runs. A full line means 16 different lineups.</p>
+<table><thead><tr><th>Round</th><th>Fresh draws</th><th>Combine and edit</th><th>Varied edits</th></tr></thead><tbody id="breadth-rows"></tbody></table>
+<p id="breadth-note"></p>
+<details><summary>Did the same team get several chances?</summary><p id="repeat-note"></p><p id="repeat-example"></p><p id="repeat-gate"></p></details>
+<details><summary>Which edits helped a returning winner?</summary>
+<p>A round winner plays again. Compare it with a team made from it on the same two new lists. Keep only cases where one Pokémon changed in the stated way. Counts show whether the edited trio averaged more, the same or fewer wins. The varied method produced these comparisons.</p>
+<table><thead><tr><th>Change</th><th>More</th><th>Same</th><th>Fewer</th></tr></thead><tbody id="edit-rows"></tbody></table>
+<p>These are selected examples, with two attempts each. A tie can hide a meaningful change. The last two columns of the moves comparison below show consecutive wins on each list.</p>
+<label for="move-case">See a full moveset replacement</label><select id="move-case"></select>
+<table><thead><tr><th>Moves</th><th>List 1</th><th>List 2</th></tr></thead><tbody id="move-example"></tbody></table>
+</details>
+<details><summary>What if we gave close teams another try?</summary><p id="close-note"></p><p id="retest-note"></p><p>We split the 16 archived test lists into four groups. Each time we used one group for the extra attempts and scored the pick on the other twelve. The splits overlap. This replay only changes the starting pick. Later generations would need a new experiment.</p></details>
+<h2 id="players">Do the same teams win more with a different player?</h2>
+<p class="eyebrow">P100 · NEW SINGLE BATTLES</p>
+<p>We took the 72 finalists above. Each faced four fresh opponents with each player, starting healthy every time. We sampled one opponent per seven-battle round from battles 8 through 35. A win here counts once, regardless of what happened in any other battle.</p>
+<p id="player-summary" class="swing"></p>
+<table><caption>Wins per player · 96 battles in each method row</caption><thead><tr><th>How chosen</th><th>Original</th><th>Planner</th><th>Look-ahead</th></tr></thead><tbody id="player-rows"></tbody></table>
+<p id="player-interaction"></p>
+<details><summary>What did each player know and try?</summary>
+<p>The original program scores moves and switches using estimates of the opponent. The planner has extra rules for raising stats and setting up a sweep. Look-ahead starts from the planner’s choice. It tries that choice against eight guesses about the opposing team and battle luck. If any trial falls short, it tries other commands on the same guesses, playing up to 40 turns ahead.</p>
+<p>The simulated opponent follows the reconstructed Tower script. The look-ahead trials model a planner or a damage-first opponent. This mismatch can hurt. All three programs approximate what a player can see. None measures the best a human could do.</p>
+<p id="player-design"></p></details>
+<label for="player-team">Inspect one finalist’s four battles</label><select id="player-team"></select>
+<div id="player-cases" aria-live="polite"></div>
 </section>
 <h2>Is it better to copy one team or combine two?</h2>
 <p class="eyebrow">P76 · 28 STARTING GROUPS · 24 FRESH ATTEMPTS</p>
@@ -426,6 +461,42 @@ $('filter').onchange=()=>{list();select(Number($('ranking').firstChild.dataset.r
  const vs=trial.summary.vs_draws.mixed;
  $('p98-draws').textContent='Of the '+trial.runs+' fresh-draw finalists, '+(trial.summary.random.origins.preset||0)+' used presets. Even before selection, preset trios averaged '+sourceMean('preset')+' wins versus '+sourceMean('draw')+' for trios with random traits. The groups also differ in species. Varied edits minus fresh draws averaged '+signed(vs.mean)+' wins (95% interval '+vs.interval.map(signed).join(' to ')+').';
  const methods=['random','standard','mixed'], span=trial.coverage;
+ if(d.trace&&d.players){
+  const t=d.trace,p=d.players.analysis,m=t.arms.mixed,primary=p.primary;
+  $('trace').hidden=false;
+  $('breadth-rows').innerHTML=m.round_means.map((_,i)=>'<tr><th>'+(i+1)+'</th>'+methods.map(a=>{
+   const n=t.arms[a].round_means[i];return '<td>'+num(n)+'<span class="count" style="width:'+100*n/trial.width+'%"></span></td>'
+  }).join('')+'</tr>').join('');
+  const runs=t.records.mixed;
+  const most=runs.reduce((a,b)=>a.rounds.at(-1).largest>=b.rounds.at(-1).largest?a:b),end=most.rounds.at(-1);
+  $('breadth-note').textContent='Varied edits left fewer lineups than the standard method in '+t.narrower+' of '+trial.runs+' final rounds. The most concentrated was run '+most.run+'. '+end.largest+' slots held versions of '+end.team.join(' / ')+'.';
+  $('repeat-note').textContent='In the varied method, '+m.redundant+' new teams matched an earlier team in every recorded battle trait once we compared final stats instead of raw EVs. Copies took '+m.duplicate_slots+' extra slots across '+m.affected_rounds+' rounds.';
+  const repeated=runs.flatMap(r=>r.duplicates.map(v=>({...v,run:r.run}))).sort((a,b)=>b.setups.length-a.setups.length)[0];
+  $('repeat-gate').textContent='Replay the recorded proposals for each round. Rejecting repeats would free '+m.screening.same_stats+' slots. Allowing at most three versions of the same lineup would free another '+m.screening.lineup_limit+'. We haven’t tested what the replacements would score.';
+  if(repeated)$('repeat-example').textContent='Run '+repeated.run+', round '+repeated.round+'. '+repeated.setups.length+' copies of '+repeated.team.join(' / ')+' all scored '+repeated.streaks.join(' and ')+'. In a random draw of three teams, that lineup had a '+pct(t.draw_chance[repeated.setups.length-1])+' chance of appearing. A single entry has a '+pct(t.draw_chance[0])+' chance.';
+  const changes={move:'One move',moveset:'All moves',item:'Item',ev_local:'EV shift',training:'New EVs',specimen:'New specimen'};
+  $('edit-rows').innerHTML=Object.entries(changes).map(([key,label])=>{const z=m.direct[key];return z?'<tr><th>'+label+'</th><td>'+z.higher+'</td><td>'+z.same+'</td><td>'+z.lower+'</td></tr>':''}).join('');
+  const moves=runs.flatMap(r=>r.edits.filter(v=>v.op==='moveset').map(v=>({...v,run:r.run})));
+  const menu=$('move-case');
+  moves.forEach((v,i)=>menu.add(new Option(v.species+' · run '+v.run+' · round '+v.round,i)));
+  menu.onchange=()=>{const v=moves[menu.value];$('move-example').innerHTML=[['Before',v.before,v.old],['After',v.after,v.new]].map(([title,mon,scores])=>'<tr><th>'+title+'<br>'+esc(mon.moves.join(' / '))+'</th><td>'+scores[0]+'</td><td>'+scores[1]+'</td></tr>').join('')};
+  if(moves.length)menu.onchange();
+  $('close-note').textContent='Only the winner of a round gets a place on the shortlist. In '+m.close+' of '+m.later+' later rounds with varied edits, at most one average win separated the two best teams. They tied in '+m.ties+' rounds.';
+  $('retest-note').textContent='We replayed the first selection with eight extra attempts. Retesting two teams four times each changed the chosen trio’s average by '+signed(t.retest[2].mean)+' wins compared with keeping the original pick. Retesting four twice each changed it by '+signed(t.retest[4].mean)+'.';
+  const players=['local:p70','plan','search'];
+  const gains=a=>p.by_method[a].search-p.by_method[a]['local:p70'];
+  $('player-interaction').textContent='With look-ahead, the varied teams gained '+gains('mixed')+' wins and the fresh-draw teams gained '+gains('random')+' in 96 battles each. The 95% interval for the difference spans '+p.interaction.interval.map(signed).join(' to ')+' percentage points. Four opponents per team are too few to rank individual teams reliably.';
+  $('player-summary').textContent='Look-ahead won '+primary.rescues+' battles the original player failed to win, but gave up '+primary.losses+' wins in return. The difference was '+signed(primary.gain)+' percentage points across '+primary.n+' matchups. The 95% interval runs from '+primary.interval.map(signed).join(' to ')+'.';
+  $('player-rows').innerHTML=[...methods,'all'].map(a=>'<tr><th>'+(arms[a]||'All 288')+'</th>'+players.map(k=>'<td>'+(a==='all'?p.totals:p.by_method[a])[k]+'</td>').join('')+'</tr>').join('');
+  $('player-design').textContent='We resampled all 24 starting groups 10,000 times, keeping each group’s teams, opponents and players together. The other comparisons are descriptive. This test cannot establish a streak length.';
+  const finalists=rows.filter(r=>r.arm!=='start'),pick=$('player-team');
+  finalists.forEach((r,i)=>pick.add(new Option(name(r.team)+' · '+arms[r.arm]+' · run '+r.run,i)));
+  pick.onchange=()=>{
+   const r=finalists[pick.value],cases=d.players.rows.filter(x=>x.run===r.run&&x.arm===r.arm);
+   const outcome=x=>x.capped?'Limit':x.winner==='p1'?'Win':x.winner==='p2'?'Loss':'Draw';
+   $('player-cases').innerHTML=icons(r.team)+cases.map(x=>'<p><b>Battle '+x.position+'</b> against '+esc(x.opponents.join(' / '))+'<br>'+players.map((k,i)=>['Original','Planner','Look-ahead'][i]+' '+outcome(x[k]).toLowerCase()).join(' · ')+'</p>').join('');
+  };pick.onchange();
+ }
  $('gene-scope').textContent='Each method tried '+fmt(trial.runs*allowance)+' setups across '+trial.runs+' runs. Count each distinct result once within a method. A setup can appear in several runs.';
  const fields=[['Full trios','distinct'],['Ordered species','ordered'],['Species','species'],['IV spreads','ivs'],['Training','evs'],['Movesets','moves'],['Held items','item'],['Natures','nature'],['Abilities','ability'],['Gender','gender']];
  const speciesMenu=$('gene-species');

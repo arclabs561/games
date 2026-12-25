@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P100](p100.md) compares three players on the same P98 finalists. Open
+mating.html#players for the paired battles. Open mating.html#trace to
+follow the variety of the teams, duplicate entries and the cost of edits
+over the four original rounds.
+
 [P98](p98.md) keeps every starting team in the final test alongside the
 chosen teams. Open mating.html#starters for the score distribution and
 mating.html#gene-counts for the range of moves, training and innate traits

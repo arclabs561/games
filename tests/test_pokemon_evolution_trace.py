@@ -17,7 +17,7 @@ def load():
 
 def test_stat_equivalence_preserves_move_order_and_genetics():
     row = json.loads((RESULTS / "p98.json").read_bytes())["rows"][0]
-    original = dict(row, program=None)
+    original: dict = dict(row, program=None)
     b = deepcopy(original)
     m = b["team"][0]
     m["evs"]["hp"] ^= 1
