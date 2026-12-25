@@ -392,12 +392,12 @@ This works for every target $r$, hence for every increasing payoff on the larges
 
 Allowing mixed keeps changes the argument. With ten six-sided dice, keeping two triples gives a better chance of reaching four on the next roll than keeping one triple. Finishing requires ten, though, and the following smaller class of payoffs suffices.
 
-For $j = 0, dots, 9$ let $h_j(m) = max(m-j, 0)$, where $m$ is the largest group. For example, $h_2$ gives payoffs 0, 0, 1 and 2 to groups of sizes 1, 2, 3 and 4. Every increasing convex payoff on $0, dots, 10$ is a constant plus a nonnegative combination of these functions. The first coefficient is the first increase in the payoff, and the rest are the changes in successive increases. The payoff with no rolls left is $h_9$.
+For $j = 0, dots, 9$ let $h_j (m) = max(m-j, 0)$, where $m$ is the largest group. For example, $h_2$ gives payoffs 0, 0, 1 and 2 to groups of sizes 1, 2, 3 and 4. Every increasing convex payoff on $0, dots, 10$ is a constant plus a nonnegative combination of these functions. The first coefficient is the first increase in the payoff, and the rest are the changes in successive increases. The payoff with no rolls left is $h_9$.
 
-For each $h_j$, `optimal.py` averages the payoff after the next roll using exact fractions. Call the average $F_j(k)$ when keeping $k$ dice of one face, including $k=0$ for a fresh roll and $k=10$ for a finished game. The check gives two facts.
+For each $h_j$, `optimal.py` averages the payoff after the next roll using exact fractions. Call the average $F_j (k)$ when keeping $k$ dice of one face, including $k=0$ for a fresh roll and $k=10$ for a finished game. The check gives two facts.
 
 + For each $j$, the successive differences of $F_j$ are nonnegative and nondecreasing.
-+ For every keep with largest group $k$, the average is at most $F_j(k)$. The check covers all #R.deadline.certificate.keeps ways of keeping fewer than ten dice, up to renaming faces.
++ For every keep with largest group $k$, the average is at most $F_j (k)$. The check covers all #R.deadline.certificate.keeps ways of keeping fewer than ten dice, up to renaming faces.
 
 Both facts carry over to every increasing convex payoff by addition. If the largest group on the table is $m$, any keep has $k <= m$. Keeping all $m$ matches therefore maximizes the average, and the result is again increasing and convex in $m$. Induction now covers every deadline under this rule too.
 
