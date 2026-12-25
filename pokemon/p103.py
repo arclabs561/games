@@ -117,7 +117,7 @@ def run(deps, out):
             sampler.presets = prepare(sampler, root)
             restrict_routes(sampler.pool)
             p98_ops.configure(sampler, root)
-            rows = []
+            rows: list[dict] = []
             for i in range(1, RUNS + 1):
                 status(f"founders-{i}")
                 first = p101.founders(sampler, f"P103-{i}")

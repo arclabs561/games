@@ -24,7 +24,7 @@ const PLAYERS = {
   // Kakuna draws from its own probabilities, as its authors run it. "kakuna-top" takes the likeliest.
   kakuna: q => require("./outside_player").player({seed: q.aiSeed}),
   "kakuna-top": q => require("./outside_player").player({seed: q.aiSeed, sample: false}),
-  gen3: () => side => require("./emerald_player").choose(side, {remember: true, dynamicMoves: true, buildAware: true}),
+  gen3: () => require("./tactical_retaliation").choose,
 };
 // "plan~20" is the plan player with 20% of its commands replaced by a random legal one.
 function controller(name, q) {

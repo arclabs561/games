@@ -257,6 +257,7 @@ def simulate(request, deps, *, workers=1, plugins=None, web=False, node="node"):
             "search_player.js",
             "generation_policy.js",
             "emerald_player.js",
+            "tactical_retaliation.js",
             "plan_player.js",
             "policy_v2.js",
             "tournament_run.py",

@@ -11,6 +11,7 @@ from statistics import mean, stdev
 
 import numpy as np
 
+from pokemon.archive_sources import verify_sources
 from pokemon.emerald_probe import schedule
 from pokemon.emerald_streak import Streak
 from pokemon.ev_neighbors import next_stats
@@ -221,10 +222,7 @@ def report(folder, root):
         all(raw[k] == manifest[k] for k in ("revision", "files", "workers", "compiled")),
         "Manifest mismatch",
     )
-    verify(
-        all(digest(HERE / k) == v for k, v in manifest["files"].items()),
-        "Use the recorded simulator revision",
-    )
+    verify_sources(manifest["files"], manifest["revision"])
     verify(
         raw["compiled"] == json.loads((RESULTS / "p67.json").read_bytes())["engine"],
         "Engine mismatch",

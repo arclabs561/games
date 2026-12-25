@@ -95,3 +95,29 @@ assert.equal(friendship[0].basePower,0);
 b.destroy();
 """
     subprocess.run(["node", "-e", script, str(SIM)], cwd=ROOT, check=True, timeout=15)
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
+def test_counter_and_mirror_coat_keep_fixed_damage_in_nested_estimates():
+    script = r"""
+const {Battle}=require(process.argv[1]);
+const assert=require('node:assert/strict'),player=require('./pokemon/tactical_retaliation');
+for(const [hit,reply,amount] of [['Seismic Toss','Counter',50],['Dragon Rage','Mirror Coat',40]]){
+ const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,4],
+   p1:{team:[{species:'Wobbuffet',moves:[reply,'Tackle'],level:50}]},
+   p2:{team:[{species:'Snorlax',moves:[hit],level:50}]}});
+ try {
+   const me=b.p1.active[0],foe=b.p2.active[0],options={dynamicMoves:true,buildAware:true};
+   const hp=foe.hp;
+   b.makeChoices('move 1','move 1');
+   assert.equal(foe.lastMove.id,b.dex.moves.get(hit).id);
+   assert.equal(hp-foe.hp,2*amount);
+   assert.equal(player.damage(b,me,foe,b.dex.moves.get(reply),true,'',options),hp-foe.hp);
+   assert.equal(player.choose(b.p1),'move 1');
+   me.hp=amount;
+   assert.equal(player.damage(b,me,foe,b.dex.moves.get(reply)),0);
+   assert.equal(player.choose(b.p1),'move 2');
+ } finally {b.destroy()}
+}
+"""
+    subprocess.run(["node", "-e", script, str(SIM)], cwd=ROOT, check=True, timeout=15)

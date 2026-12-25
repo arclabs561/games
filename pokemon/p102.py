@@ -147,6 +147,7 @@ def run(deps, out, workers):
     root, sim, engine = verified_inputs(deps)
     out.mkdir(exist_ok=True)
     manifest = out / "manifest.json"
+    meta: dict
     config = dict(engine=engine, files={f: digest(HERE / f) for f in FILES})
     if manifest.exists():
         meta = json.loads(manifest.read_bytes())

@@ -35,6 +35,9 @@ def winner(teams, scores, tag):
 class ReplayMatches(p101.Matches):
     """Read verified original records before writing any new sidecar matches."""
 
+    source: Path
+    replay_only: bool
+
     def play(self, job):
         old = self.source / f"{job[0]}.json"
         if old.exists():

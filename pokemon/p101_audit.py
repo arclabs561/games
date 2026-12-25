@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
+from pokemon.archive_sources import verify_sources
 from pokemon.emerald_eligibility import validate
 from pokemon.emerald_probe import schedule
 from pokemon.emerald_streak import Streak
@@ -270,7 +271,7 @@ def _audit(folder, root, interrupted):
     verify(type(status["workers"]) is int and 1 <= status["workers"] <= 14, "Worker budget")
     verify(all(raw[k] == v for k, v in manifest.items()), "Manifest mismatch")
     verify(set(manifest["files"]) == set(SCRIPTS), "Missing source fingerprint")
-    verify(all(digest(HERE / k) == v for k, v in manifest["files"].items()), "Source drift")
+    verify_sources(manifest["files"], manifest["revision"])
     _, sim, engine = verified_inputs(root.parent)
     verify(engine == manifest["engine"], "Engine mismatch")
     verify(

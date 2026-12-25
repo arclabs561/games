@@ -134,7 +134,7 @@ def run(deps, out):
                     if not generation:
                         ids = list(range(8))
                     else:
-                        ids = p108_ops.advance(sampler, row, generation)
+                        ids = p108_ops.advance(sampler, row, generation, legacy_proposals=True)
                     entries.append(ids)
                 scores = p101.practice(matches, rows, panels, entries)
                 for row, ids, score in zip(rows, entries, scores, strict=True):

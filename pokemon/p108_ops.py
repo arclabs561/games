@@ -60,7 +60,8 @@ def admit(sampler, gate, seen, child):
     return True
 
 
-def advance(sampler, row, g):
+def advance(sampler, row, g, *, legacy_proposals=False):
+    """Use ordered moves throughout unless reproducing the original P108 proposals."""
     builds, last = row["candidates"], row["rounds"][-1]
     winner = last["winner"]
     gate = Admission(builds, builds[winner], max_variants=3)
@@ -103,7 +104,18 @@ def advance(sampler, row, g):
                             continue
                         candidate = edits.choice(options)
                     else:
-                        candidate = p98_ops.child(sampler, edits, a, b, legacy_seen.copy())
+                        if legacy_proposals:
+                            candidate = p98_ops.child(sampler, edits, a, b, legacy_seen.copy())
+                        else:
+                            candidate = p98_ops.child(
+                                sampler,
+                                edits,
+                                a,
+                                b,
+                                seen.copy(),
+                                key_for=identity,
+                                donors=contributions,
+                            )
                         if kind == "single" and not candidate["copied_first"]:
                             continue
                         if not p101_ops.protect_edit(sampler, edits, candidate, a, b):

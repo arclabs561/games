@@ -217,7 +217,7 @@ def run(deps, out):
                     checked[key] = verdict[0]
                 return checked[key]
 
-            pairs = []
+            pairs: list[dict] = []
             for row in original:
                 status(f"enumerating-{row['run']}")
                 for entry, c in enumerate(row["entries"]):
@@ -227,7 +227,7 @@ def run(deps, out):
                     if not compatible(a["team"]) or not compatible(b["team"]):
                         raise ValueError("Illegal recorded parent")
                     tag = f"P107-{row['run']}-{entry}"
-                    record = dict(run=row["run"], entry=entry, parents=c["parents"], tag=tag)
+                    record: dict = dict(run=row["run"], entry=entry, parents=c["parents"], tag=tag)
                     for arm, expanded in zip(ARMS, (False, True), strict=True):
                         options = p105.children(a, b, compatible, expanded=expanded)
                         assert all(contributions(v, [a, b]) == [0, 1] for v in options)
