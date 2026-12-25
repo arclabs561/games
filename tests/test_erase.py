@@ -223,19 +223,21 @@ def test_homemade_puzzles_and_pigeonhole():
         assert len(s) < 7 or any(v + 1 in s for v in s)
 
 
-def test_addition_piles_agree_with_the_simulator():
-    """count.clears_by_addition (minimal center sets) against simulate's group packing."""
+def test_addition_piles_agree_with_the_exact_counter():
+    """count.clears_by_addition (minimal center sets) against exact_play's hand partitions."""
     import random
 
+    import exact_play
     from count import clears_by_addition, piles
-    from simulate import groups, most_erased
 
     rng = random.Random(7)
     deck = [v for v in range(11) for _ in range(4)]
     for _ in range(400):
         rng.shuffle(deck)
-        hand, center = sorted(deck[:7]), sorted(deck[7:11])
-        packed = most_erased(7, groups(hand, center, False)) == 7
+        hand, center = tuple(sorted(deck[:7])), tuple(sorted(deck[7:11]))
+        mask = exact_play.clearing(hand)[exact_play.RULES.index("addition")]
+        bit = next(i for i, c in enumerate(exact_play.CENTERS) if c == center)
+        packed = bool(mask >> bit & 1)
         assert clears_by_addition(hand, center) == packed, (hand, center)
     assert piles((10,)) == (1,)  # a lone 10 needs a center 0
     assert not clears_by_addition((5, 5, 5), (1, 2, 3, 4))
@@ -289,15 +291,3 @@ def test_original_version_hands():
     assert solve((1, 6, 6, 7, 7, 7, 7), ()) is None
     assert solve((1, 6, 6, 7, 7, 7), ()) is not None
     assert solve((4, 4, 6, 9, 5, 8, 5), ()) is not None
-
-
-def test_simulate_helpers():
-    from simulate import groups, most_erased
-
-    # puzzle 3: with + and -, three odd hand cards and no odd center card leave one card
-    assert most_erased(7, groups([1, 2, 3, 4, 6, 7, 8], [2, 4, 6, 8], True)) == 6
-    # addition only: three pairs, and the 5 pairs with the center 5
-    assert most_erased(7, groups([1, 2, 3, 5, 7, 8, 9], [0, 0, 0, 5], False)) == 7
-    # a 10 can only be erased with 0s under addition
-    assert most_erased(1, groups([10], [1, 2, 3, 4], False)) == 0
-    assert most_erased(1, groups([10], [0, 2, 3, 4], False)) == 1

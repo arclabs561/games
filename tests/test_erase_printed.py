@@ -11,7 +11,6 @@ from pathlib import Path
 
 import hand_constructions
 import make_certs
-import printed_check
 import printed_choices
 import printed_match
 import verify_certs
@@ -34,11 +33,27 @@ def search(hand, center):
     return min(following) if following else len(hand)
 
 
+def left(cards, center, policy, rng=None):
+    live = set(range(7))
+    own = [{i, j} for i, j in combinations(range(7), 2) if cards[i] + cards[j] == 10]
+    table = [{i} for i in range(7) for c in center if cards[i] + c == 10]
+    moves = table + own if policy == "center" else own + table
+    if policy == "random":
+        assert rng
+        rng.shuffle(moves)
+    # A shuffled list of all initial moves, skipping blocked moves, picks
+    # uniformly among still legal pairs since no new pair can become legal.
+    for m in moves:
+        if m <= live:
+            live -= m
+    return len(live)
+
+
 def test_classroom_deal_and_changed_arithmetic():
     hand = (1, 2, 3, 4, 7, 8, 9)
     center = (6, 7, 8, 9)
-    assert printed_check.left(hand, center, "hand") == search(hand, center) == 0
-    assert printed_check.left(hand, center, "center") == 3
+    assert left(hand, center, "hand") == search(hand, center) == 0
+    assert left(hand, center, "center") == 3
     assert search(hand[1:], center) == 1  # Spending the 1 strands the hand 9.
     assert search(hand, (5, 5, 5, 5)) == 1
     leaves = []
@@ -49,7 +64,7 @@ def test_classroom_deal_and_changed_arithmetic():
 def test_four_cards_face_down():
     hand = (0, 2, 3, 3, 3, 3, 8)
     center = (6, 6, 6, 6)
-    assert printed_check.left(hand, center, "hand") == search(hand, center) == 5
+    assert left(hand, center, "hand") == search(hand, center) == 5
     assert 10 in finals(hand)
 
 
@@ -213,7 +228,25 @@ def test_center_first_is_the_worst_order_and_no_center_leaves_no_choice():
 
 
 def test_physical_dealing_agrees_with_exact_match():
-    printed_check.check(games=10000)
+    games, rng = 10000, random.Random(7321)
+    deck = list(range(11)) * 4
+    targets = json.loads(Path(printed_match.__file__).with_name("printed_match.json").read_text())
+    wins, ties = Counter(), Counter()
+    for _ in range(games):
+        mine, theirs = 0, Counter()
+        for _ in range(5):
+            draw = rng.sample(deck, 18)
+            center = draw[14:]
+            mine += left(draw[:7], center, "hand")
+            for strategy in targets:
+                theirs[strategy] += left(draw[7:14], center, strategy, rng)
+        for strategy in targets:
+            wins[strategy] += mine < theirs[strategy]
+            ties[strategy] += mine == theirs[strategy]
+    for strategy, rows in targets.items():
+        for observed, key in ((wins[strategy], "win"), (ties[strategy], "tie")):
+            rate = rows[-1][key]
+            assert abs(observed - games * rate) < 5 * (games * rate * (1 - rate)) ** 0.5
 
 
 def test_both_base_constructions_pass_the_independent_checker(tmp_path, monkeypatch):
