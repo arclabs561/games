@@ -634,6 +634,24 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 
 [data.md](results/data.md) quotes each license and says what was verified.
 
+### How people really play
+
+`online.py` downloads public records of human battles, and `online_extract.py`
+turns the logs into tables of battles, actions and complete four-move sets.
+Neither the downloads nor the tables are in this repository, because most of the
+collections state no licence.
+
+```bash
+uv run python -m pokemon.online list
+uv run python -m pokemon.online fetch replays teams usage parsed pick3
+uv run python -m pokemon.online_extract
+```
+
+The first command shows each collection and its size. Everything goes to
+`~/Data/Pokemon/Online` unless `--out` says otherwise. The tables keep only what a
+battle showed. An action is missing when its Pokémon fainted or slept before it
+could act, so the recorded actions are not a fair sample of every choice.
+
 ## Related work
 
 - Schmitz, ["The Objectively Best Pokemon Type, According to Game Theory"](https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/) (2021) and ["The best Pokemon type combinations according to game theory"](https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/) (2023): the duel over single types is reproduced exactly; the duel over typings is not, and the cause is open.
