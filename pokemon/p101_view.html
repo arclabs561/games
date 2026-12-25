@@ -1,0 +1,257 @@
+<style>
+#p101{--p101-green:var(--good,#096349);--p101-rust:var(--bad,#a54323);--p101-ink:var(--text,#191c20);--p101-rule:var(--rule,#bbc4c7);margin:1.3rem 0 2rem}
+#p101[hidden]{display:none}
+#p101 #p101-picked{font-size:.95rem;line-height:1.4;border-block:1px solid var(--rule);padding:.5rem 0}
+#p101 .p101-result{border-left:3px solid var(--p101-green);padding-left:.75rem}
+#p101 .p101-plot{margin:.8rem 0 1rem}
+#p101 svg{display:block;width:100%;height:auto;overflow:visible}
+#p101 svg text{fill:var(--p101-ink);font:15px var(--ui,system-ui)}
+#p101 .p101-zero{stroke:var(--p101-rule);stroke-dasharray:3 4}
+#p101 .p101-dot{fill:var(--p101-green);stroke:var(--page,#fff);stroke-width:1;cursor:pointer}
+#p101 .p101-dot.negative{fill:var(--p101-rust)}
+#p101 .p101-dot[aria-current=true]{stroke:var(--p101-ink);stroke-width:2.2}
+#p101 .p101-interval{stroke:var(--p101-ink);stroke-width:2}
+#p101 .p101-average{fill:var(--p101-ink)}
+#p101 .p101-caption{font-size:.9rem;line-height:1.4;margin:.35rem 0;color:var(--secondary,#505c64)}
+#p101 table{width:100%;font-variant-numeric:tabular-nums}
+#p101 th,#p101 td{padding:.4rem .2rem}
+#p101 th{text-align:left}
+#p101 td{text-align:right}
+#p101 thead th:not(:first-child){text-align:right}
+#p101 .p101-means{table-layout:fixed}
+#p101 .p101-means th:first-child{width:46%}
+#p101 .p101-mix{font-size:.85rem;overflow-wrap:anywhere;table-layout:fixed}
+#p101 .p101-mix th:first-child{width:30%}
+#p101 .p101-hist {font-size:.88rem;table-layout:fixed}
+#p101 .p101-hist td{position:relative;padding-bottom:.6rem}
+#p101 .p101-hist i{position:absolute;left:.2rem;right:.2rem;bottom:3px;background:var(--p101-rule);height:4px}
+#p101 .p101-hist b{display:block;background:var(--p101-green);height:4px}
+#p101 .p101-controls{display:grid;gap:.35rem;margin:.8rem 0}
+#p101 select{width:100%;min-width:0;font-size:1rem}
+#p101 .p101-party{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;background:#acf0ce;color:#123845;padding:.6rem .25rem;margin:.7rem 0;align-items:end}
+#p101 .p101-party img{display:block;width:64px;height:64px;object-fit:contain;image-rendering:pixelated;max-width:100%;margin:auto}
+#p101 .p101-party strong,#p101 .p101-party span{display:block;text-align:center;color:#123845!important;line-height:1.2;overflow-wrap:anywhere}
+#p101 .p101-party strong{font-size:.94rem}
+#p101 .p101-party span{font:.68rem/1.4 var(--ui,system-ui);margin-top:.2rem}
+#p101 .p101-member{border-top:1px solid var(--p101-rule);padding:.45rem 0}
+#p101 .p101-member h4{font:700 1.05rem/1.3 var(--book,Georgia);margin:.2rem 0}
+#p101 .p101-member p{margin:.3rem 0}
+#p101 .p101-stats{font-size:clamp(.72rem,3.4vw,.91rem)}
+#p101 .p101-stats th,#p101 .p101-stats td{padding:.3rem .1rem}
+#p101 .p101-stats abbr{text-decoration:none}
+#p101 .p101-notes{padding-left:1.25rem}
+#p101 .p101-notes li{margin:.45rem 0}
+#p101 .p101-race{table-layout:fixed;font-size:.9rem}
+#p101 .p101-race th:first-child{width:42%;overflow-wrap:anywhere}
+#p101 .p101-race th,#p101 .p101-race td{vertical-align:top}
+#p101 .p101-race tr[data-kept]{background:var(--wash,#ccd7dc30)}
+#p101 .p101-budget{font-size:.92rem;color:var(--secondary,#505c64)}
+</style>
+<section id="p101" hidden aria-labelledby="p101-title">
+<p class="eyebrow">P101 · EMERALD TOWER · LEVEL 50 SINGLES</p>
+<h2 id="p101-title">Which way of building a team wins more battles in a row?</h2>
+<p id="p101-question"></p>
+<p id="p101-result" class="p101-result"></p>
+<figure class="p101-plot">
+<svg id="p101-chart" viewBox="0 0 360 166" role="group" aria-label="Difference in average Tower streak between revised and standard evolution"></svg>
+<figcaption class="p101-caption">Each dot compares the two finalists from one starting group, both played by look-ahead. Right of zero favors revised evolution. Vertical position separates nearby dots. The diamond and line show the average difference and its 95% interval. Tap a dot to inspect that pair.</figcaption>
+<p id="p101-picked" aria-live="polite"></p></figure>
+<table class="p101-means">
+<caption>Average wins in a row on fresh Tower attempts</caption>
+<thead><tr><th>Team-building method</th><th>Look-ahead</th><th>Original player</th></tr></thead>
+<tbody id="p101-means"></tbody>
+</table>
+<p>The original player scores moves and switches using rules. Look-ahead helped choose the finalists for all three methods. Then each player took the same teams through the same final trainer lists.</p>
+<p id="p101-player"></p>
+<p id="p101-sample" class="p101-budget"></p>
+<details>
+<summary>What changed, and what did the comparison hold fixed?</summary>
+<p id="p101-budget"></p>
+<ol class="p101-notes">
+<li><b>Vary how a new team is made.</b> The revised method picks among nine options with different probabilities. It can combine teams without an extra edit, copy one and edit it, or combine and edit. For example, a single move change gets 25% of the initial draws. A change of lead gets 5%. Illegal or repeated teams get another draw.</li>
+<li><b>Count distinct battle setups.</b> Reject a new team if only its EV numbers differ while its calculated stats and other battle traits match an earlier entry.</li>
+<li><b>Keep trying new lineups.</b> Reserve four openings per round for previously untried ordered species trios. Allow at most three versions of a lineup in the population.</li>
+<li><b>Make useful-sized edits.</b> A local EV change must cross a stat threshold. Move edits protect a usable damaging attack when the source has one. Support-only sets remain possible.</li>
+<li><b>Spend more attempts on leading contenders.</b> Give the top four one extra attempt each, then give the best two another two each. The standard method gives all four two extra attempts. Each procedure spends eight extra attempts.</li>
+<li><b>Let look-ahead choose and play.</b> It compares two nominees on two fresh individual battles, then plays the chosen trio through complete Tower attempts. Every method gets this player.</li>
+</ol>
+<p id="p101-diagnostics"></p>
+<p>The first five changes are bundled into revised evolution. This test can compare the full procedures. It cannot tell which change caused a gain or loss.</p>
+</details>
+<details>
+<summary>How strong is the player, and what can this test establish?</summary>
+<p id="p101-choice"></p>
+<p id="p101-cost"></p>
+<p>Look-ahead begins with our planner’s preferred move. It samples eight possible opposing teams and battle outcomes. When the preferred move fails a trial, it tries alternatives on the same guesses, playing up to 40 turns ahead. Its trials assume a planner or damage-first opponent. The real simulated trainer follows our reconstruction of the Tower scripts.</p>
+<p>Each Tower attempt starts at battle one with a healthy party. Victories heal the party. A loss, draw or turn limit ends the attempt, and the test stops at 70 wins. These are simulated streaks with two battle programs and one model of which Pokémon you can obtain. Opponent knowledge and preparation costs remain approximate.</p>
+</details>
+<details>
+<summary>How many ordinary teams were in the last round?</summary>
+<p id="p101-field"></p>
+<div id="p101-distribution"></div>
+<p class="p101-caption">Each cell counts teams. A longer bar means more of the field fell in that range. Read across a row to compare methods. Five wins belongs in the second row. Retests and final scores are excluded.</p>
+</details>
+<details>
+<summary>Did we try more species or more combinations?</summary>
+<p id="p101-mix"></p>
+<div id="p101-diversity"></div>
+<p>A lineup counts three species in order. Changing just a move gives another setup of that lineup. One species can therefore appear on many lineups. The last column counts offspring with a distinguishing trait from each of two selected teams. We check which species survived, or, for matching species, whether a different set of moves, item, training or specimen survived intact. A trait can survive without helping the team.</p>
+</details>
+<div class="p101-controls">
+<label for="p101-pair">Follow one starting group</label><select id="p101-pair"></select>
+<label for="p101-method">Which finalist?</label><select id="p101-method"></select>
+</div>
+<article id="p101-team" aria-live="polite"></article>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const source=document.getElementById('data');
+  if(!source)return;
+  const payload=JSON.parse(source.textContent),data=payload.p101;
+  if(!data)return;
+  const root=document.getElementById('p101'),get=id=>root.querySelector('#'+id);
+  const labels={random:'Fresh draws',standard:'Standard evolution',refined:'Revised evolution'};
+  const arms=['random','standard','refined'];
+  const create=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+  const average=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const formatter=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'halfEven'});
+  const number=x=>formatter.format(x),signed=x=>(x>0?'+':'')+number(x);
+  const names=team=>team.map(m=>m.species).join(' / ');
+  const rows=data.rows;
+  const valid=Number.isInteger(data.runs)&&data.runs>0&&Number.isInteger(data.attempts)&&data.attempts>0&&
+    Array.isArray(rows)&&rows.length===data.runs*arms.length&&
+    rows.every(r=>arms.includes(r.arm)&&Number.isInteger(r.run)&&r.run>=1&&r.run<=data.runs&&r.team?.length===3&&r.stats?.length===3&&
+      ['search','p70'].every(p=>r.test?.[p]?.length===data.attempts&&r.test[p].every(x=>Number.isInteger(x)&&x>=0&&x<=70)))&&
+    new Set(rows.map(r=>r.run+'/'+r.arm)).size===rows.length;
+  if(!valid)throw Error('P101 requires complete paired final attempts');
+  const byRun=new Map(Array.from({length:data.runs},(_,i)=>[i+1,Object.fromEntries(rows.filter(r=>r.run===i+1).map(r=>[r.arm,r]))]));
+  const mean=(arm,player)=>average(rows.filter(r=>r.arm===arm).map(r=>average(r.test[player])));
+  const differences=Array.from(byRun,([run,g])=>({run,value:average(g.refined.test.search)-average(g.standard.test.search)}));
+  const delta=average(differences.map(x=>x.value)),interval=data.summary.gap.interval;
+  if(!Array.isArray(interval)||interval.length!==2||!interval.every(Number.isFinite)||interval[0]>interval[1]||Math.abs(delta-data.summary.gap.mean)>1e-8)throw Error('P101 contrast differs from its final attempts');
+  root.hidden=false;
+  const count=data.width+(data.rounds-1)*(data.width-1);
+  get('p101-question').textContent='Three methods started with the same '+data.width+' teams and each tried '+count+' setups per run. One drew fresh teams at random. Standard evolution combined teams and edited the result. The revision reserved places for new lineups and concentrated retests on the leaders. A player called look-ahead simulated moves before choosing one. We counted wins until the first loss, draw or timeout.';
+  get('p101-result').textContent=(delta===0?'The revised and standard methods had equal observed averages.':'With look-ahead, revised evolution averaged '+number(Math.abs(delta))+(delta<0?' fewer':' more')+' wins in a row than standard evolution.')+' The 95% interval for revised minus standard runs from '+signed(interval[0])+' to '+signed(interval[1])+' wins.'+(interval[0]<=0&&interval[1]>=0?' This sample allows either method to come out ahead.':'');
+  for(const arm of arms){const tr=create('tr');tr.append(create('th',labels[arm]),create('td',number(mean(arm,'search'))),create('td',number(mean(arm,'p70'))));get('p101-means').append(tr)}
+  get('p101-sample').textContent=data.runs+' independent starting groups · '+rows.length+' finalists · '+data.attempts+' fresh Tower attempts per finalist and player. The averages give each group equal weight. We resampled whole groups for the interval. A delayed attack interrupted the first run. We fixed the error and repeated the entire test with the same teams and trainer lists.';
+  get('p101-budget').textContent='Each method tried '+count+' distinct setups per group over '+data.rounds+' rounds of '+data.width+'. The first method draws new teams at random. Standard evolution combines two successful teams and edits one part. Revised evolution uses the first five changes below. The original rule-based player screens every population on two new trainer lists. Nominees then face six further practice lists before look-ahead makes the final choice.';
+  get('p101-player').textContent='Look-ahead picked the runner-up from practice in '+data.summary.search_changes+' of '+rows.length+' final selections. On those selected teams, switching from the original player to look-ahead changed the average by '+signed(data.summary.player.mean)+' wins per attempt (95% interval '+data.summary.player.interval.map(signed).join(' to ')+'). Just '+data.attempts+' final attempts per team leave substantial uncertainty. This comparison applies to teams that look-ahead helped pick.';
+  get('p101-cost').textContent='We simulated '+data.counts.games.toLocaleString('en-US')+' battles across practice, selection and testing, excluding internal look-ahead trials. '+data.counts.caps+' reached the turn limit. The simulator substituted a fallback command '+data.counts.fallbacks+' times.';
+  const diag=data.diagnostics.refined;
+  get('p101-diagnostics').textContent='In the last round revised evolution averaged '+number(diag.breadth.at(-1))+' different ordered lineups out of '+data.width+', versus '+number(data.diagnostics.standard.breadth.at(-1))+' for standard evolution. Across all runs the revised method reserved '+diag.reserved+' slots for new lineups, restored a damaging attack in '+(diag.repairs.preserve_attack||0)+' movesets and redirected '+(diag.repairs.ev_threshold||0)+' training changes to a stat threshold. Retesting changed the initial pick in '+diag.changed+' of '+data.runs*data.rounds+' rounds.';
+  get('p101-result').append(' Revised led in '+data.summary.gap.positive+' groups and trailed in '+data.summary.gap.negative+'.');
+  const earlier=payload.players?.analysis;
+  get('p101-choice').textContent=earlier?'We chose look-ahead after P100. On the same '+earlier.primary.n+' individual matchups, it won '+earlier.totals.search+' while the original player won '+earlier.totals['local:p70']+'. Here we test whole streaks with fresh teams and opponents.':'The earlier P100 comparison motivated look-ahead. Here it chooses the finalist as well as playing the fresh Tower attempts.';
+  const svg=get('p101-chart'),ns='http://www.w3.org/2000/svg';
+  const draw=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;svg.append(e);return e};
+  const limit=Math.max(1,Math.ceil(Math.max(...differences.map(x=>Math.abs(x.value)),...interval.map(Math.abs))));
+  const x=v=>180+v/limit*145;
+  const lanes=[],positions=new Map();
+  for(const d of [...differences].sort((a,b)=>a.value-b.value||a.run-b.run)){
+    let lane=lanes.findIndex(last=>x(d.value)-last>=12);if(lane<0)lane=lanes.length;
+    lanes[lane]=x(d.value);positions.set(d.run,lane);
+  }
+  const pointTop=34,averageY=pointTop+12*lanes.length+34,axisY=averageY+19;
+  svg.setAttribute('viewBox','0 0 360 '+(axisY+43));
+  draw('text',{x:8,y:15},'Standard better');draw('text',{x:352,y:15,'text-anchor':'end'},'Revised better');
+  draw('line',{x1:x(0),x2:x(0),y1:25,y2:axisY+5,class:'p101-zero'});
+  draw('line',{x1:35,x2:325,y1:axisY,y2:axisY,stroke:'var(--p101-rule)'});
+  for(const v of [-limit,0,limit]){draw('line',{x1:x(v),x2:x(v),y1:axisY-3,y2:axisY+4,stroke:'var(--p101-ink)'});draw('text',{x:x(v),y:axisY+20,'text-anchor':'middle'},v>0?'+'+v:String(v))}
+  draw('text',{x:180,y:axisY+39,'text-anchor':'middle'},'Extra wins in a row · revised minus standard');
+  const markers=[];
+  for(const d of differences){
+    const c=draw('circle',{cx:x(d.value),cy:pointTop+positions.get(d.run)*12,r:5,class:'p101-dot'+(d.value<0?' negative':''),tabindex:0,role:'button','aria-label':'Run '+d.run+', '+signed(d.value)+' extra wins'});
+    const title=document.createElementNS(ns,'title'),g=byRun.get(d.run);
+    title.textContent='Run '+d.run+' · '+signed(d.value)+' wins · Revised '+names(g.refined.team)+' · Earlier '+names(g.standard.team);c.append(title);
+    const pick=()=>{get('p101-pair').value=String(d.run);get('p101-method').value='refined';inspect();get('p101-picked').scrollIntoView({block:'nearest'})};
+    c.onclick=pick;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};markers.push([c,d.run]);
+  }
+  draw('text',{x:8,y:averageY-13},'Average '+signed(delta));
+  draw('line',{x1:x(interval[0]),x2:x(interval[1]),y1:averageY,y2:averageY,class:'p101-interval'});
+  for(const v of interval)draw('line',{x1:x(v),x2:x(v),y1:averageY-4,y2:averageY+4,class:'p101-interval'});
+  draw('path',{d:'M '+x(delta)+' '+(averageY-6)+' l 6 6 l -6 6 l -6 -6 Z',class:'p101-average'});
+  const pair=get('p101-pair'),method=get('p101-method');
+  for(const d of differences)pair.add(new Option('Run '+d.run+' · '+signed(d.value)+' wins for revised',d.run));
+  for(const a of arms)method.add(new Option(labels[a],a));
+  method.value='refined';
+  pair.value=String([...differences].sort((a,b)=>a.value-b.value||a.run-b.run)[Math.floor(differences.length/2)].run);
+  const stats=['hp','atk','def','spa','spd','spe'],short=['HP','Atk','Def','SpA','SpD','Spe'],full=['HP','Attack','Defense','Special Attack','Special Defense','Speed'];
+  function table(head,body,cls){const t=create('table',undefined,cls),thead=create('thead'),tr=create('tr');for(const h of head)tr.append(create('th',h));thead.append(tr);t.append(thead);const tbody=create('tbody');for(const row of body){const tr=create('tr');row.forEach((s,i)=>tr.append(create(i?'td':'th',String(s))));tbody.append(tr)}t.append(tbody);return t}
+  const bins=['0–4.5','5–9.5','10–14.5','15–19.5','20–24.5','25–29.5','30–70'];
+  const hist=table(['Wins','Fresh','Standard','Revised'],bins.map((label,i)=>[label,...arms.map(a=>data.diagnostics[a].practice_bins[i])]),'p101-hist');
+  const scale=Math.max(...arms.flatMap(a=>data.diagnostics[a].practice_bins));
+  for(const cell of hist.querySelectorAll('td')){
+    const bar=create('i'),ink=create('b');ink.style.width=Number(cell.textContent)*100/scale+'%';
+    bar.append(ink);cell.append(bar);
+  }
+  get('p101-distribution').append(hist);
+  get('p101-field').textContent='Each method had '+data.runs*data.width+' entries left to compare, including the returning winner in each of '+data.runs+' groups. For every team, average its two streaks with the original player before retests. The three methods faced the same trainers within a group. A full bar represents '+scale+' teams.';
+  get('p101-mix').textContent='Each method got '+data.runs*count+' setup slots across all runs. We counted each species and each ordered lineup once per method, even if it turned up again in a later run.';
+  get('p101-diversity').append(table(['Method','Species','Lineups','From both parents'],arms.map(a=>{
+    const d=data.diagnostics[a];return [labels[a],d.species,d.ordered,d.parent_pairs?d.inherited_both+' / '+d.parent_pairs:'No parents']
+  }),'p101-mix'));
+  function inspect(){
+    const run=Number(pair.value),r=byRun.get(run)[method.value],box=get('p101-team');box.replaceChildren();
+    for(const [c,j] of markers)c.setAttribute('aria-current',String(j===run));
+    const pairBox=get('p101-picked');pairBox.replaceChildren(create('strong','Run '+run+' · look-ahead averages'));
+    for(const a of ['standard','refined']){
+      const t=byRun.get(run)[a];
+      pairBox.append(create('br'),document.createTextNode(labels[a]+' · '+number(average(t.test.search))+' wins · '+names(t.team)));
+    }
+    box.append(create('h3',names(r.team)),create('p',labels[r.arm]+' · run '+r.run+' · '+number(average(r.test.search))+' wins with look-ahead, '+number(average(r.test.p70))+' with the original player.'));
+    const party=create('div',undefined,'p101-party');
+    r.team.forEach((m,i)=>{const cell=create('div');if(payload.images?.[m.species]){const img=create('img');img.src=payload.images[m.species];img.alt='';cell.append(img)}cell.append(create('strong',m.species),create('span',i?'RESERVE '+i:'LEAD'));party.append(cell)});box.append(party);
+    const attempts=table(['Same trainer list','Look-ahead','Original'],r.test.search.map((v,i)=>[i+1,v,r.test.p70[i]]));
+    attempts.prepend(create('caption','Wins before the first failure on every fresh attempt'));box.append(attempts);
+    const selection=r.selection;
+    if(selection?.wins?.length===2&&selection.leads?.length===2){
+      const details=create('details'),summary=create('summary','Why did look-ahead choose this trio?');details.append(summary);
+      const contenders=selection.lineups||selection.leads.map(x=>[x]);
+      details.append(create('p','The first row led practice over six attempts with the original player. Look-ahead then played each team against the same two trainers, starting at full health each time. The higher win count advanced. A tie kept the first row. Battle numbers show where each trainer appeared on its Tower list.'));
+      const paired=selection.positions?.length===2&&selection.outcomes?.length===2;
+      const head=paired?['Nominee',...selection.positions.map(p=>'Battle '+p)]:['Nominee','Wins in 2 battles'];
+      const cells=contenders.map((t,i)=>[t.join(' / ')+(selection.chosen===i?' · chosen':''),...(paired?selection.outcomes[i].map(v=>v?'Win':'No win'):[selection.wins[i]])]);
+      const list=table(head,cells);details.append(list);box.append(details);
+    }
+    const stage=create('details'),selector=create('select'),body=create('div');
+    stage.append(create('summary','Which teams survived practice?'),create('p','Here are the four highest averages after two attempts, in order. Each number counts consecutive wins on one trainer list with the original player. Read down a column to compare teams on the same lists. A seeded shuffle breaks ties.'));
+    selector.setAttribute('aria-label','Practice round');
+    r.rounds.forEach((g,i)=>selector.add(new Option('Round '+(i+1)+' · '+g.lineups+' lineups in '+data.width+' slots',i)));
+    selector.selectedIndex=Math.max(0,r.rounds.findIndex(g=>g.retest_changed));
+    selector.onchange=()=>{
+      const g=r.rounds[selector.selectedIndex],idx=g.winner_rank-1;
+      const grid=table(['Trio','First two','Retests'],g.ranked.slice(0,4).map((id,i)=>[names(r.entries[id].team)+(i===idx?' · kept':''),g.attempts[i].slice(0,2).join(', '),g.attempts[i].slice(2).join(', ')]),'p101-race');
+      grid.tBodies[0].rows[idx].dataset.kept='';
+      const note=r.arm==='refined'?'Only the two leaders after three attempts got two more. The higher five-attempt average won.':'All four played twice more. The highest four-attempt average won.';
+      body.replaceChildren(grid,create('p',note+' The winner started in place '+g.winner_rank+' and averaged '+number(average(g.attempts[idx]))+' wins.'));
+      const label=create('label','Inspect all '+data.width+' teams by initial rank'),pick=create('select'),record=create('div');
+      for(const [i,id] of g.ranked.entries())pick.add(new Option((i+1)+' · '+number(average(g.attempts[i].slice(0,2)))+' wins · '+names(r.entries[id].team),i));
+      const edits={draw:'Fresh team',move:'One move',moveset:'Moveset redraw',training:'New training',ev_local:'Small training change',crossover:'Combination without another edit',item:'Held item',specimen:'New specimen',lead:'Lead swap',species:'Species replacement'};
+      pick.selectedIndex=idx;
+      pick.onchange=()=>{
+        const j=pick.selectedIndex,b=r.entries[g.ranked[j]];
+        record.replaceChildren(create('h4',names(b.team)),create('p','First two attempts · '+g.attempts[j].slice(0,2).join(' and ')+' wins. '+(j===idx?'Won this round.':j<4?'Reached retesting.':'No retest.')));
+        if(b.parents.length){
+          const parents=b.parents.map(id=>names(r.entries[id].team));
+          record.append(create('p','When this team first appeared, the optimizer selected '+parents[0]+' and '+parents[1]+'. '+edits[b.edit]+'. We could trace distinguishing traits to '+(b.sources.length===2?'both teams':b.sources.length===1?'the '+(b.sources[0]?'second':'first')+' team only':'neither team')+'.'));
+        }else record.append(create('p','Drawn independently. This team has no parents.'));
+        showSets(record,b);
+      };
+      label.append(pick);body.append(label,record);pick.onchange();
+    };selector.onchange();stage.append(selector,body);box.append(stage);
+    const sets=create('details');sets.append(create('summary','Read all moves, items, IVs and training'));
+    sets.append(create('p','Stats are the values at level 50 before battle effects. IVs describe the individual Pokémon. EVs are training points. The first Pokémon leads.','p101-caption'));
+    showSets(sets,r);box.append(sets);
+  }
+  function showSets(sets,r){
+    r.team.forEach((m,i)=>{
+      const article=create('div',undefined,'p101-member');article.append(create('h4',m.species+' · Lv. '+m.level),create('p',(m.item||'No item')+' · '+m.nature+' · '+m.ability),create('p',m.moves.join(' / ')));
+      const matrix=table(['',...short],[['Stats',...stats.map(k=>r.stats[i][k])],['IVs',...stats.map(k=>m.ivs[k])],['EVs',...stats.map(k=>m.evs[k])]],'p101-stats');
+      Array.from(matrix.querySelectorAll('thead th')).slice(1).forEach((th,k)=>{const abbr=create('abbr',short[k]);abbr.title=full[k];th.replaceChildren(abbr)});
+      article.append(matrix,create('p',(m.gender==='N'?'Genderless':m.gender==='F'?'Female':'Male')+' · friendship '+m.happiness,'p101-caption'));sets.append(article);
+    });
+  }
+  pair.onchange=inspect;method.onchange=inspect;inspect();
+});
+</script>

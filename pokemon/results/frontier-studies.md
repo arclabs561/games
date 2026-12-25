@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P101](p101.md) runs full Tower streaks with the look-ahead player.
+Open mating.html#p101 to compare a fresh draw, standard evolution and
+revised evolution from the same starts. The [plan](../../experiments/plans/P101.md)
+defines which changes are shared and how the budget is divided.
+
 [P100](p100.md) compares three players on the same P98 finalists. Open
 mating.html#players for the paired battles. Open mating.html#trace to
 follow the variety of the teams, duplicate entries and the cost of edits

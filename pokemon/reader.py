@@ -49,7 +49,7 @@ SECTIONS = (
         "Build stronger teams",
         (
             ("identity", "Did the same three Pokémon keep winning?"),
-            ("mating", "Compare ordinary teams, fresh draws and evolved finalists"),
+            ("mating", "Which teams last longer with look-ahead?"),
             ("selection", "Should the next team inherit from a specialist or an all-rounder?"),
             ("validation", "Did the extra team-building rules help against archived winners?"),
             ("next", "Predict a better trio, change a winner or start over?"),

@@ -199,6 +199,7 @@ def portable_studies(root):
             **({"breadth": load(RESULTS / "p98.json")} if (RESULTS / "p98.json").is_file() else {}),
             trace=load(RESULTS / "p98-trace.json"),
             players=load(RESULTS / "p100.json"),
+            p101=load(RESULTS / "p101.json"),
             coverage=coverage,
             adaptive=adaptive,
             transmission=load(RESULTS / "p76-transmission.json"),
@@ -258,6 +259,9 @@ def render_studies(out, studies, images, *, guide_url=None):
             allow_nan=False,
         ).replace("<", r"\u003c")
         template = (HERE / (name + ".html")).read_text()
+        if name == "mating" and "p101" in study:
+            verify(template.count("<!-- P101 -->") == 1, "Missing P101 reader location")
+            template = template.replace("<!-- P101 -->", (HERE / "p101_view.html").read_text())
         if name in {
             "builds",
             "landscape",
@@ -640,7 +644,7 @@ def publish(base, root, rebuild=False, limit=None, *, site=None):
                 "width.json",
                 "p11-pressure.json",
             )
-            + (("p98.json", "p98-trace.json", "p100.json") if final else ())
+            + (("p98.json", "p98-trace.json", "p100.json", "p101.json") if final else ())
         },
         checkpoint_receipts_sha256=receipt_chain(run, 20140 if final else step),
         historical=load(cache),
