@@ -5,12 +5,13 @@
 #let curious = json("results/curiosities.json")
 #let free = record.trees.at(0)
 #let safe = record.trees.at(1)
+#let thousands(n) = str(n).replace(regex("(\d)(\d{3})$"), m => m.captures.join(","))
 #assert(free.distribution.sum() == 1296)
 #assert(safe.distribution.sum() == 1296)
 #assert(free.distribution.enumerate().map(p => (p.at(0)+1)*p.at(1)).sum() == free.total)
 #assert(safe.total - free.total == 1)
 
-In four-position, six-color Mastermind, the best five-guess guarantee costs one extra guess across all 1,296 possible secrets. The best unrestricted tree uses #free.total guesses in total. The best tree that always finishes within five uses #safe.total. With a uniformly chosen secret, the difference is $1/1296$ of a guess per game.
+In four-position, six-color Mastermind, the best five-guess guarantee costs one extra guess across all 1,296 possible secrets. The best unrestricted tree uses #thousands(free.total) guesses in total. The best tree that always finishes within five uses #thousands(safe.total). With a uniformly chosen secret, the difference is $1/1296$ of a guess per game.
 
 Sometimes the only way to keep that guarantee is to enter a code you’ve already ruled out. What could you learn from the reply that you couldn’t learn by guessing a possible answer?
 
@@ -22,10 +23,10 @@ A reply gives two counts. A black peg means a correct color in the correct posit
 
 For example, secret 1112 and guess 1222 produce two black pegs and no white pegs. Positions one and four match. The guess's two other copies of color 2 do not match extra pegs in the secret. Counting every appearance of a color against every other appearance would give the wrong answer.
 
-Let $s$ be the secret and $g$ the guess. Let $n_c(s)$ count occurrences of color $c$ in $s$. The black count $b$ and white count $w$ are
+Let $s$ be the secret and $g$ the guess. Let $n_c (s)$ count occurrences of color $c$ in $s$. The black count $b$ and white count $w$ are
 
 $ b = sum_(i=1)^4 [s_i = g_i], $
-$ w = sum_(c=1)^6 min(n_c(s), n_c(g)) - b. $
+$ w = sum_(c=1)^6 min(n_c (s), n_c (g)) - b. $
 
 The brackets in the first formula mean 1 when the equality holds and 0 otherwise. The second formula first counts all matchable colors, then removes the matches already credited as black. It makes the reply symmetric in secret and guess, although their roles in the game differ.
 
@@ -57,15 +58,15 @@ The first two counts above have hand proofs. The later survivor counts are finit
 
 Let $S$ denote the set of secrets still possible. For a proposed guess $g$ and reply $r$, define
 
-$ S_r(g) = {s in S : "reply"(s,g)=r}. $
+$ S_r (g) = {s in S : "reply"(s,g)=r}. $
 
-These sets partition $S$. After receiving reply $r$, the codebreaker replaces $S$ with $S_r(g)$. No probabilities are needed for that deduction. Probabilities enter when deciding which partition is preferable.
+These sets partition $S$. After receiving reply $r$, the codebreaker replaces $S$ with $S_r (g)$. No probabilities are needed for that deduction. Probabilities enter when deciding which partition is preferable.
 
 Several familiar rules compare the sizes of these sets. Minimax minimizes the largest reply group. Expected-size play minimizes the expected number of survivors. If each member of $S$ is equally likely and the nonempty group sizes are $a_1, dots, a_k$, that expectation is
 
-$ sum_(j=1)^k (a_j / |S|) a_j = (sum_(j=1)^k a_j^2)/|S|. $
+$ sum_(j=1)^k (a_j / abs(S)) a_j = (sum_(j=1)^k a_j^2)/abs(S). $
 
-Entropy instead favors information measured by $-sum_j p_j log_2 p_j$, with $p_j=a_j/|S|$. Most-parts play simply maximizes $k$. These rules ask different questions. Even the entire list of group sizes omits how the codes within a group compare on future guesses.
+Entropy instead favors information measured by $-sum_j p_j log_2 p_j$, with $p_j=a_j/abs(S)$. Most-parts play simply maximizes $k$. These rules ask different questions. Even the entire list of group sizes omits how the codes within a group compare on future guesses.
 
 There is another omission. A singleton reply group can represent either a win now or a secret identified for the next turn. If the guess is that secret, four black pegs end the game immediately. Otherwise the codebreaker still owes one guess. A decision tree must record guesses as well as group sizes.
 
@@ -105,7 +106,7 @@ Each row is a short certificate of failure under the two-turn criterion. Thus ev
 #block(breakable: false)[
 A strategy is a tree whose nodes are guesses and whose outgoing edges are replies. The next guess depends only on the replies already received. For each secret $s$, let $d(s)$ be the number of guesses on its path, including the successful guess. Under the uniform distribution, the average cost is
 
-$ (1/1296) sum_s d(s). $
+$ 1/1296 sum_s d(s). $
 ]
 
 
@@ -114,7 +115,7 @@ The maximum of $d(s)$ is the worst case. These objectives need not have the same
 #table(columns: (auto, 1fr, 1fr), stroke: none, inset: 5pt,
  table.hline(), table.header([Guesses], [Best total], [Best within five]), table.hline(),
  ..range(6).map(i => ([#(i+1)], [#free.distribution.at(i)], [#safe.distribution.at(i, default: 0)])).flatten(),
- table.hline(), [Total], [#free.total], [#safe.total], table.hline())
+ table.hline(), [Total], [#thousands(free.total)], [#thousands(safe.total)], table.hline())
 
 Multiplying each row's depth by its count and adding gives the totals. The second tree loses three codes at depth four, gains five at depth five, and loses two at depth six. Its change in total is therefore
 
@@ -128,17 +129,19 @@ $ 1 - 2(t-1) = 3-2t. $
 
 Both averages share denominator $1295+t$. They tie at $t=3/2$. At $t=2$, the recorded weighted totals are 5,630 for the five-guess tree and 5,631 for the unrestricted tree. The guarantee now comes with a better average too. This comparison concerns two fixed trees. It does not prove that either tree is optimal for the new distribution.
 
+Other guessing games need not have this tension. D. Bertsimas and A. Paskov, “An Exact Solution to Wordle,” #link("https://doi.org/10.1287/opre.2022.0434")[_Operations Research_ 73 (2025)], report that the best average for the original 2,315 answers, each equally likely, is 3.421 guesses. Their tree already finishes within five, so on that list a five-guess guarantee costs nothing.
+
 = Where the optimality claim comes from
 
 The totals 5,625 and 5,626 are attributed to K. Koyama and T. W. Lai, “An optimal Mastermind strategy,” _Journal of Recreational Mathematics_ 25 (1993). Their exhaustive-search result distinguishes unrestricted expected cost from expected cost subject to a five-guess limit. Both stored trees here begin with 1123. The repository's search reproduces the totals and reports that four guesses cannot suffice in the worst case.
 
 There are two logically different things to check. Replaying a stored tree against every secret establishes that it achieves a total and a worst case. It gives an upper bound on what is possible. It does not establish that no better tree exists. That lower-bound claim depends on covering the alternatives in the search, or on an independent published optimality argument.
 
-The search recurrence explains what must be covered. Let $C_h(S)$ be the smallest total number of additional guesses over all secrets in $S$, among strategies that finish within $h$ further guesses. Give impossible states cost infinity. Let $R$ be the nonwinning replies. Then
+The search recurrence explains what must be covered. Let $C_h (S)$ be the smallest total number of additional guesses over all secrets in $S$, among strategies that finish within $h$ further guesses. Give impossible states cost infinity. Let $R$ be the nonwinning replies. Then
 
-$ C_h(S) = |S| + min_g sum_(r in R) C_(h-1)(S_r(g)). $
+$ C_h (S) = |S| + min_g sum_(r in R) C_(h-1) (S_r (g)). $
 
-The boundary values are $C_h(emptyset)=0$ and $C_0(S)=infinity$ for nonempty $S$. Empty reply groups contribute zero. The minimization ranges over all 1,296 legal codes, not merely the surviving candidates.
+The boundary values are $C_h (emptyset)=0$ and $C_0 (S)=infinity$ for nonempty $S$. Empty reply groups contribute zero. The minimization ranges over all 1,296 legal codes, not merely the surviving candidates.
 
 *Why the recurrence is exact.* Every secret pays one guess at the current node, contributing $|S|$. The winning reply needs no continuation. Each other reply reveals which disjoint group contains the secret. The continuations can therefore be optimized independently. Every legal strategy has a first guess and such continuations, so it costs at least the displayed minimum. Conversely, combining a minimizing guess with minimizing feasible continuations constructs a strategy attaining that minimum. Induction on $h$ completes the argument. $qed$
 
@@ -164,7 +167,7 @@ This also explains why a partition heuristic can be useful without being globall
 
 The #link("https://github.com/arclabs561/games/blob/main/mastermind/results/optimal.json")[stored decision trees] contain guesses, reply edges, totals, and distributions. The #link("https://github.com/arclabs561/games/blob/main/mastermind/mastermind.py")[scoring function] implements the multiplicity formula. The #link("https://github.com/arclabs561/games/blob/main/tests/test_mastermind_optimal.py")[optimal-tree tests] replay every secret and compare optimized search with plain recursion on small games. The #link("https://github.com/arclabs561/games/blob/main/mastermind/results/curiosities.json")[local-position record] supplies the six-secret example and the comparison between trees.
 
-No new full-size search is needed to audit the achieved costs. Replay is a much smaller check than searching for a better tree. The source of this paper also asserts the histogram totals and the one-guess difference while building. These arithmetic checks do not certify optimality. The mathematical dependencies are the scoring rule, the two-turn criterion and recurrence proved here, the finite tree replay for achieved performance, and exhaustive-search evidence for the lower bounds.
+No new full-size search is needed to audit the achieved costs. Replay is a much smaller check than searching for a better tree. The mathematical dependencies are the scoring rule, the two-turn criterion and recurrence proved here, the finite tree replay for achieved performance, and exhaustive-search evidence for the lower bounds.
 
 Try changing the win condition so that identifying the secret counts as finishing, without entering it. In the six-secret example, 1161 now finishes the game immediately after its reply. The two-turn criterion is no longer the relevant boundary. This variation shows why the cost convention belongs beside every quoted optimum.
 

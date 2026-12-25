@@ -30,9 +30,3 @@ class Mastermind:
 
     def grade(self, guess):
         return score(self.code, guess)
-
-
-if __name__ == "__main__":
-    mm = Mastermind()
-    print(mm.code)
-    print(mm.grade([1, 2, 3, 4]))
