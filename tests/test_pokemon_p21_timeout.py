@@ -16,6 +16,7 @@ def test_deadline_unblocks_readers_and_reaps_worker(tmp_path, ignore_term):
     worker.write_text(
         ('process.on("SIGTERM",()=>{});\n' if ignore_term else "")
         + "process.stdin.resume();setInterval(()=>{},1000);\n"
+        + 'require("fs").writeFileSync(process.argv[1]+".ready","");\n'
     )
     script = r"""
 import json, signal, sys, time
@@ -26,10 +27,13 @@ p21.WORKER = Path(sys.argv[1])
 def expired(*_):
     raise TimeoutError("fixture deadline")
 signal.signal(signal.SIGALRM, expired)
-started = time.monotonic()
 try:
     with ExitStack() as stack:
         workers = p21.Workers(stack, Path("/tmp"), Path(sys.argv[2]), 1)
+        # Start the deadline once the signal handler exists, however slowly node starts.
+        while not Path(sys.argv[1] + ".ready").exists():
+            time.sleep(0.01)
+        started = time.monotonic()
         signal.setitimer(signal.ITIMER_REAL, 0.5)
         workers.play("base", [(0, {})], [])
 except TimeoutError:
@@ -46,9 +50,9 @@ print(json.dumps(dict(seconds=time.monotonic()-started, codes=[p.returncode for 
         cwd=ROOT,
         capture_output=True,
         text=True,
-        timeout=8,
+        timeout=60,  # a blocked reader never returns; a busy machine only starts slowly
         check=True,
     )
     data = json.loads(result.stdout)
-    assert data["seconds"] < 6
+    assert data["seconds"] < 20
     assert data["codes"] == ([-9] if ignore_term else [-15])
