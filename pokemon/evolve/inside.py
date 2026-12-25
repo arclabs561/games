@@ -1,6 +1,6 @@
 """Put a program inside the look-ahead player and play it against today's look-ahead player.
 
-python -m pokemon.evolve.inside build PROGRAM OUT | jobs OUT.jsonl MATCHUPS | play CODE JOBS ROWS WORKERS
+python -m pokemon.evolve.inside build PROGRAM OUT | jobs OUT.jsonl MATCHUPS | follow OUT.jsonl MATCHUPS | play CODE JOBS ROWS WORKERS
 """
 
 import json
@@ -27,12 +27,27 @@ def build(program: Path, out: Path) -> None:
     (out / "search_fresh.js").write_text(search.replace('require("./plan_player")', 'require("./plan_fresh")'))
     worker = (out / "tournament_worker.js").read_text()
     for old, new in (
-        ("const PLAYERS = {", 'const PLAYERS = {\n  fresh: q => require("./search_fresh").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: 8}),'),
+        ("const PLAYERS = {", 'const PLAYERS = {\n  fresh: q => require("./search_fresh").player(Battle, {pool: pool(q), seed: q.aiSeed ^ 0x5bd1e995, samples: 8}),\n  freshplan: () => require("./plan_fresh").choose,'),
         ("mod: rules});", "mod: rules, debug: false});"),
     ):
         assert worker.count(old) == 1, old
         worker = worker.replace(old, new)
     (out / "tournament_worker.js").write_text(worker)
+
+
+def follow(count: int) -> list:
+    """The larger follow-up: three players against today's look-ahead player on the choosing trios."""
+    out = []
+    for game in battles.GAMES:
+        teams, rng = battles.splits(game), random.Random(f"p121-follow-ai-{game}")
+        games = battles.matchups(teams["choose"], count, f"p121-follow-{game}")
+        for k in range(count):
+            ai = rng.getrandbits(32)
+            for name in ("fresh", "freshplan", "plan"):
+                for seat in (0, 1):
+                    out.append(dict(job=[name, game, k, seat], request=dict(job="play", rules=teams["rules"], turns=1000, choices="entrant",
+                                    player=name, rivalPlayer="search", aiSeed=ai, rivalAiSeed=ai ^ 0x55AA55AA, **games[2 * k + seat])))
+    return sorted(out, key=lambda r: r["job"][2])
 
 
 def jobs(count: int) -> list:
@@ -89,6 +104,6 @@ if __name__ == "__main__":
     elif sys.argv[1] == "build":
         build(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
-        rows = jobs(int(sys.argv[3]))
+        rows = dict(jobs=jobs, follow=follow)[sys.argv[1]](int(sys.argv[3]))
         Path(sys.argv[2]).write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(len(rows), "battles")
