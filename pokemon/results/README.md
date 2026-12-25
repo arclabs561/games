@@ -78,6 +78,7 @@ These keep teams fixed and change the player, or cross the two.
 These compare search methods. The teams they find carry the player limits above.
 
 - Start here, one table for every test below · [When should we mate two Tower teams?](evolution-research.md)
+- P98 · [How much can we improve a starting trio?](p98.md)
 - P76 · [Did mating help?](p76.md)
 - P77 · [Should teams inherit how often and how far to mutate?](p77.md)
 - P78 · [Did mating still help on 200 fresh opponent lists?](p78.md)

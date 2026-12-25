@@ -19,6 +19,7 @@ unless a unit is given. Brackets hold 95% intervals.
 | 16 teams per generation ([P73](p73.md)) | 4 teams, more generations | −0.05 [−0.15, 0.04] | No clear gain |
 | Inherit mutation rates ([P77](p77.md)) | fixed rates | +0.26 [−0.78, 1.40] | No clear gain |
 | Let specialists be parents ([P79](p79.md)) | highest average | +0.42 [−0.91, 1.90] | No clear gain |
+| Vary how teams combine and change ([P98](p98.md)) | combine then edit | +0.04 [−1.95, +1.99] | No clear gain |
 | Evolve player rules with the team ([P74](p74.md)) | the usual player | −1.22 [−2.92, 0.49] | No clear gain |
 | Pass on a tried change, Lamarck ([P93](p93.md)) | judge by it only, Baldwin | −0.13 [−2.21, 1.83] | No clear gain |
 | Copy a winning team whole ([P93](p93.md)) | mating | −3.08 [−5.91, −0.28] | Unclear after correction |
@@ -46,8 +47,8 @@ not beat mating there. We have not tried learned gene groups (GOMEA), choosing
 mates by complementary failures, an archive of different kinds of strong team
 (MAP-Elites), or indirect encodings that grow a team from a smaller recipe.
 
-Two tests are planned. [P98](../../experiments/plans/P98.md) varies more parts of a
-team at once. [P99](../../experiments/plans/P99.md) asks whether member scores also
+[P98](p98.md) tried more movesets but fewer ordered lineups at the same budget.
+[P99](../../experiments/plans/P99.md) asks whether member scores also
 help when the stronger player judges.
 
 ## When does a parent only look good?

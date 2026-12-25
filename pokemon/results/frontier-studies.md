@@ -16,6 +16,11 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P98](p98.md) keeps every starting team in the final test alongside the
+chosen teams. Open mating.html#starters for the score distribution and
+mating.html#gene-counts for the range of moves, training and innate traits
+tried for each species. The player stays fixed throughout.
+
 [P87](p87.md) compares sending the fastest Pokémon first with using
 earlier results by species. It counts shorter streaks, longer streaks
 and identical scores from every starting order.
