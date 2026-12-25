@@ -12,6 +12,7 @@ import json
 import os
 import pickle
 import re
+import subprocess
 import sys
 from functools import cache
 from pathlib import Path
@@ -22,7 +23,11 @@ from pokemon.evolve import battles, tune
 from pokemon.p110 import Pool
 from pokemon.search_design import SIZE, breed, by_members, chance, fit, knockout
 
-ALIVE, SLOTS, KEEP = 24, 60, 5
+ALIVE, KEEP, LEAGUE = 24, 5, 8
+WAIT = 180  # Seconds for 40 battles, which normally take under 10.
+# Players and paired contests in each round of a generation. Most children are clearly no better
+# than their parents, so those that look worst stop early and the rest get their battles.
+ROUNDS = ((24, 40), (12, 80), (6, 160))
 # A program must win this much more, in win rate, for every 1,000 words and signs of code.
 # P126 bought about 2 points with its last 4,200, so new code has to pay at least that well.
 PRICE = 0.005
@@ -58,8 +63,19 @@ def child(rng, mother: str, father: str) -> str:
     return tune.build(mother, a, np.log(np.maximum(value, 1e-6) / np.maximum(own, 1e-6)))
 
 
+def trees(asks: list[dict]) -> list[dict]:
+    """Mix two programs, or change one, rule by rule. See tree.js."""
+    if not asks:
+        return []
+    done = subprocess.run(
+        ["node", str(battles.HERE / "tree.js"), str(battles.DEPS / "showdown/node_modules")],
+        input="\n".join(map(json.dumps, asks)), capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return [json.loads(x) for x in done.stdout.splitlines()]
+
+
 # How far, in log odds, a player's strength is expected to be from where it started.
-APART = dict(anchor=1.0, start=0.5, model=0.4, genes=0.15)
+APART = dict(anchor=1.0, start=0.5, model=0.4, tree=0.25, genes=0.15)
 
 
 def prior(players: list[dict]) -> np.ndarray:
@@ -101,31 +117,40 @@ def table(pairs, scores, w: np.ndarray, weight: float = 20) -> np.ndarray:
     return (won + weight * chance(w[:, None] - w[None])) / (count + weight)
 
 
-def judge(rng, players: list[dict], pairs, scores, draws: int = 24) -> tuple:
-    """Each player's win rate against the strongest mix, and that mix.
+def league(world: "World", strength: np.ndarray) -> list[int]:
+    """The few players that everybody is measured against: the best, two of a line at most, and the old ones."""
+    out: list = []
+    for i in sorted(made(world), key=lambda i: -strength[i]):
+        if sum(line(world, k) == line(world, i) for k in out) < 2 and len(out) < LEAGUE:
+            out.append(i)
+    return out + [i for i, p in enumerate(world.players) if p.get("old")]
 
-    The mix is averaged over ratings that fit the results about equally well. Otherwise
-    one lucky newcomer would become everybody's only opponent.
+
+def judge(rng, world: "World", draws: int = 24) -> tuple:
+    """Each player's win rate against the league's strongest mix, that mix, and the rating errors.
+
+    Opponents come from the league, so its members meet each other often enough to show who beats
+    whom. The mix is averaged over ratings that fit the results about equally well. Otherwise one
+    lucky newcomer would become everybody's only opponent.
     """
-    w, cov = ratings(pairs, scores, prior(players))
-    # A child that has not played yet has only its parents' record, so it counts for nothing.
-    played = np.zeros(len(players), bool)
-    played[pairs] = True
-    out = [i for i, p in enumerate(players) if p.get("broken") or not played[i]]
-    weights = []
-    for v in rng.multivariate_normal(w, cov, draws, method="cholesky"):
-        rates = table(pairs, scores, v)
-        rates[out], rates[:, out] = 0, 1
-        weights.append(mix(rates, 600))
-    p = np.mean(weights, 0)
-    p[out] = 0
-    p /= p.sum()
+    pairs, scores = world.judged()
+    n = len(world.players)
+    w, cov = ratings(pairs, scores, prior(world.players))
+    members = league(world, w)
+    own = np.ix_(members, members)
+    weights = [
+        mix(table(pairs, scores, v)[own])
+        for v in rng.multivariate_normal(w, cov, draws, method="cholesky")
+    ]
+    p = np.zeros(n)
+    p[members] = np.mean(weights, 0)
     values = table(pairs, scores, w) @ p
-    values[out] = 0
+    played = np.isin(np.arange(n), pairs)
+    values[[i for i in range(n) if world.players[i].get("broken") or not played[i]]] = 0
     return values, p, np.sqrt(np.diag(cov))
 
 
-def mix(rates: np.ndarray, steps: int = 4000) -> np.ndarray:
+def mix(rates: np.ndarray, steps: int = 20000) -> np.ndarray:
     """How often each player appears in the strongest mix: nobody gains by leaving it.
 
     A copy of a player shares that player's weight, so copies change no score.
@@ -199,15 +224,36 @@ class World:
         ]
         out: list = [None] * len(rows)
         assert self.workers
-        for ks, r in zip(parts, self.workers.ask(asked), strict=True):
+        for ks, q, r in zip(parts, asked, self.workers.ask(asked, WAIT), strict=True):
             if "error" in r:
                 # Blame one side, so that a broken newcomer cannot spoil its opponents' records.
-                guilty = rows[ks[0]][1 if r.get("fault") == 1 else 0]
-                self.players[guilty]["broken"] = r["error"]
+                for i in self.guilty(rows[ks[0]][:2], q, r):
+                    self.players[i]["broken"] = r["error"]
                 continue
             for k, x in zip(ks, r["ok"], strict=True):
                 out[k] = x[0]
         return out
+
+    def guilty(self, couple: tuple, request: dict, reply: dict) -> list[int]:
+        """Who broke a rule. When a worker just stopped, each program replays the battles against a trusted player."""
+        if reply.get("fault") is not None:
+            return [couple[reply["fault"]]]
+        assert self.workers
+        alone = [request | dict(player=self.path(i), against="plan") for i in couple]
+        return [
+            i
+            for i, r in zip(couple, self.workers.ask(alone, WAIT), strict=True)
+            if "error" in r and r.get("fault") != 1
+        ]
+
+    def trim(self, generation: int) -> None:
+        """Forget what an interrupted generation wrote after the last saved state."""
+        log = self.out / "log.jsonl"
+        old = [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
+        old = {r["generation"]: r for r in old if r["generation"] < generation}
+        kept = dict(players=self.players, contests=self.contests, log=old.values())
+        for name, rows in kept.items():
+            (self.out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
     def keep(self, rows: list[dict]) -> None:
         self.contests += rows
@@ -219,11 +265,17 @@ class World:
         return np.array([[c["a"], c["b"]] for c in rows]), np.array([c["score"] for c in rows])
 
 
-def player_contests(world: World, rng, teams: dict, alive: list, weights, generation: int) -> None:
+def player_contests(
+    world: World, rng, teams: dict, alive: list, weights, generation: int, count: int
+) -> None:
     """All living players meet the same opponents with the same teams and luck."""
-    slots, chosen = [], 0.8 * weights + 0.2 / len(weights)
+    # Mostly the strongest mix, but everyone in the league now and then. Only the league has a share in the mix. In the first generation everybody does.
+    slots, inside = [], [i for i in np.flatnonzero(weights) if not world.players[i].get("broken")]
+    chosen = np.zeros(len(weights))
+    chosen[inside] = 0.8 * weights[inside] + 0.2 / len(inside)
+    chosen /= chosen.sum()
     for game, t in teams.items():
-        for k in range(SLOTS // len(teams)):
+        for k in range(count // len(teams)):
             # Half the teams are today's, half are random, so a player cannot learn only one field.
             pair = t.now[rng.choice(SIZE, 2, replace=False)] if k % 2 else t.draw(rng, 2)
             slots.append(
@@ -295,20 +347,105 @@ def evolve_teams(world: World, rng, t: Teams, weights, generation: int) -> None:
     t.now[-12:] = by_members(pilots, rng, t.log, 12)
 
 
-def breed_players(world: World, rng, value: np.ndarray, generation: int) -> list:
-    """Take the best players ever made, at most two of a kind, and add children of relatives.
+def line(world: World, i: int) -> int:
+    """The written program that a player descends from, through its mothers."""
+    while world.players[i]["how"] in ("genes", "tree"):
+        i = world.players[i]["parents"][0]
+    return i
+
+
+def litter(world: World, rng, kept: list, order: list, count: int) -> list[dict]:
+    """Children that each take after two parents, then differ from both in one way.
+
+    Mixing goes rule by rule and number by number. Then half move some numbers a little, and
+    half get one change to a rule: swapped branches, a dropped condition, a rule from elsewhere.
+    """
+    pairs = []
+    for _ in range(count):
+        mother = kept[min(int(rng.exponential(1.5)), len(kept) - 1)]
+        # Half mate within the family, where parts fit. Half mate with any other good player.
+        family = [a for a in order if line(world, a) == line(world, mother)][:4]
+        near = [a for a in (family if rng.random() < 0.5 else kept) if a != mother]
+        pairs.append((mother, near[int(rng.integers(len(near)))] if near else mother))
+    seeds = rng.integers(0, 2**31, (count, 2)).tolist()
+    text = {a: world.source(a) for pair in pairs for a in pair}
+    mixed = trees(
+        [dict(how="mix", mother=text[m], father=text[f], seed=s[0])
+         for (m, f), s in zip(pairs, seeds, strict=True)]
+    )  # fmt: skip
+    out = []
+    for x, (m, f) in zip(mixed, pairs, strict=True):
+        source = x.get("child", text[m])
+        # Some pairs do not fit together. Their child is then the mother's alone.
+        out.append(dict(source=source, parents=[m] if source == text[m] else [m, f], did=[]))
+    change = [k for k in range(count) if rng.random() < 0.5]
+    asks = [
+        dict(how="change", mother=out[k]["source"], father=text[pairs[k][1]], seed=seeds[k][1])
+        for k in change
+    ]
+    changed = dict(zip(change, trees(asks), strict=True))
+    for k, x in enumerate(out):
+        if "child" in changed.get(k, {}):
+            x |= dict(source=changed[k]["child"], did=changed[k]["did"], how="tree")
+        else:
+            x |= dict(source=child(rng, x["source"], x["source"]), how="genes")
+    return out
+
+
+def meet(world: World, rng, teams: dict, player: int) -> Path:
+    """Positions that a good player gets into, to compare children without battles."""
+    assert world.workers
+    asked = [
+        dict(job="states", rules=t.pool.spec["rules"]["simulator"], turns=300,
+             player=world.path(player), against="plan",
+             games=[dict(team=t.pool.team(x), rival=t.pool.team(y),
+                         seed=rng.integers(0, 65536, 4).tolist())
+                    for x, y in zip(t.draw(rng, 6), t.draw(rng, 6), strict=True)])
+        for t in teams.values()
+    ]  # fmt: skip
+    file = world.out / "states.json"
+    file.write_text(json.dumps([b for r in world.workers.ask(asked) for b in r["ok"]]))
+    return file
+
+
+def novel(world: World, states: Path, mothers: list, children: list[dict]) -> list[dict]:
+    """Children that run and that act differently from every parent and every earlier sibling."""
+    assert world.workers
+    trial = world.out / "trial"
+    trial.mkdir(exist_ok=True)
+    files = [Path(world.path(m)) for m in mothers]
+    for k, x in enumerate(children):
+        files.append(trial / f"{k}.js")
+        files[-1].write_text(x["source"])
+    parts = [files[i : i + 8] for i in range(0, len(files), 8)]
+    asked = [dict(job="choices", states=str(states), players=list(map(str, p))) for p in parts]
+    picks = []
+    for part, r in zip(parts, world.workers.ask(asked), strict=True):
+        picks += r.get("ok", ["stopped"] * len(part))
+    seen = {str(p) for p in picks[: len(mothers)]}
+    out = []
+    for x, p in zip(children, picks[len(mothers) :], strict=True):
+        if isinstance(p, list) and str(p) not in seen:
+            seen.add(str(p))
+            out.append(x)
+    return out
+
+
+def worth(world: World, value, a: int) -> float:
+    """Length has a price, so a longer program stays only if it wins measurably more."""
+    return value[a] - PRICE * size(world.source(a)) / 1000
+
+
+def breed_players(world: World, rng, value: np.ndarray, generation: int, teams: dict) -> list:
+    """Take the best players ever made, at most two of a line, and add their children.
 
     A good player that had one bad generation can therefore come back.
     """
-    # Length has a price, so a longer program stays only if it wins measurably more.
-    worth = {a: value[a] - PRICE * size(world.source(a)) / 1000 for a in made(world)}
-    order = sorted(worth, key=lambda a: -worth[a])
-    kind = {a: species(world.source(a)) for a in order}
+    order = sorted(made(world), key=lambda a: -worth(world, value, a))
     kept: list = []
     for a in order:
-        if sum(kind[k] == kind[a] for k in kept) < 2 and len(kept) < KEEP:
+        if sum(line(world, k) == line(world, a) for k in kept) < 2 and len(kept) < KEEP:
             kept.append(a)
-    seen = {world.source(a) for a in kept}
     # A new rule is judged with tuned numbers, not only with the first ones its writer guessed.
     fresh = [a for a in order if generation - world.players[a].get("written", -9) < 2]
     out = kept + [a for a in fresh if a not in kept]
@@ -316,17 +453,13 @@ def breed_players(world: World, rng, value: np.ndarray, generation: int) -> list
         for _ in range(NURSE // 2):
             source = child(rng, world.source(a), world.source(a))
             out.append(world.add(source, born=generation, parents=[a], how="genes"))
-    tries = 0
-    while len(out) < ALIVE and tries < 200:
-        tries += 1
-        mother = kept[min(int(rng.exponential(1.5)), len(kept) - 1)]
-        family = [a for a in order if kind[a] == kind[mother]]
-        father = family[int(rng.integers(min(4, len(family))))]
-        source = child(rng, world.source(mother), world.source(father))
-        if source in seen:
-            continue
-        seen.add(source)
-        out.append(world.add(source, born=generation, parents=[mother, father], how="genes"))
+    need = ALIVE - len(out)
+    if need > 0:
+        # Trying three times as many costs seconds, because no battles are needed to drop
+        # children that crash or change nothing.
+        states = meet(world, rng, teams, kept[0])
+        for x in novel(world, states, kept, litter(world, rng, kept, order, 3 * need))[:need]:
+            out.append(world.add(x.pop("source"), born=generation, **x))
     return out
 
 
@@ -340,19 +473,24 @@ def made(world: World) -> list:
     ]
 
 
-def adopt(world: World, generation: int) -> list:
+def adopt(world: World, generation: int) -> list[tuple[int, str]]:
     """Programs written since the last generation, each with a note naming its parents and idea."""
     out = []
     for note in sorted((world.out / "inbox").glob("*.json")):
         facts = json.loads(note.read_text())
         source = note.with_suffix(".js").read_text()
-        out.append(
-            world.add(source, born=generation, written=generation, how="model",
-                      parents=facts["parents"], idea=facts["idea"])
-        )  # fmt: skip
-        for f in (note, note.with_suffix(".js")):
-            f.rename(world.out / "adopted" / f"{out[-1]}{f.suffix}")
+        i = world.add(source, born=generation, written=generation, how="model",
+                      parents=facts["parents"], idea=facts["idea"])  # fmt: skip
+        out.append((i, note.stem))
     return out
+
+
+def file_away(out: Path, taken: list[tuple[int, str]]) -> None:
+    """Move adopted programs out of the inbox, once the state that holds them is saved."""
+    for i, name in taken:
+        for end in (".json", ".js"):
+            if (out / "inbox" / (name + end)).exists():
+                (out / "inbox" / (name + end)).rename(out / "adopted" / f"{i}{end}")
 
 
 def begin(out: Path, start: Path, label: int) -> dict:
@@ -384,19 +522,32 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
     # A copied folder continues as its own run.
     world.out = out
     world.workers = battles.Workers(out, count)
+    if saved.exists():
+        world.trim(s["generation"])
+        file_away(out, s.get("taken", []))
     for generation in range(s["generation"], until):
-        alive = s["alive"] + adopt(world, generation)
+        taken = adopt(world, generation)
+        alive = s["alive"] + [i for i, _ in taken]
         weights = np.append(s["weights"], np.zeros(len(world.players) - len(s["weights"])))
-        player_contests(world, rng, teams, alive, weights, generation)
-        value, weights, error = judge(rng, world.players, *world.judged())
+        field, rounds = alive, []
+        for places, contests in ROUNDS:
+            if rounds:
+                field = sorted(
+                    (a for a in field if not world.players[a].get("broken")),
+                    key=lambda a: -worth(world, value, a),
+                )[:places]
+            rounds.append(field)
+            player_contests(world, rng, teams, field, weights, generation, contests)
+            value, weights, error = judge(rng, world)
         for t in teams.values():
             evolve_teams(world, rng, t, weights, generation)
-        best = max(made(world), key=lambda a: value[a] - PRICE * size(world.source(a)) / 1000)
+        best = max(made(world), key=lambda a: worth(world, value, a))
         row = dict(
             generation=generation,
             best=best,
             size=size(world.source(best)),
             alive=alive,
+            rounds=rounds[1:],
             value={a: round(float(value[a]), 4) for a in alive},
             error={a: round(float(error[a]), 3) for a in alive},
             mix={i: round(float(w), 4) for i, w in enumerate(weights) if w > 0.01},
@@ -406,11 +557,12 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
         with (out / "log.jsonl").open("a") as f:
             f.write(json.dumps(row) + "\n")
         print(generation, "best", best, f"{value[best]:.3f}", "mix", row["mix"], flush=True)
-        s |= dict(weights=weights, generation=generation + 1)
-        s["alive"] = breed_players(world, rng, value, generation)
+        s |= dict(weights=weights, generation=generation + 1, taken=taken)
+        s["alive"] = breed_players(world, rng, value, generation, teams)
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))
         (out / "state.tmp").replace(saved)
+        file_away(out, taken)
         world.workers = battles.Workers(out, count)
     for g, t in teams.items():
         w, _ = fit(t.n, t.log)

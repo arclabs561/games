@@ -32,7 +32,8 @@ def run(tmp_path, body, limit=30.0):
     program.write_text(
         START
         + body
-        + ' return side.activeRequest.forceSwitch ? "switch " + (side.pokemon.findIndex(p => !p.fainted && !p.isActive) + 1) : "move 1"; }};'
+        + ' const ask = side.activeRequest; if (ask.forceSwitch) return "switch " + (side.pokemon.findIndex(p => !p.fainted && !p.isActive) + 1);'
+        + ' return "move " + (ask.active[0].moves.findIndex(m => !m.disabled) + 1); }};'
     )
     games = [dict(team=TEAM, rival=TEAM, seed=[1, 2, 3, 4])]
     return battles.Workers(tmp_path, 1).ask(
@@ -85,6 +86,28 @@ def test_a_fair_player_finishes(tmp_path):
 def test_a_cheat_is_refused(tmp_path, body):
     r = run(tmp_path, body)
     assert "error" in r and r.get("fault") == 0 or "Banned" in r.get("error", ""), r
+
+
+def test_a_program_that_insists_on_an_illegal_command_is_at_fault(tmp_path):
+    r = run(tmp_path, "return 'move 9';")
+    assert "Illegal command move 9" in r["error"] and r["fault"] == 0
+
+
+def test_a_program_that_fails_while_loading_is_at_fault_on_either_side(tmp_path):
+    bad = tmp_path / "bad.js"
+    bad.write_text("module.exports = {choose: nothing.here};")
+    ask = dict(job="match", rules="gen3", turns=300)
+    ask["games"] = [dict(team=TEAM, rival=TEAM, seed=[1, 2, 3, 4])]
+    found = battles.Workers(tmp_path, 1).ask(
+        [dict(ask, player=str(bad), against="plan"), dict(ask, player="plan", against=str(bad))]
+    )
+    assert [r["fault"] for r in found] == [0, 1]
+
+
+def test_quoted_slashes_cannot_hide_code(tmp_path):
+    r = run(tmp_path, "const a = 'http://x'; require('fs');")
+    assert "Banned" in r["error"]
+    assert "ok" in run(tmp_path, "const a = 'http://x'; /* require('fs') */ // process\n")
 
 
 def test_the_log_hides_exact_hp(tmp_path):

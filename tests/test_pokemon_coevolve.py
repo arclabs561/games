@@ -1,8 +1,19 @@
-import numpy as np
+import json
 
-from pokemon.evolve import coevolve, tune
+import numpy as np
+import pytest
+
+from pokemon.evolve import battles, coevolve, tune
 
 SOURCE = tune.BASE.read_text()
+RACE = (battles.HERE / "general/race.js").read_text()
+needs = pytest.mark.skipif(
+    not (battles.DEPS / "showdown/dist/sim").exists(), reason="needs the built simulator"
+)
+
+
+def teams(rng):
+    return {g: coevolve.Teams(g, rng) for g in battles.GAMES}
 
 
 def test_the_strongest_mix_is_even_and_copies_change_nothing():
@@ -56,7 +67,7 @@ def test_a_changed_rule_makes_a_new_species():
     assert coevolve.species(changed) != coevolve.species(SOURCE)
 
 
-def test_a_child_starts_from_its_parents_and_luck_does_not_own_the_mix():
+def test_a_child_starts_from_its_parents_and_luck_does_not_own_the_mix(tmp_path):
     players = [dict(how="start", parents=[]) for _ in range(4)]
     players.append(dict(how="genes", parents=[0, 0]))
     pairs = np.array([[0, 1]] * 60 + [[2, 3]] * 2)
@@ -64,31 +75,64 @@ def test_a_child_starts_from_its_parents_and_luck_does_not_own_the_mix():
     w, _ = coevolve.ratings(pairs, scores, coevolve.prior(players))
     assert abs(w[4] - w[0]) < 0.01 and w[0] - w[1] > 0.8
     # Two wins are weak evidence: player 2 must not become the only opponent.
-    _, p, error = coevolve.judge(np.random.default_rng(0), players, pairs, scores)
+    world = coevolve.World(tmp_path)
+    world.players = players
+    world.contests = [
+        dict(kind="players", a=int(a), b=int(b), score=s)
+        for (a, b), s in zip(pairs, scores, strict=True)
+    ]
+    _, p, error = coevolve.judge(np.random.default_rng(0), world)
     assert p[2] < 0.6 and p[0] + p[4] > 0.2
     assert error[2] > error[0] * 0.9
 
 
+@needs
 def test_a_good_player_can_return_and_a_broken_one_cannot(tmp_path):
     (tmp_path / "players").mkdir()
     world = coevolve.World(tmp_path)
     world.add("", old="plan", how="anchor", parents=[])
-    other = SOURCE.replace("const kill = best", "const kill = !doll && best", 1)
-    for k in range(4):
-        for source in (SOURCE, other):
-            places = tune.genes(source)
-            moves = np.full(len(places), 0.1 * k)
-            world.add(tune.build(source, places, moves), how="start", parents=[], born=0)
+    places = tune.genes(RACE)
+    for k in range(8):
+        source = tune.build(RACE, places, np.full(len(places), 0.1 * k))
+        # Players 1 to 4 are one family.
+        family = dict(how="genes", parents=[1]) if k in (1, 2, 3) else dict(how="start", parents=[])
+        world.add(source, born=0, **family)
     world.players[8]["broken"] = "looked at a hidden set"
     world.contests = [dict(kind="players", a=a, b=0) for a in range(1, 9)]
+    world.workers = battles.Workers(tmp_path, 1)
     # Player 9 would be the best, but nobody has seen it play.
-    world.add(SOURCE + "\n", how="genes", parents=[1], born=0)
+    world.add(RACE + "\n", how="genes", parents=[1], born=0)
     value = np.array([0.9, 0.6, 0.1, 0.55, 0.2, 0.5, 0.3, 0.45, 0.8, 0.99])
-    alive = coevolve.breed_players(world, np.random.default_rng(0), value, 1)
-    # Players 1 and 3 lead one kind, 6 and 4 the other. The rule player and the broken one stay out.
-    assert alive[:4] == [1, 3, 6, 4]
-    assert all(a > 9 for a in alive[4:])
+    rng = np.random.default_rng(0)
+    alive = coevolve.breed_players(world, rng, value, 1, teams(rng))
+    # The rule player and the broken one stay out. Player 1's own children 2 and 3 add only one more.
+    assert alive[:5] == [1, 3, 5, 7, 6]
+    assert all(a > 9 for a in alive[5:])
     assert len(alive) == coevolve.ALIVE
+    # Every child is new, says how it was made, and acts unlike its parents somewhere.
+    kids = [world.players[a] for a in alive[5:]]
+    assert {k["how"] for k in kids} == {"genes", "tree"}
+    assert all(len(k["did"]) == (k["how"] == "tree") for k in kids)
+    assert all(set(k["parents"]) <= {1, 2, 3, 4, 5, 6, 7} for k in kids)
+    assert len({world.source(a) for a in alive}) == len(alive)
+
+
+@needs
+def test_children_that_crash_or_act_like_a_parent_are_dropped(tmp_path):
+    (tmp_path / "players").mkdir()
+    world = coevolve.World(tmp_path)
+    world.workers = battles.Workers(tmp_path, 1)
+    rng = np.random.default_rng(0)
+    world.add(RACE, how="start", parents=[], born=0)
+    states = coevolve.meet(world, rng, teams(rng), 0)
+    sources = {
+        "same": RACE + "\n// a remark",
+        "crash": "module.exports = { act: s => s.nothing.here };",
+        "first": "module.exports = { act: s => 0 };",
+        "first again": "module.exports = { act: () => 0 };",
+    }
+    children = [dict(name=n, source=x) for n, x in sources.items()]
+    assert [x["name"] for x in coevolve.novel(world, states, [0], children)] == ["first"]
 
 
 def test_longer_code_must_win_more():
@@ -98,16 +142,158 @@ def test_longer_code_must_win_more():
     assert coevolve.size(long) - coevolve.size(short) > 2000
 
 
+@needs
 def test_a_new_program_gets_tuned_children_before_it_can_be_dropped(tmp_path):
     (tmp_path / "players").mkdir()
     world = coevolve.World(tmp_path)
+    world.workers = battles.Workers(tmp_path, 1)
+    places = tune.genes(RACE)
     for k in range(6):
-        world.add(
-            f"function act(s) {{ return 0.{k + 1} * s.turn; }}", how="start", parents=[], born=0
-        )
-    weak = world.add("function act(s) { return s.turn - 0.5; }", how="model", parents=[0], born=1, written=1)  # fmt: skip
+        source = tune.build(RACE, places, np.full(len(places), 0.1 * k))
+        world.add(source, how="start", parents=[], born=0)
+    weak = world.add(RACE.replace("0.95", "0.11"), how="model", parents=[0], born=1, written=1)  # fmt: skip
     world.contests = [dict(kind="players", a=a, b=0) for a in range(7)]
     value = np.array([0.6, 0.59, 0.58, 0.57, 0.56, 0.55, 0.1])
-    alive = coevolve.breed_players(world, np.random.default_rng(0), value, 1)
+    rng = np.random.default_rng(0)
+    alive = coevolve.breed_players(world, rng, value, 1, teams(rng))
     kids = [a for a in alive if world.players[a]["parents"] == [weak]]
     assert weak in alive and len(kids) == coevolve.NURSE // 2
+
+
+class Fake:
+    """Answers each request with a function, in place of real battles."""
+
+    def __init__(self, answer):
+        self.answer = answer
+
+    def ask(self, requests, limit=0):
+        return [self.answer(q) for q in requests]
+
+
+def test_only_the_program_that_broke_a_rule_is_marked(tmp_path):
+    def reply(q):
+        names = [q["player"], q["against"]]
+        for i, n in enumerate(names):
+            if n.endswith("/1.js"):
+                return dict(error="crashed", fault=i)
+        if any(n.endswith("/2.js") for n in names):
+            return dict(error="stopped")
+        return dict(ok=[[1, 9, 0]] * len(q["games"]))
+
+    world = coevolve.World(tmp_path)
+    world.players = [{} for _ in range(4)]
+    world.workers = Fake(reply)
+    team = [0], [1], [1, 2, 3, 4]
+    won = world.battle([(0, 1, "r", *team), (3, 2, "r", *team), (0, 3, "r", *team)])
+    assert won == [None, None, 1]
+    assert [i for i, p in enumerate(world.players) if "broken" in p] == [1, 2]
+
+    # The computer was busy: each program is fine alone, so nobody is marked.
+    world.players = [{} for _ in range(4)]
+    world.workers = Fake(
+        lambda q: dict(ok=[[1, 9, 0]]) if q["against"] == "plan" else dict(error="stopped")
+    )
+    assert world.battle([(0, 1, "r", *team)]) == [None]
+    assert not any("broken" in p for p in world.players)
+
+
+def test_a_contest_swaps_the_teams_and_everyone_meets_the_same_opponents(tmp_path):
+    class Pool:
+        spec = dict(rules=dict(simulator="r"))
+
+        def team(self, trio):
+            return [int(x) for x in trio]
+
+    class Trios:
+        pool, now = Pool(), np.arange(coevolve.SIZE * 3).reshape(-1, 3)
+
+        def draw(self, rng, k):
+            return rng.integers(0, 99, (k, 3))
+
+    # Whoever holds the team with the larger sum wins, so every paired contest is a draw.
+    seen = []
+
+    def reply(q):
+        seen.extend((q["player"], q["against"], str(g["seed"])) for g in q["games"])
+        return dict(ok=[[float(sum(g["team"]) > sum(g["rival"])), 9, 0] for g in q["games"]])
+
+    world = coevolve.World(tmp_path)
+    world.players = [{} for _ in range(5)]
+    world.players[4]["broken"] = "crashed"
+    world.workers = Fake(reply)
+    weights = np.array([0, 0.5, 0.3, 0, 0.2])
+    coevolve.player_contests(
+        world, np.random.default_rng(0), {"g": Trios()}, [0, 3], weights, 0, 20
+    )
+    assert len(world.contests) == 40
+    assert {c["score"] for c in world.contests} == {0.5}
+    # Players 0 and 3 have no share in the mix and 4 is broken.
+    assert {c["b"] for c in world.contests} == {1, 2}
+    met = {
+        a: [(c["b"], c["seed"], c["teams"]) for c in world.contests if c["a"] == a] for a in (0, 3)
+    }
+    assert met[0] == met[3]
+    assert len(seen) == 80
+
+
+def test_an_interrupted_generation_leaves_nothing_behind(tmp_path):
+    for name in ("players", "inbox", "adopted"):
+        (tmp_path / name).mkdir()
+    world = coevolve.World(tmp_path)
+    world.add("a", how="start", parents=[])
+    world.keep([dict(kind="players", a=0, b=0, score=1)])
+    (tmp_path / "log.jsonl").write_text('{"generation": 0}\n{"generation": 1}\n')
+    before = [(tmp_path / f"{n}.jsonl").read_text() for n in ("players", "contests")]
+    (tmp_path / "inbox/0-1.js").write_text("b")
+    (tmp_path / "inbox/0-1.json").write_text('{"parents": [0], "idea": "x"}')
+
+    # The interrupted attempt: nothing it did was saved, so the program must stay in the inbox.
+    saved = list(world.players), list(world.contests)
+    assert coevolve.adopt(world, 1) == [(1, "0-1")]
+    world.keep([dict(kind="players", a=1, b=0, score=1)])
+    assert (tmp_path / "inbox/0-1.js").exists()
+
+    world.players, world.contests = saved
+    world.trim(1)
+    assert [(tmp_path / f"{n}.jsonl").read_text() for n in ("players", "contests")] == before
+    assert json.loads((tmp_path / "log.jsonl").read_text()) == {"generation": 0}
+    taken = coevolve.adopt(world, 1)
+    assert taken == [(1, "0-1")]
+    for _ in range(2):  # Doing it again does no harm.
+        coevolve.file_away(tmp_path, taken)
+    assert sorted(p.name for p in (tmp_path / "adopted").iterdir()) == ["1.js", "1.json"]
+
+
+def test_genes_are_found_however_the_program_is_exported():
+    body = "const x = s.a > 0.25 ? 1 : 0; return x; }"
+    for source in (
+        "function act(s) { " + body + "\nmodule.exports = {act};",
+        "module.exports = { act(s) { " + body + " };",
+        "module.exports = { act: s => { " + body + " };",
+    ):
+        assert [source[a:b] for a, b in tune.genes(source)] == ["0.25"], source
+
+
+@needs
+def test_a_short_run_stops_weak_players_early_and_can_continue(tmp_path, monkeypatch):
+    monkeypatch.setattr(coevolve, "ROUNDS", ((24, 2), (3, 4)))
+    monkeypatch.setattr(coevolve, "ALIVE", 6)
+    # Team evolution is tested with its own study, and would take most of the time here.
+    monkeypatch.setattr(
+        coevolve,
+        "evolve_teams",
+        lambda world, rng, t, *_: t.log.append((t.now[:4], t.now[4:8], np.ones(4))),
+    )
+    start = tmp_path / "start.json"
+    start.write_text(json.dumps({"race": str(battles.HERE / "general/race.js")}))
+    out = tmp_path / "run"
+    coevolve.run(out, start, 1, 2)
+    coevolve.run(out, start, 2, 2)
+    log = [json.loads(x) for x in (out / "log.jsonl").read_text().splitlines()]
+    assert [r["generation"] for r in log] == [0, 1]
+    last = [c for x in (out / "contests.jsonl").open() for c in [json.loads(x)] if c["generation"]]
+    count = {a: sum(c["a"] == a for c in last) for a in log[1]["alive"]}
+    assert len(log[1]["rounds"][0]) == 3
+    assert min(count[a] for a in log[1]["rounds"][0]) > max(
+        n for a, n in count.items() if a not in log[1]["rounds"][0]
+    )

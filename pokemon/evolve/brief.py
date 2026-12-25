@@ -10,6 +10,7 @@ import difflib
 import json
 import os
 import pickle
+import re
 import sys
 from pathlib import Path
 
@@ -74,7 +75,16 @@ def first(run: Path) -> None:
 
 
 def moved(old: str, new: str, most: int = 6) -> list[str]:
-    """The numbers that differ most between two programs of a kind, with their line of code."""
+    """How a program differs from the written one it descends from.
+
+    Rules that differ come first. If there are none, the numbers that moved most.
+    """
+    if coevolve.species(old) != coevolve.species(new):
+        # Only the shape counts here, so a line whose numbers moved is not listed.
+        a, b = ([re.sub(r"\d*\.\d+", "#", x).strip() for x in t.splitlines()] for t in (old, new))
+        rows = [x for x in difflib.unified_diff(a, b, n=0, lineterm="") if x[1:].strip()]
+        rows = [x for x in rows if not x.startswith(("---", "+++", "@@"))]
+        return [f"{'removed' if x[0] == '-' else 'added'} `{x[1:111]}`" for x in rows[: 2 * most]]
     a, b = tune.genes(old), tune.genes(new)
     rows = []
     for (i, j), (k, m) in zip(a, b, strict=True):
@@ -125,7 +135,7 @@ def standings(world, values, error, weights, kinds: dict, leaders: list) -> str:
         if p.get("broken"):
             text += f" It broke a rule: {p['broken']}"
         if top != first:
-            text += f" {len(members) - 1} children by number changes. The best, {top}, scores {100 * values[top]:.1f}."
+            text += f" {len(members) - 1} descendants without a writer. The best, {top}, scores {100 * values[top]:.1f}."
             text += "".join(f"\n  - {x}" for x in moved(world.source(first), world.source(top)))
         out.append(text)
     return "\n".join(out) + "\n"
@@ -183,11 +193,11 @@ def make(run: Path) -> None:
     s = pickle.loads((run / "state.pkl").read_bytes())
     world, generation = s["world"], s["generation"]
     world.out, world.workers = run, battles.Workers(run)
-    values, weights, error = coevolve.judge(s["rng"], world.players, *world.judged())
+    values, weights, error = coevolve.judge(s["rng"], world)
     kinds: dict = {}
     for i, p in enumerate(world.players):
         if not p.get("old"):
-            kinds.setdefault(coevolve.species(world.source(i)), []).append(i)
+            kinds.setdefault(coevolve.line(world, i), []).append(i)
     tops = sorted(
         (max(m, key=lambda i: values[i]) for m in kinds.values()), key=lambda i: -values[i]
     )
@@ -245,7 +255,13 @@ def take(run: Path) -> None:
             if found["faults"]:
                 continue
             (run / f"inbox/{k}-{n}.js").write_bytes((folder / f"{n}.js").read_bytes())
-            (run / f"inbox/{k}-{n}.json").write_text(json.dumps(ideas[str(n)]))
+            note = ideas[str(n)]
+            if n == 1 and list(folder.glob("best/1-player*.js")):
+                # The first program is a patch of the leader, whatever its note says.
+                note["parents"] = [
+                    int(re.findall(r"\d+", p.stem)[-1]) for p in folder.glob("best/1-player*.js")
+                ]
+            (run / f"inbox/{k}-{n}.json").write_text(json.dumps(note))
 
 
 if __name__ == "__main__":

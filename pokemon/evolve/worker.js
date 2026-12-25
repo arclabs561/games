@@ -36,11 +36,12 @@ function play(q, g, record) {
     format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules, debug: false};
   const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
-  const who = [q.spy ? player(() => ({act: q.spy})) : seat(q.player), seat(q.against)];
+  // Whatever goes wrong inside a program, even while it loads, is that program's fault.
+  const blame = (i, what) => { try { return what(); } catch (e) { e.fault = i; throw e; } };
+  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
+  const old = [q.player, q.against].map(name => Boolean(OLD[name]));
   let slips = 0;
-  const ask = i => {
-    try { return who[i](b.sides[i]); } catch (e) { e.fault = i; throw e; }
-  };
+  const ask = i => blame(i, () => who[i](b.sides[i]));
   try {
     let n = 0;
     while (!b.ended && b.turn <= q.turns) {
@@ -52,6 +53,7 @@ function play(q, g, record) {
         while (picks[i] && !b.sides[i].choose(picks[i])) {
           if (tries++ > 5) throw Error(`${picks[i]}: ${b.sides[i].choice.error}`);
           picks[i] = ask(i);
+          if (tries > 3 && !old[i]) blame(i, () => { throw Error(`Illegal command ${picks[i]}: ${b.sides[i].choice.error}`); });
           if (tries > 3) { picks[i] = "default"; slips += i === 0; }
         }
       }
@@ -125,7 +127,33 @@ function fields(q) {
   }
   return seen;
 }
-const jobs = {trace, shuffled, fields, match: q => q.games.map(g => play(q, g)), generated};
+// Positions one general player meets, battle by battle, so that children can be compared without playing.
+function states(q) {
+  const fresh = load(q.player);
+  return q.games.map(g => {
+    const act = fresh().act, notes = {}, met = [];
+    play({...q, player: "general", spy: s => { met.push(structuredClone(s)); return act(s, notes); }}, g);
+    return met;
+  });
+}
+// What each player chooses in recorded positions. A crash or an impossible choice is reported instead.
+function choices(q) {
+  const met = JSON.parse(require("node:fs").readFileSync(q.states, "utf8"));
+  return q.players.map(file => {
+    try {
+      const fresh = load(file);
+      return met.flatMap(battle => {
+        const act = fresh().act, notes = {};
+        return battle.map(s => {
+          const k = act(structuredClone(s), notes);
+          if (!s.actions[k]) throw Error("No such action: " + k);
+          return k;
+        });
+      });
+    } catch (e) { return String(e.message).split("\n")[0]; }
+  });
+}
+const jobs = {trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

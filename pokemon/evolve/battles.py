@@ -74,9 +74,7 @@ class Workers:
                     line = ""
                 timer.cancel()
                 out[i] = (
-                    json.loads(line)
-                    if line
-                    else {"error": "Worker stopped or ran out of time", "fault": 0}
+                    json.loads(line) if line else {"error": "Worker stopped or ran out of time"}
                 )
                 if not line:
                     process.kill()

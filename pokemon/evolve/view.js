@@ -10,11 +10,13 @@ const SHOWN = new Set(("substitute confusion leechseed torment taunt encore disa
 const flat = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v === null || typeof v !== "object" && typeof v !== "function"));
 
 function load(path) {
-  const text = fs.readFileSync(path, "utf8"), code = text.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  // Text in quotes stays whole, so "//" inside it hides nothing. What runs is exactly what was checked.
+  const TEXT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`)|\/\/.*|\/\*[\s\S]*?\*\//g;
+  const code = fs.readFileSync(path, "utf8").replace(TEXT, (all, quoted) => quoted ?? " " + all.replace(/[^\n]/g, ""));
   const bad = BANNED.exec(code);
   if (bad) throw Error("Banned word: " + bad[0]);
   const vm = require("node:vm");
-  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch){" + text + "\n})", {filename: path});
+  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch){" + code + "\n})", {filename: path});
   return () => { const m = {exports: {}}; make(m, m.exports); return m.exports; };
 }
 function player(fresh) {

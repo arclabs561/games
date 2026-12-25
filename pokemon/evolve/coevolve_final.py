@@ -25,7 +25,7 @@ def champion(run: Path, workers, teams: dict) -> tuple[str, dict]:
     """
     state = pickle.loads((run / "state.pkl").read_bytes())
     world = state["world"]
-    values, weights, _ = coevolve.judge(np.random.default_rng(126), world.players, *world.judged())
+    values, weights, _ = coevolve.judge(np.random.default_rng(126), world)
 
     def path(i):
         return world.players[i].get("old") or str(run / f"players/{i}.js")
@@ -36,7 +36,15 @@ def champion(run: Path, workers, teams: dict) -> tuple[str, dict]:
         workers, {path(i): path(i) for i in best}, teams, "train", tuple(sorted(rivals)), RETEST,
         "p126-retest",
     )  # fmt: skip
-    again = {n: np.mean([np.mean(v) for v in r["scores"].values()]) for n, r in found.items()}
+    for name, r in found.items():
+        if r["error"]:
+            raise RuntimeError(f"{name}: {r['error']}")
+    # Against itself a player wins exactly half. Leaving that out would give the best player
+    # easier opponents than the others get.
+    again = {
+        n: np.mean([0.5 if rival == n else np.mean(v) for (_, rival), v in r["scores"].items()])
+        for n, r in found.items()
+    }
     return max(again, key=lambda n: again[n]), {n: round(float(x), 4) for n, x in again.items()}
 
 
