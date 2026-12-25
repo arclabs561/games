@@ -28,12 +28,12 @@ class Workers:
         reads = [DEPS, code, HERE, programs]
         allow = "\n".join(f'(allow file-read* (subpath "{p.resolve()}"))' for p in reads)
         profile = PROFILE.format(home=Path.home(), allow=allow)
-        self.command = ["nice", "-n", "10", "sandbox-exec", "-p", profile, node,
+        self.command = ["nice", "-n", "19", "sandbox-exec", "-p", profile, node,
                         "--disallow-code-generation-from-strings", "--max-semi-space-size=64",
                         str(HERE / "worker.js"), str(DEPS / "showdown/dist/sim"), str(code)]
         self.count = count
 
-    def ask(self, requests: list, limit: float = 120) -> list:
+    def ask(self, requests: list, limit: float = 600) -> list:
         """Reply to every request. A worker that hangs is stopped and its request fails."""
         out: list = [None] * len(requests)
         todo = list(range(len(requests)))[::-1]
