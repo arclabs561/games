@@ -19,10 +19,10 @@ How much is the rule worth? Play the same five deals twice against someone who t
 
 **Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
 
-The first three players keep going until no pair is left. No order of play leaves more cards than taking center matches first, so {{printed_policy_change.improved:.2%}} is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
+If you find every pair, {{printed_policy_change.improved:.2%}} is the most the rule can gain you, because no order of play leaves more cards than taking center matches first. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing, but [leftover cards show which tens a child misses](classroom.md#what-does-a-missed-pair-cost).
 
 Erase is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling, written for classrooms. We analyze the companion instructions, which add the four center cards and score the number of cards left. The original teacher page uses seven dice or cards and scores the sum left.
 
-Clearing every card is a different question. Even with perfect play, {{pairs.zero.percent:.2f}}% of deals under the printed rules leave cards behind. Let any number of hand cards add to 10, with at most one center card at a time, and that share drops to {{addition.zero.percent:.2f}}%. With no limit on center cards it is {{addition_any_center.zero.percent:.2f}}%. A lower rate alone cannot tell us which version makes a better classroom game.
+Clearing every card is a different question. Even with perfect play, {{pairs.zero.percent:.2f}}% of deals under the printed rules leave cards behind. Let any number of hand cards add to 10, with at most one center card at a time, and that share drops to {{addition.zero.percent:.2f}}%.
 
 Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only {{deals.stuck}} stuck deals out of {{deals.total}}, about one in {{deals.one_in}}. Every other deal can be cleared in one group.

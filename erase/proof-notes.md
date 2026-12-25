@@ -122,14 +122,3 @@ hands, without using the proof. The two agree on which hands make ten. The
 exception is confirmed by a third program that tries every way to combine
 its cards. These checks cover the cases and recipes. The arguments between
 them are for a reader to check.
-
-## Related puzzles use different rules
-
-The [24 Game counter](twenty_four.py)
-uses all four cards, permits negative intermediate values, and distinguishes
-fractional division, exact integer division and no division. Its usual
-fractional rule permits division by any nonzero value. The
-[Countdown counter](countdown.py) permits unused numbers, but every
-intermediate result must be a positive integer: no fractions, zero or
-negative intermediate values. These counts cannot be compared as though
-they measured the same game.

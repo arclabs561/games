@@ -72,54 +72,44 @@ in the hand or with the center.
 
 Missing one pair of different numbers costs more than the worst order of
 play. Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same, since
-the deck holds four of each number. Missing 5 + 5 costs less. Learning the missing pair improves 37.85% of
-five-round matches against someone who misses nothing.
+the deck holds four of each number. Learning the missing pair improves
+37.85% of five-round matches against someone who misses nothing.
 
-That suggests an order for teaching: first find the tens, then ask which
-one to take. A player who misses the same pair every time is made up. A
-child who misses a ten once may spot it on the next turn.
+So first find the tens, then ask which one to take.
 
-Run `python3 erase/printed_choices.py` for the exact counts.
+**Which tens does your child miss?** When a hand is over, look at the cards
+left before you clear them away. Any two that make ten, or one that makes ten
+with the center, is a ten nobody spotted. Write down which one. A child who
+never spots 3 + 7 leaves one showing in 44.92% of hands, and at least once in
+five rounds 94.93% of the time. The other pairs of different numbers show up
+just as often, so if one keeps coming back, practice that one. Leave 5 + 5
+out of the comparison: it shows up about half as often.
+
+A real child may miss a ten once and spot it on the next turn. We have no
+records of real games to say how common that is.
 
 ## Does that win a match?
 
-Deal two seven-card hands and one shared four-card center from four copies
-of every value 0 through 10. Reshuffle the whole deck for each of five
-rounds. Add each player's leftover counts; lower wins. The exact comparison
-in [printed_match.json](printed_match.json) is:
+One player takes hand pairs first. The other shares the same center. After
+five rounds the lower total wins.
 
 | Player using hand pairs first faces | Wins | Ties | Loses |
 |---|---:|---:|---:|
 | Another player using hand pairs first | 45.46% | 9.08% | 45.46% |
 | A player taking all center matches first | 69.44% | 7.43% | 23.14% |
 
-Both policies continue until no legal pair remains. Center-first then takes
-all available hand pairs. These are artificial opponents, not observations
-of children. A better policy can still lose to a better deal. The table
-does not establish that one classroom activity teaches more than another.
+A better way of playing can still lose to a better deal. These opponents are
+made up, and the table does not show which activity teaches more.
 The authors’ [teacher page](https://kcm.nku.edu/mathfactfluency/docs/Games/en/MathFactFluency-Game%209-Erase-teacher.pdf)
 plays down scoring, leaves out time limits and asks students to say their
 thinking aloud. “Why that 9?” is a good question to ask.
 
-The exact counter allocates physical cards between both hands, the center
-and the undealt deck. It combines the five complementary groups and the
-fives, keeping the two scores together: players do not get independent
-centers. It then combines five independent rounds. Integer weights sum to
-`C(44,7) C(37,7) C(30,4)` per round for these deterministic policies.
-
-Run `python3 erase/printed_match.py` to regenerate the result file.
-`python3 erase/printed_check.py` checks it against 50,000 simulated matches
-with seed 7321, accepting discrepancies within five binomial standard
-errors. Tests also compare the optimal rule with exhaustive move search
-on small hands and check that regenerated results match the saved file.
-
 ## Which matches does the rule change?
 
-Keep both players’ cards and the center identical in each of five rounds.
-Your opponent always takes hand pairs first. Play your own cards once with
-an old habit and once with hand pairs first. One habit takes all center
-matches first. The other picks uniformly among the legal pairs on the table
-each time, counting every physical card. The exact outcome changes are
+Play the same five deals twice against someone who always takes hand pairs
+first. Play once with an old habit, then again with hand pairs first. One
+habit takes every center match first. The other picks any legal pair at
+random. The result changes this often:
 
 | Before | After | From center first | From any legal pair |
 |---|---|---:|---:|
@@ -136,16 +126,10 @@ is a ceiling. A player who picks pairs carelessly gains 17.09%.
 
 Taking hand pairs first never raises your leftover count on any deal. It
 therefore cannot worsen the match result. The unchanged cases can still
-save cards, just too few to change who wins. Drawing new hands for
-each policy would obscure which particular matches it changes.
+save cards, just too few to change who wins.
 
-Run `python3 erase/report.py printed_policy_change printed_random_change` to
-regenerate the exact integer weights in `results.json`. For each complementary pair of
-values, count the allocations to both hands, center and undealt deck.
-Retain both of your resulting score gaps against the same opponent.
-Combine the six value classes subject to the hand and center
-sizes, then convolve five fresh rounds. Tests recover both earlier match
-marginals and enumerate every deal of a smaller physical deck separately.
+These are exact counts over every deal. The [README](README.md#files) lists
+the programs that make and check them.
 
 ## Now allow more arithmetic
 
@@ -177,12 +161,8 @@ With two disjoint pairs available, taking one leaves five cards that
 still contain a pair. Of the 1,550 possible such hands, only **1, 5,
 8, 9, 9** needs help. Any one center value works. Try a center 1.
 Can you use it with the other 1 and the 5? That leaves 9 + 9 − 8.
-[The check](../tests/test_erase.py) tries all eleven center values.
 
-The [exact counts](README.md#results) put this in perspective. Under
-printed rules 96.02% of deals cannot clear. With the extra arithmetic
-that falls to about one in 204,722. These figures concern clearing all seven.
-Who wins also depends on how the other players use their cards.
-
+Under the printed rules 96.02% of deals cannot clear. With the extra
+arithmetic that falls to about one in 204,722.
 The proofs that some deals can never clear, and what the computer checked, are in
 [the proof notes](proof-notes.md).

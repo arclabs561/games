@@ -1,8 +1,7 @@
 #import "@preview/fletcher:0.5.8" as fletcher: node, edge
 #import "@preview/lilaq:0.6.0" as lq
 #import "@preview/codly:1.3.0": codly, codly-init
-#import "/tools/shared_docs.typ": shared, fmt, million, section
-#import "@preview/cmarker:0.1.10"
+#import "/tools/shared_docs.typ": shared, fmt, million
 
 // Numbers that the README also quotes come from results.json, which erase/report.py writes.
 // The rules, the table of results, the checks and the open questions are the README's shared
@@ -277,7 +276,7 @@
 #context if target() == "html" {
   html.elem("h1")[Can You Always Make Ten?]
   html.elem("p", attrs: (class: "subtitle"))[The game of Erase]
-  html.elem("p", attrs: (class: "date"))[November 2026]
+  html.elem("p", attrs: (class: "date"))[December 2026]
 } else [
   #align(center)[
     #set par(justify: false)
@@ -285,7 +284,7 @@
     #v(2pt)
     #text(size: 11.5pt, style: "italic")[The game of Erase]
     #v(4pt)
-    #text(size: 9.5pt, fill: luma(90))[November 2026]
+    #text(size: 9.5pt, fill: luma(90))[December 2026]
   ]
 ]
 
@@ -405,7 +404,11 @@ The proof never asks what a calculation _does_ with the cards, only what kind of
 
 The numbers in @tab-readings are about perfect play on one hand. A few practical points change how it feels at the table.
 
-*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. The order matters when you hold both numbers of a ten and the center shows just one of them, in #dp(100 * R.printed_choices.matters_rate, 2)% of hands. Spotting the tens matters more. A player who never notices $3 + 7$ keeps #dp(R.printed_choices.forgotten_pair_costs, 2) extra cards a hand, against #dp(R.printed_choices.worst_order_costs, 2) for taking every center match first. A 3 can only go with a 7. If a solution uses two different copies, swap them. If both cards would use the center, pair them directly. The center stays available either way. Now allow $+$, $-$ and $times$.
+*When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. The order matters when you hold both numbers of a ten and the center shows just one of them, in #dp(100 * R.printed_choices.matters_rate, 2)% of hands. Spotting the tens matters more. A player who never notices $3 + 7$ keeps #dp(R.printed_choices.forgotten_pair_costs, 2) extra cards a hand, against #dp(R.printed_choices.worst_order_costs, 2) for taking every center match first.
+
+Why are hand pairs safe? Hold a 3 and a 7. A 3 can only go with a 7. If the best play sends each to a different partner, pair these two with each other and their partners with each other. If both would use the center, pair them directly instead. If only one of them would go, pairing them saves a card or leaves the count the same. The center stays as it was.
+
+Now allow $+$, $-$ and $times$. That safety is gone.
 
 #block(breakable: false, width: 100%)[
   This deal can be cleared, but one easy ten too many loses it. Can you clear it?
@@ -1148,7 +1151,6 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 - *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is proved in the _weak_ sense: the hard cases there use large numbers. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.
 - *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house). The `make_ten`, `twenty_four` and `variants` sections of `report.py` compute these figures.
-- *Different digits help.* Any four different digits from 1 to 9 make 10 with $+$, $-$, $times$ and $div$; the exact search finds solutions for all #R.make_ten.distinct_nonzero sets. For seven nonzero cards, @thm-big gives a different guarantee. Outside the two families, all seven cards make 10 without division, except for #box[1 6 6 7 7 7 7]. That hand needs to leave one 7 out.
 
 = Open questions <sec-open>
 
@@ -1162,7 +1164,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 #show figure: set block(breakable: phone)
 #set table.cell(breakable: false)
 #figure(
-  caption: [How each claim is known, grouped by method. @tab-results lists the main results one by one.],
+  caption: [How each claim is known, grouped by method. The README lists the main results one by one.],
   [#table(
     columns: if phone { (0.3fr, 0.7fr) } else { (auto, 1fr) },
     align: (left, left),
@@ -1258,40 +1260,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 *Independent checks of the impossibilities.* A second encoding, as straight-line programs (pick two unused values, combine them, repeat), confirms with z3 that the ten six-card survivors of @fig-seven have no part making 10. Bit-vectors (binary numbers of a fixed width) of 26 bits are exact here, because six cards of value at most 10 never exceed $11^6 < 2^25$ in absolute value. By @lem-size it is enough to bound the value with every $-$ replaced by $+$; that value plus 1 is at most the product of $c + 1$ over the cards $c$, because $(a + b) + 1$ and $a b + 1$ are both at most $(a + 1)(b + 1)$. A third engine, the classic 24-game search over states, confirms that $#ms(1,6,6,7,7,7,7)$ cannot make 10 with all its cards.
 
-*Independent counts.* `count.py` searches partitions for individual hand and center patterns. `exact_play.py` combines sets of center patterns and weighs them by the number of physical deals. Both give #fmt(R.deals.stuck).
-
-*Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. @tab-results lists each result with how it is known, as the README does, and these are the checks behind it:
-
-#[
-// Keep the print table. On phones, each result travels with its value and evidence.
-#context if not phone and target() != "html" { pagebreak(weak: true) }
-#set table(inset: (x: 4pt, y: 2.6pt), stroke: (_, y) => if y > 1 { (top: 0.3pt + luma(80%)) })
-#set table.cell(breakable: false)
-#show figure: set block(breakable: true)
-#figure(
-  kind: table,
-  caption: [The main results and how each is known. @tab-status groups claims by method.],
-  if phone {
-    set align(left)
-    set text(size: 11.5pt)
-    set par(leading: 0.5em, spacing: 0.5em)
-    let rows = section(readme, "results").split("\n").filter(line => line.starts-with("|")).slice(2)
-    for row in rows {
-      let cells = row.split("|").slice(1, -1).map(cell => cmarker.render(
-        cell.trim(), heading-labels: none, set-document-title: false,
-      ))
-      assert(cells.len() == 3, message: "each result needs a value and its evidence")
-      block(breakable: false, above: 0.8em, below: 0.8em)[
-        *#cells.at(0)*
-
-        #cells.at(1)
-
-        #cells.at(2)
-      ]
-    }
-  } else { text(size: 9.5pt, shared(readme, "results", columns: (1fr, 1.2fr, 1.2fr))) },
-) <tab-results>
-]
+*Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. These are the checks:
 
 #shared(readme, "checks")
 
@@ -1452,30 +1421,6 @@ A three-card recipe leaves four cards from three values, so two are equal. A fou
     table.hline(stroke: 0.6pt),
   ) <phone-breaks>],
 ) <tab-listed>
-
-= Sample certificates <app-certs>
-
-A few cases of @thm-big and its consequences, each a single expression using every card listed. Most follow the pattern of @sec-big: a ten-maker, plus a homemade 0 or 1 to absorb the rest.
-
-#figure(
-  caption: [Single expressions that clear a whole hand.],
-  [#table(
-    columns: if phone { (1fr,) } else { (auto, 1fr) },
-    align: (left, left),
-    table.hline(stroke: 0.6pt),
-    table.header(..if phone { ([Cards and expression],) } else { ([Cards], [Expression]) }),
-    table.hline(stroke: 0.4pt),
-    [4 4 5 5 6 8 9 (the sheet's hand)], [$(4 + 6) + (5 - 5) times 4 times 8 times 9$],
-    [1 2 3 4 5 6 7], [$(4 + 6) + (1 + 2 - 3) times 5 times 7$],
-    [1 1 1 1 2 2 2], [$2 times (2 + 2 + 1) times 1 times 1 times 1$],
-    [7 7 7 8 8 8 9], [$(9 + 8 - 7) + (7 - 7) times 8 times 8$],
-    [9 9 9 9 10 10 10], [$10 times (10 - 9) + (9 - 9) times 9 times 10$],
-    [3 3 3 3 6 6 6 with center 1], [$(3 times 3 + 1) + (6 - 6) times 3 times 3 times 6$],
-    [0 2 3 5 7 8 9], [$(3 + 7) + (2 times 5 times 8 times 9) times 0$],
-    [1 6 6 7 7 7 7 with center 2], [$(1 + 2 + 7) + (6 - 6) times 7 times 7 times 7$],
-    table.hline(stroke: 0.6pt),
-  ) <phone-breaks>],
-)
 
 = The stuck hands, listed <app-lists>
 
