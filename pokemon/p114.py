@@ -122,7 +122,7 @@ def run(deps, archive, out):
             sampler = OpenRefinement(root, validator, Box(root).names)
             sampler.presets = prepare(sampler, root)
             restrict_routes(sampler.pool)
-            pools = []
+            pools: list[dict] = []
             for group in range(12):
                 guard.check()
                 base = draw(sampler, random.Random(f"P114-founder-{group}"), set())["team"]
@@ -131,7 +131,13 @@ def run(deps, archive, out):
                     p114_model.matrix([v["team"] for v in pool], vocabulary) @ weights + center
                 )
                 pools.append(
-                    dict(group=group, base=base, options=pool, utilities=utilities.tolist())
+                    dict(
+                        group=group,
+                        base=base,
+                        options=pool,
+                        utilities=utilities.tolist(),
+                        direct_ranking=np.argsort(-utilities).tolist(),
+                    )
                 )
             atomic(out / "options.json", pools)
             rows = []
@@ -144,7 +150,7 @@ def run(deps, archive, out):
                         for suffix in ("-practice", "-heldout-0", "-heldout-1")
                     ]
                     atomic(out / f"schedules-{group}-{seed}.json", panels)
-                    row = dict(group=group, seed=seed, arms={})
+                    row: dict = dict(group=group, seed=seed, arms={})
                     for arm in ARMS:
                         picks, probabilities = p114_model.propose(
                             pool["utilities"], 11400 + 100 * group + seed, arm
