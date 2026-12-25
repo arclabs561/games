@@ -82,6 +82,11 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
 - Every claim says how it is known: proved by hand, checked by computer case by case (with
   certificates), or computed or simulated. Label simulated numbers with their sample size and
   interval.
+- Let the label show how much a result matters. A theorem is a main answer of the paper, or a
+  published theorem known by that name; most papers here have one to three. A proposition is a
+  fact worth stating on its own, a lemma is a step toward another result, and a corollary
+  follows quickly from one just proved. A two-line proof rarely earns "Theorem". Give a result
+  the same label in the README, the notes and the paper.
 - Keep a dependency map of the results, and keep it accurate when proofs change.
 - When a proof rests on a computer check, say so in the proof title ("Proof, using Theorem 15")
   and name the finite premise at the step that uses it.
