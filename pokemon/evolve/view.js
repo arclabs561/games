@@ -15,6 +15,8 @@ function load(path) {
   const code = fs.readFileSync(path, "utf8").replace(TEXT, (all, quoted) => quoted ?? " " + all.replace(/[^\n]/g, ""));
   const bad = BANNED.exec(code);
   if (bad) throw Error("Banned word: " + bad[0]);
+  // Every program in a battle shares this object, so none may change it.
+  Object.freeze(Math);
   const vm = require("node:vm");
   const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch){" + code + "\n})", {filename: path});
   return () => { const m = {exports: {}}; make(m, m.exports); return m.exports; };

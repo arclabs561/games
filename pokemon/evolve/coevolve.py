@@ -14,6 +14,7 @@ import pickle
 import re
 import subprocess
 import sys
+from collections import Counter
 from functools import cache
 from pathlib import Path
 
@@ -44,6 +45,12 @@ def size(source: str) -> int:
 
 
 @cache
+def pieces(source: str) -> Counter:
+    """The words and signs of a program with their counts, to see which parent a child is closer to."""
+    return Counter(re.findall(r"\d*\.?\d+|\w+|[^\w\s]", source))
+
+
+@cache
 def species(source: str) -> str:
     """Two programs that differ only in their genes can mate gene by gene."""
     places, out, last = tune.genes(source), [], 0
@@ -54,12 +61,16 @@ def species(source: str) -> str:
 
 
 def child(rng, mother: str, father: str) -> str:
-    """Each gene from one parent or the other, then about a third of them moved a little."""
+    """Each gene from one parent or the other, then about a third of them moved.
+
+    P127's trial moved them by 20%, and its children were as strong as their parents to within
+    what 280 contests can show. Larger steps give selection something to see.
+    """
     a, b = tune.genes(mother), tune.genes(father)
     own = np.array([float(mother[i:j]) for i, j in a])
     other = np.array([float(father[i:j]) for i, j in b])
     value = np.where(rng.random(len(own)) < 0.5, own, other)
-    value = value * np.exp(rng.normal(0, 0.2, len(own)) * (rng.random(len(own)) < 1 / 3))
+    value = value * np.exp(rng.normal(0, 0.5, len(own)) * (rng.random(len(own)) < 1 / 3))
     return tune.build(mother, a, np.log(np.maximum(value, 1e-6) / np.maximum(own, 1e-6)))
 
 
@@ -75,7 +86,9 @@ def trees(asks: list[dict]) -> list[dict]:
 
 
 # How far, in log odds, a player's strength is expected to be from where it started.
-APART = dict(anchor=1.0, start=0.5, model=0.4, tree=0.25, genes=0.15)
+# "genes" moved numbers only, "mix" took rules from two parents, "tree" had a rule changed.
+BRED = dict(genes=0.15, mix=0.25, tree=0.4)
+APART = dict(anchor=1.0, start=0.5, model=0.4) | BRED
 
 
 def prior(players: list[dict]) -> np.ndarray:
@@ -239,11 +252,15 @@ class World:
         if reply.get("fault") is not None:
             return [couple[reply["fault"]]]
         assert self.workers
-        alone = [request | dict(player=self.path(i), against="plan") for i in couple]
+        alone = [
+            request | dict(player=i, against="plan") for i in ("plan", *map(self.path, couple))
+        ]
+        control, *replies = self.workers.ask(alone, WAIT)
+        # When even the trusted player cannot finish in time, the computer is at fault.
+        if "error" in control:
+            return []
         return [
-            i
-            for i, r in zip(couple, self.workers.ask(alone, WAIT), strict=True)
-            if "error" in r and r.get("fault") != 1
+            i for i, r in zip(couple, replies, strict=True) if "error" in r and r.get("fault") != 1
         ]
 
     def trim(self, generation: int) -> None:
@@ -269,10 +286,11 @@ def player_contests(
     world: World, rng, teams: dict, alive: list, weights, generation: int, count: int
 ) -> None:
     """All living players meet the same opponents with the same teams and luck."""
-    # Mostly the strongest mix, but everyone in the league now and then. Only the league has a share in the mix. In the first generation everybody does.
+    # Half from the strongest mix and half from its members alike. The mix alone can be nearly one
+    # program, as in P127's trial, and then players only learn to beat that one.
     slots, inside = [], [i for i in np.flatnonzero(weights) if not world.players[i].get("broken")]
     chosen = np.zeros(len(weights))
-    chosen[inside] = 0.8 * weights[inside] + 0.2 / len(inside)
+    chosen[inside] = 0.5 * weights[inside] + 0.5 / len(inside)
     chosen /= chosen.sum()
     for game, t in teams.items():
         for k in range(count // len(teams)):
@@ -348,17 +366,24 @@ def evolve_teams(world: World, rng, t: Teams, weights, generation: int) -> None:
 
 
 def line(world: World, i: int) -> int:
-    """The written program that a player descends from, through its mothers."""
-    while world.players[i]["how"] in ("genes", "tree"):
+    """The written program that a player descends from, through the parent it is closest to."""
+    while world.players[i]["how"] in BRED:
         i = world.players[i]["parents"][0]
     return i
+
+
+def apart(one: str, other: str) -> int:
+    """How many words and signs differ between two programs, wherever they stand."""
+    a, b = pieces(one), pieces(other)
+    return ((a - b) + (b - a)).total()
 
 
 def litter(world: World, rng, kept: list, order: list, count: int) -> list[dict]:
     """Children that each take after two parents, then differ from both in one way.
 
-    Mixing goes rule by rule and number by number. Then half move some numbers a little, and
-    half get one change to a rule: swapped branches, a dropped condition, a rule from elsewhere.
+    Mixing goes rule by rule and number by number. Then three in four get one change to a rule:
+    swapped branches, a dropped condition, a rule from elsewhere. The others move some numbers.
+    `did` lists both steps, and the parent that a child is closest to comes first.
     """
     pairs = []
     for _ in range(count):
@@ -377,8 +402,9 @@ def litter(world: World, rng, kept: list, order: list, count: int) -> list[dict]
     for x, (m, f) in zip(mixed, pairs, strict=True):
         source = x.get("child", text[m])
         # Some pairs do not fit together. Their child is then the mother's alone.
-        out.append(dict(source=source, parents=[m] if source == text[m] else [m, f], did=[]))
-    change = [k for k in range(count) if rng.random() < 0.5]
+        both = [] if source == text[m] else sorted((m, f), key=lambda p: apart(source, text[p]))
+        out.append(dict(source=source, parents=both or [m], did=x.get("did", []) if both else []))
+    change = [k for k in range(count) if rng.random() < 0.75]
     asks = [
         dict(how="change", mother=out[k]["source"], father=text[pairs[k][1]], seed=seeds[k][1])
         for k in change
@@ -386,9 +412,12 @@ def litter(world: World, rng, kept: list, order: list, count: int) -> list[dict]
     changed = dict(zip(change, trees(asks), strict=True))
     for k, x in enumerate(out):
         if "child" in changed.get(k, {}):
-            x |= dict(source=changed[k]["child"], did=changed[k]["did"], how="tree")
+            x |= dict(source=changed[k]["child"], did=x["did"] + changed[k]["did"], how="tree")
         else:
-            x |= dict(source=child(rng, x["source"], x["source"]), how="genes")
+            crossed = species(x["source"]) != species(text[x["parents"][0]])
+            x |= dict(
+                source=child(rng, x["source"], x["source"]), how="mix" if crossed else "genes"
+            )
     return out
 
 
@@ -458,7 +487,9 @@ def breed_players(world: World, rng, value: np.ndarray, generation: int, teams: 
         # Trying three times as many costs seconds, because no battles are needed to drop
         # children that crash or change nothing.
         states = meet(world, rng, teams, kept[0])
-        for x in novel(world, states, kept, litter(world, rng, kept, order, 3 * need))[:need]:
+        children = litter(world, rng, kept, order, 3 * need)
+        parents = sorted({*kept, *(p for x in children for p in x["parents"])})
+        for x in novel(world, states, parents, children)[:need]:
             out.append(world.add(x.pop("source"), born=generation, **x))
     return out
 
@@ -495,7 +526,7 @@ def file_away(out: Path, taken: list[tuple[int, str]]) -> None:
 
 def begin(out: Path, start: Path, label: int) -> dict:
     for name in ("players", "inbox", "adopted"):
-        (out / name).mkdir(parents=True)
+        (out / name).mkdir(parents=True, exist_ok=True)
     world, rng = World(out), np.random.default_rng(label)
     first = json.loads(start.read_text())
     for name in ANCHORS:
@@ -522,8 +553,8 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
     # A copied folder continues as its own run.
     world.out = out
     world.workers = battles.Workers(out, count)
+    world.trim(s["generation"])
     if saved.exists():
-        world.trim(s["generation"])
         file_away(out, s.get("taken", []))
     for generation in range(s["generation"], until):
         taken = adopt(world, generation)

@@ -87,3 +87,81 @@ def test_mixing_takes_each_difference_from_one_parent():
 
 def test_mixing_a_program_with_itself_changes_nothing():
     assert breed(dict(how="mix", mother=RACE, father=RACE, seed=1))[0] == dict(child=RACE, did=[])
+
+
+def test_a_sum_from_the_other_parent_keeps_its_meaning():
+    def source(x):
+        return f"function act(s) {{ return {x}; }}\nmodule.exports = {{ act }};\n"
+
+    whole = "s.turn - (s.unseen + s.active)", "s.turn - s.unseen * s.active"
+    rows = breed(
+        *[
+            dict(how="mix", mother=source(whole[1]), father=source(whole[0]), seed=s)
+            for s in range(20)
+        ]
+    )
+    # A child is laid out anew, so only the sum is compared.
+    assert {r["child"].split("return ")[1].split(";")[0] for r in rows} == set(whole)
+
+
+def test_fields_that_replace_each_other_hold_the_same_kind_of_value_on_the_same_thing(tmp_path):
+    """The table in tree.js against what the rulebook really gives, on positions from three generations."""
+    workers = battles.Workers(tmp_path, 1)
+    team = battles.splits("emerald")["train"]
+    positions = []
+    for rules in ("gen2", "gen3", "gen4"):
+        pool = team[:2] if rules == "gen3" else battles.splits("gold")["train"][:2]
+        games = [dict(team=pool[0], rival=pool[1], seed=[1, 2, 3, k]) for k in range(6)]
+        asked = dict(job="states", rules=rules, turns=300, player=str(battles.HERE / "general/race.js"), against="plan", games=games)  # fmt: skip
+        positions += [x for g in workers.ask([asked])[0]["ok"] for x in g]
+    seen: dict = {}
+    for s in positions:
+        things = [("position", s)] + [("Pokemon", m) for m in s["mine"] + s["foes"]]
+        things += [("action", a) for a in s["actions"] if a["kind"] == "move"]
+        for thing, x in things:
+            for field, v in x.items():
+                kind = "num" if type(v) in (int, float) else type(v).__name__
+                seen.setdefault(field, set()).add((thing, kind))
+        for m in s["mine"]:
+            for field in m["stats"]:
+                seen.setdefault(field, set()).add(("stats", "num"))
+    code = f"process.argv[2]={json.dumps(str(MODULES))};console.log(JSON.stringify(require({json.dumps(str(battles.HERE / 'tree.js'))}).GROUPS))"
+    groups = json.loads(subprocess.run(["node", "-e", code, "x"], capture_output=True, text=True, check=True).stdout)  # fmt: skip
+    want = dict(num="num", bool="bool", word="str")
+    checked = 0
+    for name, lists in groups.items():
+        for group in lists:
+            # Stat stages appear only once they change, so the next test covers them.
+            shared = [seen[f] for f in group if f in seen and "evasion" not in group]
+            if len(shared) > 1:
+                assert set.intersection(*shared), group
+            for f in group:
+                if name in want and f in seen:
+                    checked += 1
+                    assert any(k == want[name] for _, k in seen[f]), f
+    assert checked > 50
+
+
+def test_a_stat_is_swapped_for_a_stat_and_an_action_field_for_an_action_field():
+    source = "function act(s) { return s.mine[0].stats.accuracy + s.actions[0].accuracy; }\nmodule.exports = { act };\n"
+    rows = breed(*[dict(how="change", mother=source, father=source, seed=s) for s in range(300)])
+    new = {(d["old"], r["child"].count("stats.accuracy"), d["new"]) for r in rows for d in r["did"] if d["edit"] == "field" and d["old"] == "accuracy"}  # fmt: skip
+    stats = {n for _, kept, n in new if not kept}
+    actions = {n for _, kept, n in new if kept}
+    assert stats and stats <= {
+        "attack",
+        "defense",
+        "specialAttack",
+        "specialDefense",
+        "speed",
+        "evasion",
+    }
+    assert actions and actions <= {
+        "damage",
+        "knockout",
+        "inflictChance",
+        "statChance",
+        "flinch",
+        "heal",
+        "cost",
+    }

@@ -8,18 +8,21 @@ const path = require("node:path"), at = m => require(path.join(process.argv[2], 
 const acorn = at("acorn"), scope = at("eslint-scope");
 const words = s => s.split(" ");
 const STATUS = words("none burn paralysis sleep freeze poison badPoison confusion"), STATS = words("attack defense specialAttack specialDefense speed accuracy evasion");
-// Fields that can stand in for each other: the same kind of value on the same kind of thing.
+// Fields that can stand in for each other: the same kind of value on the same thing (the position, a Pokémon or an action).
+// A field alone in its group is never swapped. A test checks this table against real positions.
 const GROUPS = {
-  num: [words("damage knockout accuracy inflictChance statChance flinch heal healsLater cost wear blocks"), STATS, words("myHazards foeHazards"), words("poisonTurns sleepTurns"),
-    words("hp uses turn unseen priority hazard")],
-  bool: [words("works sleepsUser spendsUser decoy forcesOut clearsStats trapsFoe clearsHazard curesTeam stopsRepeats forcesRepeat stopsStatusMoves returns takesFoeAlong onlyAsleep sharesHP waits rests failsIfHit repeats physical known wearHeals"),
+  num: [STATS, words("damage knockout accuracy inflictChance statChance flinch heal cost"), words("myHazards foeHazards"), words("poisonTurns sleepTurns"),
+    words("turn unseen"), ["hp"], ["uses"], ["priority"], ["wear"], ["weather"]],
+  bool: [words("works sleepsUser spendsUser healsLater blocks hazard forcesOut clearsStats trapsFoe clearsHazard curesTeam stopsRepeats forcesRepeat stopsStatusMoves takesFoeAlong onlyAsleep sharesHP waits rests failsIfHit repeats physical wearHeals passesStats curesSelf sleepsLater endsBoth guardsTeam"), ["decoy"], ["known"],
     words("fainted selfSleep seeded confused mustRest noRepeats repeating yawning canBoost canHeal actsAsleep"), ["forced"]],
-  stages: [words("myStats foeStats")], grid: [words("give take")], place: [words("active foeActive to")],
-  word: [words("status inflicts kind")], team: [words("mine foes")], many: [words("actions foeMoves")],
+  stages: [words("myStats foeStats")], grid: [words("give take")], place: [words("active foeActive"), ["to"]],
+  word: [["status"], ["inflicts"], ["kind"], ["returns"], ["screen"]], team: [words("mine foes")], many: [words("actions foeMoves")],
 };
 const FIELD = {};
 for (const [type, groups] of Object.entries(GROUPS)) for (const group of groups) for (const name of group) FIELD[name] = {type, group};
 FIELD.stats = {type: "stages", group: ["stats"]};
+// `attack` and `accuracy` name both a stat and something else, so what holds the field decides.
+const groupOf = n => (["stats", "myStats", "foeStats"].includes(n.object.property?.name) ? STATS : FIELD[n.property.name]?.group || []).filter(x => x !== n.property.name);
 FIELD.faster = {type: "grid", group: ["faster"]};
 const COMPARE = words("< <= > >="), SAME = words("=== !== == !="), SUMS = words("+ - * / % **");
 
@@ -153,7 +156,7 @@ function sites(text, tree, kind, gift, pick) {
       put("min or max", [n.callee.property.start, n.callee.property.end, n.callee.property.name === "min" ? "max" : "min"]);
     if (n.type === "Literal" && STATUS.includes(n.value)) put("word", [...whole, JSON.stringify(other(STATUS.filter(x => x !== n.value)))]);
     if (n.type === "MemberExpression" && !n.computed) {
-      const group = FIELD[n.property.name]?.group.filter(x => x !== n.property.name) || [];
+      const group = groupOf(n);
       if (group.length) put("field", [n.property.start, n.property.end, other(group)]);
     }
     if (n.type === "IfStatement") {
@@ -257,8 +260,9 @@ function mix({mother, father, seed}) {
     for (const [u, v] of parts) if (!seen.has(u.start)) { seen.add(u.start); edits.push([u.start - x.start, u.end - x.start, group(join(u, v), u, v)]); }
     return edit(a(x), edits);
   }
-  // A part taken from the other parent may need brackets that it did not have there.
-  const group = (s, u, v) => /Expression/.test(u.type + v.type) && s !== a(u) && !/^(ArrowFunction|Function|Member|Call|Array|Object)Expression$/.test(v.type) && u.type !== v.type ? `(${s})` : s;
+  // A part taken from the other parent may need brackets that it did not have there. Two sums of the same type can still
+  // bind differently, as in a - (b + c), so the sign counts as well.
+  const group = (s, u, v) => /Expression/.test(u.type + v.type) && s !== a(u) && !/^(ArrowFunction|Function|Member|Call|Array|Object)Expression$/.test(v.type) && (u.type !== v.type || u.operator !== v.operator) ? `(${s})` : s;
   for (let tries = 0; tries < 20; tries++) {
     did.length = 0;
     const child = clean(join(A, B));
@@ -266,7 +270,7 @@ function mix({mother, father, seed}) {
   }
   return {child: mother, did: []};
 }
-module.exports = {broken, clean, change, mix};
+module.exports = {broken, clean, change, mix, GROUPS};
 if (require.main === module) require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;

@@ -111,8 +111,13 @@ def test_a_good_player_can_return_and_a_broken_one_cannot(tmp_path):
     assert len(alive) == coevolve.ALIVE
     # Every child is new, says how it was made, and acts unlike its parents somewhere.
     kids = [world.players[a] for a in alive[5:]]
-    assert {k["how"] for k in kids} == {"genes", "tree"}
-    assert all(len(k["did"]) == (k["how"] == "tree") for k in kids)
+    assert {"genes", "tree"} <= {k["how"] for k in kids} <= {"genes", "mix", "tree"}
+    # What came from the other parent is listed first, then the one change to a rule.
+    for k in kids:
+        own = [d for d in k["did"] if d["edit"] != "mix"]
+        assert len(own) == (k["how"] == "tree")
+        assert not own or k["did"][-1] == own[0]
+        assert (len(k["parents"]) == 2) == (len(k["did"]) > len(own))
     assert all(set(k["parents"]) <= {1, 2, 3, 4, 5, 6, 7} for k in kids)
     assert len({world.source(a) for a in alive}) == len(alive)
 
@@ -195,6 +200,30 @@ def test_only_the_program_that_broke_a_rule_is_marked(tmp_path):
     )
     assert world.battle([(0, 1, "r", *team)]) == [None]
     assert not any("broken" in p for p in world.players)
+
+    # So busy that the trusted player cannot finish either.
+    world.workers = Fake(lambda q: dict(error="stopped"))
+    assert world.battle([(0, 1, "r", *team)]) == [None]
+    assert not any("broken" in p for p in world.players)
+
+
+@needs
+def test_a_child_belongs_to_the_parent_it_is_closest_to(tmp_path, monkeypatch):
+    (tmp_path / "players").mkdir()
+    world = coevolve.World(tmp_path)
+    other = "function act(s) { return s.forced ? 1 : 0; }\nmodule.exports = { act };\n"
+    for source in (RACE, other):
+        world.add(source, how="start", parents=[], born=0)
+    # Crossing gives the father's program with one number changed. Then nothing else changes.
+    near = other.replace("? 1", "? 2")
+    monkeypatch.setattr(
+        coevolve,
+        "trees",
+        lambda asks: [dict(child=near, did=[dict(edit="mix")]) if q["how"] == "mix" else {} for q in asks],
+    )  # fmt: skip
+    kids = coevolve.litter(world, np.random.default_rng(0), [0, 1], [0, 1], 20)
+    assert {tuple(k["parents"]) for k in kids if len(set(k["parents"])) == 2} == {(1, 0)}
+    assert all(k["did"] == [dict(edit="mix")] for k in kids)
 
 
 def test_a_contest_swaps_the_teams_and_everyone_meets_the_same_opponents(tmp_path):
@@ -287,7 +316,11 @@ def test_a_short_run_stops_weak_players_early_and_can_continue(tmp_path, monkeyp
     start = tmp_path / "start.json"
     start.write_text(json.dumps({"race": str(battles.HERE / "general/race.js")}))
     out = tmp_path / "run"
+    # A first attempt stopped before anything was saved.
+    coevolve.begin(out, start, 126)
     coevolve.run(out, start, 1, 2)
+    ids = [json.loads(x)["id"] for x in (out / "players.jsonl").read_text().splitlines()]
+    assert ids == list(range(len(ids)))
     coevolve.run(out, start, 2, 2)
     log = [json.loads(x) for x in (out / "log.jsonl").read_text().splitlines()]
     assert [r["generation"] for r in log] == [0, 1]
