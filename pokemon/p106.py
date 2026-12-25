@@ -14,7 +14,7 @@ from queue import Queue
 from pokemon.emerald_probe import WORKER, schedule
 from pokemon.emerald_streak import Streak
 from pokemon.frontier_setup import verified_inputs
-from pokemon.overnight import HERE, ask, atomic, dump, revision, seed
+from pokemon.overnight import HERE, ask, atomic, dump, revision
 from pokemon.p41 import Guard
 from pokemon.p55 import digest
 from pokemon.p101 import SCRIPTS
@@ -92,6 +92,7 @@ def run(deps, out, workers):
     out.mkdir(exist_ok=True)
     manifest = out / "manifest.json"
     config = dict(engine=engine, files={f: digest(HERE / f) for f in FILES})
+    meta: dict
     if manifest.exists():
         meta = json.loads(manifest.read_bytes())
         verify(meta["config"] == config, "Inputs changed")
