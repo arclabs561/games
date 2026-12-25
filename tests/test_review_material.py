@@ -1,4 +1,5 @@
 import json
+import shutil
 
 import pytest
 
@@ -7,6 +8,8 @@ from tools import review_material, review_model, review_samples
 
 
 def test_reader_context_and_checker_reference_are_separate(tmp_path, monkeypatch):
+    if not all(shutil.which(tool) for tool in ("pdfinfo", "pdftoppm")):
+        pytest.skip("Poppler is required for real page images")
     provider = Provider()
     monkeypatch.setattr(review_model, "Agent", provider.agent)
     context = tmp_path / "readers.md"
