@@ -61,7 +61,7 @@ def test_committed_census_is_consistent():
     for r in rows:
         assert r["deck_types"] == len(traps.deck_types(r["cards"]))
         assert all(t["trapped_positions"] > 0 for t in r["with_traps"])
-        # Up to eight cards every trap is a slap-free loop (Theorem 2's kind).
+        # Up to eight cards every trap is a slap-free loop (Proposition 2's kind).
         assert r["all_traps_slap_free"] == (r["cards"] < 9)
         with_slap = [t["deck"] for t in r["with_traps"] if t["closed_classes_with_slap"]]
         assert with_slap == (["2 2 3 4 5 6 7 J J"] if r["cards"] == 9 else [])

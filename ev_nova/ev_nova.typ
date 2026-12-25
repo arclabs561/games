@@ -61,7 +61,7 @@ The coefficients are nonnegative and sum to one. Thus the original rate is at mo
 
 The practical alternative is a certificate. Assign each stop an accounting allowance $A(a)$, which may be negative. The allowance is not money in the pilot's account.
 
-*Theorem 2. A certificate proves global optimality.* Suppose that a proposed rate $r$ and allowances satisfy, for every allowed edge,
+*Proposition 2. A certificate proves global optimality.* Suppose that a proposed rate $r$ and allowances satisfy, for every allowed edge,
 $ g(a,b) <= r c(a,b) + A(b) - A(a). $
 Suppose also that an exhibited circuit has rate $r$. Then no circuit has greater rate.
 

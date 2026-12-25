@@ -253,7 +253,7 @@ while the exact mean is #spaced(H.exact_10). The two differ by #sci(H.gap_10, 2)
 For a real number $s$, write $phi(s) = E[e^(i s M)]$ for the characteristic function of $M$. Fourier series turn the unevenness of ${M}$ into values of $phi$.
 
 #block(width: 100%, inset: (y: 2pt))[
-  *Theorem.* Let $T$ be the largest of $n >= 1$ independent waits, each geometric on $1, 2, dots$ with success chance $0 < p < 1$, and let $lambda = -ln(1 - p)$. Then
+  *Proposition.* Let $T$ be the largest of $n >= 1$ independent waits, each geometric on $1, 2, dots$ with success chance $0 < p < 1$, and let $lambda = -ln(1 - p)$. Then
   $ E[T] = H_n / lambda + 1 / 2 + sum_(k != 0) phi(2 pi k) / (2 pi i k), quad phi(s) = product_(j = 1)^n (j lambda) / (j lambda - i s). $
 ]
 

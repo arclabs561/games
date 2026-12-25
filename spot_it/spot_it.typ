@@ -131,7 +131,7 @@ The general $n^2$ threshold is associated with Vanstone's extendability theorem 
 
 Keep the identities of the rows and the names of the 57 symbols fixed. A substitution removes one picture from a row and inserts another, leaving eight distinct pictures. These conditions exclude duplicated symbols, merged symbol names, and row insertions from the error model.
 
-*Repair theorem.* If one row is lost from a valid 55-card box and at most three substitutions affect the remaining rows, there is at most one valid correction of those 54 rows within that budget. Their full plane is also determined.
+*Repair corollary.* If one row is lost from a valid 55-card box and at most three substitutions affect the remaining rows, there is at most one valid correction of those 54 rows within that budget. Their full plane is also determined.
 
 *Proof.* Compare two candidate corrections. Each changes at most three entries, so at most six rows can differ between them. At least $54-6=48$ rows agree. The completion theorem forces both corrections into the same plane.
 
