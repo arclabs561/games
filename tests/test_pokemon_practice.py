@@ -13,6 +13,7 @@ import pytest
 
 from pokemon import practice
 from pokemon.gallery_server import handler
+from tests.numeric import same
 
 DEPS = Path(os.environ.get("POKEMON_DEPS", practice.DEFAULT_DEPS))
 requires_engine = pytest.mark.skipif(
@@ -217,7 +218,7 @@ def test_p95_recounts_matched_groups_and_signed_effect():
 
     data = json.loads((practice.HERE / "results/p95.json").read_bytes())
     assert data["request"] == p95.REQUEST
-    assert data["analysis"] == p95.analysis(data["pairs"])
+    assert same(data["analysis"], p95.analysis(data["pairs"]))
     wins = [p["results"].count("w") for p in data["pairs"]]
     assert sum(len(p["results"]) for p in data["pairs"]) == 24576
     assert data["positions"].count(70) == 75

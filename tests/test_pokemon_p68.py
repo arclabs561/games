@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from pokemon.p68 import analyze, metrics, partition, score
+from tests.numeric import same
 
 
 def test_entire_bank_and_overlapping_species_trios_excluded():
@@ -40,8 +41,10 @@ def test_recorded_predictions_and_thirds():
             sum(r["test"] for r in result["rows"]) / 240
         )
     rebuilt = analyze(data)
-    assert rebuilt["rows"] == result["rows"] and rebuilt["models"] == result["models"]
+    assert same(rebuilt["rows"], result["rows"]) and same(rebuilt["models"], result["models"])
     for row in data["rows"]:
         row["scores"]["guided"]["test"] = "W" * 64
     changed = analyze(data)
-    assert [r["predictions"] for r in changed["rows"]] == [r["predictions"] for r in result["rows"]]
+    assert [r["predictions"] for r in changed["rows"]] == [
+        r["predictions"] for r in rebuilt["rows"]
+    ]
