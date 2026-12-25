@@ -157,6 +157,8 @@ function damage(b, from, to, move, own, raw) {
   // Hidden Power's listed type and power are placeholders; its owner carries the real ones.
   const hidden = move.id === "hiddenpower";
   const type = hidden && own ? from.hpType || move.type : move.type;
+  // The forced turn of rest after Hyper Beam is offered as a move that is not in the game's data.
+  if (move.exists === false) return 0;
   if (move.category === "Status" || (!struggle && !b.dex.getImmunity(type, to.species))) return 0;
   const shield = abilityOf(to, !own);
   if (!struggle && ((shield === "levitate" && type === "Ground") || (shield === "voltabsorb" && type === "Electric") ||

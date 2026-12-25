@@ -37,11 +37,20 @@ def report(file: Path, parent: Path) -> dict:
                 base | dict(job="trace", parent=str(parent)),
                 base | dict(job="shuffled"),
             ]
-    replies = workers.ask(asked, 120)
+    # Rare states break programs that pass a short trial, so play many more battles for errors alone.
+    more = [
+        dict(job="match", rules=t["rules"], turns=300, player=str(file), against=against,
+             games=battles.matchups(t["train"], 25, f"check-more-{k}-{game}-{against}"))
+        for game in battles.GAMES
+        for t in [battles.splits(game)]
+        for against in ("plan", "estimate")
+        for k in range(4)
+    ]  # fmt: skip
+    replies = workers.ask(asked + more, 120)
     errors = {r["error"] for r in replies if "error" in r}
     if errors:
         return dict(faults=[*faults, *sorted(errors)], facts=facts)
-    own, old, traces, orders = (replies[k::4] for k in range(4))
+    own, old, traces, orders = (replies[: len(asked)][k::4] for k in range(4))
     differs = [x is not None for r in traces for x in r["ok"]]
     facts["times the parent's thinking time"] = round(
         sum(r["cpu"] for r in own) / sum(r["cpu"] for r in old), 1

@@ -54,3 +54,24 @@ def test_an_answer_that_is_not_an_action_ends_the_trial(tmp_path):
         "train", ("estimate",), 1, "rulebook-test",
     )["bad"]  # fmt: skip
     assert "not one of the actions" in found["error"]
+
+
+def test_the_forced_rest_after_hyper_beam_has_sound_numbers():
+    code = """
+const {Battle} = require(SIM), {look} = require(RULES);
+const mon = moves => [{species: "Slaking", ability: "Truant", moves, level: 100, evs: {hp: 0}, nature: "Hardy"}, {species: "Blissey", ability: "Natural Cure", moves: ["softboiled"], level: 100, nature: "Hardy"}];
+for (let seed = 1; seed < 20; seed++) {
+  const b = new Battle({formatid: "gen3customgame", seed: [seed, 2, 3, 4], p1: {name: "a", team: mon(["hyperbeam"])}, p2: {name: "b", team: mon(["bulkup"])}});
+  if (b.p1.activeRequest.teamPreview) b.makeChoices("team 12", "team 12");
+  b.makeChoices("move 1", "move 1");
+  const {state, command} = look(b.p1);
+  if (command[0][1] !== "recharge") continue;
+  const a = state.actions[0];
+  console.log(JSON.stringify([a.damage, a.knockout, a.works]));
+  process.exit();
+}
+"""
+    code = code.replace("SIM", json.dumps(str(battles.DEPS / "showdown/dist/sim")))
+    code = code.replace("RULES", json.dumps(str(battles.HERE / "rulebook.js")))
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
+    assert json.loads(done.stdout) == [0, 0, False]
