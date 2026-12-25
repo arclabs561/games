@@ -17,12 +17,12 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
    switching can take time. Boggle counts paths, but a word scores only once. If the consequence
    is mathematical, identify the failed conjecture, obstruction or connection. Do not invent
    playing advice to justify a worthwhile theorem.
-3. **Give the reader a way in.** In Erase, a zero can absorb unused cards. Let the reader try the move
-   before asking them to follow the proof that uses it.
+3. **Let the reader try the move first.** In Erase, a zero can absorb unused cards. Ask the reader
+   to use one before they follow the proof that depends on it.
 4. **Concrete before abstract.** Work one legal example through to its consequence. A constructed
    example is useful when labeled and checked. Then vary the assumption that makes it work.
    CUP and CAKE each fit the Boggle dice, yet CUPCAKE exhausts their shared supply.
-5. **Give the reader a way into a long proof.** Point out what stays fixed or which smaller
+5. **Prepare the reader for a long proof.** Point out what stays fixed or which smaller
    case will settle the next step. A short proof may need only the step itself.
 6. **Choose the shortest clear argument.** Try a direct proof when nested contradictions obscure
    the reason. Keep a contradiction when it exposes the obstruction.
@@ -32,7 +32,8 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
    For an optimality claim, compare the theorem’s exact limit with the player’s allowance.
    Try mixing two neighboring choices. In Peggle, playing to a lead of 15 is fastest at
    its own error rate. A 5% allowance leaves room to play some matches to 14.
-9. **Test a definition on a case.** Pick an example where the boundary matters. Skip the paraphrase if it only repeats the definition.
+9. **Test a definition on a case.** Pick an example where the boundary matters. Cut a paraphrase
+   that only repeats the definition.
 10. **Cut what adds no understanding.** Remove repeated conclusions, praise for the result and
     transitions that announce the next paragraph. Keep the example or explanation they replaced.
     Do not rank studies by length, cell count or the presence of a named theorem.
@@ -76,15 +77,14 @@ author's worked examples and qualifications. A simpler sentence must keep the sa
 - Consistent spelling variety (American or British) throughout.
 - Humble: no superlatives about your own results. Humor only where the joke needs the math.
 
-Give the reader one legal hand or boundary case before the odds. In a mixed proof, name the finite premise at the step that uses it.
-
 ## Proofs and claims
 
 - Every claim says how it is known: proved by hand, checked by computer case by case (with
   certificates), or computed or simulated. Label simulated numbers with their sample size and
   interval.
 - Keep a dependency map of the results, and keep it accurate when proofs change.
-- When a proof rests on a computer check, say so in the proof title ("Proof, using Theorem 15").
+- When a proof rests on a computer check, say so in the proof title ("Proof, using Theorem 15")
+  and name the finite premise at the step that uses it.
 - Use a defined term only in its defined sense. If "group" means a legal move, write "set of cards"
   for anything else; a statement about "no group" is weaker than one about "no set of cards".
 - When a proof uses a fact twice, state it once where its objects are defined (for example "two
@@ -99,7 +99,7 @@ Give the reader one legal hand or boundary case before the odds. In a mixed proo
 - Match claims to the sources' words: the rules do not name operations, so write "the likely
   intent" and "a more generous reading", and quote the authors when describing their aims.
 - Prefer "most of the work" to "all the work" when a count says 1,144 of 1,165.
-- Keep terminology stable. Introduce the standard mathematical name beside the plain-language
+- Introduce the standard mathematical name beside the plain-language
   explanation when it lets readers follow the literature.
 - Define notation before the result that uses it: a displayed sentence ("For two numbers x and y,
   write S(x, y) = ...") ahead of the lemma, a new word ("tame") ahead of the proposition, a
@@ -123,10 +123,8 @@ Give the reader one legal hand or boundary case before the odds. In a mixed proo
   cards, one path on the board), so the reader has watched the machinery work once.
 - Define what counts before giving a count: whether two bracketings, or two orderings of the
   same cards, are "different" changes the number.
-- Pair each fast method with the slow, obvious one, and say on which cases they were compared.
-- Floats near a target can be wrong; recheck those values with exact fractions before printing.
-- Say how sure you are and why: checked by hand arithmetic, by an independent program, or
-  resting on one implementation.
+- When two methods agree, say on which cases they were compared. Say so too when a number rests
+  on one implementation.
 - Keep a variation when it tests an assumption or opens a specific unresolved question.
 
 ## Writing for a parent and a young child too
@@ -138,7 +136,7 @@ Use these ideas for a paper meant to be read with a child. Choose the aids the r
 - **Idea boxes**, two to four sentences each, at the first use of a tool: what a proof is,
   remainders as a clock (read ≡ aloud as "leaves the same remainder as"), multisets as bags of
   cards, "n choose k", induction as a property climbing a tree, "if and only if", certificates,
-  what a solver like z3 does, exact versus simulated numbers.
+  what a solver like z3 does.
 - **Try-it puzzles** before the answer, with enough rules and data to solve them on the page.
   A prompt that requires an unseen search is a worked example. Label it accordingly.
 - **Draw a picture when it makes an inference visible.** Place it beside the words about it.

@@ -15,9 +15,10 @@ Claims about how people play need observations under `preregistered-experiments`
   addition only, + and −, + − ×, with division, any number of shared cards). Answer each reading
   separately; the answer can change from "very often stuck" to "never stuck".
 - Check the source rules (instruction and teacher pages) for the deck composition and scoring.
-  Scrape them and quote what they actually say before writing "the authors suggest" or "the
-  intended reading is"; a heading such as "Addition and Subtraction" fact set changes what the
-  likely intent is. Check variations that could change the claim, and name the one modeled.
+  Quote what they say before writing "the authors suggest" or "the intended reading is".
+  Headings count too: the Erase sheet is filed under addition and subtraction facts, which
+  makes multiplication an unlikely intent. Check variations that could change the claim, and
+  name the one modeled.
 - Settle each ambiguous rule with a test case that pins the behavior down, the way Wordle's
   reply for a guess with repeated letters is fixed by one example (Norvig's Jotto notebook).
 - Specify the objective and the information available at each decision. Maximizing score,
@@ -33,8 +34,11 @@ Claims about how people play need observations under `preregistered-experiments`
 
 ## 2. Estimate the search and look for a proof
 
-- Follow the evidence order in the root guide. An independent evaluator catches invalid witnesses; a coverage check catches omitted cases. Test a deliberately corrupted witness with optimized Python.
-
+- Try a hand proof first, then enumerate, and sample only when enumeration costs too much
+  (`CLAUDE.md`, "Show how the answer is known").
+- An independent evaluator catches invalid witnesses. A coverage check catches omitted cases.
+  Hand the checker a corrupted witness and run it under `python -O`, which removes `assert`
+  statements. It must still fail.
 - For related arithmetic questions, compute the values that each multiset can make once
   and reuse them. Estimate memory before choosing this over target-directed search.
 - Look at a small slice by hand before the full enumeration (a few dozen deals, every k-th
@@ -53,10 +57,12 @@ Claims about how people play need observations under `preregistered-experiments`
 - Recheck any floating-point result near the target exactly with `Fraction` before counting it.
 - Define what makes two solutions or deals "different" before counting them, and print that
   definition with the count.
-- Put every simulation in one committed script with fixed seeds (`simulate.py`), and quote its
-  output in the paper. One-off scripts get lost, and then a printed figure cannot be reproduced.
-  Erase used 30,000 deals for its simulations. For another game, size the run for the difference the study needs to resolve and report the number of trials. Cross-check any shortcut solver against
-  the general one on a few thousand deals before trusting it.
+- Replace a simulation when an exact count becomes feasible, and keep random deals as a test of
+  the counter. Erase deals random hands, plays each one by a separate method and compares the
+  result with the exact program (`tests/test_erase_replay.py`).
+- When a printed figure must be simulated, commit the script with its fixed seed. Size the run for
+  the difference the study needs to resolve, and report the number of trials.
+- Compare a shortcut solver with the general one on a few thousand deals before trusting it.
 - Shortcuts that make restricted readings fast: with + only a group is a set that sums to the
   target; with + and −, brackets reach every choice of signs with at least one plus, so a set
   makes the target exactly when some of its cards sum to (total + target) / 2. For "how many
@@ -83,7 +89,8 @@ Claims about how people play need observations under `preregistered-experiments`
 ## 4. Reduce the rest to a finite certified statement
 
 - State the remaining fact as a theorem over an explicit finite set of cases, sized to cover the
-  game (Erase reserves witnesses outside the two families, then removes a neutral pair. Only sizes 7 and 8 need certificates: 32,939 cases including a subset witness for the exception).
+  game. In Erase every hand of eight or more nonzero cards reduces to a smaller one, so seven
+  cards is the only size left to settle.
 - Emit one certificate per case (an expression string). Check them with a separate program that
   shares no code with the search: enumerate the cases itself, parse with `ast`, allow only the
   permitted operators and card values, compare the multiset of leaves with the case.
@@ -128,8 +135,6 @@ Claims about how people play need observations under `preregistered-experiments`
 - When writing up the result, use `results-readme`. Keep the rules and information assumptions that the solver used.
 - Code a notebook relies on lives in a module that both the notebook and the tests import;
   tests that execute notebook cells break silently when a cell is renamed.
-- A small test for the simulation helpers (a parity deal leaves one card, a deal of pairs
-  clears), so the seeded script cannot rot unnoticed.
 
 ## 8. Final recount
 
@@ -149,6 +154,7 @@ solver, and compare with the text:
 - The facts quoted about related games, recomputed where a short script can do it (how many
   solvable sets need a fraction, whether distinct digits always work), and checked against
   their sources otherwise.
+
 ## 9. Other kinds of games
 
 - **Dice and other chance solitaire** (Yahtzee, Tenzi, Peggle's stopping rules): dynamic

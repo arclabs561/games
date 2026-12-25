@@ -65,9 +65,10 @@ When delivery is through the mobile app, link the PDF directly. Test HTML separa
 
 ## Text shared with the README
 
-Follow the actual calls to `shared` in each paper, including local wrappers. For example,
-Cannonballs uses `sh("open")` and `sh("checks")`. Its full results table belongs in the
-README. A fragment can serve just that page. Check the phone and print branches separately.
+To see which fragments a paper prints, search it for `shared` and for local wrappers such as
+`sh("open")` in Cannonballs. A fragment may serve the README alone, as the Cannonballs results
+table does. Check the phone and print branches separately.
+
 - Write each shared part once, as Markdown in `<game>/docs/<name>.md`. Numbers are
   placeholders into the results file the game's scripts write, `<game>/results.json`:
   `{{deals.stuck}}` (commas added), `{{x.share:.4f}}`, `{{lists.found:and}}`; the formats are
