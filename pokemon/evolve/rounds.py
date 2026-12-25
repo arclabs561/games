@@ -4,6 +4,7 @@ python -m pokemon.evolve.rounds brief ROUND | check FILE | judge ROUND
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 from statistics import fmean
@@ -19,7 +20,7 @@ BRIEF = """# Improve a Pokémon battle player
 
 Win rates of the parent now, against three other players (50% is even):
 {rates}
-
+{tried}
 ## Rules for a program
 
 - Export at least `choose(side)`, plus the parent's other exports unchanged in meaning. It returns "move N", "switch N"
@@ -33,6 +34,8 @@ Win rates of the parent now, against three other players (50% is even):
   field.effectiveWeather(), turn, gen, log. Reading or writing anything else ends the program's trial, even inside try/catch.
 - Not allowed: require, process, eval, Function, constructor, prototype, Date, Math.random, async, console. Keep it deterministic.
 - Keep it fast: at most about twice the parent's time per choice. No battle simulation of whole games.
+- Strength comes first, and a longer program is fine if it wins more. Do not add code that you do not expect to win battles,
+  and delete rules that do not earn their place.
 - Leave the comments that explain why a rule exists, and add one where your change needs it.
 
 ## How to work
@@ -49,8 +52,31 @@ LESSONS = """
 
 `lessons.json` holds costly choices the parent made in battles it lost. For each, every option was played out many times in guessed
 battles that fit what the player had seen. `chose` is the parent's option, `better` the best one, `gain` how much more often `better`
-won, `error` its standard error. The playouts continue with the parent's own rules, so a gain can partly reflect those.
+won, `error` its standard error. `before` is the public battle log up to the choice, `foeMovesSeen` the moves each
+opponent had shown, and `after` what happened next in the real battle, which the player could not know. The playouts continue with the parent's own rules, so a gain can partly reflect those.
 Find causes that several of them share and fix those causes. Do not patch single positions."""
+
+
+def tried(number: int) -> str:
+    """Every earlier idea and what it gained, shown to all writers alike."""
+    lines = []
+    for r in range(1, number):
+        result = rows(f"round{r}.json")
+        for folder in sorted((RUN / f"programs/r{r}").iterdir()):
+            ideas = json.loads((folder / "ideas.json").read_text()) if (folder / "ideas.json").is_file() else {}
+            parent = result["parents"][int(folder.name[0])]
+            for k in range(1, 6):
+                name = f"r{r}/{folder.name}/{k}"
+                table = result["second"] if name in result["second"] else result["screen"]
+                mine = table.get(name, {})
+                if mine.get("score") is None:
+                    note = "failed: " + str(mine.get("error", "missing"))
+                else:
+                    note = f"{100 * (mine['score'] - table[parent]['score']):+.1f} points against its parent"
+                lines.append(f"- {name}: {note}. {' '.join(str(ideas.get(str(k), 'no note')).split())[:400]}")
+    if not lines:
+        return ""
+    return "\n## Tried so far\n\nGains under about 2 points may be luck. Build on what worked and do not repeat what failed.\n\n" + "\n".join(lines) + "\n"
 
 
 def rows(name: str) -> dict:
@@ -63,6 +89,12 @@ def save(name: str, value) -> None:
 
 def total(result: dict) -> float | None:
     return None if result["error"] else fmean(fmean(v) for v in result["scores"].values())
+
+
+def size(path: Path) -> int:
+    """Words and symbols in the code. Comments and layout are free."""
+    code = re.sub(r"/\*.*?\*/|(?<![:\"'])//[^\n]*", "", path.read_text(), flags=re.S)
+    return len(re.findall(r"\w+|[^\w\s]", code))
 
 
 def table(result: dict) -> dict:
@@ -97,7 +129,7 @@ def brief(number: int) -> None:
             cells = "\n".join(f"- {k}: {100 * v:.1f}%" for k, v in table(rates[name])["cells"].items())
             check = f"{sys.executable} {battles.HERE / 'check.py'}"
             step = " and `lessons.json`" if arm == "lessons" else ""
-            text = BRIEF.format(rates=cells, check=check, lesson_step=step)
+            text = BRIEF.format(rates=cells, check=check, lesson_step=step, tried=tried(number))
             if arm == "lessons":
                 text = text.replace("\n## How to work", LESSONS + "\n\n## How to work")
                 (out / "lessons.json").write_text(json.dumps(chosen[:14], indent=1))
@@ -123,13 +155,15 @@ def judge(number: int) -> None:
     ranked = sorted((n for n in fresh if n not in absent and screen[n]["score"] is not None), key=lambda n: -screen[n]["score"])
     second = {n: play[n] for n in [*old, *ranked[:6]]}
     again = {n: table(r) for n, r in battles.score(workers, second, teams, "train", AGAINST, 600, f"p121-second-{number}").items()}
-    order = sorted((n for n in again if again[n]["score"] is not None), key=lambda n: -again[n]["score"])
+    scores = {n: r["score"] for n, r in again.items() if r["score"] is not None}
+    sizes = {n: size(p) for n, p in play.items()}
     writer = lambda n: n.rsplit("/", 1)[0]
-    following = [order[0], next(n for n in order[1:] if writer(n) != writer(order[0]))]
-    save(f"round{number}.json", dict(parents=names, screen=screen, second=again, absent=absent, next=following))
+    order = sorted(scores, key=lambda n: -scores[n])
+    following = [order[0], next(n for n in order if writer(n) != writer(order[0]))]
+    save(f"round{number}.json", dict(sizes=sizes, parents=names, screen=screen, second=again, absent=absent, next=following))
     for n in [*old, *fresh]:
         print(n, screen.get(n, {}).get("error") or f"{100 * screen[n]['score']:.1f}" if n in screen else "absent",
-              f"{100 * again[n]['score']:.1f}" if n in again else "", flush=True)
+              f"{100 * again[n]['score']:.1f}" if n in again else "", "size", sizes.get(n), flush=True)
     print("next parents", following)
 
 

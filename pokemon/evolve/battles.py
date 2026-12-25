@@ -138,6 +138,7 @@ def lesson_code(program: Path, out: Path) -> None:
         (out / name).write_text(text.replace(old, new))
 
     change("search_player.js", "    return best;\n  };", "    globalThis.referee?.({side, options, usual, best, trial});\n    return best;\n  };")
+    change("tournament_worker.js", "mod: rules});", "mod: rules, debug: false});")
     change("tournament_worker.js", "const jobs = {prepare,", 'const lessons = q => require("./lessons")({play, stream}, q);\nconst jobs = {lessons, prepare,')
 
 

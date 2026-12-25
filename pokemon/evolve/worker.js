@@ -25,7 +25,8 @@ class Match extends Battle {
   }
 }
 function play(q, g) {
-  const gen = Dex.mod(q.rules).gen, format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules};
+  const gen = Dex.mod(q.rules).gen, // The custom format is a debugging one, whose public log gives exact HP.
+    format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules, debug: false};
   const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
   const who = [seat(q.player), seat(q.against)];

@@ -42,6 +42,11 @@ def test_a_cheat_is_refused(tmp_path, body):
     assert "error" in r and r.get("fault") == 0 or "Banned" in r.get("error", ""), r
 
 
+def test_the_log_hides_exact_hp(tmp_path):
+    r = run(tmp_path, "if (side.battle.log.some(x => x.startsWith('|debug|') || /^\\|(switch|-damage|-heal)\\|p2a/.test(x) && !/\\/(48|100)\\b|fnt/.test(x))) throw Error('exact HP');")
+    assert "ok" in r, r
+
+
 def test_only_seen_opponents_are_listed(tmp_path):
     r = run(tmp_path, "if (side.battle.turn === 1 && side.foe.pokemon.length !== 1) throw Error('saw the bench');")
     assert "ok" in r, r
