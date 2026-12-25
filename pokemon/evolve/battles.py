@@ -179,7 +179,8 @@ def lesson_code(program: Path, out: Path) -> None:
     source = HERE.parent
     for f in [*source.glob("*.js"), *source.glob("*.json")]:
         (out / f.name).write_bytes(f.read_bytes())
-    (out / "lessons.js").write_bytes((HERE / "lessons.js").read_bytes())
+    for name in ("lessons.js", "decisions.js"):
+        (out / name).write_bytes((HERE / name).read_bytes())
     (out / "plan_player.js").write_bytes(program.read_bytes())
 
     def change(name, old, new):
@@ -196,7 +197,7 @@ def lesson_code(program: Path, out: Path) -> None:
     change(
         "tournament_worker.js",
         "const jobs = {prepare,",
-        'const lessons = q => require("./lessons")({play, stream}, q);\nconst jobs = {lessons, prepare,',
+        'const lessons = q => require("./lessons")({play, stream}, q);\nconst decisions = q => require("./decisions")({play, stream}, q);\nconst jobs = {lessons, decisions, prepare,',
     )
 
 
