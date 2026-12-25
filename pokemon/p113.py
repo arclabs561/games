@@ -104,7 +104,7 @@ def estimate(values):
 
 
 def analyze(source):
-    rows = []
+    rows: list[dict] = []
     for case in source["cases"]:
         outcomes = cube(case)
         folds = []
