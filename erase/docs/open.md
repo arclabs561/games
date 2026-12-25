@@ -1,2 +1,2 @@
-- Which tens do children miss, and how often? Never spotting one pair of numbers costs {{printed_choices.forgotten_pair_costs:.2f}} cards a hand, more than any order of play. That figure is for a made-up player who always misses the same pair. We have no records of real games.
+- Which tens do children miss, and how often? Never spotting one pair of different numbers costs {{printed_choices.forgotten_pair_costs:.2f}} cards a hand, more than any order of play. That figure is for a made-up player who always misses the same pair. We have no records of real games.
 - Can the other targets be done by hand? The appendix proves the theorem on big hands for target 10. For the other targets from 1 to 131, only a computer has checked the hand sizes in the results table.

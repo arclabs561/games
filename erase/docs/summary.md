@@ -17,7 +17,7 @@ How much is the rule worth? Play the same five deals twice against someone who t
 | Every center match first | {{printed_cards_left.center:.2f}} | {{printed_policy_change.improved:.2%}} |
 | Hand pairs first, but never spotting 3 + 7, even with the center | {{printed_choices.forgotten_pair_left:.2f}} | {{printed_choices.forgotten_pair_match.improved:.2%}} |
 
-**Missing one pair of numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
+**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
 
 The first three players keep going until no pair is left. No order of play leaves more cards than taking center matches first, so {{printed_policy_change.improved:.2%}} is the most the rule can gain for anyone who finds every pair. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing.
 

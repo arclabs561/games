@@ -908,7 +908,7 @@ Without multiplication, four signed sevens give an even multiple of 7. With mult
   caption: [How many ten-free multisets of nonzero cards lie outside both families, by number of cards. Look at the last bar: at seven cards none is left. Exhaustive count.],
 ) <fig-seven>
 
-Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies. The tenth survivor, three 6s with three 7s, has no such explanation. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3. It was checked directly. At seven cards nothing survives, and seven is exactly the number of cards Erase deals. We know no short proof of this last step. Looking only for a smaller ten-making part misses at least one hand. In ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
+Nine of the ten survivors at six cards (listed in @app-lists) rest on four silent 7s or four silent 9s. Four 7s with two cards from 1, 6, 8, all worth $plus.minus 1$ mod 7, reach only $0, plus.minus 1, plus.minus 2$ and never 3 (@lem-two). Four 9s with two cards from 2 and 7, worth $plus.minus 2$ mod 9, never reach 1. The deck has no fifth 7 or 9, so a seventh card would be a third loud card, and @lem-two no longer applies. The tenth survivor, three 6s with three 7s, has no such explanation. Mod 7 the 6s are three loud cards, and $7 - 6 - 6 - 6 = -11$ does land on 3. It was checked directly. At seven cards nothing survives, and seven is exactly the number of cards Erase deals. That follows from @thm-big: such a hand makes 10 with all its cards, and the exception does it with six. Looking only for a smaller ten-making part misses at least one hand. In ${6, 6, 6, 7, 7, 7, 7}$ the only part that makes 10 is all seven cards, $7 + 7 + 7 + 7 - 6 - 6 - 6$.
 
 Now we can draw the consequences.
 
@@ -1326,11 +1326,11 @@ A homemade 0 need not come from two equal cards. Two separate groups with the sa
 
 From here on no two cards make 10. So the hand has no 10, at most one 5, and only one value from each of the pairs 1 and 9, 2 and 8, 3 and 7, 4 and 6. If it has a 5, it has no 2.
 
-*Step 2. Four or more different values.* Some three or four different values make 10, one card of each. If there is a 5, look for a 1 or a 9 and for a 4 or a 6:
+*Step 2. Four or more different values.* Take any four different values in the hand, or all five if there are five. Some three or four of them make 10, one card of each. This uses only that no two of the values make 10. If there is a 5, look for a 1 or a 9 and for a 4 or a 6:
 
 #eqalt("1+4+5, 5+6-1, 5+9-4, 6+9-5.", $ 1 + 4 + 5, quad 5 + 6 - 1, quad 5 + 9 - 4, quad 6 + 9 - 5. $)
 
-If either pair of values is missing, the hand has an 8 (a 2 is ruled out) and a 3 or a 7: use $5 + 8 - 3$ or $7 + 8 - 5$. If there is no 5, the hand has exactly one value from each of the four pairs, and @tab-four lists all sixteen cases.
+If either pair is missing, the values include an 8 (a 2 is ruled out) and a 3 or a 7: use $5 + 8 - 3$ or $7 + 8 - 5$. If there is no 5, there is exactly one value from each of the four pairs, and @tab-four lists all sixteen cases.
 
 #figure(
   kind: table,
@@ -1360,7 +1360,7 @@ If either pair of values is missing, the hand has an 8 (a 2 is ruled out) and a 
   ) <phone-breaks>],
 ) <tab-four>
 
-Now find the 0. Suppose we can set aside two equal cards and still have four different values among the other five. Make the 10 from those four values, and the two equal cards are left over. This works with five different values, since some value repeats. It also works with four values if one of them appears three times.
+Now find the 0. Suppose we can set aside two equal cards and still have four different values among the other five. Apply the recipes to those four values, and the two equal cards are left over. This works with five different values, since some value repeats. It also works with four values if one of them appears three times.
 
 Otherwise three of the four values appear twice and the fourth once. A 5 can only be the single card, and every recipe with a 5 uses it. Whenever a three-card recipe uses the single card, the four cards left over come from three values, so two are equal. If it does not, the cards left over are one of each value, and the last column of @tab-four gives the 0.
 
@@ -1370,7 +1370,7 @@ Two rows need care. For 1 6 7 8 with two 8s, use $8 + 8 - 6$. The four cards lef
 
 #figure(
   kind: table,
-  caption: [Two copies of $a$ and one of $b$. The last column holds the values that are neither listed with $a$ nor make 10 with it.],
+  caption: [Two copies of $a$ and one of $b$. The last column holds the other values that are neither listed with $a$ nor make 10 with it.],
   [#table(
     columns: (auto, 1fr, auto), align: (center, left, left), inset: (x: 6pt, y: 3.5pt),
     table.hline(stroke: 0.6pt),
@@ -1388,7 +1388,7 @@ Two rows need care. For 1 6 7 8 with two 8s, use $8 + 8 - 6$. The four cards lef
   ) <phone-breaks>],
 ) <tab-double>
 
-If no recipe applies, then every value in the hand is in the last column for each repeated value. At least two values repeat, since otherwise the hand has at most $4 + 1 + 1 = 6$ cards. Two repeated values must each be in the other's last column. Reading the table, that leaves fourteen pairs: 12, 14, 16, 17, 29, 36, 38, 39, 48, 49, 67, 69, 78 and 79.
+If no recipe applies, then for each repeated value, every other value in the hand is in its last column. At least two values repeat, since otherwise the hand has at most $4 + 1 + 1 = 6$ cards. Two repeated values must each be in the other's last column. Reading the table, that leaves fourteen pairs: 12, 14, 16, 17, 29, 36, 38, 39, 48, 49, 67, 69, 78 and 79.
 
 *Step 4. Exactly two values.* Both repeat, four of one and three of the other. The pairs 36, 39, 69 and 48 are in the families. For seven more, a short recipe leaves at least three cards from two values, so two are equal:
 

@@ -70,9 +70,9 @@ in the hand or with the center.
 | Never spots 5 + 5 | 0.35 |
 | Picks any legal pair | 0.24 |
 
-Missing one pair of numbers costs more than the worst order of play. Any
-of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same, since the deck
-holds four of each number. Learning the missing pair improves 37.85% of
+Missing one pair of different numbers costs more than the worst order of
+play. Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same, since
+the deck holds four of each number. Missing 5 + 5 costs less. Learning the missing pair improves 37.85% of
 five-round matches against someone who misses nothing.
 
 That suggests an order for teaching: first find the tens, then ask which

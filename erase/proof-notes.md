@@ -68,8 +68,9 @@ it by whatever remains, and add it to the ten. Of the 10,854 hands, 9,804 go
 this way.
 
 In the other 1,050 no two cards make ten, so only a few mixtures of values
-are possible. Three or four of the cards make ten, and the cards left over
-usually contain two that are equal. The appendix lists the recipes.
+are possible. In all but ten hands, three or four of the cards make ten. The
+cards left over usually contain two that are equal. The appendix lists the
+recipes.
 [hand_constructions.py](hand_constructions.py) follows the same cases on
 every hand, and [verify_certs.py](verify_certs.py) checks each expression.
 
