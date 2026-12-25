@@ -1,11 +1,15 @@
 """Put a program inside the look-ahead player and play it against today's look-ahead player.
 
-python -m pokemon.evolve.inside build PROGRAM OUT | jobs OUT.jsonl MATCHUPS
+python -m pokemon.evolve.inside build PROGRAM OUT | jobs OUT.jsonl MATCHUPS | play CODE JOBS ROWS WORKERS
 """
 
 import json
+import os
 import random
+import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 from pokemon.evolve import battles
@@ -42,8 +46,47 @@ def jobs(count: int) -> list:
     return sorted(out, key=lambda r: r["job"][1])
 
 
+def play(code: Path, asked: Path, rows: Path, count: int) -> None:
+    """Play the saved battles. Rows append as they finish and a rerun skips them."""
+    done = {tuple(json.loads(x)["job"]) for x in rows.open()} if rows.exists() else set()
+    todo = [j for j in map(json.loads, asked.open()) if tuple(j["job"]) not in done][::-1]
+    print(len(todo), "battles to play", flush=True)
+    lock = threading.Lock()
+
+    def drive():
+        p = subprocess.Popen(["node", "--max-semi-space-size=64", str(code / "tournament_worker.js"), str(battles.DEPS / "showdown/dist/sim")],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        assert p.stdin and p.stdout
+        while True:
+            with lock:
+                if not todo:
+                    break
+                j = todo.pop()
+            start = time.time()
+            p.stdin.write(json.dumps(j["request"]) + "\n")
+            p.stdin.flush()
+            reply = json.loads(p.stdout.readline())
+            with lock, rows.open("a") as f:
+                if "error" in reply:
+                    print(j["job"], reply["error"], flush=True)
+                else:
+                    r = reply["ok"]
+                    f.write(json.dumps(dict(job=j["job"], won={"p1": 1, "p2": 0}.get(r["winner"], 0.5), turns=r["turns"], seconds=round(time.time() - start, 1))) + "\n")
+        p.kill()
+
+    threads = [threading.Thread(target=drive) for _ in range(count)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print("finished", flush=True)
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "build":
+    os.nice(19)
+    if sys.argv[1] == "play":
+        play(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), int(sys.argv[5]))
+    elif sys.argv[1] == "build":
         build(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
         rows = jobs(int(sys.argv[3]))
