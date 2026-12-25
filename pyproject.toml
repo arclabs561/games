@@ -114,7 +114,7 @@ tools = [
     "mdit-py-plugins>=0.5",
     "pydantic>=2.14,<3",
     "pydantic-ai-slim[openai,openrouter]==2.83.0",
-    "pypdf==6.21.4",
+    "pypdf==7.2.0",
     "typst==0.15.2",
 ]
 
