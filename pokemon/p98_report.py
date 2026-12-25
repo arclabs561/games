@@ -337,6 +337,8 @@ def article(data):
     m = data["coverage"]["mixed"]
     a = data["coverage"]["standard"]
     initial = s["start"]["origins"]
+    trained = [p for r in data["rows"] if r["arm"] == "mixed" for p in r["training"]]
+    improvable = sum(bool(p["choices"]) for p in trained)
     origins = {
         k: mean(r["mean"] for r in data["rows"] if r["arm"] == "start" and r["origin"] == k)
         for k in ("draw", "preset")
@@ -390,7 +392,9 @@ for the counts by species. Repeated setups count once within a method.
 Of {m["local_edits"]} small EV edits, {m["local_stat_changes"]} changed a displayed
 stat at level 50 when we undid only that edit. For each tested Pokémon the
 [threshold calculator](../ev_neighbors.py) also checks whether training can raise
-one stat without lowering another. Those alternatives received no extra battles.
+one stat without lowering another. This was possible for {improvable} of the
+{len(trained)} Pokémon slots in the varied method’s finalists, counting repeats.
+Those alternatives received no extra battles. A stat gain need not change the outcome.
 
 Three distinct species from 209 in battle order give {space["ordered_lineups"]:,}
 lineups. Six IVs have {space["iv_vectors"]:,} numerical combinations before
@@ -411,7 +415,8 @@ The simulator approximates Emerald trainer choices and omits record mixing.
 From the repository root use the pinned dependencies from `just frontier-setup`.
 The [record](p98.json) stores the run revision, scores, schedule hashes and counts.
 The run requested {t["requested"]:,} attempts. Exact reuse reduced that to
-{t["starts"]:,} simulated attempts and {t["games"]:,} battles, with {t["caps"]} turn caps.
+{t["starts"]:,} simulated attempts and {t["games"]:,} battles. The number of
+battles stopped by the turn limit was {t["caps"]}.
 Keep the raw run in a new local directory.
 
 ```sh
