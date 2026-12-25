@@ -32,7 +32,8 @@ NUMBER = re.compile(r"(?<![\w.])\d*\.\d+(?![\w.])")
 
 def genes(source: str) -> list[tuple[int, int]]:
     """Where each tunable number is. Only the decision itself is open, not the damage formula."""
-    out, at, inside = [], 0, False
+    # A general player holds no facts of the game, so all of its numbers are open.
+    out, at, inside = [], 0, "function act(" in source
     for line in source.splitlines(keepends=True):
         inside = inside or line.startswith(("function plan(", "function choose("))
         code = line.split("//")[0]

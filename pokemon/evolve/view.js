@@ -75,8 +75,10 @@ function player(fresh) {
       return stop();
     });
   }
+  // A general player exports `act` and gets the rulebook's numbers in place of the battle.
+  const pick = mod.act ? require("./rulebook").general(mod.act) : mod.choose;
   const choose = real => {
-    const answer = mod.choose(side(real, real));
+    const answer = pick(side(real, real));
     if (foul.length) throw Error("Not visible: " + foul[0]);
     if (answer !== null && typeof answer !== "string") throw Error("Command is not text");
     return answer;

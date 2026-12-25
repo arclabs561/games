@@ -80,9 +80,34 @@ def test_a_good_player_can_return_and_a_broken_one_cannot(tmp_path):
             moves = np.full(len(places), 0.1 * k)
             world.add(tune.build(source, places, moves), how="start", parents=[], born=0)
     world.players[8]["broken"] = "looked at a hidden set"
-    value = np.array([0.9, 0.6, 0.1, 0.55, 0.2, 0.5, 0.3, 0.45, 0.8])
+    world.contests = [dict(kind="players", a=a, b=0) for a in range(1, 9)]
+    # Player 9 would be the best, but nobody has seen it play.
+    world.add(SOURCE + "\n", how="genes", parents=[1], born=0)
+    value = np.array([0.9, 0.6, 0.1, 0.55, 0.2, 0.5, 0.3, 0.45, 0.8, 0.99])
     alive = coevolve.breed_players(world, np.random.default_rng(0), value, 1)
     # Players 1 and 3 lead one kind, 6 and 4 the other. The rule player and the broken one stay out.
     assert alive[:4] == [1, 3, 6, 4]
-    assert all(a > 8 for a in alive[4:])
+    assert all(a > 9 for a in alive[4:])
     assert len(alive) == coevolve.ALIVE
+
+
+def test_longer_code_must_win_more():
+    short = "function act(s) { return 0; } // free words here"
+    long = short + "\nconst unused = [" + "1, " * 1000 + "];"
+    assert coevolve.size(short) == 10
+    assert coevolve.size(long) - coevolve.size(short) > 2000
+
+
+def test_a_new_program_gets_tuned_children_before_it_can_be_dropped(tmp_path):
+    (tmp_path / "players").mkdir()
+    world = coevolve.World(tmp_path)
+    for k in range(6):
+        world.add(
+            f"function act(s) {{ return 0.{k + 1} * s.turn; }}", how="start", parents=[], born=0
+        )
+    weak = world.add("function act(s) { return s.turn - 0.5; }", how="model", parents=[0], born=1, written=1)  # fmt: skip
+    world.contests = [dict(kind="players", a=a, b=0) for a in range(7)]
+    value = np.array([0.6, 0.59, 0.58, 0.57, 0.56, 0.55, 0.1])
+    alive = coevolve.breed_players(world, np.random.default_rng(0), value, 1)
+    kids = [a for a in alive if world.players[a]["parents"] == [weak]]
+    assert weak in alive and len(kids) == coevolve.NURSE // 2

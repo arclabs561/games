@@ -36,7 +36,7 @@ function play(q, g, record) {
     format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules, debug: false};
   const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
-  const who = [seat(q.player), seat(q.against)];
+  const who = [q.spy ? player(() => ({act: q.spy})) : seat(q.player), seat(q.against)];
   let slips = 0;
   const ask = i => {
     try { return who[i](b.sides[i]); } catch (e) { e.fault = i; throw e; }
@@ -80,7 +80,28 @@ function trace(q) {
       childAfter: after(mine), parentAfter: after(old), childWon: mine.won, parentWon: old.won};
   });
 }
-const jobs = {trace, match: q => q.games.map(g => play(q, g)), generated};
+// Does a general player choose the same thing when its moves and its bench are listed in another order?
+function shuffled(q) {
+  const fresh = load(q.player), out = {asked: 0, moved: 0};
+  const flip = n => [...Array(n).keys()].reverse();
+  for (const g of q.games) {
+    const act = fresh().act, notes = {};
+    const other = fresh().act, notes2 = {};
+    const spy = s => {
+      const k = act(s, notes), mine = flip(s.mine.length), at = i => mine.indexOf(i), list = flip(s.actions.length);
+      const t = structuredClone({...s, active: at(s.active), mine: mine.map(i => s.mine[i]), give: mine.map(i => s.give[i]), take: mine.map(i => s.take[i]),
+        faster: mine.map(i => s.faster[i]), actions: list.map(i => s.actions[i].kind === "switch" ? {...s.actions[i], to: at(s.actions[i].to)} : s.actions[i])});
+      const back = list[other(t, notes2)];
+      out.asked++;
+      // Two actions described alike are the same choice.
+      if (back !== k && JSON.stringify(s.actions[back]) !== JSON.stringify(s.actions[k])) out.moved++;
+      return k;
+    };
+    play({...q, player: "general", spy}, g);
+  }
+  return out;
+}
+const jobs = {trace, shuffled, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

@@ -1,6 +1,6 @@
 """P126: show a language model the run so far, and take in the programs it writes.
 
-python -m pokemon.evolve.brief make RUN | take RUN
+python -m pokemon.evolve.brief first RUN | make RUN | take RUN
 
 `make` fills RUN/writers/GENERATION/0 and /1 with the same material. `take` checks what was
 written there and puts it in RUN/inbox, where the next generation picks it up.
@@ -14,44 +14,53 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import battles, coevolve, rounds, tune
+from pokemon.evolve import battles, check_general, coevolve, tune
 
 WRITERS, EACH = 2, 2
-BRIEF = """# Write two better Pokémon battle players
+GUIDE = battles.HERE / "writer.md"
+# Each writer works on a different part of the game, because P126's kept returning to the same two ideas.
+PARTS = (
+    "One scale for everything. Estimate the chance to win the battle after each action, by thinking one full turn ahead over the opponent's "
+    "likely replies, so that attacking, healing, boosting and switching are compared in the same unit.",
+    "The team. Work out which of your Pokémon answers which opponent, seen or unseen, what must be kept healthy to win the endgame, and "
+    "what can be spent. Let that decide moves as well as switches.",
+    "The opponent as a player. Predict what it will do from its options, its habits and what you learn in `notes` during the battle, and "
+    "choose what does well against that prediction without being ruined when it is wrong.",
+    "Tempo and risk. Know who gains from a long battle and who from a short one. When ahead, choose the safe line; when behind, find the "
+    "line that can still win, however unlikely.",
+)
 
-Programs that play three-against-three singles at level 50, in Generation 3 (Emerald) and Generation 2 (Gold)
-rules, compete with each other here. Every generation the best five stay and have children, which mix and nudge their
-parents' numbers. That search is good at tuning numbers and cannot change a rule. You can. The teams evolve too.
 
-A program's score is its win rate against the strongest mix of every player so far, so beating one weak opponent
-many times earns nothing. 50% means as good as the mix.
+MATERIAL = """## What you have
 
-## What you have
-
-- `best/`: the best program of each of the leading kinds, named by player id. Read the first in full.
+- `best/`: the best program of each of the leading kinds, named by player id. Read the first in full. `parent.js` is the same file.
 - `standings.md`: who beats whom, and each kind's history: who wrote it, the idea, how its score changed from its
   parents, and which numbers evolution moved since. Ideas that failed are there too.
 - `battles.json`: battles two programs played with the same teams, luck and opponent, where they first acted differently
-  and the results differed. `before` is the public log up to there, its last 60 lines.
-  The teams are listed for you; a player sees only its own. `a` and `b` are the two actions, with what
-  followed over the next three choices. p1 is the program being compared. One battle can turn on luck. Look for
-  causes that several share.
-
-## What to write
-
-Write `1.js` and `2.js` in this folder, two programs with different main ideas. Change anything: rules, structure, how
-choices are weighed. You can combine two programs' ideas, but say which. Keep numbers that evolution may want to tune as plain decimals such
-as `0.35`, because those are what children can change. Each should be a program you expect to beat the best one here, not a small
-variation on it.
-
-Then write `ideas.json`: {{"1": {{"parents": [ids you built on], "idea": "one or two sentences: what changed, and what
-in the material made you expect it to help"}}, "2": ...}}. Later writers will read this next to the result.
-
-{rules}
-Run the check on each: `{check} FILE`. It plays a few battles and prints only errors. Fix what it reports.
-
-Use nothing outside this folder except that check. Do not run other battles or read other folders. Do not commit anything.
+  and the results differed. The names there are for you; a program never sees them. `before` is the public log up to there, its last 60 lines.
+  `a` and `b` are the two actions, with what followed over the next three choices. p1 is the program being compared. These battles are
+  picked because the programs disagreed, so they overstate how much switching matters. One battle can turn on luck.
 """
+
+
+def guide(material: str, best: str, parents: list, part: int) -> str:
+    check = f"{sys.executable} {battles.HERE / 'check_general.py'}"
+    return GUIDE.read_text().format(
+        price=100 * coevolve.PRICE, best=best, material=material, part=PARTS[part],
+        parents=", ".join(map(str, parents)), check=check,
+    )  # fmt: skip
+
+
+def first(run: Path) -> None:
+    """Folders for the writers of the starting programs."""
+    base = battles.HERE / "general/race.js"
+    material = "## What you have\n\n`parent.js` is the 45-line program mentioned above. Improve on it or start afresh.\n"
+    best = f"`parent.js`, size {coevolve.size(base.read_text())}. It wins about 55% against an old rule player"
+    for k in range(len(PARTS)):
+        out = run / f"writers/start/{k}"
+        out.mkdir(parents=True)
+        (out / "parent.js").write_bytes(base.read_bytes())
+        (out / "brief.md").write_text(guide(material, best, ['"race"'], k))
 
 
 def moved(old: str, new: str, most: int = 6) -> list[str]:
@@ -182,10 +191,9 @@ def make(run: Path) -> None:
     rivals = [int(i) for i in np.argsort(-weights)[:4]]
     text = standings(world, values, error, weights, kinds, leaders)
     found = differences(world, s["teams"], couples, rivals)
-    rules = rounds.BRIEF[
-        rounds.BRIEF.index("## Rules for a program") : rounds.BRIEF.index("## How to work")
-    ]
-    check = f"{sys.executable} {battles.HERE / 'check.py'}"
+    material = MATERIAL
+    top = leaders[0]
+    best = f"player {top}, {100 * values[top]:.1f}% against the mix, size {coevolve.size(world.source(top))}"
     for k in range(WRITERS):
         out = run / f"writers/{generation}/{k}"
         (out / "best").mkdir(parents=True)
@@ -195,7 +203,9 @@ def make(run: Path) -> None:
         (out / "parent.js").write_text(world.source(leaders[0]))
         (out / "standings.md").write_text(text)
         (out / "battles.json").write_text(json.dumps(found, indent=1))
-        (out / "brief.md").write_text(BRIEF.format(rules=rules, check=check))
+        (out / "brief.md").write_text(
+            guide(material, best, leaders, (generation // 10 + k) % len(PARTS))
+        )
     print(
         f"generation {generation}: leaders {leaders}, {len(found)} battles, {len(text)} characters"
     )
@@ -207,11 +217,14 @@ def take(run: Path) -> None:
         folder = run / f"writers/{generation}/{k}"
         ideas = json.loads((folder / "ideas.json").read_text())
         for n in range(1, EACH + 1):
-            rounds.check(folder / f"{n}.js")
+            found = check_general.report(folder / f"{n}.js", folder / "parent.js")
+            print(k, n, found, flush=True)
+            if found["faults"]:
+                continue
             (run / f"inbox/{k}-{n}.js").write_bytes((folder / f"{n}.js").read_bytes())
             (run / f"inbox/{k}-{n}.json").write_text(json.dumps(ideas[str(n)]))
 
 
 if __name__ == "__main__":
     os.nice(19)
-    dict(make=make, take=take)[sys.argv[1]](Path(sys.argv[2]))
+    dict(first=first, make=make, take=take)[sys.argv[1]](Path(sys.argv[2]))

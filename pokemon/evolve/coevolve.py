@@ -11,6 +11,7 @@ Programs that a language model writes enter through OUT/inbox at the next genera
 import json
 import os
 import pickle
+import re
 import sys
 from functools import cache
 from pathlib import Path
@@ -21,8 +22,20 @@ from pokemon.evolve import battles, tune
 from pokemon.p110 import Pool
 from pokemon.search_design import SIZE, breed, by_members, chance, fit, knockout
 
-ALIVE, SLOTS, KEEP = 16, 40, 5
+ALIVE, SLOTS, KEEP = 24, 60, 5
+# A program must win this much more, in win rate, for every 1,000 words and signs of code.
+# P126 bought about 2 points with its last 4,200, so new code has to pay at least that well.
+PRICE = 0.005
+# A newly written program gets this many tuned children, over two generations, before it can be dropped.
+NURSE = 8
 ANCHORS = ("plan", "estimate", "gen3")  # Old players that cannot breed but still have to be beaten.
+
+
+@cache
+def size(source: str) -> int:
+    """Words and signs of code. Comments are free, and a long name counts once."""
+    code = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.S)
+    return len(re.findall(r"\d*\.?\d+|\w+|[^\w\s]", code))
 
 
 @cache
@@ -95,7 +108,10 @@ def judge(rng, players: list[dict], pairs, scores, draws: int = 24) -> tuple:
     one lucky newcomer would become everybody's only opponent.
     """
     w, cov = ratings(pairs, scores, prior(players))
-    out = [i for i, p in enumerate(players) if p.get("broken")]
+    # A child that has not played yet has only its parents' record, so it counts for nothing.
+    played = np.zeros(len(players), bool)
+    played[pairs] = True
+    out = [i for i, p in enumerate(players) if p.get("broken") or not played[i]]
     weights = []
     for v in rng.multivariate_normal(w, cov, draws, method="cholesky"):
         rates = table(pairs, scores, v)
@@ -147,7 +163,9 @@ class World:
 
     def path(self, i: int) -> str:
         p = self.players[i]
-        return p["old"] if p.get("old") else str(self.out / f"players/{i}.js")
+        if p.get("old") in ANCHORS:
+            return p["old"]
+        return str(self.out / (p.get("old") or f"players/{i}.js"))
 
     def add(self, source: str, **facts) -> int:
         i = len(self.players)
@@ -282,18 +300,23 @@ def breed_players(world: World, rng, value: np.ndarray, generation: int) -> list
 
     A good player that had one bad generation can therefore come back.
     """
-    order = sorted(made(world), key=lambda a: -value[a])
+    # Length has a price, so a longer program stays only if it wins measurably more.
+    worth = {a: value[a] - PRICE * size(world.source(a)) / 1000 for a in made(world)}
+    order = sorted(worth, key=lambda a: -worth[a])
     kind = {a: species(world.source(a)) for a in order}
     kept: list = []
     for a in order:
         if sum(kind[k] == kind[a] for k in kept) < 2 and len(kept) < KEEP:
             kept.append(a)
     seen = {world.source(a) for a in kept}
-    # Kinds that are new have had one generation to show what they can do.
-    fresh = [a for a in order if world.players[a].get("written") == generation and a not in kept][
-        :3
-    ]
-    out, tries = kept + fresh, 0
+    # A new rule is judged with tuned numbers, not only with the first ones its writer guessed.
+    fresh = [a for a in order if generation - world.players[a].get("written", -9) < 2]
+    out = kept + [a for a in fresh if a not in kept]
+    for a in fresh:
+        for _ in range(NURSE // 2):
+            source = child(rng, world.source(a), world.source(a))
+            out.append(world.add(source, born=generation, parents=[a], how="genes"))
+    tries = 0
     while len(out) < ALIVE and tries < 200:
         tries += 1
         mother = kept[min(int(rng.exponential(1.5)), len(kept) - 1)]
@@ -308,8 +331,13 @@ def breed_players(world: World, rng, value: np.ndarray, generation: int) -> list
 
 
 def made(world: World) -> list:
-    """Every working program of this run, alive or not."""
-    return [i for i, p in enumerate(world.players) if not p.get("old") and not p.get("broken")]
+    """Every working program of this run that has played, alive or not."""
+    played = {i for c in world.contests if c["kind"] == "players" for i in (c["a"], c["b"])}
+    return [
+        i
+        for i, p in enumerate(world.players)
+        if i in played and not p.get("old") and not p.get("broken")
+    ]
 
 
 def adopt(world: World, generation: int) -> list:
@@ -331,11 +359,17 @@ def begin(out: Path, start: Path, label: int) -> dict:
     for name in ("players", "inbox", "adopted"):
         (out / name).mkdir(parents=True)
     world, rng = World(out), np.random.default_rng(label)
+    first = json.loads(start.read_text())
     for name in ANCHORS:
         world.add("", old=name, how="anchor", parents=[])
+    # The best player of an earlier study may join as one more opponent to beat.
+    if "anchor" in first:
+        (out / "anchor.js").write_bytes(Path(first["anchor"]).read_bytes())
+        world.add("", old="anchor.js", how="anchor", parents=[])
     alive = [
         world.add(Path(p).read_text(), how="start", parents=[], born=0, name=n)
-        for n, p in json.loads(start.read_text()).items()
+        for n, p in first.items()
+        if n != "anchor"
     ]
     teams = {g: Teams(g, rng) for g in battles.GAMES}
     weights = np.full(len(world.players), 1 / len(world.players))
@@ -357,10 +391,11 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
         value, weights, error = judge(rng, world.players, *world.judged())
         for t in teams.values():
             evolve_teams(world, rng, t, weights, generation)
-        best = max(made(world), key=lambda a: value[a])
+        best = max(made(world), key=lambda a: value[a] - PRICE * size(world.source(a)) / 1000)
         row = dict(
             generation=generation,
             best=best,
+            size=size(world.source(best)),
             alive=alive,
             value={a: round(float(value[a]), 4) for a in alive},
             error={a: round(float(error[a]), 3) for a in alive},
