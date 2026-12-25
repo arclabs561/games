@@ -117,10 +117,15 @@ def read(log):
         mon = active.get(side)
         if mon is None:
             continue
-        # `[of]` names the owner when an item or ability acts on the other Pokémon.
+        # `[of]` names the owner when an item or ability acts on the other Pokémon. When it
+        # heals or protects its owner, `[of]` names the other one.
         owner = mon
-        if of := re.search(r"\[of\] ?(p[12])", line):
+        of = re.search(r"\[of\] ?(p[12])", line)
+        if of and what not in ("-heal", "-immune"):
             owner = active.get(of.group(1), mon)
+        if cause == "Synchronize":
+            # Old logs name the wrong Pokémon. It always acts on the other side.
+            owner = active.get("p2" if side == "p1" else "p1", mon)
         if what == "move" and len(p) > 3:
             name, locked = p[3], cause and key(cause) == "lockedmove"
             called = note and not locked
@@ -153,7 +158,10 @@ def read(log):
             owner.item = owner.item or cause
         if what == "-ability" and len(p) > 3 and not note and not mon.copying:
             mon.ability = mon.ability or p[3]
-        elif by == "ability" and cause != "Trace" and not owner.copying:
+        elif cause == "Trace":
+            # Some logs print the copied ability first.
+            mon.ability = "Trace"
+        elif by == "ability" and not owner.copying:
             owner.ability = owner.ability or cause
     close()
     if won is None or not turn or len(names) < 2:

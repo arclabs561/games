@@ -56,6 +56,28 @@ def test_called_moves_and_swapped_items_are_not_part_of_the_set():
     assert zap["moves"] == ["Thief"] and zap["item"] is None
 
 
+def test_an_item_or_ability_belongs_to_its_holder():
+    facts, _ = battle(
+        "|-heal|p1a: Lax|80/100|[from] item: Shell Bell|[of] p2a: Zap\n"
+        "|-damage|p1a: Lax|70/100|[from] ability: Rough Skin|[of] p2a: Zap\n"
+        "|-immune|p1a: Lax|[from] ability: Levitate|[of] p2a: Zap"
+    )
+    old, _ = battle("|-status|p2a: Zap|par|[from] ability: Synchronize|[of] p2a: Zap")
+    assert [old["sides"][s]["mons"][0]["ability"] for s in ("p1", "p2")] == ["Synchronize", None]
+    lax, zap = (facts["sides"][s]["mons"][0] for s in ("p1", "p2"))
+    assert (lax["item"], lax["ability"]) == ("Shell Bell", "Levitate")
+    assert (zap["item"], zap["ability"]) == (None, "Rough Skin")
+
+
+def test_a_traced_ability_is_not_its_own():
+    facts, _ = battle(
+        "|-ability|p1a: Lax|Volt Absorb\n"
+        "|-ability|p1a: Lax|Volt Absorb|[from] ability: Trace|[of] p2a: Zap\n"
+        "|-heal|p1a: Lax|80/100|[from] ability: Volt Absorb|[of] p2a: Zap"
+    )
+    assert facts["sides"]["p1"]["mons"][0]["ability"] == "Trace"
+
+
 def test_logs_we_cannot_score_are_left_out():
     assert battle("|move|p1a: Lax|Rest|p1a: Lax", end="") is None
     assert read(START.replace("singles", "doubles") + "|win|Red Name") is None
