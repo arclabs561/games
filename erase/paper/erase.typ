@@ -346,7 +346,7 @@ How often does a deal leave you stuck? @tab-readings compares readings of “mor
   ),
 ) <tab-readings>
 
-The table counts hands of seven cards with four center cards. Other players can’t change your options. The center cards stay put.
+The number of players does not matter, because nobody can use up the center.
 
 Allow division and any number of center cards and every deal clears. With addition alone, most deals leave cards behind even under perfect play. With $+$, $-$ and $times$, almost every deal clears, but a player still has to find the moves. Taking every pair in your hand and then every match with the center costs almost a quarter of the solvable deals. Which step does the damage? @sec-play separates them.
 
@@ -397,7 +397,7 @@ The proof never asks what a calculation _does_ with the cards, only what kind of
 
 = Playing it for real <sec-play>
 
-The numbers in @tab-readings are about perfect play on one hand. A few practical points change how it feels at the table.
+The numbers in @tab-readings assume perfect play. What does ordinary play cost?
 
 *When should you stop taking pairs?* Under the printed rules, take every pair in your hand first. The order matters when you hold both numbers of a ten and the center shows just one of them, in #dp(100 * R.printed_choices.matters_rate, 2)% of hands. Spotting the tens matters more. A player who never notices $3 + 7$ keeps #dp(R.printed_choices.forgotten_pair_costs, 2) extra cards a hand, against #dp(R.printed_choices.worst_order_costs, 2) for taking every center match first.
 
@@ -406,13 +406,13 @@ Why are hand pairs safe? Hold a 3 and a 7. A 3 can only go with a 7. If the best
 Now allow $+$, $-$ and $times$. That safety is gone.
 
 #block(breakable: false, width: 100%)[
-  This deal can be cleared, but one easy ten too many loses it. Can you clear it?
+  This deal can be cleared, but not by taking every easy ten. Can you clear it?
   #align(center, deal((3, 3, 4, 7, 8, 8, 8), (1, 2, 6, 6)))
 ]
 
 Take $3+7$ from your hand. Use the center 6 for $4+6$ and the center 2 twice for $8+2$. You have a 3 and an 8 left. Take $8+2$ once more and the 3 is stranded. Instead use the center 1 for $3+8-1$. You can reuse the 2 as often as you like. The last 8 is the only partner left for the 3.
 
-To measure the cost of each instruction, start each row with the same solvable deals. Obey that row, then play as well as possible. In the first row you may choose the best pair. If none is available, play freely. In the second row the order cannot matter, since each value has only one complement.
+How much does each habit cost? Take the deals that can be cleared, follow the habit, then play as well as possible. In the first row you choose the best hand pair, or play freely if you have none. In the second row the order of the pairs cannot matter, since each value has only one complement.
 
 #let loss(key, digits) = (play.zero, play.no_zero).map(d => share(d.at(key), d.solvable, digits: digits))
 #figure(
@@ -430,7 +430,7 @@ To measure the cost of each instruction, start each row with the same solvable d
   ) <phone-breaks>],
 )
 
-Can even the first pair be fatal? Hold #box[3 3 3 3 4 6 9] with #box[6 6 9 9] in the center. The only pair is $4+6$. Take it and _every_ remaining card is divisible by three. Keep the 4 and you can play $4+3+3+(3-3) times 6 times 9$. The rarest mistake in the table has a short proof.
+Can even the first pair be fatal? Hold #box[3 3 3 3 4 6 9] with #box[6 6 9 9] in the center. The only pair is $4+6$. Take it and _every_ remaining card is divisible by three. Keep the 4 and you can play $4+3+3+(3-3) times 6 times 9$.
 
 *Two pairs buy one safe move.* If the hand contains two disjoint pairs, take _any_ hand pair. Five cards remain, still containing a pair. Of the 1,550 legal five-card multisets containing a pair, all but #box[1 5 8 9 9] clear without help. Even that one clears with any single center value. For instance, with a 1 in the center, use $5 times (1+1)$ and $9+9-8$. This is a finite check (`tests/test_erase.py`). It also explains why choosing the best first pair gives no advantage over choosing arbitrarily.
 
@@ -438,12 +438,13 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 
 *Small groups are nearly always enough.* Counting the center card in the group size, groups of at most three clear #share(play.zero.total - play.zero.at_most_3, play.zero.total) of deals. Groups of at most four clear #share(play.zero.total - play.zero.at_most_4, play.zero.total). Without zeros the two shares are #share(play.no_zero.total - play.no_zero.at_most_3, play.no_zero.total) and #share(play.no_zero.total - play.no_zero.at_most_4, play.no_zero.total).
 
-*When do brackets matter?* Take the hand #box[0 0 0 0 1 1 1] with #box[1 2 2 4] in the center. The three ones and center 4 make $(1+1) times (4+1) = 10$. Add the four zeros to that expression to clear the hand. A four-card limit would leave them behind. Try it as a running total, combining one new card at each step. A zero either does nothing or restarts the calculation. With a center 1 or 2 the magnitude stays below ten. Adding or subtracting the 4 gives at most seven by the end. Multiplying by 4 after at most two ones gives at most nine, and multiplying after all three gives a multiple of four. Even a smaller group fails. Exactly #fmt(play.zero.brackets_only) otherwise solvable deals need brackets. On the deck without zeros every solvable deal admits running totals.
+*When do brackets matter?* Take the hand #box[0 0 0 0 1 1 1] with #box[1 2 2 4] in the center. The three ones and center 4 make $(1+1) times (4+1) = 10$. Add the four zeros to that expression to clear the hand.
 
-*Spotting a stuck deal.* Counting odd cards is a scan for the $+$ and $-$ game. With $times$ allowed, two scans do the same job. First: is every card on the table, yours and the center's, a 0, 3, 6 or 9? Second: are your cards all 0s, 4s and 8s, apart from at most one odd card, with no 2, 6 or 10 in the center, and no odd center card if you hold an odd one? If either answer is yes, nothing can be erased, and you can say so before trying a single sum (@def-families; @fig-families draws the two scans). With cards 1 to 10 these two scans find every stuck deal (@prop-oneten). With cards 0 to 10 the first three rows of @tab-shapes find about 95% of stuck deals. The other modular tests catch most of the rest. The hands all five tests miss have several zeros and too little material.
+Now try to do it without brackets, as a running total that takes in one new card at each step. A zero either does nothing or restarts the calculation, so only the ones and the center card count. With a center 1 or 2 the total stays below ten in size. With the center 4 there are three cases. Add or subtract it, and the total ends at seven at most. Multiply by it after at most two of the ones, and the total ends at nine at most. Multiply after all three, and the total is a multiple of four. Leaving cards out does not help, so no card can be erased this way. Exactly #fmt(play.zero.brackets_only) otherwise solvable deals need brackets. On the deck without zeros every solvable deal admits running totals.
+
+*Spotting a stuck deal.* With only $+$ and $-$, count the odd cards (@prop-parity). With $times$ allowed, ask two questions instead. First: is every card on the table, yours and the center's, a 0, 3, 6 or 9? Second: are your cards all 0s, 4s and 8s, apart from at most one odd card, with no 2, 6 or 10 in the center, and no odd center card if you hold an odd one? If either answer is yes, nothing can be erased, and you can say so before trying a single sum (@def-families; @fig-families draws both). With cards 1 to 10 these two questions find every stuck deal (@prop-oneten). With cards 0 to 10 the first three rows of @tab-shapes find about 95% of stuck deals. The other modular tests catch most of the rest. The hands that all five tests miss have at least two zeros, and no combination of their few other cards makes 10.
 
 *If your table plays differently.* House rules vary, and the sheet leaves several points open. @tab-house collects what each choice changes.
-
 
 *Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The authors' teacher materials emphasize explaining combinations of ten and missing addends, and de-emphasize scoring. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
 
@@ -750,7 +751,7 @@ Taking cards away keeps a multiset in its family, and so does adding a 0. Nonzer
 
 = Four cards face down <sec-waste>
 
-#tryit[In the arithmetic-group variant, allow $+$, $times$ and brackets. I deal you seven cards. You turn over a 2, an 8 and a 0. Would you like to see the other four? Can you use all seven cards exactly once to make 10 without looking?]
+#tryit[I deal you seven cards, and you turn over a 2, an 8 and a 0. With $+$, $times$ and brackets, can you make 10 from all seven, using each once, without looking at the other four?]
 
 Call the four hidden cards $a$, $b$, $c$ and $d$. Whatever they are,
 $ 2 + 8 + 0 times (a + b + c + d) = 10. $
@@ -820,8 +821,7 @@ The wastebasket can hand back $-E$ as well as $E$. The sign does no harm, becaus
 
 About half of all hands (#pct(hand-facts.zero, hand-facts.total)) contain a 0, and they account for #pct(variants.zero_hand, R.deals.stuck) of stuck deals. For them, the question "can this deal be cleared?" is the puzzle "can some of these cards make 10?" on a handful of numbers. In the deals the congruence test misses, the hand turns out to have at least two 0s, so at most six cards are ever in play; @app-lists lists all #variants.missed.len() such hands. Take the typical hand $#ms(0,0,0,0,6,7,7)$ with center 1: no part of ${1, 6, 7, 7}$ makes 10. (All four cards together appear as 1677 on the list of impossible Make 10 puzzles in the Japanese Wikipedia article on that game; see the Sources.)
 
-
-The proof for the hand with three 1s and four 0s borrows a classic argument.
+Another hand on the list has four 0s and three 1s. It is dead when the center holds nothing above 3, and one bound proves it for all those centers at once.
 
 #tryit[With the cards 1, 1, 1 and 3, each used at most once, and $+$, $-$ and $times$, what is the biggest number you can make?]
 
@@ -871,9 +871,9 @@ At seven cards, the two families and one exceptional hand account for every fail
 
 #proof(title: [Proof by induction])[@app-seven proves the case of seven cards. The argument after this proof shows that the exception cannot use all seven. A program follows the appendix on all #fmt(R.certificates.by_size.at("7")) eligible seven-card multisets, and a separate search found its own expressions for the same hands and for eight cards.
 
-For example, start with $1,2,3,4,5,6,7,8$. Reserve 1 and 2. Replace the free 3 and 4 by $4-3=1$, leaving $1,1,2,5,6,7,8$. Any expression for these seven cards expands to one for the original eight when we put $4-3$ back. The reservations keep the smaller hand out of the two forbidden families.
+For example, start with $1,2,3,4,5,6,7,8$. Reserve 1 and 2. Replace the free 3 and 4 by $4-3=1$, leaving $1,1,2,5,6,7,8$. Any expression for these seven cards expands to one for the original eight when we put $4-3$ back. The reserved cards keep the smaller hand out of both families.
 
-Take eight or more cards. Reserve one not divisible by 3. Also reserve one of 2, 6 or 10 if present, otherwise two odd cards. At most three cards are reserved. Keeping them protects us from both modular families.
+Take eight or more cards. Reserve one not divisible by 3. Also reserve one of 2, 6 or 10 if present, otherwise two odd cards. At most three cards are reserved, and while they stay in the hand it is in neither family.
 
 At least five cards remain free. Since each value occurs at most four times, at least two different values are free. Let $a<b$ be the two smallest distinct free values. Replace one of each by $d=b-a$. The new card lies between 1 and 9. The hand gets one card smaller while keeping its reserved cards.
 
@@ -888,7 +888,7 @@ By induction the smaller hand makes 10 using every card. Replace the occurrence 
 
 A branch with $k$ surviving inputs has magnitude at most $k$. Addition and subtraction respect that bound. Multiplying branches with $a$ and $b$ survivors gives magnitude at most $a b$, strictly less than $a+b$ whenever $1 <= a+b <= 3$. No later operation can make up that loss.
 
-Only $+3$ between $-3$ and $+3$ has the right remainder. All three inputs must therefore contribute $+1$, with no multiplication above any of them. Restore the original numbers. Their signs force $1-6-6=-11$. The four sevens now owe us 21.
+Only $+3$ between $-3$ and $+3$ has the right remainder. All three inputs must therefore contribute $+1$, with no multiplication above any of them. Restore the original numbers. Their signs force $1-6-6=-11$, so the four sevens must supply the other 21.
 
 Without multiplication, four signed sevens give an even multiple of 7. With multiplication, every product uses only sevens and so is divisible by 49. At most two sevens remain outside products. Their signed sum can give only $0, plus.minus 7$ or $plus.minus 14$ modulo 49. None gives 21. This proves the exception.
 
@@ -942,7 +942,7 @@ For example, $#ms(3,3,3,3,6,6,6)$ is in the 3-family, so it needs help. With a c
 The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the first three rows of @tab-shapes. The first bullet covers #fmt(variants.zero_hand) deals and the second #fmt(no-zero-hand). @fig-status shows how they split.
 
 #figure(
-  alt: "Of the " + fmt(R.deals.stuck) + " stuck deals, " + fmt(variants.zero_hand) + " have a zero in the hand. The congruence test catches " + fmt(variants.caught_zero) + " of these. The other " + fmt(missed) + " have too little material. All " + fmt(no-zero-hand) + " stuck deals without a zero in the hand are caught at modulus 3 or 4.",
+  alt: "Of the " + fmt(R.deals.stuck) + " stuck deals, " + fmt(variants.zero_hand) + " have a zero in the hand. The congruence test catches " + fmt(variants.caught_zero) + " of these. The other " + fmt(missed) + " are missed by the test, and small Make 10 checks settle them. All " + fmt(no-zero-hand) + " stuck deals without a zero in the hand are caught at modulus 3 or 4.",
   if phone {
     set align(left)
     set text(size: 11.5pt)
@@ -958,7 +958,7 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
       #block(inset: (left: 10pt), stroke: (left: 1pt + blue))[
         *#fmt(variants.caught_zero)* caught by the congruence test.
 
-        *#fmt(missed)* missed by the test. Small Make 10 checks find too little material.
+        *#fmt(missed)* missed by the test and settled by small Make 10 checks.
       ]
     ]
     block(width: 100%, above: 7pt, inset: 7pt, stroke: (paint: purple, thickness: 0.7pt, dash: "dashed"), radius: 3pt)[
@@ -972,7 +972,7 @@ The second bullet is the congruence test at $m = 3$ or $m = 4$, written out: the
     blob((0.5, 1), [hand has a 0: *#fmt(variants.zero_hand)* (#pct(variants.zero_hand, R.deals.stuck)) \ #text(8.5pt)[exactly characterized by @thm-zero]], tint: green, width: 54mm, name: <z>),
     blob((1.85, 1), [no 0 in hand: *#fmt(no-zero-hand)* (#pct(no-zero-hand, R.deals.stuck)) \ #text(8.5pt)[exactly the test at $m = 3, 4$]], tint: purple, dashed: true, width: 46mm, name: <nz>),
     blob((0, 2), [also caught by the \ congruence test: *#fmt(variants.caught_zero)*], tint: green, width: 40mm, name: <zt>),
-    blob((1, 2), [too little material: *#fmt(missed)* \ #text(8.5pt)[small Make 10 checks]], tint: green, width: 40mm, name: <zl>),
+    blob((1, 2), [missed by the test: *#fmt(missed)* \ #text(8.5pt)[small Make 10 checks]], tint: green, width: 40mm, name: <zl>),
     edge(<all>, <z>, "-|>", stroke: green), edge(<all>, <nz>, "-|>", stroke: purple),
     edge(<z>, <zt>, "-|>", stroke: green), edge(<z>, <zl>, "-|>", stroke: green),
   ) },
@@ -1061,7 +1061,7 @@ Counting the hands that meet this condition, value by value (add the cases, then
 
 *With division.* Intermediate fractions are allowed and the divisor must be nonzero. The four cards 1 1 9 9 make $(1 + 1 div 9) times 9 = 10$. Start from the #fmt(variants.dead_patterns) value patterns already stuck without division. The exact rational search leaves #fmt(division.fraction.first()) physical deals in #division.patterns patterns. Of those patterns #division.four_zeros have four zeros in the hand. Running the search with integer division gives the same count. On the deck without zeros division clears every deal.
 
-*With unrestricted center cards.* By @thm-any only the two families need a construction. In the 4-family the eleven cards include at least two zeros, two 4s and two 8s. Make $8+8 div 4$ and absorb the leftovers with a zero. In the 3-family with a zero there are at least seven nonzero cards. A 9 leaves an equal pair among the others: use $9+x div x$. Without a 9 there are at least three 3s and three 6s: use $3 times 3+6 div 6$. In the 3-family without a zero there are at least three each of 3, 6 and 9. Make $9+9 div 9$, then make zero from two spare 3s. A zero absorbs all unused cards in each case. These expressions use only exact integer divisions.
+*With division and any number of center cards.* Every deal clears. By @thm-any only the two families need a construction. In the 4-family the eleven cards include at least two zeros, two 4s and two 8s. Make $8+8 div 4$ and absorb the leftovers with a zero. In the 3-family with a zero there are at least seven nonzero cards. A 9 leaves an equal pair among the others: use $9+x div x$. Without a 9 there are at least three 3s and three 6s: use $3 times 3+6 div 6$. In the 3-family without a zero there are at least three each of 3, 6 and 9. Make $9+9 div 9$, then make zero from two spare 3s. A zero absorbs all unused cards in each case. These expressions use only exact integer divisions.
 
 *Wild cards.* The sheet's second variation puts "wildcards" in the deck, and the teacher page suggests a king, a card the 0 to 10 deck does not otherwise use. Take the 44 cards plus the four kings as wild cards. We let a wild card be worth any value from 0 to 10, chosen by the player each time it is used.
 
@@ -1083,7 +1083,7 @@ Each wild card takes a single value in this proof, so nothing changes if the rul
 
 Take a multiset of nonzero cards (values 1 to 10, at most four of each) and a target $t$. The multiset *makes* $t$ if one expression with $+$, $-$ and $times$ that uses every card once equals $t$. It is *blocked by a remainder* if, for some modulus $m$ from 2 to 12, no such expression leaves the remainder of $t$ on division by $m$. The *exceptions* are the multisets that do neither, and the *threshold* of $t$ is one more than the size of the largest exception. The moduli stop at 12 because a modulus larger than every value the cards can make would block for a reason that has nothing to do with remainders. For target 10 at sizes eight and above, @thm-big identifies the two families as the complete obstructions. At size seven there is one exception. Shorter hands have other obstructions: a single 2 misses 10 modulo 3 despite belonging to neither family.
 
-The original check covered all multisets through #R.targets.max_cards cards. @tab-targets gives the thresholds for its targets, now verified through the full #deck.max_cards nonzero cards. The individual witnesses and least blocking moduli through eleven cards appear in @app-targets.
+@tab-targets gives the thresholds, verified for every multiset up to the full #deck.max_cards nonzero cards. The individual witnesses and least blocking moduli through eleven cards appear in @app-targets.
 
 #let T = R.targets.by_target
 #figure(
@@ -1142,6 +1142,8 @@ In Erase you have seven cards, a free choice of how to group them, and center ca
 
 #let C = R.countdown
 For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his count of the #fmt(C.reach_every_target) selections that reach every target.
+
+Three known results about these puzzles bear on Erase.
 
 - *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is proved in the _weak_ sense: the hard cases there use large numbers. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.

@@ -17,7 +17,7 @@ How much is the rule worth? Play the same five deals twice against someone who t
 | Every center match first | {{printed_cards_left.center:.2f}} | {{printed_policy_change.improved:.2%}} |
 | Hand pairs first, but never spotting 3 + 7, even with the center | {{printed_choices.forgotten_pair_left:.2f}} | {{printed_choices.forgotten_pair_match.improved:.2%}} |
 
-**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
+**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first. Then learn which one to take.
 
 If you find every pair, {{printed_policy_change.improved:.2%}} is the most the rule can gain you, because no order of play leaves more cards than taking center matches first. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing, but [leftover cards show which tens a child misses](classroom.md#what-does-a-missed-pair-cost).
 
@@ -25,4 +25,4 @@ Erase is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling, 
 
 Clearing every card is a different question. Even with perfect play, {{pairs.zero.percent:.2f}}% of deals under the printed rules leave cards behind. Let any number of hand cards add to 10, with at most one center card at a time, and that share drops to {{addition.zero.percent:.2f}}%.
 
-Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only {{deals.stuck}} stuck deals out of {{deals.total}}, about one in {{deals.one_in}}. Every other deal can be cleared in one group.
+Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Under these rules only {{deals.stuck}} of the {{deals.total}} deals are stuck, about one in {{deals.one_in}}. Every other deal can be cleared in one group.

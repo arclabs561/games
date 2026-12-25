@@ -21,7 +21,7 @@ How much is the rule worth? Play the same five deals twice against someone who t
 | Every center match first | 3.25 | 31.01% |
 | Hand pairs first, but never spotting 3 + 7, even with the center | 3.50 | 37.85% |
 
-**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first, and then which one to take.
+**Missing one pair of different numbers costs more than the worst order of play.** Any of 0 + 10, 1 + 9, 2 + 8, 3 + 7 and 4 + 6 costs the same. So learn to spot the tens first. Then learn which one to take.
 
 If you find every pair, 31.01% is the most the rule can gain you, because no order of play leaves more cards than taking center matches first. These are [exact counts](classroom.md#which-matches-does-the-rule-change) for made-up players. We have no records of children playing, but [leftover cards show which tens a child misses](classroom.md#what-does-a-missed-pair-cost).
 
@@ -29,7 +29,7 @@ Erase is Game 9 in *Math Fact Fluency* by Jennifer Bay-Williams and Gina Kling, 
 
 Clearing every card is a different question. Even with perfect play, 96.02% of deals under the printed rules leave cards behind. Let any number of hand cards add to 10, with at most one center card at a time, and that share drops to 71.10%.
 
-Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Counting every deal under these rules leaves only 12,362,536 stuck deals out of 2,530,881,913,560, about one in 204,722. Every other deal can be cleared in one group.
+Now allow subtraction and multiplication too. A zero can take any spare cards with it: multiply them by zero and add the result to your 10. Under these rules only 12,362,536 of the 2,530,881,913,560 deals are stuck, about one in 204,722. Every other deal can be cleared in one group.
 
 <!-- /shared -->
 
@@ -81,7 +81,7 @@ A row that names no version of the rules is for the puzzle version, with +, − 
 | Cards 1 to 10 only (40 cards) | 51,840 of 762,894,475,200 deals stuck, about 1 in 14.7 million | brute-force count (`count.py --no-zero`), and proved using the theorem on big hands |
 | With the four kings as wild cards | 12,362,536 of 7,456,416,121,440 deals stuck, about 1 in 603,146 | proved by hand: a deal with a wild card clears in one group |
 | Deals stuck with addition and subtraction | 101,040,164,560 of 2,530,881,913,560 | exact over all hand partitions and centers |
-| With +, − and ×, how many of the 2,530,869,551,024 solvable deals does each habit lose? | Best hand pair if possible, 1,025,994,696. All hand pairs, 103,393,546,540. All hand pairs then all center matches, 606,004,356,804. | Exact counts with optimal play afterward. Each count includes the preceding losses. |
+| Solvable deals lost by taking pairs first, with +, − and ×, out of 2,530,869,551,024 | 1,025,994,696 after the best hand pair; 103,393,546,540 after all hand pairs; 606,004,356,804 after all hand pairs and then all center matches | exact counts, with the best possible play afterward; each count includes the one before it |
 | Solvable deals that need brackets | 17,592 with zeros, 0 without | full arithmetic compared with running totals on every deal |
 | Targets 1 to 30: the hand size from which every hand that cannot make t is blocked by a remainder | 7, 8 or 9; 8 for 20 of the targets | verified through 40 cards, with independent base counts and expression certificates through 11 |
 

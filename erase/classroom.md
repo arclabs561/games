@@ -54,8 +54,9 @@ neither, they can only go with each other. And 5 + 5 never matters: a
 center 5 erases every 5 you have. In all those cases, any order leaves the
 same number of cards.
 
-So the sign is exact, and it turns up in 45.81% of hands. When it does,
-between one and three cards are at stake, 1.18 on average.
+So this sign marks every hand where the order can matter, and no others, and
+it turns up in 45.81% of hands. When it does, between one and three cards are
+at stake, 1.18 on average.
 
 ## What does a missed pair cost?
 
@@ -100,9 +101,9 @@ five rounds the lower total wins.
 
 A better way of playing can still lose to a better deal. These opponents are
 made up, and the table does not show which activity teaches more.
-The authors’ [teacher page](https://kcm.nku.edu/mathfactfluency/docs/Games/en/MathFactFluency-Game%209-Erase-teacher.pdf)
+The authors' [teacher page](https://kcm.nku.edu/mathfactfluency/docs/Games/en/MathFactFluency-Game%209-Erase-teacher.pdf)
 plays down scoring, leaves out time limits and asks students to say their
-thinking aloud. “Why that 9?” is a good question to ask.
+thinking aloud. "Why that 9?" is a good question to ask.
 
 ## Which matches does the rule change?
 
@@ -156,11 +157,12 @@ Take 1 + 9 and the other three cards make 8 + 4 − 2 = 10. Take 2 + 8
 and the 1, 4 and 9 cannot clear, even with the center 10. You may use
 that 10 again in another group, but each group needs a hand card.
 
-Surprisingly, the first move was safe whichever hand pair you took.
-With two disjoint pairs available, taking one leaves five cards that
-still contain a pair. Of the 1,550 possible such hands, only **1, 5,
-8, 9, 9** needs help. Any one center value works. Try a center 1.
-Can you use it with the other 1 and the 5? That leaves 9 + 9 − 8.
+The second pair decided it. The first could not have hurt you. When your
+hand holds two separate pairs, take either one and the five cards left
+still contain a pair. There are 1,550 such five-card hands, and all but one
+can be cleared without the center. The exception is **1, 5, 8, 9, 9**, and
+any center card rescues it. Try a center 1: can you use it with your own 1
+and the 5? That leaves 9 + 9 − 8.
 
 Under the printed rules 96.02% of deals cannot clear. With the extra
 arithmetic that falls to about one in 204,722.
