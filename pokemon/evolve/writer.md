@@ -61,6 +61,8 @@ name. It cannot invent a rule. That is your job.
 
 {part}
 
+{how}
+
 Write `1.js` and `2.js` in this folder, built on clearly different ideas within your part, and `ideas.json`:
 {{"1": {{"parents": [{parents}], "idea": "the principle in one or two sentences, and why it should hold for any team"}}, "2": ...}}.
 

@@ -46,3 +46,14 @@ def test_a_trace_finds_the_first_different_action(tmp_path):
         # Private lines give exact HP; the public log gives percentages.
         assert not any("|split|" in y for y in x["before"])
         assert all(int(m) == 100 for y in x["before"] for m in re.findall(r"\|\d+/(\d+)", y))
+
+
+def test_a_patch_holds_only_the_changed_lines():
+    text, lines = brief.patch("a\nb\nc", "a\nd\nc\ne")
+    assert lines == 3
+    assert [x for x in text.splitlines()[2:] if x[0] in "+-"] == ["-b", "+d", "+e"]
+
+
+def test_only_later_rounds_ask_for_a_patch():
+    assert "cp parent.js 1.js" in brief.guide("", "x", [1], 0, brief.PATCH)
+    assert "cp parent.js 1.js" not in brief.guide("", "x", [1], 0, brief.FRESH)

@@ -6,6 +6,7 @@ python -m pokemon.evolve.brief first RUN | make RUN | take RUN
 written there and puts it in RUN/inbox, where the next generation picks it up.
 """
 
+import difflib
 import json
 import os
 import pickle
@@ -43,10 +44,19 @@ MATERIAL = """## What you have
 """
 
 
-def guide(material: str, best: str, parents: list, part: int) -> str:
+# The first program is a patch, so its gain can be put down to one idea. The second is free, because small edits alone return to the same few programs.
+FRESH = "Copy whatever you use from `parent.js` with `cp` and edit the copy, or start from an empty file."
+PATCH = (
+    "Make `1.js` a patch: `cp parent.js 1.js`, then edit the copy in place. Change one rule and what it needs. Leave every other line and "
+    "number as it is, because evolution has tuned them. Taking a rule out is a good patch too: all sixteen programs written before made their "
+    "parent longer. `2.js` is free: start from any program here, combine two, or begin afresh."
+)
+
+
+def guide(material: str, best: str, parents: list, part: int, how: str) -> str:
     check = f"{sys.executable} {battles.HERE / 'check_general.py'}"
     return GUIDE.read_text().format(
-        price=100 * coevolve.PRICE, best=best, material=material, part=PARTS[part],
+        price=100 * coevolve.PRICE, best=best, material=material, part=PARTS[part], how=how,
         parents=", ".join(map(str, parents)), check=check,
     )  # fmt: skip
 
@@ -60,7 +70,7 @@ def first(run: Path) -> None:
         out = run / f"writers/start/{k}"
         out.mkdir(parents=True)
         (out / "parent.js").write_bytes(base.read_bytes())
-        (out / "brief.md").write_text(guide(material, best, ['"race"'], k))
+        (out / "brief.md").write_text(guide(material, best, ['"race"'], k, FRESH))
 
 
 def moved(old: str, new: str, most: int = 6) -> list[str]:
@@ -204,11 +214,19 @@ def make(run: Path) -> None:
         (out / "standings.md").write_text(text)
         (out / "battles.json").write_text(json.dumps(found, indent=1))
         (out / "brief.md").write_text(
-            guide(material, best, leaders, (generation // 10 + k) % len(PARTS))
+            guide(material, best, leaders, (generation // 10 + k) % len(PARTS), PATCH)
         )
     print(
         f"generation {generation}: leaders {leaders}, {len(found)} battles, {len(text)} characters"
     )
+
+
+def patch(old: str, new: str) -> tuple[str, int]:
+    """The change as a patch, and how many lines it adds or removes."""
+    lines = list(
+        difflib.unified_diff(old.splitlines(), new.splitlines(), "parent", "child", lineterm="")
+    )
+    return "\n".join(lines) + "\n", sum(x[0] in "+-" for x in lines[2:])
 
 
 def take(run: Path) -> None:
@@ -219,6 +237,11 @@ def take(run: Path) -> None:
         for n in range(1, EACH + 1):
             found = check_general.report(folder / f"{n}.js", folder / "parent.js")
             print(k, n, found, flush=True)
+            change, lines = patch(
+                (folder / "parent.js").read_text(), (folder / f"{n}.js").read_text()
+            )
+            (folder / f"{n}.patch").write_text(change)
+            print("  lines added or removed:", lines)
             if found["faults"]:
                 continue
             (run / f"inbox/{k}-{n}.js").write_bytes((folder / f"{n}.js").read_bytes())
