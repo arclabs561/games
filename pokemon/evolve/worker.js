@@ -1,0 +1,67 @@
+"use strict";
+// Plays many battles between two rule players per request: worker.js SHOWDOWN CODE_DIR
+const path = require("node:path"), code = process.argv[3];
+const {Battle, Dex, Teams} = require(process.argv[2]);
+require(path.join(code, "fast_events")).install(require(process.argv[2]));
+const {load, player} = require("./view");
+const OLD = {plan: () => require(path.join(code, "plan_player")).choose, estimate: () => require(path.join(code, "generation_policy")).choose,
+  gen3: () => require(path.join(code, "tactical_retaliation")).choose};
+const loaded = new Map();
+function seat(name) {
+  if (OLD[name]) return OLD[name]();
+  // Tests compare a guarded program with the same file run without the guard.
+  if (name.startsWith("raw:")) return require(name.slice(4)).choose;
+  if (!loaded.has(name)) loaded.set(name, load(name));
+  return player(loaded.get(name));
+}
+class Match extends Battle {
+  start() {
+    for (const side of this.sides) for (const p of side.pokemon) if (p.set.plainPP) {
+      p.ppUps.fill(0);
+      for (const slot of p.baseMoveSlots) slot.pp = slot.maxpp = this.dex.moves.get(slot.id).pp;
+      p.moveSlots = p.baseMoveSlots.slice();
+    }
+    super.start();
+  }
+}
+function play(q, g) {
+  const gen = Dex.mod(q.rules).gen, format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules};
+  const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
+    p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
+  const who = [seat(q.player), seat(q.against)];
+  let slips = 0;
+  const ask = i => {
+    try { return who[i](b.sides[i]); } catch (e) { e.fault = i; throw e; }
+  };
+  try {
+    let n = 0;
+    while (!b.ended && b.turn <= q.turns) {
+      if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
+      const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
+      const picks = [0, 1].map(i => waiting[i] ? ask(i) : null);
+      for (let i = 0; i < 2; i++) {
+        let tries = 0;
+        while (picks[i] && !b.sides[i].choose(picks[i])) {
+          if (tries++ > 5) throw Error(`${picks[i]}: ${b.sides[i].choice.error}`);
+          picks[i] = ask(i);
+          if (tries > 3) { picks[i] = "default"; slips += i === 0; }
+        }
+      }
+      b.commitChoices();
+    }
+    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips];
+  } finally { b.destroy(); }
+}
+function generated(q) {
+  // Three members of a public random-battle team, as in the climbs.
+  const gen = Dex.mod(q.rules).gen;
+  return q.seeds.map(seed => Teams.getGenerator(`gen${gen}randombattle`, seed).getTeam().slice(0, 3).map(m => ({...m, name: "", level: 50, plainPP: true, nature: m.nature || "Serious"})));
+}
+const jobs = {match: q => q.games.map(g => play(q, g)), generated};
+require("node:readline").createInterface({input: process.stdin}).on("line", line => {
+  let out;
+  const q = JSON.parse(line), start = process.cpuUsage();
+  try { out = {ok: jobs[q.job](q)}; } catch (e) { out = {error: String(e.message).split("\n")[0], fault: e.fault}; }
+  const c = process.cpuUsage(start);
+  process.stdout.write(JSON.stringify({...out, cpu: (c.user + c.system) / 1e6}) + "\n");
+});

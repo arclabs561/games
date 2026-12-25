@@ -1,0 +1,64 @@
+"""Generated players must see only public facts, and must not hang or reach the machine."""
+
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+
+from pokemon import practice
+from pokemon.evolve import battles
+
+DEPS = Path(os.environ.get("POKEMON_DEPS", practice.DEFAULT_DEPS))
+pytestmark = pytest.mark.skipif(
+    not (DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
+    reason="Requires frontier-setup and macOS",
+)
+MON = dict(ability="Pressure", nature="Serious", level=50, item="", gender="N",
+           ivs=dict.fromkeys(("hp", "atk", "def", "spa", "spd", "spe"), 31), evs=dict.fromkeys(("hp", "atk", "def", "spa", "spd", "spe"), 0))
+TEAM = [dict(MON, species=s, moves=["Tackle", "Rest"]) for s in ("Mewtwo", "Suicune", "Entei")]
+START = "module.exports = {choose(side) { const foe = side.foe.active[0], me = side.active[0]; "
+
+
+def run(tmp_path, body, limit=30.0):
+    program = tmp_path / "player.js"
+    program.write_text(START + body + ' return side.activeRequest.forceSwitch ? "switch " + (side.pokemon.findIndex(p => !p.fainted && !p.isActive) + 1) : "move 1"; }};')
+    games = [dict(team=TEAM, rival=TEAM, seed=[1, 2, 3, 4])]
+    return battles.Workers(tmp_path, 1).ask([dict(job="match", rules="gen3", turns=300, player=str(program), against="plan", games=games)], limit)[0]
+
+
+def test_a_fair_player_finishes(tmp_path):
+    r = run(tmp_path, "if (foe.hp > 48 || foe.maxhp !== 48) throw Error('exact HP'); if (side.foe.pokemon.length > side.foe.pokemonLeft + 2) throw Error('bench');")
+    assert "ok" in r, r
+
+
+@pytest.mark.parametrize("body", [
+    "foe.set;", "foe.item;", "foe.moveSlots;", "foe.ability;", "foe.getStat('atk');", "me.side.foe.active[0].set;", "side.foe.activeRequest;",
+    "side.battle.sides;", "side.battle.prng;", "me.battle;", "me.statusState;", "me.hp = 999;", "side.foe.active[0].hp = 0;", "Object.keys(foe);",
+    "try { foe.item; } catch (e) {}", "require('fs');", "process.exit();", "me.getStat['const' + 'ructor']('return process')();", "Math.random();",
+])
+def test_a_cheat_is_refused(tmp_path, body):
+    r = run(tmp_path, body)
+    assert "error" in r and r.get("fault") == 0 or "Banned" in r.get("error", ""), r
+
+
+def test_only_seen_opponents_are_listed(tmp_path):
+    r = run(tmp_path, "if (side.battle.turn === 1 && side.foe.pokemon.length !== 1) throw Error('saw the bench');")
+    assert "ok" in r, r
+
+
+def test_a_player_that_never_answers_is_stopped(tmp_path):
+    assert "ran out of time" in run(tmp_path, "while (true) {}", 5)["error"]
+
+
+def test_the_sandbox_blocks_files_and_network():
+    w = battles.Workers(DEPS, 1)
+    node = w.command[: w.command.index("--disallow-code-generation-from-strings")]
+    import subprocess
+
+    probe = "const fs=require('fs');const t=f=>{try{f();return 1}catch{return 0}};" \
+        "const home=process.env.HOME;const s=require('net').connect(443,'1.1.1.1');" \
+        "const f=n=>{console.log(JSON.stringify([t(()=>fs.readFileSync(home+'/.zshrc')),t(()=>fs.writeFileSync('/tmp/p121-probe','x')),t(()=>require('child_process').execSync('true')),n]));process.exit()};" \
+        "s.on('connect',()=>f(1));s.on('error',()=>f(0));"
+    out = subprocess.run([*node, "-e", probe], capture_output=True, text=True, timeout=30)
+    assert out.stdout.strip() == "[0,0,0,0]", out
