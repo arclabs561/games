@@ -364,3 +364,30 @@ def test_a_note_without_parents_or_an_idea_is_left_out():
     assert missing({"parents": [5], "idea": "Count poison."}, 5) == "a parent that does not exist"
     assert missing({"parents": ["4"], "idea": "Count poison."}, 5) == "a parent that does not exist"
     assert missing({"parents": [4]}, 5) == "no idea"
+
+
+@needs
+def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
+    texts = dict(
+        parent="act: s => 0",
+        same="act: s => s.turn < 0 ? 1 : 0",
+        late="act: s => s.turn > 2 ? s.actions.length - 1 : 0",
+        broken="act: s => { throw Error('no'); }",
+    )
+    files = {k: tmp_path / f"{k}.js" for k in texts}
+    for k, f in files.items():
+        f.write_text(f"module.exports = {{{texts[k]}}};")
+    spec = battles.splits("emerald")
+    games = battles.matchups(spec["train"], 2, "forks")
+    ask = dict(rules=spec["rules"], turns=300, player=str(files["parent"]), against="plan")
+    ask |= dict(games=games, samples=2, children=[str(files[k]) for k in ("same", "late", "broken")])
+    [got] = battles.Workers(tmp_path, 1).ask([dict(ask, job="forks")])
+    out = got["ok"]
+    assert out["errors"] == [None, None, "no"]
+    for game in out["games"]:
+        same, late, _ = game["forks"]
+        assert same is None  # It never chose differently, so it scores exactly as its parent does.
+        if late:  # The first two turns are shared.
+            assert late["at"] >= 2
+            assert len(late["child"]) == len(late["parent"]) == 2
+    assert any(g["forks"][1] for g in out["games"])

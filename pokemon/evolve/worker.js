@@ -47,6 +47,7 @@ function play(q, g, record) {
     while (!b.ended && b.turn <= q.turns) {
       if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
       const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
+      q.before?.(b, waiting);
       const picks = [0, 1].map(i => waiting[i] ? ask(i) : null);
       for (let i = 0; i < 2; i++) {
         let tries = 0;
@@ -153,7 +154,40 @@ function choices(q) {
     } catch (e) { return String(e.message).split("\n")[0]; }
   });
 }
-const jobs = {trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
+// How much each child gains over its parent, scored from the first choice where they differ. Until that choice the two
+// battles are the same battle, so it is played once. From there each plays on as itself, with the same few new seeds.
+function forks(q) {
+  const parent = load(q.player), late = q.children.map(file => { try { return load(file); } catch (e) { return e; } });
+  const errors = late.map(x => x instanceof Error ? x.message : null);
+  const run = (g, fresh, at, seed) => {
+    const act = fresh().act, notes = {}; let n = 0;
+    return play({...q, player: "general", spy: s => (n++, act(s, notes)),
+      before: (b, waiting) => { if (waiting[0] && n === at) b.resetRNG(seed); }}, g)[0];
+  };
+  const games = q.games.map((g, x) => {
+    const act = parent().act, notes = {}, out = q.children.map(() => null); let n = 0;
+    const shadows = late.map((fresh, i) => errors[i] ? null : {act: fresh().act, notes: {}});
+    const fail = (i, e) => { errors[i] ||= String(e.message).split("\n")[0]; shadows[i] = null; };
+    const won = play({...q, player: "general", spy: s => {
+      const seen = shadows.map(c => c && structuredClone(s)), k = act(s, notes);
+      shadows.forEach((c, i) => {
+        if (!c) return;
+        try { if (c.act(seen[i], c.notes) !== k) { out[i] = {at: n}; shadows[i] = null; } } catch (e) { fail(i, e); }
+      });
+      n++;
+      return k;
+    }}, g)[0];
+    const usual = new Map(), seeds = at => Array.from({length: q.samples}, (_, i) => [g.seed[0] ^ (x + 1), g.seed[1] ^ (i + 1), g.seed[2] ^ (at + 1), g.seed[3]]);
+    out.forEach((o, i) => {
+      if (!o || errors[i]) return;
+      if (!usual.has(o.at)) usual.set(o.at, seeds(o.at).map(seed => run(g, parent, o.at, seed)));
+      try { o.child = seeds(o.at).map(seed => run(g, late[i], o.at, seed)); o.parent = usual.get(o.at); } catch (e) { fail(i, e); }
+    });
+    return {won, choices: n, forks: out};
+  });
+  return {games, errors};
+}
+const jobs = {forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();
