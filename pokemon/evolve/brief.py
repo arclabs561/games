@@ -32,7 +32,8 @@ many times earns nothing. 50% means as good as the mix.
 - `standings.md`: who beats whom, and each kind's history: who wrote it, the idea, how its score changed from its
   parents, and which numbers evolution moved since. Ideas that failed are there too.
 - `battles.json`: battles two programs played with the same teams, luck and opponent, where they first acted differently
-  and the results differed. `before` is the public log up to there. `a` and `b` are the two actions, with what
+  and the results differed. `before` is the public log up to there, its last 60 lines.
+  The teams are listed for you; a player sees only its own. `a` and `b` are the two actions, with what
   followed over the next three choices. p1 is the program being compared. One battle can turn on luck. Look for
   causes that several share.
 
@@ -111,6 +112,10 @@ def standings(world, values, error, weights, kinds: dict, leaders: list) -> str:
     return "\n".join(out) + "\n"
 
 
+def shown(team: list) -> list[str]:
+    return [f"{m['species']} @ {m.get('item') or 'nothing'}: {', '.join(m['moves'])}" for m in team]
+
+
 def differences(world, teams: dict, couples: list, rivals: list, count: int = 24) -> list:
     """Battles where two programs met the same situation, acted differently and fared differently."""
     out = []
@@ -130,22 +135,26 @@ def differences(world, teams: dict, couples: list, rivals: list, count: int = 24
                     )
                     for x, y in trios
                 ]
-                facts.append((game, r))
+                facts.append((game, r, games))
                 asked.append(
                     dict(job="trace", rules=t.pool.spec["rules"]["simulator"], turns=300, games=games,
                          player=world.path(a), parent=world.path(b), against=world.path(r))
                 )  # fmt: skip
         found: dict = {}
-        for (game, r), reply in zip(facts, world.workers.ask(asked), strict=True):
-            for x in reply.get("ok") or []:
+        for (game, r, games), reply in zip(facts, world.workers.ask(asked), strict=True):
+            for g, x in zip(games, reply.get("ok") or [], strict=False):
                 if x and {x["childWon"], x["parentWon"]} == {0, 1}:
-                    found.setdefault((game, x["childWon"]), []).append((r, x))
+                    found.setdefault((game, x["childWon"]), []).append(
+                        (r, x | dict(teams=[shown(g["team"]), shown(g["rival"])]))
+                    )
         for (game, won), rows in found.items():
-            # The earlier they part, the shorter the story.
-            for r, x in sorted(rows, key=lambda y: len(y[1]["before"]))[:3]:
+            # Some that part at once, some in the middle and some late.
+            rows.sort(key=lambda y: y[1]["turn"])
+            for k in sorted({0, len(rows) // 2, len(rows) - 1}):
+                r, x = rows[k]
                 out.append(
                     dict(game=game, a=a, b=b, opponent=world.players[r].get("old") or r, turn=x["turn"],
-                         winner="a" if won else "b", before=x["before"],
+                         winner="a" if won else "b", p1Team=x["teams"][0], p2Team=x["teams"][1], before=x["before"][-60:],
                          aDid=x["child"], bDid=x["parent"], afterA=x["childAfter"], afterB=x["parentAfter"])
                 )  # fmt: skip
     return out
@@ -172,7 +181,7 @@ def make(run: Path) -> None:
     ]
     rivals = [int(i) for i in np.argsort(-weights)[:4]]
     text = standings(world, values, error, weights, kinds, leaders)
-    shown = differences(world, s["teams"], couples, rivals)
+    found = differences(world, s["teams"], couples, rivals)
     rules = rounds.BRIEF[
         rounds.BRIEF.index("## Rules for a program") : rounds.BRIEF.index("## How to work")
     ]
@@ -185,10 +194,10 @@ def make(run: Path) -> None:
         # The check compares speed with this one.
         (out / "parent.js").write_text(world.source(leaders[0]))
         (out / "standings.md").write_text(text)
-        (out / "battles.json").write_text(json.dumps(shown, indent=1))
+        (out / "battles.json").write_text(json.dumps(found, indent=1))
         (out / "brief.md").write_text(BRIEF.format(rules=rules, check=check))
     print(
-        f"generation {generation}: leaders {leaders}, {len(shown)} battles, {len(text)} characters"
+        f"generation {generation}: leaders {leaders}, {len(found)} battles, {len(text)} characters"
     )
 
 
