@@ -13,6 +13,37 @@ SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
+def test_tower_player_can_bring_in_slot_three_before_slot_two():
+    script = r"""
+const {Battle}=require(process.argv[1]);
+const assert=require('node:assert/strict');
+const player=require('./pokemon/p100_player').create();
+const mon=(species,move)=>({species,level:50,moves:[move]});
+for(const forced of [false,true]){
+  for(const reverse of [false,true]){
+    const reserves=[mon('Wingull','Surf'),mon('Swampert','Earthquake')];
+    if(reverse)reserves.reverse();
+    const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,4],
+      p1:{team:[mon('Magikarp','Tackle'),...reserves]},
+      p2:{team:[mon('Raichu','Thunderbolt')]}});
+    try {
+      if(forced){
+        b.makeChoices('move 1','move 1');
+        assert.ok(b.p1.activeRequest.forceSwitch[0]);
+      }
+      const choice=player(b.p1);
+      assert.equal(choice,reverse?'switch 2':'switch 3');
+      if(forced)assert.ok(b.choose('p1',choice));
+      else b.makeChoices(choice,'move 1');
+      assert.equal(b.p1.active[0].species.name,'Swampert');
+    } finally {b.destroy()}
+  }
+}
+"""
+    subprocess.run(["node", "-e", script, str(SIM)], cwd=ROOT, check=True, timeout=45)
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
 def test_player_edge_cases():
     script = r"""
 const {Dex}=require(process.argv[1]);

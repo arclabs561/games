@@ -16,12 +16,15 @@
 <section id="genome" hidden>
 <p class="eyebrow">Emerald Tower · What evolves?</p>
 <h2>What does a team pass on?</h2>
-<p>The optimizer selects whole teams as parents. A team’s genome is its ordered list of three Pokémon. The first Pokémon leads. The other two wait in order. Each Pokémon has its own build. We score the team by how many battles it wins before the first failure.</p>
+<p>The optimizer selects whole teams as parents. Each team passes on three Pokémon, their builds and their starting positions. Together these form its genome.</p>
+<p>In Tower singles, the first Pokémon starts every battle. Unless trapped, you can spend your turn switching to either reserve that can still battle. When your active Pokémon faints, you choose its replacement. Slot three can enter before slot two. Emerald’s Battle Arena uses a fixed order instead.</p>
+<p class="g-note">In a test against Raichu, our player switched Magikarp out for Swampert in slot three, skipping Wingull in slot two. Thunderbolt cannot hit Swampert. When we made Magikarp stay in and faint, the player chose Swampert again.</p>
+<details><summary>How does the player choose a reserve?</summary><p>Our fixed player estimates each reserve’s remaining HP after an incoming attack. It can switch when the active Pokémon risks fainting and the best reserve looks safe. After a knockout it picks the highest estimate. A tie favors the earlier slot in the current party. Other players can make different choices.</p></details>
 <table class="g-stages g-parts"><thead><tr><th>Part of the team</th><th>What can pass to the next team</th></tr></thead>
 <tbody>
 <tr><th>One Pokémon</th><td>Species, nature, ability, gender and six IVs. These innate values travel together.</td></tr>
 <tr><th>Its preparation</th><td>Moves, held item and six EVs (training points) form three more blocks.</td></tr>
-<tr><th>Order</th><td>Changing the lead can change the first matchup.</td></tr>
+<tr><th>Order</th><td>Slot one sets the opening matchup. We record both reserve positions because they can break ties.</td></tr>
 <tr><th>Mate choice</th><td>In study 104 a team can also inherit a rule for choosing the team it combines with.</td></tr>
 </tbody></table>
 <p>When the same species appears on each parent team, a new team can take its specimen from one and its training from the other. Otherwise we copy a whole Pokémon before editing it. This is software recombination. In-game breeding follows different rules.</p>
