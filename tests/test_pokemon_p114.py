@@ -43,3 +43,16 @@ def test_interval_respects_paired_groups_and_rejects_partial_run():
     assert varied["interval"][0] < varied["mean"] < varied["interval"][1]
     with pytest.raises(ValueError):
         interval([[0.0] * 5])
+
+
+def test_postrun_verifier_rejects_changed_sources(tmp_path):
+    from pokemon.p55 import digest
+    from pokemon.p114_audit import verify_sources
+
+    source = tmp_path / "model.py"
+    source.write_text("original")
+    manifest = {"files": {"model.py": digest(source)}}
+    assert verify_sources(manifest, tmp_path)["all_match"]
+    source.write_text("changed")
+    with pytest.raises(ValueError, match="changed"):
+        verify_sources(manifest, tmp_path)
