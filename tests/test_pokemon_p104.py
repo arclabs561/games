@@ -26,7 +26,7 @@ def test_actual_choices_and_common_ties():
 def test_shuffle_preserves_counts_and_inheritance_obeys_donor():
     labels = p104_ops.initial("audit")
     for arm in ("shuffled", "inherited"):
-        row = dict(
+        row: dict = dict(
             run="audit", arm=arm, rounds=[dict(ids=list(range(8)))], preferences=labels.copy()
         )
         p104_ops.assign(row, 1)

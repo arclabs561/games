@@ -1,4 +1,4 @@
-"""Bounded matched P104 inheritance admission trial."""
+"""Bounded matched P104 mate preference trial."""
 
 import argparse
 import subprocess
@@ -112,7 +112,7 @@ def run(deps, out):
             sampler.presets = prepare(sampler, root)
             restrict_routes(sampler.pool)
             p98_ops.configure(sampler, root)
-            rows = []
+            rows: list[dict] = []
             for i in range(1, RUNS + 1):
                 status(f"founders-{i}")
                 first = p101.founders(sampler, f"P104-{i}")[:8]
@@ -260,6 +260,7 @@ runtime {raw["wall"]:.1f} seconds, six workers, $0.
     for arm, c in counts.items():
         text += f"| {arm} | {c['proposals']} | {c['accepted']} | {c['differs_fitness']} | {c['opportunity']} | {c['ties']} |\n"
     text += "\nCounts include rejected proposals; accepted marks realized offspring. Opportunity means the preference and fitness maximizing sets differ. A tie uses the same seeded candidate ordering for both choices. Full choices, shuffles, label inheritance and per-run held-out scores are in p104.json.\n\nThe control permutes labels among current teams while retaining its own label counts. A changed frequency alone can be hitchhiking; it does not establish that a label helps. The comparison asks whether persistent team/preference association helps under these coarse practice profiles. It does not isolate each label or establish biological sexual selection.\n"
+    text += "\nAudit command: `python -m pokemon.p104_audit <p104-run>/frozen.json`. It independently checks preference optima, shared ties, count-preserving shuffles, matched founders, accepted parent links, and label transmission. Execution source hashes and revision identify the original run; later type annotations do not change the algorithm.\n"
     (HERE / "results/p104.md").write_text(text)
 
 
