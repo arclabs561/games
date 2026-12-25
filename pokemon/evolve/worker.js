@@ -56,7 +56,7 @@ function play(q, g) {
 function generated(q) {
   // Three members of a public random-battle team, as in the climbs.
   const gen = Dex.mod(q.rules).gen;
-  return q.seeds.map(seed => Teams.getGenerator(`gen${gen}randombattle`, seed).getTeam().slice(0, 3).map(m => ({...m, name: "", level: 50, plainPP: true, nature: m.nature || "Serious"})));
+  return q.seeds.map(seed => Teams.getGenerator(`gen${gen}randombattle`, seed).getTeam().slice(0, q.size || 3).map(m => ({...m, name: "", level: q.size === 6 ? m.level : 50, plainPP: true, nature: m.nature || "Serious"})));
 }
 const jobs = {match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {

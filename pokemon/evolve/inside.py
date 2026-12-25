@@ -21,6 +21,7 @@ def build(program: Path, out: Path) -> None:
     source = battles.HERE.parent
     for f in [*source.glob("*.js"), *source.glob("*.json")]:
         (out / f.name).write_bytes(f.read_bytes())
+    (out / "kakuna_server.py").write_bytes((source / "kakuna_server.py").read_bytes())
     (out / "plan_fresh.js").write_bytes(program.read_bytes())
     search = (out / "search_player.js").read_text()
     assert search.count('require("./plan_player")') == 1
@@ -67,6 +68,36 @@ def follow(count: int) -> list:
                         )
                     )
     return sorted(out, key=lambda r: r["job"][2])
+
+
+def bar(count: int) -> list:
+    """Our players against Kakuna: three at level 50, and six as the public generator makes them."""
+    out = []
+    worker = battles.Workers(battles.HERE, 1)
+    for game in battles.GAMES:
+        teams, rng = battles.splits(game), random.Random(f"p122-bar-{game}")
+        seeds = [[rng.getrandbits(16) for _ in range(4)] for _ in range(300)]
+        ask = dict(job="generated", rules=teams["rules"], seeds=seeds, size=6)
+        full = worker.ask([ask])[0]["ok"]
+        for size, pool in ((3, teams["choose"]), (6, full)):
+            games = battles.matchups(pool, count, f"p122-bar-{game}-{size}")
+            for k in range(count):
+                ai = rng.getrandbits(32)
+                for name in ("plan", "freshplan", "search", "fresh"):
+                    for seat in (0, 1):
+                        request = dict(
+                            job="play",
+                            rules=teams["rules"],
+                            turns=1000,
+                            choices="entrant",
+                            player=name,
+                            rivalPlayer="kakuna",
+                            aiSeed=ai,
+                            rivalAiSeed=ai ^ 0x55AA55AA,
+                            **games[2 * k + seat],
+                        )
+                        out.append(dict(job=[name, game, size, k, seat], request=request))
+    return sorted(out, key=lambda r: r["job"][3])
 
 
 def jobs(count: int) -> list:
@@ -156,6 +187,6 @@ if __name__ == "__main__":
     elif sys.argv[1] == "build":
         build(Path(sys.argv[2]), Path(sys.argv[3]))
     else:
-        rows = dict(jobs=jobs, follow=follow)[sys.argv[1]](int(sys.argv[3]))
+        rows = dict(jobs=jobs, follow=follow, bar=bar)[sys.argv[1]](int(sys.argv[3]))
         Path(sys.argv[2]).write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(len(rows), "battles")
