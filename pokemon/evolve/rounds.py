@@ -4,6 +4,7 @@ python -m pokemon.evolve.rounds brief ROUND | check FILE | judge ROUND
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -168,4 +169,5 @@ def judge(number: int) -> None:
 
 
 if __name__ == "__main__":
+    os.nice(19)
     {"brief": lambda x: brief(int(x)), "check": lambda x: check(Path(x)), "judge": lambda x: judge(int(x))}[sys.argv[1]](sys.argv[2])
