@@ -74,7 +74,8 @@ players, and a much stronger one could rank teams differently.
 
 [P94](p94.md) measured them. In Emerald and Platinum every player preferred one
 hand-written team to the other. The team our search found led with the simplest
-player and lost that lead with the one that looks ahead.
+player and lost that lead with the one that looks ahead. [P97](p97.md) let that
+player choose the team.
 
 ## What can a player see and do?
 

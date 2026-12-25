@@ -110,6 +110,39 @@ reach every candidate guarantees the optimum only in the limit. The paper says i
 is not a practical guide, and it gives no rate for a finite search or a noisy
 score like ours. We read through its section on convergence.
 
+## Can evolution improve the look-ahead player?
+
+Our tests so far evolved small settings of a simple player and gained little:
+[P61](p61.md) found 1.48 points, [P65](p65.md) could not confirm it, and evolving
+[player rules with the team](p74.md) or [mutation rates](p77.md) showed no gain.
+Nobody here has yet evolved `search`, its settings or its code.
+
+**Settings first.** The
+[N-Tuple Bandit Evolutionary Algorithm](https://arxiv.org/abs/1802.05991) tunes
+game players when each trial is slow and noisy. It learns which settings, and pairs
+of settings, tend to win, then tests promising combinations. A
+[later study](https://arxiv.org/abs/2003.10378) advises several separate runs, with
+part of the budget kept to choose among their answers. We read only the abstracts.
+
+**Then code, starting from real mistakes.**
+[Chen et al.](https://arxiv.org/abs/2612.36782) replay lost games and swap in other
+moves to find the costliest decision. A language model turns it into a rule, and
+the rule must beat a rewrite made without it, on the same seeds. The check is needed.
+In two games 45% and 30% of the rules helped, and 38% and 30% did harm. The
+evolved program ranked seventh of more than 50 on a public Guandan ladder. Most of
+that came from evolving programs at all. Adding tested rules gave a small gain in
+Liar's Dice, none in Goofspiel, and one in Guandan with p only below 0.10. We read
+the method and results, not the appendix. It is a new preprint.
+
+**Teams and players together, last.**
+[Policy-space response oracles](https://arxiv.org/abs/2403.02227) keep a pool of
+strategies and add one that beats the current mixture. Keeping old players in the
+pool guards against a new one that beats only the latest. We read the abstract.
+
+The order follows cost. Settings need no new code. A rule from a costly mistake
+needs many replays to be sure it was a mistake. Changing teams and players together
+hides which of the two improved.
+
 ## A critic of our own
 
 We trained a small network to judge unfinished Emerald battles and gave it to

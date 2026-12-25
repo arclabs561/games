@@ -388,7 +388,9 @@ Emerald team by 8.8 wins when a player that only hits hard used them. With
 [a player that looks ahead](results/p94.md) they trailed that team by 2.0,
 though that gap could be luck. In Gold the found team trailed by 4.0. Looking
 ahead won about 3 more battles per climb in Emerald and Platinum. We could not
-confirm a gain in Blue or Gold. [Asking a trained critic](results/p96.md) who is
+confirm a gain in Blue or Gold. When that player [chose the teams itself](results/p97.md),
+it found better ones than before, but none we could show beat the hand-written
+teams. [Asking a trained critic](results/p96.md) who is
 winning showed no gain. These climbs follow one
 [tournament definition](results/tournaments.md) that works for any game.
 
