@@ -91,8 +91,8 @@ A row that names no version of the rules is for the puzzle version, with +, − 
 
 <!-- shared:checks -->
 
-- **Hand proofs.** The theorem on big hands<!--raw-typst  (@thm-big)--> is reduced to seven cards by induction, and a case proof<!--raw-typst  (@app-seven)--> settles those. `hand_constructions.py` follows that proof on all 10,855 seven-card hands and stops if a hand fits no case. `make_certs.py` finds 32,939 expressions of its own for seven and eight cards, and a separate parser in `verify_certs.py` checks both sets. `smt/statespace.py` confirms that the one exceptional hand cannot make ten with all its cards. The reduction is replayed on every eligible eight-card hand and on 25 random hands of each size from eight to forty.
-- **Counts.** `count.py` and `exact_play.py` count stuck deals by different methods and agree. For the printed rules, tests repeat the results of `printed_choices.py` by searching every order of play on dealt cards.
+- **Hand proofs.** The theorem on big hands is reduced to seven cards by induction, and a case proof settles those. `hand_constructions.py` follows that proof on all 10,855 seven-card hands and stops if a hand fits no case. `make_certs.py` finds 32,939 expressions of its own for seven and eight cards, and a separate parser in `verify_certs.py` checks both sets. `smt/statespace.py` confirms that the one exceptional hand cannot make ten with all its cards. The reduction is replayed on every eligible eight-card hand and on 25 random hands of each size from eight to forty.
+- **Counts.** `count.py` and `exact_play.py` count stuck deals by different methods and agree. Tests deal random hands, play them by a separate method, and compare each hand with the exact counter: addition, + and −, small groups, running totals and pairs first.
 - **Lemmas.** `smt/z3_lemmas.py` checks the arithmetic in the lemmas on silent cards, the zero trick and signs. `smt/z3_programs.py` checks the ten impossible six-card hands.
 - **Other targets.** `verify_targets.py` evaluates the certificates for targets 1 to 30 through eleven cards. A separate C++ counter, `deck_targets.cpp`, reproduces those rows and checks targets 1 to 131 through all 40 cards.
 
@@ -155,7 +155,7 @@ Build the paper with `typst compile --root . --ignore-system-fonts --font-path e
 | `erase.py` | Solver: target-directed search for an expression, and the hand-clearing search |
 | `count.py` | Brute-force count of stuck deals; also the counts under the printed rules, with addition only, and with no center cards |
 | `printed_match.py`, `printed_match.json` | Two-player matches under the printed rules: exact results, and how many change with the hand-pairs rule |
-| `printed_scores.py`, `printed_check.py` | Mean cards left for each way of playing, and a check with dealt cards |
+| `printed_scores.py` | Mean cards left for each way of playing |
 | `printed_choices.py` | Hands where the order of pairing matters, and what a player who misses one pair of numbers loses |
 | `classroom.md`, `proof-notes.md` | How to play and teach it; why some deals can never clear |
 | `make_certs.py` | Writes the certificates for the theorem on big hands (`certificates.jsonl.gz`, generated locally) |
@@ -163,7 +163,6 @@ Build the paper with `typst compile --root . --ignore-system-fonts --font-path e
 | `hand_constructions.py` | The hand proof for seven cards, followed case by case and checked by `verify_certs.py` |
 | `exact_play.py`, `exact_variants.py` | Count legal moves and partitions, division, hand sizes and congruence shapes, with physical deal weights |
 | `deck_study.py`, `deck_targets.cpp` | Verify thresholds through forty cards and compare the base with the published target table |
-| `simulate.py` | Seeded simulations: addition only, + and −, pairs first, small groups, no brackets |
 | `targets.py` | Thresholds for the targets 1 to 30, and certificates for them (`targets_certs.jsonl.gz`, not committed) |
 | `verify_targets.py` | Independent checker for those certificates |
 | `countdown.py` | Countdown numbers round: Alliot's counts of solvable problems, with a second method |

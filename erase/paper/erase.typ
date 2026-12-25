@@ -4,11 +4,9 @@
 #import "/tools/shared_docs.typ": shared, fmt, million
 
 // Numbers that the README also quotes come from results.json, which erase/report.py writes.
-// The rules, the table of results, the checks and the open questions are the README's shared
-// sections (from erase/docs/, filled by tools/sync_docs.py), so the paper and the README agree.
+// The rules and the open questions are the README's shared sections (from erase/docs/, filled by tools/sync_docs.py), so the paper and the README agree.
 #let R = json("../results.json")
 #let readme = read("../README.md")
-#let S = R.simulated
 #let play = R.exact_play
 #let variants = R.variants
 #let division = variants.division
@@ -17,7 +15,7 @@
 #let missed = variants.zero_hand - variants.caught_zero
 #let no-zero-hand = R.deals.stuck - variants.zero_hand
 #let share(k, n, digits: 2) = str(calc.round(100 * k / n, digits: digits)) + "%"
-// a simulated share as a percentage with one decimal, and its 95% half-width
+// a share as a percentage with one decimal
 #let pct(k, n) = {
   let s = str(calc.round(100 * k / n, digits: 1))
   (if s.contains(".") { s } else { s + ".0" }) + "%"
@@ -27,7 +25,6 @@
   let (a, b) = (str(calc.round(x, digits: 4)) + ".").split(".").slice(0, 2)
   a + "." + (b + "0000").slice(0, 4)
 }
-#let pm(k, n) = pct(1.96 * calc.sqrt(k / n * (1 - k / n) / n) * n, n)
 // a percentage stored in results.json, with d decimals: dp(96.9, 2) -> 96.90
 #let dp(x, d) = {
   let (a, b) = (str(calc.round(x, digits: d)) + ".").split(".").slice(0, 2)
@@ -320,7 +317,7 @@ $ (4 + 6) + (5 - 5) times 4 times 8 times 9 = 10. $
 ]
 The $5 - 5$ is 0, and multiplying by it throws the 4, 8 and 9 away. @fig-tree, in @sec-model, draws this calculation as a tree.
 
-Making every hand clear is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Without center cards every order of pairing leaves the same cards, so the center is what makes this a choice. Suppose your opponent follows the rule. If you had been picking any legal pair at random, following it too improves the outcome of #dp(100 * R.printed_random_change.improved, 2)% of five-round matches on the same deals. If you had been taking every center match first, which leaves the most cards of any order, the figure is #dp(100 * R.printed_policy_change.improved, 2)%. These counts compare specified policies. They cannot establish which rules teach children more.
+Clearing every hand is a separate aim from winning. Under the printed rules, taking pairs from your hand before using the center minimizes your score. Suppose your opponent does that. If you had been picking any legal pair at random, doing it too improves the outcome of #dp(100 * R.printed_random_change.improved, 2)% of five-round matches on the same deals. If you had been taking every center match first, the figure is #dp(100 * R.printed_policy_change.improved, 2)%. These counts compare made-up players. They cannot show which rules teach children more.
 
 With $+$, $-$ and $times$, about one deal in #fmt(R.deals.one_in) is stuck. On those deals no card can be erased. Every other deal clears in a single group. The worked proof in @sec-stuck needs only arithmetic. @sec-big proves the general result.
 
@@ -348,8 +345,6 @@ How often does a deal leave you stuck? @tab-readings compares readings of “mor
     table.hline(stroke: 0.6pt),
   ),
 ) <tab-readings>
-
-#idea[exact and simulated numbers][An _exact_ number comes from a proof, or from counting every case, such as all #fmt(R.deals.total) possible deals. A _simulated_ number comes from dealing #fmt(S.zero.deals) random deals and counting what happens, the way you might estimate how often a coin lands heads by tossing it many times. The $plus.minus$ after a simulated number, or a range in brackets, says how far luck could plausibly have moved it.]
 
 The table counts hands of seven cards with four center cards. Other players can’t change your options. The center cards stay put.
 
@@ -450,7 +445,7 @@ The guarantee ends there. Hold #box[1 2 3 4 7 8 9] with four tens in the center.
 *If your table plays differently.* House rules vary, and the sheet leaves several points open. @tab-house collects what each choice changes.
 
 
-*Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The loss on the last center match shows how actual scores can differ. The authors' teacher materials emphasize explaining combinations of ten and missing addends, and de-emphasize scoring. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
+*Keeping it a game.* With full arithmetic nearly every hand scores 0 _under perfect play_. The authors' teacher materials emphasize explaining combinations of ten and missing addends, and de-emphasize scoring. If you want more deals where even perfect play leaves cards behind, restrict the arithmetic. With addition only, about #calc.round(100 - R.addition.zero.percent)% of hands clear, and with $+$ and $-$, about #calc.round(100 * (1 - play.zero.plus_minus / play.zero.total))%.
 
 #let by-deck(zero, one) = [
   *0–10* #h(2pt) #zero \
@@ -1062,7 +1057,7 @@ of deals. Counting all hand partitions gives #fmt(play.zero.plus_minus) stuck de
 
 Counting the hands that meet this condition, value by value (add the cases, then subtract what was counted twice), shows that a deal can be cleared in #fmt(R.pairs.zero.total - R.pairs.zero.stuck) of the #fmt(R.deals.total) deals, about #dp(100 * (R.pairs.zero.total - R.pairs.zero.stuck) / R.pairs.zero.total, 3)%. The counting program #box[`count.py --pairs`] applies the rule of @prop-pairs to every value pattern, and the tests compare the rule with a brute-force search on random deals.
 
-*Addition only.* The hand must split into piles that each sum to 10, with at most one center card per pile. Finding such a split is a small packing problem. One obstruction is quick to see. A 10 can only be erased together with 0s, since every other card would push the sum past 10. The counting program #box[`count.py --addition`] tries every split of each hand into piles, notes which center values the piles need, and counts every deal: #dp(100 - R.addition.zero.percent, 2)% of deals pack perfectly, and #dp(100 - R.addition.no_zero.percent, 2)% with cards 1 to 10 (@tab-readings). A simulation of #fmt(S.zero.deals) deals (seed 1) agrees, with #pct(S.zero.addition, S.zero.deals) $plus.minus$ #pm(S.zero.addition, S.zero.deals) stuck.
+*Addition only.* The hand must split into piles that each sum to 10, with at most one center card per pile. Finding such a split is a small packing problem. One obstruction is quick to see. A 10 can only be erased together with 0s, since every other card would push the sum past 10. The counting program #box[`count.py --addition`] tries every split of each hand into piles, notes which center values the piles need, and counts every deal: #dp(100 - R.addition.zero.percent, 2)% of deals pack perfectly, and #dp(100 - R.addition.no_zero.percent, 2)% with cards 1 to 10 (@tab-readings).
 
 *With division.* Intermediate fractions are allowed and the divisor must be nonzero. The four cards 1 1 9 9 make $(1 + 1 div 9) times 9 = 10$. Start from the #fmt(variants.dead_patterns) value patterns already stuck without division. The exact rational search leaves #fmt(division.fraction.first()) physical deals in #division.patterns patterns. Of those patterns #division.four_zeros have four zeros in the hand. Running the search with integer division gives the same count. On the deck without zeros division clears every deal.
 
@@ -1127,7 +1122,7 @@ Erase with full arithmetic belongs to a well-studied family of puzzles, in which
 
 In Erase you have seven cards, a free choice of how to group them, and center cards that never run out. The others demand a single expression, and all but Countdown must use every number.
 
-*Two counts reproduced.* The search behind this note also recomputes two rows of the table. In the 24 game, four cards from 1 to 13, with repeats, give $binom(16, 4) = #fmt(R.twenty_four.hands)$ hands, to be combined with $+$, $-$, $times$ and $div$ and any brackets, each card used once. @tab-24 gives the exact counts under three rules for division, each checked against a brute-force listing of every order, operator and bracketing. The #fmt(R.twenty_four.make.fraction) matches the count given by #link("https://www.4nums.com/24_game/facts/")[4nums.com] and #link("https://gottfriedville.net/games/24/index.shtml")[gottfriedville.net], and #dec4(R.twenty_four.deck_chance.fraction) matches the chance on 4nums.com. Restricted to cards 1 to 9 and 1 to 10, the same search gives #R.twenty_four.up_to_9.at(0) of #R.twenty_four.up_to_9.at(1) and #R.twenty_four.up_to_10.at(0) of #R.twenty_four.up_to_10.at(1), as #link("http://www.boergens.de/make24/trivia/")[boergens.de] and #link("https://www.wheels.org/monkeywrench/?p=636")[monkeywrench] report. The #R.twenty_four.need_fraction.len() hands that make 24 only through a fraction are #R.twenty_four.need_fraction.map(h => box(h.map(str).join(" "))).join(", ", last: " and "), also as #link("https://puzzletip.com/24-game-solver/")[puzzletip.com] reports; for example $8 div (3 - 8 div 3) = 24$. Division adds #(R.twenty_four.make.fraction - R.twenty_four.make.nodiv) hands, and only #R.twenty_four.need_fraction.len() of those need a fraction. Erase's rule is, roughly, the "no division" row with a smaller target, cards from 0 to 10 and groups of any size. Without $div$ every value stays a whole number, which is why remainder arguments can rule hands out.
+*Two counts reproduced.* The search behind this note also recomputes two rows of the table. @tab-24 gives the 24 game under three rules for division, each checked against a brute-force listing of every order, operator and bracketing. The first row agrees with #link("https://www.4nums.com/24_game/facts/")[4nums.com]. Division adds #(R.twenty_four.make.fraction - R.twenty_four.make.nodiv) hands, and only #R.twenty_four.need_fraction.len() of those need a fraction, for example $8 div (3 - 8 div 3) = 24$. Erase's rule is, roughly, the "no division" row with a smaller target, cards from 0 to 10 and groups of any size. Without $div$ every value stays a whole number, which is why remainder arguments can rule hands out.
 
 #figure(
   placement: auto,
@@ -1146,11 +1141,11 @@ In Erase you have seven cards, a free choice of how to group them, and center ca
 ) <tab-24>
 
 #let C = R.countdown
-For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his other figures: #fmt(C.reach_every_target) selections reach every target, and #ms(1, 1, 2, 2, 3, 3) reaches none. His counts of problems whose nearest value is 1 to 4 away (#C.near_range.map(fmt).join(", ", last: " and ")) are reproduced too, once only values from 101 to 999 count as nearest; counting values of any size gives #fmt(C.near_any_1) at distance 1.
+For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as one selection of six numbers (a multiset, so #fmt(C.selections) of them) and one of the #C.targets targets from 101 to 999, #fmt(C.problems) problems in all. Of these, #fmt(C.exact) (#C.exact_percent%) can be solved exactly. The search reproduces that count, with each number used at most once and every intermediate result a positive whole number. It also reproduces his count of the #fmt(C.reach_every_target) selections that reach every target.
 
 - *Hard in general, but not here.* Deciding whether $n$ numbers can make a target is #link("https://arxiv.org/abs/2011.11767")[NP-complete] for every set of operations from $+$, $-$, $times$, $div$ except $+$ alone and $times$ alone. Roughly, no known method avoids trying a huge number of possibilities as $n$ grows. For $+$, $-$ and $times$ the hardness is proved in the _weak_ sense: the hard cases there use large numbers. Cards stop at 10, so the result says nothing about Erase, and @thm-big points the other way. With small cards, more cards make 10 easier to reach, not harder.
 - *Integer complexity.* @prop-ones is the Mahler–Popken problem in miniature: the #link("https://en.wikipedia.org/wiki/Integer_complexity")[integer complexity] of 10, the least number of 1s that make 10 with $+$ and $times$, is 7, one more than the six 1s of the proof of @prop-ones.
-- *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house). The `make_ten`, `twenty_four` and `variants` sections of `report.py` compute these figures.
+- *Fractions are rarely needed.* Of the #R.make_ten.made Make 10 sets that work, #R.make_ten.fraction_only.len() need a fraction along the way (#R.make_ten.fraction_only.map(h => h.map(str).join("")).join(", ", last: " and ")), and of the #fmt(R.twenty_four.make.fraction) solvable 24-game hands only #R.twenty_four.need_fraction.len() do. Erase behaves the same way, since requiring every division to come out whole changes none of its counts (@tab-house).
 
 = Open questions <sec-open>
 
@@ -1158,7 +1153,7 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
 
 = How this was checked <sec-check>
 
-@tab-status distinguishes the hand proofs, exhaustive counts and simulations. @fig-map shows which results use the theorem on big hands.
+@tab-status separates the hand proofs from the exhaustive counts. @fig-map shows which results use the theorem on big hands.
 
 #[
 #show figure: set block(breakable: phone)
@@ -1173,7 +1168,6 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
     table.hline(stroke: 0.4pt),
     [By hand], [@prop-dead; silent cards, the congruence test and the five moduli (@thm-test, @thm-five); the wastebasket and hands with a zero (@thm-zero); three ones (@prop-ones); parity and pairs only, with exact counts; wild cards (@prop-wild); big hands (@thm-big, @app-seven), and through it @thm-single, @thm-class, @thm-any and @prop-oneten],
     [By exhaustive count], [the count of #fmt(R.deals.stuck) and the other exact entries of @tab-readings, including pairs only and addition only; the playing rules in @sec-play, the whole-deck target study, the hand-size table; the counts with division and with no center cards; @fig-seven and @app-lists],
-    [By simulation], [seeded comparisons with the exact play counts, including the addition-only check in @sec-other],
     [Open], [the questions in @sec-open],
     table.hline(stroke: 0.6pt),
   ) <phone-breaks>],
@@ -1258,14 +1252,11 @@ For Countdown, J.-M. Alliot (2015, Section 4.1.1, Table 2) counts a problem as o
   ),
 )
 
-*Independent checks of the impossibilities.* A second encoding, as straight-line programs (pick two unused values, combine them, repeat), confirms with z3 that the ten six-card survivors of @fig-seven have no part making 10. Bit-vectors (binary numbers of a fixed width) of 26 bits are exact here, because six cards of value at most 10 never exceed $11^6 < 2^25$ in absolute value. By @lem-size it is enough to bound the value with every $-$ replaced by $+$; that value plus 1 is at most the product of $c + 1$ over the cards $c$, because $(a + b) + 1$ and $a b + 1$ are both at most $(a + 1)(b + 1)$. A third engine, the classic 24-game search over states, confirms that $#ms(1,6,6,7,7,7,7)$ cannot make 10 with all its cards.
+*The impossible hands.* A second encoding, as straight-line programs (pick two unused values, combine them, repeat), confirms with z3 that the ten six-card survivors of @fig-seven have no part making 10. Bit-vectors (binary numbers of a fixed width) of 26 bits are exact here, because six cards of value at most 10 never exceed $11^6 < 2^25$ in absolute value. By @lem-size it is enough to bound the value with every $-$ replaced by $+$; that value plus 1 is at most the product of $c + 1$ over the cards $c$, because $(a + b) + 1$ and $a b + 1$ are both at most $(a + 1)(b + 1)$. A third engine, the classic 24-game search over states, confirms that $#ms(1,6,6,7,7,7,7)$ cannot make 10 with all its cards.
 
-*Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver` for the SMT checks. These are the checks:
+*Counts.* `count.py` and `exact_play.py` count the stuck deals by different methods, and both give #fmt(R.deals.stuck). Tests deal random hands, play them by a separate method, and compare each hand with the exact counter: addition, $+$ and $-$, small groups, running totals and pairs first.
 
-#shared(readme, "checks")
-
-
-*Typesetting.* Typst, with the packages fletcher, lilaq and codly.
+*Code.* Everything can be rerun from the `erase` folder of the code that accompanies this note, with the Python standard library, a C++20 compiler for the whole-deck target study, and `z3-solver`. The README lists the commands.
 
 // ---------- appendices ----------
 #show figure.where(kind: table): set text(size: 10pt)
