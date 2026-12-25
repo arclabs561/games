@@ -1,0 +1,111 @@
+<style>
+#genome .g-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;align-items:end;background:#b6efd5;color:#113a3d;padding:.6rem .15rem;margin:.5rem 0}
+#genome .g-grid span{font:600 .86rem/1.2 var(--ui,system-ui);text-align:center;overflow-wrap:anywhere}
+#genome .g-grid img{width:64px;height:64px;max-width:100%;object-fit:contain;display:block;margin:0 auto;image-rendering:pixelated}
+#genome .g-focus{padding-left:.8rem;border-left:3px solid var(--good)}
+#genome select{width:100%;min-height:44px;min-width:0;font:1rem var(--ui,system-ui)}
+#genome label{display:block;font:600 .9rem var(--ui,system-ui);margin:.65rem 0 .25rem}
+#genome table{width:100%;table-layout:fixed;font:clamp(.76rem,3.3vw,.95rem)/1.35 var(--ui,system-ui)}
+#genome th,#genome td{padding:.35rem .14rem;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+#genome .g-sets table{font-size:clamp(.69rem,3.2vw,.9rem)}
+#genome .g-stages th:first-child{width:34%}
+#genome .g-parts :is(th,td){text-align:left;vertical-align:top}
+#genome .g-note{font-size:.92rem;color:var(--secondary)}
+#genome details{margin-top:.6rem}#genome p{margin:.6rem 0}
+</style>
+<section id="genome" hidden>
+<p class="eyebrow">Emerald Tower · What evolves?</p>
+<h2>What does a team pass on?</h2>
+<p>The optimizer selects whole teams as parents. A team’s genome is its ordered list of three Pokémon. The first Pokémon leads. The other two wait in order. Each Pokémon has its own build. We score the team by how many battles it wins before the first failure.</p>
+<table class="g-stages g-parts"><thead><tr><th>Part of the team</th><th>What can pass to the next team</th></tr></thead>
+<tbody>
+<tr><th>One Pokémon</th><td>Species, nature, ability, gender and six IVs. These innate values travel together.</td></tr>
+<tr><th>Its preparation</th><td>Moves, held item and six EVs (training points) form three more blocks.</td></tr>
+<tr><th>Order</th><td>Changing the lead can change the first matchup.</td></tr>
+<tr><th>Mate choice</th><td>In study 104 a team can also inherit a rule for choosing the team it combines with.</td></tr>
+</tbody></table>
+<p>When the same species appears on each parent team, a new team can take its specimen from one and its training from the other. Otherwise we copy a whole Pokémon before editing it. This is software recombination. In-game breeding follows different rules.</p>
+<p class="g-note">Level stays at 50. We derive friendship from the moves and calculate stats from the build. The player, trainer lists and random seeds stay outside the genome. A different mate rule alone earns no credit as a new battle team.</p>
+<p><a href="#p102">Try each IV and EV</a> · <a href="#g-choice">Inspect a real pairing</a> · <a href="#p101">Compare battle programs</a></p>
+<h3>What if an ideal teammate sits in the wrong slot?</h3>
+<p>Imagine two trios with no species in common. If we only line up matching positions, we must choose one lead or the other. We cannot keep both. Pairing one lead with a reserve gives us a way to keep both leads on the new team.</p>
+<div id="g-space"></div>
+<p id="g-budget" class="g-focus"></p>
+<p id="g-generations"></p>
+<details><summary>How did ties and repeated runs affect the estimates?</summary><p id="g-ties"></p><p id="g-intervals"></p></details>
+<details><summary>Did two parents actually contribute?</summary><p id="g-filter"></p>
+<p>We count a species choice when the aligned species differ. For matching species, we look for an intact block that differs between the parents. A changed move list can fail this conservative test even if three of its moves survived.</p></details>
+<h3>Should a team choose its own mate?</h3>
+<p>We draw three teams at random. The team with the most wins across two practice lists becomes the first parent. We then ask which of the other seven teams to use. A preference can favor similar results, very different results, extra wins on lists where the first parent struggled, or the best total score.</p>
+<p id="g-mating" class="g-focus"></p>
+<details><summary>Why shuffle preferences?</summary>
+<p>A rule might spread because it happens to ride along with a great team. In each paired run, we started with the same teams and preferences. One group kept those associations. In the other we shuffled its current preferences among its teams before choosing mates each generation. Each shuffle preserves that group’s counts. Later groups can diverge.</p>
+<p>For each new team made from a pair, we picked a parent’s rule with equal probability. With a 5% chance it changed to one of the other three rules. The rule can pass on even when a parent contributes no identifiable battle traits.</p>
+<p id="g-count"></p></details>
+<details id="g-choice"><summary>Follow the genes in one recorded pairing</summary>
+<label for="g-event">Choose an accepted offspring</label><select id="g-event"></select>
+<div id="g-detail"></div></details>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const payload=typeof d==='undefined'?JSON.parse(document.getElementById('data').textContent):d;
+  const {p103:a,p104:b,p105:c,p107:z,families:f}=payload;if(!a||!b||!c||!f)return;
+  const get=id=>document.getElementById('g-'+id),el=(t,s)=>{const node=document.createElement(t);if(s!==undefined)node.textContent=s;return node};
+  const fmt=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'halfEven'}),gap=p=>(p.mean>=0?'+':'')+fmt(p.mean)+' wins (95% interval '+p.interval.map(fmt).join(' to ')+')';
+  const label={near:'Similar scores',far:'Different scores',fitness:'Highest total',cover:'Extra wins'};
+  function table(head,rows){const t=el('table');for(const [i,values] of [head,...rows].entries()){
+    const tr=el('tr');values.forEach((v,j)=>tr.append(el(i&&j?'td':'th',v)));t.append(tr)}return t}
+  document.getElementById('genome').hidden=false;
+  const space=get('space');
+  space.append(el('p','We tried every way of aligning unmatched species for '+c.pairs+' recorded parent pairs. We kept shared species aligned, moved whole Pokémon, required a traceable contribution from each side and removed duplicates.'));
+  const counts=table(['Different teams','Fixed slots','All pairings'],[['trios','Species, any order'],['unordered','Builds, any order'],['ordered','Builds, in order']].map(([k,n])=>[n,c.coverage[k].positional.toLocaleString(),c.coverage[k].expanded.toLocaleString()]));counts.className='g-stages';space.append(counts);
+  space.append(el('p','The expanded rule made more species combinations possible in '+c.improved_pairs.trios+' of '+c.pairs+' pairs. It left '+c.empty_pairs.expanded+' pairs with no compatible child, down from '+c.empty_pairs.positional+'. These checks cover shared resources and simulator legality. Actual capture histories remain unverified.'));
+  if(z) get('budget').textContent='Did that buy more wins? For each pair we drew one child per method. We tested each child and the two parents on two practice lists. The winner got '+z.tests+' fresh Tower attempts. Average wins in a row went from '+fmt(z.arms.positional)+' with fixed slots to '+fmt(z.arms.expanded)+' with all alignments. The difference was '+gap(z.primary)+', grouping related pairs by the '+z.groups+' original runs. Where no child was possible the first parent occupied the third slot too.';
+  else get('budget').textContent='A larger menu of teams alone cannot tell us which will win more battles.';
+  const u=payload.unique,v=payload.p108;
+  if(u)get('ties').textContent='If there was no legal child and the parents tied, the first parent had two chances out of three to advance. We replayed the selection with one entry per team on the same trainer lists. This changed '+u.changed.length+' selections. The corrected difference was '+gap(u.primary)+'. This reuses earlier opponents, so it is a sensitivity check.';
+  if(v)get('generations').textContent='In a separate test across three generations, we reserved two of eight slots per round for this kind of crossover. Trying all alignments instead of fixed slots changed the final streak by '+gap(v.primary)+' across '+v.runs+' pairs of runs.';
+  get('intervals').textContent='The tests of donor contributions and mate preferences originally resampled runs and then attempts within runs. That can count some battle noise twice. Resampling complete paired runs only gives 95% intervals of '+f.intervals['103'].map(fmt).join(' to ')+' wins for donor contributions and '+f.intervals['104'].map(fmt).join(' to ')+' for mate preference. Both still include zero.';
+  const L=a.counts.baseline,H=a.counts.dual;
+  get('filter').textContent='In a separate one-generation test, '+L.noncopy_dual+' of '+L.noncopy+' attempted crosses that produced a team retained both parents’ traits. Requiring this after editing raised the count to '+H.noncopy_dual+' of '+H.noncopy+'. Single-parent edits stayed available and rose from '+L.explicit_copy+' to '+H.explicit_copy+' of '+H.offspring+' offspring. Across '+a.runs+' paired runs and '+a.tests+' fresh attempts per finalist, the change in average streak was '+gap(a.primary)+'.';
+  get('mating').textContent='Across '+b.runs+' paired runs, keeping a team’s inherited preference yielded '+fmt(b.arms.inherited)+' wins in a row on average. Shuffling preferences yielded '+fmt(b.arms.shuffled)+'. The difference was '+gap(b.primary)+'. Each method ran three generations of eight teams and tested its finalist on '+b.tests+' fresh Tower attempts with the same rule-based player.';
+  const events=[];
+  for(const [i,r] of b.rows.entries()){
+    const record=f.rows[i];if(r.run!==record.run||r.arm!==record.arm)throw Error('Mismatched family');
+    for(const e of r.choices)if(e.accepted)events.push({r,record,e});
+  }
+  const inherited=events.filter(x=>x.r.arm==='inherited');
+  get('count').textContent='Among '+inherited.length+' accepted offspring in the inherited group, the rule selected a different mate than the highest-total rule '+inherited.filter(x=>x.e.selected!==x.e.fitness).length+' times. The two practice lists give a coarse description of a team. We cannot conclude that every possible mate rule would behave this way.';
+  const separate=events.filter(({record,e})=>{
+    const child=record.entries[e.child];return !child.sources.includes(child.parents.indexOf(e.inheritance.donor));
+  });
+  get('count').textContent+=' In '+separate.length+' of '+events.length+' children the parent that passed on the rule left no identifiable battle trait. An edited trait can be hard to trace.';
+  const changed=events.filter(x=>x.e.selected!==x.e.fitness),both=changed.filter(x=>x.record.entries[x.e.child].sources.length===2);
+  get('count').textContent+=' Across the two groups combined, '+changed.length+' accepted offspring came from a different choice than the highest-total rule would make. We traced distinct traits from both teams in '+both.length+' of those children.';
+  const pick=get('event'),genes=['hp','atk','def','spa','spd','spe'];
+  const names=t=>t.team.map(m=>m.species).join(' / ');
+  for(const [i,{r,record,e}] of events.entries())pick.add(new Option(r.arm+' · run '+r.run+' · round '+e.generation+' · '+names(record.entries[e.child]),i));
+  pick.selectedIndex=Math.max(0,events.findIndex(({r,e})=>r.arm==='inherited'&&e.selected!==e.fitness&&e.inheritance.mutated));
+  function inspect(){
+    const {r,record,e}=events[pick.selectedIndex],area=get('detail'),scores=record.scores[e.generation-1],child=record.entries[e.child];
+    const entry=id=>record.entries[id],src=e.inheritance.donor===e.chooser?'first':'second';
+    area.replaceChildren(el('p','Each number below counts wins in a row on one practice list. The first parent used “'+label[e.preference]+'”. '+(e.selected===e.fitness?'Its choice also won on total wins.':'The highest total would have picked another team.')));
+    const ids=[...new Set([e.chooser,e.selected,e.fitness])];
+    const ranked=table(['Role','List 1','List 2'],ids.map((id,i)=>[['First','Second','By total'][i],...scores[id]]));area.append(ranked);
+    const note='Inherited “'+label[e.inheritance.before]+'” from the '+src+' parent. '+(e.inheritance.mutated?'It mutated to “'+label[e.inheritance.after]+'”.':'It stayed unchanged.')+' '+(child.local?'This edit started from a copy of the first team. ':'')+'We could trace distinct battle traits to '+(child.sources.length===2?'both parents.':child.sources.length===1?'the '+(child.sources[0]?'second':'first')+' parent only.':'neither parent.');
+    area.append(el('p',note));
+    for(const [name,id] of [['First parent',e.chooser],['Second parent',e.selected],['Child',e.child]]){
+      const group=entry(id),party=el('div');party.className='g-grid';
+      area.append(el('h4',name));
+      for(const m of group.team){const cell=el('span'),img=el('img');img.src=payload.images[m.species];img.alt='';cell.append(img,document.createTextNode(m.species));party.append(cell)}
+      area.append(party);
+      const sets=el('details');sets.className='g-sets';sets.append(el('summary','Show '+name.toLowerCase()+' genes'));
+      group.team.forEach((m,j)=>{sets.append(el('h4',m.species+' · '+m.nature+' · '+m.ability),el('p',(m.item||'No item')+' · '+(m.gender==='N'?'Genderless':m.gender==='F'?'Female':'Male')+' · friendship '+m.happiness),el('p',m.moves.join(' / ')),table(['','HP','Atk','Def','SpA','SpD','Spe'],[['Stat',...genes.map(k=>group.stats[j][k])],['IV',...genes.map(k=>m.ivs[k])],['EV',...genes.map(k=>m.evs[k])]]))});
+      area.append(sets);
+    }
+  }
+  pick.onchange=inspect;inspect();
+  const open=()=>{if(location.hash==='#g-choice')get('choice').open=true};
+  window.addEventListener('hashchange',open);open();
+});
+</script>

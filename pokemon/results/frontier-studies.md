@@ -16,6 +16,25 @@ historical rosters affected by the validator issue described in P55.
 
 ## How much do teams differ?
 
+[P102](p102.md) varies one IV or training allocation while holding the
+matchup fixed. [P106](p106.md) varies all six IVs together and measures
+which effects repeat across independent battle luck. See mating.html#p102
+for the individual sweeps and mating.html#p106 for the interaction table.
+
+[P103](p103.md) checks whether the chosen parents supplied distinct
+traits. [P104](p104.md) lets teams inherit a mate preference. See
+mating.html#genome for the family inspector. Rebuild its records with
+`python -m pokemon.p104_family P104_FOLDER`. The original reports
+resampled attempts inside runs. The inspector also resamples whole
+run pairs once because the variation among those means already includes
+variation in the attempts.
+
+[P105](p105.md) enumerates compatible whole Pokémon from recorded parents.
+[P107](p107.md) compares the next selection and includes a
+[tie sensitivity replay](p107-unique.md). [P108](p108.md) follows three
+generations. The [research notes](evolution-research.md) explain why
+coverage, inheritance and performance need different tests.
+
 [P101](p101.md) runs full Tower streaks with the look-ahead player.
 Open mating.html#p101 to compare a fresh draw, standard evolution and
 revised evolution from the same starts. The [plan](../../experiments/plans/P101.md)

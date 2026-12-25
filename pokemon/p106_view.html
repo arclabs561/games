@@ -1,0 +1,62 @@
+<style>
+#p106 .axes{display:grid;gap:.45rem;grid-template-columns:1fr 1fr}
+#p106 select{min-width:0;max-width:100%;font-size:1rem;min-height:42px}
+#p106 label{display:grid;gap:.2rem;font:600 .91rem var(--ui)}
+#p106 table{table-layout:fixed;width:100%;font:clamp(.75rem,3.3vw,.92rem)/1.35 var(--ui);font-variant-numeric:tabular-nums}
+#p106 th,#p106 td{padding:.4rem .2rem;border-bottom:1px solid var(--rule)}
+#p106 th:first-child{width:34%;text-align:left}
+#p106 .estimate{padding-left:.8rem;border-left:3px solid var(--good)}
+#p106 details{margin:.65rem 0}
+#p106 .explain{font-size:.91rem;color:var(--secondary)}
+</style>
+<section id="p106" hidden>
+<p class="eyebrow">P106 · Combinations of six IVs</p>
+<h2>Does extra Speed help more when Attack is high?</h2>
+<p id="six-design"></p>
+<p class="estimate" id="six-all"></p>
+<div class="axes"><label>Change this IV<select id="six-a"></select></label><label>Compare across<select id="six-b"></select></label></div>
+<div id="six-matrix"></div><p class="estimate" aria-live="polite" id="six-effect"></p>
+<p class="explain">Read across a row to see what raising the first IV did. Compare those two changes to see whether the second IV affected the payoff. Each cell averages over all 16 settings of the other four IVs. The same matchups appear in every cell.</p>
+<details><summary>How much did each IV matter on average?</summary><div id="six-main"></div>
+<p>We average across every low and high setting of the other five IVs. The numbers are percentage points of battle wins. A negative average can coexist with a gain on an individual team. We resample whole matchups for each 95% interval. Checking many effects can produce chance findings.</p></details>
+<details><summary>How much of an apparent interaction is luck?</summary>
+<p>Suppose the higher Speed build wins on one roll and loses on the next. Squaring each measured difference makes the fluctuations look important even when they average out. Instead, multiply the estimates from different rolls of the same matchup, then average. Independent noise cancels in expectation.</p>
+<div id="six-energy"></div>
+<p class="explain">The units are squared percentage points. Each row sums the contribution to variation in win probability over the 64 settings, then averages over matchups. The first estimate uses each roll alone. The second uses distinct rolls and can fall below zero through sampling noise. This does not imply negative variance.</p>
+<p>In the Walsh expansion, code each low IV as −1 and each high IV as +1. For a set of stats S, multiply their codes together, multiply by the win indicator and average over all 64 combinations. Call that number c(S). The marginal effect is 2c for one stat. For a pair the change in that effect is 4c. We verified that adding all 64 terms with their signs reproduces every recorded outcome.</p>
+<p id="six-limit"></p>
+</details>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const data=(typeof d==='undefined'?JSON.parse(document.getElementById('data').textContent):d).p106;
+ if(!data)return;
+ const get=k=>document.getElementById('six-'+k),a=get('a'),b=get('b'),s=data.summary;
+ const name={hp:'HP',atk:'Attack',def:'Defense',spe:'Speed',spa:'Sp. Attack',spd:'Sp. Defense'};
+ const fmt=x=>x.toFixed(2),signed=x=>(x>0?'+':'')+fmt(x),pct=x=>fmt(100*x)+'%';
+ const bounds=(p,k)=>p.interval.map(x=>signed(k*x)).join(' to ');
+ const table=(head,rows)=>{const t=document.createElement('table');for(const [i,values]of [head,...rows].entries()){const tr=t.insertRow();for(const [j,v]of values.entries()){const el=document.createElement(i&&j?'td':'th');el.textContent=v;tr.append(el)}}return t};
+ document.getElementById('p106').hidden=false;
+ get('design').textContent='We replayed '+s.n+' fresh matchups with one team member’s six IVs each set to '+data.low+' or '+data.high+'. That gives '+s.genotypes+' combinations. Each matchup used '+s.replicates+' sets of random rolls shared across all combinations, for '+s.games.toLocaleString('en-US')+' healthy single battles with our rule-based player. Both values give Hidden Power the same type and power because their two lowest bits match.';
+ const endpoint=s.high_minus_low;
+ get('all').textContent='With all six IVs low, the teams won '+pct(s.all_low.mean)+' of battles. With all six high, they won '+pct(s.all_high.mean)+'. The difference was '+signed(100*endpoint.mean)+' percentage points (95% interval '+bounds(endpoint,100)+'). These are hypothetical specimens.';
+ for(const k of data.stats)a.add(new Option(name[k],k));
+ a.value='spe';
+ function options(){const prior=b.value||'atk';b.replaceChildren();for(const k of data.stats)if(k!==a.value)b.add(new Option(name[k],k));if(a.value!==prior)b.value=prior;draw()}
+ function draw(){
+   const x=a.value,y=b.value,bit=k=>1<<data.stats.indexOf(k),sum=[0,0,0,0],count=[0,0,0,0];
+   for(const c of data.cases)for(let i=0;i<c.result.length;i++){
+     const cell=Number(!!(i&bit(x)))+2*Number(!!(i&bit(y)));sum[cell]+=Number(c.result[i]==='1');count[cell]++;
+   }
+   const v=sum.map((n,i)=>n/count[i]),effect=data.pairs.find(q=>q.mask===(bit(x)|bit(y))).coefficient;
+   const diff=(v[3]-v[2])-(v[1]-v[0]);if(Math.abs(diff-4*effect.mean)>1e-9)throw Error('IV interaction mismatch');
+   get('matrix').replaceChildren(table([name[y],name[x]+' 3',name[x]+' 31','Change'],[0,2].map(i=>[i?'31':'3',pct(v[i]),pct(v[i+1]),signed(100*(v[i+1]-v[i]))])));
+   get('effect').textContent='Raising '+name[x]+' changed the win rate by '+signed(100*(v[1]-v[0]))+' points at low '+name[y]+' and '+signed(100*(v[3]-v[2]))+' at high '+name[y]+'. The difference between those effects was '+signed(diff*100)+' points (95% interval '+bounds(effect,400)+').';
+ }
+ a.onchange=options;b.onchange=draw;options();
+ get('main').append(table(['IV','Change','95% interval'],data.main_effects.map(q=>[name[q.stats[0]],signed(100*q.high_minus_low.mean),bounds(q.high_minus_low,100)])));
+ get('energy').append(table(['Terms','One roll','Across rolls'],[['1','Single stats'],['2','Pairs'],['3plus','Three or more']].map(([k,n])=>[n,fmt(10000*data.energy[k].naive),fmt(10000*data.energy[k].mean)])));
+ const pair=data.energy['2'];
+ get('limit').textContent='For all 15 pair terms together the estimate was '+fmt(10000*pair.mean)+' squared points (95% interval '+bounds(pair,10000)+'). The intervals describe this sampled team field. They cannot rule out specific combinations that matter in a particular matchup.';
+});
+</script>

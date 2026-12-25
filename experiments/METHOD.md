@@ -69,3 +69,18 @@ A review of the results written under the rules above found three more gaps. Nul
 
 Every test game of this split shares a player with the training games ([c1.md](../codenames/results/c1.md)). A plan that scores human guesses after C8, such as C9, reserves a split by player first.
 
+#### Pokémon evaluation records
+
+These entries distinguish reusing a field of teams from reusing the
+opponents and luck that score them. The linked studies give the seeds
+and units. Each P number has its own schedule unless noted.
+
+| Source | Use | Result |
+|---|---|---|
+| P98 finalists | Fresh individual battles with three players | [P100](../pokemon/results/p100.md) |
+| P101 final schedules | Partly exercised before an interruption, then replayed from scratch on the same seeds | [P101 exploratory rerun](../pokemon/results/p101.md) |
+| P101 practice populations | Fresh, separate opponents for individual changes and joint changes | [P102](../pokemon/results/p102.md) and [P106](../pokemon/results/p106.md) |
+| Fresh populations and schedules | One paired comparison per study | [P103](../pokemon/results/p103.md), [P104](../pokemon/results/p104.md) and [P108](../pokemon/results/p108.md) |
+| P101 donor pairs | Enumeration without battles followed by fresh practice and test schedules | [P105](../pokemon/results/p105.md) and [P107](../pokemon/results/p107.md) |
+| P107 final schedules | Exploratory reuse after correcting duplicate positions in ties | [Unique-team replay](../pokemon/results/p107-unique.md) |
+
