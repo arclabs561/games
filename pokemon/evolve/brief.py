@@ -4,6 +4,7 @@ python -m pokemon.evolve.brief first RUN | make RUN | take RUN
 
 `make` fills RUN/writers/GENERATION/0 and /1 with the same material. `take` checks what was
 written there and puts it in RUN/inbox, where the next generation picks it up.
+Edits for P130's loop are asked for in `talk.py`.
 """
 
 import difflib
@@ -16,10 +17,13 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import battles, check_general, coevolve, tune
+from pokemon.evolve import battles, check_general, coevolve, ledger, tune
 
 WRITERS, EACH = 2, 2
-GUIDE = battles.HERE / "writer.md"
+# Times both programs play on from their first different choice: a first look, then new luck for the largest gaps.
+# SHOWN is how many go on to the second look, per game and per side.
+LOOK, CONFIRM, SHOWN = 8, 40, 3
+GUIDE, STATE = battles.HERE / "writer.md", battles.HERE / "state.md"
 # Each writer works on a different part of the game, because P126's kept returning to the same two ideas.
 PARTS = (
     "One scale for everything. Estimate the chance to win the battle after each action, by thinking one full turn ahead over the opponent's "
@@ -38,10 +42,13 @@ MATERIAL = """## What you have
 - `best/`: the best program of each of the leading kinds, named by player id. Read the first in full. `parent.js` is the same file.
 - `standings.md`: who beats whom, and each kind's history: who wrote it, the idea, how its score changed from its
   parents, and which numbers evolution moved since. Ideas that failed are there too.
-- `battles.json`: battles two programs played with the same teams, luck and opponent, where they first acted differently
-  and the results differed. The names there are for you; a program never sees them. `before` is the public log up to there, its last 60 lines.
-  `a` and `b` are the two actions, with what followed over the next three choices. p1 is the program being compared. These battles are
-  picked because the programs disagreed, so they overstate how much switching matters. One battle can turn on luck.
+- `choices.md`: all positions where two programs part, added up by situation and by kind of choice. Start here to see where the points are.
+  A situation that adds little is not worth a rule, however bad one battle in it looks.
+- `battles.json`: single positions where two programs chose differently and one choice clearly won more. Both programs played on from there
+  `replays` times each with new luck, and won `aWins` and `bWins` percent. The names there are for you; a program never sees them.
+  `before` is the public log up to there, its last 60 lines. `a` and `b` are the two actions, with what followed in one of the battles over the next
+  three choices. p1 is the program being compared. The gap belongs to the choice and to how each program plays on after it.
+  These are the largest gaps, not typical ones. Look for what several of them share before you write a rule.
 """
 
 
@@ -58,7 +65,7 @@ def guide(material: str, best: str, parents: list, part: int, how: str) -> str:
     check = f"{sys.executable} {battles.HERE / 'check_general.py'}"
     return GUIDE.read_text().format(
         price=100 * coevolve.PRICE, best=best, material=material, part=PARTS[part], how=how,
-        parents=", ".join(map(str, parents)), check=check,
+        parents=", ".join(map(str, parents)), check=check, state=STATE.read_text().strip(),
     )  # fmt: skip
 
 
@@ -145,48 +152,85 @@ def shown(team: list) -> list[str]:
     return [f"{m['species']} @ {m.get('item') or 'nothing'}: {', '.join(m['moves'])}" for m in team]
 
 
-def differences(world, teams: dict, couples: list, rivals: list, count: int = 24) -> list:
-    """Battles where two programs met the same situation, acted differently and fared differently."""
-    out = []
+def differences(
+    world, teams: dict, couples: list, rivals: list, count: int = 24
+) -> tuple[list, str]:
+    """Positions where one program's choice clearly wins more than the other's.
+
+    One battle turns mostly on luck. So both programs play on from the first different choice several times, and the
+    largest gaps are played again with new luck. Only what the second look shows is reported, because the
+    largest of many gaps are partly luck. The text beside them adds up all the gaps of the first look, by situation.
+    """
+    out, sums = [], []
     for a, b in couples:
-        asked, facts = [], []
+        games = []
         for game, t in teams.items():
             rng = np.random.default_rng([126, a, b])
             for r in rivals:
                 if r in (a, b):
                     continue
-                trios = [t.now[rng.choice(len(t.now), 2, replace=False)] for _ in range(count)]
-                games = [
-                    dict(
+                for _ in range(count):
+                    x, y = t.now[rng.choice(len(t.now), 2, replace=False)]
+                    g = dict(
                         team=t.pool.team(x),
                         rival=t.pool.team(y),
                         seed=rng.integers(0, 65536, 4).tolist(),
                     )
-                    for x, y in trios
-                ]
-                facts.append((game, r, games))
-                asked.append(
-                    dict(job="trace", rules=t.pool.spec["rules"]["simulator"], turns=300, games=games,
-                         player=world.path(a), parent=world.path(b), against=world.path(r))
-                )  # fmt: skip
-        found: dict = {}
-        for (game, r, games), reply in zip(facts, world.workers.ask(asked), strict=True):
-            for g, x in zip(games, reply.get("ok") or [], strict=False):
-                if x and {x["childWon"], x["parentWon"]} == {0, 1}:
-                    found.setdefault((game, x["childWon"]), []).append(
-                        (r, x | dict(teams=[shown(g["team"]), shown(g["rival"])]))
-                    )
-        for (game, won), rows in found.items():
-            # Some that part at once, some in the middle and some late.
-            rows.sort(key=lambda y: y[1]["turn"])
-            for k in sorted({0, len(rows) // 2, len(rows) - 1}):
-                r, x = rows[k]
-                out.append(
-                    dict(game=game, a=a, b=b, opponent=world.players[r].get("old") or r, turn=x["turn"],
-                         winner="a" if won else "b", p1Team=x["teams"][0], p2Team=x["teams"][1], before=x["before"][-60:],
-                         aDid=x["child"], bDid=x["parent"], afterA=x["childAfter"], afterB=x["parentAfter"])
-                )  # fmt: skip
-    return out
+                    games.append((game, r, t.pool.spec["rules"]["simulator"], g))  # fmt: skip
+
+        def ask(job, some, player, **more):
+            return world.workers.ask([
+                dict(job=job, rules=rules, turns=300, games=[g], player=world.path(player), against=world.path(r), **more)
+                for _, r, rules, g in some
+            ])  # fmt: skip
+
+        def played(some, samples, skip, a=a, b=b):
+            """Where the two part, with each side's wins from there on, or None if they do not."""
+            replies = ask("forks", some, b, children=[world.path(a)], samples=samples, skip=skip)
+            forks = [r["ok"]["games"][0]["forks"][0] if "ok" in r else None for r in replies]
+            return [
+                f | dict(wins=(np.mean(f["child"]), np.mean(f["parent"])))
+                if f and "child" in f
+                else None
+                for f in forks
+            ]
+
+        parted = played(games, LOOK, 0)
+        gaps = [x and x["wins"][0] - x["wins"][1] for x in parted]
+        facts = [
+            dict(a=x["did"][0], b=x["did"][1], state=x["state"], gap=g)
+            for x, g in zip(parted, gaps, strict=True)
+            if x
+        ]
+        sums.append(ledger.choices(facts, len(games), f"player {a}", f"player {b}"))
+        picked = []
+        for game in teams:
+            own = [k for k, g in enumerate(games) if g[0] == game and gaps[k]]
+            own.sort(key=lambda k: gaps[k])
+            picked += [k for k in own[:SHOWN] if gaps[k] < 0] + [
+                k for k in own[-SHOWN:] if gaps[k] > 0
+            ]
+        picked = [games[k] for k in dict.fromkeys(picked)]
+        again = played(picked, CONFIRM, LOOK)
+        traces = ask("trace", picked, a, parent=world.path(b))
+        for (game, r, _, g), fork, reply in zip(picked, again, traces, strict=True):
+            x = (reply.get("ok") or [None])[0]
+            if not x or not fork or not clear(*(wins := fork["wins"]), CONFIRM):
+                continue
+            out.append(
+                dict(game=game, a=a, b=b, opponent=world.players[r].get("old") or r, turn=x["turn"],
+                     better="a" if wins[0] > wins[1] else "b", replays=CONFIRM,
+                     aWins=round(100 * wins[0]), bWins=round(100 * wins[1]),
+                     p1Team=shown(g["team"]), p2Team=shown(g["rival"]), before=x["before"][-60:],
+                     aDid=x["child"], bDid=x["parent"], afterA=x["childAfter"], afterB=x["parentAfter"])
+            )  # fmt: skip
+    return out, "\n".join(sums)
+
+
+def clear(p: float, q: float, n: int) -> bool:
+    """Whether two win rates over n battles each differ by more than two errors, with one win and one loss added to each."""
+    p, q = (p * n + 1) / (n + 2), (q * n + 1) / (n + 2)
+    return abs(p - q) > 2 * ((p * (1 - p) + q * (1 - q)) / (n + 2)) ** 0.5
 
 
 def make(run: Path) -> None:
@@ -210,7 +254,7 @@ def make(run: Path) -> None:
     ]
     rivals = [int(i) for i in np.argsort(-weights)[:4]]
     text = standings(world, values, error, weights, kinds, leaders)
-    found = differences(world, s["teams"], couples, rivals)
+    found, sums = differences(world, s["teams"], couples, rivals)
     material = MATERIAL
     top = leaders[0]
     best = f"player {top}, {100 * values[top]:.1f}% against the mix, size {coevolve.size(world.source(top))}"
@@ -223,6 +267,7 @@ def make(run: Path) -> None:
         (out / "parent.js").write_text(world.source(leaders[0]))
         (out / "standings.md").write_text(text)
         (out / "battles.json").write_text(json.dumps(found, indent=1))
+        (out / "choices.md").write_text(sums)
         (out / "brief.md").write_text(
             guide(material, best, leaders, (generation // 10 + k) % len(PARTS), PATCH)
         )

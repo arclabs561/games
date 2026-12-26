@@ -61,7 +61,9 @@ function play(q, g, record) {
       if (record && picks[0]) record.push({turn: b.turn, pick: named(b.sides[0], picks[0]), at: open(b.log).length});
       b.commitChoices();
     }
-    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips];
+    // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
+    const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
+    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1])];
   } finally { if (record) record.log = open(b.log); b.destroy(); }
 }
 function generated(q) {
@@ -156,7 +158,17 @@ function choices(q) {
 }
 // How much each child gains over its parent, scored from the first choice where they differ. Until that choice the two
 // battles are the same battle, so it is played once. From there each plays on as itself, with the same few new seeds.
+// `skip` leaves out seeds that an earlier request used. With no samples, it only tells which battles a child changes.
+// `keep` adds the position itself and both choices.
 function forks(q) {
+  // Plain facts about a position, and what kind of action was chosen, so that many positions can be added up.
+  const kind = a => a.kind === "switch" ? "switch" : a.attack ? "attack" : a.heal ? "heal" : Object.values(a.myStats).some(x => x > 0) ? "boost" : "use another move";
+  const facts = s => {
+    const me = s.mine[s.active], foe = s.foes[s.foeActive], total = list => list.reduce((x, p) => x + p.hp, 0), lead = total(s.mine) - total(s.foes) - s.unseen;
+    const lethal = list => list.some(x => x.attack && x.works && x.knockout * x.accuracy > 0.5);
+    return {forced: s.forced, kill: !s.forced && lethal(s.actions), danger: !s.forced && lethal(s.foeMoves), first: !s.forced && s.faster[s.active][s.foeActive] === 1, ahead: lead > 0.25, behind: lead < -0.25,
+      weak: !s.forced && me.hp < 1 / 3, boosted: Boolean(foe) && !foe.fainted && Object.values(foe.stats).some(x => x > 0), late: s.mine.filter(p => !p.fainted).length < 3};
+  };
   const parent = load(q.player), late = q.children.map(file => { try { return load(file); } catch (e) { return e; } });
   const errors = late.map(x => x instanceof Error ? x.message : null);
   const run = (g, fresh, at, seed) => {
@@ -172,12 +184,12 @@ function forks(q) {
       const seen = shadows.map(c => c && structuredClone(s)), k = act(s, notes);
       shadows.forEach((c, i) => {
         if (!c) return;
-        try { if (c.act(seen[i], c.notes) !== k) { out[i] = {at: n}; shadows[i] = null; } } catch (e) { fail(i, e); }
+        try { const own = c.act(seen[i], c.notes); if (own !== k) { out[i] = {at: n, did: [own, k].map(x => s.actions[x] ? kind(s.actions[x]) : "nothing"), state: facts(s), ...q.keep && {seen: seen[i], picks: [own, k]}}; shadows[i] = null; } } catch (e) { fail(i, e); }
       });
       n++;
       return k;
     }}, g)[0];
-    const usual = new Map(), seeds = at => Array.from({length: q.samples}, (_, i) => [g.seed[0] ^ (x + 1), g.seed[1] ^ (i + 1), g.seed[2] ^ (at + 1), g.seed[3]]);
+    const usual = new Map(), seeds = at => Array.from({length: q.samples}, (_, i) => [g.seed[0] ^ (x + 1), g.seed[1] ^ ((q.skip || 0) + i + 1), g.seed[2] ^ (at + 1), g.seed[3]]);
     out.forEach((o, i) => {
       if (!o || errors[i]) return;
       if (!usual.has(o.at)) usual.set(o.at, seeds(o.at).map(seed => run(g, parent, o.at, seed)));

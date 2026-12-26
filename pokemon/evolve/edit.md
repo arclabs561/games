@@ -1,0 +1,63 @@
+# Raise this program's win rate
+
+The JavaScript program below plays three-against-three Pokémon singles at level 50, with random teams, in several
+generations of the games. Find edits that make it win more. An edit is one idea: a few pieces of text to replace.
+
+I will try each edit on {contests} contests that the program has already played, against {rivals} opponents, and tell you what changed. Then you revise.
+There are {rounds} rounds. When an edit gains clearly it goes into the program, and the next round starts from there. After the last round every
+edit that did not clearly lose is judged in thousands of new battles, so an edit that only suits these contests will fail there.
+
+All results are in points. A point is one hundredth of a battle, judged by the HP that each side has left at the end. That follows the win rate closely and is
+less noisy.
+
+## The program
+
+A note after `//~` marks a line where small random edits clearly did harm or good: their number and their mean effect. Where they do harm, the
+line is doing its work. The notes are not part of the program.
+
+```js
+{program}
+```
+
+## What it can read
+
+{state}
+
+## Where its choices win and lose
+
+Hundreds of random edits made it choose something else. This adds up what followed, in points per changed battle: above zero, the other choice did better.
+Only rows at least one and a half errors from zero are shown. The errors are one standard error. In a check, such gaps came out 0.6 times as large with
+other edits in other battles, so take them as hints.
+
+{swaps}
+
+## What was tried before
+
+{history}
+
+## What makes a good edit
+
+- It holds for any team. Never name a move, Pokémon, item or ability. A check rejects names.
+- It is new. Random edits already move every number, and drop, copy and reverse single conditions and terms. They cannot invent a quantity that is not
+  computed yet, or make two changes that only work together. You can.
+- It works on the scale the program already uses. Earlier rules that were bolted on beside the scoring mostly failed.
+- It changes real decisions. An idea that never changes a choice gains nothing.
+- It is short. Every 1,000 words and signs of code cost {price} points. Taking out code that does nothing is a good edit.
+- The program must stay deterministic and quick. No Date, Math.random, require, process, eval, Function, constructor, prototype, console or async.
+
+## How to answer
+
+Think first, briefly: which decisions does the program get wrong, and why would your change get them right? Then give up to {each} edits on clearly
+different ideas, each in exactly this form:
+
+### Edit
+IDEA: the principle, in one or two sentences, and why it holds for any team
+EXPECT: in which situation it will choose what instead of what
+<<<<<<< SEARCH
+text copied from the program, without its //~ note
+=======
+the text to put there
+>>>>>>> REPLACE
+
+The text to search must occur exactly once in the program, so copy enough of it. An edit may have several SEARCH blocks. All edits of a
+reply start from the same program, not from each other.

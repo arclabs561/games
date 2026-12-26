@@ -1,0 +1,151 @@
+"""The conversation in which a language model edits a leader, and the history that it reads."""
+
+import json
+import re
+
+import numpy as np
+import pytest
+
+from pokemon.evolve import bank, battles, ledger, talk
+
+RACE = battles.HERE / "general/race.js"
+needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
+
+
+def edit(old: str, new: str, idea: str = "Hit harder") -> str:
+    return f"### Edit 1\nIDEA: {idea}\nEXPECT: attack instead of switch\n```\n<<<<<<< SEARCH\n{old}\n=======\n{new}\n>>>>>>> REPLACE\n```\n"
+
+
+def test_an_edit_in_a_reply_becomes_a_changed_program():
+    source = "const A = 1.5;\nconst B = 2;\n"
+    (x,) = talk.read(
+        "Some thoughts.\n\n" + edit("const A = 1.5;  //~ 9 edits, -1.2 ± 0.5", "const A = 3;")
+    )
+    assert (x["idea"], x["expect"]) == ("Hit harder", "attack instead of switch")
+    assert talk.fit(source, x) == "const A = 3;\nconst B = 2;\n"
+    (x,) = talk.read(edit("const B = 2;\n", ""))
+    assert talk.fit(source, x).strip() == "const A = 1.5;"
+
+
+@pytest.mark.parametrize(
+    "reply, why",
+    [
+        (edit("const", "let"), "occurs 2 times"),
+        (edit("const C = 1;", "x"), "occurs 0 times"),
+        (edit("", "x"), "occurs 0 times"),
+        (edit("const A = 1;", "x", idea=""), "no IDEA"),
+        ("### Edit\nIDEA: x\n<<<<<<< SEARCH\nconst A = 1;\n", "no complete SEARCH"),
+        (
+            edit("const A = 1;", "x") + "<<<<<<< SEARCH\nA = 1\n=======\ny\n>>>>>>> REPLACE",
+            "overlap",
+        ),
+    ],
+)
+def test_an_edit_that_does_not_fit_says_why(reply, why):
+    with pytest.raises(ValueError, match=why):
+        talk.fit("const A = 1;\nconst B = 2;\n", talk.read(reply)[0])
+
+
+def rows(gaps, a="attack", b="switch", start=0):
+    return [dict(copy=0, contest=start + i, a=a, b=b, state={}, gap=g) for i, g in enumerate(gaps)]
+
+
+def test_swaps_name_the_choice_that_did_better_and_leave_out_noise():
+    rng = np.random.default_rng(1)
+    good, noise = rng.normal(0.3, 0.2, 60), rng.normal(0, 0.2, 60) * np.tile([1, -1], 30)
+    text = ledger.swaps(rows(good) + rows(noise - noise.mean(), b="heal"))
+    (line,) = [x for x in text.splitlines() if "attack" in x]
+    assert re.search(r"\| switch \| attack \| 60 \| \+(2[5-9]|3[0-5]) ", line)
+    assert ledger.swaps(rows(good[:5])) == ""
+
+
+def test_many_edits_that_change_one_battle_count_as_one_battle():
+    rng = np.random.default_rng(2)
+    once = rows(rng.normal(0.1, 0.3, 40))
+    error = [re.findall(r"± (\d+)", ledger.swaps(x)) for x in (once, once * 25)]
+    assert error[0] == error[1]
+
+
+def test_history_marks_the_line_that_edits_harm_even_after_it_moved(tmp_path):
+    source = "let a = 1;\nlet b = 2;\n"
+    (tmp_path / "players").mkdir()
+    (tmp_path / "players/3.js").write_text(source)
+    at = source.index("2")
+    past = [dict(cycle=0, line="x", edit=[(at, at + 1, str(n))], did=[dict(edit="number", old="2", new=str(n))],
+                 m=-2.0, s=0.5, taken=False) for n in range(3, 13)]  # fmt: skip
+    past.append(
+        past[0]
+        | dict(
+            edit=[(8, 9, "7")], did=[dict(edit="model", new="n", idea="Count what is left")], m=1.0
+        )
+    )
+    (tmp_path / "edits.jsonl").write_text("".join(json.dumps(x) + "\n" for x in past))
+    (tmp_path / "log.jsonl").write_text(
+        json.dumps(dict(cycle=0, line="x", leader=3, taken=[])) + "\n"
+    )
+    notes, text = ledger.edits(tmp_path, "x", "// new first line\n" + source)
+    assert list(notes) == [3] and notes[3].startswith("10 edits, -")
+    assert "+1.0 ± 0.5, judged in new battles: Count what is left" in text
+
+
+@needs
+def test_a_conversation_gives_errors_back_and_sends_the_best_version_to_the_bank(tmp_path):
+    (tmp_path / "players").mkdir()
+    rng, world = np.random.default_rng(3), bank.Arena(tmp_path)
+    world.workers = battles.Workers(tmp_path, 3)
+    (clean,) = bank.trees([dict(how="clean", mother=RACE.read_text())])
+    leader = world.add(clean["child"], how="start", parents=[], line="race")
+    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    slots = world.slots(rng, teams, np.ones(1), 6)
+    # Always taking the last action surely changes battles.
+    (value,) = re.findall(r"^.*\breturn\b.*indexOf.*$", world.source(leader), re.M)[-1:]
+    good = edit(value, "  return s.actions.length - 1;", "Take the last")
+    bad = edit(value, '  const x = "earthquake";\n' + value, "Name a move") + edit(
+        "nowhere", "x", "Nowhere"
+    )
+    asked = []
+
+    def say(text):
+        asked.append(text)
+        return good + bad
+
+    tried = talk.talk(world, "race", leader, slots, say, 0)
+    assert len(asked) == talk.ROUNDS and len(tried) == 3 * talk.ROUNDS
+    assert "earthquake" in asked[1] and "occurs 0 times" in asked[1] and "It changed" in asked[1]
+    assert "{" + "program}" not in asked[0] and value.strip() in asked[0]
+    # The same reply again is not played again.
+    assert "tried exactly this before" in asked[2] or tried[0]["joined"]
+    first = tried[0]
+    assert (
+        first["share"] > 0
+        and abs(sum(x["gap"] for x in first["facts"]) * 50 / len(slots) - first["m"]) < 1e-6
+    )
+    # The edit loses, so it neither joins the program nor reaches the bank.
+    assert first["m"] < 0 and not any(x["joined"] for x in tried)
+    assert "stays as it was" in asked[1] and not list((tmp_path / "inbox").iterdir())
+
+
+@needs
+def test_a_clear_gain_joins_the_program_and_the_next_edit_builds_on_it(tmp_path):
+    (tmp_path / "players").mkdir()
+    rng, world = np.random.default_rng(3), bank.Arena(tmp_path)
+    world.workers = battles.Workers(tmp_path, 3)
+    good = RACE.read_text()
+    (value,) = re.findall(r"^.*\breturn\b.*indexOf.*$", good, re.M)[-1:]
+    broken = good.replace(value, "  return s.actions.length - 1;")
+    clean = [x["child"] for x in bank.trees([dict(how="clean", mother=m) for m in (good, broken)])]
+    rival, leader = (world.add(c, how="start", parents=[], line="race") for c in clean)
+    assert rival != leader
+    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    slots = world.slots(rng, teams, np.array([1, 0]), 12)
+    replies = iter([edit("return s.actions.length - 1;", value.strip(), "Take the best"),
+                    edit(value.strip(), "const last = 1;\n  " + value.strip(), "Say one more thing"), "", ""])  # fmt: skip
+    asked = []
+    tried = talk.talk(world, "race", leader, slots, lambda t: asked.append(t) or next(replies), 0)
+    assert [x["joined"] for x in tried] == [True, False]
+    assert "is now in the program" in asked[1] and value.strip() in asked[1]
+    assert "never chose anything else" in asked[2] and "found no edit" in asked[3]
+    found = bank.ideas(world, "race", leader)
+    assert [x["did"][0]["idea"] for x in found] == ["Take the best"]
+    assert not list((tmp_path / "inbox").iterdir())
+    assert value.strip() in bank.apply(world.source(leader), found[0]["edit"])

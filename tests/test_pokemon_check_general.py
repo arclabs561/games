@@ -62,7 +62,7 @@ def test_a_misspelt_field_is_found_even_inside_a_helper(tmp_path):
 
 def test_every_state_field_in_the_writers_table_exists():
     code = (battles.HERE / "rulebook.js").read_text()
-    guide = (battles.HERE / "writer.md").read_text()
+    guide = (battles.HERE / "state.md").read_text()
     table = guide[guide.index("| Field |") : guide.index("An action is")]
     names = subprocess.run(
         ["grep", "-oE", "`[a-zA-Z]+`"], input=table, capture_output=True, text=True

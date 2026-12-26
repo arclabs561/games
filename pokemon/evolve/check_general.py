@@ -66,11 +66,10 @@ def lint(file: Path) -> tuple[list, list]:
     return faults, [t for s, t in rows if s != "error"]
 
 
-def report(file: Path, parent: Path) -> dict:
-    """Every fault that would keep a program out, and facts its writer should know."""
-    for f in (parent, file):
-        if error := tidy(f):
-            return dict(faults=[f"{f.name} does not parse: {error}"], facts={})
+def still(file: Path) -> tuple[list, list | None]:
+    """Faults that show without a battle, and unused names, or None if the program does not parse. Formats the file."""
+    if error := tidy(file):
+        return [f"{file.name} does not parse: {error}"], None
     faults, unused = lint(file)
     node = [
         "node",
@@ -83,6 +82,16 @@ def report(file: Path, parent: Path) -> dict:
     named = sorted({n for k, v in found.items() if k != "file" for n in v} - {"confusion"})
     if named:
         faults.append(f"names a move, Pokémon, item or ability: {named}")
+    return faults, unused
+
+
+def report(file: Path, parent: Path) -> dict:
+    """Every fault that would keep a program out, and facts its writer should know."""
+    if error := tidy(parent):
+        return dict(faults=[f"{parent.name} does not parse: {error}"], facts={})
+    faults, unused = still(file)
+    if unused is None:
+        return dict(faults=faults, facts={})
     workers, facts = battles.Workers(file.parent, 2), dict(size=coevolve.size(file.read_text()))
     if unused:
         facts["unused"] = "; ".join(unused)
