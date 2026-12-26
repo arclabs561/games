@@ -23,6 +23,10 @@ An action is `{kind: "switch", to: i}` or `{kind: "move", ...}` with:
 `passesStats`, `curesSelf`, `sleepsLater` (the foe sleeps after its next turn), `endsBoth` (both faint in three turns unless they leave), `guardsTeam` (stops statuses),
 `repeats` (same as your last move), `uses` (left).
 
+Your own move actions also have `against`: `against[j]` is what `damage` would be if foe `j` were in front now, so
+`against[foeActive]` equals `damage`. It is 0 for a fainted foe, and also where the move does no damage to that foe.
+Use it for the foe that may switch in. `unseen` foes have no place in it. Switches and `foeMoves` have no `against`.
+
 "none" is a word, and every word counts as true in an `if`. Write `a.screen !== "none"`, not `a.screen`. The check finds this.
 
 Damage numbers already include types, stats, stages, weather, items, abilities and what earlier hits showed about the opponent. Trust them

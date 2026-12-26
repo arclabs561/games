@@ -268,6 +268,9 @@ function damage(b, from, to, move, own, raw) {
   }
   return x;
 }
+// Damage as a share of the target's full HP, which for the opponent is our guess of it.
+const full = (b, to, own) => own ? guess(to, "hp", b.gen) : to.maxhp;
+const share = (dealt, most) => Math.min(9, dealt / most);
 // A status that fails wastes the turn: types, abilities, Safeguard, a substitute and sleep clause all stop it.
 const BLOCKS = {psn:["immunity"], tox:["immunity"], slp:["insomnia","vitalspirit"], par:["limber"], brn:["waterveil"]};
 function canStatus(b, move, foe, own = true) {
@@ -367,7 +370,7 @@ function aim(b, move, from, to, own) {
 }
 // One move's effects, in general terms. `own` says whose move it is; HP is always a share.
 function describe(b, move, from, to, own, m) {
-  const foeMax = own ? guess(to, "hp", b.gen) : to.maxhp, left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
+  const foeMax = full(b, to, own), left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
   const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(to, !own), doll = Boolean(to.volatiles?.substitute);
   const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, returns = PINCHED[move.id] || "none";
   // A move that returns the damage it takes has no damage of its own to predict.
@@ -381,7 +384,7 @@ function describe(b, move, from, to, own, m) {
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
   const twice = (move.flags?.charge && !(move.id === "solarbeam" && sun === "sunnyday")) || false;
   return {
-    attack, damage: Math.min(9, dealt / foeMax), knockout: knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
+    attack, damage: share(dealt, foeMax), knockout: knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
     physical: attack && physical(move, b.gen),
     heal: move.id === "rest" ? 1 : HALF.has(move.id) ? (SUN.has(move.id) && sun ? (sun === "sunnyday" ? 2 / 3 : 0.25) : 0.5) : move.heal ? move.heal[0] / move.heal[1] : move.id === "wish" ? 0.5 :
       move.drain ? Math.min(dealt, left) * move.drain[0] / move.drain[1] / mine : 0,
@@ -459,14 +462,19 @@ function look(side) {
   const kit = team.map(p => p.moveSlots.filter(s => s.pp > 0).map(s => b.dex.moves.get(s.id)));
   const worth = x => x.damage * x.accuracy * (x.waits || x.rests ? 0.5 : 1);
   // Every one of ours against every opponent seen: the best hit each way, as a share of full HP.
-  const give = team.map((p, i) => foes.map(q => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(describe(b, x, p, q, true, m))))));
+  // What the one in front does to each of them is kept, as `against` asks for the same numbers again.
+  const front = foes.map(() => new Map());
+  const blow = (x, p, q, j) => { const d = describe(b, x, p, q, true, m); if (p === me) front[j].set(x, d.damage); return d; };
+  const give = team.map((p, i) => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(blow(x, p, q, j))))));
   const take = team.map(p => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(describe(b, x.move, q, p, false, m))))));
   const faster = team.map(p => foes.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
   const actions = [], command = [], now = req.active?.[0];
   if (!forced) now.moves.forEach((x, k) => {
     if (x.disabled || x.pp === 0) return;
     const move = b.dex.moves.get(x.id);
-    actions.push({kind: "move", repeats: m.mine === move.id, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m)}); command.push([`move ${k + 1}`, move.id]);
+    // The same move on each opponent seen, were it in front now, for the one that may come in.
+    const against = foes.map((q, j) => q.fainted ? 0 : front[j].get(move) ?? share(damage(b, me, q, move, true), full(b, q, true)));
+    actions.push({kind: "move", repeats: m.mine === move.id, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m), against}); command.push([`move ${k + 1}`, move.id]);
   });
   if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) team.forEach((p, i) => {
     if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${side.pokemon.indexOf(p) + 1}`, ""]); }

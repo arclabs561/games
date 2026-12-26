@@ -1,6 +1,8 @@
 import json
 import subprocess
 
+import pytest
+
 from pokemon.evolve import battles
 
 SPY = """
@@ -14,6 +16,10 @@ function act(s) {
   if (s.foes.length + s.unseen > 3) throw Error("Counted a hidden Pokemon twice");
   for (const row of [...s.give, ...s.take]) for (const x of row) if (!(x >= 0)) throw Error("Bad damage " + x);
   for (const a of s.actions) if (a.kind === "move" && !(a.accuracy >= 0 && a.accuracy <= 1 && a.knockout >= 0 && a.knockout <= 1.001)) throw Error("Bad action");
+  for (const a of s.actions) if (a.kind === "move") {
+    if (a.against.length !== s.foes.length || !a.against.every(x => x >= 0)) throw Error("Bad damage to the foes seen");
+    if (!s.foes[s.foeActive].fainted && a.against[s.foeActive] !== a.damage) throw Error("Two numbers for the foe in front");
+  }
   const best = s.actions.map(a => a.kind === "move" ? a.damage * a.accuracy : s.forced ? 1 : -1);
   return best.indexOf(Math.max(...best));
 }
@@ -115,6 +121,50 @@ console.log(JSON.stringify(seen));
     assert found[0] == [0, 0, 1, [0, 0], "switch 2"]
     assert found[1] == [1, 1, 2, [0, 0], "switch 2"]
     assert found[2] == [1, 1, 2, [0, 2], "switch 2"]
+
+
+@pytest.mark.parametrize("gen", [1, 2, 3, 4])
+def test_damage_to_a_benched_foe_is_the_damage_done_when_it_is_in_front(gen):
+    found = in_battle(f"""
+const mine = [["Snorlax", ["splash", "bodyslam", "earthquake", "psychic", "surf", "seismictoss", "swordsdance"]]];
+const b = start({gen}, mine, [["Gengar", ["splash"]], ["Zapdos", ["splash"]], ["Chansey", ["splash"]]]);
+const seen = [], note = () => {{
+  const s = look(b.p1).state, moves = s.actions.filter(a => a.kind === "move");
+  seen.push({{front: s.foeActive, damage: moves.map(a => a.damage), against: moves.map(a => a.against)}});
+}};
+note();
+// Turning to each of the others in turn changes nothing else, as Splash does nothing.
+b.makeChoices("move 1", "switch 2"); note();
+b.makeChoices("move 1", "switch 3"); note();
+b.p2.pokemon.find(p => p.species.name === "Gengar").fainted = true; note();
+console.log(JSON.stringify(seen));
+""")
+    first, second, third, last = found
+    assert [x["front"] for x in found] == [0, 1, 2, 2]
+    for k, row in enumerate(third["against"]):
+        assert row == [first["damage"][k], second["damage"][k], third["damage"][k]]
+        assert last["against"][k] == [0, *row[1:]]
+    # Ground does not reach Zapdos, and nothing Normal reaches Gengar.
+    assert (
+        third["against"][2][1] == 0 and third["against"][1][0] == 0 and third["against"][2][2] > 0
+    )
+
+
+@pytest.mark.parametrize("gen", [1, 2, 3, 4])
+def test_the_state_says_nothing_about_what_is_hidden(gen):
+    found = in_battle(f"""
+const mine = [["Snorlax", ["splash", "bodyslam", "surf"]], ["Pikachu", ["agility"]]];
+const states = [["splash"], ["splash", "explosion", "toxic"]].map((moves, k) => {{
+  const more = k ? {{item: "Leftovers", evs: {{hp: 252, def: 252, spd: 252, spe: 252}}}} : {{}};
+  const b = start({gen}, mine, [["Gengar", moves, more], ["Zapdos", moves, more], [k ? "Chansey" : "Starmie", moves, more]]);
+  look(b.p1);
+  b.makeChoices("move 1", "switch 2");
+  return look(b.p1).state;
+}});
+console.log(JSON.stringify(states));
+""")
+    assert found[0] == found[1]
+    assert found[0]["actions"][1]["against"][0] == 0 < found[0]["actions"][2]["against"][0]
 
 
 def test_moves_that_would_do_nothing_are_marked():
