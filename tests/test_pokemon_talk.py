@@ -6,7 +6,7 @@ import re
 import numpy as np
 import pytest
 
-from pokemon.evolve import bank, battles, ledger, talk
+from pokemon.evolve import bank, battles, fields, ledger, talk
 
 RACE = battles.HERE / "general/race.js"
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -104,6 +104,69 @@ def test_history_keeps_the_clearest_ideas_when_there_are_many(tmp_path):
     _, text = ledger.edits(tmp_path, "x", "let a = 1;\n")
     assert "a clear loss" in text and "idea 29." in text and "idea 0." not in text
     assert text.count("tried in a conversation") == ledger.IDEAS and "- 7 more" in text
+
+
+def test_history_adds_up_one_idea_that_was_tried_in_other_words(tmp_path):
+    order = [
+        "Turn order follows priority and then speed. A Pokémon knocked out before it acts does nothing.",
+        "The order of a turn comes from priority, then from speed; whoever is knocked out first does nothing.",
+        "Use the real turn order: priority before speed. A knocked out Pokémon does not act.",
+    ]
+    others = [
+        "Healing is worth less when the foe removes more than it restores.",
+        "Entry hazards pay off once for each opponent that has yet to come in.",
+        "A boost adds less the more boosts there are already.",
+    ]
+    old, new = "let first = 9;", "let first = own.priority;"
+    talks = [dict(cycle=c, line="x", idea=t, m=-1.0 - 0.2 * c, s=0.2, replace=[[old, new]]) for c, t in enumerate(order)]  # fmt: skip
+    talks += [dict(cycle=9, line="x", idea=t, m=0.3, s=0.2, replace=[[f"let {k} = 1.5;", ""]]) for k, t in zip(("heal", "trap", "rise"), others, strict=True)]  # fmt: skip
+    (tmp_path / "talks.jsonl").write_text("".join(json.dumps(x) + "\n" for x in talks))
+    _, text = ledger.edits(tmp_path, "x", "let a = 1;\n")
+    (line,) = [x for x in text.splitlines() if "tried 3 times" in x]
+    assert "-1.2 ± 0.1" in line and "best -1.0" in line and order[0] in line
+    assert not any(t in text for t in order[1:]) and all(t in text for t in others)
+
+
+def test_history_shows_the_wording_that_worked_and_the_one_that_failed(tmp_path):
+    # Two edits of the same line with much the same words are one idea.
+    same = dict(cycle=0, line="x", s=0.2, replace=[["let first = 9;", "let first = order;"]])
+    talks = [
+        same | dict(idea="Use the real turn order for every action.", m=-2.0),
+        same | dict(idea="Use the real turn order only for healing.", m=0.8),
+    ]
+    (tmp_path / "talks.jsonl").write_text("".join(json.dumps(x) + "\n" for x in talks))
+    _, text = ledger.edits(tmp_path, "x", "let a = 1;\n")
+    (line,) = [x for x in text.splitlines() if "tried 2 times" in x]
+    assert "best +0.8" in line and "only for healing" in line
+    assert "worst -2.0: Use the real turn order for every action." in line
+
+
+def test_tries_of_one_idea_in_the_same_battles_do_not_make_it_surer():
+    tries = [dict(m=-1.0, s=0.2, cycle=4) for _ in range(9)]
+    assert ledger.together(tries) == pytest.approx((-1.0, 0.2))
+    apart = [x | dict(cycle=c) for c, x in enumerate(tries)]
+    assert ledger.together(apart) == pytest.approx((-1.0, 0.2 / 3))
+
+
+def test_the_prompt_tells_the_type_and_range_of_every_field():
+    state = dict(
+        turn=3, forced=False, give=[[0.5, 2.0]], mine=[dict(hp=1.0, status="none", stats=dict(attack=1))],
+        actions=[dict(kind="move", damage=0.4), dict(kind="switch", to=1)],
+    )  # fmt: skip
+    other = state | dict(turn=9, mine=[dict(hp=0.25, status="burn", stats={})], unseen=2)
+    text = fields.table([[state], [other]])
+    rows = {x.split(" | ")[0].strip("| `"): x for x in text.splitlines()}
+    assert "2 positions" in text
+    assert "3 to 9" in rows["turn"] and "0.25 to 1" in rows["mine[i].hp"]
+    assert "- false: `forced`" in text and "- 0.4: `actions[k, move].damage`" in text
+    assert '"none" 50%, "burn" 50%' in rows["mine[i].status"]
+    # A field that is not always there would be undefined.
+    _, half = fields.table([state, other, other | dict(unseen=1)]).split("`unseen` | ")
+    assert (
+        half.startswith("whole number, 1 to 2")
+        and "there in 67%, else undefined" in half.split("\n")[0]
+    )
+    assert fields.unexplained([[state]], "`turn`, `forced`, `give`, `mine`, `hp`, `stats`, `kind`, `damage`, `to`, `actions`, attack") == ["mine[i].status"]  # fmt: skip
 
 
 @needs

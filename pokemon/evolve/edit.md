@@ -24,6 +24,10 @@ line is doing its work. The notes are not part of the program.
 
 {state}
 
+## What the fields hold
+
+{values}
+
 ## Where its choices win and lose
 
 Hundreds of random edits made it choose something else. This adds up what followed, in points per changed battle: above zero, the other choice did better.
@@ -42,7 +46,10 @@ other edits in other battles, so take them as hints.
 - It mends a mistake, or it is new. Random edits already move every number, and drop, copy and reverse single conditions and terms. They cannot invent a quantity that is not
   computed yet, or make two changes that only work together. You can.
 - It works on the scale the program already uses. Earlier rules that were bolted on beside the scoring mostly failed.
-- It changes real decisions. An idea that never changes a choice gains nothing.
+- It changes real decisions. An idea that never changes a choice gains nothing, and one that matters in 1% of the battles can hardly gain a tenth of a point. The table of
+  what the fields hold tells how often a case occurs.
+- It is not a repeat. If an idea in the history lost each time and you are still sure that it is right about the game, then other parts of the program were fitted to the
+  mistake. Find those parts and change them in the same edit, or leave the idea.
 - It is short. Every 1,000 words and signs of code cost {price} points. Taking out code that does nothing is a good edit.
 - The program must stay deterministic and quick. No Date, Math.random, require, process, eval, Function, constructor, prototype, console or async.
 

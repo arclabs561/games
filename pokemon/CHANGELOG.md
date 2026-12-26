@@ -16,12 +16,24 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
+### The model kept having the same ideas
+
+- 121 different edits from the planner's conversations came down to about 43 ideas. It tried the real turn order 16 times, for −1.1 ± 0.3 points on average.
+- The prompt now lists each idea once, with its mean gain, the number of tries, and the best and worst wording.
+- The prompt also shows every field a player can read, with its type, its range and how often it is there. The table comes from real positions, so it cannot go out of date.
+
+### Why edits rarely succeed
+
+- Half of the model's edits change under 3.2% of battles. The 93 edits that changed under 10% gained about 0.03 points on average.
+- Of the 16 that changed 10 to 30% of battles, 4 clearly gained (up to +1.0) and 4 clearly lost. Of the 12 that changed more, 11 clearly lost.
+- Our guess is that other numbers were tuned around an old mistake, so mending it alone loses. The prompt now says so. We have not tested this yet.
+
 ### One Pokémon could stop the whole run
 
 - The live test stopped with an error. One of the old hand-written players failed whenever Regigigas stood in a Platinum team.
   A random team with it would have ended the long run sooner or later.
 - That player now handles it. A new test lets every Pokémon of all five games lead against each old player.
-- The live test then passed from start to end with Haiku. The mended program gained 6.2 of the 5.6 points that the mistake cost, both on new battles.
+- The live test then passed from start to end with Haiku. On new battles the mended program won back 6.2 points. The mistake cost 5.6 in the same battles.
 
 ### The model now looks for mistakes before it proposes new ideas
 

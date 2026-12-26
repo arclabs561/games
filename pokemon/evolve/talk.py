@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import bank, battles, check_general, ledger
+from pokemon.evolve import bank, battles, check_general, fields, ledger
 from pokemon.evolve.coevolve import PRICE, size
 
 ROUNDS, EACH = 4, 3
@@ -254,11 +254,12 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
 def prompt(run: Path, name: str, source: str, contests: int, rivals: int) -> str:
     notes, history = ledger.edits(run, name, source)
     lines = [t + (f"  //~ {notes[n]}" if n in notes else "") for n, t in enumerate(source.rstrip().split("\n"), 1)]  # fmt: skip
-    swaps = run / f"swaps-{name}.md"
+    swaps, seen = run / f"swaps-{name}.md", run / "states.json"
     text = (battles.HERE / "edit.md").read_text()
     parts = dict(
         contests=contests, first=min(FIRST, contests), error=ERROR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
         state=(battles.HERE / "state.md").read_text().strip(), history=history or "Nothing yet.",
+        values=fields.table(json.loads(seen.read_text())) if seen.exists() else "Nothing yet.",
         swaps=(swaps.read_text().strip() if swaps.exists() else "") or "Nothing yet.",
     )  # fmt: skip
     return re.sub(r"\{(\w+)\}", lambda m: str(parts[m[1]]), text)

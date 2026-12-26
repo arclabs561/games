@@ -10,7 +10,7 @@ the other run's results (experiments/plans/P132.md).
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +20,9 @@ FEW = 4
 # So many ideas from conversations are shown, the clearest results first in line. The list would else grow with every cycle.
 IDEAS = 24
 NUMBER = re.compile(r"\d*\.?\d+")
+# Two ideas are one if their words agree this much, and ideas that change the same line of code need less. On 121 ideas
+# of one run this gave 43 groups, and reading the largest ones found few strays.
+ALIKE, SAME_LINE = 0.3, 0.25
 
 
 def rows(path: Path) -> list[dict]:
@@ -44,6 +47,58 @@ def pooled(some: list[dict]) -> tuple[float, float]:
     """The mean effect of a group of edits, and its error. The edits themselves differ by about one point."""
     m, w = np.array([x["m"] for x in some]), np.array([1 / (x["s"] ** 2 + 1) for x in some])
     return float((m * w).sum() / w.sum()), float(w.sum() ** -0.5)
+
+
+def together(tries: list[dict]) -> tuple[float, float]:
+    """The mean effect of one idea tried several times, and its error.
+
+    Tries of one cycle met the same battles, so more of them make it no surer.
+    """
+    by = defaultdict(list)
+    for x in tries:
+        by[x.get("cycle")].append(x)
+    m, s = (np.array([np.mean([x[k] for x in some]) for some in by.values()]) for k in "ms")
+    w = 1 / np.maximum(s, 1e-3) ** 2
+    return float((m * w).sum() / w.sum()), float(w.sum() ** -0.5)
+
+
+def changed(replace: list) -> set[str]:
+    """The lines of code that an edit takes away or alters, without their numbers."""
+    out = set()
+    for old, new in replace:
+        a, b = ({NUMBER.sub("#", x).strip() for x in t.split("\n")} for t in (old, new))
+        out |= {x for x in a - b if len(x) > 8}
+    return out
+
+
+def alike(ideas: list[dict]) -> list[list[dict]]:
+    """Ideas grouped by what they say and which lines they change. A model often has one idea again in other words."""
+    n = len(ideas)
+    if not n:
+        return []
+    said = [{w[:6] for w in re.findall(r"\w+", x["idea"].lower())} for x in ideas]
+    often = Counter(w for x in said for w in x)
+    place = {w: k for k, w in enumerate(often)}
+    words = np.zeros((n, len(place) + 1))
+    for row, x in zip(words, said, strict=True):
+        for w in x:
+            row[place[w]] = np.log((n + 1) / often[w])
+    words /= np.linalg.norm(words, axis=1, keepdims=True) + 1e-9
+    at = [x["at"] for x in ideas]
+    near = words @ words.T + SAME_LINE * np.array([[bool(a & b) for b in at] for a in at])
+    # Join the two groups that agree most on average, until none agree enough.
+    groups, count = [[x] for x in ideas], np.ones(n)
+    np.fill_diagonal(near, -np.inf)
+    while True:
+        i, j = sorted(np.unravel_index(np.argmax(near / np.outer(count, count)), near.shape))
+        if near[i, j] < ALIKE * count[i] * count[j]:
+            return [x for x in groups if x]
+        near[i] += near[j]
+        near[:, i] = near[i]
+        near[i, i], near[j], near[:, j] = -np.inf, -np.inf, -np.inf
+        groups[i] += groups[j]
+        groups[j] = []
+        count[i] += count[j]
 
 
 def sides(some: list[dict]) -> str:
@@ -87,17 +142,31 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
             out.append(f"- Round {x['cycle']}: {len(x['taken'])} edits together, expected {x['hoped']:+.1f}, gained {x['gain']:+.1f} ± {x['gain_error']:.1f} in new battles. {what}")  # fmt: skip
         else:
             out.append(f"- Round {x['cycle']}: no edit looked good enough.")
-    # Ideas with a verdict from new battles come first. The others were only tried in a conversation.
-    ideas = [(x["m"], x["s"], x["did"][0], "now in the program" if x["taken"] and leader_won(log, x) else "judged in new battles") for x in past if x["did"][0].get("idea")]  # fmt: skip
-    done = {d["idea"] for _, _, d, _ in ideas}
-    talked = [(x["m"], x["s"], x, "tried in a conversation") for x in rows(run / "talks.jsonl")
-              if x["line"] == line and x.get("s") and x["idea"] not in done]  # fmt: skip
-    ideas += sorted(talked, key=lambda x: -abs(x[0]) / x[1])[:IDEAS]
-    if ideas:
-        out += ["", "Ideas a language model had before:", ""]
-        out += [f"- {m:+.1f} ± {e:.1f}, {how}: {d['idea']}" for m, e, d, how in sorted(ideas, key=lambda x: -x[0])]  # fmt: skip
-    if len(talked) > IDEAS:
-        out.append(f"- {len(talked) - IDEAS} more from conversations made no clear difference.")
+    # A verdict from new battles counts more than one from a conversation, so an idea with both is listed by the first.
+    ideas = [x | dict(idea=x["did"][0]["idea"], at={t for t, _ in x["at"]},
+                      how="now in the program" if x["taken"] and leader_won(log, x) else "judged in new battles")
+             for x in past if x["did"][0].get("idea")]  # fmt: skip
+    done = {x["idea"] for x in ideas}
+    ideas += [x | dict(at=changed(x.get("replace") or []), how="tried in a conversation")
+              for x in rows(run / "talks.jsonl") if x["line"] == line and x.get("s") and x["idea"] not in done]  # fmt: skip
+    groups = [(*together(x), x) for x in alike(ideas)]
+    groups.sort(
+        key=lambda x: (all(y["how"] == "tried in a conversation" for y in x[2]), -abs(x[0]) / x[1])
+    )
+    firm = sum(any(y["how"] != "tried in a conversation" for y in x[2]) for x in groups)
+    shown, rest = groups[: firm + IDEAS], groups[firm + IDEAS :]
+    if shown:
+        out += ["", "Ideas a language model had before. One idea in several wordings has one line, with its mean gain:", ""]  # fmt: skip
+    for m, e, some in sorted(shown, key=lambda x: -x[0]):
+        top = max(some, key=lambda x: (x["how"] == "now in the program", x["m"]))
+        many = f"tried {len(some)} times, best {top['m']:+.1f}, " if len(some) > 1 else ""
+        low = min(some, key=lambda x: x["m"])
+        # Where one wording clearly beat another, the difference between the two is the lesson.
+        clear = top["m"] - low["m"] > 3 * (top["s"] ** 2 + low["s"] ** 2) ** 0.5
+        worst = f" But worst {low['m']:+.1f}: {low['idea']}" if clear else ""
+        out.append(f"- {m:+.1f} ± {e:.1f}, {many}{top['how']}: {top['idea']}{worst}")
+    if rest:
+        out.append(f"- {len(rest)} more from conversations made no clear difference.")
     return notes, "\n".join(out).strip()
 
 
