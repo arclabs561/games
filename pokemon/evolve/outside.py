@@ -28,9 +28,9 @@ def jobs(
             luck, other = rng.integers(2**32, size=2).tolist()
             for i, file in players.items():
                 # Battles are kept by name, so other settings need another name.
+                more = None if think is None else think | dict(sets=t.pool.sets)
                 name = str(i) if think is None else f"{i}-ahead-{sha256(json.dumps(think, sort_keys=True).encode()).hexdigest()[:8]}"  # fmt: skip
                 local = out / f"{name}-{g}.js"
-                more = None if think is None else think | dict(sets=t.pool.sets)
                 local.write_text(f"module.exports = require({json.dumps(str(battles.HERE / 'local'))})({json.dumps(str(file))}, {json.dumps(more)});\n")  # fmt: skip
                 for seat, (mine, foe) in enumerate(((a, b), (b, a))):
                     request = dict(job="play", rules=t.pool.spec["rules"]["simulator"], turns=1000, choices="entrant", team=mine, rival=foe, seed=seed,
@@ -39,8 +39,11 @@ def jobs(
     return sorted(rows, key=lambda x: x["job"][2])
 
 
-def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None) -> dict:
-    """The share of battles each player wins against Kakuna, its error and the battles behind it. Finished battles are kept."""
+def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None, over=None) -> dict:  # fmt: skip
+    """The share of battles each player wins against Kakuna, its error and the contests behind it. Finished battles are kept.
+
+    `over` names for some players the one they are compared with, contest by contest, as `[points, error]`.
+    """
     if not contests:
         return {}
     if not os.environ.get("KAKUNA_HOME"):
@@ -59,10 +62,16 @@ def check(out: Path, teams: dict, players: dict, contests: int, count: int, thin
         name, g, k, _ = x["job"]
         if tuple(x["job"]) in wanted:
             wins.setdefault(name, {}).setdefault((g, k), []).append(100 * x["won"])
-    result = {}
-    for name, some in wins.items():
-        # Both sides of a contest share their teams, so a contest is one observation.
-        w = np.array([np.mean(x) for x in some.values() if len(x) == 2])
+    # Both sides of a contest share their teams, so a contest is one observation.
+    share = {n: {k: np.mean(x) for k, x in some.items() if len(x) == 2} for n, some in wins.items()}
+    result: dict = {}
+    for name, some in share.items():
+        w = np.array(list(some.values()))
         if len(w) > 1:
             result[name] = dict(won=round(float(w.mean()), 1), error=round(float(w.std(ddof=1)) / len(w) ** 0.5, 1), contests=len(w))  # fmt: skip
+    for i, j in (over or {}).items():
+        mine, other = share.get(str(i), {}), share.get(str(j), {})
+        d = np.array([mine[k] - other[k] for k in mine if k in other])
+        if len(d) > 1:
+            result[str(i)]["over"] = [round(float(d.mean()), 1), round(float(d.std(ddof=1)) / len(d) ** 0.5, 1)]  # fmt: skip
     return result

@@ -17,8 +17,8 @@ less noisy.
 A note after `//~` marks a line where edits tried before clearly did harm or good: their number and their mean effect. Where they do harm, the
 line is doing its work. The notes are not part of the program.
 
-`evolution made this from` marks a line that random edits rewrote, with the text it had first. Some of these lines look wrong, and are wrong about the
-game, but the program won more with them, because its other parts were fitted to them. Putting the old text back alone is no idea: in one run, 14 of 16 clear
+`evolution made this from` marks a line that edits of this search rewrote, with the text it had first, and who wrote the edit if that is known. Lines from random
+edits often look wrong, and are wrong about the game, but the program won more with them, because its other parts were fitted to them. Putting the old text back alone is no idea: in one run, 14 of 16 clear
 losses were such repairs. It can only pay together with a change to the part that it makes up for.
 
 ```js

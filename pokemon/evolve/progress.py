@@ -1,8 +1,9 @@
-"""A picture of a run: what the leaders gained for the computing time spent, and which source of edits gave it.
+"""A picture of a run: how often each line's leader beats a player from outside, cycle by cycle.
 
     python -m pokemon.evolve.progress RUN [PICTURE.png]
 
-The gain of a leader is its win against the leader before it, in contests that no choice of edits had seen.
+The opponent is Kakuna, a trained network that never breeds and by which no edit is judged, see `outside.py`. Every program
+meets it in the same contests. The grey band is the program that the line began with, so a run that learns climbs out of it.
 """
 
 import sys
@@ -13,66 +14,54 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from pokemon.evolve.ledger import rows, totals
+from pokemon.evolve.ledger import rows
 
 INK, SOFT, GRID, PAPER = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-COLORS = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100")
+COLOR, START = "#2a78d6", "#8a8984"
 
 
-def climbs(run: Path) -> dict[str, list[tuple[float, float, float]]]:
-    """For each line, the hours spent on it, the points gained so far and their error, after each cycle."""
-    spent: dict = {}
-    for x in rows(run / "costs.jsonl"):
-        k = x["cycle"], x["line"]
-        spent[k] = spent.get(k, 0) + x["cpu"] / 3600
+def points(run: Path) -> dict[str, dict]:
+    """For each line, the share won by its starting program and by its leader at each check, and the last gain over the start."""
     out: dict = {}
-    for x in rows(run / "log.jsonl"):
-        path = out.setdefault(x["line"], [(0.0, 0.0, 0.0)])
-        hours, gain, error = path[-1]
-        if x["won"]:
-            gain, error = gain + x["gain"], (error**2 + x["gain_error"] ** 2) ** 0.5
-        path.append((hours + spent.get((x["cycle"], x["line"]), 0), gain, error))
+    for x in rows(run / "outside.jsonl"):
+        for name, i in x["leaders"].items():
+            line = out.setdefault(name, dict(start=None, leaders=[], over=None))
+            if now := x["found"].get(str(i)):
+                line["leaders"].append((x["cycle"], now["won"], now["error"]))
+                line["over"] = now.get("over")
+            if first := x["found"].get(str(x.get("starts", {}).get(name))):
+                line["start"] = first["won"], first["error"]
     return out
 
 
 def draw(run: Path, file: Path) -> None:
+    lines = points(run)
+    if not lines:
+        raise ValueError(f"{run} has not met the outside player yet")
     plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT})  # fmt: skip
-    fig, (a, b, c) = plt.subplots(
-        1, 3, figsize=(12, 4), width_ratios=(2, 1, 1), layout="constrained"
-    )
+    fig, axes = plt.subplots(1, len(lines), figsize=(5.5 * len(lines), 4), sharey=True, squeeze=False, layout="constrained")  # fmt: skip
     fig.set_facecolor(PAPER)
-    for (name, path), color in zip(climbs(run).items(), COLORS, strict=False):
-        hours, gain, error = zip(*path, strict=True)
-        a.step(hours, gain, where="post", color=color, lw=2, label=name)
-        a.errorbar(hours, gain, error, fmt="o", ms=6, color=color, elinewidth=1)
-    a.set(
-        title="Points each player gained over its start",
-        xlabel="processor hours spent on the player",
-    )
-    a.axhline(0, color=SOFT, lw=0.8)
-    a.legend(frameon=False, loc="best")
-    past = totals(run)[::-1]
-    names = [f"{x['name']}\n{x['joined']} of {x['judged']} joined" for x in past]
-    b.barh(
-        names,
-        [x["gain"] for x in past],
-        0.5,
-        xerr=[x["error"] for x in past],
-        color=COLORS[0],
-        ecolor=SOFT,
-    )
-    b.set(title="Points by source of edits", xlabel="points in the retest")
-    c.barh(names, [x["hours"] for x in past], 0.5, color=COLORS[0])
-    c.set(title="Time by source of edits", xlabel="processor hours")
-    c.set_yticklabels([])
-    for x in (a, b, c):
-        x.set_facecolor(PAPER)
-        x.set_title(x.get_title(), loc="left", fontsize=11)
-        x.title.set_text("")
-        x.spines[["top", "right", "left"]].set_visible(False)
-        x.tick_params(length=0)
-        x.grid(axis="y" if x is a else "x", color=GRID, lw=0.8)
-        x.set_axisbelow(True)
+    for ax, (name, x) in zip(axes[0], lines.items(), strict=True):
+        cycles, won, error = zip(*x["leaders"], strict=True)
+        if x["start"]:
+            level, off = x["start"]
+            ax.axhspan(level - off, level + off, color=START, alpha=0.2, lw=0)
+            ax.axhline(level, color=START, lw=1.5, label="its starting program")
+        ax.errorbar(cycles, won, error, fmt="o-", ms=7, lw=2, elinewidth=1.2, color=COLOR, label="its leader in that cycle")  # fmt: skip
+        gain = "still its starting program" if x["start"] else "start not measured"
+        if x["over"]:
+            gain = "{:+.1f} ± {:.1f} points over its start".format(*x["over"])
+        ax.set_title(f"{name}: {gain}", loc="left", fontsize=11)
+        ax.set_xlabel("cycle")
+        ax.xaxis.get_major_locator().set_params(integer=True)
+        ax.set_facecolor(PAPER)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(length=0)
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+    axes[0][0].set_ylabel("battles won against Kakuna, %")
+    axes[0][0].legend(frameon=False, loc="best")
+    fig.supxlabel("Bars and band: one standard error", fontsize=9, color=SOFT)
     fig.savefig(file, dpi=150)
     plt.close(fig)
 

@@ -9,18 +9,19 @@ The gap in health left at the end, over all battles, is what an edit adds. The w
 the clearly good ones go into the program, so that later rounds judge the rest beside them.
 They were picked for good results, and good results are partly luck. So they go in again one after another in new battles,
 and an edit stays if it still adds more than its length costs. Asking for a clear gain from each would drop most small, real ones.
-The result leads the line if it also clearly beats the old leader in new battles, by wins.
+The result leads the line if it also beats the old leader in new battles, by wins. One such check cannot prove a small gain, so luck
+gets in as well. The way back to earlier leaders is therefore judged in every cycle, whole and in parts, and what does not hold up goes out.
 
 Text that never changes a choice cannot win a battle, but it costs length. So edits that only shorten the program are tried last,
 all together, in new battles, and stay out only if one of these battles goes differently (`cut`).
 
 The bank has four sources. A language model writes edits, tries them on battles and revises them (`talk.py`). Pairs of copies
-with all numbers moved in opposite directions show which way each number should go (`tuned`). An edit in several places, and the step from a leader's parent to the leader, are
-also judged in parts (`parts`): this is how two related programs mate, with battles instead of a coin to choose from either.
+with all numbers moved in opposite directions show which way each number should go (`tuned`). An edit in several places is also judged in parts (`parts`).
 The rest are random edits.
-After the lines, the settings of the look-ahead evolve against each other (`thought`), then the teams evolve, and the best ones are sought under random conditions (`questions.py`).
+After the lines, the teams evolve.
 OUT/costs.jsonl holds what each part of a cycle cost.
-Every few cycles the leaders meet a trained network that never breeds (`outside.py`), as a check from outside.
+Every few cycles the leaders meet a trained network that never breeds (`outside.py`), as a check from outside, and the best teams
+are sought, also under random conditions (`questions.py`).
 OUT/settings.json may change any constant below, from the next cycle on. To try a change, copy OUT and change one there.
 
 START.json maps each line's name to {"program": path, "edits": [paths of edited copies]}.
@@ -39,19 +40,21 @@ from pathlib import Path
 import numpy as np
 
 from pokemon import tournament
-from pokemon.evolve import battles, coevolve, ledger, outside, questions, tune
+from pokemon.evolve import battles, coevolve, ledger, outside, questions, table, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 # The games whose rules and Pokémon the programs must play well with. A game that joins later starts with random teams.
 GAMES = list(tournament.GAMES)
 BANK, ROUNDS, BATTLES, CHECK = 400, 10, 96_000, 2500
-# New contests in which each edit that went in must show its worth again, and the errors above zero that the finished
-# program must reach.
-AGAIN, SURE = 1000, 2
+# New contests in which each edit that went in must show its worth again.
+AGAIN = 1000
 # How many errors above zero an edit must be to go in before the last round, and in it.
-CLEAR, LAST = 3, 1
-# How many edits may go in per round. Two cures for one fault both look good until one of them is in.
+CLEAR, LAST = 3, 0
+# How many edits may go in per round before the last. Two cures for one fault both look good until one of them is in.
+# The last round takes all that look good and fit together: many small gains show in their sum, and `steps` sorts them out.
 MOST = 2
+# How many leaders back the way back is tried, whole and in parts.
+BACK = 3
 # Edits per cycle that only shorten the program, and parts per edit that are judged next to the whole.
 CUTS, PARTS = 12, 12
 # Asking a copy about every choice of a battle takes this share of the time that playing the battle takes.
@@ -67,16 +70,22 @@ MODEL, TALK = "sonnet", 6000
 PAIRS, TUNING = 48, 125
 # How far to move a number per error that its slope is above zero, as a power of e. Each is an edit of its own.
 STEPS = (0.1, 0.2, 0.4)
-# Cycles between checks against Kakuna, 0 for none, and the contests per game for each leader, alone and looking ahead.
+# Cycles between the checks that the run does not learn from, 0 for none, and in them the contests per game for each leader, alone and looking ahead.
 OUTSIDE, MEET, MEET_AHEAD = 3, 50, 10
-# The first settings of the look-ahead, see `ahead.js`, and the contests per cycle that improve them, 0 for none.
-THINK, AHEAD = dict(guesses=8, turns=300, margin=0.05, slip=0.2, sure=1.0), 24
-# Contests after which new settings that are neither clearly better nor worse give way to others.
-PATIENCE = 400
-# Random conditions per game and cycle for which the best team is sought, next to the best team without any. 0 for neither.
+# The share of contests that may fail through a player that is already in the run before the run stops.
+FAULTS = 0.05
+# The settings of the look-ahead, see `ahead.js`.
+THINK = dict(guesses=8, turns=300, margin=0.05, slip=0.2, sure=1.0)
+# Random conditions per game for which the best team is sought whenever Kakuna is met, next to the best team without any. 0 for neither.
 QUESTIONS = 1
+# Whether the model sees what strong people do. This is a hint from outside, so a fork without it shows what a run finds alone.
+PEOPLE = 1
 # Battles per game that supply those choices. With 6, two in five edits seemed to change nothing, among them a useful one.
 WATCH = 60
+# Contests from which a table of what each of the leader's choices is worth is made, see `table.py`, 0 for no table. With
+# it, MANY times BANK new edits are written and the table picks those that play battles, but for a share UNRANKED of them,
+# taken by chance so that the two can be compared. A table of a quarter of this size could not tell good edits from bad.
+TABLE, POSITIONS, REPEATS, MANY, UNRANKED = 0, 4, 2, 10, 0.2
 TOKEN = re.compile(r"\s+|\d*\.?\d+|\w+|[^\w\s]")
 
 Span = tuple[int, int, str]
@@ -173,7 +182,7 @@ def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs, known=0) -> tupl
         gain, last = m - cost, r == ROUNDS - 1
         new = []
         for i in live[np.argsort(-(gain / s)[live])]:
-            if len(new) == MOST or gain[i] <= (LAST if last else CLEAR) * s[i]:
+            if (len(new) == MOST and not last) or gain[i] <= (LAST if last else CLEAR) * s[i]:
                 break
             if not clashes[i, taken + new].any() and runs([*taken, *new, int(i)]):
                 new.append(int(i))
@@ -191,7 +200,10 @@ def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs, known=0) -> tupl
 
 
 def fight(workers, rows: list[tuple], limit: float = 600) -> np.ndarray:
-    """Each program's win rate in percent on each of its slots. A program that breaks a rule gets NaN."""
+    """Each program's win rate in percent on each of its slots. A program that breaks a rule gets NaN.
+
+    So does one whose opponent fails, but if that happens often, the run stops.
+    """
     asked = [
         dict(
             job="match", rules=slots[0]["rules"], turns=300, player=str(player), against=against,
@@ -203,12 +215,16 @@ def fight(workers, rows: list[tuple], limit: float = 600) -> np.ndarray:
         )
         for player, against, slots in rows
     ]  # fmt: skip
-    out = []
+    out, bad = [], []
     for q, r in zip(asked, workers.ask(asked, limit), strict=True):
-        if r.get("fault") == 1:
-            raise RuntimeError(f"Opponent {q['against']} failed: {r['error']}")
+        if "ok" not in r:
+            who = "against" if r.get("fault") == 1 else "player"
+            print(f"{q[who]} failed in a battle: {r['error']}", flush=True)
+            bad += [q[who]] * (who == "against")
         won = [w for w, *_ in r["ok"]] if "ok" in r else [np.nan] * len(q["games"])
         out.append([50 * (won[i] + won[i + 1]) for i in range(0, len(won), 2)])
+    if len(bad) > FAULTS * len(rows):
+        raise RuntimeError(f"Opponents failed in {len(bad)} of {len(rows)} requests: {bad[0]}")
     return out
 
 
@@ -254,13 +270,18 @@ class Arena(World):
         return out
 
     def watched(
-        self, player: Path, copies: list[Path], slots: list[dict], keep: bool = False
+        self,
+        player: Path,
+        copies: list[Path],
+        slots: list[dict],
+        keep: bool = False,
     ) -> tuple:
         """What each copy of `player` adds, playing only the battles that it changes.
 
         Returns the gaps in health left per contest, in points, the share of battles changed, each copy's error or None,
         and one row for each changed battle: the first choice that differs, the situation there and the gap that followed.
         With `keep`, a row also holds the whole position.
+        A contest in which the player itself or its opponent fails shows no gap. If that happens often, the run stops.
         """
 
         def games(x: dict) -> list[dict]:
@@ -295,11 +316,11 @@ class Arena(World):
         own = np.zeros((len(slots), 2))
         changed = np.zeros((len(copies), len(slots), 2), bool)
         errors, facts = [None] * len(copies), {}
+        lost: dict = {}
         for (k, part), r in zip(about, self.workers.ask(asked, 600), strict=True):
             if "ok" not in r:
-                raise RuntimeError(
-                    f"{player} failed against {self.path(slots[k]['rival'])}: {r['error']}"
-                )
+                lost[k] = f"{player} failed against {self.path(slots[k]['rival'])}: {r['error']}"
+                continue
             if part is None:
                 own[k] = [left for *_, left in r["ok"]]
                 continue
@@ -314,6 +335,8 @@ class Arena(World):
                         )
                         if keep:
                             facts[c, k, side] |= dict(seen=f["seen"], picks=f["picks"])
+        changed[:, [*lost]] = False
+        facts = {at: x for at, x in facts.items() if at[1] not in lost}
         wanted: dict = {}
         for c, k, side in np.argwhere(
             changed & np.array([e is None for e in errors])[:, None, None]
@@ -326,7 +349,8 @@ class Arena(World):
         got: dict = {}
         for ((k, side), some), r in zip(parts, self.workers.ask(asked, 600), strict=True):
             if r.get("fault") == 1:
-                raise RuntimeError(f"An opponent failed: {r['error']}")
+                lost[k] = f"{self.path(slots[k]['rival'])} failed: {r['error']}"
+                continue
             if "ok" not in r:
                 # One copy may stop the worker, so ask for each on its own.
                 alone = [job(slots[k], job="match", player=str(copies[c]), games=[games(slots[k])[side]]) for c in some]  # fmt: skip
@@ -335,6 +359,12 @@ class Arena(World):
                 continue
             for c, x in zip(some, r["ok"]["games"][0], strict=True):
                 got[c, k, side] = x
+        if lost:
+            print(
+                f"{len(lost)} of {len(slots)} contests lost:", next(iter(lost.values())), flush=True
+            )
+        if len(lost) > FAULTS * len(slots):
+            raise RuntimeError(next(iter(lost.values())))
         gaps = np.zeros((len(copies), len(slots)))
         for (c, k, side), x in got.items():
             if "ok" in x:
@@ -382,7 +412,29 @@ def judged(world: World, name: str, leader: int) -> set[str]:
     return {key(x["edit"]) for x in map(json.loads, tried.open()) if x["line"] == name and x["cycle"] in cycles}  # fmt: skip
 
 
-def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list) -> tuple[list, list]:  # fmt: skip
+def ranked(world: World, rng, made: dict, base: str, new: list, count: int) -> list[dict]:
+    """The `count` new edits that the bank looks at, in turn: the best by the table, and some taken by chance."""
+    files = [world.out / f"trial/t{k}.js" for k in range(len(new))]
+    for f, x in zip(files, new, strict=True):
+        f.write_text(apply(base, x["edit"]))
+    got = table.scores(world, made, files)
+    some = [x | dict(score=round(float(g), 3)) for x, g in zip(new, got, strict=True) if not np.isnan(g)]  # fmt: skip
+    queues = dict(
+        table=iter(sorted(some, key=lambda x: -x["score"])),
+        random=iter([some[i] for i in rng.permutation(len(some))]),
+    )
+    out, placed = [], set()
+    for n in range(min(count, len(some))):
+        how = "random" if int((n + 1) * UNRANKED) > int(n * UNRANKED) else "table"
+        x = next((x for x in queues[how] if id(x) not in placed), None)
+        if x is None:
+            break
+        placed.add(id(x))
+        out.append(x | dict(pick=how))
+    return out
+
+
+def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list, weights: np.ndarray) -> tuple[list, list]:  # fmt: skip
     """A full bank: edits that were not settled last time, then new ones that run and act differently.
 
     Also returns edits that only seem to shorten the program, those that save most first.
@@ -393,6 +445,11 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
     seen: set = set()
     cuts, length = [], size(base)
     waiting, bank, done = bank, [], judged(world, world.players[leader]["line"], leader)
+    made = None
+    if TABLE:
+        slots = world.slots(rng, teams, weights, TABLE)
+        seed = int(rng.integers(2**31))
+        made = table.make(world, Path(world.path(leader)), slots, POSITIONS, REPEATS, seed)
     for _ in range(8):
         want = BANK - len(bank)
         if want <= 0:
@@ -401,20 +458,23 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
         asks = [
             dict(how="change", mother=base, seed=int(rng.integers(2**31)), times=1,
                  father=world.source(int(rng.choice(others))) if others else base)
-            for _ in range(2 * want)
+            for _ in range((MANY if made else 2) * want)
         ]  # fmt: skip
         new = [
             dict(edit=spans(base, x["child"]), did=x["did"])
             for x in trees(asks) if x.get("did")
         ]  # fmt: skip
         places = tune.genes(base)
-        for k in rng.integers(0, len(places), want // 2 if places else 0):
+        for k in rng.integers(0, len(places), len(asks) // 4 if places else 0):
             a, b = places[k]
             value = tune.decimal(float(base[a:b]) * float(np.exp(rng.normal(0, 0.5))))
             did = [dict(edit="number", old=base[a:b], new=value)]
             new.append(dict(edit=[(a, b, value)], did=did))
         new = [x for x in new if key(x["edit"]) not in done]
         rng.shuffle(new)
+        if made:
+            # As many are asked what they would do as without a table.
+            new = ranked(world, rng, made, base, new, 5 * want // 2)
         tries, waiting = waiting + new, []
         files = [trial / f"s{k}.js" for k in range(len(tries))]
         for f, x in zip(files, tries, strict=True):
@@ -444,12 +504,19 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
 
 
 def pieces(world: World, name: str, leader: int, old: list) -> list[dict]:
-    """Parts of the edits a language model wrote, and of the way back from the leader to its parent."""
+    """Parts of the edits a language model wrote, and of the way back from the leader to those before it."""
     base, done, out = world.source(leader), judged(world, name, leader), []
     whole = [(x["edit"], x["did"][0].get("idea", x["did"][0]["new"])) for x in old if x["did"][0]["edit"] == "model"]  # fmt: skip
-    whole += [(spans(base, world.source(p)), "back to the parent") for p in world.players[leader]["parents"]]  # fmt: skip
+    # Edits get in on a good estimate, so each must hold up in new battles. A leader that was only trimmed has the leader
+    # before it as its parent, so one step back is not enough.
+    older, back = world.players[leader]["parents"], []
+    while older and len(back) < BACK:
+        back.append(older[0])
+        older = world.players[older[0]]["parents"]
+    whole += [(spans(base, world.source(p)), "back to an earlier leader") for p in back]
     for edit, idea in whole:
         some = [e for e in parts(base, edit) if key(e) not in done]
+        done |= {key(e) for e in some}
         for n in np.random.default_rng(len(base)).permutation(len(some))[:PARTS] if len(some) > PARTS else range(len(some)):  # fmt: skip
             out.append(dict(edit=some[n], did=[dict(edit="part", new=idea)]))
     return out
@@ -541,60 +608,22 @@ def known(world: World, leaders: dict, leader: int) -> dict:
     return dict(library=["", *coevolve.ANCHORS, *others])
 
 
-def looked(world: Arena, slots: list[dict], teams: dict, leaders: dict, both: tuple[dict, dict]) -> np.ndarray:  # fmt: skip
-    """The gap in health left between two settings of the look-ahead, in points, for each contest. The leaders take turns."""
-    sets = {t.pool.spec["rules"]["simulator"]: t.pool.sets for t in teams.values()}
-    asked = []
-    for think in both:
-        for k, x in enumerate(slots):
-            i = [*leaders.values()][k % len(leaders)]
-            pairs = ((x["x"], x["y"]), (x["y"], x["x"]))
-            games = [dict(team=a, rival=b, seed=x["seed"]) for a, b in pairs]
-            asked.append(dict(job="match", rules=x["rules"], turns=300, against=world.path(x["rival"]), player=world.path(i),
-                              games=games, ahead=known(world, leaders, i) | think | dict(sets=sets[x["rules"]])))  # fmt: skip
-    left = []
-    for q, r in zip(asked, world.workers.ask(asked, 1200), strict=True):
-        if "ok" not in r:
-            raise RuntimeError(f"{q['player']} failed while looking ahead: {r['error']}")
-        left.append(50 * sum(x[3] for x in r["ok"]))
-    return np.array(left[len(slots) :]) - left[: len(slots)]
+def abroad(world: Arena, teams: dict, leaders: dict, number: int, count: int) -> None:
+    """Log how the leaders and the programs they began as do against Kakuna, and the leaders looking ahead.
 
-
-def thought(world: Arena, rng, s: dict, teams: dict, leaders: dict, number: int) -> None:
-    """Play new settings of the look-ahead against today's, over as many cycles as it takes to tell them apart.
-
-    One setting differs. The copies per option stay, as they set what a choice costs.
+    Nothing in the run reads it. The starting programs play once, since battles are kept.
     """
-    t = s.get("think") or dict(now=THINK, new=None)
-    s["think"] = t
-    while t["new"] is None or t["new"] == t["now"]:
-        k = str(rng.choice([k for k in t["now"] if k != "guesses"]))
-        value = t["now"][k] * float(np.exp(rng.normal()))
-        value = round(float(np.clip(value, 1, 300))) if k == "turns" else float(f"{value:.2g}")
-        t |= dict(new=t["now"] | {k: min(value, 0.9) if k == "slip" else value}, sums=(0, 0.0, 0.0))
-    gaps = looked(world, world.slots(rng, teams, rivals(world, leaders), AHEAD), teams, leaders, (t["now"], t["new"]))  # fmt: skip
-    n, total, squares = t["sums"]
-    t["sums"] = n, total, squares = n + len(gaps), total + float(gaps.sum()), squares + float((gaps**2).sum())  # fmt: skip
-    gain, error = map(float, estimate(n, total, squares))
-    end = "won" if gain > CLEAR * error else "lost" if gain < -error else "even" if n >= PATIENCE else None  # fmt: skip
-    row = dict(cycle=number, now=t["now"], new=t["new"], n=n, gain=round(gain, 2), error=round(error, 2), end=end)  # fmt: skip
-    with (world.out / "ahead.jsonl").open("a") as f:
-        f.write(json.dumps(row) + "\n")
-    if end:
-        t |= dict(now=t["new"] if end == "won" else t["now"], new=None)
-
-
-def abroad(world: Arena, teams: dict, leaders: dict, number: int, count: int, think: dict) -> None:
-    """Log how the leaders do against Kakuna, alone and looking ahead. Nothing in the run reads it."""
-    players = {i: Path(world.path(i)) for i in leaders.values()}
-    found = outside.check(world.out / "outside", teams, players, MEET, count)
-    for i, file in players.items():
-        more = known(world, leaders, i) | think
-        found |= outside.check(world.out / "outside", teams, {i: file}, MEET_AHEAD, count, more)
+    starts = {x["line"]: i for i, x in enumerate(world.players) if x["how"] == "start"}
+    players = {i: Path(world.path(i)) for i in (*starts.values(), *leaders.values())}
+    pairs = {i: starts[name] for name, i in leaders.items() if i != starts[name]}
+    found = outside.check(world.out / "outside", teams, players, MEET, count, over=pairs)
+    for i in leaders.values() if MEET_AHEAD else ():
+        more = known(world, leaders, i) | THINK
+        found |= outside.check(world.out / "outside", teams, {i: players[i]}, MEET_AHEAD, count, more)  # fmt: skip
     if found:
         print(number, "against Kakuna", found, flush=True)
         with (world.out / "outside.jsonl").open("a") as f:
-            f.write(json.dumps(dict(cycle=number, leaders=leaders, found=found)) + "\n")
+            f.write(json.dumps(dict(cycle=number, starts=starts, leaders=leaders, found=found)) + "\n")  # fmt: skip
 
 
 def wondered(world: Arena, teams: dict, weights, number: int) -> None:
@@ -615,9 +644,15 @@ def wondered(world: Arena, teams: dict, weights, number: int) -> None:
 @contextmanager
 def spending(world: Arena, number: int, part: str, line: str | None = None):
     """Log the time and processor seconds of one part of a cycle, with what the caller adds to the row."""
-    row, start, cpu = dict(cycle=number, part=part, line=line), time.time(), world.workers.cpu
+
+    def cpu():
+        # Other programs count once they have ended: Kakuna's battles, the tree tool and the language model's client.
+        ended = os.times()
+        return world.workers.cpu + ended.children_user + ended.children_system
+
+    row, start, before = dict(cycle=number, part=part, line=line), time.time(), cpu()
     yield row
-    row |= dict(seconds=round(time.time() - start, 1), cpu=round(world.workers.cpu - cpu, 1))
+    row |= dict(seconds=round(time.time() - start, 1), cpu=round(cpu() - before, 1))
     with (world.out / "costs.jsonl").open("a") as f:
         f.write(json.dumps(row) + "\n")
 
@@ -653,7 +688,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     old = ideas(world, name, leader) + old
     old += pieces(world, name, leader, old)
     bank, cuts = supply(
-        world, rng, teams, leader, [i for n, i in leaders.items() if n != name], old
+        world, rng, teams, leader, [i for n, i in leaders.items() if n != name], old, weights
     )
     edits = [x["edit"] for x in bank]
     clashes = np.array([[i != j and clash(e, f) for j, f in enumerate(edits)] for i, e in enumerate(edits)])  # fmt: skip
@@ -709,13 +744,10 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         gap = both[0] - both[1]
         gap = gap[~np.isnan(gap)]
         gain, error = float(gap.mean()), float(gap.std() / max(1, len(gap)) ** 0.5)
-        proof = np.array([len(gap), gap.sum(), (gap**2).sum()])
-        if len(take) == 1 and "proof" in bank[take[0]]:
-            # This very program was checked before, in other battles that did not choose it either.
-            proof += bank[take[0]]["proof"]
-            gain, error = map(float, estimate(*proof))
-        row |= dict(gain=gain, gain_error=error, won=gain > SURE * error, crashed=len(gap) < CHECK)
-        row["won"] = row["won"] and not row["crashed"]
+        # Any gain will do. To ask for a clear one would lose most small gains, and what got in by luck can go out again (`pieces`).
+        # The leader or an opponent may fail as well, which is not the new program's fault.
+        crashed = bool(np.isnan(both[0]).sum() > np.isnan(both[1]).sum())
+        row |= dict(gain=gain, gain_error=error, won=not crashed and gain > float(cost[take].sum()), crashed=crashed)  # fmt: skip
     left = [i for i in [*live, *picked] if m[i] > 0]
     if row["won"]:
         leaders[name] = world.add(
@@ -727,7 +759,6 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         # What was known of an edit was its gain over the old leader.
         for x in bank:
             x["known"] = None
-            x.pop("proof", None)
         cuts = [x | dict(edit=move(x["edit"], taken)) for x in cuts if not clash(x["edit"], taken)]
     text = world.source(leaders[name])
     short, cuts = shorter(world, world.slots(rng, teams, weights, AGAIN), name, text, cuts) if cuts else (text, [])  # fmt: skip
@@ -755,26 +786,6 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
             )
             f.write(json.dumps(x | facts) + "\n")
     print(number, name, {k: round(v, 2) if isinstance(v, float) else v for k, v in row.items() if k not in ("taken", "cut")}, f"took {len(take)}, cut {len(cuts)}", flush=True)  # fmt: skip
-    if take and not row["won"] and not row["crashed"] and gain > 0 and all(i in left for i in take):
-        # Most programs that fail the check are a little better than the leader. As one edit they keep what it showed, so
-        # that a later check adds to it and does not start again.
-        (first, *others) = [bank[i] for i in take]
-        did = (
-            [dict(edit="bundle", of=[x["did"] for x in (first, *others)])]
-            if others
-            else first["did"]
-        )
-        whole = dict(
-            did=did,
-            known=proof.tolist(),
-            proof=proof.tolist(),
-            moved=max(x.get("moved") or 0 for x in (first, *others)),
-        )
-        if not others:
-            left.remove(take[0])
-        bank.append(first | whole if not others else whole)
-        edits.append(sorted(t for i in take for t in edits[i]))
-        left.insert(0, len(bank) - 1)
     # Next to a new leader an edit may have lost its effect, so what was seen of it no longer counts.
     return [bank[i] | dict(edit=edits[i], moved=0 if row["won"] else bank[i].get("moved")) for i in left]  # fmt: skip
 
@@ -813,7 +824,8 @@ def playing(s: dict) -> dict:
 
 def tidy(out: Path, number: int) -> None:
     """Drop what a cycle that was cut short wrote to the logs. It runs again from the last saved state."""
-    for name in ("log", "edits", "costs", "ahead", "outside", "questions"):
+    # What was spent stays spent, so the costs are kept.
+    for name in ("log", "edits", "outside", "questions"):
         if (file := out / f"{name}.jsonl").exists():
             lines = file.read_text().splitlines(keepends=True)
             whole = [x for x in lines if x.endswith("\n") and json.loads(x)["cycle"] < number]
@@ -862,9 +874,6 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
             mail += letters(out, name)
             with spending(world, number, "bank", name):
                 s["banks"][name] = cycle(world, s["rng"], *args, name, moves + s["banks"][name], number)  # fmt: skip
-        if AHEAD:
-            with spending(world, number, "ahead"):
-                thought(world, s["rng"], s, *args, number)
         # Teams evolve with today's leaders playing them, each leader on both sides.
         weights = np.zeros(len(world.players))
         weights[list(s["leaders"].values())] = 1 / len(s["leaders"])
@@ -872,12 +881,11 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
             for t in teams.values():
                 for _ in range(BREEDS):
                     evolve_teams(world, s["rng"], t, weights, number)
-        with spending(world, number, "questions"):
-            wondered(world, teams, weights, number)
         if OUTSIDE and number % OUTSIDE == 0:
+            with spending(world, number, "questions"):
+                wondered(world, teams, weights, number)
             with spending(world, number, "outside"):
-                think = (s.get("think") or {}).get("now", THINK)
-                abroad(world, *args, number, min(count, 3), think)
+                abroad(world, *args, number, min(count, 3))
         s["cycle"] = number + 1
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))

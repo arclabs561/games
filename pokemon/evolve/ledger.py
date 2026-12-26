@@ -24,6 +24,7 @@ NUMBER = re.compile(r"\d*\.?\d+")
 # Two ideas are one if their words agree this much, and ideas that change the same line of code need less. On 121 ideas
 # of one run this gave 43 groups, and reading the largest ones found few strays.
 ALIKE, SAME_LINE = 0.3, 0.25
+GIVEN = "given by us"
 
 
 def rows(path: Path) -> list[dict]:
@@ -169,10 +170,10 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
     if rest:
         out.append(f"- {len(rest)} more from conversations made no clear difference.")
     made, gone = origins(lineage(run, line, now))
+    by = hands(run, line, now) if made else {}
     for n, old in made.items():
-        notes[n] = "; ".join(
-            [f"evolution made this from: {old}", *([notes[n]] if n in notes else [])]
-        )
+        who = f" ({by[n]})" if by.get(n) else ""
+        notes[n] = "; ".join([f"evolution{who} made this from: {old}", *([notes[n]] if n in notes else [])])  # fmt: skip
     if gone:
         out += ["", "Lines that evolution took out of the program, because it won more without them or just as much:", ""]  # fmt: skip
         out += [f"- `{x}`" for x in gone[-12:]]
@@ -225,8 +226,119 @@ def lineage(run: Path, line: str, now: str) -> list[str]:
     return [*(f.read_text() for f in files), now]
 
 
+def source(did: dict, line: str, given: set) -> str:
+    """Who made an edit. A model's edit counts as the run's own only if it came from one of the run's conversations.
+
+    `given` holds the names and ideas of the edits that we put in by hand, for the parts that were cut from them.
+    """
+    kind = did["edit"]
+    if kind == "model":
+        return (
+            "language model" if re.fullmatch(rf"{re.escape(line)}-\d+-\d+", did["new"]) else GIVEN
+        )
+    if kind == "part" and did["new"] in given:
+        return GIVEN
+    return dict(tuned="tuning", part="parts of edits").get(kind, "random edits")  # fmt: skip
+
+
+def by_hand(past: list[dict]) -> set:
+    """The names and ideas of the edits that did not come from the run itself."""
+    firsts = [(x["did"][0], x["line"]) for x in past]
+    return {d[k] for d, line in firsts if d["edit"] == "model" and source(d, line, set()) == GIVEN for k in ("new", "idea") if k in d}  # fmt: skip
+
+
+def carry(old: str, who: list[str], new: str, by: str) -> list[str]:
+    """Who wrote each sign of `new`, a later version of `old`. What `old` did not have was written by `by`."""
+
+    def match(a: list[str], b: list[str], tags: list[list[str]], finer) -> list[str]:
+        out = []
+        for tag, i, j, k, m in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag == "equal":
+                out += [w for x in tags[i:j] for w in x]
+            else:
+                out += finer("".join(a[i:j]), [w for x in tags[i:j] for w in x], "".join(b[k:m]))
+        return out
+
+    def pieces(text: str, tags: list[str], cut) -> tuple:
+        some, out, at = cut(text), [], 0
+        for x in some:
+            out.append(tags[at : at + len(x)])
+            at += len(x)
+        return some, out
+
+    def words(a: str, tags: list[str], b: str) -> list[str]:
+        cut = re.compile(r"\w+|\s+|[^\w\s]").findall
+        x, y = pieces(a, tags, cut)
+        return match(x, cut(b), y, lambda _a, _t, z: [by] * len(z))
+
+    def lines(text):
+        return text.splitlines(keepends=True)
+
+    x, y = pieces(old, who, lines)
+    return match(x, lines(new), y, words)
+
+
+def authors(run: Path, line: str) -> tuple[str, list[str]]:
+    """The present leader of a line, and for each sign of it who wrote it."""
+    log = [x for x in rows(run / "log.jsonl") if x["line"] == line]
+    past = [x for x in rows(run / "edits.jsonl") if x["line"] == line]
+    given = by_hand(past)
+    text, before = (run / f"players/{log[0]['leader']}.js").read_text(), run / f"before-{line}.js"
+    who = ["start"] * len(text)
+    if before.exists():
+        old = before.read_text()
+        who = carry(old, ["start"] * len(old), text, "earlier run")
+    for row in log:
+        spans = []
+        for x in past if row.get("won") else ():
+            if x["cycle"] == row["cycle"] and x["taken"]:
+                did = x["did"][0]
+                spans += [(a, b, new, source(did, line, given)) for a, b, new in x["edit"]]
+        for a, b, new, by in sorted(spans, reverse=True):
+            text, who = text[:a] + new + text[b:], who[:a] + [by] * len(new) + who[b:]
+        after = (run / f"players/{row.get('new', row['leader'])}.js").read_text()
+        text, who = after, carry(text, who, after, "clean-up")
+    return text, who
+
+
+def hands(run: Path, line: str, now: str) -> dict[int, str]:
+    """Who changed each line of the program `now` since the start, by number."""
+    text, who = authors(run, line)
+    who, out, at = carry(text, who, now, ""), {}, 0
+    for n, x in enumerate(now.splitlines(keepends=True), 1):
+        some = {w for c, w in zip(x, who[at : at + len(x)], strict=True) if not c.isspace()}
+        out[n] = ", ".join(sorted(some - {"start", "clean-up", ""}))
+        at += len(x)
+    return out
+
+
+def wrote(run: Path, line: str) -> str:
+    """What of a line's leader was there at the start, and who wrote the rest."""
+    text, who = authors(run, line)
+    code = Counter(w for x, w in zip(text, who, strict=True) if not x.isspace())
+    out = ["Who wrote the code: " + ", ".join(f"{w} {n / code.total():.0%}" for w, n in code.most_common()) + ".",
+           "", "Lines that are not as they were at the start:", ""]  # fmt: skip
+    at = 0
+    for x in text.splitlines(keepends=True):
+        new = sorted({w for c, w in zip(x, who[at : at + len(x)], strict=True) if not c.isspace()} - {"start"})  # fmt: skip
+        at += len(x)
+        if new:
+            out.append(f"- `{x.strip()}` {', '.join(new)}")
+    out += ["", "Edits that went into a leader. New battles confirmed each group as a whole, not each edit:", ""]  # fmt: skip
+    past = [x for x in rows(run / "edits.jsonl") if x["line"] == line]
+    log, given = [x for x in rows(run / "log.jsonl") if x["line"] == line], by_hand(past)
+    for x in past:
+        if x["taken"] and leader_won(log, x):
+            did = x["did"][0]
+            what = did.get("idea") or " ".join(
+                str(did[k]) for k in ("edit", "old", "new") if k in did
+            )
+            out.append(f"- Round {x['cycle']}, {source(did, line, given)}, {x['m']:+.1f} ± {x['s']:.1f}: {what}")  # fmt: skip
+    return "\n".join(out)
+
+
 def leader_won(log: list[dict], x: dict) -> bool:
-    return any(k["cycle"] == x["cycle"] and k["won"] for k in log)
+    return any(k["cycle"] == x["cycle"] and k.get("won") for k in log)
 
 
 SITUATIONS = dict(
@@ -308,24 +420,24 @@ def totals(run: Path) -> list[dict]:
     log = {(x["cycle"], x["line"]): x for x in rows(run / "log.jsonl")}
     spent = [x for x in rows(run / "costs.jsonl") if (x["cycle"], x["line"]) in log]
     past = [x for x in rows(run / "edits.jsonl") if (x["cycle"], x["line"]) in log]
-    kinds = {"model": "talk", "tuned": "tune", "part": "part", "bundle": "bundle"}
     banks: dict = defaultdict(list)
+    given = by_hand(past)
     for x in past:
-        x["part"] = kinds.get(x["did"][0]["edit"], "random")
+        x["part"] = source(x["did"][0], x["line"], given)
         banks[x["cycle"], x["line"]].append(x)
     judged = {(x["cycle"], x["line"]): x["cpu"] for x in spent if x["part"] == "bank"}
     out = []
     for part, name in (
         ("talk", "language model"),
         ("tune", "tuning"),
-        ("part", "parts of edits"),
-        ("bundle", "bundles that nearly won"),
-        ("random", "random edits"),
+        ("", "parts of edits"),
+        ("", "random edits"),
+        ("", GIVEN),
     ):
-        mine = [x for x in past if x["part"] == part]
+        mine = [x for x in past if x["part"] == name]
         good = [x for x in mine if x["taken"] and log[x["cycle"], x["line"]]["won"]]
         cpu = sum(x["cpu"] for x in spent if x["part"] == part)
-        cpu += sum(c * np.mean([x["part"] == part for x in banks[k]]) for k, c in judged.items() if banks[k])  # fmt: skip
+        cpu += sum(c * np.mean([x["part"] == name for x in banks[k]]) for k, c in judged.items() if banks[k])  # fmt: skip
         gain, error = sum(x["m"] for x in good), sum(x["s"] ** 2 for x in good) ** 0.5
         tokens = sum(x.get("output_tokens", 0) for x in spent if x["part"] == part)
         out.append(dict(name=name, judged=len(mine), joined=len(good), gain=gain, error=error, hours=cpu / 3600, tokens=tokens))  # fmt: skip
@@ -347,3 +459,4 @@ if __name__ == "__main__":
     for name in sys.argv[2:] or sorted({x["line"] for x in log}):
         newest = [x["new"] for x in log if x["line"] == name][-1]
         print(*edits(run, name, (run / f"players/{newest}.js").read_text()), sep="\n\n")
+        print("", wrote(run, name), sep="\n")

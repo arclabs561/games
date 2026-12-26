@@ -210,6 +210,38 @@ function forks(q) {
   });
   return {games, errors};
 }
+// What each choice is worth in some positions of a general player's battles. From the true position the battle goes on
+// with that choice and then with the player itself, with the same new luck for every choice. The player's own choice is
+// replayed like the others, and each advantage is over it: the gap in health left, in full teams, once per new luck.
+// The positions come back too, up to the last one asked about, so that `choices` can say what another program picks.
+function table(q) {
+  const fresh = load(q.player);
+  return q.games.map(g => {
+    const met = [], own = [];
+    // Plays the battle. At the choice number `at` the luck changes to `seed` and the player takes `option`.
+    const run = (at, option, seed) => {
+      const act = fresh().act, notes = {}; let n = 0;
+      return play({...q, player: "general", spy: s => {
+        if (at === undefined) met.push(copy(s));
+        const k = act(s, notes);
+        if (at === undefined) own.push(k);
+        return n++ === at ? option : k;
+      }, before: (b, waiting) => { if (waiting[0] && n === at) b.resetRNG(seed); }}, g)[3];
+    };
+    run();
+    // A sample of the choices with more than one option, each as likely as any other.
+    let state = g.pick >>> 0;
+    const draw = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
+    const open = met.map((s, at) => at).filter(at => met[at].actions.length > 1);
+    const some = open.map(at => [draw(), at]).sort((a, b) => a[0] - b[0]).slice(0, q.positions).map(x => x[1]).sort((a, b) => a - b);
+    const rows = some.map(at => {
+      const seeds = Array.from({length: q.repeats}, (_, r) => [g.seed[0] ^ 0x5a5a, g.seed[1] ^ (r + 1), g.seed[2] ^ (at + 1), g.seed[3] ^ (q.seed & 65535)]);
+      const value = met[at].actions.map((_, option) => seeds.map(seed => run(at, option, seed)));
+      return {at, own: own[at], weight: open.length / some.length, advantage: value.map(v => v.map((x, r) => x - value[own[at]][r]))};
+    });
+    return {met: met.slice(0, some.length ? some[some.length - 1] + 1 : 0), rows};
+  });
+}
 // The state holds plain data only, each object in one place, so this gives what structuredClone gives, sooner.
 function copy(x) {
   if (x === null || typeof x !== "object") return x;
@@ -252,7 +284,7 @@ function family(q) {
     return out;
   })};
 }
-const jobs = {family, forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
+const jobs = {table, family, forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

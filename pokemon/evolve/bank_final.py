@@ -39,6 +39,8 @@ def programs(world, rng, teams: dict, leaders: dict, contests: int) -> list[dict
         if not later:
             continue
         won = world.scores([Path(world.path(i)) for i in (first, *later)], slots)
+        if np.isnan(won).any():
+            raise RuntimeError(f"A leader of {name} failed in {int(np.isnan(won).sum())} contests")
         for i, w in zip(later, won[1:], strict=True):
             row = dict(line=name, leader=i, last=i == leaders[name], **summary(w - won[0]))
             for game, t in teams.items():

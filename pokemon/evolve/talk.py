@@ -283,8 +283,7 @@ def prompt(run: Path, name: str, source: str, contests: int, rivals: int, people
 
 def beside_people(world, player: Path) -> str:
     """The program's choices in the recorded positions beside those of strong people."""
-    seen = world.out / "states.json"
-    if not seen.exists():
+    if not bank.PEOPLE or not (seen := world.out / "states.json").exists():
         return ""
     (picks,) = bank.acts(world, seen, [player])
     return humans.rows([*fields.positions(json.loads(seen.read_text()))], picks) if isinstance(picks, list) else ""  # fmt: skip

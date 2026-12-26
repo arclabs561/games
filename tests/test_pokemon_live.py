@@ -17,7 +17,7 @@ RACE = (battles.HERE / "general/race.js").read_text()
 RIGHT, WRONG = "Math.ceil(die) - Math.ceil(kill)", "Math.ceil(kill) - Math.ceil(die)"
 SMALL = dict(
     GAMES=["gold"], BANK=40, BATTLES=6000, AGAIN=300, CHECK=400, WATCH=30, TALK=600, PAIRS=8, TUNING=40,
-    BREEDS=3, OUTSIDE=0, AHEAD=2, THINK=dict(guesses=2, turns=3, margin=0.05, slip=0.2, sure=1.0),
+    BREEDS=3, OUTSIDE=0,
     MODEL=MODEL,
 )  # fmt: skip
 

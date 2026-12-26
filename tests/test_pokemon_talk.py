@@ -106,7 +106,7 @@ def test_a_line_that_evolution_rewrote_shows_what_stood_there_first(tmp_path):
     (tmp_path / "log.jsonl").write_text(json.dumps(dict(cycle=0, line="x", leader=3, taken=[])) + "\n")  # fmt: skip
     notes, text = ledger.edits(tmp_path, "x", third)
     # The first text counts, not the one in between. A tuned number or a new line is no such case.
-    assert notes == {1: "evolution made this from: let own = move.priority;"}
+    assert notes == {1: "evolution (earlier run) made this from: let own = move.priority;"}
     assert "- `if (fainted) return 0;`" in text
     # A line that came back is as it was.
     assert ledger.origins([first, second, first]) == ({}, [])
@@ -366,3 +366,47 @@ def test_a_swap_seen_once_is_no_typical_position():
         and "attack instead of switch" in talk.examples(often + once)[0]
     )
     assert "heal instead of switch" in talk.examples(once)[0]
+
+
+def test_a_run_tells_who_wrote_each_piece_of_its_leader(tmp_path):
+    before = "let a = 1;\nlet b = 2;\nlet c = 3;\nlet d = 4;\n"
+    start = before.replace("b = 2", "b = 7")
+    (tmp_path / "players").mkdir()
+    (tmp_path / "before-x.js").write_text(before)
+    (tmp_path / "players/0.js").write_text(start)
+
+    def edit(a, b, taken=True, **did):
+        at = start.index(a)
+        return dict(cycle=0, line="x", edit=[(at, at + len(a), b)], did=[did], m=1.0, s=0.5, taken=taken)  # fmt: skip
+
+    past = [
+        edit("1", "8", edit="model", new="x-0-1", idea="Raise it"),
+        edit("4", "6", edit="number", old="4", new="6"),
+        edit("c = 3", "c = foe.hp", edit="model", new="x-seed-1", idea="Look at the foe"),
+        edit("let d", "var d", taken=False, edit="swap"),
+    ]
+    end = "let a = 8;\nlet b = 7;\nlet c = foe.hp;\nlet d = 6;\n"
+    # The clean-up after a win may still drop a line.
+    (tmp_path / "players/2.js").write_text(end.replace("let b = 7;\n", ""))
+    (tmp_path / "edits.jsonl").write_text("".join(json.dumps(x) + "\n" for x in past))
+    (tmp_path / "log.jsonl").write_text(json.dumps(dict(cycle=0, line="x", leader=0, won=True, new=2)) + "\n")  # fmt: skip
+    text, who = ledger.authors(tmp_path, "x")
+    assert text == (tmp_path / "players/2.js").read_text() and len(who) == len(text)
+    assert who[text.index("8")] == "language model" and who[text.index("6")] == "random edits"
+    # An edit that we put in by hand is no find of the run, though a model wrote it.
+    assert who[text.index("foe")] == "given by us" and who[text.index("let d")] == "start"
+    report = ledger.wrote(tmp_path, "x")
+    assert "- `let c = foe.hp;` given by us" in report and "Look at the foe" in report
+    assert "`let a = 8;` language model" in report
+    names = {x["name"]: x["joined"] for x in ledger.totals(tmp_path)}
+    assert names["given by us"] == 1 and names["language model"] == 1
+
+    # Before the first win only the earlier run has changed anything.
+    (tmp_path / "log.jsonl").write_text(json.dumps(dict(cycle=0, line="x", leader=0, won=False, new=0)) + "\n")  # fmt: skip
+    text, who = ledger.authors(tmp_path, "x")
+    assert who[text.index("7")] == "earlier run" and set(who) == {"start", "earlier run"}
+
+
+def test_the_table_of_human_play_can_be_left_out(monkeypatch):
+    monkeypatch.setattr(talk.bank, "PEOPLE", 0)
+    assert talk.beside_people(None, None) == ""

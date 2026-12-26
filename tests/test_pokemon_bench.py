@@ -13,7 +13,7 @@ RACE = (battles.HERE / "general/race.js").read_text()
 RIGHT, WRONG = "return value.indexOf(Math.max(...value));", "return 0;"
 TINY = dict(
     GAMES=["gold"], BANK=8, BATTLES=1200, ROUNDS=3, AGAIN=100, CHECK=300, WATCH=8, TALK=300, PAIRS=2, TUNING=20,
-    BREEDS=1, OUTSIDE=0, AHEAD=0, QUESTIONS=0,
+    BREEDS=1, OUTSIDE=0, QUESTIONS=0,
 )  # fmt: skip
 
 

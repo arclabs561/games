@@ -46,8 +46,7 @@ FAULTS = {
 }  # fmt: skip
 # A run of a few minutes. Smaller runs find almost nothing, so they cannot tell versions apart.
 SHORT = dict(
-    BANK=40, BATTLES=6000, AGAIN=300, CHECK=400, WATCH=30, TALK=600, PAIRS=8, TUNING=40, BREEDS=3, OUTSIDE=0, AHEAD=2,
-    THINK=dict(guesses=2, turns=3, margin=0.05, slip=0.2, sure=1.0),
+    BANK=40, BATTLES=6000, AGAIN=300, CHECK=400, WATCH=30, TALK=600, PAIRS=8, TUNING=40, BREEDS=3, OUTSIDE=0,
 )  # fmt: skip
 LONGER = SHORT | dict(BANK=60, BATTLES=12000, AGAIN=1000, CHECK=2000, TALK=1500, PAIRS=16)
 

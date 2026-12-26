@@ -1,6 +1,7 @@
 import json
 import pickle
 import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -103,9 +104,9 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
         OUTSIDE=2,
         MEET=1,
         MEET_AHEAD=0,
-        AHEAD=1,
-        THINK=dict(guesses=2, turns=2, margin=0.05, slip=0.2, sure=1.0),
         GAMES=["emerald", "gold"],
+        TABLE=2,
+        MANY=3,
     ).items():
         monkeypatch.setattr(bank, name, value)
     for name, value in dict(ROUNDS=1, FINAL=2, CONTESTS=2).items():
@@ -113,8 +114,9 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     asked = []
 
     def say(text):
+        # Another number each time, as the bank does not judge the same program twice.
         asked.append(text)
-        return "### Edit 1\nIDEA: value sleep less\nEXPECT: more attacks\n<<<<<<< SEARCH\nsleep: 0.8\n=======\nsleep: 0.4\n>>>>>>> REPLACE\n"  # fmt: skip
+        return f"### Edit 1\nIDEA: value sleep less\nEXPECT: more attacks\n<<<<<<< SEARCH\nsleep: 0.8\n=======\nsleep: 0.{40 + len(asked)}\n>>>>>>> REPLACE\n"  # fmt: skip
 
     say.used = dict(output_tokens=5)
     monkeypatch.setattr(talk, "claude", lambda model: say)
@@ -129,7 +131,7 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     tried = [json.loads(x) for x in (tmp_path / "out/edits.jsonl").open()]
     assert {(x["cycle"], x["did"][0]["edit"]) for x in tried} >= {(c, k) for c in (0, 1) for k in ("model", "tuned")}  # fmt: skip
     costs = [json.loads(x) for x in (tmp_path / "out/costs.jsonl").open()]
-    assert [(x["cycle"], x["part"]) for x in costs] == [(c, p) for c in (0, 1) for p in ("talk", "tune", "bank", "ahead", "teams", "questions", "outside")][:-1]  # fmt: skip
+    assert [(x["cycle"], x["part"]) for x in costs] == [(c, p) for c in (0, 1) for p in ("talk", "tune", "bank", "teams", *(("questions", "outside") if c == 0 else ()))]  # fmt: skip
     assert (
         all(x["cpu"] > 0 for x in costs if x["part"] != "outside")
         and costs[0]["output_tokens"] == 5
@@ -141,7 +143,7 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     # Two cycles of two generations of two knockouts, with 31 contests each, and then the team questions.
     assert sum(x["game"] == "gold" for x in kinds) > 2 * 2 * 2 * 31
     answers = [json.loads(x) for x in (tmp_path / "out/questions.jsonl").open()]
-    assert [(x["cycle"], x["game"]) for x in answers] == [(c, g) for c in (0, 1) for g in bank.GAMES for _ in range(2)]  # fmt: skip
+    assert [(x["cycle"], x["game"]) for x in answers] == [(c, g) for c in (0,) for g in bank.GAMES for _ in range(2)]  # fmt: skip
     assert all(len(set(x["team"])) == 3 for x in answers if "failed" not in x)
 
 
@@ -152,7 +154,7 @@ class Stub:
         (out / "inbox").mkdir()
         (out / "trial").mkdir()
         self.out, self.worth, self.programs = out, worth, ["start"]
-        self.rng, self.asked = np.random.default_rng(3), []
+        self.rng, self.asked, self.noise = np.random.default_rng(3), [], 7
 
     def path(self, k):
         file = self.out / f"{k}.txt"
@@ -181,7 +183,7 @@ class Stub:
     def watched(self, player, copies, slots, keep=False):
         own = self.value(player)
         self.asked.append((player.read_text(), [f.read_text() for f in copies], len(slots)))
-        gaps = [self.rng.normal(self.value(f) - own, 7, len(slots)) for f in copies]
+        gaps = [self.rng.normal(self.value(f) - own, self.noise, len(slots)) for f in copies]
         same = np.array([self.play(f) == self.play(player) for f in copies])
         errors = ["crash" if "crash" in f.read_text() else None for f in copies]
         return np.where(same[:, None], 0, gaps), np.where(same, 0, 0.25), errors, []
@@ -251,56 +253,56 @@ def test_edits_of_a_program_that_did_not_win_stay_in_the_bank(tmp_path, monkeypa
     assert not row["won"] and leaders["line"] == 0 and sorted(left) == ["good", "idle"]
 
 
-def test_a_bundle_that_nearly_won_keeps_its_proof_until_it_wins(tmp_path, monkeypatch):
-    # Two edits worth half a point each: one check of 2,500 contests with an error of 0.57 rarely shows it, a few do.
-    monkeypatch.setattr(bank, "CHECK", 2500)
-    names = ("one", "two", "idle")
-    world = Stub(tmp_path, dict(one=0.5, two=0.5, idle=0))
-    base = "start p0 - p1 - p2 -"
+def generations(tmp_path, monkeypatch, seed):
+    """The true points gained in six cycles by a line whose edits are worth little, some good and some bad."""
+    worth = {f"g{k}": 0.2 for k in range(8)} | {f"b{k}": -0.2 for k in range(8)}
+    tmp_path.mkdir()
+    world = Stub(tmp_path, worth)
+    world.rng, world.noise = np.random.default_rng(seed), bank.NOISE**0.5
+    base = "start " + " ".join(f"p{k} -" for k in range(len(worth)))
     world.programs = [base]
-    supplied = [dict(edit=bank.spans(base, base.replace(f"p{k} -", f"p{k} {n}")), did=[dict(edit="swap", new=n)]) for k, n in enumerate(names)]  # fmt: skip
     monkeypatch.setattr(bank, "rivals", lambda *_: None)
+    monkeypatch.setattr(bank, "acts", lambda *_: [[]])
     monkeypatch.setattr(bank, "size", len)
     monkeypatch.setattr(bank, "PRICE", 0)
-    monkeypatch.setattr(bank, "supply", lambda *a: ([dict(x) for x in a[-1]] or supplied, []))
+    monkeypatch.setattr(bank, "BATTLES", 24000)
 
-    def judge(clashes, cost, measure, runs, known):
-        # The bundle comes first once it exists. Its own parts overlap with it.
-        n = len(cost)
-        picked = [0, 1] if n == 3 else [0]
-        assert n == 3 or clashes[0, 1:].any()
-        return picked, np.setdiff1d(np.arange(n), picked), np.ones(n), np.full(n, 0.2)
+    def supply(world, rng, teams, leader, *_):
+        # Every name that is out may come in, and every name that is in may go out.
+        now, rows = world.source(leader), []
+        for k, n in enumerate(worth):
+            new = now.replace(f"p{k} -", f"p{k} {n}") if n not in now else now.replace(f"p{k} {n}", f"p{k} -")  # fmt: skip
+            rows.append(dict(edit=bank.spans(now, new), did=[dict(edit="swap", new=n)]))
+        return rows, []
 
-    monkeypatch.setattr(bank, "judge", judge)
-    draws = iter([0.6, 0.8, 1.2, 1.2])
+    monkeypatch.setattr(bank, "supply", supply)
+    leaders = dict(line=0)
+    for number in range(6):
+        bank.cycle(world, None, {}, leaders, "line", [], number)
+    return world.value(Path(world.path(leaders["line"])))
 
-    def scores(files, slots):
-        # Exactly this mean, with the usual spread.
-        g = np.random.default_rng(1).normal(0, 28, len(slots))
-        return np.array([50 + g - g.mean() + next(draws), np.full(len(slots), 50.0)])
 
-    world.scores = scores
-    leaders, left, rows = dict(line=0), [], []
-    for number in range(4):
-        left = bank.cycle(world, None, {}, leaders, "line", left, number)
-        rows = [json.loads(x) for x in (tmp_path / "log.jsonl").open()]
-        if rows[-1]["won"]:
-            break
-        assert left[0]["proof"][0] == 2500 * (number + 1)
-        # The parts stay beside it, and it is there once.
-        assert sum(x["did"][0]["edit"] == "bundle" for x in left) == 1 and len(left) == 4
-    assert not rows[0]["won"] and rows[-1]["won"] and number == 2
-    assert abs(rows[-1]["gain"] - (0.6 + 0.8 + 1.2) / 3) < 0.01
-    assert "one" in world.programs[-1] and "two" in world.programs[-1]
-    # Beside the new leader the old proof means nothing.
-    assert not any("proof" in x or x.get("known") for x in left)
+def test_generations_sort_out_what_one_noisy_check_cannot_prove(tmp_path, monkeypatch):
+    # Every edit is worth a third of the last check's error. All the good ones together are worth 1.6 points. Asking for
+    # a gain of two errors, as this loop once did, got 0.24 of them.
+    gains = [generations(tmp_path / str(k), monkeypatch, k) for k in range(4)]
+    assert np.mean(gains) > 0.6 and min(gains) > 0
+
+
+def test_a_change_is_tried_again_after_the_leader_was_trimmed(tmp_path, monkeypatch):
+    world = Stub(tmp_path, {})
+    world.programs = ["old rule x dead y", "new rule x dead y", "new rule x y"]
+    monkeypatch.setattr(Stub, "players", [dict(parents=[], line="line"), dict(parents=[0]), dict(parents=[1], line="line")])  # fmt: skip
+    monkeypatch.setattr(bank, "parts", lambda base, edit: [[x] for x in edit])
+    got = {bank.apply(world.programs[2], x["edit"]) for x in bank.pieces(world, "line", 2, [])}
+    assert "old rule x y" in got
 
 
 @pytest.mark.parametrize("wins", [True, False])
 def test_text_without_effect_goes_whether_or_not_an_edit_won(tmp_path, monkeypatch, wins):
     # The middle cut does change battles, though the positions it was first tried in did not show it.
     end, cuts = " dead1 x rare y dead2 z", [("dead1 ", ""), ("rare ", ""), ("dead2 ", "")]
-    worth = dict(good=3 if wins else 0, idle=0)
+    worth = dict(good=3 if wins else -3, idle=0)
     world, row, left, leaders = cycled(tmp_path, monkeypatch, worth, (0,), end, cuts)
     new = world.programs[leaders["line"]]
     assert row["won"] == wins and ("good" in new) == wins
@@ -352,7 +354,6 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     monkeypatch.setattr(bank, "MODEL", "")
     monkeypatch.setattr(bank, "OUTSIDE", 0)
     monkeypatch.setattr(bank, "QUESTIONS", 0)
-    monkeypatch.setattr(bank, "AHEAD", 0)
     monkeypatch.setattr(bank, "GAMES", [])
     monkeypatch.setattr(bank, "tuned", lambda *_: [])
     monkeypatch.setattr(battles, "Workers", lambda *_: SimpleNamespace(cpu=0))
@@ -409,7 +410,7 @@ def test_wins_are_counted_over_both_sides_and_a_broken_program_gets_none():
             return [dict(error="crash", fault=1)]
 
     # A fault of the opponent must not count against the program.
-    with pytest.raises(RuntimeError, match="Opponent z"):
+    with pytest.raises(RuntimeError, match="Opponents failed.*z"):
         bank.fight(Broken(), [("a", "z", slots)])
 
 
@@ -443,6 +444,7 @@ def test_an_edit_seen_to_act_stays_in_the_bank_when_the_watched_states_miss_it(
 ):
     """A rare edit can miss every watched state. Its conversation, or an earlier cycle, saw it act."""
     monkeypatch.setattr(bank, "BANK", 4)
+    monkeypatch.setattr(bank, "TABLE", 0)
     (start := tmp_path / "start.json").write_text(
         f'{{"race": {{"program": "{battles.HERE / "general/race.js"}", "edits": []}}}}'
     )
@@ -453,7 +455,7 @@ def test_an_edit_seen_to_act_stays_in_the_bank_when_the_watched_states_miss_it(
     monkeypatch.setattr(bank, "acts", lambda _, states, files: [own] * len(files))
     seen, other, never = ([(a, b, "0")] for a, b in tune.genes(base)[:3])
     old = [dict(edit=e, did=[dict(edit="model", new=n)], moved=m) for e, n, m in ((seen, "a", 0.02), (other, "b", 0.01), (never, "c", 0))]  # fmt: skip
-    found, cuts = bank.supply(world, s["rng"], s["teams"], leader, [], old)
+    found, cuts = bank.supply(world, s["rng"], s["teams"], leader, [], old, None)
     assert [(x["did"][0]["new"], x["moved"]) for x in found] == [("a", 0.02), ("b", 0.01)]
     assert not {"a", "b"} & {x["did"][0]["new"] for x in cuts}
 
@@ -565,13 +567,13 @@ def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
         (tmp_path / name).write_text("".join(json.dumps(dict(line="a") | x) + "\n" for x in rows))
 
     def edit(cycle, kind, m, taken):
-        return dict(cycle=cycle, did=[dict(edit=kind)], m=m, s=0.3, taken=taken)
+        return dict(cycle=cycle, did=[dict(edit=kind, new="a-0-1")], m=m, s=0.3, taken=taken)
 
     write("log.jsonl", dict(cycle=0, won=True), dict(cycle=1, won=False))
     write(
         "edits.jsonl",
         edit(0, "model", 1.0, True), edit(0, "number", 5.0, False), edit(0, "comparison", 0.5, True), edit(0, "number", -1, False),
-        edit(1, "tuned", 2.0, True), edit(1, "bundle", 0.2, False),
+        edit(1, "tuned", 2.0, True), edit(1, "model", 0.1, False) | dict(did=[dict(edit="model", new="by-hand")]),
     )  # fmt: skip
     write(
         "costs.jsonl",
@@ -584,8 +586,8 @@ def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
         # A cycle that did not beat its leader gained nothing, but it cost something.
         ["1", "0", "+0.00 ± 0.00", "2.5", "0"],
         ["0", "0", "+0.00 ± 0.00", "0.0", "0"],
-        ["1", "0", "+0.00 ± 0.00", "0.5", "0"],
         ["3", "1", "+0.50 ± 0.30", "3.0", "0"],
+        ["1", "0", "+0.00 ± 0.00", "0.5", "0"],
     ]
 
 
@@ -700,61 +702,14 @@ def test_the_old_players_can_play_every_pokemon_of_every_game(tmp_path):
 THINK = dict(guesses=2, turns=2, margin=0.05, slip=0.2, sure=1.0)
 
 
-def thinking(monkeypatch, gains, **more):
-    """Settings of the look-ahead that evolve against made-up results. `gains` gives the true gain of new settings."""
-    rng, s = np.random.default_rng(3), dict(think=None)
-    monkeypatch.setattr(bank, "THINK", THINK)
-    monkeypatch.setattr(bank, "AHEAD", 40)
-
-    def looked(world, slots, teams, leaders, both):
-        now, new = both
-        return rng.normal(gains(new) - gains(now), 14, len(slots))
-
-    monkeypatch.setattr(bank, "looked", looked)
-    world = SimpleNamespace(out=more["out"], slots=lambda *_: [{}] * bank.AHEAD, players=[])
-    monkeypatch.setattr(bank, "rivals", lambda *_: None)
-    for number in range(120):
-        bank.thought(world, rng, s, {}, {}, number)
-    return s, [json.loads(x) for x in (more["out"] / "ahead.jsonl").open()]
-
-
-def test_settings_of_the_look_ahead_improve_over_cycles(tmp_path, monkeypatch):
-    s, rows = thinking(monkeypatch, lambda x: 6 * min(np.log(x["sure"]), 1.2), out=tmp_path)
-    assert s["think"]["now"]["sure"] > 1.5
-    won = [x for x in rows if x["end"] == "won"]
-    # Settings take several cycles to judge, and only one gene differs.
-    assert won and all(x["n"] >= 40 for x in won)
-    assert all(sum(x["now"][k] != x["new"][k] for k in THINK) == 1 for x in rows)
-    # The cost of a choice stays as it was.
-    assert s["think"]["now"]["guesses"] == THINK["guesses"]
-
-
-def test_settings_that_change_nothing_seldom_replace_others(tmp_path, monkeypatch):
-    _, rows = thinking(monkeypatch, lambda x: 0, out=tmp_path)
-    ends = [x["end"] for x in rows if x["end"]]
-    assert len(ends) > 10 and ends.count("won") <= 2
-
-
 @needs
-def test_a_leader_looks_ahead_with_the_known_players_as_its_library(tmp_path, monkeypatch):
-    """Real battles, in the run's own workers and through the file that enters the tournament."""
-    monkeypatch.setattr(bank, "THINK", THINK)
-    monkeypatch.setattr(bank, "AHEAD", 2)
+def test_a_leader_looks_ahead_with_the_known_players_as_its_library(tmp_path):
+    """The file that meets Kakuna plays whole battles by itself, with the settings and players it was given."""
     (tmp_path / "race.js").write_text(RACE)
     (start := tmp_path / "start.json").write_text(f'{{"race": {{"program": "{tmp_path / "race.js"}", "edits": []}}}}')  # fmt: skip
     s = bank.begin(tmp_path / "out", start, 5)
     world, teams = s["world"], bank.playing(s)
-    world.workers = battles.Workers(tmp_path, 2)
-    asked, ask = [], world.workers.ask
-    monkeypatch.setattr(world.workers, "ask", lambda rows, *a: asked.extend(rows) or ask(rows, *a))
-    bank.thought(world, s["rng"], s, teams, s["leaders"], 0)
-    (row,) = map(json.loads, (tmp_path / "out/ahead.jsonl").open())
-    assert row["n"] == 2
-    assert len(asked) == 4 and asked[0]["ahead"]["library"] == ["", "plan", "estimate", "gen3"]
-    # The same settings against themselves play the same battles.
-    slots = world.slots(s["rng"], teams, np.ones(4) / 4, 2)
-    assert (bank.looked(world, slots, teams, s["leaders"], (THINK, THINK)) == 0).all()
-
+    assert bank.known(world, s["leaders"], 3)["library"] == ["", "plan", "estimate", "gen3"]
     q = outside.jobs(tmp_path, {"gold": teams["gold"]}, {3: tmp_path / "race.js"}, 1, bank.known(world, s["leaders"], 3) | THINK)[0]["request"]  # fmt: skip
     code = """const S = process.argv[2], {Battle, Dex} = require(S), q = JSON.parse(process.argv[3]);
     const b = new Battle({formatid: "gen2customgame", format: {...Dex.formats.get("gen2customgame"), debug: false}, seed: [1, 2, 3, 4],
@@ -802,27 +757,75 @@ def test_the_final_test_scores_every_leader_against_the_first_one(tmp_path, monk
     np.testing.assert_array_equal(bank.Teams("gold", np.random.default_rng(5)).now, s["teams"]["gold"].now)  # fmt: skip
 
 
-def test_the_picture_counts_only_gains_of_leaders_that_won(tmp_path):
+def outside_run(run):
+    """The log of a run whose leader wins more against Kakuna after four cycles."""
+    found = lambda won, over=None: dict(won=won, error=2.0, contests=80) | (dict(over=over) if over else {})  # noqa: E731  # fmt: skip
+    rows = [
+        # An old run did not measure its starting programs.
+        dict(cycle=0, leaders=dict(a=5), found={"5": found(41.0), "5-ahead-x": found(60.0)}),
+        dict(cycle=2, starts=dict(a=4, b=6), leaders=dict(a=5, b=6), found={"4": found(40.0), "5": found(42.0, [2.0, 1.5]), "6": found(50.0)}),
+        dict(cycle=4, starts=dict(a=4, b=6), leaders=dict(a=9, b=6), found={"4": found(40.0), "9": found(47.0, [7.0, 1.6]), "6": found(50.0)}),
+    ]  # fmt: skip
+    (run / "outside.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
+
+
+def test_the_picture_shows_wins_against_the_outside_player_per_cycle(tmp_path):
     from pokemon.evolve import progress
 
-    def write(name, some):
-        (tmp_path / f"{name}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in some))
-
-    write("log", [
-        dict(cycle=0, line="a", won=True, gain=1.0, gain_error=0.3),
-        dict(cycle=1, line="a", won=False, gain=5.0, gain_error=9.0),
-        dict(cycle=2, line="a", won=True, gain=0.5, gain_error=0.4),
-    ])  # fmt: skip
-    write(
-        "costs",
-        [dict(cycle=i, line="a", part=p, cpu=1800) for i in range(3) for p in ("talk", "bank")],
-    )
-    write("edits", [dict(cycle=0, line="a", did=[dict(edit="model")], taken=True, m=1.2, s=0.3)])
-    assert np.allclose(
-        progress.climbs(tmp_path)["a"], [(0, 0, 0), (1, 1, 0.3), (2, 1, 0.3), (3, 1.5, 0.5)]
-    )
+    outside_run(tmp_path)
+    a, b = (progress.points(tmp_path)[k] for k in ("a", "b"))
+    assert a["start"] == (40.0, 2.0) and a["over"] == [7.0, 1.6]
+    assert a["leaders"] == [(0, 41.0, 2.0), (2, 42.0, 2.0), (4, 47.0, 2.0)]
+    # A line that still plays its starting program has gained nothing.
+    assert b["start"] == (50.0, 2.0) and b["over"] is None
     progress.draw(tmp_path, tmp_path / "p.png")
     assert (tmp_path / "p.png").stat().st_size > 10000
+
+
+def test_a_player_is_compared_with_another_contest_by_contest(tmp_path, monkeypatch):
+    from pokemon.evolve.coevolve import Teams
+
+    def play(code, asked, rows, count):
+        # Player 1 wins what player 2 wins, and one contest more.
+        jobs = [json.loads(x)["job"] for x in asked.open()]
+        rows.write_text("".join(json.dumps(dict(job=j, won=int(j[2] % 2 or (j[0] == "1" and j[2] == 0)))) + "\n" for j in jobs))  # fmt: skip
+
+    monkeypatch.setenv("KAKUNA_HOME", str(tmp_path))
+    monkeypatch.setattr(outside.inside, "build", lambda *_: None)
+    monkeypatch.setattr(outside.inside, "play", play)
+    teams = {"gold": Teams("gold", np.random.default_rng(1))}
+    file = battles.HERE / "general/race.js"
+    found = outside.check(tmp_path / "o", teams, {1: file, 2: file}, 10, 1, over={1: 2})
+    assert (found["1"]["won"], found["2"]["won"]) == (60, 50) and "over" not in found["2"]
+    # The contests that both win say nothing about the difference, so its error is far below that of either.
+    assert found["1"]["over"] == [10.0, 10.0] and found["1"]["error"] > 16
+
+
+@needs
+def test_a_rare_failure_of_a_player_in_the_run_costs_a_contest_and_not_the_run(tmp_path):
+    from pokemon.evolve.coevolve import Teams
+
+    world = bank.Arena(tmp_path)
+    world.workers = battles.Workers(tmp_path, 2)
+    world.add("", old="plan", how="anchor", parents=[])
+    teams = {"gold": Teams("gold", np.random.default_rng(1))}
+    (file := tmp_path / "race.js").write_text(RACE)
+    copy = tmp_path / "copy.js"
+    copy.write_text(RACE.replace("sleep: 0.8", "sleep: 0.1"))
+    slots = [dict(x, rival=0) for x in world.slots(np.random.default_rng(3), teams, np.ones(1), 30)]
+    whole = world.watched(file, [copy], slots)[0]
+    ask = world.workers.ask
+
+    def failing(rows, *a):
+        out = ask(rows, *a)
+        return [dict(error="boom", fault=1) if q["games"][0]["seed"] == slots[4]["seed"] else r for q, r in zip(rows, out, strict=True)]  # fmt: skip
+
+    world.workers.ask = failing
+    gaps, _, errors, _ = world.watched(file, [copy], slots)
+    whole[0, 4] = 0
+    assert errors == [None] and (gaps == whole).all()
+    with pytest.raises(RuntimeError, match="boom"):
+        world.watched(file, [copy], slots[4:8])
 
 
 THROWS = "function act() { throw Error('boom in act'); }\nmodule.exports = {act};\n"
@@ -894,3 +897,83 @@ def test_the_order_of_moves_is_unclear_when_the_foes_speed_could_be_either_side(
     [reply] = battles.Workers(tmp_path, 1).ask([asked])
     first = reply["ok"][0][0]
     assert first["faster"][0][0] == 0.5
+
+
+def small_table(tmp_path, seed=7):
+    """A leader, two battles against the old planner and a table of what each choice in them is worth."""
+    from pokemon.evolve import table
+    from pokemon.evolve.coevolve import Teams
+
+    leader = tmp_path / "players/0.js"
+    leader.parent.mkdir(exist_ok=True)
+    leader.write_text(RACE)
+    world = bank.Arena(tmp_path)
+    world.add("", old="plan", how="anchor", parents=[])
+    world.workers = battles.Workers(tmp_path, 2)
+    rng = np.random.default_rng(1)
+    slots = world.slots(rng, {"gold": Teams("gold", rng)}, np.ones(1), 2)
+    return world, leader, table.make(world, leader, slots, positions=3, repeats=2, seed=seed)
+
+
+@needs
+def test_the_table_scores_a_program_by_the_options_it_would_pick(tmp_path):
+    from pokemon.evolve import table
+
+    world, leader, made = small_table(tmp_path)
+    rows = made["rows"]
+    assert made["battles"] == 4 and len(rows) == 12
+    # The leader's own choice is worth nothing over itself, also when replayed like any other option.
+    assert all((r["advantage"][r["own"]] == 0).all() for r in rows)
+    assert any(r["advantage"].any() for r in rows)
+    own = table.choices(world, made, [leader])[0]
+    assert all(own[r["at"]] == r["own"] for r in rows)
+    assert table.score(made, own) == 0
+    # A program that differs in one position of the table gets that option's advantage, as often as it was sampled.
+    r = max(rows, key=lambda r: abs(r["advantage"].mean(1)).max())
+    j = int(abs(r["advantage"].mean(1)).argmax())
+    other = list(own)
+    other[r["at"]] = j
+    assert table.score(made, other) == pytest.approx(
+        100 * r["weight"] * r["advantage"][j].mean() / 4
+    )
+    last = tmp_path / "last.js"
+    last.write_text("module.exports = {act: s => s.actions.length - 1};\n")
+    broken = tmp_path / "broken.js"
+    broken.write_text("module.exports = {act: s => { throw Error('no'); }};\n")
+    scores = table.scores(world, made, [leader, last, broken])
+    assert scores[0] == 0 and scores[1] != 0 and np.isnan(scores[2])
+
+
+@needs
+def test_the_same_seed_gives_the_same_table(tmp_path):
+    def flat(seed):
+        *_, made = small_table(tmp_path, seed)
+        return np.concatenate([r["advantage"].ravel() for r in made["rows"]])
+
+    first = flat(7)
+    assert np.array_equal(first, flat(7))
+    assert not np.array_equal(first, flat(8))
+
+
+@needs
+def test_most_of_a_bank_comes_from_the_top_of_a_table_and_the_rest_by_chance(tmp_path, monkeypatch):
+    for name, value in dict(BANK=10, WATCH=3, TABLE=3, MANY=4, UNRANKED=0.2).items():
+        monkeypatch.setattr(bank, name, value)
+    start, source = tmp_path / "start.json", tmp_path / "race.js"
+    source.write_text(RACE)
+    start.write_text(f'{{"race": {{"program": "{source}", "edits": []}}}}')
+    s = bank.begin(tmp_path / "out", start, 5)
+    world = s["world"]
+    world.workers = battles.Workers(world.out, 2)
+    teams = {"gold": s["teams"]["gold"]}
+    leader = s["leaders"]["race"]
+    weights = bank.rivals(world, s["leaders"])
+    old = [dict(edit=[(0, 0, "let waiting = 1;\n")], did=[dict(edit="model", new="w")], moved=0.1)]
+    rows, _ = bank.supply(world, np.random.default_rng(1), teams, leader, [], old, weights)
+    assert len(rows) == 10
+    # An edit that waited from last time keeps its place and carries no mark.
+    assert rows[0]["edit"] == old[0]["edit"] and "pick" not in rows[0]
+    by = {how: [x["score"] for x in rows[1:] if x["pick"] == how] for how in ("table", "random")}
+    assert len(by["table"]) >= 6 and 1 <= len(by["random"]) <= 3
+    assert np.mean(by["table"]) > np.mean(by["random"])
+    json.dumps(rows)

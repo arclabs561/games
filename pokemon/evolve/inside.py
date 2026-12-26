@@ -171,6 +171,8 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
                         + "\n"
                     )
         p.kill()
+        # Its processor time counts only once it has been waited for.
+        p.wait()
 
     threads = [threading.Thread(target=drive) for _ in range(count)]
     for t in threads:
