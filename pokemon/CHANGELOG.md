@@ -1,0 +1,64 @@
+# What changed in the Pokémon player and team search
+
+The newest entry comes first. Each one says what changed, what we learned and what it means for the next step. The linked plans hold the numbers and limits.
+"Points" are percentage points of win rate, and ± is one standard error.
+
+## Where things stand
+
+- **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
+- **Now:** the player search repairs most of the damage in a program we broke on purpose. It has not yet improved a good one.
+- **On hold:** the full co-evolution trial, until the corrected loop passes a new check.
+- **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
+- **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
+
+## 25 December 2026
+
+### A language model now tries its edits before the search gets them ([P132](../experiments/plans/P132.md))
+
+- `talk.py` lets a model edit a program, play it on past matchups, read what changed and try again, for up to four rounds.
+- Its edits then join the bank with all others. New battles pick the winners, and evolution can tune or rearrange them.
+- On a damaged program, Sonnet recovered 7.5 ± 0.6 of 9.1 points. Haiku found one main repair and stopped improving.
+
+### Prompts show evidence in place of examples
+
+- `edit.md` asks for small replacements, where `writer.md` asks for whole programs.
+- `ledger.py` adds up all judged edits. It marks lines where changes helped or hurt, and lists which choices did better than others.
+- Example positions are typical ones. They used to be the most extreme, which were mostly luck.
+
+### Edits are judged one at a time ([P132](../experiments/plans/P132.md))
+
+- Only battles that an edit changes are played. The old way mixed many edits in one program.
+- At equal cost the new set beat the old one by 1.0 ± 0.3 points over two banks. All of that gain came from one bank.
+- Letting at most two clear winners join per round added another 2.1 points on average, with fewer edits.
+
+### Letting teams change moves, items and spreads made them worse ([P130](../experiments/plans/P130.md))
+
+- The chosen teams won 4.0 points less on average with one player and 10.4 less with another, so each Pokémon keeps its fixed set by default.
+- The cause is open. The wider search had no more battles to spend.
+- Knockouts and mating beat an equally long random search. Simple member ratings explain most of that gain.
+
+### Things that did not work
+
+- **Two trials of evolving whole programs** gave no real gain. Ratings had looked up to 7 points too high ([P127](../experiments/plans/P127.md)).
+- **Kakuna as a teacher:** copying its single choices did not help our programs ([P129](../experiments/plans/P129.md)).
+- **"Switch to the best teammate when…"** hurt as a general rule. Two other rules gained under a point and await a test on new players ([P131](../experiments/plans/P131.md)).
+
+These tests had faults that we later found. [P132](../experiments/plans/P132.md) lists which results deserve another try.
+
+### Players may no longer use names ([P127](../experiments/plans/P127.md))
+
+- Generated players cannot name a Pokémon, move or item. They must use general facts such as speed, damage and health.
+- Programs became syntax trees, so evolution can change rules as well as numbers.
+
+### A language model improved a player ([P121](results/p121.md))
+
+- Five rounds of rewriting gave a player that beat its hand-written start in 62.3% of battles, on teams it had not met.
+
+### Evolved teams fit the player that chose them ([P110](results/p110.md))
+
+- With other players, or against teams that people built, our own teams usually did as well or better.
+- This is why players and teams should evolve together.
+
+## Earlier
+
+The [study index](results/frontier-studies.md) covers studies up to P108.
