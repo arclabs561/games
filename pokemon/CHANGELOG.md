@@ -7,7 +7,9 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
 - **Now:** the player search repairs most of the damage in a program we broke on purpose. It now also improves a good one a little: 1.8 ± 0.3 points more battles won.
-- **On hold:** the full co-evolution trial, until we know whether conversations with a model beat random edits at the same cost.
+- **Next run:** four small cycles with two programs and evolving teams, without a language model ([P136](../experiments/plans/P136.md)).
+- **Not in the evolving loop yet:** conversations with a model start by hand, Kakuna is not a regular check, only Emerald and Gold are
+  played, team constraints work only in the older team search, and look-ahead is only a wrapper around finished players.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 - **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
 
