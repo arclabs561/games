@@ -18,6 +18,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - `talk.py` lets a model edit a program, play it on past matchups, read what changed and try again, for up to four rounds.
 - Its edits then join the bank with all others. New battles pick the winners, and evolution can tune or rearrange them.
 - On a damaged program, Sonnet recovered 7.5 ± 0.6 of 9.1 points. Haiku found one main repair and stopped improving.
+- On the hand-written planner, which has no planted faults, neither model found a gain that held on new battles (+0.1 ± 0.2 and +0.0). At 300 contests the error is as large as the effects.
+- A conversation refuses to start from a program that fails the check. P126's best program does fail it, so our first test on a good program was void.
 
 ### Prompts show evidence in place of examples
 
@@ -35,7 +37,11 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - The chosen teams won 4.0 points less on average with one player and 10.4 less with another, so each Pokémon keeps its fixed set by default.
 - The cause is open. The wider search had no more battles to spend.
-- Knockouts and mating beat an equally long random search. Simple member ratings explain most of that gain.
+
+### Teams now come from member ratings alone ([P130](../experiments/plans/P130.md))
+
+- Knockouts still supply the battles. The next teams are drawn from one rating per Pokémon, and winners no longer mate.
+- The full method, with mating, beat an equally long random search. It did not clearly beat ratings only: 55.9% [47.9, 63.4] and 52.0% [43.6, 60.6] with two players.
 
 ### Things that did not work
 
