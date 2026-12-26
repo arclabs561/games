@@ -7,7 +7,9 @@ many edits fit in one program. The leader plays, and at each of its choices ever
 A copy that agrees all the way through would have played the same battle, so only the others play it themselves.
 The gap in health left at the end, over all battles, is what an edit adds. The worse half of the edits drops out each round, and
 the clearly good ones go into the program, so that later rounds judge the rest beside them.
-The result leads the line if it also beats the old leader in new battles, by wins.
+They were picked for good results, and good results are partly luck. So new battles compare the finished program with
+the same program short of each of them, and only an edit whose loss clearly hurts stays.
+The result leads the line if it also clearly beats the old leader in new battles, by wins.
 
 Between two runs, `talk.py` lets a language model write edits, try them on battles and revise them. They wait in OUT/inbox.
 
@@ -28,6 +30,9 @@ from pokemon.evolve import battles, coevolve, ledger, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 BANK, ROUNDS, BATTLES, CHECK = 400, 10, 96_000, 2500
+# New contests in which each edit that went in must show its worth again, and the errors above zero that it and the
+# finished program must reach.
+AGAIN, SURE = 1000, 2
 # How many errors above zero an edit must be to go in before the last round, and in it.
 CLEAR, LAST = 3, 1
 # How many edits may go in per round. Two cures for one fault both look good until one of them is in.
@@ -85,6 +90,11 @@ def move(edit: list[Span], taken: list[Span]) -> list[Span]:
     ]
 
 
+def estimate(n, total, squares) -> tuple:
+    """The mean gap of `n` contests and its error, from their sum and their sum of squares."""
+    return total / n, np.sqrt(((squares + 4 * NOISE) / n - (total / n) ** 2) / n)
+
+
 def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs) -> tuple:
     """Find the edits that help, for BATTLES battles in all.
 
@@ -105,8 +115,7 @@ def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs) -> tuple:
         spent += 2 * contests * (1 + (changed[live] + ASKING).sum())
         sums[:, live] += [np.full(len(live), contests), gaps.sum(1), (gaps**2).sum(1)]
         n, total, squares = sums[:, live]
-        m[live] = total / n
-        s[live] = np.sqrt(((squares + 4 * NOISE) / n - m[live] ** 2) / n)
+        m[live], s[live] = estimate(n, total, squares)
         live = live[~crashed]
         gain, last = m - cost, r == ROUNDS - 1
         new = []
@@ -248,25 +257,34 @@ class Arena(World):
                         )
                         if keep:
                             facts[c, k, side] |= dict(seen=f["seen"], picks=f["picks"])
-        todo: dict = {}
+        wanted: dict = {}
         for c, k, side in np.argwhere(
             changed & np.array([e is None for e in errors])[:, None, None]
         ):
-            todo.setdefault((c, slots[k]["rival"], slots[k]["rules"]), []).append((k, side))
+            wanted.setdefault((int(k), int(side)), []).append(int(c))
         parts = [
-            (c, some[i : i + 40]) for (c, *_), some in todo.items() for i in range(0, len(some), 40)
+            (at, some[i : i + 100]) for at, some in wanted.items() for i in range(0, len(some), 100)
         ]
-        asked = [job(slots[some[0][0]], job="match", player=str(copies[c]), games=[games(slots[k])[side] for k, side in some]) for c, some in parts]  # fmt: skip
-        gaps = np.zeros((len(copies), len(slots)))
-        for (c, some), r in zip(parts, self.workers.ask(asked, 600), strict=True):
+        asked = [job(slots[k], job="family", children=[str(copies[c]) for c in some], games=[games(slots[k])[side]]) for (k, side), some in parts]  # fmt: skip
+        got: dict = {}
+        for ((k, side), some), r in zip(parts, self.workers.ask(asked, 600), strict=True):
             if r.get("fault") == 1:
                 raise RuntimeError(f"An opponent failed: {r['error']}")
             if "ok" not in r:
-                errors[c] = r["error"]
+                # One copy may stop the worker, so ask for each on its own.
+                alone = [job(slots[k], job="match", player=str(copies[c]), games=[games(slots[k])[side]]) for c in some]  # fmt: skip
+                for c, one in zip(some, self.workers.ask(alone, 600), strict=True):
+                    got[c, k, side] = {"ok": one["ok"][0]} if "ok" in one else one
                 continue
-            for (k, side), (*_, left) in zip(some, r["ok"], strict=True):
-                gaps[c, k] += 50 * (left - own[k, side])
-                facts[c, k, side]["gap"] = left - own[k, side]
+            for c, x in zip(some, r["ok"]["games"][0], strict=True):
+                got[c, k, side] = x
+        gaps = np.zeros((len(copies), len(slots)))
+        for (c, k, side), x in got.items():
+            if "ok" in x:
+                facts[c, k, side]["gap"] = gap = x["ok"][3] - own[k, side]
+                gaps[c, k] += 50 * gap
+            else:
+                errors[c] = errors[c] or x["error"]
         rows = [x for x in facts.values() if "gap" in x and errors[x["copy"]] is None]
         return gaps, changed.mean((1, 2)), errors, rows
 
@@ -370,7 +388,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     bank = supply(world, rng, teams, leader, [i for n, i in leaders.items() if n != name], old)
     edits = [x["edit"] for x in bank]
     clashes = np.array([[i != j and clash(e, f) for j, f in enumerate(edits)] for i, e in enumerate(edits)])  # fmt: skip
-    trial = world.out / "trial"
+    trial, broken = world.out / "trial", set()
     program, file = trial / f"{name}.js", trial / f"{name}-new.js"
 
     def measure(live, contests, taken):
@@ -385,7 +403,18 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         if len(live) == len(bank) and not taken:
             # Every edit counts here, good or bad, so nothing in this table was picked for its luck.
             (world.out / f"swaps-{name}.md").write_text(ledger.swaps(facts))
-        return gaps, share, np.array([e is not None for e in errors])
+        crashed = np.array([e is not None for e in errors])
+        broken.update(np.array(live)[crashed].tolist())
+        return gaps, share, crashed
+
+    def without(taken):
+        """What each edit adds to the program that has them all, in new contests, or None if it cannot do without."""
+        program.write_text(apply(base, [t for i in taken for t in edits[i]]))
+        copies = [trial / f"{name}-{i}.js" for i in taken]
+        for f, i in zip(copies, taken, strict=True):
+            f.write_text(apply(base, [t for j in taken if j != i for t in edits[j]]))
+        gaps, _, errors, _ = world.watched(program, copies, world.slots(rng, teams, weights, AGAIN))
+        return [None if e else -g for g, e in zip(gaps, errors, strict=True)]
 
     def runs(taken):
         file.write_text(apply(base, [t for i in taken for t in edits[i]]))
@@ -393,8 +422,12 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
 
     # Longer programs pay for their length, as in P126.
     cost = np.array([100 * PRICE * (size(apply(base, e)) - size(base)) / 1000 for e in edits])
-    take, live, m, s = judge(clashes, cost, measure, runs)
-    row: dict = dict(cycle=number, line=name, leader=leader, bank=len(bank), hoped=float(m[take].sum()),
+    picked, live, m, s = judge(clashes, cost, measure, runs)
+    for i, g in zip(picked, without(picked) if picked else [], strict=True):
+        if g is not None:
+            m[i], s[i] = estimate(len(g), g.sum(), (g**2).sum())
+    take = [i for i in picked if m[i] - cost[i] > SURE * s[i]]
+    row: dict = dict(cycle=number, line=name, leader=leader, bank=len(bank), picked=len(picked), hoped=float(m[take].sum()),
                      error=float(s[take].mean()) if take else None, taken=[bank[i]["did"] for i in take], won=False)  # fmt: skip
     if take:
         file.write_text(apply(base, [t for i in take for t in edits[i]]))
@@ -404,15 +437,15 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         gap = both[0] - both[1]
         gap = gap[~np.isnan(gap)]
         gain, error = float(gap.mean()), float(gap.std() / len(gap) ** 0.5)
-        row |= dict(gain=gain, gain_error=error, won=gain > error, crashed=len(gap) < CHECK)
+        row |= dict(gain=gain, gain_error=error, won=gain > SURE * error, crashed=len(gap) < CHECK)
         row["won"] = row["won"] and not row["crashed"]
-    left = [i for i in live if m[i] > 0 and i not in take]
+    left = [i for i in [*live, *picked] if m[i] > 0]
     if row["won"]:
         leaders[name] = world.add(
             file.read_text(), born=number, parents=[leader], how="tree", line=name
         )
         taken = [t for i in take for t in edits[i]]
-        left = [i for i in left if not clashes[i, take].any()]
+        left = [i for i in left if i not in take and not clashes[i, take].any()]
         edits = [move(e, taken) for e in edits]
     row |= dict(new=leaders[name], size=size(world.source(leaders[name])))
     with (world.out / "log.jsonl").open("a") as f:
@@ -420,7 +453,12 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     with (world.out / "edits.jsonl").open("a") as f:
         for i, x in enumerate(bank):
             facts = dict(
-                cycle=number, line=name, m=round(m[i], 2), s=round(s[i], 2), taken=i in take
+                cycle=number,
+                line=name,
+                m=round(m[i], 2),
+                s=round(s[i], 2),
+                taken=i in take,
+                crashed=i in broken,
             )
             f.write(json.dumps(x | facts) + "\n")
     print(number, name, {k: round(v, 2) if isinstance(v, float) else v for k, v in row.items() if k != "taken"}, f"took {len(take)}", flush=True)  # fmt: skip

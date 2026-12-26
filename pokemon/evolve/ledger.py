@@ -53,7 +53,11 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
     """The history of one line of programs: notes for lines of its current program `now`, by number, and the rest in words."""
     log = [x for x in rows(run / "log.jsonl") if x["line"] == line]
     leader = {x["cycle"]: x["leader"] for x in log}
-    past = [x for x in rows(run / "edits.jsonl") if x["line"] == line and x["cycle"] in leader]
+    past = [
+        x
+        for x in rows(run / "edits.jsonl")
+        if x["line"] == line and x["cycle"] in leader and not x.get("crashed")
+    ]
     # An edit that stays in the bank is judged again each cycle. Its last estimate holds all of its results.
     texts = {c: (run / f"players/{p}.js").read_text() for c, p in leader.items()}
     known = {c: shapes(t) for c, t in texts.items()}
