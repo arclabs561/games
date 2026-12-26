@@ -3,7 +3,8 @@
 The JavaScript program below plays three-against-three Pokémon singles at level 50, with random teams, in several
 generations of the games. Find edits that make it win more. An edit is one idea: a few pieces of text to replace.
 
-I will try each edit on {contests} contests that the program has already played, against {rivals} opponents, and tell you what changed. Then you revise.
+I will try each edit on the same contests as the program, against {rivals} opponents, and tell you what changed. Then you revise.
+An edit plays {first} contests first, and up to {contests} until the error of its gain is {error} points or less, or it clearly loses. So take a gain within two errors of zero as no gain yet.
 There are {rounds} rounds. When an edit gains clearly it goes into the program, and the next round starts from there. After the last round every
 edit that did not clearly lose is judged in thousands of new battles, so an edit that only suits these contests will fail there.
 

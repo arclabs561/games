@@ -1,10 +1,10 @@
 """A conversation in which a language model edits a leader of P130's loop, sees what each edit does, and revises it.
 
-python -m pokemon.evolve.talk RUN [--model haiku] [--lines NAME ...] [--contests 300] [--workers 3]
+python -m pokemon.evolve.talk RUN [--model haiku] [--lines NAME ...] [--contests 6000] [--workers 3]
 
 Run it between two cycles of `bank.py`. Each reply holds edits as text to replace. An edit that does not fit, does not parse, names a
-Pokémon or crashes comes back with its error. Any other plays the battles that it changes, out of a fixed set that the
-leader has already played, and comes back with its gain, the choices it changed and typical positions. The best edit of a round goes
+Pokémon or crashes comes back with its error. Any other plays the battles that it changes, out of a fixed set of contests,
+until the error of its gain is small. It comes back with that gain, the choices it changed and typical positions. The best edit of a round goes
 into the program when its gain is clear, so the next round builds on it.
 
 After the last round every edit that did not clearly lose goes to RUN/inbox, both on top of those before it and alone. The next cycle
@@ -29,6 +29,8 @@ from pokemon.evolve import bank, battles, check_general, ledger
 from pokemon.evolve.coevolve import PRICE, size
 
 ROUNDS, EACH = 4, 3
+# Contests an edit plays at first, and the error in points at which it stops. The middle edit of P130 gains 0.6 points.
+FIRST, ERROR = 300, 0.2
 NOTE = re.compile(r"[ \t]*//~.*")
 BLOCK = re.compile(r"<{5,} SEARCH\n(.*?)\n?={5,}\n(.*?)\n?>{5,} REPLACE", re.S)
 
@@ -128,7 +130,9 @@ def examples(facts: list[dict]) -> list[str]:
     swaps = defaultdict(list)
     for x in facts:
         swaps[x["a"], x["b"]].append(x)
-    order = sorted(swaps.items(), key=lambda k: sum(x["gap"] for x in k[1]))
+    # One battle can end by any amount, so a rare swap says little.
+    often = {k: v for k, v in swaps.items() if len(v) >= 2 * ledger.FEW} or swaps
+    order = sorted(often.items(), key=lambda k: sum(x["gap"] for x in k[1]))
     out = []
     for (a, b), some in order if len(order) < 2 else (order[0], order[-1]):
         mean = sum(x["gap"] for x in some) / len(some)
@@ -137,7 +141,7 @@ def examples(facts: list[dict]) -> list[str]:
     return out
 
 
-def answer(tried: list[dict], contests: int, joined: dict | None, last: bool) -> str:
+def answer(tried: list[dict], joined: dict | None, last: bool) -> str:
     """What the model hears about its edits. `joined` is the one that went into the program."""
     out = []
     for n, x in enumerate(tried, 1):
@@ -145,9 +149,9 @@ def answer(tried: list[dict], contests: int, joined: dict | None, last: bool) ->
         if x.get("error"):
             out += [f"It could not be tried. {x['error']}", ""]
             continue
-        out.append(f"{x['m']:+.2f} ± {x['s']:.2f} points. It changed {100 * x['share']:.0f}% of the battles, and costs {x['cost']:+.2f} points for its length.")  # fmt: skip
+        out.append(f"{x['m']:+.2f} ± {x['s']:.2f} points over {x['n']} contests. It changed {100 * x['share']:.0f}% of the battles, and costs {x['cost']:+.2f} points for its length.")  # fmt: skip
         out += ["", f"You expected: {x['expect'] or 'nothing in particular'}", "What it changed first in each battle:", ""]  # fmt: skip
-        table = ledger.choices(x["facts"], 2 * contests, "the edit", "the program")
+        table = ledger.choices(x["facts"], 2 * x["n"], "the edit", "the program")
         out.append(table[table.index("| group") :])
         out += ["Typical positions of the swaps that lost and gained most in all. Fields that are 0, false or none are left out.", ""]  # fmt: skip
         out += [*examples(x["facts"]), ""]
@@ -166,6 +170,28 @@ def answer(tried: list[dict], contests: int, joined: dict | None, last: bool) ->
         "faults hide each other, mend both in one edit. Otherwise look for the next wrong decision."
     )
     return "\n".join(out)
+
+
+def measure(world, player: Path, files: list[Path], slots: list[dict]) -> list[dict]:
+    """The gain of each edited copy of `player`, over as many of `slots` as it takes to know it.
+
+    A copy stops when its error is small, when it is clearly worse, or when it fails. Until then its contests double.
+    """
+    out = [dict(gaps=np.zeros(0), changed=0.0, facts=[], error=None) for _ in files]
+    live, start, end = list(range(len(files))), 0, min(FIRST, len(slots))
+    while live and start < end:
+        gaps, share, errors, facts = world.watched(player, [files[k] for k in live], slots[start:end], keep=True)  # fmt: skip
+        for c, k in enumerate(live):
+            x = out[k]
+            x["gaps"] = np.append(x["gaps"], gaps[c])
+            x["changed"] += float(share[c]) * (end - start)
+            x["facts"] += [f | dict(contest=f["contest"] + start) for f in facts if f["copy"] == c]
+            x["error"] = errors[c]
+            n = x["n"] = len(x["gaps"])
+            x |= dict(m=float(x["gaps"].mean()), s=float(x["gaps"].std(ddof=1) / n**0.5), share=x["changed"] / n)  # fmt: skip
+        live = [k for k in live if not out[k]["error"] and out[k]["s"] > ERROR and out[k]["m"] > -bank.CLEAR * out[k]["s"]]  # fmt: skip
+        start, end = end, min(2 * end, len(slots))
+    return out
 
 
 def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: Path, before: dict) -> None:  # fmt: skip
@@ -192,14 +218,12 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
             ready.append((x, file))
     if not ready:
         return
-    gaps, share, errors, facts = world.watched(player, [f for _, f in ready], slots, keep=True)
-    for k, (x, _) in enumerate(ready):
-        cost = 100 * PRICE * (size(x["program"]) - size(source)) / 1000
-        x |= dict(share=float(share[k]), cost=cost, facts=[f for f in facts if f["copy"] == k])
-        x |= dict(m=float(gaps[k].mean()), s=float(gaps[k].std(ddof=1) / len(slots) ** 0.5))
-        if errors[k]:
-            x["error"] = f"It failed in a battle: {errors[k]}"
-        elif not share[k]:
+    for (x, _), found in zip(ready, measure(world, player, [f for _, f in ready], slots), strict=True):  # fmt: skip
+        x |= {k: found[k] for k in ("m", "s", "n", "share", "facts")}
+        x["cost"] = 100 * PRICE * (size(x["program"]) - size(source)) / 1000
+        if found["error"]:
+            x["error"] = f"It failed in a battle: {found['error']}"
+        elif not x["share"]:
             x["error"] = "It never chose anything else than the program does."
         before[x["program"]] = (
             x.get("error")
@@ -213,7 +237,7 @@ def prompt(run: Path, name: str, source: str, contests: int, rivals: int) -> str
     swaps = run / f"swaps-{name}.md"
     text = (battles.HERE / "edit.md").read_text()
     parts = dict(
-        contests=contests, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
+        contests=contests, first=min(FIRST, contests), error=ERROR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
         state=(battles.HERE / "state.md").read_text().strip(), history=history or "Nothing yet.",
         swaps=(swaps.read_text().strip() if swaps.exists() else "") or "Nothing yet.",
     )  # fmt: skip
@@ -237,10 +261,10 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
         edits = read(reply)
         attempt(world, player, slots, edits, folder / str(r), before)
         for x in edits:
-            print(name, r, x.get("error") or f"{x['m']:+.2f} ± {x['s']:.2f}, changes {x['share']:.0%}", "|", x["idea"][:90], flush=True)  # fmt: skip
+            print(name, r, x.get("error") or f"{x['m']:+.2f} ± {x['s']:.2f}, changes {x['share']:.0%} of {x['n']}", "|", x["idea"][:90], flush=True)  # fmt: skip
         clear = [x for x in edits if not x.get("error") and x["m"] - x["cost"] > 2 * x["s"]]
         joined = max(clear, key=lambda x: x["m"] - x["cost"], default=None)
-        text = answer(edits, len(slots), joined, r == ROUNDS - 1)
+        text = answer(edits, joined, r == ROUNDS - 1)
         tried += [x | dict(round=r, joined=x is joined) for x in edits]
         if joined:
             player = folder / f"{r}.js"
@@ -264,7 +288,7 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
         to.with_suffix(".json").write_text(json.dumps(dict(line=name, leader=leader, idea=idea)))
     with (run / "talks.jsonl").open("a") as f:
         for x in tried:
-            row = {k: x.get(k) for k in ("round", "joined", "idea", "expect", "replace", "error", "m", "s", "share", "cost")}  # fmt: skip
+            row = {k: x.get(k) for k in ("round", "joined", "idea", "expect", "replace", "error", "m", "s", "n", "share", "cost")}  # fmt: skip
             f.write(json.dumps(dict(cycle=cycle, line=name, leader=leader) | row) + "\n")
     return tried
 
@@ -274,7 +298,7 @@ def main() -> None:
     p.add_argument("run", type=Path)
     p.add_argument("--model", default="haiku")
     p.add_argument("--lines", nargs="*")
-    p.add_argument("--contests", type=int, default=300)
+    p.add_argument("--contests", type=int, default=6000)
     p.add_argument("--workers", type=int, default=3)
     a = p.parse_args()
     s = pickle.loads((a.run / "state.pkl").read_bytes())

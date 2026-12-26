@@ -173,7 +173,7 @@ def test_an_edit_that_needs_an_earlier_one_is_only_sent_with_it(tmp_path, monkey
     def attempt(world, player, slots, edits, folder, before):
         for x in edits:
             program = talk.fit(player.read_text(), x)
-            x.update(program=program, m=2.0, s=0.1, cost=0.0, share=0.5, facts=[])
+            x.update(program=program, m=2.0, s=0.1, n=300, cost=0.0, share=0.5, facts=[])
 
     monkeypatch.setattr(talk, "attempt", attempt)
     monkeypatch.setattr(talk, "prompt", lambda *_: "")
@@ -181,3 +181,46 @@ def test_an_edit_that_needs_an_earlier_one_is_only_sent_with_it(tmp_path, monkey
     talk.talk(world, "race", leader, [], lambda _: next(replies), 0)
     sent = [f.read_text() for f in (tmp_path / "inbox").glob("*.js")]
     assert len(sent) == 2 and all("const rise" in x for x in sent)
+
+
+def test_an_edit_plays_until_its_error_is_small_and_a_clear_loser_stops_early():
+    rng, played = np.random.default_rng(5), []
+
+    class World:
+        def watched(self, player, files, slots, keep):
+            played.append((list(files), slots[0], len(slots)))
+            true = dict(rare=(0.0, 0.5), wide=(0.5, 8.0), bad=(-5.0, 8.0), breaks=(0.0, 8.0))
+            gaps = np.array([rng.normal(*true[f], len(slots)) for f in files])
+            errors = ["crash" if f == "breaks" else None for f in files]
+            facts = [dict(copy=c, contest=0) for c in range(len(files))]
+            return gaps, np.full(len(files), 0.5), errors, facts
+
+    names = ["rare", "wide", "bad", "breaks"]
+    got = dict(zip(names, talk.measure(World(), None, names, list(range(6000))), strict=True))
+    assert [got[n]["n"] for n in ("rare", "bad", "breaks")] == [300, 300, 300]
+    # An error of 0.2 with a spread of 8 takes 1,600 contests, so the third doubling is enough.
+    assert (
+        got["wide"]["n"] == 2400 and got["wide"]["s"] < talk.ERROR and got["wide"]["share"] == 0.5
+    )
+    assert got["breaks"]["error"] == "crash"
+    # Contests follow on from each other, and each fact names its own.
+    assert [(first, count) for _, first, count in played] == [
+        (0, 300),
+        (300, 300),
+        (600, 600),
+        (1200, 1200),
+    ]
+    assert [x["contest"] for x in got["wide"]["facts"]] == [0, 300, 600, 1200]
+    # A small set of contests ends the trial even if the error is still large.
+    assert talk.measure(World(), None, ["wide"], list(range(50)))[0]["n"] == 50
+
+
+def test_a_swap_seen_once_is_no_typical_position():
+    state = dict(seen=dict(active=0, foeActive=0, forced=True, turn=1, mine=[], foes=[], unseen=0, actions=[{}, {}]), picks=(0, 1))  # fmt: skip
+    often = [x | state for x in rows([0.1] * 8)]
+    once = [x | state for x in rows([-3.0], a="heal")]
+    assert (
+        len(talk.examples(often + once)) == 1
+        and "attack instead of switch" in talk.examples(often + once)[0]
+    )
+    assert "heal instead of switch" in talk.examples(once)[0]
