@@ -84,11 +84,17 @@ def fit(source: str, edit: dict) -> str:
         raise ValueError("It has no complete SEARCH and REPLACE block.")
     places = []
     for old, new in edit["replace"]:
-        count = source.count(old) if old.strip() else 0
+        # A number or a name is only found whole: 0.4 is not in 0.45.
+        before = (
+            r"(?<![\w.])" if re.match(r"\d", old) else r"(?<!\w)" if re.match(r"\w", old) else ""
+        )
+        after = r"(?!\w|\.\d)" if re.search(r"\w$", old) else ""
+        found = [x.start() for x in re.finditer(before + re.escape(old) + after, source)]
+        count = len(found) if old.strip() else 0
         if count != 1:
             first = (old.strip().splitlines() or [""])[0]
             raise ValueError(f"The text to search must occur once, but this occurs {count} times: `{first}`")  # fmt: skip
-        at = source.index(old)
+        at = found[0]
         places.append((at, at + len(old), new))
     if any(bank.clash([a], [b]) for i, a in enumerate(places) for b in places[:i]):
         raise ValueError("Two of its SEARCH blocks overlap.")

@@ -46,6 +46,14 @@ def test_an_edit_that_does_not_fit_says_why(reply, why):
         talk.fit("const A = 1;\nconst B = 2;\n", talk.read(reply)[0])
 
 
+def test_a_number_or_a_name_is_only_found_whole():
+    source = "if (me.hp > 0.45 && x.hpLost < 10.4) go(0.4);\n"
+    (x,) = talk.read(edit("0.4", "0.5"))
+    assert talk.fit(source, x) == source.replace("go(0.4)", "go(0.5)")
+    (x,) = talk.read(edit("hp", "maxhp"))
+    assert talk.fit(source, x) == source.replace("me.hp", "me.maxhp")
+
+
 def rows(gaps, a="attack", b="switch", start=0):
     return [dict(copy=0, contest=start + i, a=a, b=b, state={}, gap=g) for i, g in enumerate(gaps)]
 
