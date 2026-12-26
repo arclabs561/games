@@ -139,6 +139,32 @@ console.log(JSON.stringify(out));
     assert (found["spikes3"], found["wish"], found["later"]) == (False, False, True)
 
 
+def test_status_and_counter_follow_the_rules_in_use():
+    found = in_battle("""
+const move = (s, n) => s.actions.filter(a => a.kind === "move")[n], out = {};
+// No tournament here limits sleep to one foe.
+let b = start(3, [["Snorlax", ["spore", "counter"]]], [["Blissey", ["splash"]], ["Weezing", ["splash"]], ["Gengar", ["splash"]]]);
+out.counter = move(look(b.p1).state, 1).works;
+b.makeChoices("move 1", "move 1"); b.makeChoices("move 1", "switch 2");
+b.p2.pokemon[0].cureStatus(); b.p2.pokemon[1].setStatus("slp");
+out.sleep = move(look(b.p1).state, 0).works;
+b.p2.active[0].cureStatus(); b.makeChoices("move 2", "switch 3");
+out.ghost = move(look(b.p1).state, 1).works;
+// Rest ends bad poison, and a new one starts from the beginning.
+b = start(3, [["Snorlax", ["splash"]]], [["Blissey", ["toxic", "splash"]]]);
+b.p1.active[0].setStatus("tox"); for (let k = 0; k < 3; k++) b.makeChoices("move 1", "move 2");
+out.worn = look(b.p1).state.mine[0].wear;
+b.p1.active[0].cureStatus(); b.p1.active[0].setStatus("tox"); b.makeChoices("move 1", "move 2");
+out.again = look(b.p1).state.mine[0].wear;
+b = start(4, [["Breloom", ["splash"], {ability: "Poison Heal"}]], [["Blissey", ["splash"]]]);
+b.p1.active[0].setStatus("psn"); out.heals = look(b.p1).state.mine[0].wear;
+console.log(JSON.stringify(out));
+""")
+    assert (found["counter"], found["sleep"], found["ghost"]) == (True, True, False)
+    assert found["worn"] == 4 / 16 and found["again"] == 2 / 16, found
+    assert found["heals"] == -1 / 8
+
+
 def test_the_numbers_match_what_the_simulator_does():
     for gen in (1, 2, 3, 4):
         script = battles.HERE / "calibrate.js"

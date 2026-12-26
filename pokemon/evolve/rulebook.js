@@ -47,7 +47,7 @@ function watch(side) {
     if (f[1] === "turn") m.turn = +f[2];
     measure(side, m, f);
     if (m.probe) readProbe(side, m, f);
-    if (["switch", "drag"].includes(f[1])) m.tox.delete(f[2]);
+    if (["switch", "drag", "-status", "-curestatus"].includes(f[1])) m.tox.delete(f[2]);
     if (f[1] === "-damage" && f.includes("[from] psn")) m.tox.set(f[2], (m.tox.get(f[2]) || 0) + 1);
     if (f[1] === "-status" && f[3] === "slp") m.slept.set(f[2], {n: 0, rest: f.some(x => x.includes("Rest"))});
     if (f[1] === "cant" && f[3] === "slp" && m.slept.has(f[2])) m.slept.get(f[2]).n++;
@@ -276,7 +276,7 @@ function canStatus(b, move, foe, own = true) {
   if (!b.dex.getImmunity(s === "tox" ? "psn" : s, foe.species)) return false;
   if (move.id === "thunderwave" && !b.dex.getImmunity("Electric", foe.species)) return false;
   if (BLOCKS[s]?.includes(abilityOf(foe, !own))) return false;
-  return !(s === "slp" && foe.side.pokemon.some(p => !p.fainted && p.status === "slp"));
+  return true;
 }
 
 const STATUS = {brn: "burn", par: "paralysis", slp: "sleep", frz: "freeze", psn: "poison", tox: "badPoison"};
@@ -369,7 +369,9 @@ function aim(b, move, from, to, own) {
 function describe(b, move, from, to, own, m) {
   const foeMax = own ? guess(to, "hp", b.gen) : to.maxhp, left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
   const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(to, !own), doll = Boolean(to.volatiles?.substitute);
-  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, hits = !attack || dealt > 0;
+  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, returns = PINCHED[move.id] || "none";
+  // A move that returns the damage it takes has no damage of its own to predict.
+  const hits = !attack || dealt > 0 || (returns !== "none" && b.dex.getImmunity(move.type, to.species));
   const list = attack ? move.secondaries || (move.secondary ? [move.secondary] : []) : [];
   const ill = move.status || (move.id === "toxic" ? "tox" : "") || list.find(x => x.status)?.status || "";
   const confuses = move.volatileStatus === "confusion" || list.some(x => x.volatileStatus === "confusion");
@@ -394,17 +396,18 @@ function describe(b, move, from, to, own, m) {
     trapsFoe: HOLD.has(move.id), hazard: move.sideCondition === "spikes" || move.sideCondition === "stealthrock" || move.sideCondition === "toxicspikes", clearsHazard: move.id === "rapidspin",
     curesTeam: CURE.has(move.id), screen: move.sideCondition === "reflect" ? "physical" : move.sideCondition === "lightscreen" ? "special" : "none", weather: move.weather ? 1 : 0,
     stopsRepeats: move.id === "torment" && !to.volatiles?.torment, forcesRepeat: move.id === "encore" && !to.volatiles?.encore, stopsStatusMoves: move.volatileStatus === "taunt",
-    returns: PINCHED[move.id] || "none", takesFoeAlong: move.id === "destinybond", onlyAsleep: ASLEEP.has(move.id), sharesHP: move.id === "painsplit",
+    returns, takesFoeAlong: move.id === "destinybond", onlyAsleep: ASLEEP.has(move.id), sharesHP: move.id === "painsplit",
     passesStats: move.id === "batonpass", curesSelf: move.id === "refresh", sleepsLater: move.id === "yawn", endsBoth: move.id === "perishsong", guardsTeam: move.sideCondition === "safeguard",
     waits: twice, rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
       (attack ? move.id !== "snore" || from.status === "slp" : !idle(b, move, from, to, own, m) && !((ill || confuses) && inflicts === "none" && !move.boosts)),
   };
 }
 // HP lost and regained at the end of each turn in front.
-function wears(b, p, m, key) {
+function wears(b, p, m, key, own) {
   const old = b.gen < 2, w = b.field.effectiveWeather(), v = p.volatiles;
-  if (abilityOf(p, false) === "magicguard") return 0;
-  let x = p.status === "brn" || p.status === "psn" ? (old ? 1 / 16 : 1 / 8) : p.status === "tox" ? ((m.tox.get(key) || 0) + 1) / 16 : 0;
+  const able = abilityOf(p, own);
+  if (able === "magicguard") return 0;
+  let x = able === "poisonheal" && ["psn", "tox"].includes(p.status) ? -1 / 8 : p.status === "brn" || p.status === "psn" ? (old ? 1 / 16 : 1 / 8) : p.status === "tox" ? ((m.tox.get(key) || 0) + 1) / 16 : 0;
   if (v.leechseed) x += old ? 1 / 16 : 1 / 8;
   if (v.curse || (v.nightmare && p.status === "slp")) x += 1 / 4;
   if (v.partiallytrapped && !old) x += 1 / 16;
@@ -414,7 +417,7 @@ function wears(b, p, m, key) {
 }
 function body(b, p, m, key, own) {
   const item = own ? p.item : m.items.get(key);
-  return {wear: wears(b, p, m, key), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
+  return {wear: wears(b, p, m, key, own), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
     selfSleep: Boolean(p.status === "slp" && m.slept.get(key)?.rest), decoy: Boolean(p.volatiles.substitute), seeded: Boolean(p.volatiles.leechseed), confused: Boolean(p.volatiles.confusion),
     mustRest: Boolean(p.volatiles.mustrecharge), noRepeats: Boolean(p.volatiles.torment), repeating: Boolean(p.volatiles.encore), yawning: Boolean(p.volatiles.yawn)};
 }
