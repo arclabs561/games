@@ -625,6 +625,32 @@ def test_programs_and_teams_evolve_in_every_game(tmp_path, monkeypatch):
         assert t.n > count, game
 
 
+@needs
+def test_the_old_players_can_play_every_pokemon_of_every_game(tmp_path):
+    """One player failed only with a Pokémon whose ability halves its attack, which ended a run after several minutes."""
+    workers, old = battles.Workers(tmp_path, 4), bank.coevolve.ANCHORS
+    asked = []
+    for game in tournament.GAMES:
+        pool = bank.Teams(game, np.random.default_rng(1)).pool
+        order = [int(i) for i in np.random.default_rng(2).permutation(len(pool.sets))]
+        order += order[:3]
+        for i in range(0, len(order) - 2, 3):
+            # Each Pokémon of the three starts once for each old player.
+            for k in range(3):
+                team = pool.team([*order[i + k : i + 3], *order[i : i + k]])
+                asked += [
+                    dict(job="match", rules=pool.spec["rules"]["simulator"], turns=300, player=mine, against=other,
+                         games=[dict(team=team, rival=team, seed=[i, k, 3, 4])])
+                    for mine, other in zip(old, (*old[1:], old[0]), strict=True)
+                ]  # fmt: skip
+    failed = {
+        (q["rules"], q["games"][0]["team"][0]["species"], q["player"], q["against"], r["error"])
+        for q, r in zip(asked, workers.ask(asked), strict=True)
+        if "ok" not in r
+    }
+    assert not failed
+
+
 THINK = dict(guesses=2, turns=2, margin=0.05, slip=0.2, sure=1.0)
 
 

@@ -17,8 +17,19 @@ function damage(battle, attacker, defender, move, own = true, weather = battle.f
   return 2 * amount;
 }
 
+// Up to Generation 7, Slow Start halves an attack after a look at the move. The base policy asks for the stat without one,
+// so say which category the stat is for.
+function unhurried(battle, what) {
+  const run = battle.runEvent, moves = {ModifyAtk: "tackle", ModifySpA: "watergun"};
+  battle.runEvent = function (event, target, source, effect, ...more) {
+    return run.call(this, event, target, source, effect || (moves[event] && this.dex.moves.get(moves[event])), ...more);
+  };
+  try { return what(); } finally { delete battle.runEvent; }
+}
+
 function choose(side) {
-  const usual = base.choose(side, options);
+  const usual = side.pokemon.some(p => p.ability === "slowstart") ? unhurried(side.battle, () => base.choose(side, options))
+    : base.choose(side, options);
   if (!usual?.startsWith("move ")) return usual;
   const me = side.active[0], foe = side.foe.active[0], b = side.battle;
   const moves = side.activeRequest.active[0].moves;

@@ -16,6 +16,13 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
+### One Pokémon could stop the whole run
+
+- The live test stopped with an error. One of the old hand-written players failed whenever Regigigas stood in a Platinum team.
+  A random team with it would have ended the long run sooner or later.
+- That player now handles it. A new test lets every Pokémon of all five games lead against each old player.
+- The live test then passed from start to end with Haiku. The mended program gained 6.2 of the 5.6 points that the mistake cost, both on new battles.
+
 ### The model now looks for mistakes before it proposes new ideas
 
 - We reversed one sign in a good 70-line program, which cost it 7.1 ± 1.8 points. The comment above that line still said what it should do.
