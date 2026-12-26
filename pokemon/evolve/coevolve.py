@@ -22,7 +22,7 @@ import numpy as np
 
 from pokemon.evolve import battles, tune
 from pokemon.p110 import Pool
-from pokemon.search_design import SIZE, breed, by_members, chance, fit, knockout
+from pokemon.search_design import SIZE, by_members, chance, fit, knockout
 from pokemon.tournament_run import Worker
 
 ALIVE, KEEP, LEAGUE = 24, 5, 8
@@ -393,7 +393,7 @@ class Pilots:
 def rebuild(world: World, rng, t: Teams, generation: int, share: float) -> None:
     """Give one member of about `share` of the teams a new move, item or spread.
 
-    The two winners stay as they are. Every new set is written down, since contests name sets
+    The first two teams stay as they are. Every new set is written down, since contests name sets
     only by their place in the pool.
     """
     judge = Worker(battles.DEPS)
@@ -413,10 +413,14 @@ def rebuild(world: World, rng, t: Teams, generation: int, share: float) -> None:
 
 
 def evolve_teams(world: World, rng, t: Teams, weights, generation: int, builds: float = 0) -> None:
+    """Play two knockouts, then draw the next teams from the ratings of single members.
+
+    Mating the winners as well was not shown to give better teams (P130).
+    """
     pilots = Pilots(world, t, weights, generation)
-    score = knockout(pilots, rng, t.now, t.log) + knockout(pilots, rng, t.now, t.log)
-    t.now = breed(pilots, rng, t.now, score)
-    t.now[-12:] = by_members(pilots, rng, t.log, 12)
+    for _ in range(2):
+        knockout(pilots, rng, t.now, t.log)
+    t.now = np.array(by_members(pilots, rng, t.log, SIZE))
     if builds:
         rebuild(world, rng, t, generation, builds)
 
