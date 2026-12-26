@@ -6,7 +6,7 @@ generations of the games. Find edits that make it win more. An edit is one idea:
 I will try each edit on the same contests as the program, against {rivals} opponents, and tell you what changed. Then you revise.
 An edit plays {first} contests first, and up to {contests} until the error of its gain is {error} points or less, or it clearly loses. So take a gain within two errors of zero as no gain yet.
 There are {rounds} rounds. When an edit gains clearly it goes into the program, and the next round starts from there. After the last round every
-edit that did not clearly lose is judged in thousands of new battles, so an edit that only suits these contests will fail there.
+edit that did not clearly lose competes with hundreds of other edits in new battles, so an edit that only suits these contests will fail there.
 
 All results are in points. A point is one hundredth of a battle, judged by the HP that each side has left at the end. That follows the win rate closely and is
 less noisy.
