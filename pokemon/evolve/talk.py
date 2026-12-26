@@ -93,6 +93,12 @@ def fit(source: str, edit: dict) -> str:
     return bank.apply(source, places)
 
 
+def faulty(file: Path, program: str) -> list[str]:
+    """The faults of a program that show without a battle."""
+    file.write_text(program)
+    return check_general.still(file)[0]
+
+
 def short(x):
     """A position with two decimals, without what is absent."""
     if isinstance(x, float):
@@ -219,6 +225,9 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     run, folder = world.out, world.out / f"talks/{cycle}-{name}"
     folder.mkdir(parents=True, exist_ok=True)
     base, player = world.source(leader), Path(world.path(leader))
+    # Every edit would be blamed for a fault that the leader already has.
+    if faults := faulty(folder / "leader.js", base):
+        raise ValueError(f"The leader fails the check: {' '.join(faults)}")
     text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}))
     tried, before = [], {base: "It is the program itself."}
     for r in range(ROUNDS):
@@ -243,9 +252,11 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
         if not x.get("error") and x["m"] - x["cost"] > -x["s"]:
             sent[x["program"]] = x["idea"]
             try:
-                sent.setdefault(fit(base, x), x["idea"])
+                alone = fit(base, x)
             except ValueError:
-                pass
+                continue
+            if alone not in sent and not faulty(folder / "alone.js", alone):
+                sent[alone] = x["idea"]
     (run / "inbox").mkdir(exist_ok=True)
     for n, (program, idea) in enumerate(sent.items()):
         to = run / f"inbox/{name}-{cycle}-{n}"

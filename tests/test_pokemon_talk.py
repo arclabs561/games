@@ -149,3 +149,35 @@ def test_a_clear_gain_joins_the_program_and_the_next_edit_builds_on_it(tmp_path)
     assert [x["did"][0]["idea"] for x in found] == ["Take the best"]
     assert not list((tmp_path / "inbox").iterdir())
     assert value.strip() in bank.apply(world.source(leader), found[0]["edit"])
+
+
+@needs
+def test_a_leader_with_a_fault_of_its_own_is_not_put_to_the_model(tmp_path):
+    (tmp_path / "players").mkdir()
+    world = bank.Arena(tmp_path)
+    leader = world.add("const u = structuredClone({});\n" + RACE.read_text(), how="start", parents=[], line="race")  # fmt: skip
+    with pytest.raises(ValueError, match="structuredClone"):
+        talk.talk(world, "race", leader, [], pytest.fail, 0)
+
+
+@needs
+def test_an_edit_that_needs_an_earlier_one_is_only_sent_with_it(tmp_path, monkeypatch):
+    (tmp_path / "players").mkdir()
+    world = bank.Arena(tmp_path)
+    leader = world.add(RACE.read_text(), how="start", parents=[], line="race")
+    source = world.source(leader)
+    (value,) = re.findall(r"^.*\breturn\b.*indexOf.*$", source, re.M)[-1:]
+    replies = iter([edit(value, "  const rise = 0;\n" + value, "Define it"),
+                    edit(value, "  if (rise) return 0;\n" + value, "Use it"), "", ""])  # fmt: skip
+
+    def attempt(world, player, slots, edits, folder, before):
+        for x in edits:
+            program = talk.fit(player.read_text(), x)
+            x.update(program=program, m=2.0, s=0.1, cost=0.0, share=0.5, facts=[])
+
+    monkeypatch.setattr(talk, "attempt", attempt)
+    monkeypatch.setattr(talk, "prompt", lambda *_: "")
+    monkeypatch.setattr(talk, "answer", lambda *_: "")
+    talk.talk(world, "race", leader, [], lambda _: next(replies), 0)
+    sent = [f.read_text() for f in (tmp_path / "inbox").glob("*.js")]
+    assert len(sent) == 2 and all("const rise" in x for x in sent)
