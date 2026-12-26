@@ -25,29 +25,24 @@ from pathlib import Path
 
 import numpy as np
 
+from pokemon import p110
 from pokemon.evolve import bank, battles, coevolve
 from pokemon.evolve.bank_final import summary
 
 RACE = battles.HERE / "general/race.js"
-# One changed place in a good program each: a reversed sign, a number ten times too small, a wrong comparison, a mixed up side
-# and a mixed up quantity. Random edits can mend some of those alone, so in the last ones a rule is missing.
+# One changed place in a good program each. Every one costs at least 4 points or so; of 22 that were tried, most cost too little to
+# tell versions apart. Random edits can mend a sign or a number alone, so in most of these a rule is missing or uses the wrong side.
 FAULTS = {
     "race-sign": ("race", "Math.ceil(die) - Math.ceil(kill)", "Math.ceil(kill) - Math.ceil(die)"),
-    "race-number": ("race", "- 0.35 - 0.5 * entry", "- 0.035 - 0.05 * entry"),
-    "race-compare": ("race", "safe = hit < me.hp * 0.45", "safe = hit > me.hp * 0.45"),
-    "race-side": ("race", "turns(foe.hp, s.give[i][j])", "turns(foe.hp, s.take[i][j])"),
-    "race-missing": (
+    "race-damage": (
         "race",
-        "(1.4 * a.knockout + (1 - a.knockout) * Math.min(1, a.damage / Math.max(0.05, foe.hp)))",
-        "Math.min(1, a.damage)",
+        "a.accuracy * (1.4 * a.knockout + (1 - a.knockout) * Math.min(1, a.damage / Math.max(0.05, foe.hp)))",
+        "0.5 * a.accuracy",
     ),
-    "race-stay": ("race", "return 0.32 * (there - duel(s, i, j, 0)) - 0.35 - 0.5 * entry;", "return -3;"),
-    "race-heal": ("race", "Math.min(a.heal, 1 - me.hp)", "Math.min(a.heal, me.hp)"),
     "planner-sign": ("planner", "(last - need + f - 0.5)", "(need - last + f - 0.5)"),
     "planner-side": ("planner", "const need = Math.max(1, b.hp / g + HURRY) + a.nap", "const need = Math.max(1, b.hp / t + HURRY) + a.nap"),
-    "planner-number": ("planner", "HURRY = 0.25", "HURRY = 2.5"),
-    "planner-missing": ("planner", "(last - need + f - 0.5)", "(last - need)"),
-    "planner-compare": ("planner", "if (r.to === undefined) B[j]", "if (r.to !== undefined) B[j]"),
+    "planner-bench": ("planner", "w = Math.max(w, fight(A2, B2, x, n, deep - 1))", "w = Math.max(w, 0.1)"),
+    "planner-entry": ("planner", 'if (a.kind === "switch") v.hp = Math.max(0, A[k].hp - hit * foeScale);', 'if (a.kind === "switch") v.hp = A[k].hp;'),
 }  # fmt: skip
 # A run of a few minutes. Smaller runs find almost nothing, so they cannot tell versions apart.
 SHORT = dict(
@@ -78,9 +73,12 @@ teams = {g: [t.pool.team(x) for x in t.now] for g, t in s["teams"].items()}
 
 def make(
     folder: Path, program: str, right: str | None, settings: dict, *, until: int, contests: int, seed: int,
-    line: str, games: list[str], strong: dict | None = None,
+    line: str, games: list[str], found: dict | None = None,
 ) -> Path:  # fmt: skip
-    """Write one case. `right` is the program without its fault. `strong` may give teams per game that evolution found."""
+    """Write one case. `right` is the program without its fault.
+
+    Half or more of the battles have random teams. `found` may add other kinds of teams: {kind: {game: teams}}.
+    """
     folder.mkdir(parents=True)
     (folder / "first.js").write_text(program)
     if right:
@@ -89,9 +87,11 @@ def make(
     rivals, slots = [*coevolve.ANCHORS, "right.js" if right else "first.js"], []
     for k in range(contests):
         pool = pools[game := games[k % len(games)]]
-        good = (strong or {}).get(game)
-        kind = "strong" if good and k // len(games) % 2 else "random"
-        if kind == "strong":
+        others = [n for n, teams in (found or {}).items() if teams.get(game)]
+        turn = k // len(games)
+        kind = others[turn // 2 % len(others)] if others and turn % 2 else "random"
+        if kind != "random":
+            good = found[kind][game]
             x, y = (good[i] for i in rng.choice(len(good), 2, replace=False))
         else:
             first = len(set(pool.names))
@@ -257,11 +257,20 @@ def main() -> None:
                 print(f"  {name}: {x['old']:.2f} to {x['new']:.2f}, {x['gain']:+.2f} ± {x['error']:.2f}")  # fmt: skip
 
 
+def people() -> dict:
+    """Teams that people did well with. No run ever draws them, so a program that only learned our own teams shows here."""
+    worker = p110.Worker(battles.DEPS)
+    try:
+        return {g: [team for _, team in p110.human(coevolve.Pool(g), worker)] for g in ("emerald", "gold")}  # fmt: skip
+    finally:
+        worker.close()
+
+
 def make_all(folder: Path, planner: Path, run: Path | None) -> None:
-    programs, strong = dict(race=RACE.read_text(), planner=planner.read_text()), None
+    programs, found = dict(race=RACE.read_text(), planner=planner.read_text()), {"human": people()}
     if run:
         s = pickle.loads((run / "state.pkl").read_bytes())
-        strong = {g: [t.pool.team(x) for x in t.now] for g, t in s["teams"].items()}
+        found["strong"] = {g: [t.pool.team(x) for x in t.now] for g, t in s["teams"].items()}
     games = [*bank.GAMES]
     for n, (name, (program, old, new)) in enumerate(FAULTS.items()):
         source = programs[program]
@@ -269,10 +278,10 @@ def make_all(folder: Path, planner: Path, run: Path | None) -> None:
             raise ValueError(f"{name}: its place occurs {source.count(old)} times")
         # Two games per case, so that the cases together cover all.
         two = [games[n % len(games)], games[(n + 2) % len(games)]]
-        case = make(folder / name, source.replace(old, new), source, SHORT, until=2, contests=1200, seed=9000 + n, line=program, games=two, strong=strong)  # fmt: skip
+        case = make(folder / name, source.replace(old, new), source, SHORT, until=2, contests=1200, seed=9000 + n, line=program, games=two, found=found)  # fmt: skip
         print(name, two, "costs", lost(case, 5), flush=True)
     for n, (name, source) in enumerate(programs.items()):
-        make(folder / f"{name}-improve", source, None, LONGER, until=2, contests=3000, seed=9100 + n, line=name, games=games, strong=strong)  # fmt: skip
+        make(folder / f"{name}-improve", source, None, LONGER, until=2, contests=3000, seed=9100 + n, line=name, games=games, found=found)  # fmt: skip
 
 
 if __name__ == "__main__":

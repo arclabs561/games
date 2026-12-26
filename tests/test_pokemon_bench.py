@@ -51,6 +51,20 @@ def test_the_same_seed_gives_the_same_held_out_battles(tmp_path):
     assert slots[0] == slots[1] != slots[2] and len({x["rules"] for x in slots[0]}) == 2
 
 
+def test_other_kinds_of_teams_take_turns_with_random_ones(tmp_path):
+    from pokemon.evolve.coevolve import Pool
+
+    a, b = (Pool("gold").team([k, k + 1, k + 2]) for k in (0, 3))
+    case = bench.make(
+        tmp_path / "a", RACE, None, {}, until=1, contests=16, seed=1, line="race", games=["gold", "blue"],
+        found={"human": {"gold": [a, b]}, "strong": {"gold": [b, a], "blue": []}},
+    )  # fmt: skip
+    kinds = [(x["game"], x["kind"]) for x in json.loads((case / "slots.json").read_text())]
+    gold = [k for g, k in kinds if g == "gold"]
+    assert gold == ["random", "human", "random", "strong"] * 2
+    assert {k for g, k in kinds if g == "blue"} == {"random"}
+
+
 def test_two_versions_are_compared_case_by_case():
     rng = np.random.default_rng(0)
     rows = [
