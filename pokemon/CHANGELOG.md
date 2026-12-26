@@ -10,11 +10,33 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - **One loop:** `bank.py` now runs everything in each cycle: edits by a model, tuning, random edits, evolving teams, team questions
   and a check against Kakuna. We keep this run going ([P137](../experiments/plans/P137.md)).
 - **How we test an idea:** copy the run's folder, change one setting or one part of the code, and continue both.
-- **Not in the loop yet:** games other than Emerald and Gold, and look-ahead as something that evolves.
+- **In the loop:** teams of five games (Blue, Gold, Sapphire, Emerald, Platinum) and the settings of the look-ahead.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 - **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
 
 ## 26 December 2026
+
+### The model now looks for mistakes before it proposes new ideas
+
+- We reversed one sign in a good 70-line program, which cost it 7.1 ± 1.8 points. The comment above that line still said what it should do.
+- With the old prompt, none of six first replies found it (three by Sonnet, three by Haiku). With one sentence that asks for mistakes, all six did.
+- In the full loop, Haiku then mended it in its first reply (+11.0 ± 1.0 points).
+- In a full loop with the old prompt, Sonnet missed it. Evolution won 8.0 ± 1.6 points back with a second wrong change that made up for the first.
+  Battles alone cannot tell a correct program from such a pair. The model has to read the code as well.
+- `tests/test_pokemon_live.py` repeats this with a real model: `POKEMON_LIVE=haiku pytest tests/test_pokemon_live.py`.
+
+### The loop covers five games and tunes its own look-ahead ([P137](../experiments/plans/P137.md))
+
+- Players are now judged in five games, and each game has its own evolving teams.
+- One setting of the look-ahead changes at a time. It stays only if it wins more contests by three errors.
+- An edit in several places is also judged in parts, so that one bad part does not sink a good one.
+- A new leader drops code that never changes a choice. An edit that rarely acts is no longer thrown away because a small sample missed it.
+- `python -m pokemon.evolve.progress RUN` draws the points gained against computing time, and what each source of edits gave.
+
+### Four short cycles of random edits did not improve the players ([P136](../experiments/plans/P136.md))
+
+- The planner gained 0.2 ± 0.2 points in 5,000 new contests, and the other program never changed.
+- The teams improved a lot. The last ones won 30 ± 1 points more often than an even match against the random ones they began as.
 
 ### The parts now run as one loop ([P137](../experiments/plans/P137.md))
 
