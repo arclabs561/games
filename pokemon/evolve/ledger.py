@@ -17,6 +17,8 @@ import numpy as np
 
 # A group needs this many results before it is worth a line.
 FEW = 4
+# So many ideas from conversations are shown, the clearest results first in line. The list would else grow with every cycle.
+IDEAS = 24
 NUMBER = re.compile(r"\d*\.?\d+")
 
 
@@ -88,11 +90,14 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
     # Ideas with a verdict from new battles come first. The others were only tried in a conversation.
     ideas = [(x["m"], x["s"], x["did"][0], "now in the program" if x["taken"] and leader_won(log, x) else "judged in new battles") for x in past if x["did"][0].get("idea")]  # fmt: skip
     done = {d["idea"] for _, _, d, _ in ideas}
-    ideas += [(x["m"], x["s"], x, "tried in a conversation") for x in rows(run / "talks.jsonl")
-              if x["line"] == line and x.get("m") is not None and x["idea"] not in done]  # fmt: skip
+    talked = [(x["m"], x["s"], x, "tried in a conversation") for x in rows(run / "talks.jsonl")
+              if x["line"] == line and x.get("s") and x["idea"] not in done]  # fmt: skip
+    ideas += sorted(talked, key=lambda x: -abs(x[0]) / x[1])[:IDEAS]
     if ideas:
         out += ["", "Ideas a language model had before:", ""]
         out += [f"- {m:+.1f} ± {e:.1f}, {how}: {d['idea']}" for m, e, d, how in sorted(ideas, key=lambda x: -x[0])]  # fmt: skip
+    if len(talked) > IDEAS:
+        out.append(f"- {len(talked) - IDEAS} more from conversations made no clear difference.")
     return notes, "\n".join(out).strip()
 
 

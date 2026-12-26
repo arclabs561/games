@@ -96,6 +96,16 @@ def test_history_marks_the_line_that_edits_harm_even_after_it_moved(tmp_path):
     assert "+1.0 ± 0.5, judged in new battles: Count what is left" in text
 
 
+def test_history_keeps_the_clearest_ideas_when_there_are_many(tmp_path):
+    talks = [dict(line="x", idea=f"idea {n}.", m=0.01 * n, s=0.5) for n in range(30)]
+    talks.append(dict(line="x", idea="a clear loss", m=-1.2, s=0.1))
+    talks.append(dict(line="x", idea="no change at all", m=0.0, s=0.0))
+    (tmp_path / "talks.jsonl").write_text("".join(json.dumps(x) + "\n" for x in talks))
+    _, text = ledger.edits(tmp_path, "x", "let a = 1;\n")
+    assert "a clear loss" in text and "idea 29." in text and "idea 0." not in text
+    assert text.count("tried in a conversation") == ledger.IDEAS and "- 7 more" in text
+
+
 @needs
 def test_a_conversation_gives_errors_back_and_sends_the_best_version_to_the_bank(tmp_path):
     (tmp_path / "players").mkdir()
