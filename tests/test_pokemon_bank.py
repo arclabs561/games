@@ -777,3 +777,74 @@ def test_the_picture_counts_only_gains_of_leaders_that_won(tmp_path):
     )
     progress.draw(tmp_path, tmp_path / "p.png")
     assert (tmp_path / "p.png").stat().st_size > 10000
+
+
+THROWS = "function act() { throw Error('boom in act'); }\nmodule.exports = {act};\n"
+
+
+def arena(tmp_path, source):
+    from pokemon.evolve.coevolve import Teams, World
+
+    (tmp_path / "players").mkdir()
+    world = World(tmp_path)
+    world.workers = battles.Workers(tmp_path, 1)
+    world.add(source, how="start", parents=[])
+    return world, Teams("gold", np.random.default_rng(1))
+
+
+@needs
+def test_a_program_that_fails_while_positions_are_recorded_says_why(tmp_path):
+    from pokemon.evolve.coevolve import meet
+
+    world, teams = arena(tmp_path, THROWS)
+    with pytest.raises(RuntimeError, match="boom in act"):
+        meet(world, np.random.default_rng(1), {"gold": teams}, 0, count=1)
+
+
+@needs
+def test_lost_battles_are_counted_and_their_error_is_shown(tmp_path, capsys):
+    world, teams = arena(tmp_path, THROWS)
+    rules = teams.pool.spec["rules"]["simulator"]
+    row = (0, 0, rules, teams.pool.team(teams.now[0]), teams.pool.team(teams.now[1]), [1, 2, 3, 4])
+    assert world.battle([row, row]) == [None, None]
+    assert "2 battles lost: boom in act" in capsys.readouterr().out
+
+
+def test_an_edit_can_turn_a_sum_into_a_difference_and_drop_a_minus():
+    from pokemon.evolve.coevolve import trees
+
+    mother = (
+        "function act(x) {\n  let y = 2;\n  let s = 0;\n  s += y;\n"
+        '  let w = "a";\n  w += "b";\n  return x[w] * -0.5 * s;\n}\nmodule.exports = {act};\n'
+    )
+    children = [c["child"] for c in trees([dict(how="change", mother=mother, seed=k) for k in range(300)])]  # fmt: skip
+    assert any("s -= y;" in c for c in children)
+    assert any("* 0.5 *" in c for c in children)
+    assert not any('w -= "b"' in c for c in children)
+
+
+def test_removing_dead_code_leaves_the_other_lines_as_they_were():
+    from pokemon.evolve.coevolve import trees
+
+    mother = (
+        "// one\nlet a = 1;\n\n// two\nlet unused = 2;\n\n"
+        "function act() {\n\n  let dead = 3;\n  return a;\n}\nmodule.exports = {act};\n"
+    )
+    [out] = trees([dict(how="clean", mother=mother)])
+    assert out["child"] == mother.replace("let unused = 2;\n", "").replace("  let dead = 3;\n", "")
+
+
+@needs
+@pytest.mark.xfail(strict=True, reason="rulebook.js compares with one guess of the foe's speed")
+def test_the_order_of_moves_is_unclear_when_the_foes_speed_could_be_either_side(tmp_path):
+    # Our 299 is over 1.1 times the guess for a Flygon (257), but a fast Flygon has 328.
+    flygon = dict(species="Flygon", moves=["tackle"], ability="Levitate", level=100)
+    ours = flygon | dict(nature="Serious", evs={"spe": 252})
+    theirs = flygon | dict(nature="Jolly", evs={"spe": 252})
+    player = tmp_path / "first.js"
+    player.write_text("function act() { return 0; }\nmodule.exports = {act};\n")
+    games = [dict(team=[ours], rival=[theirs], seed=[1, 2, 3, 4])]
+    asked = dict(job="states", rules="gen3", turns=1, player=str(player), against="plan", games=games)  # fmt: skip
+    [reply] = battles.Workers(tmp_path, 1).ask([asked])
+    first = reply["ok"][0][0]
+    assert first["faster"][0][0] == 0.5

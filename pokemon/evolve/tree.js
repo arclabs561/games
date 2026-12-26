@@ -24,6 +24,8 @@ FIELD.stats = {type: "stages", group: ["stats"]};
 // `attack` and `accuracy` name both a stat and something else, so what holds the field decides.
 const groupOf = n => (["stats", "myStats", "foeStats"].includes(n.object.property?.name) ? STATS : FIELD[n.property.name]?.group || []).filter(x => x !== n.property.name);
 FIELD.faster = {type: "grid", group: ["faster"]};
+// One number for each opponent seen, like a row of `give`.
+FIELD.against = {type: "row", group: ["against"]};
 // What each thing offers, whether or not a program reads it yet. The type comes from FIELD.
 const OFFERS = {
   state: words("turn forced unseen myHazards foeHazards"),
@@ -119,7 +121,11 @@ function clean(text) {
     // One cut at a time where they touch.
     const safe = [];
     for (const c of cuts.sort((x, y) => x[0] - y[0])) if (!safe.length || c[0] > safe.at(-1)[1]) safe.push(c);
-    text = edit(text, safe).replace(/\n[ \t]*(?=\n)/g, "");
+    // A cut that leaves its lines blank takes them along. Other blank lines stay, so comments keep their place.
+    text = edit(text, safe.map(([a, b, s]) => {
+      const from = text.lastIndexOf("\n", a - 1) + 1, to = text.indexOf("\n", b) + 1;
+      return !s && to && !(text.slice(from, a) + text.slice(b, to)).trim() ? [from, to, ""] : [a, b, s];
+    }));
   }
   return text;
 }
@@ -158,6 +164,12 @@ function sites(text, tree, kind, gift, pick) {
       }
       if (n.operator === "*") put("drop a factor", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);
     }
+    // A number is also added or taken off with `+=` and `-=`, or has a minus of its own.
+    if (n.type === "AssignmentExpression" && ["+=", "-="].includes(n.operator) && kind(n.left) === "num" && kind(n.right) === "num") {
+      const at = n.left.end + text.slice(n.left.end, n.right.start).indexOf(n.operator);
+      put("plus or minus", [at, at + 2, n.operator === "+=" ? "-=" : "+="]);
+    }
+    if (n.type === "UnaryExpression" && n.operator === "-" && n.argument.type === "Literal") put("plus or minus", [n.start, n.argument.start, ""]);
     if (n.type === "LogicalExpression" && kind(n) === "bool") {
       put("and or", [...whole, `(${wrap(n.left)} ${n.operator === "&&" ? "||" : "&&"} ${wrap(n.right)})`]);
       put("drop a condition", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);

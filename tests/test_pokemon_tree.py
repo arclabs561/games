@@ -158,6 +158,19 @@ def test_fields_that_replace_each_other_hold_the_same_kind_of_value_on_the_same_
     assert checked > 50
 
 
+def test_damage_to_a_benched_foe_is_a_number_to_the_breeder():
+    source = """function act(s) {
+  return s.actions[0].against[s.foeActive] > s.turn ? 1 : 0;
+}
+module.exports = { act };
+"""
+    rows = breed(*[dict(how="change", mother=source, father=source, seed=s) for s in range(100)])
+    did = [r["did"][0] for r in rows if r["did"]]
+    assert any(
+        d["edit"] == "copy a piece" and d["old"].endswith("against[s.foeActive]") for d in did
+    )
+
+
 def test_a_stat_is_swapped_for_a_stat_and_an_action_field_for_an_action_field():
     source = "function act(s) { return s.mine[0].stats.accuracy + s.actions[0].accuracy; }\nmodule.exports = { act };\n"
     rows = breed(*[dict(how="change", mother=source, father=source, seed=s) for s in range(300)])

@@ -261,14 +261,18 @@ class World:
         ]
         out: list = [None] * len(rows)
         assert self.workers
+        lost: Counter = Counter()
         for ks, q, r in zip(parts, asked, self.workers.ask(asked, WAIT), strict=True):
             if "error" in r:
+                lost[r["error"]] += len(ks)
                 # Blame one side, so that a broken newcomer cannot spoil its opponents' records.
                 for i in self.guilty(rows[ks[0]][:2], q, r):
                     self.players[i]["broken"] = r["error"]
                 continue
             for k, x in zip(ks, r["ok"], strict=True):
                 out[k] = x[0]
+        for error, count in lost.items():
+            print(f"{count} battles lost: {error}", flush=True)
         return out
 
     def guilty(self, couple: tuple, request: dict, reply: dict) -> list[int]:
@@ -415,7 +419,8 @@ def rebuild(world: World, rng, t: Teams, generation: int, share: float) -> None:
 def evolve_teams(world: World, rng, t: Teams, weights, generation: int, builds: float = 0) -> None:
     """Play two knockouts, then draw the next teams from the ratings of single members.
 
-    Mating the winners as well was not shown to give better teams (P130).
+    Mating the winners as well was not shown to give better teams (P130). With `builds`,
+    one member of about that share of the new teams then gets a new move, item or spread.
     """
     pilots = Pilots(world, t, weights, generation)
     for _ in range(2):
@@ -492,8 +497,14 @@ def meet(world: World, rng, teams: dict, player: int, count: int = 6) -> Path:
                     for x, y in zip(t.draw(rng, count), t.draw(rng, count), strict=True)])
         for t in teams.values()
     ]  # fmt: skip
+    replies = world.workers.ask(asked)
+    for r in replies:
+        if "error" in r:
+            raise RuntimeError(
+                f"Player {player} failed while positions were recorded: {r['error']}"
+            )
     file = world.out / "states.json"
-    file.write_text(json.dumps([b for r in world.workers.ask(asked) for b in r["ok"]]))
+    file.write_text(json.dumps([b for r in replies for b in r["ok"]]))
     return file
 
 

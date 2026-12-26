@@ -4,16 +4,17 @@ The JavaScript program below plays three-against-three Pokémon singles at level
 generations of the games. Find edits that make it win more. An edit is one idea: a few pieces of text to replace.
 
 I will try each edit on the same contests as the program, against {rivals} opponents, and tell you what changed. Then you revise.
-An edit plays {first} contests first, and up to {contests} until the error of its gain is {error} points or less, or it clearly loses. So take a gain within two errors of zero as no gain yet.
-There are {rounds} rounds. When an edit gains clearly it goes into the program, and the next round starts from there. After the last round every
-edit that did not clearly lose competes with hundreds of other edits in new battles, so an edit that only suits these contests will fail there.
+An edit plays {first} contests first, and up to {contests} until the error of its gain is {error} points or less, or its gain is {clear} errors below zero. So take a gain within two errors of zero as no gain yet.
+There are {rounds} rounds. After each, the best edit goes into the program if its gain, less the points for its length, is more than two errors, and the
+next round starts from there. After the last round, each edit whose gain, less those points, is not more than one error below zero competes with other
+edits in new battles, so an edit that only suits these contests will fail there.
 
 All results are in points. A point is one hundredth of a battle, judged by the HP that each side has left at the end. That follows the win rate closely and is
 less noisy.
 
 ## The program
 
-A note after `//~` marks a line where small random edits clearly did harm or good: their number and their mean effect. Where they do harm, the
+A note after `//~` marks a line where edits tried before clearly did harm or good: their number and their mean effect. Where they do harm, the
 line is doing its work. The notes are not part of the program.
 
 ```js
@@ -30,7 +31,7 @@ line is doing its work. The notes are not part of the program.
 
 ## Where its choices win and lose
 
-Hundreds of random edits made it choose something else. This adds up what followed, in points per changed battle: above zero, the other choice did better.
+Many edits tried in the last round of evolution made it choose something else. This adds up what followed, in points per changed battle: above zero, the other choice did better.
 Only rows at least one and a half errors from zero are shown. The errors are one standard error. In a check, such gaps came out 0.6 times as large with
 other edits in other battles, so take them as hints.
 

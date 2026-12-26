@@ -61,7 +61,7 @@ ASKING = 0.025
 SPREAD, NOISE = 1.2, 200
 # Generations of teams per cycle. One generation is only 62 contests per game, against 100,000 for the programs.
 BREEDS = 80
-# The language model that writes edits, or "" for none, and the contests that it may try each edit on.
+# The language model that writes edits, "" for none, or "replay:RUN" for the replies saved in another run, and the contests that it may try each edit on.
 MODEL, TALK = "sonnet", 6000
 # Pairs of copies that show which way to move the numbers, and the contests each copy plays.
 PAIRS, TUNING = 48, 125
@@ -523,7 +523,10 @@ def converse(world: Arena, teams: dict, leaders: dict, name: str, number: int, m
         return {}
     rng = np.random.default_rng([133, number, *name.encode()])
     slots = world.slots(rng, teams, rivals(world, leaders), contests)
-    say = talk.claude(model)
+    if model.startswith("replay:"):
+        say = talk.saved(Path(model.removeprefix("replay:")) / f"talks/{number}-{name}")
+    else:
+        say = talk.claude(model)
     try:
         talk.talk(world, name, leaders[name], slots, say, number)
     except (talk.NoReplyError, ValueError) as e:
@@ -805,7 +808,13 @@ def settings(out: Path, number: int) -> None:
 def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> None:
     """Continue a run to cycle `until`. The state is saved after every cycle."""
     saved = out / "state.pkl"
-    s = pickle.loads(saved.read_bytes()) if saved.exists() else begin(out, start, label)
+    if saved.exists():
+        s = pickle.loads(saved.read_bytes())
+    else:
+        # The settings say which games to begin with.
+        out.mkdir(parents=True, exist_ok=True)
+        settings(out, 0)
+        s = begin(out, start, label)
     world = s["world"]
     world.out = out
     tidy(out, s["cycle"])

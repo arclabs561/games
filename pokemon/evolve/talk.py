@@ -7,7 +7,8 @@ Pokémon or crashes comes back with its error. Any other plays the battles that 
 until the error of its gain is small. It comes back with that gain, the choices it changed and typical positions. The best edit of a round goes
 into the program when its gain is clear, so the next round builds on it.
 
-After the last round every edit that did not clearly lose goes to RUN/inbox, both on top of those before it and alone. The next cycle
+After the last round each edit whose gain, less the price of its length, is not more than one error below zero goes to RUN/inbox,
+both on top of those before it and alone. The next cycle
 puts them in the bank, where they are edits like any other: new battles judge them, one can join the leader beside other edits, and
 evolution then tunes its numbers and changes its parts.
 
@@ -62,6 +63,20 @@ def claude(model: str):
         session.append(reply["session_id"])
         say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})
         return reply["result"]
+
+    say.used = Counter()
+    return say
+
+
+def saved(folder: Path):
+    """Replies from an earlier conversation, so that the rest of the loop can be tried again without a model."""
+    rounds = iter(range(ROUNDS))
+
+    def say(text: str) -> str:
+        file = folder / f"{next(rounds)}-reply.md"
+        if not file.exists():
+            raise NoReplyError(f"no saved reply {file}")
+        return file.read_text()
 
     say.used = Counter()
     return say
@@ -185,8 +200,8 @@ def answer(tried: list[dict], joined: dict | None, last: bool) -> str:
     else:
         out += ["No edit gained clearly, so the program stays as it was.", ""]
     out.append(
-        f"Now give up to {EACH} edits again, in the same form. I keep every edit that did not clearly lose, so do not send one again unchanged. Compare what "
-        "you expected with what happened. If an idea fired where you meant it to and still lost, drop it. If it fired elsewhere too, narrow it. If two "
+        f"Now give up to {EACH} edits again, in the same form. I keep each edit whose gain, less the points for its length, is not "
+        "more than one error below zero, so do not send one of those again unchanged. Compare what you expected with what happened. If an idea fired where you meant it to and still lost, drop it. If it fired elsewhere too, narrow it. If two "
         "faults hide each other, mend both in one edit. Otherwise look for the next wrong decision."
     )
     return "\n".join(out)
@@ -257,7 +272,7 @@ def prompt(run: Path, name: str, source: str, contests: int, rivals: int) -> str
     swaps, seen = run / f"swaps-{name}.md", run / "states.json"
     text = (battles.HERE / "edit.md").read_text()
     parts = dict(
-        contests=contests, first=min(FIRST, contests), error=ERROR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
+        contests=contests, first=min(FIRST, contests), error=ERROR, clear=bank.CLEAR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
         state=(battles.HERE / "state.md").read_text().strip(), history=history or "Nothing yet.",
         values=fields.table(json.loads(seen.read_text())) if seen.exists() else "Nothing yet.",
         swaps=(swaps.read_text().strip() if swaps.exists() else "") or "Nothing yet.",
