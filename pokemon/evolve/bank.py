@@ -7,8 +7,8 @@ many edits fit in one program. The leader plays, and at each of its choices ever
 A copy that agrees all the way through would have played the same battle, so only the others play it themselves.
 The gap in health left at the end, over all battles, is what an edit adds. The worse half of the edits drops out each round, and
 the clearly good ones go into the program, so that later rounds judge the rest beside them.
-They were picked for good results, and good results are partly luck. So new battles compare the finished program with
-the same program short of each of them, and only an edit whose loss clearly hurts stays.
+They were picked for good results, and good results are partly luck. So they go in again one after another in new battles,
+and only an edit that clearly adds to those before it stays. Of two cures for one fault, the first stays.
 The result leads the line if it also clearly beats the old leader in new battles, by wins.
 
 Between two runs, `talk.py` lets a language model write edits, try them on battles and revise them. They wait in OUT/inbox.
@@ -407,14 +407,16 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         broken.update(np.array(live)[crashed].tolist())
         return gaps, share, crashed
 
-    def without(taken):
-        """What each edit adds to the program that has them all, in new contests, or None if it cannot do without."""
-        program.write_text(apply(base, [t for i in taken for t in edits[i]]))
+    def steps(taken):
+        """What each edit adds to those that went in before it, in new contests, or None if it cannot be told."""
+        program.write_text(base)
         copies = [trial / f"{name}-{i}.js" for i in taken]
-        for f, i in zip(copies, taken, strict=True):
-            f.write_text(apply(base, [t for j in taken if j != i for t in edits[j]]))
+        for n, f in enumerate(copies, 1):
+            f.write_text(apply(base, [t for i in taken[:n] for t in edits[i]]))
         gaps, _, errors, _ = world.watched(program, copies, world.slots(rng, teams, weights, AGAIN))
-        return [None if e else -g for g, e in zip(gaps, errors, strict=True)]
+        bad = [False, *(e is not None for e in errors)]
+        gains = np.diff(gaps, axis=0, prepend=0)
+        return [None if bad[k] or bad[k + 1] else g for k, g in enumerate(gains)]
 
     def runs(taken):
         file.write_text(apply(base, [t for i in taken for t in edits[i]]))
@@ -423,7 +425,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     # Longer programs pay for their length, as in P126.
     cost = np.array([100 * PRICE * (size(apply(base, e)) - size(base)) / 1000 for e in edits])
     picked, live, m, s = judge(clashes, cost, measure, runs)
-    for i, g in zip(picked, without(picked) if picked else [], strict=True):
+    for i, g in zip(picked, steps(picked) if picked else [], strict=True):
         if g is not None:
             m[i], s[i] = estimate(len(g), g.sum(), (g**2).sum())
     take = [i for i in picked if m[i] - cost[i] > SURE * s[i]]

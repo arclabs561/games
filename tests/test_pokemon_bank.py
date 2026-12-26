@@ -115,7 +115,9 @@ class Stub:
         return len(self.programs) - 1
 
     def value(self, file):
-        return sum(self.worth.get(w, 0) for w in file.read_text().split())
+        # A name counts once per fault: "cure" and "cure:again" mend the same one.
+        faults = {w.split(":")[0] for w in file.read_text().split()}
+        return sum(self.worth.get(w, 0) for w in faults)
 
     def slots(self, rng, teams, weights, count):
         return [None] * count
@@ -163,10 +165,18 @@ def test_an_edit_that_was_only_lucky_is_taken_out_again(tmp_path, monkeypatch):
     assert (
         abs(row["hoped"] - 3) < 1 and "idle" in left and "good" not in left and "harm" not in left
     )
-    # Each copy lacks exactly one of the edits.
+    # Each copy has one more of the edits than the one before.
     player, copies, contests = world.asked[0]
-    assert all(x in player for x in ("good", "luck", "harm")) and contests == bank.AGAIN
-    assert [[x for x in ("good", "luck", "harm") if x not in c] for c in copies] == [["good"], ["luck"], ["harm"]]  # fmt: skip
+    assert not any(x in player for x in ("good", "luck", "harm")) and contests == bank.AGAIN
+    assert [[x for x in ("good", "luck", "harm") if x in c] for c in copies] == [["good"], ["good", "luck"], ["good", "luck", "harm"]]  # fmt: skip
+
+
+def test_one_of_two_cures_for_the_same_fault_stays(tmp_path, monkeypatch):
+    # Without either of them the finished program is as good, so leaving out one at a time would drop both.
+    worth = {"cure": 3, "cure:again": 3, "idle": 0}
+    world, row, left, leaders = cycled(tmp_path, monkeypatch, worth, (0, 1))
+    new = world.programs[leaders["line"]].split()
+    assert row["won"] and "cure" in new and "cure:again" not in new
 
 
 def test_edits_of_a_program_that_did_not_win_stay_in_the_bank(tmp_path, monkeypatch):
