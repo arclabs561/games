@@ -165,3 +165,35 @@ def test_a_stat_is_swapped_for_a_stat_and_an_action_field_for_an_action_field():
         "heal",
         "cost",
     }
+
+
+def test_a_new_rule_is_written_only_when_asked_and_uses_only_names_in_sight():
+    source = """function act(s) {
+  const me = s.mine[s.active], foe = s.foes[s.foeActive];
+  function worth(a) {
+    let v = a.damage * a.accuracy;
+    const left = me.hp - a.cost;
+    return v + left;
+  }
+  // Here `foe` is a number, so a piece such as `foe.hp` may not move in.
+  function rest(foe) {
+    let x = foe * 2;
+    x += 1;
+    return x;
+  }
+  const v = s.actions.map(a => worth(a) + rest(foe.hp));
+  return v.indexOf(Math.max(...v));
+}
+module.exports = { act };
+"""
+    ask = dict(how="change", mother=source, father=source)
+    plain = breed(*[dict(ask, seed=s) for s in range(100)])
+    assert "new rule" not in {r["did"][0]["edit"] for r in plain}
+    rows = breed(*[dict(ask, seed=s, invents=1) for s in range(300)])
+    assert {r["did"][0]["edit"] for r in rows} == {"new rule"}
+    assert all(broken(r["child"]) is None for r in rows[:25])
+    inside = [r["child"].split("function rest(foe)")[1].split("const v =")[0] for r in rows]
+    assert not any("foe." in x for x in inside)
+    # Both parts that no other edit can build are there: a comparison of its own, and two conditions joined.
+    new = [r["did"][0]["new"] for r in rows]
+    assert any(" < " in x or " >= " in x for x in new) and any("&&" in x for x in new)

@@ -24,6 +24,12 @@ FIELD.stats = {type: "stages", group: ["stats"]};
 // `attack` and `accuracy` name both a stat and something else, so what holds the field decides.
 const groupOf = n => (["stats", "myStats", "foeStats"].includes(n.object.property?.name) ? STATS : FIELD[n.property.name]?.group || []).filter(x => x !== n.property.name);
 FIELD.faster = {type: "grid", group: ["faster"]};
+// What each thing offers, whether or not a program reads it yet. The type comes from FIELD.
+const OFFERS = {
+  state: words("turn forced unseen myHazards foeHazards"),
+  mon: words("wear hp fainted poisonTurns sleepTurns selfSleep decoy seeded confused mustRest noRepeats repeating yawning canBoost canHeal actsAsleep"),
+  action: words("repeats uses damage knockout accuracy priority physical heal healsLater sleepsUser cost spendsUser inflictChance flinch statChance wear wearHeals blocks decoy forcesOut clearsStats trapsFoe hazard clearsHazard curesTeam weather stopsRepeats forcesRepeat stopsStatusMoves takesFoeAlong onlyAsleep sharesHP passesStats curesSelf sleepsLater endsBoth guardsTeam waits rests failsIfHit works"),
+};
 const COMPARE = words("< <= > >="), SAME = words("=== !== == !="), SUMS = words("+ - * / % **");
 
 const parse = text => acorn.parse(text, {ecmaVersion: 2022, sourceType: "script", ranges: true});
@@ -177,6 +183,67 @@ function sites(text, tree, kind, gift, pick) {
   });
   return out;
 }
+// Writes a condition that was in neither parent and lets it change one number: `if (hit >= me.hp && !a.blocks) dealt *= 0.5;`.
+// Everything it reads is already in sight at that place, so most tries run.
+function invent(text, tree, kind, pick) {
+  const src = n => text.slice(n.start, n.end), found = scope.analyze(tree, {ecmaVersion: 2022, sourceType: "script", nodejsScope: true});
+  const uses = new Map(), means = new Map(), pieces = {num: [], bool: []}, spots = [];
+  for (const s of found.scopes) for (const v of s.variables) {
+    // Which thing a name holds shows in the fields that the program reads from it.
+    const read = v.references.map(r => r.identifier).flatMap(id => id.up?.type === "MemberExpression" && id.up.object === id && !id.up.computed ? [id.up.property.name] : []);
+    uses.set(v, read);
+  }
+  // One spelling can name two things in two functions, so a piece may move only where its names mean the same.
+  for (const s of found.scopes) for (const r of s.references) means.set(r.identifier.start, r.resolved);
+  each(tree, (n, up, key) => {
+    const type = kind(n);
+    if ((type === "num" || type === "bool") && !["Literal", "Identifier", "AssignmentExpression", "UpdateExpression"].includes(n.type) && !(up?.type === "MemberExpression" && key === "property") && src(n).length < 60 && !/=>/.test(src(n))) pieces[type].push(n);
+    if (n.type === "BlockStatement" && /Function/.test(up?.type)) n.body.forEach(x => spots.push(x));
+  });
+  for (let tries = 0; tries < 40; tries++) {
+    const at = pick(spots);
+    if (!at) return null;
+    const fixed = at.type === "VariableDeclaration" && at.declarations.length === 1 && at.declarations[0].init && kind(at.declarations[0].init) === "num" ? at.declarations[0].init : at.type === "ReturnStatement" && at.argument && kind(at.argument) !== "place" && !/=>|indexOf/.test(src(at)) ? at.argument : null;
+    const place = fixed ? at.start : at.end;
+    let here = null;
+    for (const s of found.scopes) if (s.block.start <= at.start && at.end <= s.block.end && (!here || s.block.end - s.block.start <= here.block.end - here.block.start)) here = s;
+    const sight = [], own = here.variableScope;
+    for (let s = here; s; s = s.upper) for (const v of s.variables) {
+      const d = v.defs[0];
+      if (d && ["Variable", "Parameter"].includes(d.type) && (d.type === "Parameter" ? d.node.start <= at.start : d.node.end <= place) && !sight.some(w => w.name === v.name)) sight.push(v);
+    }
+    const seen = new Set(sight), numbers = [], facts = [], fields = {num: [], bool: []};
+    for (const v of sight) {
+      const type = kind({type: "Identifier", name: v.name}), read = uses.get(v);
+      if (type === "num" && !/^[A-Z_]+$/.test(v.name)) numbers.push(v.name);
+      if (type === "bool") facts.push(v.name);
+      const known = Object.keys(OFFERS).filter(k => read.some(f => OFFERS[k].includes(f)) && read.every(f => OFFERS[k].includes(f) || FIELD[f]?.type !== "num" && FIELD[f]?.type !== "bool" || STATS.includes(f)));
+      if (known.length === 1) for (const f of OFFERS[known[0]]) fields[FIELD[f].type]?.push(`${v.name}.${f}`);
+    }
+    const inSight = type => pieces[type].filter(n => { let ok = true; each(n, (m, up, key) => { if (m.type === "Identifier" && !(up?.type === "MemberExpression" && key === "property" && !up.computed) && m.name !== "Math" && !seen.has(means.get(m.start))) ok = false; }); return ok; }).map(src);
+    const from = lists => { const some = lists.filter(l => l.length); return some.length ? pick(pick(some)) : null; };
+    const num = () => from([numbers, fields.num, inSight("num")]), bool = () => from([facts, fields.bool, inSight("bool")]);
+    const one = () => {
+      const a = num(), b = pick([0, 1]) ? num() : pick(["0", "0.25", "0.5", "0.75", "1"]), c = bool();
+      if (c && pick([0, 0, 1])) return pick([0, 1]) ? `(${c})` : `!(${c})`;
+      return a && b && a !== b ? `(${a}) ${pick(["<", ">="])} (${b})` : null;
+    };
+    const first = one(), second = pick([0, 1]) ? one() : "", when = second ? `${first} ${pick(["&&", "&&", "||"])} ${second}` : first;
+    if (!first) continue;
+    const size = pick(["0", "0.3", "0.5", "0.7", "1.5", "2"]), extra = num(), step = `${pick(["0.1", "0.3", "1"])} * (${extra})`;
+    if (fixed) {
+      const scale = `(${src(fixed)}) * (${when} ? ${pick([size, `(${extra})`])} : 1)`, add = `(${src(fixed)}) ${pick(["+", "-"])} (${when} ? ${step} : 0)`;
+      if (extra) return [[fixed.start, fixed.end, at.type === "ReturnStatement" ? add : pick([scale, add])]];
+      continue;
+    }
+    // Only a number that is still read further down can matter.
+    const open = sight.filter(v => v.scope.variableScope === own && v.defs[0].parent?.kind === "let" && kind({type: "Identifier", name: v.name}) === "num" && v.references.some(r => r.isRead() && r.identifier.start > at.end));
+    if (!open.length || !extra || at.type === "ReturnStatement") continue;
+    const target = pick(open).name;
+    return [[at.end, at.end, ` if (${when}) ${target} ${pick([`*= ${size}`, `*= ${size}`, `*= ${extra}`, `+= ${step}`, `-= ${step}`, `= ${extra}`])};`]];
+  }
+  return null;
+}
 function gifts(texts) {
   const out = {num: [], bool: [], rules: []};
   for (const text of texts) {
@@ -192,12 +259,23 @@ function edit(text, edits) {
   for (const [a, b, s] of [...edits].sort((x, y) => y[0] - x[0])) text = text.slice(0, a) + s + text.slice(b);
   return text;
 }
-function change({mother, father, seed, times = 1}) {
+// `invents` is the share of edits that write a new rule. It is 0 until a test shows that such edits help.
+function change({mother, father, seed, times = 1, invents = 0}) {
   const next = random(seed), pick = list => list[Math.floor(next() * list.length)], did = [];
   const gift = gifts(father && father !== mother ? [mother, father] : [mother]);
   let text = mother;
   for (let tries = 0; tries < 60 * times && did.length < times; tries++) {
-    const tree = parse(text), found = sites(text, tree, kinds(tree), gift, pick);
+    const tree = parse(text);
+    if (invents && next() < invents) {
+      each(tree, (n, up) => { Object.defineProperty(n, "up", {value: up}); });
+      const edits = invent(text, tree, kinds(tree), pick), child = edits && clean(edit(text, edits));
+      if (!child || child === text || broken(child)) continue;
+      const [a, b, s] = edits[0];
+      did.push({edit: "new rule", line: text.slice(0, a).split("\n").length, old: text.slice(a, b).slice(0, 160), new: s.slice(0, 240)});
+      text = child;
+      continue;
+    }
+    const found = sites(text, tree, kinds(tree), gift, pick);
     if (!Object.keys(found).length) break;
     // First the kind of edit, then the place, so that common places do not crowd out rare kinds.
     const name = pick(Object.keys(found)), edits = pick(found[name]), child = clean(edit(text, edits));
