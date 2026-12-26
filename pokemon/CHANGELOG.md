@@ -20,6 +20,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - What a conversation measured now counts in the bank. In made-up banks, 2.6 of 3 good model edits reach the program, and 1.1 did before.
 - An endless program stops in about a second, programs cannot change the language for each other, and a cycle that is cut short loses no edits.
 - Four game facts were wrong in some positions: sleep, toxic damage, Counter and Mirror Coat, and a player's own abilities.
+- The search now skips edits already judged on the same program. With an unchanged program, 39% to 61% of a second cycle's random tree edits were repeats.
+- Tree edits also reach sums and conditions beside brackets, which they used to pass over. The running check of the search started before these last two changes.
 - Earlier runs had these faults. Their results stand as measured, but the edits they chose were partly luck.
 
 ### More guesses make the look-ahead player stronger ([P120](../experiments/plans/P120.md))
