@@ -39,7 +39,7 @@ other edits in other battles, so take them as hints.
 ## What makes a good edit
 
 - It holds for any team. Never name a move, Pokémon, item or ability. A check rejects names.
-- It is new. Random edits already move every number, and drop, copy and reverse single conditions and terms. They cannot invent a quantity that is not
+- It mends a mistake, or it is new. Random edits already move every number, and drop, copy and reverse single conditions and terms. They cannot invent a quantity that is not
   computed yet, or make two changes that only work together. You can.
 - It works on the scale the program already uses. Earlier rules that were bolted on beside the scoring mostly failed.
 - It changes real decisions. An idea that never changes a choice gains nothing.
@@ -48,7 +48,9 @@ other edits in other battles, so take them as hints.
 
 ## How to answer
 
-Think first, briefly: which decisions does the program get wrong, and why would your change get them right? Then give up to {each} edits on clearly
+Think first, briefly. Read the program for mistakes: does each line do what its comment, its name and its use elsewhere say, with the right sign and
+the right side? A mistake that you mend is worth more than a new idea. Then: which decisions does the program get wrong, and why would your change get
+them right? Give up to {each} edits on clearly
 different ideas, each in exactly this form:
 
 ### Edit
