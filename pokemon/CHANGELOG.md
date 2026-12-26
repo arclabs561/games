@@ -47,7 +47,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - **Two trials of evolving whole programs** gave no real gain. Ratings had looked up to 7 points too high ([P127](../experiments/plans/P127.md)).
 - **Kakuna as a teacher:** copying its single choices did not help our programs ([P129](../experiments/plans/P129.md)).
-- **"Switch to the best teammate when…"** hurt as a general rule. Two other rules gained under a point and await a test on new players ([P131](../experiments/plans/P131.md)).
+- **"Switch to the best teammate when…"** hurt as a general rule. Of the 12 best rules, two passed a test on new players. Both say to finish a foe off, and they mend weak players without a clear gain for a good one ([P131](../experiments/plans/P131.md)).
 
 These tests had faults that we later found. [P132](../experiments/plans/P132.md) lists which results deserve another try.
 
