@@ -484,18 +484,33 @@ function look(side) {
   return {state, command, m};
 }
 // Turn a general player into one the battle worker can use. Its answer is a place in `actions`.
-function general(act) {
-  const notes = {};
-  return side => {
+function general(act, notes = {}) {
+  let last = [];
+  const choose = side => {
     const req = side.activeRequest;
     if (!req || req.wait) return null;
     if (req.teamPreview) return "team " + side.pokemon.map((_, i) => i + 1).join("");
     const {state, command, m} = look(side);
+    last = command;
     if (!command.length) return "move 1";
     const k = act(state, notes);
     if (!Number.isInteger(k) || !command[k]) throw Error("Answer is not one of the actions: " + String(k).slice(0, 40));
     m.mine = command[k][1];
     return command[k][0];
   };
+  // For looking ahead: the commands there were at the last choice, and the same player in a copy of the battle in which
+  // it gave the command `option`.
+  const move = option => last.find(x => x[0] === option)?.[1] || "";
+  return Object.assign(choose, {options: () => last.map(x => x[0]), took: (side, option) => { memory.get(side).mine = move(option); },
+    fork: (act, from, to, option) => { carry(from, to); memory.get(to).mine = move(option); return general(act, structuredClone(notes)); }});
 }
-module.exports = {general, look};
+// Give `to`, the same side in a copy of the battle, everything noted about `from`.
+function carry(from, to) {
+  const {team, met, ...rest} = memory.get(from), m = structuredClone(rest), here = [from.pokemon, from.foe.pokemon], there = [to.pokemon, to.foe.pokemon];
+  m.team = team.map(p => there[0][here[0].indexOf(p)]);
+  m.met = met.map(p => there[1][here[1].indexOf(p)]);
+  m.at = m.habits.at = to.battle.log.length;
+  memory.set(to, m);
+}
+const recall = side => memory.get(side);
+module.exports = {general, look, recall};

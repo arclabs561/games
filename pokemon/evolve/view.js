@@ -74,7 +74,7 @@ function load(path) {
     return m.exports;
   };
 }
-function player(fresh) {
+function player(fresh, make) {
   const mod = fresh(), views = new WeakMap(), logs = new WeakMap(), foul = [];
   const no = what => { foul.push(what); throw Error("Not visible: " + what); };
   function wrap(real, label, read) {
@@ -133,13 +133,15 @@ function player(fresh) {
     });
   }
   // A general player exports `act` and gets the rulebook's numbers in place of the battle.
-  const pick = mod.act ? require("./rulebook").general(mod.act) : mod.choose;
+  const rules = require("./rulebook"), pick = make ? make(mod.act, side) : mod.act ? rules.general(mod.act) : mod.choose;
   const choose = real => {
     const answer = pick(side(real, real));
     if (foul.length) throw Error("Not visible: " + foul[0]);
     if (answer !== null && typeof answer !== "string") throw Error("Command is not text");
     return answer;
   };
-  return choose;
+  // For looking ahead, a general player can say what it noted and go on in a copy of the battle.
+  return Object.assign(choose, {options: pick.options, memory: real => rules.recall(side(real, real)), took: (real, option) => pick.took(side(real, real), option),
+    fork: (from, to, option) => player(fresh, (act, view) => pick.fork(act, side(from, from), view(to, to), option))});
 }
 module.exports = {load, player};

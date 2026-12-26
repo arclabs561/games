@@ -4,6 +4,7 @@ const path = require("node:path"), code = process.argv[3];
 const {Battle, Dex, Teams} = require(process.argv[2]);
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
 const {load, player} = require("./view");
+const {ahead} = require("./ahead");
 const OLD = {plan: () => require(path.join(code, "plan_player")).choose, estimate: () => require(path.join(code, "generation_policy")).choose,
   gen3: () => require(path.join(code, "tactical_retaliation")).choose};
 const loaded = new Map();
@@ -18,6 +19,11 @@ function seat(name) {
   if (name.startsWith("raw:")) return require(name.slice(4)).choose;
   if (!loaded.has(name)) loaded.set(name, load(name));
   return player(loaded.get(name));
+}
+// The same program, looking ahead. `known` lets it use the opponent's real player in its trials, for comparison only.
+function looking(q, g) {
+  const {known, ...rest} = q.ahead, seed = g.seed.reduce((n, x) => (Math.imul(n, 31) + x) >>> 0, 7);
+  return ahead(Battle, compiled(q.player), {...rest, seed, ...known && {against: () => seat(q.against)}});
 }
 class Match extends Battle {
   start() {
@@ -43,7 +49,7 @@ function play(q, g, record) {
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
   // Whatever goes wrong inside a program, even while it loads, is that program's fault.
   const blame = (i, what) => { try { return what(); } catch (e) { e.fault = i; throw e; } };
-  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
+  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : q.ahead ? looking(q, g) : seat(q.player)), blame(1, () => seat(q.against))];
   const old = [q.player, q.against].map(name => Boolean(OLD[name]));
   let slips = 0;
   const ask = i => blame(i, () => who[i](b.sides[i]));
@@ -68,7 +74,7 @@ function play(q, g, record) {
     }
     // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
     const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
-    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1])];
+    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1]), ...who[0].tally ? [who[0].tally] : []];
   } finally { if (record) record.log = open(b.log); b.destroy(); }
 }
 function generated(q) {

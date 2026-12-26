@@ -47,6 +47,8 @@ function relabel(p, rng) {
   }
   if (p.volatiles.confusion?.time) p.volatiles.confusion.time = 1 + Math.floor(rng() * 4);
 }
+// A set names the type of its Hidden Power, which the battle never announces.
+const named = (x, k) => id(x) === k || k === "hiddenpower" && id(x).startsWith(k);
 function guessTeam(b, m, sets, rng, enemy) {
   const pick = list => list[Math.floor(rng() * list.length)];
   const foes = enemy.pokemon, seenNames = new Set();
@@ -60,11 +62,11 @@ function guessTeam(b, m, sets, rng, enemy) {
     if (seen) {
       const same = sets.filter(s => b.dex.species.get(s.species).baseSpecies === p.baseSpecies.baseSpecies);
       const known = [...uses.keys()].filter(k => k !== "struggle");
-      const moves = same.filter(s => known.every(k => s.moves.some(x => id(x) === k)));
+      const moves = same.filter(s => known.every(k => s.moves.some(x => named(x, k))));
       const exact = moves.filter(s => (!item || id(s.item) === item) && (!ability || id(s.ability) === ability));
       const fits = exact.length ? exact : moves;
       set = structuredClone(pick(fits.length ? fits : same.length ? same : [null]) || {...pick(sets), species: p.baseSpecies.name, moves: [], ability: Object.values(p.baseSpecies.abilities)[0]});
-      if (!fits.length) set.moves = [...known, ...set.moves.filter(x => !known.includes(id(x)))].slice(0, 4);
+      if (!fits.length) set.moves = [...known, ...set.moves.filter(x => !known.some(k => named(x, k)))].slice(0, 4);
       if (!set.moves.length) set.moves = ["return"];
       set.gender = p.gender;
     } else {
@@ -153,4 +155,4 @@ function player(Battle, {pool, seed, samples, depth = 40, judge, tough = 0.5, ma
     return best;
   };
 }
-module.exports = {player, commands, value};
+module.exports = {player, commands, value, guessTeam, relabel};
