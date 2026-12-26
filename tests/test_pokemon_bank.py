@@ -30,34 +30,54 @@ def test_edits_fit_together_in_any_order_and_still_fit_after_others_went_in():
     assert bank.clash(a, bank.spans(base, "one three four five"))
 
 
-def test_clashing_edits_are_never_drawn_together():
-    clashes = np.zeros((4, 4), bool)
-    clashes[0, 1] = clashes[1, 0] = True
-    x = bank.draw(np.random.default_rng(0), clashes, np.full(4, 0.9), 500)
-    assert not (x[:, 0] & x[:, 1]).any()
-    # Neither side of the clash is favoured, and the others are left alone.
-    assert abs(x[:, 0].mean() - x[:, 1].mean()) < 0.1 and x[:, 2].mean() > 0.8
+def judged(true, clashes=None, broken=(), meet=None):
+    """Judge made-up edits with known effects. A contest's gap has the spread seen in real ones, and most are zero."""
+    rng, n = np.random.default_rng(1), len(true)
+
+    def measure(live, contests, taken):
+        x = rng.normal(
+            [[meet(i, taken) if meet else true[i]] for i in live], 7, (len(live), contests)
+        )
+        return x, np.full(len(live), 0.25), np.isin(live, broken)
+
+    none = np.zeros((n, n), bool)
+    return bank.judge(
+        none if clashes is None else clashes, np.zeros(n), measure, lambda taken: True
+    )
 
 
 def test_a_good_edit_is_found_beside_harmful_ones():
-    rng = np.random.default_rng(1)
-    true = np.full(60, -4.0)
-    true[7] = 3
-    a, b = np.eye(60) / 9, np.full(60, -2 / 9)
-    x, group = rng.random((3000, 60)) < 0.05, np.repeat(np.arange(60), 50)
-    # Each group met other opponents, which matters far more than any edit.
-    y = x @ true + rng.normal(0, 30, 60)[group] + rng.normal(0, 7, 3000)
-    bank.update(a, b, x, y, group)
-    m, s = bank.solve(a, b)
-    assert np.flatnonzero(m > s).tolist() == [7]
-    assert abs(m - true).max() < 5 * s.max() and s.max() < 1
-    p = bank.shares(m, s, 3)
-    assert p.argmax() == 7 and p.max() <= 0.5
+    true = np.full(200, -2.0)
+    true[7], true[70] = 3, 2
+    taken, live, m, s = judged(true)
+    assert sorted(taken) == [7, 70] and not set(live) & set(taken)
+    assert abs(m[taken] - true[taken]).max() < 1 and s[taken].max() < 1
+
+
+def test_no_edit_goes_in_when_none_helps():
+    assert judged(np.full(200, -2.0))[0] == []
+
+
+def test_edits_that_clash_or_crash_do_not_go_in():
+    true = np.full(40, -2.0)
+    true[[3, 4, 5]] = 5, 4, 6
+    clashes = np.zeros((40, 40), bool)
+    clashes[3, 4] = clashes[4, 3] = True
+    assert judged(true, clashes, broken=[5])[0] == [3]
+
+
+def test_an_edit_that_only_repeats_another_stays_out():
+    # Two cures for the same fault help when alone, and the second adds nothing to the first.
+    # The first must go in a round earlier. Two that become clear in the same round both go in, a known limit.
+    true = np.full(40, -2.0)
+    true[[3, 4]] = 5, 0.6
+    taken, *_ = judged(true, meet=lambda i, taken: -0.5 if i == 4 and 3 in taken else true[i])
+    assert taken == [3]
 
 
 @needs
 def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
-    for name, value in dict(BANK=12, ROUNDS=2, GROUPS=2, GROUP=6, SLOTS=4, CHECK=8, WATCH=9, BREEDS=2).items():
+    for name, value in dict(BANK=12, ROUNDS=2, BATTLES=200, CHECK=8, WATCH=9, BREEDS=2).items():
         monkeypatch.setattr(bank, name, value)
     source = tmp_path / "race.js"
     source.write_text(RACE)
