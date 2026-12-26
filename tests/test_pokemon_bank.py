@@ -221,6 +221,38 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     assert [json.loads(x)["cycle"] for x in (tmp_path / "log.jsonl").open()] == [0, 1]
 
 
+def test_half_the_contests_are_against_the_starting_players():
+    players = [dict(how=h) for h in ("anchor", "start", "tree", "tree", "tree")]
+    p = bank.rivals(SimpleNamespace(players=players), dict(a=3, b=4))
+    assert p.tolist() == [0.25, 0.25, 0.25, 0.125, 0.125]
+    # Before any program has led and lost, today's leaders stand in for past ones.
+    p = bank.rivals(SimpleNamespace(players=players[:2]), dict(a=1))
+    assert p.tolist() == [0.25, 0.75]
+
+
+def test_wins_are_counted_over_both_sides_and_a_broken_program_gets_none():
+    asked = []
+
+    class Workers:
+        def ask(self, jobs, limit):
+            asked.extend(jobs)
+            won = [[1, 1, 0.5, 0], None, None]
+            return [dict(ok=[(w, 0) for w in x]) if x else dict(error="broke a rule") for x in won[: len(jobs)]]  # fmt: skip
+
+    slots = [dict(rules="r", x="X", y="Y", seed=k) for k in (1, 2)]
+    good, bad = bank.fight(Workers(), [("a", "z", slots), ("b", "z", slots)])
+    assert good == [100, 25] and np.isnan(bad).all() and len(bad) == 2
+    assert [(g["team"], g["rival"], g["seed"]) for g in asked[0]["games"]] == [("X", "Y", 1), ("Y", "X", 1), ("X", "Y", 2), ("Y", "X", 2)]  # fmt: skip
+
+    class Broken:
+        def ask(self, jobs, limit):
+            return [dict(error="crash", fault=1)]
+
+    # A fault of the opponent must not count against the program.
+    with pytest.raises(RuntimeError, match="Opponent z"):
+        bank.fight(Broken(), [("a", "z", slots)])
+
+
 @needs
 def test_copies_that_act_alike_share_a_battle_and_get_the_result_of_their_own(tmp_path):
     """Replays shared between copies give what each copy gets in a battle of its own, and one bad copy harms no other."""
