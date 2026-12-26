@@ -24,7 +24,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - A cost for switching gained 1.6 ± 0.7 points in 1,200 contests and lost 0.8 ± 0.4 in 4,000 new ones.
 - All eight conversations with Sonnet opened with the real turn order, which lost 1.2 ± 0.1 points each time on average.
-- The next test asks whether ideas that several conversations repeated hold on new contests.
+- Two small ideas that several conversations repeated also failed on 10,000 new contests. They gained 0.04 ± 0.05 and 0.21 ± 0.11 points.
+- Next, the edit search runs for several cycles with two programs and evolving teams ([P136](../experiments/plans/P136.md)).
 
 ### Looking ahead did not help while the opponent is unknown ([P133](../experiments/plans/P133.md))
 
