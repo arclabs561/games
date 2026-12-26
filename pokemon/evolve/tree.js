@@ -356,6 +356,6 @@ module.exports = {broken, clean, change, mix, GROUPS};
 if (require.main === module) require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;
-  try { out = {change, mix, clean: q => ({child: clean(q.mother)})}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
+  try { out = {change, mix, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
   process.stdout.write(JSON.stringify(out) + "\n");
 });

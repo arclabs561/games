@@ -35,3 +35,10 @@ def test_general_properties_types_and_comments_are_allowed(tmp_path):
     if (move.boosts && move.priority > 0 && foe.types.includes("Ghost")) b();
     """
     assert found(tmp_path, code) == {}
+
+
+def test_names_of_the_fourth_generation_are_found_too(tmp_path):
+    code = 'if (m.id === "stealthrock" || me.item === "Life Orb" || foe.name === "Garchomp") a();'
+    assert found(tmp_path, code) == dict(
+        moves=["stealthrock"], items=["Life Orb"], species=["Garchomp"]
+    )

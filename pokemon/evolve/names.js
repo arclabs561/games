@@ -5,8 +5,8 @@ const fs = require("node:fs");
 // Types and weather are properties of the game, though some share a name with a move.
 const GENERAL = new Set("psychic raindance sunnyday sandstorm hail".split(" "));
 function lists(Dex) {
-  const out = new Map(), dex = Dex.mod("gen3");
-  for (const kind of ["moves", "species", "items", "abilities"]) for (const x of dex[kind].all()) if (x.id && x.gen <= 3 && !GENERAL.has(x.id) && !out.has(x.id)) out.set(x.id, kind);
+  const out = new Map(), dex = Dex.mod("gen4");
+  for (const kind of ["moves", "species", "items", "abilities"]) for (const x of dex[kind].all()) if (x.id && x.gen <= 4 && !GENERAL.has(x.id) && !out.has(x.id)) out.set(x.id, kind);
   return out;
 }
 function named(text, known) {

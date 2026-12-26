@@ -172,6 +172,20 @@ def test_a_clear_gain_joins_the_program_and_the_next_edit_builds_on_it(tmp_path)
 
 
 @needs
+def test_removing_code_without_effect_is_a_result_and_not_an_error(tmp_path):
+    (tmp_path / "players").mkdir()
+    rng, world = np.random.default_rng(3), bank.Arena(tmp_path)
+    world.workers = battles.Workers(tmp_path, 3)
+    leader = world.add("const HEALT = 1;\n" + RACE.read_text(), how="start", parents=[], line="race")  # fmt: skip
+    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    replies, asked = iter([edit("const HEALT = 1;\n", "", "It does nothing"), "", "", ""]), []
+    (x,) = talk.talk(world, "race", leader, world.slots(rng, teams, np.ones(1), 6), lambda t: asked.append(t) or next(replies), 0)  # fmt: skip
+    assert not x.get("error") and x["share"] == 0 and x["cost"] < 0 and x["joined"]
+    assert "changed no choice" in asked[1] and "is now in the program" in asked[1]
+    assert [e["did"][0]["idea"] for e in bank.ideas(world, "race", leader)] == ["It does nothing"]
+
+
+@needs
 def test_a_leader_with_a_fault_of_its_own_is_not_put_to_the_model(tmp_path):
     (tmp_path / "players").mkdir()
     world = bank.Arena(tmp_path)
@@ -205,6 +219,7 @@ def test_an_edit_that_needs_an_earlier_one_is_only_sent_with_it(tmp_path, monkey
     notes = [json.loads(f.read_text()) for f in sorted((tmp_path / "inbox").glob("*.json"))]
     assert [x["idea"] for x in notes] == ["Define it", "Define it Then: Use it"]
     assert [x["known"] for x in notes] == [[300, 600.0, 1200.0], [300, 1200.0, 4800.0]]
+    assert [x["moved"] for x in notes] == [0.5, 0.5]
 
 
 def test_an_edit_plays_until_its_error_is_small_and_a_clear_loser_stops_early():

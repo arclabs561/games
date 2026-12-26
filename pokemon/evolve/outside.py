@@ -7,6 +7,7 @@ can be compared battle by battle. It needs KAKUNA_HOME, see `outside_player.js`.
 
 import json
 import os
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +27,8 @@ def jobs(
             seed = rng.integers(2**16, size=4).tolist()
             luck, other = rng.integers(2**32, size=2).tolist()
             for i, file in players.items():
-                name = f"{i}{'' if think is None else '-ahead'}"
+                # Battles are kept by name, so other settings need another name.
+                name = str(i) if think is None else f"{i}-ahead-{sha256(json.dumps(think, sort_keys=True).encode()).hexdigest()[:8]}"  # fmt: skip
                 local = out / f"{name}-{g}.js"
                 more = None if think is None else think | dict(sets=t.pool.sets)
                 local.write_text(f"module.exports = require({json.dumps(str(battles.HERE / 'local'))})({json.dumps(str(file))}, {json.dumps(more)});\n")  # fmt: skip

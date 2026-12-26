@@ -175,7 +175,7 @@ def swaps(facts: list[dict], most: int = 8) -> str:
     return "\n".join(out) + "\n"
 
 
-def sources(run: Path) -> str:
+def totals(run: Path) -> list[dict]:
     """What each source of edits gave to the leaders, and what it cost.
 
     The gain is what the edits added in their retest, so only edits that passed count and it is a little too high.
@@ -184,21 +184,34 @@ def sources(run: Path) -> str:
     log = {(x["cycle"], x["line"]): x for x in rows(run / "log.jsonl")}
     spent = [x for x in rows(run / "costs.jsonl") if (x["cycle"], x["line"]) in log]
     past = [x for x in rows(run / "edits.jsonl") if (x["cycle"], x["line"]) in log]
-    kinds = {"model": "talk", "tuned": "tune"}
+    kinds = {"model": "talk", "tuned": "tune", "part": "part"}
     banks: dict = defaultdict(list)
     for x in past:
         x["part"] = kinds.get(x["did"][0]["edit"], "random")
         banks[x["cycle"], x["line"]].append(x)
     judged = {(x["cycle"], x["line"]): x["cpu"] for x in spent if x["part"] == "bank"}
-    out = ["source | edits judged | joined a leader | points gained | processor hours | tokens written", "---|---|---|---|---|---"]  # fmt: skip
-    for part, name in (("talk", "language model"), ("tune", "tuning"), ("random", "random edits")):
+    out = []
+    for part, name in (
+        ("talk", "language model"),
+        ("tune", "tuning"),
+        ("part", "parts of edits"),
+        ("random", "random edits"),
+    ):
         mine = [x for x in past if x["part"] == part]
         good = [x for x in mine if x["taken"] and log[x["cycle"], x["line"]]["won"]]
         cpu = sum(x["cpu"] for x in spent if x["part"] == part)
         cpu += sum(c * np.mean([x["part"] == part for x in banks[k]]) for k, c in judged.items() if banks[k])  # fmt: skip
         gain, error = sum(x["m"] for x in good), sum(x["s"] ** 2 for x in good) ** 0.5
         tokens = sum(x.get("output_tokens", 0) for x in spent if x["part"] == part)
-        out.append(f"{name} | {len(mine)} | {len(good)} | {gain:+.2f} ± {error:.2f} | {cpu / 3600:.1f} | {tokens}")  # fmt: skip
+        out.append(dict(name=name, judged=len(mine), joined=len(good), gain=gain, error=error, hours=cpu / 3600, tokens=tokens))  # fmt: skip
+    return out
+
+
+def sources(run: Path) -> str:
+    """The totals as a table."""
+    out = ["source | edits judged | joined a leader | points gained | processor hours | tokens written", "---|---|---|---|---|---"]  # fmt: skip
+    for x in totals(run):
+        out.append(f"{x['name']} | {x['judged']} | {x['joined']} | {x['gain']:+.2f} ± {x['error']:.2f} | {x['hours']:.1f} | {x['tokens']}")  # fmt: skip
     return "\n".join(out)
 
 

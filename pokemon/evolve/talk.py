@@ -166,6 +166,9 @@ def answer(tried: list[dict], joined: dict | None, last: bool) -> str:
         if x.get("error"):
             out += [f"It could not be tried. {x['error']}", ""]
             continue
+        if not x["share"]:
+            out += [f"It changed no choice in {x['n']} contests, and saves {-x['cost']:.2f} points of length.", ""]  # fmt: skip
+            continue
         out.append(f"{x['m']:+.2f} ± {x['s']:.2f} points over {x['n']} contests. It changed {100 * x['share']:.0f}% of the battles, and costs {x['cost']:+.2f} points for its length.")  # fmt: skip
         out += ["", f"You expected: {x['expect'] or 'nothing in particular'}", "What it changed first in each battle:", ""]  # fmt: skip
         table = ledger.choices(x["facts"], 2 * x["n"], "the edit", "the program")
@@ -240,7 +243,7 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
         x["cost"] = 100 * PRICE * (size(x["program"]) - size(source)) / 1000
         if found["error"]:
             x["error"] = f"It failed in a battle: {found['error']}"
-        elif not x["share"]:
+        elif not x["share"] and x["cost"] >= 0:
             x["error"] = "It never chose anything else than the program does."
         before[x["program"]] = (
             x.get("error")
@@ -306,7 +309,7 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     sent = {}
     for x in tried:
         if not x.get("error") and x["m"] - x["cost"] > -x["s"]:
-            sent[x["program"]] = dict(idea=x["idea_all"], known=x["known"])
+            sent[x["program"]] = dict(idea=x["idea_all"], known=x["known"], moved=x["share"])
             try:
                 alone = fit(base, x)
             except ValueError:

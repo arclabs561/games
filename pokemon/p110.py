@@ -22,13 +22,21 @@ from pokemon.tournament_teams import candidates
 
 HERE = Path(__file__).parent
 SWIFT = HERE / "evolve/programs/final.js"
-HAND = dict(emerald=("core", "iridescence"), gold=("setup", "attack"))
+HAND = dict(
+    blue=("attack", "setup"),
+    gold=("setup", "attack"),
+    sapphire=("core", "iridescence"),
+    emerald=("core", "iridescence"),
+    platinum=("core", "iridescence"),
+)
 PLAYERS = {"swift": str(SWIFT), "plan": "plan", "estimate": "estimate", "gen3": "gen3"}
 # What a member holds when a teammate already has its item, best first.
 SPARE = dict(
     emerald=("Leftovers", "Lum Berry", "Quick Claw", "Bright Powder"),
     gold=("Leftovers", "Miracle Berry", "Quick Claw", "Bright Powder"),
+    blue=(),
 )
+SPARE |= dict.fromkeys(("sapphire", "platinum"), SPARE["emerald"])
 # The natures that change a stat. The rest do nothing.
 NATURES = (
     "Lonely Brave Adamant Naughty Bold Relaxed Impish Lax Timid Hasty Jolly Naive Modest Mild "
@@ -93,7 +101,7 @@ class Pool:
         old, rules = self.sets[i], self.spec["rules"]["simulator"]
         for _ in range(tries):
             donor = self.sets[rng.integers(len(self.sets))]
-            new, how = old | {}, rng.integers(3 if self.game == "emerald" else 2)
+            new, how = old | {}, rng.integers(2 + (tournament.GAMES[self.game]["generation"] > 2))
             if how == 0:
                 move, moves = donor["moves"][rng.integers(len(donor["moves"]))], [*old["moves"]]
                 moves[rng.integers(len(moves))] = move

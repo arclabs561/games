@@ -14,10 +14,10 @@ const id = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
 // `sets` are the sets the opponent may have, `guesses` the copies per option, `turns` the most a copy plays, and
-// `margin` the gain in health left, in full teams, that a change of mind needs. `library` makes the players the opponent
+// `margin` the gain in health left, in full teams, that a change of mind needs, and `sure` how many errors above zero. `library` makes the players the opponent
 // may be, at first the program itself. Each counts by how often it would have done what the opponent did, and `slip` is
 // the chance that the opponent acts unlike any of them.
-function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, library = [() => player(fresh)]}) {
+function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, sure = 1, library = [() => player(fresh)]}) {
   const own = player(fresh), tally = {choices: 0, tried: 0, changed: 0, turns: 0};
   let s = seed >>> 0;
   const next = x => (Math.imul(1664525, x) + 1013904223) >>> 0;
@@ -135,7 +135,7 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     let best = usual, top = margin;
     for (const [x, d] of gain) {
       const m = mean(d), error = Math.sqrt(d.reduce((sum, y) => sum + (y - m) ** 2, 0) / (d.length - 1) / d.length);
-      if (m > top && m > error) { best = x; top = m; }
+      if (m > top && m > sure * error) { best = x; top = m; }
     }
     if (best !== usual) { tally.changed++; own.took(side, best); }
     choose.last = {usual, best, gain, weight: weight.slice()};
