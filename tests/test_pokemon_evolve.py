@@ -139,7 +139,10 @@ def test_only_seen_opponents_are_listed(tmp_path):
 
 
 def test_a_player_that_never_answers_is_stopped(tmp_path):
-    assert "ran out of time" in run(tmp_path, "while (true) {}", 5)["error"]
+    assert "Too much work" in run(tmp_path, "while (true) {}")["error"]
+    # One slow call inside JavaScript itself escapes the count, so the clock ends it.
+    slow = "/^(a+)+$/.test('a'.repeat(60) + 'b');"
+    assert "ran out of time" in run(tmp_path, slow, 5)["error"]
 
 
 def test_the_sandbox_blocks_files_and_network():
@@ -155,3 +158,46 @@ def test_the_sandbox_blocks_files_and_network():
     )
     out = subprocess.run([*node, "-e", probe], capture_output=True, text=True, timeout=30)
     assert out.stdout.strip() == "[0,0,0,0]", out
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "Object.getPrototypeOf([]).push = () => {}; module.exports = {act: () => 0};",
+        "Object.getPrototypeOf([][Symbol.iterator]()).next = () => 0; module.exports = {act: () => 0};",
+        "JSON = {}; module.exports = {act: () => 0};",
+        "const g = (function () { return this; })(); g['pro' + 'cess'].pid; module.exports = {act: () => 0};",
+        "module.exports = {act: () => { for (;;); }};",
+        "module.exports = {act: () => { for (;;) try { for (;;); } catch (e) {} }};",
+        "const f = n => n ? f(n - 1) + f(n - 1) : 0; module.exports = {act: () => f(60)};",
+        "module.exports = {act: () => { const $step = () => {}; for (;;); }};",
+    ],
+)
+def test_a_program_can_neither_change_the_language_nor_run_for_ever(tmp_path, code):
+    program = tmp_path / "player.js"
+    program.write_text(code)
+    games = [dict(team=TEAM, rival=TEAM, seed=[1, 2, 3, 4])]
+    ask = dict(job="match", rules="gen3", turns=300, player=str(program), against="plan", games=games)  # fmt: skip
+    (r,) = battles.Workers(tmp_path, 1).ask([ask], 60)
+    # Stopped by a rule, not by the clock.
+    assert "error" in r and r["error"] != "Worker stopped or ran out of time", r
+
+
+def test_the_count_changes_nothing_a_program_does(tmp_path):
+    program = tmp_path / "player.js"
+    program.write_text("""
+const twice = x => ({y: 2 * x}), sum = (...a) => { let t = 0; for (const x of a) t += x; return t; };
+class A { get v() { return 5; } add(x) { return this.v + x; } }
+function act() {
+  let k = 0; do k++; while (k < 3); while (k < 6) k++;
+  for (const x in {a: 1, b: 2}) if (x) k += 1; else k -= 1;
+  outer: for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { if (j === 1) continue outer; k += [1, 2].map(x => x * 2).reduce((a, b) => a + b); }
+  return k + twice(3).y + sum(1, 2, 3) + new A().add(1);
+}
+module.exports = {act};
+""")
+    code = f"const a = require({json.dumps(str(battles.HERE / 'view.js'))}).load({json.dumps(str(program))})().act; console.log(a())"
+    sim = str(DEPS / "showdown/dist/sim")
+    done = subprocess.run(["node", "-e", code, "x", sim], capture_output=True, text=True, check=True)  # fmt: skip
+    # 6 + 2 + 3 * 6, then 6, 6 and 6.
+    assert int(done.stdout) == 44

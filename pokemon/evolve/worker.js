@@ -7,6 +7,11 @@ const {load, player} = require("./view");
 const OLD = {plan: () => require(path.join(code, "plan_player")).choose, estimate: () => require(path.join(code, "generation_policy")).choose,
   gen3: () => require(path.join(code, "tactical_retaliation")).choose};
 const loaded = new Map();
+// One compile per file and process. A process serves one batch of requests, within which no file changes.
+function compiled(file) {
+  if (!loaded.has(file)) loaded.set(file, load(file));
+  return loaded.get(file);
+}
 function seat(name) {
   if (OLD[name]) return OLD[name]();
   // Tests compare a guarded program with the same file run without the guard.
@@ -169,7 +174,7 @@ function forks(q) {
     return {forced: s.forced, kill: !s.forced && lethal(s.actions), danger: !s.forced && lethal(s.foeMoves), first: !s.forced && s.faster[s.active][s.foeActive] === 1, ahead: lead > 0.25, behind: lead < -0.25,
       weak: !s.forced && me.hp < 1 / 3, boosted: Boolean(foe) && !foe.fainted && Object.values(foe.stats).some(x => x > 0), late: s.mine.filter(p => !p.fainted).length < 3};
   };
-  const parent = load(q.player), late = q.children.map(file => { try { return load(file); } catch (e) { return e; } });
+  const parent = load(q.player), late = q.children.map(file => { try { return compiled(file); } catch (e) { return e; } });
   const errors = late.map(x => x instanceof Error ? x.message : null);
   const run = (g, fresh, at, seed) => {
     const act = fresh().act, notes = {}; let n = 0;
@@ -181,7 +186,7 @@ function forks(q) {
     const shadows = late.map((fresh, i) => errors[i] ? null : {act: fresh().act, notes: {}});
     const fail = (i, e) => { errors[i] ||= String(e.message).split("\n")[0]; shadows[i] = null; };
     const won = play({...q, player: "general", spy: s => {
-      const seen = shadows.map(c => c && structuredClone(s)), k = act(s, notes);
+      const seen = shadows.map(c => c && copy(s)), k = act(s, notes);
       shadows.forEach((c, i) => {
         if (!c) return;
         try { const own = c.act(seen[i], c.notes); if (own !== k) { out[i] = {at: n, did: [own, k].map(x => s.actions[x] ? kind(s.actions[x]) : "nothing"), state: facts(s), ...q.keep && {seen: seen[i], picks: [own, k]}}; shadows[i] = null; } } catch (e) { fail(i, e); }
@@ -199,10 +204,54 @@ function forks(q) {
   });
   return {games, errors};
 }
-const jobs = {forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
+// The state holds plain data only, each object in one place, so this gives what structuredClone gives, sooner.
+function copy(x) {
+  if (x === null || typeof x !== "object") return x;
+  if (Array.isArray(x)) return x.map(copy);
+  const out = {};
+  for (const k in x) out[k] = copy(x[k]);
+  return out;
+}
+// Copies of one player in one battle. The first one not yet settled plays, and the others are asked along.
+// A copy that agrees all the way through would have played the same battle, so it takes that result.
+function family(q) {
+  const line = e => String(e.message).split("\n")[0];
+  const late = q.children.map(file => { try { return compiled(file); } catch (e) { return e; } });
+  return {games: q.games.map(g => {
+    const out = q.children.map((_, i) => late[i] instanceof Error ? {error: late[i].message} : null);
+    let left = q.children.map((_, i) => i).filter(i => !out[i]);
+    while (left.length) {
+      const [lead, ...rest] = left, act = late[lead]().act, notes = {};
+      let shadows = rest.map(i => ({i})), own;
+      try {
+        // The lead is loaded as a player of its own, so that it can lead a battle.
+        own = play({...q, player: "general", spy: s => {
+          const seen = shadows.map(() => copy(s)), k = act(s, notes);
+          shadows = shadows.filter((c, n) => {
+            try {
+              if (!c.act) { c.act = late[c.i]().act; c.notes = {}; }
+              return c.act(seen[n], c.notes) === k;
+            } catch (e) { out[c.i] = {error: line(e)}; return false; }
+          });
+          return k;
+        }}, g);
+        out[lead] = {ok: own};
+        for (const c of shadows) out[c.i] = {ok: own};
+      } catch (e) {
+        if (e.fault === 1) throw e;
+        out[lead] = {error: line(e)};
+      }
+      left = left.filter(i => !out[i]);
+    }
+    return out;
+  })};
+}
+const jobs = {family, forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();
+  // A process now serves many batches, and a file may have been rewritten since the last one.
+  loaded.clear();
   try { out = {ok: jobs[q.job](q)}; } catch (e) { out = {error: String(e.message).split("\n")[0], fault: e.fault}; }
   const c = process.cpuUsage(start);
   process.stdout.write(JSON.stringify({...out, cpu: (c.user + c.system) / 1e6}) + "\n");

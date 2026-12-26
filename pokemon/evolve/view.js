@@ -9,17 +9,70 @@ const SHOWN = new Set(("substitute confusion leechseed torment taunt encore disa
   "ingrain mustrecharge reflect lightscreen foresight protect detect endure charge destinybond twoturnmove uproar bide rage minimize defensecurl mist imprison").split(" "));
 const flat = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v === null || typeof v !== "object" && typeof v !== "function"));
 
+// Programs share JavaScript's own objects with the battle. A program that could replace Array's `push` could catch the
+// battle and read the hidden team, so everything reachable from these names is frozen. Errors keep their names writable,
+// as Node and Showdown set them.
+let hard = false;
+function harden() {
+  if (hard) return;
+  hard = true;
+  const seen = new Set([Error.prototype]), names = ("Object Function Array Boolean String Symbol Number BigInt Math JSON Date Promise RegExp Error AggregateError EvalError RangeError " +
+    "ReferenceError SyntaxError TypeError URIError ArrayBuffer SharedArrayBuffer Atomics DataView Uint8Array Uint8ClampedArray Uint16Array Uint32Array BigUint64Array Int8Array Int16Array " +
+    "Int32Array BigInt64Array Float32Array Float64Array Map Set WeakMap WeakSet WeakRef FinalizationRegistry Intl Iterator Proxy Reflect").split(" ");
+  const todo = names.map(k => globalThis[k]);
+  todo.push(...[[][Symbol.iterator](), new Map().entries(), new Set().values(), ""[Symbol.iterator](), "".matchAll(/x/g), function* () {}, async function* () {}, async () => {}].map(Object.getPrototypeOf));
+  while (todo.length) {
+    const o = todo.pop();
+    if (o === null || (typeof o !== "object" && typeof o !== "function") || seen.has(o)) continue;
+    seen.add(o);
+    todo.push(Object.getPrototypeOf(o));
+    for (const d of Object.values(Object.getOwnPropertyDescriptors(o))) todo.push(d.value, d.get, d.set);
+    Object.freeze(o);
+  }
+  for (const k of [...names, ..."parseInt parseFloat isNaN isFinite structuredClone".split(" ")]) Object.defineProperty(globalThis, k, {value: globalThis[k], writable: false, configurable: false});
+}
+// The most loop rounds and function calls one choice may take. A count, unlike a clock, stops a runaway program at the
+// same place on a busy machine and on an idle one.
+const LIMIT = 1e7;
+// The same program with a count at the start of every loop round and every function.
+function counted(code) {
+  const acorn = require("node:module").createRequire(process.argv[2] + "/")("acorn"), marks = [];
+  const mark = (n, open, close) => { marks.push([n.start, 1, marks.length, open], [n.end, 0, -marks.length, close]); };
+  const visit = n => {
+    if (Array.isArray(n)) return n.forEach(visit);
+    if (typeof n?.type !== "string") return;
+    if (/Function/.test(n.type) && n.body.type !== "BlockStatement") mark(n.body, "($step(),(", "))");
+    else if (/Function|^(For|While|DoWhile)/.test(n.type)) mark(n.body, "{$step();", "}");
+    Object.values(n).forEach(visit);
+  };
+  visit(acorn.parse(code, {ecmaVersion: "latest", sourceType: "script", allowReturnOutsideFunction: true}));
+  // Where marks meet, inner ones close first and outer ones open first.
+  let out = "", at = 0;
+  for (const [place, , , text] of marks.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])) { out += code.slice(at, place) + text; at = place; }
+  return out + code.slice(at);
+}
+
 function load(path) {
-  // Text in quotes stays whole, so "//" inside it hides nothing. What runs is exactly what was checked.
+  // Text in quotes stays whole, so "//" inside it hides nothing. What runs is what was checked, plus the counts.
   const TEXT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`)|\/\/.*|\/\*[\s\S]*?\*\//g;
   const code = fs.readFileSync(path, "utf8").replace(TEXT, (all, quoted) => quoted ?? " " + all.replace(/[^\n]/g, ""));
-  const bad = BANNED.exec(code);
+  const bad = BANNED.exec(code) || /\$step\b/.exec(code);
   if (bad) throw Error("Banned word: " + bad[0]);
-  // Every program in a battle shares this object, so none may change it.
-  Object.freeze(Math);
+  harden();
   const vm = require("node:vm");
-  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch){" + code + "\n})", {filename: path});
-  return () => { const m = {exports: {}}; make(m, m.exports); return m.exports; };
+  // In strict code `this` never means the global object, which holds everything the ban keeps out.
+  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch, $step){\"use strict\";" + counted(code) + "\n})", {filename: path});
+  return () => {
+    const m = {exports: {}}; let steps = 0;
+    const step = () => { if (++steps > LIMIT) throw Error("Too much work for one choice"); };
+    make(m, m.exports, ...Array(6), step);
+    for (const k of ["act", "choose"]) {
+      const f = m.exports[k];
+      // Checked once more at the end, in case the program caught the error.
+      if (typeof f === "function") m.exports[k] = (...a) => { steps = 0; const answer = f(...a); step(); m.exports[k].steps = steps; return answer; };
+    }
+    return m.exports;
+  };
 }
 function player(fresh) {
   const mod = fresh(), views = new WeakMap(), logs = new WeakMap(), foul = [];

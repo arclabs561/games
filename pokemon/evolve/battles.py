@@ -5,6 +5,7 @@ import json
 import random
 import subprocess
 import threading
+import weakref
 from pathlib import Path
 
 from pokemon import p97, tournament
@@ -21,6 +22,15 @@ PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (deny file-read* (subpath "{home}"))
 (allow file-read-metadata)
 {allow}"""
+
+
+def stop(live: list) -> None:
+    """Stop the processes still running."""
+    for k, process in enumerate(live):
+        if process:
+            process.kill()
+            process.wait()
+            live[k] = None
 
 
 class Workers:
@@ -48,6 +58,9 @@ class Workers:
             str(code),
         ]
         self.count = count
+        # Processes stay up between asks, so the simulator is loaded and compiled once.
+        self.live: list = [None] * count
+        weakref.finalize(self, stop, self.live)
 
     def ask(self, requests: list, limit: float = 600) -> list:
         """Reply to every request. A worker that hangs is stopped and its request fails."""
@@ -55,8 +68,8 @@ class Workers:
         todo = list(range(len(requests)))[::-1]
         lock = threading.Lock()
 
-        def drive():
-            process = None
+        def drive(slot):
+            process = self.live[slot]
             while True:
                 with lock:
                     if not todo:
@@ -82,10 +95,9 @@ class Workers:
                 if not line:
                     process.kill()
                     process = None
-            if process:
-                process.kill()
+            self.live[slot] = process
 
-        threads = [threading.Thread(target=drive) for _ in range(self.count)]
+        threads = [threading.Thread(target=drive, args=(n,)) for n in range(self.count)]
         for t in threads:
             t.start()
         for t in threads:
