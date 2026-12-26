@@ -6,12 +6,20 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ## Where things stand
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
-- **Now:** the player search repairs most of the damage in a program we broke on purpose. It has not yet improved a good one.
-- **On hold:** the full co-evolution trial, until the corrected loop passes a new check.
+- **Now:** the player search repairs most of the damage in a program we broke on purpose. It now also improves a good one a little: 1.8 ± 0.3 points more battles won.
+- **On hold:** the full co-evolution trial, until we know whether conversations with a model beat random edits at the same cost.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 - **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
 
 ## 26 December 2026
+
+### The search improves a good planner for the first time ([P132](../experiments/plans/P132.md))
+
+- One cycle of random code edits, without a language model, won 1.2 ± 0.3 points more battles. The best conversation with Sonnet added 0.6 ± 0.2.
+- Sonnet passed the retest and Haiku did not. One of Sonnet's three conversations made most of the gain, so the next one may add nothing.
+- The random edits help in an odd way. They make the planner assume that it moves first, so it attacks more and heals less when slower. A direct repair is still to be tested.
+- Valuing repeated boosts less helped twice: once in Sonnet's edit and once in one written by hand.
+- Kakuna has not played these programs yet.
 
 ### The edit search takes fewer lucky edits and loses fewer good ones ([P132](../experiments/plans/P132.md))
 
