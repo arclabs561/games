@@ -58,6 +58,8 @@ class Workers:
             str(code),
         ]
         self.count = count
+        # Processor seconds of all replies so far.
+        self.cpu = 0.0
         # Processes stay up between asks, so the simulator is loaded and compiled once.
         self.live: list = [None] * count
         weakref.finalize(self, stop, self.live)
@@ -102,6 +104,7 @@ class Workers:
             t.start()
         for t in threads:
             t.join()
+        self.cpu += sum(x.get("cpu", 0) for x in out)
         return out
 
 

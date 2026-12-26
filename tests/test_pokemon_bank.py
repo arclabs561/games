@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import bank, battles, tune
+from pokemon.evolve import bank, battles, outside, talk, tune
 
 RACE = (battles.HERE / "general/race.js").read_text()
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -87,8 +87,29 @@ def test_an_edit_that_only_repeats_another_stays_out():
 
 @needs
 def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
-    for name, value in dict(BANK=12, ROUNDS=2, BATTLES=200, CHECK=8, WATCH=9, BREEDS=2).items():
+    for name, value in dict(
+        BANK=12,
+        ROUNDS=2,
+        BATTLES=200,
+        CHECK=8,
+        WATCH=9,
+        BREEDS=2,
+        TALK=20,
+        PAIRS=4,
+        TUNING=4,
+        OUTSIDE=2,
+        MEET=1,
+        MEET_AHEAD=0,
+    ).items():
         monkeypatch.setattr(bank, name, value)
+    asked = []
+
+    def say(text):
+        asked.append(text)
+        return "### Edit 1\nIDEA: value sleep less\nEXPECT: more attacks\n<<<<<<< SEARCH\nsleep: 0.8\n=======\nsleep: 0.4\n>>>>>>> REPLACE\n"  # fmt: skip
+
+    say.used = dict(output_tokens=5)
+    monkeypatch.setattr(talk, "claude", lambda model: say)
     source = tmp_path / "race.js"
     source.write_text(RACE)
     start = tmp_path / "start.json"
@@ -96,6 +117,16 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     for until in (1, 2):
         bank.run(tmp_path / "out", start, until, 3)
     assert len((tmp_path / "out/log.jsonl").read_text().splitlines()) == 2
+    # Every source reached the bank of both cycles, and every part's cost is known.
+    tried = [json.loads(x) for x in (tmp_path / "out/edits.jsonl").open()]
+    assert {(x["cycle"], x["did"][0]["edit"]) for x in tried} >= {(c, k) for c in (0, 1) for k in ("model", "tuned")}  # fmt: skip
+    costs = [json.loads(x) for x in (tmp_path / "out/costs.jsonl").open()]
+    assert [(x["cycle"], x["part"]) for x in costs] == [(c, p) for c in (0, 1) for p in ("talk", "tune", "bank", "teams", "outside")][:-1]  # fmt: skip
+    assert (
+        all(x["cpu"] > 0 for x in costs if x["part"] != "outside")
+        and costs[0]["output_tokens"] == 5
+    )
+    assert asked and not list((tmp_path / "out/inbox").iterdir())
     assert len(json.loads((tmp_path / "out/states.json").read_text())) == 9 * len(battles.GAMES)
     kinds = [json.loads(x) for x in (tmp_path / "out/contests.jsonl").open()]
     assert {x["generation"] for x in kinds} == {0, 1}
@@ -201,7 +232,7 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     (tmp_path / "state.pkl").write_bytes(pickle.dumps(state))
     (tmp_path / "log.jsonl").write_text('{"cycle": 0}\n')
     (tmp_path / "inbox").mkdir()
-    (tmp_path / "inbox/a-1-0.json").write_text("{}")
+    (tmp_path / "inbox/a-1-0.json").write_text('{"line": "a"}')
     stops = iter([True, False])
 
     def cycle(world, rng, teams, leaders, name, old, number):
@@ -212,7 +243,10 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
         return []
 
     monkeypatch.setattr(bank, "cycle", cycle)
-    monkeypatch.setattr(battles, "Workers", lambda *_: None)
+    monkeypatch.setattr(bank, "MODEL", "")
+    monkeypatch.setattr(bank, "OUTSIDE", 0)
+    monkeypatch.setattr(bank, "tuned", lambda *_: [])
+    monkeypatch.setattr(battles, "Workers", lambda *_: SimpleNamespace(cpu=0))
     with pytest.raises(KeyboardInterrupt):
         bank.run(tmp_path, None, 2, 1)
     assert (tmp_path / "inbox/a-1-0.json").exists()
@@ -222,8 +256,8 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
 
 
 def test_a_changed_number_can_be_changed_again():
-    for value, text in ((1.0, "1.0"), (0.00006594, "0.00006594"), (0.123456, "0.1235"), (31.0, "31.0")):  # fmt: skip
-        assert bank.decimal(value) == text
+    for value, text in ((1.0, "1.000"), (0.00006594, "0.00006594"), (0.123456, "0.1235"), (31.0, "31.00")):  # fmt: skip
+        assert tune.decimal(value) == text
         assert tune.NUMBER.fullmatch(text)
 
 
@@ -323,3 +357,50 @@ def test_workers_stay_up_between_requests_and_stop_with_their_owner(tmp_path):
     process = workers.live[0]
     del workers
     assert process.poll() is not None
+
+
+def test_tuning_moves_the_numbers_that_matter_the_right_way(tmp_path, monkeypatch):
+    world = Stub(tmp_path, {})
+    world.programs = ["const x = [0.5, 0.5, 0.5, 0.5];\nmodule.exports = {act: s => 0};\n"]
+    # The first number should grow and the second shrink. The others do nothing.
+    numbers = lambda text: np.log([float(text[a:b]) for a, b in tune.genes(text)])  # noqa: E731
+    world.value = lambda file: float(numbers(file.read_text()) @ [8, -8, 0, 0])
+    monkeypatch.setattr(bank, "rivals", lambda *_: None)
+    edits = bank.tuned(world, np.random.default_rng(2), {}, dict(line=0), "line")
+    assert [x["did"][0]["edit"] for x in edits] == ["tuned"] * len(bank.STEPS)
+    for step, x in zip(bank.STEPS, edits, strict=True):
+        up, down, *rest = numbers(bank.apply(world.source(0), x["edit"])) - np.log(0.5)
+        assert abs(up - 2 * step) < 0.01 and abs(down + 2 * step) < 0.01
+        assert all(abs(r) <= 2 * step + 0.01 for r in rest)
+
+
+def test_a_run_takes_its_constants_from_its_folder_and_logs_changes(tmp_path, monkeypatch):
+    monkeypatch.setattr(bank, "BANK", 400)
+    bank.settings(tmp_path, 0)
+    bank.settings(tmp_path, 1)
+    (tmp_path / "settings.json").write_text('{"BANK": 50}')
+    bank.settings(tmp_path, 2)
+    rows = [json.loads(x) for x in (tmp_path / "changes.jsonl").open()]
+    assert [(x["cycle"], x["constants"]["BANK"]) for x in rows] == [(0, 400), (2, 50)] and bank.BANK == 50  # fmt: skip
+    (tmp_path / "settings.json").write_text('{"BNAK": 50}')
+    with pytest.raises(ValueError, match="BNAK"):
+        bank.settings(tmp_path, 3)
+
+
+@needs
+def test_every_leader_meets_the_outside_player_in_the_same_contests(tmp_path):
+    from pokemon.evolve.coevolve import Teams
+
+    teams = {"gold": Teams("gold", np.random.default_rng(1))}
+    file = battles.HERE / "general/race.js"
+    asked = outside.jobs(tmp_path, teams, {1: file, 2: file}, 3)
+    # Later cycles have other teams in the run, and this must not change.
+    teams["gold"].now = teams["gold"].draw(np.random.default_rng(9), 32)
+    assert asked == outside.jobs(tmp_path, teams, {1: file, 2: file}, 3)
+    by = {tuple(x["job"]): x["request"] for x in asked}
+    assert len(by) == 2 * 3 * 2
+    for (name, g, k, seat), q in by.items():
+        other = by["2" if name == "1" else "1", g, k, seat]
+        same = ("team", "rival", "seed", "aiSeed", "rivalAiSeed", "rivalPlayer")
+        assert all(q[x] == other[x] for x in same) and q["player"] != other["player"]
+        assert by[name, g, k, 1 - seat]["team"] == q["rival"]

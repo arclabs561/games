@@ -20,7 +20,7 @@ import os
 import pickle
 import re
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -35,24 +35,35 @@ NOTE = re.compile(r"[ \t]*//~.*")
 BLOCK = re.compile(r"<{5,} SEARCH\n(.*?)\n?={5,}\n(.*?)\n?>{5,} REPLACE", re.S)
 
 
+class NoReplyError(Exception):
+    """The language model gave no answer."""
+
+
 def claude(model: str):
-    """A chat with one of Anthropic's models through the `claude` program, without tools or settings."""
+    """A chat with one of Anthropic's models through the `claude` program, without tools or settings.
+
+    `say.used` counts the tokens.
+    """
     session: list[str] = []
 
     def say(text: str) -> str:
         command = ["claude", "-p", "--model", model, "--tools", "", "--output-format", "json", "--strict-mcp-config",
                    "--setting-sources", "", "--system-prompt", "You improve small programs by careful experiments."]  # fmt: skip
-        done = subprocess.run(
-            command + (["--resume", session[-1]] if session else []),
-            input=text, capture_output=True, text=True, timeout=900, cwd=battles.DEPS,
-        )  # fmt: skip
+        try:
+            done = subprocess.run(
+                command + (["--resume", session[-1]] if session else []),
+                input=text, capture_output=True, text=True, timeout=900, cwd=battles.DEPS,
+            )  # fmt: skip
+        except subprocess.TimeoutExpired as e:
+            raise NoReplyError("no answer in 15 minutes") from e
         if done.returncode:
-            raise RuntimeError(f"claude failed: {(done.stderr or done.stdout)[-500:]}")
+            raise NoReplyError((done.stderr or done.stdout)[-500:])
         reply = json.loads(done.stdout)
         session.append(reply["session_id"])
-        print(model, {k: v for k, v in reply["usage"].items() if k.endswith("tokens")}, flush=True)
+        say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})
         return reply["result"]
 
+    say.used = Counter()
     return say
 
 
@@ -264,7 +275,13 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     ideas, above = [], np.zeros(len(slots))
     for r in range(ROUNDS):
         (folder / f"{r}-asked.md").write_text(text)
-        reply = say(text)
+        try:
+            reply = say(text)
+        except NoReplyError as e:
+            if not tried:
+                raise
+            print(name, "stopped after round", r, e, flush=True)
+            break
         (folder / f"{r}-reply.md").write_text(reply)
         edits = read(reply)
         attempt(world, player, slots, edits, folder / str(r), before)
@@ -319,11 +336,8 @@ def main() -> None:
     s = pickle.loads((a.run / "state.pkl").read_bytes())
     world = s["world"]
     world.out, world.workers = a.run, battles.Workers(a.run, a.workers)
-    weights = bank.rivals(world, s["leaders"])
     for name in a.lines or s["leaders"]:
-        rng = np.random.default_rng([133, s["cycle"], *name.encode()])
-        slots = world.slots(rng, s["teams"], weights, a.contests)
-        talk(world, name, s["leaders"][name], slots, claude(a.model), s["cycle"])
+        bank.converse(world, s["teams"], s["leaders"], name, s["cycle"], a.model, a.contests)
 
 
 if __name__ == "__main__":

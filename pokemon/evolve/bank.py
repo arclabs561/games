@@ -11,7 +11,11 @@ They were picked for good results, and good results are partly luck. So they go 
 and an edit stays if it still adds more than its length costs. Asking for a clear gain from each would drop most small, real ones.
 The result leads the line if it also clearly beats the old leader in new battles, by wins.
 
-Between two runs, `talk.py` lets a language model write edits, try them on battles and revise them. They wait in OUT/inbox.
+The bank has three sources. A language model writes edits, tries them on battles and revises them (`talk.py`). Pairs of copies
+with all numbers moved in opposite directions show which way each number should go (`tuned`). The rest are random edits.
+After the lines, the teams evolve. OUT/costs.jsonl holds what each part of a cycle cost.
+Every few cycles the leaders meet a trained network that never breeds (`outside.py`), as a check from outside.
+OUT/settings.json may change any constant below, from the next cycle on. To try a change, copy OUT and change one there.
 
 START.json maps each line's name to {"program": path, "edits": [paths of edited copies]}.
 """
@@ -21,12 +25,14 @@ import os
 import pickle
 import re
 import sys
+import time
+from contextlib import contextmanager
 from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import battles, coevolve, ledger, tune
+from pokemon.evolve import battles, coevolve, ledger, outside, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 BANK, ROUNDS, BATTLES, CHECK = 400, 10, 96_000, 2500
@@ -44,6 +50,14 @@ ASKING = 0.025
 SPREAD, NOISE = 1.2, 200
 # Generations of teams per cycle. One generation is only 62 contests per game, against 100,000 for the programs.
 BREEDS = 80
+# The language model that writes edits, or "" for none, and the contests that it may try each edit on.
+MODEL, TALK = "sonnet", 6000
+# Pairs of copies that show which way to move the numbers, and the contests each copy plays.
+PAIRS, TUNING = 48, 125
+# How far to move a number per error that its slope is above zero, as a power of e. Each is an edit of its own.
+STEPS = (0.1, 0.2, 0.4)
+# Cycles between checks against Kakuna, 0 for none, and the contests per game for each leader, alone and looking ahead.
+OUTSIDE, MEET, MEET_AHEAD = 3, 50, 10
 # Battles per game that supply those choices. With 6, two in five edits seemed to change nothing, among them a useful one.
 WATCH = 60
 TOKEN = re.compile(r"\s+|\d*\.?\d+|\w+|[^\w\s]")
@@ -312,11 +326,6 @@ def acts(world: World, states: Path, files: list[Path]) -> list:
     ]
 
 
-def decimal(value: float) -> str:
-    """Four digits, always with a point and never as `6e-05`, or the next cycle would not see a number to change."""
-    return np.format_float_positional(value, precision=4, unique=False, fractional=False, trim="0")
-
-
 def key(edit) -> str:
     return json.dumps(edit)
 
@@ -355,7 +364,7 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
         places = tune.genes(base)
         for k in rng.integers(0, len(places), want // 2 if places else 0):
             a, b = places[k]
-            value = decimal(float(base[a:b]) * float(np.exp(rng.normal(0, 0.5))))
+            value = tune.decimal(float(base[a:b]) * float(np.exp(rng.normal(0, 0.5))))
             did = [dict(edit="number", old=base[a:b], new=value)]
             new.append(dict(edit=[(a, b, value)], did=did))
         new = [x for x in new if key(x["edit"]) not in done]
@@ -379,13 +388,89 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
     return bank
 
 
+def tuned(world: Arena, rng, teams: dict, leaders: dict, name: str) -> list[dict]:
+    """Edits that move many numbers at once, each the way that did better in copies with all numbers moved.
+
+    One number alone adds too little to show in a few hundred battles. Here every battle tells something about every number.
+    """
+    base = world.source(leaders[name])
+    places, trial = tune.genes(base), world.out / "trial"
+    if not places or not PAIRS:
+        return []
+    trial.mkdir(exist_ok=True)
+    z = rng.standard_normal((PAIRS, len(places)))
+    files = [trial / f"{name}-{k}{sign}.js" for k in range(PAIRS) for sign in ("up", "down")]
+    for k, f in enumerate(files):
+        f.write_text(tune.build(base, places, tune.SPREAD * (1 - 2 * (k % 2)) * z[k // 2]))
+    slots = world.slots(rng, teams, rivals(world, leaders), TUNING)
+    gaps, _, errors, _ = world.watched(Path(world.path(leaders[name])), files, slots)
+    whole = np.array(
+        [a is None and b is None for a, b in zip(errors[::2], errors[1::2], strict=True)]
+    )
+    if whole.sum() < 3:
+        return []
+    slope = (gaps[::2] - gaps[1::2]).mean(1)[whole, None] * z[whole]
+    # A number that no battle depends on has slope 0 and stays.
+    surer = slope.mean(0) / (slope.std(0, ddof=1) / len(slope) ** 0.5 + 1e-9)
+    moves = np.where(abs(surer) >= 1, surer.clip(-2, 2), 0)
+    out = []
+    for step in STEPS:
+        new = [(a, b, tune.decimal(float(base[a:b]) * float(np.exp(step * x)))) for (a, b), x in zip(places, moves, strict=True) if x]  # fmt: skip
+        if new:
+            out.append(dict(edit=new, did=[dict(edit="tuned", new=f"{len(new)} numbers, step {step}")]))  # fmt: skip
+    return out
+
+
+def letters(out: Path, name: str) -> list[Path]:
+    """The edits that wait in the inbox for one line."""
+    return [f for f in sorted((out / "inbox").glob("*.json")) if json.loads(f.read_text()).get("line") == name]  # fmt: skip
+
+
+def converse(world: Arena, teams: dict, leaders: dict, name: str, number: int, model: str, contests: int) -> dict:  # fmt: skip
+    """Let a language model work on one leader. Its edits go to the inbox. Returns the tokens used."""
+    from pokemon.evolve import talk
+
+    log = world.out / "talks.jsonl"
+    if log.exists() and any((x["cycle"], x["line"]) == (number, name) for x in map(json.loads, log.open())):  # fmt: skip
+        # A cycle that was cut short keeps its conversation.
+        return {}
+    rng = np.random.default_rng([133, number, *name.encode()])
+    slots = world.slots(rng, teams, rivals(world, leaders), contests)
+    say = talk.claude(model)
+    try:
+        talk.talk(world, name, leaders[name], slots, say, number)
+    except (talk.NoReplyError, ValueError) as e:
+        # The cycle goes on with the other sources.
+        print(number, name, "no conversation:", e, flush=True)
+    return dict(say.used)
+
+
+def abroad(world: Arena, teams: dict, leaders: dict, number: int, count: int) -> None:
+    """Log how the leaders do against Kakuna. Nothing in the run reads it."""
+    players = {i: Path(world.path(i)) for i in leaders.values()}
+    found = outside.check(world.out / "outside", teams, players, MEET, count)
+    found |= outside.check(world.out / "outside", teams, players, MEET_AHEAD, count, think={})
+    if found:
+        print(number, "against Kakuna", found, flush=True)
+        with (world.out / "outside.jsonl").open("a") as f:
+            f.write(json.dumps(dict(cycle=number, leaders=leaders, found=found)) + "\n")
+
+
+@contextmanager
+def spending(world: Arena, number: int, part: str, line: str | None = None):
+    """Log the time and processor seconds of one part of a cycle, with what the caller adds to the row."""
+    row, start, cpu = dict(cycle=number, part=part, line=line), time.time(), world.workers.cpu
+    yield row
+    row |= dict(seconds=round(time.time() - start, 1), cpu=round(world.workers.cpu - cpu, 1))
+    with (world.out / "costs.jsonl").open("a") as f:
+        f.write(json.dumps(row) + "\n")
+
+
 def ideas(world: World, name: str, leader: int) -> list[dict]:
     """Edits a language model wrote for this leader since the last cycle. See `talk.py`."""
     out, base = [], world.source(leader)
-    for note in sorted((world.out / "inbox").glob("*.json")):
+    for note in letters(world.out, name):
         x, file = json.loads(note.read_text()), note.with_suffix(".js")
-        if x["line"] != name:
-            continue
         # An edit to an older leader does not fit this one.
         copy = (
             trees([dict(how="clean", mother=file.read_text())])[0] if x["leader"] == leader else {}
@@ -510,11 +595,26 @@ def begin(out: Path, start: Path, label: int) -> dict:
 
 def tidy(out: Path, number: int) -> None:
     """Drop what a cycle that was cut short wrote to the logs. It runs again from the last saved state."""
-    for name in ("log", "edits"):
+    for name in ("log", "edits", "costs", "outside"):
         if (file := out / f"{name}.jsonl").exists():
             lines = file.read_text().splitlines(keepends=True)
             whole = [x for x in lines if x.endswith("\n") and json.loads(x)["cycle"] < number]
             file.write_text("".join(whole))
+
+
+def settings(out: Path, number: int) -> None:
+    """Take the constants of this run from OUT/settings.json, and log each change."""
+    file, log = out / "settings.json", out / "changes.jsonl"
+    new = json.loads(file.read_text()) if file.exists() else {}
+    for k in new:
+        if not k.isupper() or k not in globals():
+            raise ValueError(f"settings.json: there is no constant {k}")
+    globals().update(new)
+    now = {k: v for k, v in globals().items() if k.isupper() and k != "TOKEN"}
+    last = json.loads(log.read_text().splitlines()[-1]) if log.exists() else {}
+    if last.get("constants") != json.loads(json.dumps(now)):
+        with log.open("a") as f:
+            f.write(json.dumps(dict(cycle=number, constants=now)) + "\n")
 
 
 def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> None:
@@ -525,26 +625,38 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
     world.out = out
     tidy(out, s["cycle"])
     for number in range(s["cycle"], until):
-        mail = [*(out / "inbox").glob("*")]
+        settings(out, number)
+        mail, args = [], (s["teams"], s["leaders"])
         world.workers = battles.Workers(out, count)
         for name in s["leaders"]:
-            s["banks"][name] = cycle(
-                world, s["rng"], s["teams"], s["leaders"], name, s["banks"][name], number
-            )
+            if MODEL:
+                with spending(world, number, "talk", name) as row:
+                    row |= converse(world, *args, name, number, MODEL, TALK)
+            with spending(world, number, "tune", name):
+                moves = tuned(world, s["rng"], *args, name)
+            mail += letters(out, name)
+            with spending(world, number, "bank", name):
+                s["banks"][name] = cycle(world, s["rng"], *args, name, moves + s["banks"][name], number)  # fmt: skip
         # Teams evolve with today's leaders playing them, each leader on both sides.
         weights = np.zeros(len(world.players))
         weights[list(s["leaders"].values())] = 1 / len(s["leaders"])
-        for t in s["teams"].values():
-            for _ in range(BREEDS):
-                evolve_teams(world, s["rng"], t, weights, number)
+        with spending(world, number, "teams"):
+            for t in s["teams"].values():
+                for _ in range(BREEDS):
+                    evolve_teams(world, s["rng"], t, weights, number)
+        if OUTSIDE and number % OUTSIDE == 0:
+            with spending(world, number, "outside"):
+                abroad(world, s["teams"], s["leaders"], number, min(count, 3))
         s["cycle"] = number + 1
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))
         (out / "state.tmp").replace(saved)
         # Only now are the edits from the inbox safe in the banks.
         (out / "adopted").mkdir(exist_ok=True)
-        for f in mail:
-            f.rename(out / "adopted" / f.name)
+        for note in mail:
+            for f in (note.with_suffix(".js"), note):
+                if f.exists():
+                    f.rename(out / "adopted" / f.name)
 
 
 if __name__ == "__main__":

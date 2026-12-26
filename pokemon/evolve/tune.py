@@ -43,11 +43,20 @@ def genes(source: str) -> list[tuple[int, int]]:
     return out
 
 
+def decimal(value: float) -> str:
+    """Four digits, always with a point and never as `6e-05`, or `genes` would not see a number to change.
+
+    Zeros at the end stay: `0.92` is a fact of the game and could never change again, `0.9200` can.
+    """
+    text = np.format_float_positional(value, precision=4, unique=False, fractional=False, trim="k")
+    return text + "0" * text.endswith(".")
+
+
 def build(source: str, places: list, moves: np.ndarray) -> str:
     """The program with every gene multiplied by e to its move."""
     out, last = [], 0
     for (a, b), z in zip(places, moves, strict=True):
-        out += [source[last:a], f"{float(source[a:b]) * float(np.exp(z)):.5f}"]
+        out += [source[last:a], decimal(float(source[a:b]) * float(np.exp(z)))]
         last = b
     return "".join(out) + source[last:]
 

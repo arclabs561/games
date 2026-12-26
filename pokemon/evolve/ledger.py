@@ -68,8 +68,9 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
         last[json.dumps([sorted(x["at"]), x["did"][0] | dict(line=0), [new for *_, new in x["edit"]]])] = x  # fmt: skip
     past = list(last.values())
     at = defaultdict(list)
+    # A tuned edit moves numbers all over the program, so it says nothing about one place.
     for x in past:
-        for k in x["at"]:
+        for k in x["at"] if x["did"][0]["edit"] != "tuned" else ():
             at[k].append(x)
     notes = {}
     for n, k in enumerate(shapes(now), 1):
