@@ -7,13 +7,22 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
 - **Now:** the player search repairs most of the damage in a program we broke on purpose. It now also improves a good one a little: 1.8 ± 0.3 points more battles won.
-- **Next run:** four small cycles with two programs and evolving teams, without a language model ([P136](../experiments/plans/P136.md)).
-- **Not in the evolving loop yet:** conversations with a model start by hand, Kakuna is not a regular check, only Emerald and Gold are
-  played, team constraints work only in the older team search, and look-ahead is only a wrapper around finished players.
+- **One loop:** `bank.py` now runs everything in each cycle: edits by a model, tuning, random edits, evolving teams, team questions
+  and a check against Kakuna. We keep this run going ([P137](../experiments/plans/P137.md)).
+- **How we test an idea:** copy the run's folder, change one setting or one part of the code, and continue both.
+- **Not in the loop yet:** games other than Emerald and Gold, and look-ahead as something that evolves.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 - **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
 
 ## 26 December 2026
+
+### The parts now run as one loop ([P137](../experiments/plans/P137.md))
+
+- Conversations with Sonnet and the tuning of all numbers used to be separate commands. Both now supply edits in every cycle.
+- A new step looks for the best team of each game and for the best one under a random condition, such as "Water or Bug, no legendaries".
+- Every few cycles the leaders meet Kakuna, alone and looking ahead. The run does not learn from the result.
+- The run logs the processor time and tokens of each step, so we can see which source of edits gives the most for its cost.
+- Small numbers used to become zero when tuned, because only five decimals were kept. They now keep four digits.
 
 ### Short runs cannot tell Sonnet from random edits ([P134](../experiments/plans/P134.md))
 
