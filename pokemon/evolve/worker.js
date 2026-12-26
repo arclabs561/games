@@ -20,10 +20,10 @@ function seat(name) {
   if (!loaded.has(name)) loaded.set(name, load(name));
   return player(loaded.get(name));
 }
-// The same program, looking ahead. `known` lets it use the opponent's real player in its trials, for comparison only.
+// The same program, looking ahead. `library` names the players it takes the opponent for, and "" is the program itself.
 function looking(q, g) {
-  const {known, ...rest} = q.ahead, seed = g.seed.reduce((n, x) => (Math.imul(n, 31) + x) >>> 0, 7);
-  return ahead(Battle, compiled(q.player), {...rest, seed, ...known && {against: () => seat(q.against)}});
+  const seed = g.seed.reduce((n, x) => (Math.imul(n, 31) + x) >>> 0, 7);
+  return ahead(Battle, compiled(q.player), {...q.ahead, seed, library: (q.ahead.library || [""]).map(name => () => seat(name || q.player))});
 }
 class Match extends Battle {
   start() {

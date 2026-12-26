@@ -13,7 +13,20 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
-### Looking ahead does not help yet when the opponent is unknown ([P133](../experiments/plans/P133.md))
+### Looking ahead helps once it guesses who the opponent is ([P133](../experiments/plans/P133.md))
+
+- The look-ahead now holds a library of players. It gives more trials to those that would have done what the opponent just did.
+- It won 5.3 ± 1.7 points more battles against opponents outside its library, and 6.3 ± 1.8 more when the opponent was in it.
+- A battle takes about 7 seconds of computing instead of 0.03, so evolution cannot use it in every battle.
+- In recorded positions, knowing the hidden team is worth more than knowing the opponent's program. Better guesses of the team come next.
+
+### Ideas that looked good on a first pass did not hold ([P135](../experiments/plans/P135.md))
+
+- A cost for switching gained 1.6 ± 0.7 points in 1,200 contests and lost 0.8 ± 0.4 in 4,000 new ones.
+- All eight conversations with Sonnet opened with the real turn order, which lost 1.2 ± 0.1 points each time on average.
+- The next test asks whether ideas that several conversations repeated hold on new contests.
+
+### Looking ahead did not help while the opponent is unknown ([P133](../experiments/plans/P133.md))
 
 - Any evolved player can now look ahead. It guesses the hidden parts of the opponent's team eight times, plays every option out in each guess and picks one that does clearly better.
 - With fair guesses it won 0.9 ± 1.8 points fewer battles than without, at about 250 times the computing time.

@@ -33,3 +33,5 @@ def test_look_ahead_uses_only_what_the_player_has_seen(tmp_path):
     assert out["firstMoved"] == out["moved"] == 0
     # Trials leave the battle and the program's own play as they were.
     assert out["live"] == out["never"] == 0
+    # What the opponent does tells which player of the library it is.
+    assert np.mean(out["trust"]) > 0.7, out["trust"]

@@ -5,7 +5,8 @@ const {Battle, Dex} = require(sim);
 require(code + "fast_events").install(require(sim));
 const {load, player} = require(code + "evolve/view"), {ahead} = require(code + "evolve/ahead");
 const {guessTeam} = require(code + "search_player");
-const fresh = load(file), out = {first: 0, firstMoved: 0, asked: 0, moved: 0, live: 0, never: 0};
+const fresh = load(file), out = {first: 0, firstMoved: 0, asked: 0, moved: 0, live: 0, never: 0, trust: []};
+const library = [() => require(code + "plan_player").choose, () => player(fresh)];
 const said = p => p.last && JSON.stringify([p.last.usual, p.last.best, [...p.last.gain]]);
 const random = x => () => (x = (Math.imul(1664525, x) + 1013904223) >>> 0) / 4294967296;
 function begin(g, rival, rules) {
@@ -27,7 +28,7 @@ function other(b, sets, seed) {
   return c;
 }
 for (const {g, rules, sets} of JSON.parse(fs.readFileSync(input))) {
-  const make = more => ahead(Battle, fresh, {sets, seed: 5, guesses: 4, turns: 20, ...more});
+  const make = more => ahead(Battle, fresh, {sets, seed: 5, guesses: 4, turns: 20, library, ...more});
   // Turn one: the opponent leads the same Pokémon with another set and another bench.
   const spare = sets.filter(s => !g.rival.some(r => r.species === s.species));
   const masked = [{...g.rival[0], moves: ["splash"], item: ""}, spare[3], spare[7]];
@@ -47,5 +48,7 @@ for (const {g, rules, sets} of JSON.parse(fs.readFileSync(input))) {
     b.sides.forEach((s, i) => { if (picks[i] && !s.choose(picks[i])) s.choose("default"); });
     b.commitChoices();
   }
+  // The opponent was the second player of the library.
+  out.trust.push(still.last.weight[1]);
 }
 console.log(JSON.stringify(out));

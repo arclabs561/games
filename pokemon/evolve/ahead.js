@@ -1,7 +1,8 @@
 "use strict";
 // Look ahead for any general player. The opponent's team is hidden, so each choice is tried in several copies of the
 // battle, and in each copy everything hidden is replaced by a guess that fits what was seen. The program then plays
-// both sides of every copy. It leaves its own choice only for one that does clearly better on the same guesses and luck.
+// this side of every copy, and a player from `library` the other. It leaves its own choice only for one that does clearly
+// better on the same guesses and luck.
 const {player} = require("./view");
 const {guessTeam, relabel} = require("../search_player");
 // How long these last is drawn by the game and never announced.
@@ -9,12 +10,14 @@ const TIMED = ["partiallytrapped", "encore", "disable", "uproar", "lockedmove"];
 // After "|split|" comes a private line with exact HP, then the public one.
 const shown = log => log.filter((x, i) => !x.startsWith("|split|") && !log[i - 1]?.startsWith("|split|"));
 const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
+const id = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
 // `sets` are the sets the opponent may have, `guesses` the copies per option, `turns` the most a copy plays, and
-// `margin` the gain in health left, in full teams, that a change of mind needs. `against` makes the opponent's player
-// in the copies, in place of the program itself. That is fair only if the real opponent is known.
-function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, against = () => player(fresh)}) {
+// `margin` the gain in health left, in full teams, that a change of mind needs. `library` makes the players the opponent
+// may be, at first the program itself. Each counts by how often it would have done what the opponent did, and `slip` is
+// the chance that the opponent acts unlike any of them.
+function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, library = [() => player(fresh)]}) {
   const own = player(fresh), tally = {choices: 0, tried: 0, changed: 0, turns: 0};
   let s = seed >>> 0;
   const next = x => (Math.imul(1664525, x) + 1013904223) >>> 0;
@@ -45,12 +48,57 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     c.makeRequest(c.requestState);
     return c;
   }
+  // What the opponent did, in words that a guess can match. A Pokémon not seen before has no name yet.
+  const known = new Set();
+  function did(log) {
+    for (const x of log) {
+      const [, kind, who = "", what = ""] = x.split("|"), theirs = who.startsWith(foe + "a");
+      if (kind === "turn" || theirs && ["cant", "faint", "drag"].includes(kind)) return null;
+      if (theirs && kind === "move" && !x.includes("[from]")) return "move " + id(what);
+      if (theirs && kind === "switch") return "switch " + (known.has(id(what.split(",")[0])) ? id(what.split(",")[0]) : "");
+    }
+    return null;
+  }
+  function would(make, x) {
+    const pick = make()(x) || "", [kind, k] = pick.split(" ");
+    if (kind === "move") return "move " + (x.activeRequest.active?.[0].moves[k - 1]?.id || "");
+    const name = id(x.pokemon[k - 1]?.species.name);
+    return "switch " + (known.has(name) ? name : "");
+  }
+  // Weigh the library by the opponent's last action, then note what each of them would do now.
+  const weight = library.map(() => 1 / library.length);
+  let foe, asked = null;
+  function weigh(side, state, worlds) {
+    foe = side.foe.id;
+    const act = asked && did(side.battle.log.slice(asked.at));
+    if (act) {
+      const total = weight.reduce((sum, w, i) => sum + (weight[i] = w * (slip + (1 - slip) * mean(asked.said[i].map(x => +(x === act))))), 0);
+      weight.forEach((w, i) => { weight[i] = w / total; });
+    }
+    for (const x of side.battle.log) if (x.startsWith("|switch|" + foe) || x.startsWith("|drag|" + foe)) known.add(id(x.split("|")[3].split(",")[0]));
+    asked = null;
+    if (side.battle.requestState === "move") {
+      const said = library.map(() => []);
+      for (const w of worlds) {
+        const c = guessed(state, side, w);
+        try { library.forEach((make, i) => said[i].push(would(make, c.sides[1 - side.n]))); } finally { c.destroy(); }
+      }
+      asked = {at: side.battle.log.length, said};
+    }
+    // Each player gets its share of the copies, in a random order.
+    let sum = 0, i = 0;
+    const start = draw(), share = worlds.map((_, k) => {
+      while (i < library.length - 1 && (k + start) / worlds.length >= sum + weight[i]) sum += weight[i++];
+      return [draw(), i];
+    });
+    share.sort((x, y) => x[0] - y[0]).forEach(([, i], k) => { worlds[k].foe = i; });
+  }
   // Take `option` in one copy and play on. The result is this side's health left minus the opponent's, in full teams.
   function trial(state, side, option, world) {
     const c = guessed(state, side, world), me = c.sides[side.n], who = [];
     try {
       who[side.n] = own.fork(side, me, option);
-      who[1 - side.n] = against();
+      who[1 - side.n] = library[world.foe || 0]();
       const start = c.turn;
       for (let n = 0; !c.ended && c.turn < start + turns && n < 4 * turns + 100; n++) {
         const waiting = c.sides.map(x => x.activeRequest && !x.activeRequest.wait);
@@ -75,6 +123,7 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     // The copies must not show exact HP in the log, as the game's own test format does.
     Object.assign(state, {log: shown(b.log), inputLog: [], lastMoveLine: -1, debugMode: false, reportExactHP: false});
     const worlds = Array.from({length: guesses}, () => ({guess: Math.floor(draw() * 2 ** 32), luck: [0, 0, 0, 0].map(() => Math.floor(draw() * 65536))}));
+    if (library.length > 1) weigh(side, state, worlds);
     const base = [], gain = new Map(others.map(x => [x, []]));
     worlds.forEach((w, i) => {
       // After half the guesses, only options that look better so far are tried further.
@@ -89,7 +138,7 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
       if (m > top && m > error) { best = x; top = m; }
     }
     if (best !== usual) { tally.changed++; own.took(side, best); }
-    choose.last = {usual, best, gain};
+    choose.last = {usual, best, gain, weight: weight.slice()};
     return best;
   };
   choose.tally = tally;
