@@ -17,7 +17,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - One cycle of random code edits, without a language model, won 1.2 ± 0.3 points more battles. The best conversation with Sonnet added 0.6 ± 0.2.
 - Sonnet passed the retest and Haiku did not. One of Sonnet's three conversations made most of the gain, so the next one may add nothing.
-- The random edits help in an odd way. They make the planner assume that it moves first, so it attacks more and heals less when slower. A direct repair is still to be tested.
+- The random edits help in an odd way. They make the planner assume that it moves first, so it attacks more and heals less when slower. We do not know why that helps.
+- Looking ahead could give much more. When the planner played its options out before choosing, it won 12.5 ± 3.4 points more battles. Those trials used the opponent's real program, so a fair player would gain less.
 - Valuing repeated boosts less helped twice: once in Sonnet's edit and once in one written by hand.
 - Kakuna has not played these programs yet.
 
