@@ -225,7 +225,7 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
     if not ready:
         return
     for (x, _), found in zip(ready, measure(world, player, [f for _, f in ready], slots), strict=True):  # fmt: skip
-        x |= {k: found[k] for k in ("m", "s", "n", "share", "facts")}
+        x |= {k: found[k] for k in ("m", "s", "n", "share", "facts", "gaps")}
         x["cost"] = 100 * PRICE * (size(x["program"]) - size(source)) / 1000
         if found["error"]:
             x["error"] = f"It failed in a battle: {found['error']}"
@@ -260,6 +260,8 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
         raise ValueError(f"The leader fails the check: {' '.join(faults)}")
     text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}))
     tried, before = [], {base: "It is the program itself."}
+    # The ideas that have joined so far, and what they gain together over the leader in each contest.
+    ideas, above = [], np.zeros(len(slots))
     for r in range(ROUNDS):
         (folder / f"{r}-asked.md").write_text(text)
         reply = say(text)
@@ -271,8 +273,15 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
         clear = [x for x in edits if not x.get("error") and x["m"] - x["cost"] > 2 * x["s"]]
         joined = max(clear, key=lambda x: x["m"] - x["cost"], default=None)
         text = answer(edits, joined, r == ROUNDS - 1)
-        tried += [x | dict(round=r, joined=x is joined) for x in edits]
+        for x in edits:
+            if not x.get("error"):
+                # All programs met the same contests, so gains add up contest by contest.
+                g = x["gaps"][: len(above)]
+                x["over"] = g + above[: len(g)]
+                x["known"] = [len(g), float(x["over"].sum()), float((x["over"] ** 2).sum())]
+            tried.append(x | dict(round=r, joined=x is joined, idea_all=" Then: ".join([*ideas, x["idea"]])))  # fmt: skip
         if joined:
+            ideas, above = [*ideas, joined["idea"]], joined["over"]
             player = folder / f"{r}.js"
             player.write_text(joined["program"])
     (folder / "end.md").write_text(text)
@@ -280,18 +289,18 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     sent = {}
     for x in tried:
         if not x.get("error") and x["m"] - x["cost"] > -x["s"]:
-            sent[x["program"]] = x["idea"]
+            sent[x["program"]] = dict(idea=x["idea_all"], known=x["known"])
             try:
                 alone = fit(base, x)
             except ValueError:
                 continue
             if alone not in sent and not faulty(folder / "alone.js", alone):
-                sent[alone] = x["idea"]
+                sent[alone] = dict(idea=x["idea"])
     (run / "inbox").mkdir(exist_ok=True)
-    for n, (program, idea) in enumerate(sent.items()):
+    for n, (program, note) in enumerate(sent.items()):
         to = run / f"inbox/{name}-{cycle}-{n}"
         to.with_suffix(".js").write_text(program)
-        to.with_suffix(".json").write_text(json.dumps(dict(line=name, leader=leader, idea=idea)))
+        to.with_suffix(".json").write_text(json.dumps(dict(line=name, leader=leader) | note))
     with (run / "talks.jsonl").open("a") as f:
         for x in tried:
             row = {k: x.get(k) for k in ("round", "joined", "idea", "expect", "replace", "error", "m", "s", "n", "share", "cost")}  # fmt: skip

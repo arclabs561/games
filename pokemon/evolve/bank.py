@@ -95,16 +95,17 @@ def estimate(n, total, squares) -> tuple:
     return total / n, np.sqrt(((squares + 4 * NOISE) / n - (total / n) ** 2) / n)
 
 
-def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs) -> tuple:
+def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs, known=0) -> tuple:
     """Find the edits that help, for BATTLES battles in all.
 
     `measure(live, contests, taken)` plays the program with the edits `taken` against the same program with one more
     edit, for each edit in `live`. It returns each edit's gap per contest, the share of battles it changed, and whether it
     crashed. `runs(taken)` tells whether those edits work in one program.
+    `known` holds what earlier contests showed of each edit: their number, the sum of its gaps and the sum of their squares.
     Returns the edits taken, those still in the running, and each edit's last estimate with its error.
     """
     live, taken, spent = np.arange(len(cost)), [], 0.0
-    sums, changed = np.zeros((3, len(cost))), np.full(len(cost), 0.25)
+    sums, changed = np.zeros((3, len(cost))) + known, np.full(len(cost), 0.25)
     m, s = np.zeros(len(cost)), np.full(len(cost), np.inf)
     for r in range(ROUNDS):
         if not len(live):
@@ -128,8 +129,8 @@ def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs) -> tuple:
             taken += new
             live = live[~np.isin(live, taken)]
             live = live[~clashes[np.ix_(live, taken)].any(1)]
-            # The others now stand beside a different program, so they start again.
-            sums[:] = 0
+            # The others now stand beside a different program, so they start again from what was known before.
+            sums[:] = known
         if not last:
             # An uncertain edit counts for less, as its estimate is partly luck.
             order = np.argsort(-(gain / np.sqrt(1 + (s / SPREAD) ** 2))[live])
@@ -371,12 +372,9 @@ def ideas(world: World, name: str, leader: int) -> list[dict]:
         )
         if "child" in copy:
             did = [dict(edit="model", new=file.stem, idea=x["idea"])]
-            out.append(dict(edit=spans(base, copy["child"]), did=did))
+            out.append(dict(edit=spans(base, copy["child"]), did=did, known=x.get("known")))
         else:
             print(name, "left out", file.stem, copy.get("error", "written for another leader"))
-        (world.out / "adopted").mkdir(exist_ok=True)
-        for f in (note, file):
-            f.rename(world.out / "adopted" / f.name)
     return out
 
 
@@ -424,7 +422,8 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
 
     # Longer programs pay for their length, as in P126.
     cost = np.array([100 * PRICE * (size(apply(base, e)) - size(base)) / 1000 for e in edits])
-    picked, live, m, s = judge(clashes, cost, measure, runs)
+    known = np.array([x.get("known") or (0, 0, 0) for x in bank], float).T
+    picked, live, m, s = judge(clashes, cost, measure, runs, known)
     for i, g in zip(picked, steps(picked) if picked else [], strict=True):
         if g is not None:
             m[i], s[i] = estimate(len(g), g.sum(), (g**2).sum())
@@ -449,6 +448,9 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         taken = [t for i in take for t in edits[i]]
         left = [i for i in left if i not in take and not clashes[i, take].any()]
         edits = [move(e, taken) for e in edits]
+        # What was known of an edit was its gain over the old leader.
+        for x in bank:
+            x["known"] = None
     row |= dict(new=leaders[name], size=size(world.source(leaders[name])))
     with (world.out / "log.jsonl").open("a") as f:
         f.write(json.dumps(row) + "\n")
@@ -486,13 +488,24 @@ def begin(out: Path, start: Path, label: int) -> dict:
     return dict(world=world, rng=rng, leaders=leaders, banks=banks, teams=teams, cycle=0)
 
 
+def tidy(out: Path, number: int) -> None:
+    """Drop what a cycle that was cut short wrote to the logs. It runs again from the last saved state."""
+    for name in ("log", "edits"):
+        if (file := out / f"{name}.jsonl").exists():
+            lines = file.read_text().splitlines(keepends=True)
+            whole = [x for x in lines if x.endswith("\n") and json.loads(x)["cycle"] < number]
+            file.write_text("".join(whole))
+
+
 def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> None:
     """Continue a run to cycle `until`. The state is saved after every cycle."""
     saved = out / "state.pkl"
     s = pickle.loads(saved.read_bytes()) if saved.exists() else begin(out, start, label)
     world = s["world"]
     world.out = out
+    tidy(out, s["cycle"])
     for number in range(s["cycle"], until):
+        mail = [*(out / "inbox").glob("*")]
         world.workers = battles.Workers(out, count)
         for name in s["leaders"]:
             s["banks"][name] = cycle(
@@ -508,6 +521,10 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))
         (out / "state.tmp").replace(saved)
+        # Only now are the edits from the inbox safe in the banks.
+        (out / "adopted").mkdir(exist_ok=True)
+        for f in mail:
+            f.rename(out / "adopted" / f.name)
 
 
 if __name__ == "__main__":

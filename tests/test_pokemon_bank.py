@@ -1,4 +1,6 @@
 import json
+import pickle
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -30,7 +32,7 @@ def test_edits_fit_together_in_any_order_and_still_fit_after_others_went_in():
     assert bank.clash(a, bank.spans(base, "one three four five"))
 
 
-def judged(true, clashes=None, broken=(), meet=None):
+def judged(true, clashes=None, broken=(), meet=None, known=0):
     """Judge made-up edits with known effects. A contest's gap has the spread seen in real ones, and most are zero."""
     rng, n = np.random.default_rng(1), len(true)
 
@@ -42,7 +44,7 @@ def judged(true, clashes=None, broken=(), meet=None):
 
     none = np.zeros((n, n), bool)
     return bank.judge(
-        none if clashes is None else clashes, np.zeros(n), measure, lambda taken: True
+        none if clashes is None else clashes, np.zeros(n), measure, lambda taken: True, known
     )
 
 
@@ -52,6 +54,14 @@ def test_a_good_edit_is_found_beside_harmful_ones():
     taken, live, m, s = judged(true)
     assert sorted(taken) == [7, 70] and not set(live) & set(taken)
     assert abs(m[taken] - true[taken]).max() < 1 and s[taken].max() < 1
+
+
+def test_a_small_gain_that_was_measured_before_is_not_lost():
+    true = np.full(400, -0.5)
+    true[7] = 0.7
+    known = np.zeros((3, 400))
+    known[:, 7] = 6000, 6000 * 0.7, 6000 * (0.7**2 + 7**2)
+    assert 7 in judged(true, known=known)[0] and 7 not in judged(true)[0]
 
 
 def test_no_edit_goes_in_when_none_helps():
@@ -183,6 +193,32 @@ def test_edits_of_a_program_that_did_not_win_stay_in_the_bank(tmp_path, monkeypa
     monkeypatch.setattr(Stub, "scores", lambda self, files, slots: np.full((2, len(slots)), 50.0))
     world, row, left, leaders = cycled(tmp_path, monkeypatch, dict(good=3, idle=0), (0,))
     assert not row["won"] and leaders["line"] == 0 and sorted(left) == ["good", "idle"]
+
+
+def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_path, monkeypatch):
+    world = SimpleNamespace(players=[None])
+    state = dict(world=world, rng=None, leaders=dict(a=0), banks=dict(a=[]), teams={}, cycle=1)
+    (tmp_path / "state.pkl").write_bytes(pickle.dumps(state))
+    (tmp_path / "log.jsonl").write_text('{"cycle": 0}\n')
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "inbox/a-1-0.json").write_text("{}")
+    stops = iter([True, False])
+
+    def cycle(world, rng, teams, leaders, name, old, number):
+        with (tmp_path / "log.jsonl").open("a") as f:
+            f.write(json.dumps(dict(cycle=number)) + "\n")
+        if next(stops):
+            raise KeyboardInterrupt
+        return []
+
+    monkeypatch.setattr(bank, "cycle", cycle)
+    monkeypatch.setattr(battles, "Workers", lambda *_: None)
+    with pytest.raises(KeyboardInterrupt):
+        bank.run(tmp_path, None, 2, 1)
+    assert (tmp_path / "inbox/a-1-0.json").exists()
+    bank.run(tmp_path, None, 2, 1)
+    assert (tmp_path / "adopted/a-1-0.json").exists() and not list((tmp_path / "inbox").iterdir())
+    assert [json.loads(x)["cycle"] for x in (tmp_path / "log.jsonl").open()] == [0, 1]
 
 
 @needs

@@ -155,7 +155,9 @@ def test_a_clear_gain_joins_the_program_and_the_next_edit_builds_on_it(tmp_path)
     assert "never chose anything else" in asked[2] and "found no edit" in asked[3]
     found = bank.ideas(world, "race", leader)
     assert [x["did"][0]["idea"] for x in found] == ["Take the best"]
-    assert not list((tmp_path / "inbox").iterdir())
+    # The bank starts from what the conversation saw of the edit.
+    n, total, _ = found[0]["known"]
+    assert n == tried[0]["n"] and abs(total / n - tried[0]["m"]) < 1e-9
     assert value.strip() in bank.apply(world.source(leader), found[0]["edit"])
 
 
@@ -181,14 +183,18 @@ def test_an_edit_that_needs_an_earlier_one_is_only_sent_with_it(tmp_path, monkey
     def attempt(world, player, slots, edits, folder, before):
         for x in edits:
             program = talk.fit(player.read_text(), x)
-            x.update(program=program, m=2.0, s=0.1, n=300, cost=0.0, share=0.5, facts=[])
+            x.update(program=program, m=2.0, s=0.1, n=300, cost=0.0, share=0.5, facts=[], gaps=np.full(300, 2.0))  # fmt: skip
 
     monkeypatch.setattr(talk, "attempt", attempt)
     monkeypatch.setattr(talk, "prompt", lambda *_: "")
     monkeypatch.setattr(talk, "answer", lambda *_: "")
-    talk.talk(world, "race", leader, [], lambda _: next(replies), 0)
+    talk.talk(world, "race", leader, [dict(rival=0)] * 300, lambda _: next(replies), 0)
     sent = [f.read_text() for f in (tmp_path / "inbox").glob("*.js")]
     assert len(sent) == 2 and all("const rise" in x for x in sent)
+    # The two together are worth both gains and carry both ideas.
+    notes = [json.loads(f.read_text()) for f in sorted((tmp_path / "inbox").glob("*.json"))]
+    assert [x["idea"] for x in notes] == ["Define it", "Define it Then: Use it"]
+    assert [x["known"] for x in notes] == [[300, 600.0, 1200.0], [300, 1200.0, 4800.0]]
 
 
 def test_an_edit_plays_until_its_error_is_small_and_a_clear_loser_stops_early():
