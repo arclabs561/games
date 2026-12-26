@@ -23,6 +23,7 @@ import numpy as np
 from pokemon.evolve import battles, tune
 from pokemon.p110 import Pool
 from pokemon.search_design import SIZE, breed, by_members, chance, fit, knockout
+from pokemon.tournament_run import Worker
 
 ALIVE, KEEP, LEAGUE = 24, 5, 8
 WAIT = 180  # Seconds for 40 battles, which normally take under 10.
@@ -199,11 +200,18 @@ class Teams:
 
     def __init__(self, game: str, rng):
         self.pool = Pool(game)
-        self.n, self.log = len(self.pool.sets), []
+        self.log = []
         self.now = self.draw(rng, SIZE)
 
+    @property
+    def n(self):
+        return len(self.pool.sets)
+
     def draw(self, rng, k):
-        return np.array([rng.choice(self.n, 3, replace=False) for _ in range(k)])
+        """Random teams. They only use the pool's first set of each species, so that they stay
+        the same yardstick when new sets join."""
+        first = len(set(self.pool.names))
+        return np.array([rng.choice(first, 3, replace=False) for _ in range(k)])
 
 
 class World:
@@ -352,7 +360,7 @@ class Pilots:
 
     def __init__(self, world, teams, weights, generation):
         self.world, self.teams, self.weights = world, teams, weights
-        self.n, self.generation = teams.n, generation
+        self.n, self.generation, self.kin = teams.n, generation, teams.pool.kin
 
     def draw(self, rng, k):
         return self.teams.draw(rng, k)
@@ -382,11 +390,35 @@ class Pilots:
         return np.where(won == 0.5, rng.random(len(won)) < 0.5, won > 0.5)
 
 
-def evolve_teams(world: World, rng, t: Teams, weights, generation: int) -> None:
+def rebuild(world: World, rng, t: Teams, generation: int, share: float) -> None:
+    """Give one member of about `share` of the teams a new move, item or spread.
+
+    The two winners stay as they are. Every new set is written down, since contests name sets
+    only by their place in the pool.
+    """
+    judge = Worker(battles.DEPS)
+    try:
+        for team in t.now[2:]:
+            if rng.random() < share:
+                k, before = rng.integers(3), t.n
+                old = int(team[k])
+                team[k] = t.pool.vary(rng, old, judge)
+                if t.n > before:
+                    row = dict(game=t.pool.game, id=before, parent=old, generation=generation,
+                               set=t.pool.sets[before])  # fmt: skip
+                    with (world.out / "builds.jsonl").open("a") as f:
+                        f.write(json.dumps(row) + "\n")
+    finally:
+        judge.close()
+
+
+def evolve_teams(world: World, rng, t: Teams, weights, generation: int, builds: float = 0) -> None:
     pilots = Pilots(world, t, weights, generation)
     score = knockout(pilots, rng, t.now, t.log) + knockout(pilots, rng, t.now, t.log)
     t.now = breed(pilots, rng, t.now, score)
     t.now[-12:] = by_members(pilots, rng, t.log, 12)
+    if builds:
+        rebuild(world, rng, t, generation, builds)
 
 
 def line(world: World, i: int) -> int:
@@ -624,7 +656,7 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 126) -> Non
         file_away(out, taken)
         world.workers = battles.Workers(out, count)
     for g, t in teams.items():
-        w, _ = fit(t.n, t.log)
+        w, _ = fit(t.n, t.log, kin=t.pool.kin)
         tried = np.unique(
             np.sort(np.concatenate([x for a, b, _ in t.log for x in (a, b)]), 1), axis=0
         )

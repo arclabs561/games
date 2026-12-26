@@ -29,6 +29,11 @@ SPARE = dict(
     emerald=("Leftovers", "Lum Berry", "Quick Claw", "Bright Powder"),
     gold=("Leftovers", "Miracle Berry", "Quick Claw", "Bright Powder"),
 )
+# The natures that change a stat. The rest do nothing.
+NATURES = (
+    "Lonely Brave Adamant Naughty Bold Relaxed Impish Lax Timid Hasty Jolly Naive Modest Mild "
+    "Quiet Rash Calm Gentle Sassy Careful"
+).split()
 ONLINE = Path.home() / "Data/Pokemon/Online"
 METHODS = ("knockout", "mixed", "random")
 
@@ -73,6 +78,44 @@ class Pool:
             held.add(item) if item else None
             out.append(self.sets[i] | dict(item=item))
         return tournament.check_team(self.spec, out)
+
+    @property
+    def kin(self):
+        """The species of each set, as a number. A pool starts with one set per species."""
+        return np.unique(self.names, return_inverse=True)[1]
+
+    def vary(self, rng, i, worker, tries=20):
+        """Add a legal set that differs from set `i` in one way, and return its place.
+
+        The change is a move or an item that some set in the pool uses, or where the effort
+        values and the nature go. A set that no change fits is returned as it is.
+        """
+        old, rules = self.sets[i], self.spec["rules"]["simulator"]
+        for _ in range(tries):
+            donor = self.sets[rng.integers(len(self.sets))]
+            new, how = old | {}, rng.integers(3 if self.game == "emerald" else 2)
+            if how == 0:
+                move, moves = donor["moves"][rng.integers(len(donor["moves"]))], [*old["moves"]]
+                moves[rng.integers(len(moves))] = move
+                new["moves"] = moves
+                if move.startswith("Hidden Power"):
+                    new["ivs"] = donor["ivs"]
+            elif how == 1:
+                new["item"] = donor["item"]
+            else:
+                # Two stats in full, as nearly every published set has them, and any nature.
+                full = rng.choice(6, 2, replace=False)
+                new["evs"] = {s: 252 * int(k in full) for k, s in enumerate(old["evs"])}
+                new["nature"] = NATURES[rng.integers(len(NATURES))]
+            if new == old or len(set(new["moves"])) < len(new["moves"]):
+                continue
+            if new in self.sets:
+                return self.sets.index(new)
+            if not worker.ask(job="legal", rules=rules, team=[new]):
+                self.names.append(new["species"])
+                self.sets.append(new)
+                return len(self.sets) - 1
+        return i
 
     def index(self, name):
         return [self.names.index(m["species"]) for m in entry(f"{self.game}-{name}", self.spec)]
@@ -147,6 +190,7 @@ class Real:
 
     def __init__(self, pool, line):
         self.pool, self.line, self.n, self.log = pool, line, len(pool.sets), []
+        self.kin = pool.kin
 
     def draw(self, rng, k):
         return np.array([rng.choice(self.n, 3, replace=False) for _ in range(k)])

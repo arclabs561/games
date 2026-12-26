@@ -19,6 +19,7 @@ SIZE, FINAL = 32, 320
 METHODS = dict(
     knockout=31, four_knockouts=124, league=32, members=32, mixed=31, random=32, outsiders=32
 )
+ALIKE = 0.8  # How far two builds of one species are expected to share their strength.
 CYCLE = np.array([[0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 0, 1], [0, 0, -1, 0]], float)
 
 
@@ -50,6 +51,8 @@ def matchups():
 class World:
     def __init__(self, rng, matchup, members=100):
         self.n, self.rng = members, rng
+        # Each member's species. Random swaps pick a species, and use its first set.
+        self.kin = np.arange(members)
         self.member = rng.normal(0, 0.6, members)
         pair = np.triu(rng.normal(0, 0.3, (members, members)), 1)
         self.pair = pair + pair.T
@@ -77,18 +80,25 @@ class World:
         return self.beats(np.repeat(team[None], len(self.strong), 0), self.strong).mean()
 
 
-def fit(n, log, steps=8):
-    """Bradley-Terry scores that add over members, with their uncertainty."""
+def fit(n, log, steps=8, kin=None):
+    """Bradley-Terry scores that add over members, with their uncertainty.
+
+    `kin` gives each member's species. Two builds of one species then start out alike, so a new
+    build is judged by its relatives until it has battles of its own.
+    """
     a, b, y = (np.concatenate([x[k] for x in log]) for k in range(3))
     x, row = np.zeros((len(y), n)), np.arange(len(y))
     for k in range(3):
         np.add.at(x, (row, a[:, k]), 1)
         np.add.at(x, (row, b[:, k]), -1)
-    w, h = np.zeros(n), np.eye(n)
+    prior = np.eye(n)
+    if kin is not None and len(set(kin)) < n:
+        prior = np.linalg.inv(np.where(np.equal.outer(kin, kin), ALIKE, 0) + (1 - ALIKE) * prior)
+    w, h = np.zeros(n), prior
     for _ in range(steps):
         p = chance(x @ w)
-        h = x.T @ (x * (p * (1 - p))[:, None]) + np.eye(n)
-        w = w + np.linalg.solve(h, x.T @ (y - p) - w)
+        h = x.T @ (x * (p * (1 - p))[:, None]) + prior
+        w = w + np.linalg.solve(h, x.T @ (y - p) - prior @ w)
     return w, np.linalg.inv(h)
 
 
@@ -133,11 +143,11 @@ def breed(world, rng, teams, score):
     while len(out) < SIZE:
         child = np.where(rng.random(3) < 0.5, parent(), rng.permutation(parent()))
         if rng.random() < 1 / 3:
-            child[rng.integers(3)] = rng.integers(world.n)
+            child[rng.integers(3)] = rng.integers(world.kin.max() + 1)
         if rng.random() < 0.02:
             child = world.draw(rng, 1)[0]
         key = tuple(sorted(child))
-        if len(set(key)) == 3 and key not in seen:
+        if len(set(world.kin[child])) == 3 and key not in seen:
             seen.add(key)
             out.append(child)
     return np.array(out)
@@ -145,14 +155,15 @@ def breed(world, rng, teams, score):
 
 def by_members(world, rng, log, count):
     """Best sums after drawing the member scores with their uncertainty."""
-    w, cov = fit(world.n, log)
+    w, cov = fit(world.n, log, kin=world.kin)
     out: dict[tuple, np.ndarray] = {}
     while len(out) < count:
-        t = np.argsort(-rng.multivariate_normal(w, cov, method="cholesky"))[:3]
+        order = np.argsort(-rng.multivariate_normal(w, cov, method="cholesky"))
+        t = order[np.sort(np.unique(world.kin[order], return_index=True)[1])[:3]]
         if rng.random() < 1 / 3 or tuple(sorted(t)) in out:
             t = t.copy()
-            t[rng.integers(3)] = rng.integers(world.n)
-        if len(set(t)) == 3:
+            t[rng.integers(3)] = rng.integers(world.kin.max() + 1)
+        if len(set(world.kin[t])) == 3:
             out.setdefault(tuple(sorted(t)), t)
     return list(out.values())
 

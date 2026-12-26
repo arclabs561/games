@@ -401,3 +401,19 @@ def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
             assert late["at"] >= 2
             assert len(late["child"]) == len(late["parent"]) == 2
     assert any(g["forks"][1] for g in out["games"])
+
+
+@needs
+def test_rebuilding_spares_the_winners_and_writes_down_every_new_set(tmp_path):
+    rng = np.random.default_rng(0)
+    t, world = coevolve.Teams("emerald", rng), coevolve.World(tmp_path)
+    before, first = t.now.copy(), t.n
+    coevolve.rebuild(world, rng, t, 3, 1.0)
+    np.testing.assert_array_equal(t.now[:2], before[:2])
+    assert ((t.now[2:] != before[2:]).sum(1) <= 1).all() and (t.now >= first).sum() > 20
+    np.testing.assert_array_equal(t.pool.kin[t.now], t.pool.kin[before])
+    rows = [json.loads(x) for x in (tmp_path / "builds.jsonl").open()]
+    assert [r["set"] for r in rows] == t.pool.sets[first:]
+    assert all(t.pool.names[r["parent"]] == r["set"]["species"] for r in rows)
+    # Random teams stay the same yardstick.
+    assert t.draw(rng, 500).max() < first

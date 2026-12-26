@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pytest
 
 from pokemon import p110, tournament
@@ -67,3 +68,30 @@ def test_unfinished_teams_and_sets_above_level_50_stay_out(tmp_path, monkeypatch
         worker.close()
     assert len(cup) == 4
     assert "Tyranitar" not in {m["species"] for _, team in cup for m in team}
+
+
+@needs_simulator
+@pytest.mark.parametrize("game", battles.GAMES)
+def test_a_new_build_is_legal_and_differs_in_one_way(game):
+    pool, rng, worker = p110.Pool(game), np.random.default_rng(0), Worker(battles.DEPS)
+    first, changed = len(pool.sets), set()
+    before = json.dumps(pool.sets)
+    np.testing.assert_array_equal(pool.kin, np.arange(first))
+    try:
+        for _ in range(60):
+            i = int(rng.integers(len(pool.sets)))
+            j = pool.vary(rng, i, worker)
+            old, new = pool.sets[i], pool.sets[j]
+            assert pool.kin[i] == pool.kin[j]
+            assert worker.ask(job="legal", rules=pool.spec["rules"]["simulator"], team=[new]) == []
+            fields = {k for k in new if new[k] != old.get(k)}
+            changed |= {frozenset(fields)}
+            assert fields <= {"nature", "evs"} or fields <= {"moves", "ivs"} or fields == {"item"}
+            if "moves" in fields:
+                assert sum(a != b for a, b in zip(old["moves"], new["moves"], strict=True)) == 1
+    finally:
+        worker.close()
+    # Building new sets leaves the old ones alone, and every kind of change happens.
+    assert json.dumps(pool.sets[:first]) == before and len(pool.sets) > first + 40
+    want = {"moves", "item"} | ({"evs"} if game == "emerald" else set())
+    assert want <= set().union(*changed)
