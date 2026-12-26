@@ -11,6 +11,15 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 - **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
 
+## 26 December 2026
+
+### More guesses make the look-ahead player stronger ([P120](../experiments/plans/P120.md))
+
+- `search` guesses what it cannot see and plays each option out. With 32 guesses it beat its usual 8 in 63.0% of battles [58.5, 67.5], on new matchups in Emerald and Gold.
+- A battle took about 2.4 times as long. Shorter trials saved time, but could cost more than 5 points.
+- New team searches that use this player should ask for 32. The default stays at 8 so that earlier studies can be repeated.
+- It has not met Kakuna or the evolved programs with 32 guesses.
+
 ## 25 December 2026
 
 ### A language model now tries its edits before the search gets them ([P132](../experiments/plans/P132.md))
