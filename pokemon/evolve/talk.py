@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import bank, battles, check_general, fields, ledger
+from pokemon.evolve import bank, battles, check_general, fields, humans, ledger
 from pokemon.evolve.coevolve import PRICE, size
 
 ROUNDS, EACH = 4, 3
@@ -266,7 +266,7 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
         )
 
 
-def prompt(run: Path, name: str, source: str, contests: int, rivals: int) -> str:
+def prompt(run: Path, name: str, source: str, contests: int, rivals: int, people: str = "") -> str:  # fmt: skip
     notes, history = ledger.edits(run, name, source)
     lines = [t + (f"  //~ {notes[n]}" if n in notes else "") for n, t in enumerate(source.rstrip().split("\n"), 1)]  # fmt: skip
     swaps, seen = run / f"swaps-{name}.md", run / "states.json"
@@ -276,8 +276,18 @@ def prompt(run: Path, name: str, source: str, contests: int, rivals: int) -> str
         state=(battles.HERE / "state.md").read_text().strip(), history=history or "Nothing yet.",
         values=fields.table(json.loads(seen.read_text())) if seen.exists() else "Nothing yet.",
         swaps=(swaps.read_text().strip() if swaps.exists() else "") or "Nothing yet.",
+        people=people or "Nothing yet.",
     )  # fmt: skip
     return re.sub(r"\{(\w+)\}", lambda m: str(parts[m[1]]), text)
+
+
+def beside_people(world, player: Path) -> str:
+    """The program's choices in the recorded positions beside those of strong people."""
+    seen = world.out / "states.json"
+    if not seen.exists():
+        return ""
+    (picks,) = bank.acts(world, seen, [player])
+    return humans.rows([*fields.positions(json.loads(seen.read_text()))], picks) if isinstance(picks, list) else ""  # fmt: skip
 
 
 def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> list[dict]:
@@ -288,7 +298,7 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     # Every edit would be blamed for a fault that the leader already has.
     if faults := faulty(folder / "leader.js", base):
         raise ValueError(f"The leader fails the check: {' '.join(faults)}")
-    text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}))
+    text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}), beside_people(world, player))  # fmt: skip
     tried, before = [], {base: "It is the program itself."}
     # The ideas that have joined so far, and what they gain together over the leader in each contest.
     ideas, above = [], np.zeros(len(slots))

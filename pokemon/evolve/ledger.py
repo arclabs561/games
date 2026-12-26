@@ -11,6 +11,7 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
@@ -167,7 +168,61 @@ def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
         out.append(f"- {m:+.1f} ± {e:.1f}, {many}{top['how']}: {top['idea']}{worst}")
     if rest:
         out.append(f"- {len(rest)} more from conversations made no clear difference.")
+    made, gone = origins(lineage(run, line, now))
+    for n, old in made.items():
+        notes[n] = "; ".join(
+            [f"evolution made this from: {old}", *([notes[n]] if n in notes else [])]
+        )
+    if gone:
+        out += ["", "Lines that evolution took out of the program, because it won more without them or just as much:", ""]  # fmt: skip
+        out += [f"- `{x}`" for x in gone[-12:]]
     return notes, "\n".join(out).strip()
+
+
+def origins(programs: list[str]) -> tuple[dict, list[str]]:
+    """The lines of the last program that edits rewrote on the way from the first, by number, each with what stood there
+    at first, and the lines that went. Changes of numbers alone are left out.
+
+    A model that reads only the last program takes such lines for slips and mends them, and mostly loses by it.
+    """
+    lines = [[x.strip() for x in t.split("\n") if x.strip()] for t in programs]
+    was, gone = [None] * len(lines[0]), []
+    for a, b in zip(lines, lines[1:], strict=False):
+        new: list = [None] * len(b)
+        for tag, i, j, k, m in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if tag == "equal":
+                new[k:m] = was[i:j]
+                continue
+            # Old and new lines that agree most belong together, if they agree at all.
+            near = [(SequenceMatcher(None, a[x], b[y], autojunk=False).ratio(), x, y) for x in range(i, j) for y in range(k, m)]  # fmt: skip
+            pairs: dict = {}
+            for agree, x, y in sorted(near, reverse=True):
+                if agree > 0.5 and x not in pairs and y not in pairs.values():
+                    pairs[x] = y
+            for x in range(i, j):
+                old = was[x] or a[x]
+                if x not in pairs:
+                    gone.append(old)
+                elif NUMBER.sub("#", old) != NUMBER.sub("#", b[pairs[x]]):
+                    new[pairs[x]] = old
+        was = new
+    # The numbers of the lines as they stand in the text, with its empty lines.
+    at = [n for n, x in enumerate(programs[-1].split("\n"), 1) if x.strip()]
+    here = set(lines[-1])
+    return {n: x for n, x in zip(at, was, strict=True) if x}, [
+        x for x in gone if x not in here and len(x) > 8
+    ]
+
+
+def lineage(run: Path, line: str, now: str) -> list[str]:
+    """The programs of one line in order, from `before-LINE.js` if the run has one, to `now`."""
+    log = [x for x in rows(run / "log.jsonl") if x["line"] == line]
+    before = run / f"before-{line}.js"
+    files = [
+        *([before] if before.exists() else []),
+        *(run / f"players/{x['leader']}.js" for x in log),
+    ]
+    return [*(f.read_text() for f in files), now]
 
 
 def leader_won(log: list[dict], x: dict) -> bool:
@@ -253,7 +308,7 @@ def totals(run: Path) -> list[dict]:
     log = {(x["cycle"], x["line"]): x for x in rows(run / "log.jsonl")}
     spent = [x for x in rows(run / "costs.jsonl") if (x["cycle"], x["line"]) in log]
     past = [x for x in rows(run / "edits.jsonl") if (x["cycle"], x["line"]) in log]
-    kinds = {"model": "talk", "tuned": "tune", "part": "part"}
+    kinds = {"model": "talk", "tuned": "tune", "part": "part", "bundle": "bundle"}
     banks: dict = defaultdict(list)
     for x in past:
         x["part"] = kinds.get(x["did"][0]["edit"], "random")
@@ -264,6 +319,7 @@ def totals(run: Path) -> list[dict]:
         ("talk", "language model"),
         ("tune", "tuning"),
         ("part", "parts of edits"),
+        ("bundle", "bundles that nearly won"),
         ("random", "random edits"),
     ):
         mine = [x for x in past if x["part"] == part]

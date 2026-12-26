@@ -708,7 +708,12 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         )
         gap = both[0] - both[1]
         gap = gap[~np.isnan(gap)]
-        gain, error = float(gap.mean()), float(gap.std() / len(gap) ** 0.5)
+        gain, error = float(gap.mean()), float(gap.std() / max(1, len(gap)) ** 0.5)
+        proof = np.array([len(gap), gap.sum(), (gap**2).sum()])
+        if len(take) == 1 and "proof" in bank[take[0]]:
+            # This very program was checked before, in other battles that did not choose it either.
+            proof += bank[take[0]]["proof"]
+            gain, error = map(float, estimate(*proof))
         row |= dict(gain=gain, gain_error=error, won=gain > SURE * error, crashed=len(gap) < CHECK)
         row["won"] = row["won"] and not row["crashed"]
     left = [i for i in [*live, *picked] if m[i] > 0]
@@ -722,6 +727,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
         # What was known of an edit was its gain over the old leader.
         for x in bank:
             x["known"] = None
+            x.pop("proof", None)
         cuts = [x | dict(edit=move(x["edit"], taken)) for x in cuts if not clash(x["edit"], taken)]
     text = world.source(leaders[name])
     short, cuts = shorter(world, world.slots(rng, teams, weights, AGAIN), name, text, cuts) if cuts else (text, [])  # fmt: skip
@@ -749,6 +755,26 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
             )
             f.write(json.dumps(x | facts) + "\n")
     print(number, name, {k: round(v, 2) if isinstance(v, float) else v for k, v in row.items() if k not in ("taken", "cut")}, f"took {len(take)}, cut {len(cuts)}", flush=True)  # fmt: skip
+    if take and not row["won"] and not row["crashed"] and gain > 0 and all(i in left for i in take):
+        # Most programs that fail the check are a little better than the leader. As one edit they keep what it showed, so
+        # that a later check adds to it and does not start again.
+        (first, *others) = [bank[i] for i in take]
+        did = (
+            [dict(edit="bundle", of=[x["did"] for x in (first, *others)])]
+            if others
+            else first["did"]
+        )
+        whole = dict(
+            did=did,
+            known=proof.tolist(),
+            proof=proof.tolist(),
+            moved=max(x.get("moved") or 0 for x in (first, *others)),
+        )
+        if not others:
+            left.remove(take[0])
+        bank.append(first | whole if not others else whole)
+        edits.append(sorted(t for i in take for t in edits[i]))
+        left.insert(0, len(bank) - 1)
     # Next to a new leader an edit may have lost its effect, so what was seen of it no longer counts.
     return [bank[i] | dict(edit=edits[i], moved=0 if row["won"] else bank[i].get("moved")) for i in left]  # fmt: skip
 
@@ -764,6 +790,10 @@ def begin(out: Path, start: Path, label: int) -> dict:
             [dict(how="clean", mother=Path(p).read_text()) for p in (x["program"], *x["edits"])]
         )
         leaders[name] = world.add(first["child"], how="start", parents=[], name=name, line=name)
+        if x.get("before"):
+            # The program that an earlier run began with, so that a model can see what evolution has changed since.
+            (whole,) = trees([dict(how="clean", mother=Path(x["before"]).read_text())])
+            (out / f"before-{name}.js").write_text(whole["child"])
         banks[name] = [
             dict(edit=spans(first["child"], c["child"]), did=[dict(edit="model", new=Path(p).stem)])
             for p, c in zip(x["edits"], copies, strict=True) if "child" in c

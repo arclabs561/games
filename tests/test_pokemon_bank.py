@@ -251,6 +251,51 @@ def test_edits_of_a_program_that_did_not_win_stay_in_the_bank(tmp_path, monkeypa
     assert not row["won"] and leaders["line"] == 0 and sorted(left) == ["good", "idle"]
 
 
+def test_a_bundle_that_nearly_won_keeps_its_proof_until_it_wins(tmp_path, monkeypatch):
+    # Two edits worth half a point each: one check of 2,500 contests with an error of 0.57 rarely shows it, a few do.
+    monkeypatch.setattr(bank, "CHECK", 2500)
+    names = ("one", "two", "idle")
+    world = Stub(tmp_path, dict(one=0.5, two=0.5, idle=0))
+    base = "start p0 - p1 - p2 -"
+    world.programs = [base]
+    supplied = [dict(edit=bank.spans(base, base.replace(f"p{k} -", f"p{k} {n}")), did=[dict(edit="swap", new=n)]) for k, n in enumerate(names)]  # fmt: skip
+    monkeypatch.setattr(bank, "rivals", lambda *_: None)
+    monkeypatch.setattr(bank, "size", len)
+    monkeypatch.setattr(bank, "PRICE", 0)
+    monkeypatch.setattr(bank, "supply", lambda *a: ([dict(x) for x in a[-1]] or supplied, []))
+
+    def judge(clashes, cost, measure, runs, known):
+        # The bundle comes first once it exists. Its own parts overlap with it.
+        n = len(cost)
+        picked = [0, 1] if n == 3 else [0]
+        assert n == 3 or clashes[0, 1:].any()
+        return picked, np.setdiff1d(np.arange(n), picked), np.ones(n), np.full(n, 0.2)
+
+    monkeypatch.setattr(bank, "judge", judge)
+    draws = iter([0.6, 0.8, 1.2, 1.2])
+
+    def scores(files, slots):
+        # Exactly this mean, with the usual spread.
+        g = np.random.default_rng(1).normal(0, 28, len(slots))
+        return np.array([50 + g - g.mean() + next(draws), np.full(len(slots), 50.0)])
+
+    world.scores = scores
+    leaders, left, rows = dict(line=0), [], []
+    for number in range(4):
+        left = bank.cycle(world, None, {}, leaders, "line", left, number)
+        rows = [json.loads(x) for x in (tmp_path / "log.jsonl").open()]
+        if rows[-1]["won"]:
+            break
+        assert left[0]["proof"][0] == 2500 * (number + 1)
+        # The parts stay beside it, and it is there once.
+        assert sum(x["did"][0]["edit"] == "bundle" for x in left) == 1 and len(left) == 4
+    assert not rows[0]["won"] and rows[-1]["won"] and number == 2
+    assert abs(rows[-1]["gain"] - (0.6 + 0.8 + 1.2) / 3) < 0.01
+    assert "one" in world.programs[-1] and "two" in world.programs[-1]
+    # Beside the new leader the old proof means nothing.
+    assert not any("proof" in x or x.get("known") for x in left)
+
+
 @pytest.mark.parametrize("wins", [True, False])
 def test_text_without_effect_goes_whether_or_not_an_edit_won(tmp_path, monkeypatch, wins):
     # The middle cut does change battles, though the positions it was first tried in did not show it.
@@ -526,7 +571,7 @@ def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
     write(
         "edits.jsonl",
         edit(0, "model", 1.0, True), edit(0, "number", 5.0, False), edit(0, "comparison", 0.5, True), edit(0, "number", -1, False),
-        edit(1, "tuned", 2.0, True),
+        edit(1, "tuned", 2.0, True), edit(1, "bundle", 0.2, False),
     )  # fmt: skip
     write(
         "costs.jsonl",
@@ -537,8 +582,9 @@ def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
     assert table == [
         ["1", "1", "+1.00 ± 0.30", "2.0", "70"],
         # A cycle that did not beat its leader gained nothing, but it cost something.
-        ["1", "0", "+0.00 ± 0.00", "3.0", "0"],
+        ["1", "0", "+0.00 ± 0.00", "2.5", "0"],
         ["0", "0", "+0.00 ± 0.00", "0.0", "0"],
+        ["1", "0", "+0.00 ± 0.00", "0.5", "0"],
         ["3", "1", "+0.50 ± 0.30", "3.0", "0"],
     ]
 

@@ -17,6 +17,10 @@ less noisy.
 A note after `//~` marks a line where edits tried before clearly did harm or good: their number and their mean effect. Where they do harm, the
 line is doing its work. The notes are not part of the program.
 
+`evolution made this from` marks a line that random edits rewrote, with the text it had first. Some of these lines look wrong, and are wrong about the
+game, but the program won more with them, because its other parts were fitted to them. Putting the old text back alone is no idea: in one run, 14 of 16 clear
+losses were such repairs. It can only pay together with a change to the part that it makes up for.
+
 ```js
 {program}
 ```
@@ -37,6 +41,14 @@ other edits in other battles, so take them as hints.
 
 {swaps}
 
+## What strong people do
+
+Choices in thousands of recorded battles between people, with teams they were dealt, when both sides had two or three Pokémon left. Strong are the best tenth
+by rating, weaker the lower half, compared on the same Pokémon. Only choices where the two differ clearly are shown, beside what this program chooses in its own
+battles. The share is not the aim: a program that merely switches more often loses. Ask which positions make a strong person choose so, and whether the program sees that.
+
+{people}
+
 ## What was tried before
 
 {history}
@@ -47,11 +59,12 @@ other edits in other battles, so take them as hints.
 - It mends a mistake, or it is new. Random edits already move every number, and drop, copy and reverse single conditions and terms. They cannot invent a quantity that is not
   computed yet, or make two changes that only work together. You can.
 - It works on the scale the program already uses. Earlier rules that were bolted on beside the scoring mostly failed.
-- It changes real decisions. An idea that never changes a choice gains nothing, and one that matters in 1% of the battles can hardly gain a tenth of a point. The table of
+- It changes real decisions. Edits so far that changed under 5% of the battles gained nothing that could be told from luck. Those that gained half a point or more
+  changed 8 to 25%. An idea that is true but rare is not worth a round. The table of
   what the fields hold tells how often a case occurs.
 - It is not a repeat. If an idea in the history lost each time and you are still sure that it is right about the game, then other parts of the program were fitted to the
   mistake. Find those parts and change them in the same edit, or leave the idea.
-- It is short. Every 1,000 words and signs of code cost {price} points. Taking out code that does nothing is a good edit.
+- It is short. Every 1,000 words and signs of code cost {price} points. Code that does nothing is taken out without you.
 - The program must stay deterministic and quick. No Date, Math.random, require, process, eval, Function, constructor, prototype, console or async.
 
 ## How to answer

@@ -6,7 +6,7 @@ import re
 import numpy as np
 import pytest
 
-from pokemon.evolve import bank, battles, fields, ledger, talk
+from pokemon.evolve import bank, battles, fields, humans, ledger, talk
 
 RACE = battles.HERE / "general/race.js"
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -94,6 +94,46 @@ def test_history_marks_the_line_that_edits_harm_even_after_it_moved(tmp_path):
     notes, text = ledger.edits(tmp_path, "x", "// new first line\n" + source)
     assert list(notes) == [3] and notes[3].startswith("10 edits, -")
     assert "+1.0 ± 0.5, judged in new battles: Count what is left" in text
+
+
+def test_a_line_that_evolution_rewrote_shows_what_stood_there_first(tmp_path):
+    first = "let own = move.priority;\nif (fainted) return 0;\nlet a = 0.5;\n\nlet end = 1;\n"
+    second = "let own = 9;\nlet a = 0.7;\n\nlet end = 1;\n"
+    third = "let own = 9 + b;\nlet a = 0.7;\n\nlet extra = 2;\nlet end = 1;\n"
+    (tmp_path / "players").mkdir()
+    (tmp_path / "before-x.js").write_text(first)
+    (tmp_path / "players/3.js").write_text(second)
+    (tmp_path / "log.jsonl").write_text(json.dumps(dict(cycle=0, line="x", leader=3, taken=[])) + "\n")  # fmt: skip
+    notes, text = ledger.edits(tmp_path, "x", third)
+    # The first text counts, not the one in between. A tuned number or a new line is no such case.
+    assert notes == {1: "evolution made this from: let own = move.priority;"}
+    assert "- `if (fainted) return 0;`" in text
+    # A line that came back is as it was.
+    assert ledger.origins([first, second, first]) == ({}, [])
+
+
+def test_people_and_the_program_are_compared_in_the_same_words_and_situations():
+    mon = dict(hp=1.0, status="none", fainted=False)
+    hit = dict(kind="move", attack=True, heal=0, myStats={})
+    state = dict(forced=False, active=0, foeActive=0, mine=[mon, mon], foes=[mon], unseen=1, actions=[hit, dict(kind="switch", to=1)])  # fmt: skip
+    hurt = state | dict(mine=[mon | dict(hp=0.3), mon])
+    states = [state] * 30 + [hurt] * 30 + [state | dict(forced=True)] * 9
+    people = {
+        "in all positions": dict(switch=[0.17, 0.11, 0.002], attack=[0.58, 0.575, 0.003]),
+        "yours has under half its HP": dict(switch=[0.17, 0.12, 0.003]),
+        "you have fewer Pokémon left": dict(switch=[0.3, 0.1, 0.003]),
+    }
+    text = humans.rows(states, [1] * 15 + [0] * 45 + [1] * 9, people)
+    assert "| in all positions | switch | 17% | 11% | 25% ±" in text
+    assert "| yours has under half its HP | switch | 17% | 12% | 0% ±" in text
+    # Attacks hardly differ, and the program never had fewer left.
+    assert "attack" not in text and "fewer" not in text
+    # The recorded table covers every situation, and its choices add up.
+    known = json.loads(humans.FILE.read_text())
+    assert known.keys() == humans.SITUATIONS.keys()
+    for shares in known.values():
+        for k in (0, 1):
+            assert abs(sum(x[k] for x in shares.values()) - 1) < 0.01
 
 
 def test_history_keeps_the_clearest_ideas_when_there_are_many(tmp_path):

@@ -26,7 +26,28 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - Half of the model's edits change under 3.2% of battles. The 93 edits that changed under 10% gained about 0.03 points on average.
 - Of the 16 that changed 10 to 30% of battles, 4 clearly gained (up to +1.0) and 4 clearly lost. Of the 12 that changed more, 11 clearly lost.
-- Our guess is that other numbers were tuned around an old mistake, so mending it alone loses. The prompt now says so. We have not tested this yet.
+- The main cause is not weak ideas. Random edits had rewritten four lines of the planner in one winning bundle, and the model kept putting them back.
+  Nothing told it that evolution had changed those lines on purpose. 44 of 138 model edits did this: 14 clearly lost and 1 clearly gained.
+  The other 94 gave 6 clear gains and 2 clear losses.
+- Trying one of the four lines, the real turn order, 11 times gave −1.27 ± 0.10 points together. Why the planner is better without it is not settled.
+- Each line that evolution rewrote now carries a note with the original text, and the prompt lists the lines that evolution took out.
+- Small real gains were thrown away. A program that is truly 0.5 points better passes the last check 23% of the time.
+  A bundle that gains but does not pass now goes back into the bank as one edit and keeps its battles, so the evidence adds up over cycles.
+
+### What strong people do
+
+- The prompt now compares the program's choices with those of people in 8 situations.
+  The table comes from 2.2 million recorded random battles of generations 1 to 4, for positions with 2 or 3 Pokémon left on both sides.
+- Strong people switch more than weaker ones (17% against 11%) and attack less (58% against 64%). They heal and boost about equally often.
+- Our planner switches in 9% of all positions, and in 1% when the foe is under half its HP. Strong people do so in 13%.
+  This is a hint for the model. We have not tested whether more switching would win.
+
+### A benchmark for the whole loop
+
+- `bench.py` runs a version of the loop on saved cases and scores the result in battles that no run sees.
+  Most cases hide one mistake in a good program and measure how much of the loss comes back.
+- Many planted mistakes in the short player cost nothing we could measure, so they were replaced.
+- The battles now include teams that people did well with. No run ever draws those teams.
 
 ### One Pokémon could stop the whole run
 
