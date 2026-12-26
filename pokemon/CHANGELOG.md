@@ -13,6 +13,15 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
+### The edit search takes fewer lucky edits and loses fewer good ones ([P132](../experiments/plans/P132.md))
+
+- Several agents audited the search. In made-up banks without any real gain, about 2.7 edits per cycle still joined, and expected gains were several times the true ones.
+- Edits that win the rounds now go in again one after another in 1,000 new contests. An edit stays if it adds more than its length costs. The program must then gain more than two errors.
+- What a conversation measured now counts in the bank. In made-up banks, 2.6 of 3 good model edits reach the program, and 1.1 did before.
+- An endless program stops in about a second, programs cannot change the language for each other, and a cycle that is cut short loses no edits.
+- Four game facts were wrong in some positions: sleep, toxic damage, Counter and Mirror Coat, and a player's own abilities.
+- Earlier runs had these faults. Their results stand as measured, but the edits they chose were partly luck.
+
 ### More guesses make the look-ahead player stronger ([P120](../experiments/plans/P120.md))
 
 - `search` guesses what it cannot see and plays each option out. With 32 guesses it beat its usual 8 in 63.0% of battles [58.5, 67.5], on new matchups in Emerald and Gold.
