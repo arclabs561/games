@@ -15,6 +15,12 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
+### Short runs cannot tell Sonnet from random edits ([P134](../experiments/plans/P134.md))
+
+- At equal computing cost, three of eight Sonnet conversations changed the good planner, and one of eight random cycles did.
+- Sonnet's mean gain was 0.06 ± 0.11 points higher, so the question stays open. Most short runs find nothing.
+- From now on both feed one loop that records the cost and gain of each source. New experiments start as forks of that loop.
+
 ### Looking ahead helps once it guesses who the opponent is ([P133](../experiments/plans/P133.md))
 
 - The look-ahead now holds a library of players. It gives more trials to those that would have done what the opponent just did.
