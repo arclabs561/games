@@ -13,7 +13,8 @@ The result leads the line if it also clearly beats the old leader in new battles
 
 The bank has three sources. A language model writes edits, tries them on battles and revises them (`talk.py`). Pairs of copies
 with all numbers moved in opposite directions show which way each number should go (`tuned`). The rest are random edits.
-After the lines, the teams evolve. OUT/costs.jsonl holds what each part of a cycle cost.
+After the lines, the teams evolve, and the best ones are sought under random conditions (`questions.py`).
+OUT/costs.jsonl holds what each part of a cycle cost.
 Every few cycles the leaders meet a trained network that never breeds (`outside.py`), as a check from outside.
 OUT/settings.json may change any constant below, from the next cycle on. To try a change, copy OUT and change one there.
 
@@ -32,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import battles, coevolve, ledger, outside, tune
+from pokemon.evolve import battles, coevolve, ledger, outside, questions, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 BANK, ROUNDS, BATTLES, CHECK = 400, 10, 96_000, 2500
@@ -58,6 +59,8 @@ PAIRS, TUNING = 48, 125
 STEPS = (0.1, 0.2, 0.4)
 # Cycles between checks against Kakuna, 0 for none, and the contests per game for each leader, alone and looking ahead.
 OUTSIDE, MEET, MEET_AHEAD = 3, 50, 10
+# Random conditions per game and cycle for which the best team is sought, next to the best team without any. 0 for neither.
+QUESTIONS = 1
 # Battles per game that supply those choices. With 6, two in five edits seemed to change nothing, among them a useful one.
 WATCH = 60
 TOKEN = re.compile(r"\s+|\d*\.?\d+|\w+|[^\w\s]")
@@ -456,6 +459,21 @@ def abroad(world: Arena, teams: dict, leaders: dict, number: int, count: int) ->
             f.write(json.dumps(dict(cycle=number, leaders=leaders, found=found)) + "\n")
 
 
+def wondered(world: Arena, teams: dict, weights, number: int) -> None:
+    """Log the best team of each game, without a condition and with random ones."""
+    for game, t in teams.items() if QUESTIONS else ():
+        rng = np.random.default_rng([139, number, *game.encode()])
+        wanted = [{}, *(questions.invent(rng, questions.known(t)) for _ in range(QUESTIONS))]
+        for question in wanted:
+            try:
+                row = questions.answer(world, rng, t, weights, number, question)
+            except ValueError as e:
+                row = dict(cycle=number, game=game, question=question, failed=str(e))
+            print(number, "best team", row, flush=True)
+            with (world.out / "questions.jsonl").open("a") as f:
+                f.write(json.dumps(row) + "\n")
+
+
 @contextmanager
 def spending(world: Arena, number: int, part: str, line: str | None = None):
     """Log the time and processor seconds of one part of a cycle, with what the caller adds to the row."""
@@ -595,7 +613,7 @@ def begin(out: Path, start: Path, label: int) -> dict:
 
 def tidy(out: Path, number: int) -> None:
     """Drop what a cycle that was cut short wrote to the logs. It runs again from the last saved state."""
-    for name in ("log", "edits", "costs", "outside"):
+    for name in ("log", "edits", "costs", "outside", "questions"):
         if (file := out / f"{name}.jsonl").exists():
             lines = file.read_text().splitlines(keepends=True)
             whole = [x for x in lines if x.endswith("\n") and json.loads(x)["cycle"] < number]
@@ -644,6 +662,8 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
             for t in s["teams"].values():
                 for _ in range(BREEDS):
                     evolve_teams(world, s["rng"], t, weights, number)
+        with spending(world, number, "questions"):
+            wondered(world, s["teams"], weights, number)
         if OUTSIDE and number % OUTSIDE == 0:
             with spending(world, number, "outside"):
                 abroad(world, s["teams"], s["leaders"], number, min(count, 3))

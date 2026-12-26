@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import bank, battles, outside, talk, tune
+from pokemon.evolve import bank, battles, ledger, outside, questions, talk, tune
 
 RACE = (battles.HERE / "general/race.js").read_text()
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -102,6 +102,8 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
         MEET_AHEAD=0,
     ).items():
         monkeypatch.setattr(bank, name, value)
+    for name, value in dict(ROUNDS=1, FINAL=2, CONTESTS=2).items():
+        monkeypatch.setattr(questions, name, value)
     asked = []
 
     def say(text):
@@ -121,7 +123,7 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     tried = [json.loads(x) for x in (tmp_path / "out/edits.jsonl").open()]
     assert {(x["cycle"], x["did"][0]["edit"]) for x in tried} >= {(c, k) for c in (0, 1) for k in ("model", "tuned")}  # fmt: skip
     costs = [json.loads(x) for x in (tmp_path / "out/costs.jsonl").open()]
-    assert [(x["cycle"], x["part"]) for x in costs] == [(c, p) for c in (0, 1) for p in ("talk", "tune", "bank", "teams", "outside")][:-1]  # fmt: skip
+    assert [(x["cycle"], x["part"]) for x in costs] == [(c, p) for c in (0, 1) for p in ("talk", "tune", "bank", "teams", "questions", "outside")][:-1]  # fmt: skip
     assert (
         all(x["cpu"] > 0 for x in costs if x["part"] != "outside")
         and costs[0]["output_tokens"] == 5
@@ -130,8 +132,11 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     assert len(json.loads((tmp_path / "out/states.json").read_text())) == 9 * len(battles.GAMES)
     kinds = [json.loads(x) for x in (tmp_path / "out/contests.jsonl").open()]
     assert {x["generation"] for x in kinds} == {0, 1}
-    # Two cycles of two generations of two knockouts, with 31 contests each.
-    assert sum(x["game"] == "gold" for x in kinds) == 2 * 2 * 2 * 31
+    # Two cycles of two generations of two knockouts, with 31 contests each, and then the team questions.
+    assert sum(x["game"] == "gold" for x in kinds) > 2 * 2 * 2 * 31
+    answers = [json.loads(x) for x in (tmp_path / "out/questions.jsonl").open()]
+    assert [(x["cycle"], x["game"]) for x in answers] == [(c, g) for c in (0, 1) for g in battles.GAMES for _ in range(2)]  # fmt: skip
+    assert all(len(set(x["team"])) == 3 for x in answers if "failed" not in x)
 
 
 class Stub:
@@ -245,6 +250,7 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     monkeypatch.setattr(bank, "cycle", cycle)
     monkeypatch.setattr(bank, "MODEL", "")
     monkeypatch.setattr(bank, "OUTSIDE", 0)
+    monkeypatch.setattr(bank, "QUESTIONS", 0)
     monkeypatch.setattr(bank, "tuned", lambda *_: [])
     monkeypatch.setattr(battles, "Workers", lambda *_: SimpleNamespace(cpu=0))
     with pytest.raises(KeyboardInterrupt):
@@ -404,3 +410,49 @@ def test_every_leader_meets_the_outside_player_in_the_same_contests(tmp_path):
         same = ("team", "rival", "seed", "aiSeed", "rivalAiSeed", "rivalPlayer")
         assert all(q[x] == other[x] for x in same) and q["player"] != other["player"]
         assert by[name, g, k, 1 - seat]["team"] == q["rival"]
+
+
+def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
+    def write(name, *rows):
+        (tmp_path / name).write_text("".join(json.dumps(dict(line="a") | x) + "\n" for x in rows))
+
+    def edit(cycle, kind, m, taken):
+        return dict(cycle=cycle, did=[dict(edit=kind)], m=m, s=0.3, taken=taken)
+
+    write("log.jsonl", dict(cycle=0, won=True), dict(cycle=1, won=False))
+    write(
+        "edits.jsonl",
+        edit(0, "model", 1.0, True), edit(0, "number", 5.0, False), edit(0, "comparison", 0.5, True), edit(0, "number", -1, False),
+        edit(1, "tuned", 2.0, True),
+    )  # fmt: skip
+    write(
+        "costs.jsonl",
+        dict(cycle=0, part="talk", cpu=3600, output_tokens=70), dict(cycle=0, part="bank", cpu=14400),
+        dict(cycle=1, part="tune", cpu=7200), dict(cycle=1, part="bank", cpu=3600), dict(cycle=1, part="teams", line=None, cpu=9),
+    )  # fmt: skip
+    table = [x.split(" | ")[1:] for x in ledger.sources(tmp_path).splitlines()[2:]]
+    assert table == [
+        ["1", "1", "+1.00 ± 0.30", "2.0", "70"],
+        # A cycle that did not beat its leader gained nothing, but it cost something.
+        ["1", "0", "+0.00 ± 0.00", "3.0", "0"],
+        ["3", "1", "+0.50 ± 0.30", "3.0", "0"],
+    ]
+
+
+def test_a_team_question_is_met_by_the_best_members_that_fit():
+    def fact(name, types, stats=500, legendary=False):
+        return dict(name=name, types=types, stats=stats, legendary=legendary)
+
+    facts = [fact("A", ["Water"]), fact("B", ["Water", "Bug"]), fact("C", ["Fire"], 600, True), fact("D", ["Bug"]),
+             fact("A", ["Water"]), fact("E", ["Rock"], 300)]  # fmt: skip
+
+    def best(**question):
+        return questions.fill(questions.ask(question), facts, [2, 0, 4, 1, 3, 5])
+
+    assert best() == (0, 1, 2)
+    # The same species cannot be there twice, whatever its set.
+    assert best(legendaries=0) == (0, 1, 3)
+    assert best(distinct_types=True) == (0, 2, 3)
+    assert best(include=["E"]) == (0, 2, 5)
+    assert best(include=["E"], types=["Water", "Bug"]) is None
+    assert best(types=["Fire"]) is None
