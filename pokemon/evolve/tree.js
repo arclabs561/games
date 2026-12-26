@@ -130,6 +130,9 @@ function random(seed) {
 }
 const isRule = n => n.type === "IfStatement" || n.type === "ExpressionStatement" && n.expression.type === "AssignmentExpression" && n.expression.left.type === "Identifier" && n.expression.operator !== "=";
 
+// What an assignment or a loop writes to. The left side of `a > b` is a value like any other.
+const target = (up, key) => key === "left" && !/^(Binary|Logical)Expression$/.test(up.type);
+
 // Every place where each kind of edit fits. An edit is [start, end, new text].
 function sites(text, tree, kind, gift, pick) {
   const out = {}, put = (name, ...edits) => (out[name] ||= []).push(edits);
@@ -144,18 +147,19 @@ function sites(text, tree, kind, gift, pick) {
       if (!index) put("whole number", [...whole, String(Math.max(0, n.value + (pick([0, 1]) || n.value === 0 ? 1 : -1)))]);
     }
     if (n.type === "BinaryExpression") {
-      const sign = s => [n.left.end, n.right.start, ` ${s} `];
-      const plain = !/[()]/.test(text.slice(n.left.end, n.right.start));
+      // Only brackets and spaces can stand beside the sign, unless there is a comment.
+      const gap = text.slice(n.left.end, n.right.start), at = n.left.end + gap.indexOf(n.operator);
+      const sign = s => [at, at + n.operator.length, s], plain = !/\/[/*]/.test(gap);
       if (plain && COMPARE.includes(n.operator)) put("comparison", sign({"<": ">", ">": "<", "<=": ">", ">=": "<"}[n.operator]));
       if (plain && SAME.includes(n.operator)) put("comparison", sign(n.operator[0] === "=" ? "!==" : "==="));
       if (plain && (n.operator === "+" || n.operator === "-") && kind(n) === "num") {
         put("plus or minus", sign(n.operator === "+" ? "-" : "+"));
         put("drop a term", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);
       }
-      if (plain && n.operator === "*") put("drop a factor", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);
+      if (n.operator === "*") put("drop a factor", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);
     }
     if (n.type === "LogicalExpression" && kind(n) === "bool") {
-      if (!/[()]/.test(text.slice(n.left.end, n.right.start))) put("and or", [...whole, `(${wrap(n.left)} ${n.operator === "&&" ? "||" : "&&"} ${wrap(n.right)})`]);
+      put("and or", [...whole, `(${wrap(n.left)} ${n.operator === "&&" ? "||" : "&&"} ${wrap(n.right)})`]);
       put("drop a condition", [...whole, wrap(pick([0, 1]) ? n.left : n.right)]);
     }
     if (n.type === "CallExpression" && n.callee.object?.name === "Math" && ["min", "max"].includes(n.callee.property.name))
@@ -178,7 +182,7 @@ function sites(text, tree, kind, gift, pick) {
       if (gift.bool.length && n.type !== "IfStatement") put("add a condition", [...whole, `if (${other(gift.bool)}) ${src(n)}`]);
     }
     // A piece of either parent replaces a piece that gives the same kind of value.
-    const type = kind(n), swappable = !(up.type === "MemberExpression" && key === "property") && !(up.type === "Property" && key === "key") && key !== "left" && key !== "id" && key !== "params" && key !== "callee" && up.type !== "UpdateExpression";
+    const type = kind(n), swappable = !(up.type === "MemberExpression" && key === "property") && !(up.type === "Property" && key === "key") && !target(up, key) && key !== "id" && key !== "params" && key !== "callee" && up.type !== "UpdateExpression";
     if (swappable && (type === "num" || type === "bool") && gift[type].length && n.type !== "Literal") put("copy a piece", [...whole, `(${other(gift[type])})`]);
   });
   return out;
@@ -250,7 +254,7 @@ function gifts(texts) {
     const tree = parse(text), kind = kinds(tree);
     each(tree, (n, up, key) => {
       if (isRule(n)) out.rules.push(text.slice(n.start, n.end));
-      else if (n.type !== "Literal" && !(up?.type === "MemberExpression" && key === "property") && key !== "left" && ["num", "bool"].includes(kind(n)) && n.end - n.start < 200 && !/=>/.test(text.slice(n.start, n.end))) out[kind(n)].push(text.slice(n.start, n.end));
+      else if (n.type !== "Literal" && !(up?.type === "MemberExpression" && key === "property") && !target(up, key) && ["num", "bool"].includes(kind(n)) && n.end - n.start < 200 && !/=>/.test(text.slice(n.start, n.end))) out[kind(n)].push(text.slice(n.start, n.end));
     });
   }
   return out;

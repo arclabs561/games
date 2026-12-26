@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import bank, battles
+from pokemon.evolve import bank, battles, tune
 
 RACE = (battles.HERE / "general/race.js").read_text()
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -219,6 +219,23 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     bank.run(tmp_path, None, 2, 1)
     assert (tmp_path / "adopted/a-1-0.json").exists() and not list((tmp_path / "inbox").iterdir())
     assert [json.loads(x)["cycle"] for x in (tmp_path / "log.jsonl").open()] == [0, 1]
+
+
+def test_a_changed_number_can_be_changed_again():
+    for value, text in ((1.0, "1.0"), (0.00006594, "0.00006594"), (0.123456, "0.1235"), (31.0, "31.0")):  # fmt: skip
+        assert bank.decimal(value) == text
+        assert tune.NUMBER.fullmatch(text)
+
+
+def test_edits_already_judged_against_this_leader_are_known(tmp_path):
+    world = SimpleNamespace(out=tmp_path)
+    assert bank.judged(world, "a", 5) == set()
+    log = [dict(cycle=0, line="a", leader=4), dict(cycle=1, line="a", leader=5), dict(cycle=1, line="b", leader=5)]  # fmt: skip
+    tried = [dict(cycle=c, line=n, edit=[[c, c + 1, n]]) for c, n in ((0, "a"), (1, "a"), (1, "b"))]
+    (tmp_path / "log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in log))
+    (tmp_path / "edits.jsonl").write_text("".join(json.dumps(x) + "\n" for x in tried))
+    # An edit that failed beside an older leader may still help this one.
+    assert bank.judged(world, "a", 5) == {bank.key([(1, 2, "a")])}
 
 
 def test_half_the_contests_are_against_the_starting_players():

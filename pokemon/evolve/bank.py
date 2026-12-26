@@ -312,13 +312,32 @@ def acts(world: World, states: Path, files: list[Path]) -> list:
     ]
 
 
+def decimal(value: float) -> str:
+    """Four digits, always with a point and never as `6e-05`, or the next cycle would not see a number to change."""
+    return np.format_float_positional(value, precision=4, unique=False, fractional=False, trim="0")
+
+
+def key(edit) -> str:
+    return json.dumps(edit)
+
+
+def judged(world: World, name: str, leader: int) -> set[str]:
+    """Edits that earlier cycles judged against this same leader. Those worth another look are in the bank already."""
+    log, tried = world.out / "log.jsonl", world.out / "edits.jsonl"
+    if not log.exists():
+        return set()
+    rows = map(json.loads, log.open())
+    cycles = {x["cycle"] for x in rows if x["line"] == name and x["leader"] == leader}
+    return {key(x["edit"]) for x in map(json.loads, tried.open()) if x["line"] == name and x["cycle"] in cycles}  # fmt: skip
+
+
 def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list) -> list[dict]:
     """A full bank: edits that were not settled last time, then new ones that run and act differently."""
     base, bank = world.source(leader), list(old)
     states, trial = coevolve.meet(world, rng, teams, leader, WATCH), world.out / "trial"
     trial.mkdir(exist_ok=True)
     seen: set = set()
-    waiting, bank = bank, []
+    waiting, bank, done = bank, [], judged(world, world.players[leader]["line"], leader)
     for _ in range(8):
         want = BANK - len(bank)
         if want <= 0:
@@ -336,9 +355,10 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
         places = tune.genes(base)
         for k in rng.integers(0, len(places), want // 2 if places else 0):
             a, b = places[k]
-            value = f"{float(base[a:b]) * float(np.exp(rng.normal(0, 0.5))):.4g}"
+            value = decimal(float(base[a:b]) * float(np.exp(rng.normal(0, 0.5))))
             did = [dict(edit="number", old=base[a:b], new=value)]
             new.append(dict(edit=[(a, b, value)], did=did))
+        new = [x for x in new if key(x["edit"]) not in done]
         rng.shuffle(new)
         tries, waiting = waiting + new, []
         files = [trial / f"s{k}.js" for k in range(len(tries))]

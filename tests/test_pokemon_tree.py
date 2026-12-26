@@ -57,6 +57,22 @@ def test_a_change_is_one_working_edit_and_every_kind_of_edit_happens():
     assert again["child"] == rows[7]["child"]
 
 
+def test_edits_reach_both_sides_of_a_sign_and_signs_next_to_brackets():
+    source = """function act(s) {
+  const own = s.active, foe = s.foe;
+  return (own + 1) * s.turn > (foe + 2) * s.turn ? own : foe;
+}
+module.exports = { act };
+"""
+    rows = breed(*[dict(how="change", mother=source, father=source, seed=s) for s in range(300)])
+    did = [r["did"][0] for r in rows if r["did"]]
+    assert any(d["edit"] == "comparison" and d["new"].strip() == "<" for d in did)
+    # The left side of `>` is replaced by another number, and the brackets around it stay whole.
+    left = "(own + 1) * s.turn"
+    assert any(d["edit"] == "copy a piece" and d["old"] == left for d in did)
+    assert all(broken(r["child"]) is None for r in rows[:25])
+
+
 def test_dropping_a_rule_removes_what_only_that_rule_used():
     source = """function act(s) {
   const spare = 0.5 * s.turn;
