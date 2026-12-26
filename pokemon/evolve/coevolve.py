@@ -445,7 +445,7 @@ def litter(world: World, rng, kept: list, order: list, count: int) -> list[dict]
     return out
 
 
-def meet(world: World, rng, teams: dict, player: int) -> Path:
+def meet(world: World, rng, teams: dict, player: int, count: int = 6) -> Path:
     """Positions that a good player gets into, to compare children without battles."""
     assert world.workers
     asked = [
@@ -453,7 +453,7 @@ def meet(world: World, rng, teams: dict, player: int) -> Path:
              player=world.path(player), against="plan",
              games=[dict(team=t.pool.team(x), rival=t.pool.team(y),
                          seed=rng.integers(0, 65536, 4).tolist())
-                    for x, y in zip(t.draw(rng, 6), t.draw(rng, 6), strict=True)])
+                    for x, y in zip(t.draw(rng, count), t.draw(rng, count), strict=True)])
         for t in teams.values()
     ]  # fmt: skip
     file = world.out / "states.json"

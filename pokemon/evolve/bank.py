@@ -25,10 +25,14 @@ from pokemon.evolve import battles, coevolve, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 BANK, ROUNDS, GROUPS, GROUP, SLOTS, CHECK = 400, 6, 20, 50, 8, 2500
+# Generations of teams per cycle. One generation is only 62 contests per game, against 100,000 for the programs.
+BREEDS = 80
 # In win rate points. Earlier edits lost about 2 on average, and single effects spread by about 3.
 MEAN, SPREAD = -2.0, 3.0
 # Of 1,000 random edits, those that changed more choices than this almost all did harm.
 REACH = 0.1
+# Battles per game that supply those choices. With 6, two in five edits seemed to change nothing, among them a useful one.
+WATCH = 60
 TOKEN = re.compile(r"\s+|\d*\.?\d+|\w+|[^\w\s]")
 
 Span = tuple[int, int, str]
@@ -194,7 +198,7 @@ def acts(world: World, states: Path, files: list[Path]) -> list:
 def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list) -> list[dict]:
     """A full bank: edits that were not settled last time, then new ones that run and act differently."""
     base, bank = world.source(leader), list(old)
-    states, trial = coevolve.meet(world, rng, teams, leader), world.out / "trial"
+    states, trial = coevolve.meet(world, rng, teams, leader, WATCH), world.out / "trial"
     trial.mkdir(exist_ok=True)
     seen: set = set()
     waiting, bank = bank, []
@@ -343,7 +347,8 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
         weights = np.zeros(len(world.players))
         weights[list(s["leaders"].values())] = 1 / len(s["leaders"])
         for t in s["teams"].values():
-            evolve_teams(world, s["rng"], t, weights, number)
+            for _ in range(BREEDS):
+                evolve_teams(world, s["rng"], t, weights, number)
         s["cycle"] = number + 1
         world.workers = None
         (out / "state.tmp").write_bytes(pickle.dumps(s))

@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 
@@ -55,7 +57,7 @@ def test_a_good_edit_is_found_beside_harmful_ones():
 
 @needs
 def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
-    for name, value in dict(BANK=12, ROUNDS=2, GROUPS=2, GROUP=6, SLOTS=4, CHECK=8).items():
+    for name, value in dict(BANK=12, ROUNDS=2, GROUPS=2, GROUP=6, SLOTS=4, CHECK=8, WATCH=9, BREEDS=2).items():
         monkeypatch.setattr(bank, name, value)
     source = tmp_path / "race.js"
     source.write_text(RACE)
@@ -64,3 +66,8 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     for until in (1, 2):
         bank.run(tmp_path / "out", start, until, 3)
     assert len((tmp_path / "out/log.jsonl").read_text().splitlines()) == 2
+    assert len(json.loads((tmp_path / "out/states.json").read_text())) == 9 * len(battles.GAMES)
+    kinds = [json.loads(x) for x in (tmp_path / "out/contests.jsonl").open()]
+    assert {x["generation"] for x in kinds} == {0, 1}
+    # Two cycles of two generations of two knockouts, with 31 contests each.
+    assert sum(x["game"] == "gold" for x in kinds) == 2 * 2 * 2 * 31
