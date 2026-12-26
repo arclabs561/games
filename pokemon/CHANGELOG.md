@@ -13,6 +13,13 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 26 December 2026
 
+### Looking ahead does not help yet when the opponent is unknown ([P133](../experiments/plans/P133.md))
+
+- Any evolved player can now look ahead. It guesses the hidden parts of the opponent's team eight times, plays every option out in each guess and picks one that does clearly better.
+- With fair guesses it won 0.9 ± 1.8 points fewer battles than without, at about 250 times the computing time.
+- With the opponent's real program in its trials it won 9.2 ± 1.7 points more. So most of the 12.5 points below came from knowing the opponent.
+- Next we find out whether it must predict the opponent's next action or its later play.
+
 ### The search improves a good planner for the first time ([P132](../experiments/plans/P132.md))
 
 - One cycle of random code edits, without a language model, won 1.2 ± 0.3 points more battles. The best conversation with Sonnet added 0.6 ± 0.2.
