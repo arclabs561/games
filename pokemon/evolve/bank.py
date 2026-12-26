@@ -8,7 +8,7 @@ A copy that agrees all the way through would have played the same battle, so onl
 The gap in health left at the end, over all battles, is what an edit adds. The worse half of the edits drops out each round, and
 the clearly good ones go into the program, so that later rounds judge the rest beside them.
 They were picked for good results, and good results are partly luck. So they go in again one after another in new battles,
-and only an edit that clearly adds to those before it stays. Of two cures for one fault, the first stays.
+and an edit stays if it still adds more than its length costs. Asking for a clear gain from each would drop most small, real ones.
 The result leads the line if it also clearly beats the old leader in new battles, by wins.
 
 Between two runs, `talk.py` lets a language model write edits, try them on battles and revise them. They wait in OUT/inbox.
@@ -30,8 +30,8 @@ from pokemon.evolve import battles, coevolve, ledger, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 BANK, ROUNDS, BATTLES, CHECK = 400, 10, 96_000, 2500
-# New contests in which each edit that went in must show its worth again, and the errors above zero that it and the
-# finished program must reach.
+# New contests in which each edit that went in must show its worth again, and the errors above zero that the finished
+# program must reach.
 AGAIN, SURE = 1000, 2
 # How many errors above zero an edit must be to go in before the last round, and in it.
 CLEAR, LAST = 3, 1
@@ -428,7 +428,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     for i, g in zip(picked, steps(picked) if picked else [], strict=True):
         if g is not None:
             m[i], s[i] = estimate(len(g), g.sum(), (g**2).sum())
-    take = [i for i in picked if m[i] - cost[i] > SURE * s[i]]
+    take = [i for i in picked if m[i] > cost[i]]
     row: dict = dict(cycle=number, line=name, leader=leader, bank=len(bank), picked=len(picked), hoped=float(m[take].sum()),
                      error=float(s[take].mean()) if take else None, taken=[bank[i]["did"] for i in take], won=False)  # fmt: skip
     if take:

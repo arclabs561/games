@@ -156,7 +156,7 @@ def cycled(tmp_path, monkeypatch, worth, picked):
 
 def test_an_edit_that_was_only_lucky_is_taken_out_again(tmp_path, monkeypatch):
     world, row, left, leaders = cycled(
-        tmp_path, monkeypatch, dict(good=3, luck=0, harm=-3, idle=0), (0, 1, 2)
+        tmp_path, monkeypatch, dict(good=3, luck=-1, harm=-3, idle=0), (0, 1, 2)
     )
     new = world.programs[leaders["line"]]
     assert row["won"] and row["picked"] == 3 and len(row["taken"]) == 1
@@ -171,12 +171,12 @@ def test_an_edit_that_was_only_lucky_is_taken_out_again(tmp_path, monkeypatch):
     assert [[x for x in ("good", "luck", "harm") if x in c] for c in copies] == [["good"], ["good", "luck"], ["good", "luck", "harm"]]  # fmt: skip
 
 
-def test_one_of_two_cures_for_the_same_fault_stays(tmp_path, monkeypatch):
+def test_a_fault_with_two_cures_still_gets_cured(tmp_path, monkeypatch):
     # Without either of them the finished program is as good, so leaving out one at a time would drop both.
     worth = {"cure": 3, "cure:again": 3, "idle": 0}
     world, row, left, leaders = cycled(tmp_path, monkeypatch, worth, (0, 1))
     new = world.programs[leaders["line"]].split()
-    assert row["won"] and "cure" in new and "cure:again" not in new
+    assert row["won"] and "cure" in new
 
 
 def test_edits_of_a_program_that_did_not_win_stay_in_the_bank(tmp_path, monkeypatch):
