@@ -96,5 +96,15 @@ def test_memory_lasts_from_choice_to_choice(tmp_path):
     count = ["+", ["memory", 0], ["number", 1.0]]
     act = grow.parse("(when (< 2 memory[0]) (best (- 0 a.damage)) (best a.damage))", FACTS)
     code = grow.program(["player", count, ["number", 0.0], act])
-    code += "const s = {active: 0, foeActive: 0, mine: [], foes: [], foeMoves: [], actions: [{damage: 2}, {damage: 1}]}, notes = {}; console.log([1, 2, 3, 4].map(() => module.exports.act(s, notes)).join());"
+    code += "const s = {turn: 0, active: 0, foeActive: 0, mine: [], foes: [], foeMoves: [], actions: [{damage: 2}, {damage: 1}]}, notes = {}; console.log([1, 2, 3, 4].map(() => module.exports.act(s, notes)).join());"
     assert node(tmp_path, code) == "0,0,1,1"
+
+
+def test_actions_that_are_rated_alike_take_turns(tmp_path):
+    state = lambda t: dict(turn=t, forced=False, active=0, foeActive=0, actions=[dict(damage=x) for x in (0, 0, 0, 0)])  # noqa: E731  # fmt: skip
+    tree = ["player", ["number", 0.0], ["number", 0.0], grow.parse("(best a.damage)", FACTS)]
+    file = tmp_path / "p.js"
+    file.write_text(grow.program(tree))
+    code = f"const p = require({json.dumps(str(file))}); console.log({json.dumps([state(t) for t in range(4)])}.map(s => p.act(s, {{}})).join())"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "0,1,2,3"

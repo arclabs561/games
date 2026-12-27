@@ -9,7 +9,7 @@ const STATUS = {brn: "burn", par: "paralysis", slp: "sleep", psn: "poison", tox:
 // `play` is the worker's own. Turn 0 is the start. A choice between turns, after a faint, belongs to the turn before.
 function trace(q, g, play) {
   const turns = [{turn: 0, choices: [], events: []}], health = {}, seen = [null, null];
-  // How often each side did what, over the choices with more than one option. `undecided`: its program rated several options best, so the list's order decided.
+  // How often each side did what, over the choices with more than one option. `undecided`: its program rated several options best, so the turn decided.
   const habits = [0, 1].map(() => ({choices: 0, attack: 0, other: 0, switch: 0, undecided: 0, hardest: 0, couldKnockout: 0, missedKnockout: 0}));
   const seats = [q.player, q.against].map((file, i) => {
     if (OLD[file]) return require(OLD[file]).choose;

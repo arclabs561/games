@@ -40,7 +40,10 @@ const count = (list, f) => list.filter((_, k) => f(k)).length;
 const any = (list, f) => list.some((_, k) => f(k));
 function best(s, f) {
   let pick = 0, top = -Infinity;
-  s.actions.forEach((_, k) => {
+  // Of several that are rated alike the first is taken, and who comes first moves on every turn. Otherwise a player without any use for its actions
+  // repeats the same one for the whole battle.
+  s.actions.forEach((_, i, all) => {
+    const k = (s.turn + i) % all.length;
     const v = n(f(k));
     if (v > top) {
       top = v;
@@ -335,7 +338,7 @@ def manual(facts: Facts) -> str:
     out = ["A branch is a number, a fact, or a block in brackets: (block part part ...). Blocks and the kinds of their parts:", ""]  # fmt: skip
     out += [f"- ({b} {' '.join(f'<{k}>' for k in want)}) gives <{k_}>" for b, (k_, want) in PLAIN.items()]  # fmt: skip
     out += [f"- ({b} v <{want}>) gives <{k}>, looking over everything that v stands for" for b, (k, want) in OVER.items()]  # fmt: skip
-    out += ["- (best <number>) gives <action>: the action `a` with the largest number", "- memory[0] and memory[1] are numbers that the program worked out at this choice, from the position and from their old values"]  # fmt: skip
+    out += ["- (best <number>) gives <action>: the action `a` with the largest number. Those with equal numbers take turns", "- memory[0] and memory[1] are numbers that the program worked out at this choice, from the position and from their old values"]  # fmt: skip
     out += ["", "v is one of " + ", ".join(f"`{v}` ({names[v]})" for v in LISTS) + ". `to` needs `a`.",
             "`give[x,y]`, `take[x,y]` and `faster[x,y]` have x from me, to, i and y from foe, j.", ""]  # fmt: skip
     for v, name in names.items():
