@@ -102,7 +102,7 @@ def apart(rows: list[tuple]) -> tuple[list[tuple], list[tuple]]:
     strength in the exam at 0.55, from those with evolved teams at -0.04, and from both together at 0.26.
     """
     lent = [r for r in rows if r[1] < 0]
-    return (lent, [r for r in rows if r[1] >= 0]) if lent else (rows, rows)
+    return lent or rows, [r for r in rows if r[1] >= 0] or rows
 
 
 def alike(some: dict, like: dict) -> dict:
@@ -264,12 +264,12 @@ class Arena:
         return [m | dict(moves=rng.permutation(m["moves"]).tolist()) for m in team]
 
     def cups(
-        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (),
+        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (), trial: bool = False,
     ) -> Cups:  # fmt: skip
         """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
 
         With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. In half of the knockouts
-        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. `when` and `name` are for the record.
+        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. A `trial` is only for players: all of it is with such teams, and few battles are replayed. `when` and `name` are for the record.
         """
         won = Counter({e["id"]: 0 for e in live})
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
@@ -278,7 +278,8 @@ class Arena:
         if duels:
             hosts = [e for e in live if not any(e is x for x in guests)]
             fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
-        others = count // 2 if lent else 0
+        others = (count if trial else count // 2) if lent else 0
+        traced = TRACED if trial else self.traced
         dealt = (count - others) // 2 if until == 1 else 0
         until = len(fields[0]) // 2 if duels else until
         home = {e["id"]: e for e in live}
@@ -325,7 +326,7 @@ class Arena:
                                 # Per block of battles: whose team each side had, and won and health left for the first side.
                                 blocks=[dict(first=p["id"], first_team=owner[cup][x["id"]]["id"], second=q["id"], second_team=owner[cup][y["id"]]["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
                                 turns=None, battle=None))  # fmt: skip
-                if (len(met) - 1) % self.traced == 0 or len(fields[0]) == 2:
+                if (len(met) - 1) % traced == 0 or (len(fields[0]) == 2 and not duels):
                     met[-1]["battle"] = (
                         f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"
                     )
@@ -339,7 +340,7 @@ class Arena:
         self.record.matches(when, met)
         blocks = [x for m in met for x in m["blocks"]]
         rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
-        player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, count - others)))  # fmt: skip
+        player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, max(1, count - others))))  # fmt: skip
         skill, power = (strengths(some)[k] for k, some in enumerate(apart(rows)))
         return Cups(player, team, skill, power, habits, fields, met, rows)
 

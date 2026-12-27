@@ -124,6 +124,9 @@ exam (1 is perfect, 0 a guess, 0.8 what the exam agrees with itself):
 | both together | 0.26 |
 | evolved teams, in a run without human ones | -0.11 |
 
+Each new program also has a trial of 240 battles with human teams before parents are chosen. Knockouts alone gave it
+about 50, and then chance moves its result by as much as good and bad programs differ.
+
 ## What we know about making a better program
 
 Sixteen programs that Haiku wrote from nothing each had children in different ways. The gain is in percent of battles won

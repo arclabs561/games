@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+from collections import Counter
 from types import SimpleNamespace
 
 import numpy as np
@@ -650,10 +651,18 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
 
 
 @needs_humans
-def test_human_teams_are_played_with_but_never_bred(tmp_path):
+def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
+    monkeypatch.setattr(entities, "TRIAL", 5)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
     rows = [json.loads(x) for g in range(3) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()]  # fmt: skip
     of = [{b[f"{s}_team"] < 0 for b in m["blocks"] for s in ("first", "second")} for m in rows]
+    # Each player has one trial, all of it with human teams, and of the knockouts half.
+    trial = [m for m in rows if m["where"].endswith("trial")]
+    count = Counter(w.same[i] for m in trial for i in (m["a"], m["b"]))
+    assert {w.same[e["id"]] for e in w.all if e["fit"]} == {*count} and min(count.values()) >= 5
+    assert all(m["blocks"][0]["first_team"] < 0 for m in trial)
+    of = [x for m, x in zip(rows, of, strict=True) if m not in trial]
+    rows = [m for m in rows if m not in trial]
     # In half of the knockouts everybody has one, and in the others nobody.
     assert [len(x) for x in of] == [1] * len(rows)
     assert {m["cup"] for m, x in zip(rows, of, strict=True) if x == {True}} == {2, 3}

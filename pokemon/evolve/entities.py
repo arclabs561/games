@@ -52,6 +52,9 @@ WRITTEN = 2
 # Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
 # teams can have many more tries. With as many tries for both, teams stayed near random, and players got worse with human ones.
 WRITERS = 8
+# Matches of four battles with human teams that each new program plays against programs that live, before parents are chosen. Knockouts alone gave it about 50 battles,
+# and then chance moves its result by as much as good and bad programs differ.
+TRIAL = 60
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
 # What an island is for. On a `main` one everybody plays everybody. `challengers` only play the latest champions of the main ones, and so look for their weak spots.
@@ -110,6 +113,7 @@ class World:
         # The first entity with the same player, for each: what one of them does tells of all.
         self.same: dict[int, int] = {}
         self.known: dict[str, int] = {}
+        self.tried: set[int] = set()
         # All battles so far, for one rating over the whole run.
         self.rows: list[tuple] = []
         self.ratings: tuple[dict, dict] = ({}, {})
@@ -213,6 +217,8 @@ class World:
         live, guests = island.live, self.guests(island)
         self.record.tell("", f"# Generation {generation}, island {island.number}")
         came = self.cups(live, self.count, generation, island.name, guests, duels=island.role == "challengers", game=island.game)  # fmt: skip
+        if self.lent:
+            self.trial(island, generation)
         for e in live:
             e["fit"][generation] = came.fit[e["id"]]
             self.record.save(e)
@@ -223,6 +229,18 @@ class World:
         self.champions.append(self.grower.pick(live) if self.luck else order[0])
         self.tops += order[:1] if island.role == "main" else []
         return came, order
+
+    def trial(self, island: Island, generation: int) -> None:
+        """Every player that has not had one plays TRIAL matches, each against any of the different players that live here."""
+        one = {self.same[e["id"]]: e for e in island.live}
+        new = [e for i, e in one.items() if i not in self.tried]
+        self.tried |= {*one}
+        # Those that are tried cannot be opponents in the same battles, so half of the new ones wait for the other half.
+        for some in (new[::2], new[1::2]):
+            others = tuple(e for e in one.values() if not any(e is x for x in some))
+            if some and others:
+                self.record.tell("", f"## Trial of {len(some)} new players")
+                self.rows += self.arena.cups([*some, *others], TRIAL, generation, f"{island.name}trial-", guests=others, duels=True, lent=self.lent, trial=True).rows  # fmt: skip
 
     def breed(self, island: Island, generation: int, came: arena.Cups, order: list[dict]) -> None:
         """The first STAY live on, the others die, and children take their places."""
