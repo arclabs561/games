@@ -65,7 +65,7 @@ EXPECT   in which positions it will now choose what instead
 ```
 
 A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault. So does one
-that is over ten lines longer than its longer parent, as programs otherwise doubled in five generations and got worse.
+that is over ten lines longer than its longer parent, as programs, and with them the questions, otherwise doubled in five generations.
 
 Only eight children per generation get a new program. The others have a parent's and differ by their team, because teams
 cost battles but no questions. Entities with the same program share one rating.
@@ -125,6 +125,7 @@ against the same two opponents with human teams, child minus mother, with childr
 | Haiku changes it, with battles | 13 | -0.2 ± 0.9 | 1 | 1 |
 | Haiku is asked for a large change | 13 | -5.9 ± 4.1 | 0 | 1 |
 | Haiku joins two programs | 16 | +1.1 ± 2.7 | 3 | 2 |
+| the same with the limit on length | 16 | -1.2 ± 1.9 | 1 | 3 |
 | Sonnet changes it, with battles | 15 | +2.1 ± 1.0 | 2 | 0 |
 
 So blind merging is for trees and teams, not for programs. Changes by Haiku do little, and its matings vary enough to

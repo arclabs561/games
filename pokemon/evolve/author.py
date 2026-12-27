@@ -14,7 +14,7 @@ from pokemon.evolve.arena import Arena
 
 # Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault.
 AT_ONCE, LONGEST, AGAIN = 6, 400, 1
-# Lines that a child may have more than the longer of its parents. Without such a limit programs doubled in five generations and played worse.
+# Lines that a child may have more than the longer of its parents. Without such a limit programs, and with them the questions, doubled in five generations. It makes children neither better nor worse.
 ROOM = 10
 NEW = "Write a JavaScript program that plays Pokémon battles, as strong as you can make it."
 CHANGE = "Improve a JavaScript program that plays Pokémon battles, so that it wins more of them against strong opponents. Make one change to how it chooses, small or large, and leave the rest as it is."  # fmt: skip
