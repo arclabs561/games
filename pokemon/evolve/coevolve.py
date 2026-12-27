@@ -31,7 +31,7 @@ def size(source: str) -> int:
 
 
 def trees(asks: list[dict]) -> list[dict]:
-    """Mix two programs, or change one, rule by rule. See tree.js."""
+    """Change programs rule by rule, or clean them up. See tree.js."""
     if not asks:
         return []
     done = subprocess.run(
@@ -54,8 +54,7 @@ class Teams:
         return len(self.pool.sets)
 
     def draw(self, rng, k):
-        """Random teams. They only use the pool's first set of each species, so that they stay
-        the same yardstick when new sets join."""
+        """Random teams. They only use the pool's first set of each species."""
         first = len(set(self.pool.names))
         return np.array([rng.choice(first, 3, replace=False) for _ in range(k)])
 
@@ -70,9 +69,7 @@ class World:
 
     def path(self, i: int) -> str:
         p = self.players[i]
-        if p.get("old") in ANCHORS:
-            return p["old"]
-        return str(self.out / (p.get("old") or f"players/{i}.js"))
+        return p.get("old") or str(self.out / f"players/{i}.js")
 
     def add(self, source: str, **facts) -> int:
         i = len(self.players)
@@ -163,7 +160,7 @@ def evolve_teams(world: World, rng, t: Teams, weights) -> None:
     t.now = np.array(by_members(pilots, rng, t.log, SIZE))
 
 
-def meet(world: World, rng, teams: dict, player: int, count: int = 6) -> Path:
+def meet(world: World, rng, teams: dict, player: int, count: int, name: str) -> Path:
     """Positions that a good player gets into, to compare children without battles."""
     assert world.workers
     asked = [
@@ -180,6 +177,6 @@ def meet(world: World, rng, teams: dict, player: int, count: int = 6) -> Path:
             raise RuntimeError(
                 f"Player {player} failed while positions were recorded: {r['error']}"
             )
-    file = world.out / "states.json"
+    file = world.out / f"states-{name}.json"
     file.write_text(json.dumps([b for r in replies for b in r["ok"]]))
     return file

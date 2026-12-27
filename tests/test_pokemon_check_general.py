@@ -3,7 +3,8 @@ import subprocess
 
 import pytest
 
-from pokemon.evolve import battles, check_general, fields
+from pokemon.evolve import battles, check_general
+from tests import pokemon_trios
 
 RACE = (battles.HERE / "general/race.js").read_text()
 pytestmark = pytest.mark.skipif(
@@ -36,10 +37,10 @@ def test_formatting_keeps_every_number_and_names_a_syntax_error(tmp_path):
 def test_the_linter_finds_mistakes_in_the_code(tmp_path, old, new, said):
     file = tmp_path / "1.js"
     file.write_text(RACE)
-    assert check_general.lint(file) == ([], [])
+    assert check_general.lint(file) == []
     assert old in RACE
     file.write_text(RACE.replace(old, new))
-    faults, _ = check_general.lint(file)
+    faults = check_general.lint(file)
     assert any(said in x for x in faults), faults
 
 
@@ -60,9 +61,9 @@ def test_a_word_field_used_as_yes_or_no_is_a_fault(tmp_path):
     good = 'if (a.screen !== "none" && s.myScreens.status) x = a.returns === "none" ? 1 : 2;'
     bad = "const x = a.screen ? 0.75 : 1;\nif (!m.status) y = a.heal && a.returns;\nz = a.inflicts || 1;"
     file.write_text(f"function f(a, s, m) {{ let x, y, z; {good} return [x, y, z]; }} module.exports = f;")  # fmt: skip
-    assert check_general.lint(file) == ([], [])
+    assert check_general.lint(file) == []
     file.write_text(f"function f(a, m) {{ let y, z; {bad} return [x, y, z]; }} module.exports = f;")
-    faults, _ = check_general.lint(file)
+    faults = check_general.lint(file)
     assert [f.split("`")[1] for f in faults] == ["screen", "status", "inflicts"]
 
 
@@ -78,13 +79,13 @@ def test_a_field_that_no_state_has_is_a_fault(tmp_path, line, wrong):
     # It would be undefined, which turns scores into NaN without an error.
     file = tmp_path / "1.js"
     file.write_text(f"module.exports = {{act: s => {{ {line}; }}}};")
-    faults, _ = check_general.lint(file)
+    faults = check_general.lint(file)
     assert [f.split("`")[1] for f in faults] == wrong
 
 
 def test_the_guide_explains_every_field_of_real_positions(tmp_path):
     """The check above takes its list of fields from the guide."""
-    t = battles.splits("gold")
-    ask = dict(job="states", rules=t["rules"], turns=300, player=str(battles.HERE / "general/race.js"), against="plan", games=battles.matchups(t["train"], 3, "guide"))  # fmt: skip
+    t = pokemon_trios.splits("gold")
+    ask = dict(job="states", rules=t["rules"], turns=300, player=str(battles.HERE / "general/race.js"), against="plan", games=pokemon_trios.matchups(t["train"], 3, "guide"))  # fmt: skip
     [got] = battles.Workers(tmp_path, 1).ask([ask])
-    assert fields.unexplained(got["ok"], (battles.HERE / "state.md").read_text()) == []
+    assert pokemon_trios.unexplained(got["ok"], (battles.HERE / "state.md").read_text()) == []

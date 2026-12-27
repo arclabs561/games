@@ -6,7 +6,7 @@ until the error of its gain is small. It comes back with that gain, the choices 
 into the program when its gain is clear, so the next round builds on it.
 
 After the last round each edit whose gain, less the price of its length, is not more than one error below zero goes to RUN/inbox,
-both on top of those before it and alone. The next cycle
+both on top of those before it and alone. The bank step that follows
 puts them in the bank, where they are edits like any other: new battles judge them, one can join the leader beside other edits, and
 evolution then tunes its numbers and changes its parts.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from pokemon.evolve import bank, battles, check_general, fields, humans, ledger
-from pokemon.evolve.coevolve import PRICE, size
+from pokemon.evolve.coevolve import size
 
 ROUNDS, EACH = 4, 3
 # Contests an edit plays at first, and the error in points at which it stops. The middle edit of P130 gains 0.6 points.
@@ -125,7 +125,7 @@ def fit(source: str, edit: dict) -> str:
 def faulty(file: Path, program: str) -> list[str]:
     """The faults of a program that show without a battle."""
     file.write_text(program)
-    return check_general.still(file)[0]
+    return check_general.still(file)
 
 
 def short(x):
@@ -235,10 +235,9 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
         file = folder / f"{n}.js"
         try:
             x["program"] = fit(source, x)
-            file.write_text(x["program"])
             if x["program"] in before:
                 raise ValueError(f"You tried exactly this before. {before[x['program']]}")
-            faults = check_general.still(file)[0]
+            faults = faulty(file, x["program"])
         except ValueError as e:
             faults = [str(e)]
         if faults:
@@ -250,7 +249,7 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
         return
     for (x, _), found in zip(ready, measure(world, player, [f for _, f in ready], slots), strict=True):  # fmt: skip
         x |= {k: found[k] for k in ("m", "s", "n", "share", "facts", "gaps")}
-        x["cost"] = 100 * PRICE * (size(x["program"]) - size(source)) / 1000
+        x["cost"] = 100 * bank.PRICE * (size(x["program"]) - size(source)) / 1000
         if found["error"]:
             x["error"] = f"It failed in a battle: {found['error']}"
         elif not x["share"] and x["cost"] >= 0:
@@ -264,10 +263,10 @@ def attempt(world, player: Path, slots: list[dict], edits: list[dict], folder: P
 def prompt(run: Path, name: str, source: str, contests: int, rivals: int, people: str = "") -> str:  # fmt: skip
     notes, history = ledger.edits(run, name, source)
     lines = [t + (f"  //~ {notes[n]}" if n in notes else "") for n, t in enumerate(source.rstrip().split("\n"), 1)]  # fmt: skip
-    swaps, seen = run / f"swaps-{name}.md", run / "states.json"
+    swaps, seen = run / f"swaps-{name}.md", run / f"states-{name}.json"
     text = (battles.HERE / "edit.md").read_text()
     parts = dict(
-        contests=contests, first=min(FIRST, contests), error=ERROR, clear=bank.CLEAR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * PRICE, program="\n".join(lines),
+        contests=contests, first=min(FIRST, contests), error=ERROR, clear=bank.CLEAR, rivals=rivals, rounds=ROUNDS, each=EACH, price=100 * bank.PRICE, program="\n".join(lines),
         state=(battles.HERE / "state.md").read_text().strip(), history=history or "Nothing yet.",
         values=fields.table(json.loads(seen.read_text())) if seen.exists() else "Nothing yet.",
         swaps=(swaps.read_text().strip() if swaps.exists() else "") or "Nothing yet.",
@@ -276,9 +275,9 @@ def prompt(run: Path, name: str, source: str, contests: int, rivals: int, people
     return re.sub(r"\{(\w+)\}", lambda m: str(parts[m[1]]), text)
 
 
-def beside_people(world, player: Path) -> str:
+def beside_people(world, name: str, player: Path) -> str:
     """The program's choices in the recorded positions beside those of strong people."""
-    if not bank.PEOPLE or not (seen := world.out / "states.json").exists():
+    if not bank.PEOPLE or not (seen := world.out / f"states-{name}.json").exists():
         return ""
     (picks,) = bank.acts(world, seen, [player])
     return humans.rows([*fields.positions(json.loads(seen.read_text()))], picks) if isinstance(picks, list) else ""  # fmt: skip
@@ -292,7 +291,7 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
     # Every edit would be blamed for a fault that the leader already has.
     if faults := faulty(folder / "leader.js", base):
         raise ValueError(f"The leader fails the check: {' '.join(faults)}")
-    text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}), beside_people(world, player))  # fmt: skip
+    text = prompt(run, name, base, len(slots), len({x["rival"] for x in slots}), beside_people(world, name, player))  # fmt: skip
     tried, before = [], {base: "It is the program itself."}
     # The ideas that have joined so far, and what they gain together over the leader in each contest.
     ideas, above = [], np.zeros(len(slots))

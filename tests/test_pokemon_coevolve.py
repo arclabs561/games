@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from pokemon.evolve import battles, coevolve, tune
+from pokemon.evolve import battles, coevolve
+from tests import pokemon_trios
 
 needs = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").exists(), reason="needs the built simulator"
@@ -46,18 +47,8 @@ def test_teams_do_not_evolve_on_battles_that_nobody_played(tmp_path):
         coevolve.evolve_teams(world, rng, teams, np.ones(1))
 
 
-def test_genes_are_found_however_the_program_is_exported():
-    body = "const x = s.a > 0.25 ? 1 : 0; return x; }"
-    for source in (
-        "function act(s) { " + body + "\nmodule.exports = {act};",
-        "module.exports = { act(s) { " + body + " };",
-        "module.exports = { act: s => { " + body + " };",
-    ):
-        assert [source[a:b] for a, b in tune.genes(source)] == ["0.25"], source
-
-
 @needs
-def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
+def test_each_child_is_told_where_it_first_parts_from_its_parent(tmp_path):
     texts = dict(
         parent="act: s => 0",
         same="act: s => s.turn < 0 ? 1 : 0",
@@ -67,12 +58,10 @@ def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
     files = {k: tmp_path / f"{k}.js" for k in texts}
     for k, f in files.items():
         f.write_text(f"module.exports = {{{texts[k]}}};")
-    spec = battles.splits("emerald")
-    games = battles.matchups(spec["train"], 2, "forks")
+    spec = pokemon_trios.splits("emerald")
+    games = pokemon_trios.matchups(spec["train"], 2, "forks")
     ask = dict(rules=spec["rules"], turns=300, player=str(files["parent"]), against="plan")
-    ask |= dict(
-        games=games, samples=2, children=[str(files[k]) for k in ("same", "late", "broken")]
-    )
+    ask |= dict(games=games, children=[str(files[k]) for k in ("same", "late", "broken")])
     [got] = battles.Workers(tmp_path, 1).ask([dict(ask, job="forks")])
     out = got["ok"]
     assert out["errors"] == [None, None, "no"]
@@ -81,5 +70,4 @@ def test_first_difference_scoring_plays_shared_choices_once(tmp_path):
         assert same is None  # It never chose differently, so it scores exactly as its parent does.
         if late:  # The first two turns are shared.
             assert late["at"] >= 2
-            assert len(late["child"]) == len(late["parent"]) == 2
     assert any(g["forks"][1] for g in out["games"])

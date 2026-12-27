@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from pokemon.evolve import bank, battles, fields, humans, ledger, talk
+from tests import pokemon_trios
 
 RACE = battles.HERE / "general/race.js"
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -206,7 +207,7 @@ def test_the_prompt_tells_the_type_and_range_of_every_field():
         half.startswith("whole number, 1 to 2")
         and "there in 67%, else undefined" in half.split("\n")[0]
     )
-    assert fields.unexplained([[state]], "`turn`, `forced`, `give`, `mine`, `hp`, `stats`, `kind`, `damage`, `to`, `actions`, attack") == ["mine[i].status"]  # fmt: skip
+    assert pokemon_trios.unexplained([[state]], "`turn`, `forced`, `give`, `mine`, `hp`, `stats`, `kind`, `damage`, `to`, `actions`, attack") == ["mine[i].status"]  # fmt: skip
 
 
 @needs
@@ -216,7 +217,7 @@ def test_a_conversation_gives_errors_back_and_sends_the_best_version_to_the_bank
     world.workers = battles.Workers(tmp_path, 3)
     (clean,) = bank.trees([dict(how="clean", mother=RACE.read_text())])
     leader = world.add(clean["child"], how="start", parents=[], line="race")
-    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    teams = {g: bank.Teams(g, rng) for g in battles.TWO_GAMES}
     slots = world.slots(rng, teams, np.ones(1), 6)
     # Always taking the last action surely changes battles.
     (value,) = re.findall(r"^.*\breturn\b.*indexOf.*$", world.source(leader), re.M)[-1:]
@@ -257,7 +258,7 @@ def test_a_clear_gain_joins_the_program_and_the_next_edit_builds_on_it(tmp_path)
     clean = [x["child"] for x in bank.trees([dict(how="clean", mother=m) for m in (good, broken)])]
     rival, leader = (world.add(c, how="start", parents=[], line="race") for c in clean)
     assert rival != leader
-    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    teams = {g: bank.Teams(g, rng) for g in battles.TWO_GAMES}
     slots = world.slots(rng, teams, np.array([1, 0]), 12)
     replies = iter([edit("return s.actions.length - 1;", value.strip(), "Take the best"),
                     edit(value.strip(), "const last = 1;\n  " + value.strip(), "Say one more thing"), "", ""])  # fmt: skip
@@ -280,7 +281,7 @@ def test_removing_code_without_effect_is_a_result_and_not_an_error(tmp_path):
     rng, world = np.random.default_rng(3), bank.Arena(tmp_path)
     world.workers = battles.Workers(tmp_path, 3)
     leader = world.add("const HEALT = 1;\n" + RACE.read_text(), how="start", parents=[], line="race")  # fmt: skip
-    teams = {g: bank.Teams(g, rng) for g in battles.GAMES}
+    teams = {g: bank.Teams(g, rng) for g in battles.TWO_GAMES}
     replies, asked = iter([edit("const HEALT = 1;\n", "", "It does nothing"), "", "", ""]), []
     (x,) = talk.talk(world, "race", leader, world.slots(rng, teams, np.ones(1), 6), lambda t: asked.append(t) or next(replies), 0)  # fmt: skip
     assert not x.get("error") and x["share"] == 0 and x["cost"] < 0 and x["joined"]
@@ -409,4 +410,4 @@ def test_a_run_tells_who_wrote_each_piece_of_its_leader(tmp_path):
 
 def test_the_table_of_human_play_can_be_left_out(monkeypatch):
     monkeypatch.setattr(talk.bank, "PEOPLE", 0)
-    assert talk.beside_people(None, None) == ""
+    assert talk.beside_people(None, None, None) == ""

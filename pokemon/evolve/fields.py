@@ -1,11 +1,10 @@
 """What each field that a program can read really holds, taken from positions of real battles.
 
 `state.md` explains the fields by hand. This adds the type, the range and how often each value occurs, so that a
-language model need not guess them, and names the fields that `state.md` forgot.
+language model need not guess them.
 """
 
 import json
-import re
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -81,7 +80,7 @@ def holds(some: list) -> str:
 def table(states) -> str:
     """One row for each field."""
     found, holders, count = gather(states)
-    out = [f"From {count} positions of battles between today's programs:", "", "| Field | Holds |", "|---|---|"]  # fmt: skip
+    out = [f"From {count} positions of battles between a recent leader and an old player:", "", "| Field | Holds |", "|---|---|"]  # fmt: skip
     same = defaultdict(list)
     for name, some in found.items():
         if not some:
@@ -98,14 +97,3 @@ def table(states) -> str:
         out += ["", "Fields that held one value in all of these positions. Another value can still occur, but rarely:", ""]  # fmt: skip
         out += [f"- {value}: {', '.join(names)}" for value, names in same.items()]
     return "\n".join(out)
-
-
-def unexplained(states, text: str) -> list[str]:
-    """Fields that the explanation never names."""
-    said = set(re.findall(r"\w+", text))
-    return [
-        k
-        for k in gather(states)[0]
-        if not {x for x in re.split(r"[.\[\]]+", re.sub(r"\[[^]]*\]", "", k)) if x not in ("", "*")}
-        <= said
-    ]

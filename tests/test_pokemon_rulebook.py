@@ -4,6 +4,7 @@ import subprocess
 import pytest
 
 from pokemon.evolve import battles
+from tests import pokemon_trios
 
 SPY = """
 const known = JSON.parse(NAMES);
@@ -43,9 +44,9 @@ def test_a_general_player_sees_no_name_and_only_sound_numbers(tmp_path):
     spy = tmp_path / "spy.js"
     spy.write_text(SPY.replace("NAMES", json.dumps(json.dumps(banned))))
     workers = battles.Workers(tmp_path, 2)
-    for game in battles.GAMES:
-        teams = {game: battles.splits(game)}
-        found = battles.score(
+    for game in battles.TWO_GAMES:
+        teams = {game: pokemon_trios.splits(game)}
+        found = pokemon_trios.score(
             workers, {"spy": str(spy)}, teams, "train", ("estimate",), 60, "rulebook-test"
         )["spy"]
         assert found["error"] is None
@@ -55,8 +56,8 @@ def test_a_general_player_sees_no_name_and_only_sound_numbers(tmp_path):
 def test_an_answer_that_is_not_an_action_ends_the_trial(tmp_path):
     bad = tmp_path / "bad.js"
     bad.write_text("module.exports = {act: s => 99};\n")
-    found = battles.score(
-        battles.Workers(tmp_path, 1), {"bad": str(bad)}, {"emerald": battles.splits("emerald")},
+    found = pokemon_trios.score(
+        battles.Workers(tmp_path, 1), {"bad": str(bad)}, {"emerald": pokemon_trios.splits("emerald")},
         "train", ("estimate",), 1, "rulebook-test",
     )["bad"]  # fmt: skip
     assert "not one of the actions" in found["error"]

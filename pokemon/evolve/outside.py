@@ -1,7 +1,7 @@
 """Today's leaders against a trained network from outside.
 
 Leaders are bred to beat each other, so their own contests cannot tell whether they get better at Pokémon.
-Kakuna never breeds and no edit is judged by it. The teams, seeds and Kakuna's luck are the same each time for one seed, so two leaders
+Kakuna never breeds and no edit is judged by it. The teams, seeds and Kakuna's luck are the same each time, so two leaders
 can be compared battle by battle. It needs KAKUNA_HOME, see `outside_player.js`.
 """
 
@@ -24,18 +24,23 @@ def build(out: Path) -> None:
     source = battles.HERE.parent
     for f in [*source.glob("*.js"), *source.glob("*.json"), source / "kakuna_server.py"]:
         (out / f.name).write_bytes(f.read_bytes())
+    (out / "evolve").mkdir(exist_ok=True)
+    for f in battles.HERE.glob("*.js"):
+        (out / "evolve" / f.name).write_bytes(f.read_bytes())
     worker, old = (out / "tournament_worker.js").read_text(), "mod: rules});"
     assert worker.count(old) == 1, "The debugging format shows exact health in the public log"
     (out / "tournament_worker.js").write_text(worker.replace(old, "mod: rules, debug: false});"))
 
 
 def jobs(
-    out: Path, teams: dict, players: dict, contests: int, think: dict | None = None, seed: int = 137
+    out: Path, teams: dict, players: dict, contests: int, think: dict | None = None
 ) -> list[dict]:
     """Every player on both sides of the same contests, in random teams that no search has touched."""
     rows = []
+    # A folder made before the players' code was copied goes on with the live code.
+    code = out / "code/evolve" if (out / "code/evolve").exists() else battles.HERE
     for g, t in teams.items():
-        rng = np.random.default_rng([seed, *g.encode()])
+        rng = np.random.default_rng([137, *g.encode()])
         for k in range(contests):
             a, b = ([t.pool.sets[i] for i in trio] for trio in t.draw(rng, 2))
             seed = rng.integers(2**16, size=4).tolist()
@@ -45,7 +50,7 @@ def jobs(
                 more = None if think is None else think | dict(sets=t.pool.sets)
                 name = str(i) if think is None else f"{i}-ahead-{sha256(json.dumps(think, sort_keys=True).encode()).hexdigest()[:8]}"  # fmt: skip
                 local = out / f"{name}-{g}.js"
-                local.write_text(f"module.exports = require({json.dumps(str(battles.HERE / 'local'))})({json.dumps(str(file))}, {json.dumps(more)});\n")  # fmt: skip
+                local.write_text(f"module.exports = require({json.dumps(str(code / 'local'))})({json.dumps(str(file))}, {json.dumps(more)});\n")  # fmt: skip
                 for seat, (mine, foe) in enumerate(((a, b), (b, a))):
                     request = dict(job="play", rules=t.pool.spec["rules"]["simulator"], turns=1000, choices="entrant", team=mine, rival=foe, seed=seed,
                                    player=f"local:{name}", localPlayers={f"local:{name}": str(local)}, aiSeed=luck, rivalPlayer="kakuna", rivalAiSeed=other)  # fmt: skip
@@ -110,10 +115,9 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
     print("finished", flush=True)
 
 
-def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None, over=None, seed: int = 137) -> dict:  # fmt: skip
+def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None, over=None) -> dict:  # fmt: skip
     """The share of battles each player wins against Kakuna, its error and the contests behind it. Finished battles are kept.
 
-    Another `seed` gives new contests, for a test that no earlier look has touched. It needs a folder of its own.
     `over` names for some players the one they are compared with, contest by contest, as `[points, error]`.
     """
     if not contests:
@@ -126,7 +130,7 @@ def check(out: Path, teams: dict, players: dict, contests: int, count: int, thin
     if not (out / "code").exists():
         build(out / "code")
     asked, rows = out / "jobs.jsonl", out / "rows.jsonl"
-    asked.write_text("".join(json.dumps(x) + "\n" for x in jobs(out.resolve(), teams, players, contests, think, seed)))  # fmt: skip
+    asked.write_text("".join(json.dumps(x) + "\n" for x in jobs(out.resolve(), teams, players, contests, think)))  # fmt: skip
     play(out / "code", asked, rows, count)
     wins: dict = {}
     wanted = {tuple(json.loads(x)["job"]) for x in asked.open()}

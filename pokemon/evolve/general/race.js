@@ -14,7 +14,7 @@ const ILL = {
 };
 
 function duel(s, i, j, entry) {
-  // Positive when ours would win: turns the opponent survives less turns we survive.
+  // Positive when ours would win: turns we survive less turns the opponent survives.
   const me = s.mine[i],
     foe = s.foes[j];
   const kill = turns(foe.hp, s.give[i][j]),

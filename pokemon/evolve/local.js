@@ -1,7 +1,6 @@
 "use strict";
 // Lets an evolved program enter a tournament, where it can meet players from outside: with `think` it looks ahead.
-const {load, player} = require("./view"), {ahead} = require("./ahead");
-const OLD = {plan: "../plan_player", estimate: "../generation_policy", gen3: "../tactical_retaliation"};
+const {load, player, OLD} = require("./view"), {ahead} = require("./ahead");
 // `library` names the players it takes the opponent for, and "" is the program itself, as in `worker.js`.
 function seats(file, names) {
   return names.map(name => {

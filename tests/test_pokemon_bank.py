@@ -9,7 +9,6 @@ import pytest
 
 from pokemon import tournament
 from pokemon.evolve import bank, bank_final, battles, ledger, outside, questions, talk, tune
-from pokemon.tournament_run import Worker
 
 RACE = (battles.HERE / "general/race.js").read_text()
 needs = pytest.mark.skipif(not (battles.DEPS / "showdown").exists(), reason="needs the simulator")
@@ -135,7 +134,7 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
         and costs[0]["output_tokens"] == 5
     )
     assert asked and not list((tmp_path / "out/inbox").iterdir())
-    assert len(json.loads((tmp_path / "out/states.json").read_text())) == 9 * len(bank.GAMES)
+    assert len(json.loads((tmp_path / "out/states-race.json").read_text())) == 9 * len(bank.GAMES)
     answers = [json.loads(x) for x in (tmp_path / "out/questions.jsonl").open()]
     assert [(x["cycle"], x["game"]) for x in answers] == [(c, g) for c in (0,) for g in bank.GAMES for _ in range(2)]  # fmt: skip
     assert all(len(set(x["team"])) == 3 for x in answers if "failed" not in x)
@@ -555,6 +554,17 @@ def test_every_leader_meets_the_outside_player_in_the_same_contests(tmp_path):
         assert by[name, g, k, 1 - seat]["team"] == q["rival"]
 
 
+@needs
+def test_each_game_meets_the_same_contests_however_many_are_played(tmp_path):
+    from pokemon.evolve.coevolve import Teams
+
+    teams = {g: Teams(g, np.random.default_rng(1)) for g in ("gold", "emerald")}
+    few, many = (
+        outside.jobs(tmp_path, teams, {1: battles.HERE / "general/race.js"}, n) for n in (1, 3)
+    )
+    assert len(few) == 4 and all(x in many for x in few)
+
+
 def test_the_ledger_shares_the_cost_of_a_bank_between_its_sources(tmp_path):
     def write(name, *rows):
         (tmp_path / name).write_text("".join(json.dumps(dict(line="a") | x) + "\n" for x in rows))
@@ -640,7 +650,7 @@ def test_contests_are_shared_out_evenly_between_games_and_kinds_of_teams():
 
 @needs
 def test_programs_and_teams_evolve_in_every_game(tmp_path, monkeypatch):
-    """Real battles against every old player, new sets and a knockout, in all five games."""
+    """Real battles against every old player and a knockout, in all five games."""
     monkeypatch.setattr(bank, "GAMES", list(tournament.GAMES))
     (tmp_path / "race.js").write_text(RACE)
     (start := tmp_path / "start.json").write_text(f'{{"race": {{"program": "{tmp_path / "race.js"}", "edits": []}}}}')  # fmt: skip
@@ -655,15 +665,8 @@ def test_programs_and_teams_evolve_in_every_game(tmp_path, monkeypatch):
     assert not np.isnan(won).any() and {x["rules"] for x in slots} == {
         x["rules"] for x in tournament.GAMES.values()
     }
-    for game, t in teams.items():
+    for t in teams.values():
         bank.evolve_teams(world, rng, t, np.array([0, 0, 0, 1.0]))
-        worker, count = Worker(battles.DEPS), t.n
-        try:
-            for i in range(12):
-                t.pool.vary(rng, i, worker)
-        finally:
-            worker.close()
-        assert t.n > count, game
 
 
 @needs
@@ -840,7 +843,7 @@ def test_a_program_that_fails_while_positions_are_recorded_says_why(tmp_path):
 
     world, teams = arena(tmp_path, THROWS)
     with pytest.raises(RuntimeError, match="boom in act"):
-        meet(world, np.random.default_rng(1), {"gold": teams}, 0, count=1)
+        meet(world, np.random.default_rng(1), {"gold": teams}, 0, 1, "race")
 
 
 @needs

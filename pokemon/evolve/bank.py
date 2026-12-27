@@ -24,7 +24,8 @@ Every few cycles the leaders meet a trained network that never breeds (`outside.
 are sought, also under random conditions (`questions.py`).
 OUT/settings.json may change any constant below, from the next cycle on. To try a change, copy OUT and change one there.
 
-START.json maps each line's name to {"program": path, "edits": [paths of edited copies]}.
+START.json maps each line's name to {"program": path, "edits": [paths of edited copies]}, with an optional "before":
+the program that an earlier run began with.
 """
 
 import json
@@ -74,7 +75,7 @@ STEPS = (0.1, 0.2, 0.4)
 OUTSIDE, MEET, MEET_AHEAD = 3, 50, 10
 # The share of contests that may fail through a player that is already in the run before the run stops.
 FAULTS = 0.05
-# The settings of the look-ahead, see `ahead.js`.
+# The settings of the look-ahead, as `ahead.js` has them by default. Here `settings.json` can change them.
 THINK = dict(guesses=8, turns=300, margin=0.05, slip=0.2, sure=1.0)
 # Random conditions per game for which the best team is sought whenever Kakuna is met, next to the best team without any. 0 for neither.
 QUESTIONS = 1
@@ -247,20 +248,17 @@ class Arena(World):
 
     def scores(self, players: list[Path], slots: list[dict]) -> np.ndarray:
         """Every player on every slot, one row per player."""
-        return self.each([(p, slots) for p in players])
-
-    def each(self, games: list[tuple[Path, list[dict]]]) -> np.ndarray:
+        kinds: dict = {}
+        for k, s in enumerate(slots):
+            kinds.setdefault((s["rival"], s["rules"]), []).append(k)
         rows, where = [], []
-        for n, (p, slots) in enumerate(games):
-            kinds: dict = {}
-            for k, s in enumerate(slots):
-                kinds.setdefault((s["rival"], s["rules"]), []).append(k)
+        for n, p in enumerate(players):
             for (rival, _), ks in kinds.items():
                 for i in range(0, len(ks), 20):
                     part = ks[i : i + 20]
                     rows.append((p, self.path(rival), [slots[k] for k in part]))
                     where.append((n, part))
-        out = np.full((len(games), max(len(s) for _, s in games)), np.nan)
+        out = np.full((len(players), len(slots)), np.nan)
         for (n, part), won in zip(where, fight(self.workers, rows), strict=True):
             out[n, part] = won
         return out
@@ -302,7 +300,6 @@ class Arena(World):
                     job(
                         x,
                         job="forks",
-                        samples=0,
                         keep=keep,
                         children=[str(copies[c]) for c in part],
                         games=games(x),
@@ -413,19 +410,19 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
 
     Also returns edits that only seem to shorten the program, those that save most first.
     """
-    base, bank = world.source(leader), list(old)
-    states, trial = coevolve.meet(world, rng, teams, leader, WATCH), world.out / "trial"
+    base, bank, line = world.source(leader), list(old), world.players[leader]["line"]
+    states, trial = coevolve.meet(world, rng, teams, leader, WATCH, line), world.out / "trial"
     trial.mkdir(exist_ok=True)
     seen: set = set()
     cuts, length = [], size(base)
-    waiting, bank, done = bank, [], judged(world, world.players[leader]["line"], leader)
+    waiting, bank, done = bank, [], judged(world, line, leader)
     for _ in range(8):
         want = BANK - len(bank)
         if want <= 0:
             break
         # About one in five moves a number. The others change the syntax tree, and may copy a part of another line's leader.
         asks = [
-            dict(how="change", mother=base, seed=int(rng.integers(2**31)), times=1,
+            dict(how="change", mother=base, seed=int(rng.integers(2**31)),
                  father=world.source(int(rng.choice(others))) if others else base)
             for _ in range(2 * want)
         ]  # fmt: skip
@@ -690,7 +687,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
 
     def runs(taken):
         file.write_text(apply(base, [t for i in taken for t in edits[i]]))
-        return isinstance(acts(world, world.out / "states.json", [file])[0], list)
+        return isinstance(acts(world, world.out / f"states-{name}.json", [file])[0], list)
 
     # Longer programs pay for their length, as in P126.
     cost = np.array([100 * PRICE * (size(apply(base, e)) - size(base)) / 1000 for e in edits])

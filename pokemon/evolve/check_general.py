@@ -2,22 +2,17 @@
 
 import json
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from pokemon.evolve import battles
 
-# Rules that find mistakes, not matters of taste. An unused variable is only waste, so it is a fact.
+# Rules that find mistakes, not matters of taste.
 LINT = "no-undef no-unreachable no-const-assign no-redeclare no-self-compare no-constant-condition no-unsafe-negation use-isnan".split()
 
 
 def tidy(file: Path) -> str | None:
-    """Format a program in place. Returns the syntax error if it has one.
-
-    Call it before a program joins a population: its text decides which kind it belongs to.
-    """
+    """Format a program in place. Returns the syntax error if it has one."""
     done = subprocess.run(
         ["prettier", "--no-config", "--print-width", "120", "--write", str(file)],
         capture_output=True, text=True,
@@ -25,11 +20,11 @@ def tidy(file: Path) -> str | None:
     return done.stderr.strip().split("\n")[0] if done.returncode else None
 
 
-def lint(file: Path) -> tuple[list, list]:
-    """Mistakes a reader of the code alone can see, and names it declares but never uses."""
+def lint(file: Path) -> list[str]:
+    """Mistakes a reader of the code alone can see."""
     with tempfile.TemporaryDirectory() as folder:
         config = Path(folder) / "lint.json"
-        rules = {r: "error" for r in LINT} | {"no-unused-vars": ["warn", {"args": "none"}]}
+        rules = {r: "error" for r in LINT}
         config.write_text(
             json.dumps(
                 dict(env=dict(es2022=True), globals=dict(module="writable"),
@@ -41,26 +36,24 @@ def lint(file: Path) -> tuple[list, list]:
             [str(tool), "-c", str(config), "-f", "json", str(file)], capture_output=True, text=True
         )
     found = json.loads(done.stdout)["diagnostics"]
-    rows = [
-        (d["severity"], f"line {d['labels'][0]['span']['line']}: {d['message']}") for d in found
-    ]
+    faults = [f"line {d['labels'][0]['span']['line']}: {d['message']}" for d in found]
     node = ["node", str(battles.HERE / "truths.js"), str(battles.DEPS / "showdown/node_modules")]
     wrong = json.loads(
         subprocess.run([*node, str(file)], capture_output=True, text=True, check=True).stdout
     )
-    faults = [t for s, t in rows if s == "error"] + [
+    faults += [
         f'line {n}: `{field}` is a word, and "none" counts as true; compare it with "none"'
         for n, field in wrong["words"]
     ]
     faults += [f"line {n}: a state has no field `{field}`" for n, field in wrong["unknown"]]
-    return faults, [t for s, t in rows if s != "error"]
+    return faults
 
 
-def still(file: Path) -> tuple[list, list | None]:
-    """Faults that show without a battle, and unused names, or None if the program does not parse. Formats the file."""
+def still(file: Path) -> list[str]:
+    """Faults that show without a battle. Formats the file."""
     if error := tidy(file):
-        return [f"{file.name} does not parse: {error}"], None
-    faults, unused = lint(file)
+        return [f"{file.name} does not parse: {error}"]
+    faults = lint(file)
     node = [
         "node",
         str(battles.HERE / "names.js"),
@@ -72,4 +65,4 @@ def still(file: Path) -> tuple[list, list | None]:
     named = sorted({n for k, v in found.items() if k != "file" for n in v} - {"confusion"})
     if named:
         faults.append(f"names a move, Pokémon, item or ability: {named}")
-    return faults, unused
+    return faults

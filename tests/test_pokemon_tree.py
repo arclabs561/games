@@ -5,6 +5,7 @@ import subprocess
 import pytest
 
 from pokemon.evolve import battles, coevolve
+from tests import pokemon_trios
 
 MODULES = battles.DEPS / "showdown/node_modules"
 RACE = (battles.HERE / "general/race.js").read_text()
@@ -88,45 +89,13 @@ module.exports = { act };
     assert min(map(coevolve.size, gone)) < coevolve.size(source)
 
 
-def test_mixing_takes_each_difference_from_one_parent():
-    one = "if (a.priority > 0 && a.knockout > 0.5) v += 0.4;"
-    two = "if (a.wear) v += 2.5 * a.wear * foe.hp;"
-    assert one in RACE and two in RACE
-    mother = RACE.replace(one, "").replace("0.95 * Math.min(a.heal", "0.11 * Math.min(a.heal")
-    father = RACE.replace(two, "")
-    rows = breed(*[dict(how="mix", mother=mother, father=father, seed=s) for s in range(60)])
-    seen = {(one in c, two in c, "0.11 *" in c) for c in (r["child"] for r in rows)}
-    # Two rules and one number that differ are inherited one by one: all eight children appear.
-    assert len(seen) == 8
-    assert all(broken(r["child"]) is None for r in rows[:10])
-
-
-def test_mixing_a_program_with_itself_changes_nothing():
-    assert breed(dict(how="mix", mother=RACE, father=RACE, seed=1))[0] == dict(child=RACE, did=[])
-
-
-def test_a_sum_from_the_other_parent_keeps_its_meaning():
-    def source(x):
-        return f"function act(s) {{ return {x}; }}\nmodule.exports = {{ act }};\n"
-
-    whole = "s.turn - (s.unseen + s.active)", "s.turn - s.unseen * s.active"
-    rows = breed(
-        *[
-            dict(how="mix", mother=source(whole[1]), father=source(whole[0]), seed=s)
-            for s in range(20)
-        ]
-    )
-    # A child is laid out anew, so only the sum is compared.
-    assert {r["child"].split("return ")[1].split(";")[0] for r in rows} == set(whole)
-
-
 def test_fields_that_replace_each_other_hold_the_same_kind_of_value_on_the_same_thing(tmp_path):
     """The table in tree.js against what the rulebook really gives, on positions from three generations."""
     workers = battles.Workers(tmp_path, 1)
-    team = battles.splits("emerald")["train"]
+    team = pokemon_trios.splits("emerald")["train"]
     positions = []
     for rules in ("gen2", "gen3", "gen4"):
-        pool = team[:2] if rules == "gen3" else battles.splits("gold")["train"][:2]
+        pool = team[:2] if rules == "gen3" else pokemon_trios.splits("gold")["train"][:2]
         games = [dict(team=pool[0], rival=pool[1], seed=[1, 2, 3, k]) for k in range(6)]
         asked = dict(job="states", rules=rules, turns=300, player=str(battles.HERE / "general/race.js"), against="plan", games=games)  # fmt: skip
         positions += [x for g in workers.ask([asked])[0]["ok"] for x in g]
@@ -194,3 +163,27 @@ def test_a_stat_is_swapped_for_a_stat_and_an_action_field_for_an_action_field():
         "heal",
         "cost",
     }
+
+
+def test_a_yes_or_no_that_shares_its_name_with_something_else_stays_a_yes_or_no():
+    source = """function act(s) {
+  const a = s.actions[0], me = s.mine[s.active];
+  if (a.attack && me.active && s.myScreens.status) return s.turn;
+  return s.unseen + 1;
+}
+module.exports = { act };
+"""
+    rows = breed(*[dict(how="change", mother=source, father=source, seed=s) for s in range(400)])
+    did = [r["did"][0] for r in rows if r["did"]]
+    pieces = [d for d in did if d["edit"] == "copy a piece"]
+    numbers = [d["new"] for d in pieces if d["old"] in ("s.turn", "s.unseen", "1")]
+    assert numbers and not [
+        x for x in numbers for y in ("a.attack", "me.active", "myScreens.status") if y in x
+    ]
+    assert {"a.attack", "me.active", "s.myScreens.status"} <= {d["old"] for d in pieces}
+    # Line 3 holds the three. `s.active` above it is a place and may still become `foeActive`.
+    assert not [
+        d
+        for d in did
+        if d["line"] == 3 and d["edit"] == "field" and d["old"] in ("attack", "active")
+    ]

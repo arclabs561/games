@@ -1,6 +1,6 @@
 """What strong people choose, in the general terms that a player sees.
 
-python -m pokemon.evolve.humans DATA writes humans.json from the tables `battles` and `decisions` that were extracted
+python -m pokemon.evolve.humans DATA SIMULATOR writes humans.json from the tables `battles` and `decisions` that were extracted
 from recorded Showdown battles. `rows` then sets a program beside these people in the same situations.
 
 Only battles with dealt teams count, so strong people do not differ by having better Pokémon. Both sides have two or

@@ -5,10 +5,10 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 |---|---|
 | `turn`, `forced` | turn number; `forced` is true when you must send in a replacement |
 | `active`, `foeActive` | places of the two Pokémon in front, in `mine` and `foes`. A Pokémon keeps its place all battle, so `notes` can store facts about it by place |
-| `mine[i]`, `foes[j]` | `hp`, `fainted`, `status` ("none", "burn", "paralysis", "sleep", "freeze", "poison", "badPoison"), `stats` (stages by name: attack, defense, specialAttack, specialDefense, speed, accuracy, evasion; absent means 0), `poisonTurns`, `sleepTurns`, `selfSleep`, `decoy`, `seeded`, `confused`, `mustRest`, `noRepeats`, `repeating`, `yawning`, `wear` and `regains` (HP lost and regained at the end of each turn in front). Yours also: `canBoost`, `canHeal`, `actsAsleep` |
+| `mine[i]`, `foes[j]` | `hp`, `fainted`, `active` (in front now), `status` ("none", "burn", "paralysis", "sleep", "freeze", "poison", "badPoison"), `stats` (stages by name: attack, defense, specialAttack, specialDefense, speed, accuracy, evasion; absent means 0), `poisonTurns`, `sleepTurns`, `selfSleep`, `decoy`, `seeded`, `confused`, `mustRest`, `noRepeats`, `repeating`, `yawning`, `wear` and `regains` (HP lost and regained at the end of each turn in front). Yours also: `canBoost`, `canHeal`, `actsAsleep` |
 | `unseen` | opponents that have not appeared yet. `foes` holds only those seen |
 | `give[i][j]` | damage your i does to foe j with its best move per turn, accuracy included. Moves that take two turns count half, and moves that make the user faint are left out |
-| `take[i][j]` | damage foe j does to your i the same way, from its seen moves and a guess for unseen ones |
+| `take[i][j]` | damage foe j does to your i the same way, from its seen moves and a guess for unseen ones. Moves that make the user faint count here |
 | `faster[i][j]` | 1 if your i is faster than foe j, 0 if slower, 0.5 if unclear |
 | `foeMoves` | the active foe's likely moves against your active Pokémon, described like move actions but without `uses`, and with `known` |
 | `myHazards`, `foeHazards` | layers that hurt or poison Pokémon coming in on that side |
@@ -21,7 +21,7 @@ An action is `{kind: "switch", to: i}` or `{kind: "move", ...}` with:
 `statChance`, `wear` (damage each turn after), `wearHeals`, `blocks`, `decoy`, `forcesOut`, `clearsStats`, `trapsFoe`, `hazard`, `clearsHazard`, `curesTeam`,
 `screen` ("physical", "special" or "none"), `weather` (1 if it changes the weather), `stopsRepeats`, `forcesRepeat`, `stopsStatusMoves`, `returns` (sends back "physical" or "special" damage, else "none"), `takesFoeAlong`, `onlyAsleep`, `sharesHP`, `waits`, `rests`, `failsIfHit`,
 `passesStats`, `curesSelf`, `sleepsLater` (the foe sleeps after its next turn), `endsBoth` (both faint in three turns unless they leave), `guardsTeam` (stops statuses),
-`repeats` (same as your last move), `uses` (left).
+`repeats` (same as your last move; in `foeMoves`, the foe's), `uses` (left).
 
 Your own move actions also have `against`: `against[j]` is what `damage` would be if foe `j` were in front now, so
 `against[foeActive]` equals `damage`. It is 0 for a fainted foe, and also where the move does no damage to that foe.

@@ -69,7 +69,7 @@ function load(path) {
     for (const k of ["act", "choose"]) {
       const f = m.exports[k];
       // Checked once more at the end, in case the program caught the error.
-      if (typeof f === "function") m.exports[k] = (...a) => { steps = 0; const answer = f(...a); step(); m.exports[k].steps = steps; return answer; };
+      if (typeof f === "function") m.exports[k] = (...a) => { steps = 0; const answer = f(...a); step(); return answer; };
     }
     return m.exports;
   };
@@ -144,4 +144,6 @@ function player(fresh, make) {
   return Object.assign(choose, {options: pick.options, memory: real => rules.recall(side(real, real)), took: (real, option) => pick.took(side(real, real), option),
     fork: (from, to, option) => player(fresh, (act, view) => pick.fork(act, side(from, from), view(to, to), option))});
 }
-module.exports = {load, player};
+// The hand-written players by name, as paths from this folder.
+const OLD = {plan: "../plan_player", estimate: "../generation_policy", gen3: "../tactical_retaliation"};
+module.exports = {load, player, OLD};

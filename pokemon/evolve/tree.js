@@ -1,7 +1,8 @@
 "use strict";
 // Breeds programs by their syntax trees: tree.js NODE_MODULES, one JSON request per line.
-//   {mother, father, how: "change" | "mix", seed, times}
-// "change" makes one edit to the mother. "mix" lines both trees up and, wherever they differ, takes one side.
+//   {mother, father, how: "change" | "clean" | "whole", seed}
+// "change" makes one edit to the mother, which may copy a piece of the father. "clean" drops what the mother does not
+// use, and "whole" first says why she cannot run, if she cannot.
 // Every edit keeps the kind of value (number, yes/no, word, Pokémon), and a child that uses an undeclared name is
 // thrown away. Text outside the edit is untouched, so a child reads like its parents.
 const path = require("node:path"), at = m => require(path.join(process.argv[2], m));
@@ -60,7 +61,13 @@ function kinds(tree) {
       }
       case "MemberExpression": {
         const o = kind(n.object);
-        if (!n.computed) return n.property.name === "length" ? "num" : FIELD[n.property.name]?.type || null;
+        if (!n.computed) {
+          const name = n.property.name;
+          // Three names mean something else on another holder.
+          if (name === "attack") return o === "stages" ? "num" : "bool";
+          if (name === "active" && o === "mon" || name === "status" && /Screens$/.test(n.object.property?.name)) return "bool";
+          return name === "length" ? "num" : FIELD[name]?.type || null;
+        }
         return {grid: "row", row: "num", team: "mon", many: "action", stages: "num"}[o] || null;
       }
       default: return null;
@@ -172,7 +179,7 @@ function sites(text, tree, kind, gift, pick) {
       put("min or max", [n.callee.property.start, n.callee.property.end, n.callee.property.name === "min" ? "max" : "min"]);
     if (n.type === "Literal" && STATUS.includes(n.value)) put("word", [...whole, JSON.stringify(other(STATUS.filter(x => x !== n.value)))]);
     if (n.type === "MemberExpression" && !n.computed) {
-      const group = groupOf(n);
+      const group = kind(n) === "bool" && ["attack", "active"].includes(n.property.name) ? [] : groupOf(n);
       if (group.length) put("field", [n.property.start, n.property.end, other(group)]);
     }
     if (n.type === "IfStatement") {
@@ -208,11 +215,11 @@ function edit(text, edits) {
   for (const [a, b, s] of [...edits].sort((x, y) => y[0] - x[0])) text = text.slice(0, a) + s + text.slice(b);
   return text;
 }
-function change({mother, father, seed, times = 1}) {
+function change({mother, father, seed}) {
   const next = random(seed), pick = list => list[Math.floor(next() * list.length)], did = [];
   const gift = gifts(father && father !== mother ? [mother, father] : [mother]);
   let text = mother;
-  for (let tries = 0; tries < 60 * times && did.length < times; tries++) {
+  for (let tries = 0; tries < 60 && !did.length; tries++) {
     const tree = parse(text);
     const found = sites(text, tree, kinds(tree), gift, pick);
     if (!Object.keys(found).length) break;
@@ -225,72 +232,10 @@ function change({mother, father, seed, times = 1}) {
   }
   return {child: text, did};
 }
-// Line two trees up from the top. Where one part differs, the coin decides whose part the child gets. Lists of statements are
-// matched by their text with numbers hidden, so a rule that only one parent has is itself a choice.
-function mix({mother, father, seed}) {
-  const next = random(seed), did = [];
-  const A = parse(mother), B = parse(father), a = n => mother.slice(n.start, n.end), b = n => father.slice(n.start, n.end);
-  const coin = (x, y) => {
-    if (x === y) return x;
-    const own = next() < 0.5;
-    did.push({edit: "mix", old: x.slice(0, 160), new: (own ? x : y).slice(0, 160), from: own ? "mother" : "father"});
-    return own ? x : y;
-  };
-  const shape = s => s.replace(/\d*\.?\d+/g, "#").replace(/\s+/g, " ");
-  // Two statements are the same rule if they start alike: same names declared, same condition or same target.
-  const label = (n, src) => n.type === "VariableDeclaration" ? "let " + n.declarations.map(d => src(d.id)) : n.type === "FunctionDeclaration" ? "function " + n.id.name
-    : n.type === "IfStatement" ? "if " + shape(src(n.test)) : n.type === "ReturnStatement" ? "return" : shape(src(n));
-  function list(xs, ys) {
-    const p = xs.map(n => label(n, a)), q = ys.map(n => label(n, b)), L = Array.from({length: xs.length + 1}, () => Array(ys.length + 1).fill(0));
-    for (let i = xs.length - 1; i >= 0; i--) for (let j = ys.length - 1; j >= 0; j--) L[i][j] = p[i] === q[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    const out = [], taken = new Set(xs.flatMap(n => n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.map(d => d.id.name) : []));
-    let i = 0, j = 0;
-    while (i < xs.length || j < ys.length) {
-      if (i < xs.length && j < ys.length && p[i] === q[j]) out.push(join(xs[i++], ys[j++]));
-      else {
-        const only = i < xs.length && (j >= ys.length || L[i + 1][j] >= L[i][j + 1]);
-        const n = only ? xs[i++] : ys[j++], own = only ? a(n) : b(n);
-        // Helpers and names come along from both sides, or most children would use a name that is gone. Unused ones go later.
-        const names = n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.map(d => d.id.name) : null;
-        if (!names) out.push(only ? coin(own, "") : coin("", own));
-        else if (only || !names.some(x => taken.has(x))) out.push(own);
-      }
-    }
-    return out.filter(Boolean).join("\n");
-  }
-  function join(x, y) {
-    if (a(x) === b(y)) return a(x);
-    if (x.type !== y.type) return coin(a(x), b(y));
-    if (x.type === "Program") return list(x.body, y.body);
-    if (x.type === "BlockStatement") return "{\n" + list(x.body, y.body) + "\n}";
-    // Same kind of node: keep the mother's signs around its parts and settle each part on its own.
-    const parts = [], keys = fieldsOf(x);
-    for (const k of keys) {
-      const u = x[k], v = y[k];
-      if (Array.isArray(u)) { if (u.length !== v?.length || u.some((n, i) => !isNode(n) !== !isNode(v[i]))) return coin(a(x), b(y)); u.forEach((n, i) => isNode(n) && parts.push([n, v[i]])); }
-      else if (isNode(u) || isNode(v)) { if (!isNode(u) || !isNode(v)) return coin(a(x), b(y)); parts.push([u, v]); }
-      else if (typeof u !== "object" && u !== v) return coin(a(x), b(y));
-    }
-    if (!parts.length) return coin(a(x), b(y));
-    // `{hp}` holds its name twice, at one place.
-    const seen = new Set(), edits = [];
-    for (const [u, v] of parts) if (!seen.has(u.start)) { seen.add(u.start); edits.push([u.start - x.start, u.end - x.start, group(join(u, v), u, v)]); }
-    return edit(a(x), edits);
-  }
-  // A part taken from the other parent may need brackets that it did not have there. Two sums of the same type can still
-  // bind differently, as in a - (b + c), so the sign counts as well.
-  const group = (s, u, v) => /Expression/.test(u.type + v.type) && s !== a(u) && !/^(ArrowFunction|Function|Member|Call|Array|Object)Expression$/.test(v.type) && (u.type !== v.type || u.operator !== v.operator) ? `(${s})` : s;
-  for (let tries = 0; tries < 20; tries++) {
-    did.length = 0;
-    const child = clean(join(A, B));
-    if (!broken(child)) return {child, did: did.slice()};
-  }
-  return {child: mother, did: []};
-}
-module.exports = {broken, clean, change, mix, GROUPS};
+module.exports = {broken, clean, change, GROUPS};
 if (require.main === module) require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;
-  try { out = {change, mix, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
+  try { out = {change, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
   process.stdout.write(JSON.stringify(out) + "\n");
 });

@@ -34,7 +34,7 @@ function announced(m, f, foe) {
 function watch(side) {
   // Read only announced events, never the opponent's request or set.
   let m = memory.get(side);
-  if (!m) memory.set(side, m = {at: 0, foe: "", seen: new Map(), nap: new Map(), items: new Map(), abilities: new Map(), last: "", mine: "", traced: new Set(), wished: new Map(), turn: 0, front: {}});
+  if (!m) memory.set(side, m = {at: 0, seen: new Map(), nap: new Map(), items: new Map(), abilities: new Map(), last: "", mine: "", traced: new Set(), wished: new Map(), turn: 0, front: {}});
   // Turns of poison or sleep since each Pokémon came in, and what its Hidden Power could be.
   m.tox ||= new Map(); m.slept ||= new Map(); m.hp ||= new Map();
   // What real hits showed about each opponent: its strength (off) and bulk (def) against our guesses.
@@ -57,7 +57,7 @@ function watch(side) {
       if (f[1] === "cant" && f[3] === "slp" && m.nap.has(f[2])) m.nap.set(f[2], m.nap.get(f[2]) + 1);
     }
     if (!f[2]?.startsWith(foe)) continue;
-    if (["switch", "drag"].includes(f[1])) { m.foe = f[2]; m.last = ""; }
+    if (["switch", "drag"].includes(f[1])) m.last = "";
     if (f[1] === "move" && !f.some(x => x.startsWith("[from]"))) {
       if (!m.seen.has(f[2])) m.seen.set(f[2], new Map());
       const uses = m.seen.get(f[2]), k = id(f[3]);
@@ -271,7 +271,7 @@ function damage(b, from, to, move, own, raw) {
 // Damage as a share of the target's full HP, which for the opponent is our guess of it.
 const full = (b, to, own) => own ? guess(to, "hp", b.gen) : to.maxhp;
 const share = (dealt, most) => Math.min(9, dealt / most);
-// A status that fails wastes the turn: types, abilities, Safeguard, a substitute and sleep clause all stop it.
+// A status that fails wastes the turn: types, abilities, Safeguard and a substitute all stop it.
 const BLOCKS = {psn:["immunity"], tox:["immunity"], slp:["insomnia","vitalspirit"], par:["limber"], brn:["waterveil"]};
 function canStatus(b, move, foe, own = true) {
   const s = move.status || "tox";
@@ -289,7 +289,7 @@ const stats = o => { const out = {}; for (const k in STATS) if (o?.[k]) out[STAT
 const HALF = new Set("recover softboiled milkdrink slackoff roost healorder morningsun synthesis moonlight swallow".split(" "));
 const SUN = new Set(["morningsun", "synthesis", "moonlight"]);
 const OUT = new Set(["whirlwind", "roar"]), CURE = new Set(["healbell", "aromatherapy"]), HOLD = new Set(["meanlook", "block", "spiderweb"]);
-const ASLEEP = new Set(["sleeptalk", "snore"]), PINCHED = {counter: "physical", mirrorcoat: "special"};
+const ASLEEP = new Set(["sleeptalk", "snore"]), RETURNS = {counter: "physical", mirrorcoat: "special"};
 
 // The threat a Pokémon poses: its seen moves, and a guess from its types for unseen ones.
 function threats(b, m, foe, key, active) {
@@ -372,7 +372,7 @@ function aim(b, move, from, to, own) {
 function describe(b, move, from, to, own, m) {
   const foeMax = full(b, to, own), left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
   const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(to, !own), doll = Boolean(to.volatiles?.substitute);
-  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, returns = PINCHED[move.id] || "none";
+  const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, returns = RETURNS[move.id] || "none";
   // A move that returns the damage it takes has no damage of its own to predict.
   const hits = !attack || dealt > 0 || (returns !== "none" && b.dex.getImmunity(move.type, to.species));
   const list = attack ? move.secondaries || (move.secondary ? [move.secondary] : []) : [];

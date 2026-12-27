@@ -4,7 +4,7 @@ python -m pokemon.evolve.questions RUN GAME '{"types": ["Water"], "legendaries":
 
 The conditions are those of `tournament_teams.QUESTION`. Teams that meet the condition play the teams that evolve freely,
 with the run's leaders as players. All results go to one table, so an answer starts from what the run knows about each member.
-In every cycle, `bank.py` asks for the best team of each game and for one under a random condition. That also gives rarely used members some battles.
+Every few cycles, `bank.py` asks for the best team of each game and for one under a random condition. That also gives rarely used members some battles.
 """
 
 import json

@@ -14,7 +14,7 @@ SIM = battles.DEPS / "showdown/dist/sim"
 def test_look_ahead_uses_only_what_the_player_has_seen(tmp_path):
     rng = np.random.default_rng(3)
     cases = []
-    for game in battles.GAMES:
+    for game in battles.TWO_GAMES:
         pool = coevolve.Teams(game, rng).pool
         for seed in range(2):
             six = [pool.sets[i] for i in rng.permutation(len(pool.sets))[:6]]
