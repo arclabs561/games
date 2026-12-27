@@ -4,7 +4,7 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=5 size=12 cups=24 code=haiku   # Haiku writes the players
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=12 size=48 cups=6 code=haiku   # Haiku writes the players
 python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
@@ -64,7 +64,11 @@ EXPECT   in which positions it will now choose what instead
          and then the change itself, as text to search and replace
 ```
 
-A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault.
+A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault. So does one
+that is over ten lines longer than its longer parent, as programs otherwise doubled in five generations and got worse.
+
+Only eight children per generation get a new program. The others have a parent's and differ by their team, because teams
+cost battles but no questions. Entities with the same program share one rating.
 
 ## How one player came about
 
@@ -104,8 +108,27 @@ A folder of structured files with every genome, parent, coin, candidate, battle 
 - **Dummy genes** do nothing. A gene that spreads no faster than they do was only lucky.
 - **Exams** use fixed opponents and are never used for breeding: random teams first, then teams that people built.
 
-The first exam misled us: with random teams there is little to decide, so good and bad players look alike.
-Judge players with teams that evolved in another run, or with human ones.
+**Teams decide what good play is.** In the first run with written players, teams stayed near random. Its players won more
+with those teams from generation to generation (44.5 to 46.6%) and less with human teams (44.4 to 38.9%), against the
+same opponents. Judge players with human teams, and look whether the run's own rating agrees.
+
+## What we know about making a better program
+
+Sixteen programs that Haiku wrote from nothing each had children in different ways. The gain is in percent of battles won
+against the same two opponents with human teams, child minus mother, with children that choose otherwise at all.
+
+| Way | Children | Mean gain | Better by two errors | Worse by two errors |
+| --- | --- | --- | --- | --- |
+| Blind merge of two programs, difference by difference | 7 (8 more did not run, 1 was no different) | -39.6 ± 8.2 | 1 | 6 |
+| Blind change of one place | 9 | -6.4 ± 4.6 | 0 | 3 |
+| Haiku changes it, without battles | 14 | -0.3 ± 0.5 | 0 | 0 |
+| Haiku changes it, with battles | 13 | -0.2 ± 0.9 | 1 | 1 |
+| Haiku is asked for a large change | 13 | -5.9 ± 4.1 | 0 | 1 |
+| Haiku joins two programs | 16 | +1.1 ± 2.7 | 3 | 2 |
+| Sonnet changes it, with battles | 15 | +2.1 ± 1.0 | 2 | 0 |
+
+So blind merging is for trees and teams, not for programs. Changes by Haiku do little, and its matings vary enough to
+choose from: compared with the middle of both parents they gain 1.3 ± 2.2.
 
 ## Files
 
