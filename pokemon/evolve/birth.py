@@ -12,12 +12,13 @@ from pokemon.evolve.arena import Arena
 from pokemon.evolve.forecast import Forecast, draw
 
 # What each island sets for itself: how much likelier one more round won makes a parent, the chance that a pair stays together, that a child changes at all, that the
-# change is in the player rather than the team, and the weight of each kind of change. Never below LEAST, as most changes hurt and rates would shrink to nothing.
+# change is in the player rather than the team, how much rather a parent takes a mate that is like it (below 0 one that is not), and the weight of each kind of change. Never below LEAST, as most changes hurt and rates would shrink to nothing.
 SETTINGS = {
     "pull": 4.0,
     "pair": 0.3,
     "change": 0.8,
     "player": 0.7,
+    "like": 0.0,
     **dict.fromkeys(grow.CHANGES, 1.0),
 }
 LEAST, SHIFT = 0.1, 0.4
@@ -31,25 +32,72 @@ DUMMIES = 20
 KINDS = {"begins": 0.1, "new Pokémon": 0.27, "new part": 0.63}
 
 
-def parents(rng, play: dict, team: dict, pull: float) -> tuple[tuple, tuple, int]:
-    """Two for the player of a child, drawn by what players did, two for its team, drawn by what teams did, and one by both, for a pair that stays together.
+class Mates:
+    """Everybody who can be a parent, and how likely.
 
-    Each genome has parents of its own. With one parent drawn by its player, one by its team, and both genomes mated from the two, children were
-    no better than the middle of a good and an average parent.
+    Each genome has two parents of its own, the player's drawn by what players did and the team's by what teams did. With one parent drawn by its player, one by its
+    team, and both genomes mated from the two, children were no better than the middle of a good and an average parent.
+
+    `worth` has the rounds won, or what stands for them, of each player and of each team. `near` has how alike each two players and each two teams are, from 0 to 1. Then
+    a parent that has many like it among the living is less likely by as much, so that a kind cannot take over by numbers alone (fitness sharing).
+
+    Whoever has another home gene lives elsewhere: parents are drawn from one home, and a home gets children by how good those who live there are on average and not by
+    how many they are.
     """
 
-    def draw(by: dict, count: int) -> tuple:
-        p = np.array([pull**x for x in by.values()])
-        return tuple(rng.choice([*by], count, replace=False, p=p / p.sum()).tolist())
+    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None):  # fmt: skip
+        self.rng, self.ids, self.pull = rng, [e["id"] for e in some], pull
+        self.worth = np.array([[x[i] for i in self.ids] for x in worth], float)
+        self.homes = np.array([e["home"] for e in some])
+        self.near = np.zeros((2, len(some), len(some))) if near is None else np.array(near)
+        living = np.array([e["died"] is None for e in some])
+        others = self.near * (living & ~np.eye(len(some), dtype=bool))
+        self.crowd = np.log(1 + others.sum(2))
+        many = np.array([(self.homes == h).sum() for h in self.homes])
+        weights = soft(self.logs(pull).mean(0)) / many
+        self.pairs = weights / weights.sum()
 
-    return draw(play, 2), draw(team, 2), draw({i: (play[i] + team[i]) / 2 for i in play}, 1)[0]
+    def logs(self, pull: float) -> np.ndarray:
+        return self.worth * np.log(pull) - self.crowd
+
+    def whole(self) -> int:
+        """One by both its genomes. The child has its home, and if a pair stays together it is this one."""
+        return self.ids[self.rng.choice(len(self.ids), p=self.pairs)]
+
+    def two(self, whole: int, ways: dict) -> list[tuple[int, int]]:
+        """Two for the player and two for the team, from the home of `whole`. The first chooses the second, perhaps rather one that is like it, or one that is not."""
+        out = []
+        here = self.homes == self.homes[self.ids.index(whole)]
+        for logs, near in zip(self.logs(ways["pull"]), self.near, strict=True):
+            left = np.where(here, logs, -np.inf)
+            a = b = self.rng.choice(len(left), p=soft(left))
+            if here.sum() > 1:
+                left = left + ways["like"] * near[a]
+                left[a] = -np.inf
+                b = self.rng.choice(len(left), p=soft(left))
+            out.append((self.ids[a], self.ids[b]))
+        return out
+
+    def chances(self) -> dict[str, np.ndarray]:
+        """How likely each is the first parent of a player, of a team, and of a pair."""
+        out = {}
+        at = {h: self.pairs[self.homes == h].sum() for h in {*self.homes.tolist()}}
+        for kind, logs in zip(("player", "team"), self.logs(self.pull), strict=True):
+            out[kind] = sum(p * soft(np.where(self.homes == h, logs, -np.inf)) for h, p in at.items())  # fmt: skip
+        return out | dict(pair=self.pairs)
+
+
+def soft(logs: np.ndarray) -> np.ndarray:
+    x = np.exp(logs - logs.max())
+    return x / x.sum()
 
 
 def settings(rng, old: dict) -> dict:
     """The same settings, each a little changed."""
     new = {k: v * float(np.exp(rng.normal(0, SHIFT))) for k, v in old.items()}
-    top = {"pull": 16.0, "pair": 0.9, "change": 1.0, "player": 0.9}
-    low = {"pull": 1.5, "change": 0.4}
+    new["like"] = old["like"] + float(rng.normal(0, SHIFT))
+    top = {"pull": 16.0, "pair": 0.9, "change": 1.0, "player": 0.9, "like": 4.0}
+    low = {"pull": 1.5, "change": 0.4, "like": -4.0}
     return {k: round(min(max(v, low.get(k, LEAST)), top.get(k, 10.0)), 3) for k, v in new.items()}
 
 
@@ -223,7 +271,7 @@ class Breeder:
         )
         if inside:
             self.meant["change in the player", "done"] += mutation["kind"] != "none"
-        birth = dict(settings=now, coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
+        birth = dict(coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
                      teams_tried=y["tried"], team_first=y["first"], team_second=y["second"], teams_mated=y["mated"], team_changes=y["changes"])  # fmt: skip
         # Dummies are inherited like the genes beside them, and a new gene has a new dummy, so that both have had the same time to spread.
         dummies = {}
@@ -235,7 +283,7 @@ class Breeder:
         how += [f"{mutation['kind']} {mutation['old']} -> {mutation['new']}"] if inside else []
         how += [y["how"]] if y["how"] else []
         return dict(tree=x["tree"], teams=y["teams"], generation=generation, parents=tuple(dict.fromkeys((*players, *teamed))), how="; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)],
-                    genes=genes, mutation=mutation, team_mutation=y["how"], dummies=dummies, birth=birth)  # fmt: skip
+                    genes=genes, mutation=mutation, team_mutation=y["how"], dummies=dummies, ways=now, birth=birth)  # fmt: skip
 
     def alarms(self) -> list[str]:
         """What happened much more or less often than it should. By luck alone there is one in some thousand runs."""

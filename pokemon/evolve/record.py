@@ -37,6 +37,11 @@ def dump(file: Path, data) -> None:
     file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
 
 
+def latest(life: dict, before: int) -> float | None:
+    """The last number of a life before that generation, as the dead can be parents. None for one that only played for a place at the beginning."""
+    return next((life[g] for g in sorted(life, reverse=True) if g < before), None)
+
+
 def code() -> str:
     """The commit that runs, with a + if files differ from it."""
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip()  # noqa: E731  # fmt: skip
@@ -113,21 +118,20 @@ class Record:
         body = ",\n".join(json.dumps(t, ensure_ascii=False) for t in turns)
         file.write_text(json.dumps(facts, ensure_ascii=False)[:-1] + ', "turns": [\n' + body + "\n]}\n")  # fmt: skip
 
-    def choice(self, g: int, island: int, stay: list[dict], order: list[dict], came, player: dict, team: dict, pull: float) -> None:  # fmt: skip
+    def choice(self, g: int, island: int, stay: list[dict], order: list[dict], came, mates) -> None:
         """Who lives on, and in percent how likely each is the first parent of a player, of a team, and of a pair.
 
-        `came` has the rounds won, and `player` and `team` what the choice went by, which are lots in the luck control.
+        `came` has the rounds won. The dead who can still be parents come last, if they have a chance worth mentioning.
         """
-        pair = {i: (player[i] + team[i]) / 2 for i in player}
-        chance = {}
-        for kind, by in (("player", player), ("team", team), ("pair", pair)):
-            pulls = np.array([pull ** by[e["id"]] for e in order])
-            chance[kind] = (100 * pulls / pulls.sum()).round(1).tolist()
+        chance = {k: dict(zip(mates.ids, (100 * x).round(1).tolist(), strict=True)) for k, x in mates.chances().items()}  # fmt: skip
+        live = {e["id"] for e in order}
+        dead = [dict(id=i, died=True, chance=x) for i in mates.ids if i not in live and max((x := {k: v[i] for k, v in chance.items()}).values()) >= 1]  # fmt: skip
         rows = [dict(id=e["id"], rounds=round(came.fit[e["id"]], 3), as_player=round(came.player[e["id"]], 3), as_team=round(came.team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
-                     chance={k: x[n] for k, x in chance.items()}, lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
-        dump(self.generation(g) / f"choice-island{island}.json", rows)
+                     chance={k: x[e["id"]] for k, x in chance.items()}, home=e["home"], lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
+        dump(self.generation(g) / f"choice-island{island}.json", rows + dead)
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
         self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
+        self.tell(*(f"| #{r['id']} | | | | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | is dead, but can be a parent |" for r in dead))  # fmt: skip
 
     def ideas(self, g: int, name: str, asked: str, reply: str, ideas: list, faults: list) -> None:
         folder = self.generation(g) / "ideas"
@@ -261,7 +265,9 @@ class Record:
             "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e and "copy_of" not in e["birth"])),
             # How well the forecast at birth agrees with the strength that the children then showed: 1 is perfect, 0 is a guess.
             "forecast": {k: self.agree(live, g, tried, mark) for k, tried, mark in (("player", "players_tried", "skill"), ("team", "teams_tried", "power"))},
+            # The settings of the island, or the mean of those that each has as genes, and how many live in each home.
             "settings": settings,
+            "homes": dict(sorted(Counter(e["home"] for e in live).items())),
             "alarms": alarms,
         }  # fmt: skip
         with (self.out / "progress.jsonl").open("a") as f:
@@ -284,8 +290,8 @@ class Record:
                 continue
             b, old = e["born"], [everyone[i] for i in e["player_parents"]]
             rows.append(e["mutation"] | dict(
-                entity=e["id"], generation=b, differs=[*e["differs"].values()], rounds=e["fit"][b], parents_rounds=[p["fit"][b - 1] for p in old],
-                plays=e["skill"][b], parents_play=[p["skill"][b - 1] for p in old], generations_lived=len(e["fit"]), children=len(e["children"]),
+                entity=e["id"], generation=b, differs=[*e["differs"].values()], rounds=e["fit"][b], parents_rounds=[latest(p["fit"], b) for p in old],
+                plays=e["skill"][b], parents_play=[latest(p["skill"], b) for p in old], generations_lived=len(e["fit"]), children=len(e["children"]),
                 carriers_now=now[e["mutation"]["new"]]))  # fmt: skip
         dump(self.out / "mutations.json", rows)
 

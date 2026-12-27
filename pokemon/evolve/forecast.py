@@ -52,8 +52,10 @@ class Forecast:
         # The share of the first question that is answered otherwise, and that of the second. Few positions ask the second, though it decides as many battles.
         asked = np.zeros(self.choices.shape[1], bool) if forced is None else forced
         self.weights = sum(x / max(x.sum(), 1) for x in (asked, ~asked))
-        prior[:n, :n] = chosen_alike(self.choices, self.choices, self.weights)
-        prior[n:, n:] = shared(self.teams, self.teams) + self.count @ self.count.T
+        near = chosen_alike(self.choices, self.choices, self.weights), shared(self.teams, self.teams)  # fmt: skip
+        prior[:n, :n], prior[n:, n:] = near[0], near[1] + self.count @ self.count.T
+        # How alike each two players and each two teams are, from 0 to 1, by the places in `at`.
+        self.at, self.near = at, (near[0] / SPREAD, near[1] / SPREAD)
         self.prior = np.linalg.inv(prior + REST * np.eye(2 * n))
         b = np.zeros(2 * n)
         for _ in range(10):
@@ -63,6 +65,11 @@ class Forecast:
         self.pull = self.prior @ b
         # How much the battles say about each, for the doubt that is left.
         self.known = self.prior - self.prior @ np.linalg.solve(bend, self.prior)
+
+    def alike(self, ids: list[int]) -> tuple[np.ndarray, np.ndarray]:
+        """How alike these are, players and teams, from 0 to 1."""
+        some = np.ix_([self.at[i] for i in ids], [self.at[i] for i in ids])
+        return self.near[0][some], self.near[1][some]
 
     def players(self, choices: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
         """The strengths to expect, and their covariance."""
