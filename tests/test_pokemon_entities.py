@@ -545,6 +545,45 @@ def test_duels_treat_everyone_alike(tmp_path, monkeypatch):
     assert 0.4 < np.mean(team) < 0.6
 
 
+needs_humans = pytest.mark.skipif(not (arena.HUMANS / arena.SMOGON).is_file(), reason="Requires the human teams in ~/Data")  # fmt: skip
+
+
+@needs_humans
+def test_every_human_team_is_legal_and_has_six_different_pokemon():
+    u = entities.Universe("emerald", 6)
+    teams = arena.human_teams(u)
+    assert len(teams) >= 10
+    for team in teams:
+        assert len({u.number(m) for m in team}) == 6
+        assert [u.faults(m) for m in team] == [[]] * 6
+
+
+@needs_humans
+def test_the_hard_exam_has_the_same_contests_for_everyone(run, monkeypatch):
+    _, world = run
+    seen = []
+
+    def play(matches, **how):
+        # `play` would otherwise draw the order of moves anew for every match.
+        assert how["shuffle"] is False
+        seen.extend(matches)
+        return [np.zeros((len(m[4]), 2)) for m in matches], {}
+
+    monkeypatch.setattr(world.arena, "play", play)
+    u = entities.Universe("emerald", 6)
+    some = [dict(id=i, teams={"emerald": u.team(np.random.default_rng(i))}) for i in (0, 1)]
+    monkeypatch.setattr(world.arena, "file", lambda e: f"player{e['id']}")
+    monkeypatch.setitem(world.arena.games, "emerald", u)
+    for e in (some[0], some[1], some[0]):
+        world.arena.rng.random()
+        world.arena.exam_humans([e], "estimate", count=8)
+    first, other, again = (seen[k : k + 3] for k in (0, 3, 6))
+    assert first == again
+    # Only who is examined differs: the opponents, their teams and the dice are the same.
+    assert [m[2:] for m in first] == [m[2:] for m in other]
+    assert first[0][1] == other[0][1]
+
+
 def test_in_the_exam_two_teams_meet_twice_changed_over(run, monkeypatch):
     _, world = run
     seen = []

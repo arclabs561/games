@@ -1,14 +1,18 @@
 """Battles between entities: matches, knockouts, what they say about players and teams, and what a player would do in recorded positions."""
 
+import json
+import subprocess
+import sys
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 from pokemon.evolve import battles, coevolve, grow
 from pokemon.evolve.record import Record, dump
-from pokemon.evolve.universe import Universe
+from pokemon.evolve.universe import STATS, Universe
 
 # Battles in a match: each seat, with own teams and with swapped ones. Health left settles a tie. With 12, strengths agree hardly better with separate battles
 # (0.93 instead of 0.92 for players, 0.84 instead of 0.81 for teams), and three times as many entities do more against luck.
@@ -20,6 +24,20 @@ EVEN = 0.02
 TURNS = 80
 # Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
 LOOK = 240
+# Whole teams that people built, for the hard exam: Smogon's sample teams and those in Metamon's `competitive` set. `pokemon.online` fetches the latter.
+# Smogon claims its guides and Metamon states no terms, so they are read from where they are and never copied here.
+HUMANS = Path.home() / "Data/Pokemon/Online"
+SMOGON, METAMON = (
+    "Smogon-Sets-And-Teams/teams-gen3ou.json",
+    ("metamon-teams/competitive/gen3ou.tar.gz", "metamon-teams/competitive/gen3uu.tar.gz"),
+)
+# Members of each human team that evolved teams meet in that exam, the rest random. Against whole ones those of the first runs with six won 0 to 3%, which
+# tells nothing apart, against random teams 98%, and with 3 kept 30 to 40%.
+KNOWN = 3
+# The simulator reads the text in which the second source has its teams.
+READ = """const {Teams} = require(process.argv[1]), {execFileSync: run} = require("node:child_process");
+const tar = (...a) => run("tar", a, {encoding: "utf8"});
+console.log(JSON.stringify(process.argv.slice(2).flatMap(f => tar("-tzf", f).split("\\n").filter(n => n.endsWith("_team")).sort().map(n => Teams.import(tar("-xOzf", f, n))))));"""
 
 
 @dataclass
@@ -96,6 +114,27 @@ def deal(rng, live: list[dict], count: int) -> list[dict]:
         {live[circle[k]]["id"]: live[circle[(k + step) % n]] for k in range(n)}
         for step in steps[:count]
     ]
+
+
+def human_teams(u: Universe) -> list[list[dict]]:
+    """Those of the human teams that are legal here: six different Pokémon, at this level and without the banned ones. Most of the strongest are not."""
+    files = [HUMANS / x for x in (SMOGON, *METAMON)]
+    if missing := [str(x) for x in files if not x.is_file()]:
+        raise FileNotFoundError(f"The hard exam needs teams that people built, which are not in the repository: {', '.join(missing)}")  # fmt: skip
+    node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim"), *map(str, files[1:])]
+    found = [x["data"] for x in json.loads(files[0].read_text())] + json.loads(subprocess.run(node, capture_output=True, text=True, check=True).stdout)  # fmt: skip
+    out, seen = [], set()
+    for team in found:
+        if any(m["species"] not in u.species for m in team):
+            continue
+        team = [dict(name="", species=m["species"], moves=m["moves"], item=m.get("item") or "", ability=m.get("ability") or u.species[m["species"]]["abilities"][0],
+                     nature=m.get("nature") or "Serious", evs={s: (m.get("evs") or {}).get(s, 0) for s in STATS}, ivs={s: (m.get("ivs") or {}).get(s, 31) for s in STATS},
+                     gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.spec["rules"]["level"], shiny=False) for m in team]  # fmt: skip
+        key = tuple(sorted((m["species"], *sorted(m["moves"])) for m in team))
+        if len(team) == 6 == len({u.number(m) for m in team}) and key not in seen and not any(u.faults(m) for m in team):  # fmt: skip
+            seen.add(key)
+            out.append(team)
+    return out
 
 
 class Arena:
@@ -296,3 +335,58 @@ class Arena:
         asked = [(*kind(e, k), rival, cut(foes, k), part) for e in some for kind in kinds.values() for k, part in enumerate(parts)]  # fmt: skip
         got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300, shuffle=False)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
+
+    def exam_humans(
+        self, some: list[dict], rival: str, count: int = 240, game: str = "emerald"
+    ) -> list[dict]:
+        """`exam` against teams that people built.
+
+        `player` has a human team against `rival` with a human team. `team` is the entity's own team led by `rival`, and `both` is entity's player and team, each
+        against the same human teams led by `rival`, of which only `KNOWN` members are left.
+        """
+        rng = np.random.default_rng(4242)
+        u = self.games[game]
+        teams, seeds = human_teams(u), self.seeds(count, rng, game=game)
+        # Two contests for each draw, with the teams changed over, so that a player against itself gets half.
+        drawn = [rng.choice(len(teams), 2, replace=False) for _ in range((count + 1) // 2)]
+        pairs = [p for x in drawn for p in (x, x[::-1])][:count]
+        mine, foes = ([self.shuffled(teams[p[side]], rng) for p in pairs] for side in (0, 1))
+        parts = [slice(k, k + 60) for k in range(0, count, 60)]
+
+        def half(team):
+            new = list(team)
+            places = rng.choice(len(new), len(new) - KNOWN, replace=False)
+            for i in places:
+                new[i] = None
+            for i in places:
+                while new[i] is None:
+                    m = u.member(rng)
+                    if u.number(m) not in [u.number(x) for x in new if x]:
+                        new[i] = m
+            return new
+
+        halves = [half(x) for x in foes]
+
+        def own(e):
+            # The order of moves is drawn here, the same for all, and not anew for each match as in `play`.
+            order = np.random.default_rng(2424)
+            return [self.shuffled(e["teams"][game], order) for _ in range(count)]
+
+        kinds = {"player": lambda e, _: (self.file(e), mine, foes), "team": lambda _, t: (rival, t, halves), "both": lambda e, t: (self.file(e), t, halves)}  # fmt: skip
+        asked = [(who, {game: had[part]}, rival, {game: met[part]}, seeds[part]) for e, t in ((e, own(e)) for e in some) for kind in kinds.values() for who, had, met in [kind(e, t)] for part in parts]  # fmt: skip
+        got = np.array([x[:, 0].mean() * len(x) for x in self.play(asked, turns=300, shuffle=False)[0]]).reshape(len(some), len(kinds), -1).sum(2) / count  # fmt: skip
+        return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
+
+
+def examine(run: Path, ids: list[int], count: int = 240, workers: int = 4) -> dict:
+    """The hard exam for some entities of a finished run of teams of six, which is only read."""
+    some = [json.loads((run / f"entities/{i}/entity.json").read_text()) for i in ids]
+    record = SimpleNamespace(program=lambda e: run / f"entities/{e['id']}/player.js")
+    arena = Arena(run, workers, None, {"emerald": Universe("emerald", 6)}, record)
+    rivals = (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))
+    return {n: dict(zip(ids, arena.exam_humans(some, r, count), strict=True)) for n, r in rivals}
+
+
+if __name__ == "__main__":
+    # python -m pokemon.evolve.arena RUN ENTITY...
+    print(json.dumps(examine(Path(sys.argv[1]).resolve(), [int(x) for x in sys.argv[2:]])))

@@ -312,6 +312,10 @@ if __name__ == "__main__":
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip
     dump(done.out / "exam.json", exam)
+    # Against teams that people built, which tells apart what beats nearly all random ones. It comes second, so that the first is kept if their data are missing.
+    if "emerald" in done.games and done.games["emerald"].size == 6:
+        exam |= {f"{n}_humans": dict(zip([e["id"] for e in old], done.arena.exam_humans(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip
+        dump(done.out / "exam.json", exam)
     for g_ in range(max(g for e in old for g in e["fit"]) + 1):
         for n, marks in exam.items():
             some = [marks[e["id"]] for e in old if g_ in e["fit"]]
