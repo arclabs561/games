@@ -13,7 +13,7 @@ from tests.test_yahtzee import SMALL
 from yahtzee import policy, target, versus
 from yahtzee.brute import brute_force
 from yahtzee.rules import OFFICIAL, Rules, score
-from yahtzee.solver import Tables, best_keep, final_rolls, solve
+from yahtzee.solver import Tables, best_keep, box_moves, solve
 
 RESULTS = Path(__file__).parent.parent / "yahtzee" / "results"
 # Small games that brute force settles in seconds, and one with three rolls (half a minute).
@@ -107,25 +107,13 @@ def test_keeps_one_die_at_a_time_match_the_matrix():
 
 
 @pytest.mark.parametrize("rules", SMALL, ids=lambda r: f"{'-'.join(r.categories)}-{r.joker}")
-def test_box_moves_match_the_solver(rules):
-    t, values = solve(rules)
-    for filled in range(len(rules.categories)):
-        states = t.states(filled)
-        best, _ = final_rolls(t, values, states)
-        mine = np.full(best.shape, -np.inf)
-        for allowed, points, nxt in target.box_moves(t, states):
-            v = np.where(allowed, points + values[np.where(allowed, nxt, 0)], -np.inf)
-            mine = np.maximum(mine, v)
-        assert np.allclose(mine, best, rtol=0, atol=1e-12)
-
-
-@pytest.mark.parametrize("rules", SMALL, ids=lambda r: f"{'-'.join(r.categories)}-{r.joker}")
 def test_bounds_shrink_by_at_least_the_points(rules):
     t = Tables(rules)
     for filled in range(len(rules.categories)):
         states = t.states(filled)
         rest, so_far = target.bounds(t, states)
-        for allowed, points, nxt in target.box_moves(t, states):
+        for move in box_moves(t, states):
+            allowed, points, nxt = move.allowed, move.points + move.bonus, move.next
             r2, s2 = target.bounds(t, np.where(allowed, nxt, 0).ravel())
             r2, s2 = r2.reshape(allowed.shape), s2.reshape(allowed.shape)
             assert (~allowed | (rest[:, None] >= points + r2)).all()

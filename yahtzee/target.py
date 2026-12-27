@@ -43,8 +43,8 @@ from pathlib import Path
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-from yahtzee.rules import JOKER_SCORES, LOWER, OFFICIAL, UPPER, Rules
-from yahtzee.solver import Tables
+from yahtzee.rules import JOKER_SCORES, OFFICIAL, Rules
+from yahtzee.solver import Tables, box_moves
 
 HERE = Path(__file__).parent
 # Columns n = 0 .. 1576 for the full game: its highest score is 1575, so the last is 0.
@@ -56,51 +56,6 @@ RESPOND = {
     "respond-half": ("optimal", 0.5),
     "respond-sheet-win": ("sheet", 0.0),
 }
-
-
-def box_moves(t: Tables, states: np.ndarray) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
-    """For each box: (allowed, points earned, next state), each (B, R), for every final roll.
-
-    The points include the Yahtzee bonus and the Joker. This is `solver.final_rolls` without
-    the values, so a test can check that the two agree.
-    """
-    rules = t.rules
-    cats = rules.categories
-    flag = states % 2
-    total = (states // 2) % t.width
-    mask = states // (2 * t.width)
-    nb, nr = len(states), len(t.rolls)
-    y = t.bit.get("yahtzee", 0)
-    y_filled = (mask & y) > 0 if y else np.zeros(nb, dtype=bool)
-    yahtzee = t.yahtzee[None, :] & y_filled[:, None]
-    face_bit = np.array([t.bit.get(UPPER[f - 1], 0) if f else 0 for f in t.face])
-    face_filled = ((mask[:, None] & face_bit[None, :]) > 0) | (face_bit[None, :] == 0)
-    is_joker = yahtzee & face_filled & (rules.joker != "none")
-    bonus = np.where(t.yahtzee[None, :] & (flag[:, None] == 1), rules.yahtzee_bonus, 0)
-    if rules.joker == "forced":
-        upper_open = ~face_filled
-        lower_bits = sum(t.bit[c] for c in cats if c in LOWER)
-        lower_open = (mask & lower_bits) != lower_bits
-    out = []
-    for i, c in enumerate(cats):
-        bit = 1 << i
-        open_ = (mask & bit) == 0
-        points = np.broadcast_to(t.score[:, i], (nb, nr))
-        if c in JOKER_SCORES:
-            points = np.where(is_joker, JOKER_SCORES[c], points)
-        allowed = np.broadcast_to(open_[:, None], (nb, nr))
-        if rules.joker == "forced":
-            if c in UPPER:
-                rule = np.where(upper_open, face_bit[None, :] == bit, ~lower_open[:, None])
-            else:
-                rule = ~upper_open
-            allowed = allowed & (~yahtzee | rule)
-        up = points if c in UPPER else 0
-        new_total = np.minimum(total[:, None] + up, t.cap)
-        new_flag = flag[:, None] | ((c == "yahtzee") & (points == 50) & (rules.yahtzee_bonus > 0))
-        nxt = t.index((mask | bit)[:, None], new_total, new_flag)
-        out.append((allowed, np.asarray(points + bonus, dtype=np.int64), nxt))
-    return out
 
 
 def most_points(rules: Rules) -> int:
@@ -215,7 +170,8 @@ def _batch(lo: int, hi: int) -> np.ndarray:
     zero = len(nxt_states)  # an extra row of zeros, for boxes that cannot be chosen
     nr = len(t.rolls)
     best = np.zeros((nr, len(s), c1 - c0))
-    for allowed, points, nxt in box_moves(t, s):
+    for move in box_moves(t, s):
+        allowed, points, nxt = move.allowed, move.points + move.bonus, move.next
         if not allowed.any():
             continue
         rows = np.minimum(np.searchsorted(nxt_states, nxt), zero - 1)
