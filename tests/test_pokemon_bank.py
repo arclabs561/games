@@ -849,7 +849,7 @@ def test_lost_battles_are_counted_and_their_error_is_shown(tmp_path, capsys):
     rules = teams.pool.spec["rules"]["simulator"]
     row = (0, 0, rules, teams.pool.team(teams.now[0]), teams.pool.team(teams.now[1]), [1, 2, 3, 4])
     assert world.battle([row, row]) == [None, None]
-    assert "2 battles lost: boom in act" in capsys.readouterr().out
+    assert "2 of 2 battles lost: boom in act" in capsys.readouterr().out
 
 
 def test_an_edit_can_turn_a_sum_into_a_difference_and_drop_a_minus():

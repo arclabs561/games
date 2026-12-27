@@ -88,53 +88,40 @@ class World:
         return (self.out / f"players/{i}.js").read_text()
 
     def battle(self, rows: list[tuple]) -> list[float | None]:
-        """Rows of (program, program, rules, team, team, seed). A program that breaks a rule gives None."""
+        """Rows of (program, program, rules, team, team, seed). A battle that fails gives None.
+
+        If more fail than a rare crash explains, the run stops, as its teams would evolve by chance.
+        """
         groups: dict = {}
         for k, (a, b, rules, *_) in enumerate(rows):
             groups.setdefault((a, b, rules), []).append(k)
         parts = [ks[i : i + 40] for ks in groups.values() for i in range(0, len(ks), 40)]
-        asked = [
-            dict(
-                job="match",
-                rules=rows[ks[0]][2],
-                turns=300,
-                player=self.path(rows[ks[0]][0]),
-                against=self.path(rows[ks[0]][1]),
-                games=[dict(team=rows[k][3], rival=rows[k][4], seed=rows[k][5]) for k in ks],
-            )
-            for ks in parts
-        ]
+        assert self.workers
         out: list = [None] * len(rows)
-        assert self.workers
         lost: Counter = Counter()
-        for ks, q, r in zip(parts, asked, self.workers.ask(asked, WAIT), strict=True):
-            if "error" in r:
-                lost[r["error"]] += len(ks)
-                # Blame one side, so that a broken newcomer cannot spoil its opponents' records.
-                for i in self.guilty(rows[ks[0]][:2], q, r):
-                    self.players[i]["broken"] = r["error"]
-                continue
-            for k, x in zip(ks, r["ok"], strict=True):
-                out[k] = x[0]
+        while parts:
+            asked = [
+                dict(job="match", rules=rows[ks[0]][2], turns=300,
+                     player=self.path(rows[ks[0]][0]), against=self.path(rows[ks[0]][1]),
+                     games=[dict(team=rows[k][3], rival=rows[k][4], seed=rows[k][5]) for k in ks])
+                for ks in parts
+            ]  # fmt: skip
+            replies = list(zip(parts, self.workers.ask(asked, WAIT), strict=True))
+            parts = []
+            for ks, r in replies:
+                if "ok" in r:
+                    for k, x in zip(ks, r["ok"], strict=True):
+                        out[k] = x[0]
+                elif len(ks) > 1:
+                    # One failure ends the whole request, so each of its battles is asked for alone.
+                    parts += [[k] for k in ks]
+                else:
+                    lost[r["error"]] += 1
         for error, count in lost.items():
-            print(f"{count} battles lost: {error}", flush=True)
+            print(f"{count} of {len(rows)} battles lost: {error}", flush=True)
+        if lost.total() > 2 + len(rows) / 20:
+            raise RuntimeError(f"{lost.total()} of {len(rows)} battles lost: {[*lost][0]}")
         return out
-
-    def guilty(self, couple: tuple, request: dict, reply: dict) -> list[int]:
-        """Who broke a rule. When a worker just stopped, each program replays the battles against a trusted player."""
-        if reply.get("fault") is not None:
-            return [couple[reply["fault"]]]
-        assert self.workers
-        alone = [
-            request | dict(player=i, against="plan") for i in ("plan", *map(self.path, couple))
-        ]
-        control, *replies = self.workers.ask(alone, WAIT)
-        # When even the trusted player cannot finish in time, the computer is at fault.
-        if "error" in control:
-            return []
-        return [
-            i for i, r in zip(couple, replies, strict=True) if "error" in r and r.get("fault") != 1
-        ]
 
 
 class Pilots:

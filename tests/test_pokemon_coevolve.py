@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from pokemon.evolve import battles, coevolve, tune
@@ -24,36 +25,25 @@ class Fake:
         return [self.answer(q) for q in requests]
 
 
-def test_only_the_program_that_broke_a_rule_is_marked(tmp_path):
+def test_a_crash_costs_its_own_battle_and_not_the_others_asked_with_it(tmp_path):
     def reply(q):
-        names = [q["player"], q["against"]]
-        for i, n in enumerate(names):
-            if n.endswith("/1.js"):
-                return dict(error="crashed", fault=i)
-        if any(n.endswith("/2.js") for n in names):
-            return dict(error="stopped")
-        return dict(ok=[[1, 9, 0]] * len(q["games"]))
+        bad = any(g["seed"] == [3] for g in q["games"])
+        return dict(error="crashed", fault=0) if bad else dict(ok=[[1, 9, 0]] * len(q["games"]))
 
     world = coevolve.World(tmp_path)
-    world.players = [{} for _ in range(4)]
+    world.players = [{}]
     world.workers = Fake(reply)
-    team = [0], [1], [1, 2, 3, 4]
-    won = world.battle([(0, 1, "r", *team), (3, 2, "r", *team), (0, 3, "r", *team)])
-    assert won == [None, None, 1]
-    assert [i for i, p in enumerate(world.players) if "broken" in p] == [1, 2]
+    assert world.battle([(0, 0, "r", [0], [1], [k]) for k in range(6)]) == [1, 1, 1, None, 1, 1]
 
-    # The computer was busy: each program is fine alone, so nobody is marked.
-    world.players = [{} for _ in range(4)]
-    world.workers = Fake(
-        lambda q: dict(ok=[[1, 9, 0]]) if q["against"] == "plan" else dict(error="stopped")
-    )
-    assert world.battle([(0, 1, "r", *team)]) == [None]
-    assert not any("broken" in p for p in world.players)
 
-    # So busy that the trusted player cannot finish either.
-    world.workers = Fake(lambda q: dict(error="stopped"))
-    assert world.battle([(0, 1, "r", *team)]) == [None]
-    assert not any("broken" in p for p in world.players)
+def test_teams_do_not_evolve_on_battles_that_nobody_played(tmp_path):
+    world = coevolve.World(tmp_path)
+    world.players = [{}]
+    world.workers = Fake(lambda q: dict(error="no simulator"))
+    rng = np.random.default_rng(1)
+    teams = coevolve.Teams("gold", rng)
+    with pytest.raises(RuntimeError, match="no simulator"):
+        coevolve.evolve_teams(world, rng, teams, np.ones(1))
 
 
 def test_genes_are_found_however_the_program_is_exported():
