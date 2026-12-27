@@ -4,7 +4,8 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=5 size=12 cups=24 code=haiku   # Haiku writes the players
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
 ## Who evolves
@@ -13,10 +14,10 @@ An **entity** is a player with a team. Each has a genome of its own.
 
 | | Player | Team |
 | --- | --- | --- |
-| Genome | two trees of blocks: what to do, such as `(best a.damage)`, and whom to send in after a faint, such as `(best give[to,foe])` | six Pokémon, each with moves, item, ability, nature, training and inborn values |
-| At random | two random trees | any six Pokémon of the game, with any legal parts |
-| Mating | each tree of its own: where the parents' trees differ, the child gets either branch | one parent's team, with one to three members of the other's |
-| One change | replace, delete, wrap or copy a branch, or nudge a number | a new Pokémon, one new part of a member, or another one that begins |
+| Genome | with `code=haiku` a JavaScript program, `act(state, notes)`. Otherwise two trees of blocks: what to do, such as `(best a.damage)`, and whom to send in after a faint, such as `(best give[to,foe])` | six Pokémon, each with moves, item, ability, nature, training and inborn values |
+| At random | a program that Haiku writes from nothing, or two random trees | any six Pokémon of the game, with any legal parts |
+| Mating | Haiku joins two programs. Trees: where the parents' trees differ, the child gets either branch | one parent's team, with one to three members of the other's |
+| One change | Haiku edits the program. Trees: replace, delete, wrap or copy a branch, or nudge a number | a new Pokémon, one new part of a member, or another one that begins |
 
 A program gets no names. It is told what a move would do, not what it is called.
 
@@ -28,19 +29,42 @@ play      six knockouts. In three everyone has its own team, in three the teams 
 fitness   rounds won. The player counts for what it won with any team,
           the team for what it won with any player
 select    the best two stay, all others die
-mate      each child has two parents for its player and two others for its team.
-          One round more makes a parent four times as likely.
+mate      each child has two parents for its player and two others for its team, among all who ever
+          lived, drawn by how good they were in all battles so far. Whoever has many like it among
+          the living is drawn less
           Three in ten children take player and team from one entity
 change    four in five children change, in the player once or in the team once or more
-choose    this makes twelve players, all of which play differently, and sixty teams.
-          A forecast picks one of each
+choose    this makes several players, all of which play differently (two written ones or twelve trees),
+          and sixty teams. A forecast picks one of each
 ```
 
 The **forecast** learns from all battles so far. It expects two players to be about as good if they choose alike in
 recorded positions, and two teams if they share Pokémon or have similar stats and attacks. It costs no battles.
 
-Nothing here uses a language model. With `model=haiku` one writes some of the changes, and `critic=sonnet` reads
-its prompts and answers and says what to improve. Selection never listens to either.
+With `model=haiku`, Haiku writes some branches of trees, and `critic=sonnet` reads prompts and answers and says what to
+improve. Selection never listens to a model, only to battles.
+
+## How Haiku changes a program
+
+`author.py` asks and `author.md` is the question. Haiku sees:
+
+- what every field of a position means, with its type and range (`state.md`, `fields.py`)
+- the program, and for mating the other parent's
+- its result against every opponent so far, hardest first
+- up to three lost battles turn by turn: every choice it had, what it took and what came of it
+- the program that beats it most
+- up to twelve earlier changes, what was expected of each, and what came out
+
+It answers in four parts, all of which are in the trace:
+
+```text
+SEEN     what in the battles or the program leads to the change, quoted
+CHANGE   what to change and why
+EXPECT   in which positions it will now choose what instead
+         and then the change itself, as text to search and replace
+```
+
+A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault.
 
 ## How one player came about
 
@@ -90,9 +114,10 @@ Judge players with teams that evolved in another run, or with human ones.
 | `entities.py` | who lives where, and when |
 | `arena.py` | battles, ratings, exams |
 | `birth.py`, `forecast.py` | parents, mating, changes, and which child is born |
-| `grow.py` | the language of players |
+| `author.py`, `author.md`, `fields.py` | players that a language model writes |
+| `grow.py` | the language of players that are trees |
 | `universe.py` | what a legal team is |
-| `ideas.py`, `idea.md` | branches from a language model |
+| `ideas.py`, `idea.md` | branches of trees from a language model |
 | `record.py`, `critic.md` | the trace, and its critic |
 | `rulebook.js`, `view.js`, `state.md` | what a player can see |
 | `battles.py`, `worker.js`, `trace.js`, `talk.py` | running battles and language models |

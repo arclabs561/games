@@ -2,7 +2,8 @@
 
     python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [luck]
 
-An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
+An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
+a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
 
     beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full
@@ -11,8 +12,8 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
             champions of the past take part as guests, so that nobody gets by with beating only its relatives
         fitness   the mean of the rounds that the player won, with whatever team, and the rounds won with its team, by whatever player
         the two that got furthest live on, the others die, and children take their places
-            parents   two for the player, drawn by the rounds of players, and two for the team, drawn by the rounds of teams. One more round won makes a
-                      parent `pull` times as likely
+            parents   two for the player and two for the team, among all who ever lived there, drawn by how good players and teams were in all battles so far.
+                      Whoever has many like it among the living is drawn less by as much, so that no kind takes over by numbers
             child     a pair of player and team that stays together, or both halves mated. Then one change, in the player or in the team, never in both
     every EPOCH generations the best of all islands meet. The last island takes over the settings of the first, a little changed, and gets its best entity
 
