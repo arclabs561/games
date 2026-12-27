@@ -62,7 +62,7 @@ function load(path, rate) {
   harden();
   const vm = require("node:vm");
   // In strict code `this` never means the global object, which holds everything the ban keeps out.
-  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch, $step, $rate){\"use strict\";" + counted(rate ? code.replace(/if \(v > top\)/g, "$$rate(k, v); if (v > top)") : code) + "\n})", {filename: path});
+  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch, $step, $rate){\"use strict\";" + counted(rate ? code.replace(/if \((v [<>]=? top)\) \{/g, "$$rate(k, v); if ($1) {") : code) + "\n})", {filename: path});
   return () => {
     const m = {exports: {}}; let steps = 0;
     const step = () => { if (++steps > LIMIT) throw Error("Too much work for one choice"); };

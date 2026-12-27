@@ -193,7 +193,7 @@ function sites(text, tree, kind, gift, pick) {
       put("drop a condition", [...whole, wrap(pick([0, 1]) ? n.consequent : n.alternate)]);
     }
     if (up?.type === "BlockStatement" && isRule(n)) {
-      if (gift.rules.length) put("copy a rule", [n.end, n.end, " " + other(gift.rules)]);
+      if (gift.rules.length) put("copy a rule", [n.end, n.end, "\n" + other(gift.rules)]);
       if (gift.bool.length && n.type !== "IfStatement") put("add a condition", [...whole, `if (${other(gift.bool)}) ${src(n)}`]);
     }
     // A piece of either parent replaces a piece that gives the same kind of value.

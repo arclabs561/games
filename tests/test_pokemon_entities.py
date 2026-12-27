@@ -2,11 +2,12 @@ import json
 import re
 import shutil
 import subprocess
+from collections import Counter
 
 import numpy as np
 import pytest
 
-from pokemon.evolve import battles, entities
+from pokemon.evolve import battles, coevolve, entities
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -124,6 +125,41 @@ def test_a_run_with_random_pairs_goes_through(tmp_path):
     assert max(e["born"] for e in w.all) == 2
 
 
+def test_every_kind_of_mutation_still_happens_after_matings(tmp_path):
+    w = entities.World(tmp_path, 1, 3, ("emerald",))
+    father, text = entities.program(w.rng), entities.program(w.rng)
+    for k in range(3):
+        (kid,) = coevolve.trees([dict(how="mate", mother=text, father=father, seed=k)])
+        text = entities.tidy(kid["child"])
+    kinds = Counter(w.mutate(text, father)[1]["kind"] for _ in range(100))
+    assert 25 <= kinds["number"] <= 55 and 25 <= kinds["term"] <= 55 and kinds["tree"] >= 8, kinds
+
+
+def test_tidy_changes_the_layout_only(tmp_path):
+    text = entities.program(np.random.default_rng(0))
+    assert entities.tidy(text) == text
+    messy = "\n\n".join("   " * (k % 3) + x.strip() for k, x in enumerate(text.split("\n")))
+    assert entities.tidy(messy) == text
+
+
+def test_the_winner_and_each_mutation_can_be_traced(run):
+    out, world = run
+    winner = json.loads((out / "winner.json").read_text())
+    e = world.all[winner["entity"]]
+    assert e["fit"][2] == max(x["fit"][2] for x in world.all if 2 in x["fit"])
+    for r in winner["rules"]:
+        assert r["rule"] in world.file(world.all[r["entity"]]).read_text()
+        assert not any(
+            r["rule"] in world.file(x).read_text().split("\n") for x in world.all[: r["entity"]]
+        )
+    assert winner["mothers"][-1]["born"] == 0
+    rows = json.loads((out / "mutations.json").read_text())
+    assert {r["entity"] for r in rows} == {
+        e["id"] for e in world.all if e.get("mutation", {}).get("kind", "none") != "none"
+    }
+    assert [json.loads(x)["generation"] for x in (out / "progress.jsonl").open()] == [0, 1, 2]
+
+
 def test_the_story_tells_every_match_and_birth(run):
     out, world = run
     text = (out / "story.md").read_text()
@@ -201,7 +237,7 @@ def test_ideas_of_a_model_enter_children_and_the_next_question_tells_how_they_di
     first = [e for e in with_idea if "question 1" in e["how"]]
     assert first
     for e in first:
-        assert e["how"].split("idea: ")[1] in asked[1]
+        assert e["mutation"]["what"] in asked[1]
     # Random mutations go on beside them.
     assert any("->" in e["how"] or "new term" in e["how"] for e in w.all)
 

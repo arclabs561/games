@@ -25,6 +25,7 @@ Every run leaves a trace of itself in OUT, as structured files and in words: `re
 """
 
 import os
+import re
 import sys
 import time
 from collections import Counter
@@ -77,10 +78,27 @@ TAIL = """    if (v > top) {
 }
 module.exports = { act };
 """
+# Where a program compares an action with the best one so far. New terms go before it.
+LAST = re.compile(r"^[ \t]*if \(v [<>]=? top\) \{", re.M)
 
 
 def term(rng) -> str:
     return f"    v += {rng.normal():.3f} * ({rng.choice(ACTION)} || 0) * ({rng.choice(POSITION)} || 0);\n"
+
+
+def tidy(text: str) -> str:
+    """The same program laid out alike whatever was done to it: no empty lines, and two spaces for each line that is still open."""
+    out: list[str] = []
+    opened: list[int] = []
+    for line in filter(None, map(str.strip, text.split("\n"))):
+        more = sum(map(line.count, "([{")) - sum(map(line.count, ")]}"))
+        # Closing brackets end the latest open lines.
+        while more < 0 and opened:
+            more += opened.pop()
+        out.append("  " * (len(opened) - (line[0] in ")]}" and more == 0 and line[-1] in "([{")) + line)  # fmt: skip
+        if more > 0:
+            opened.append(more)
+    return "\n".join(out) + "\n"
 
 
 def program(rng) -> str:
@@ -272,26 +290,25 @@ class World:
                 now = self.all[i]["habits"].setdefault(self.now, {})
                 now.update({k: now.get(k, 0) + v for k, v in h.items()})
 
-    def player(self, a: dict, b: dict) -> tuple[str, str, list[dict]]:
-        """The program of a child of `a` and `b`, how it came about, and each difference of `b` with whether the child has it."""
+    def player(self, a: dict, b: dict) -> tuple[str, str, dict]:
+        """The program of a child of `a` and `b`, how it came about in words, and as data: each difference of `b` with whether the child has it, and the mutation."""
         mother, father = self.file(a).read_text(), self.file(b).read_text()
         (child,) = coevolve.trees([dict(how="mate", mother=mother, father=father, seed=int(self.rng.integers(2**31)))])  # fmt: skip
         text, genes = child["child"], child["genes"]
-        how = (
-            f"{sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from the other"
-        )
+        how = f"{sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from the other"  # fmt: skip
+        mutation = dict(kind="none", what="")
         if self.rng.random() < CHANGE:
-            text, what = self.mutate(text, father)
-            how += f", {what}"
-        return text, how, genes
+            text, mutation = self.mutate(tidy(text), father)
+            how += f", {'idea: ' if mutation['kind'] == 'idea' else ''}{mutation['what']}"
+        return tidy(text), how, dict(genes=genes, mutation=mutation)
 
     def ask(self, say, best: dict, generation: int) -> None:
         """Let a language model write ideas for the program that got furthest. `say` takes a text and returns the reply."""
         tried = []
         for e in self.all:
-            if "idea: " in e["how"] and e["fit"]:
+            if e.get("mutation", {}).get("kind") == "idea" and e["fit"]:
                 before = [self.all[i]["fit"][e["born"] - 1] for i in e["parents"]]
-                tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {before[0]:.1f} and {before[1]:.1f}: {e['how'].split('idea: ')[1]}")  # fmt: skip
+                tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {before[0]:.1f} and {before[1]:.1f}: {e['mutation']['what']}")  # fmt: skip
         parts = dict(program=self.file(best).read_text().strip(), state=(battles.HERE / "state.md").read_text().strip(),
                      tried="\n".join(tried[-20:]) or "Nothing yet.", count=str(IDEAS))  # fmt: skip
         text = (battles.HERE / "idea.md").read_text()
@@ -305,11 +322,12 @@ class World:
         self.ideas = talk.read(reply, IDEAS)
         self.record.ideas(generation, text, reply, self.ideas)
 
-    def mutate(self, text: str, father: str) -> tuple[str, str]:
+    def mutate(self, text: str, father: str) -> tuple[str, dict]:
+        """The program with one change, and what kind of change it is."""
         if self.ideas and self.rng.random() > BLIND:
             x = self.ideas.pop(0)
             try:
-                return talk.fit(text, x), f"idea: {x['idea'][:300]}"
+                return talk.fit(text, x), dict(kind="idea", what=x["idea"][:300])
             except ValueError:
                 # The line that it changes is not in this child. Another one may have it.
                 self.ideas.append(x)
@@ -317,14 +335,16 @@ class World:
         if kind < 0.4 and spots:
             a, b = spots[self.rng.integers(len(spots))]
             new = tune.decimal(float(text[a:b]) * float(np.exp(self.rng.normal(0, 0.7))))
-            return text[:a] + new + text[b:], f"{text[a:b]} -> {new}"
-        at = text.find("    if (v > top)")
-        if kind < 0.8 and at >= 0:
+            return text[:a] + new + text[b:], dict(kind="number", what=f"{text[a:b]} -> {new}")
+        if kind < 0.8 and (end := LAST.search(text)):
             new = term(self.rng)
-            return text[:at] + new + text[at:], f"new term {new.strip()}"
+            return text[: end.start()] + new + text[end.start() :], dict(kind="term", what=f"new term {new.strip()}")  # fmt: skip
         ask = dict(how="change", mother=text, father=father, seed=int(self.rng.integers(2**31)))
         (x,) = coevolve.trees([ask])
-        return (x["child"], x["did"][0]["edit"]) if x.get("did") else (text, "nothing")
+        if not x.get("did"):
+            return text, dict(kind="none", what="nothing")
+        did = x["did"][0]
+        return x["child"], dict(kind="tree", what=f"{did['edit']}: {did['old']} -> {did['new']}")
 
     def team(self, game: str, a: list[dict], b: list[dict]) -> tuple[list[dict], str]:
         """Three of the parents' members. Where both have the same Pokémon, a child of the two takes its place."""
@@ -352,15 +372,16 @@ class World:
         better = lambda of: sorted((a, b), key=lambda e: -e[of][generation - 1])  # noqa: E731
         (mother, father), (first, second) = better("skill"), better("power")
         for _ in range(30):
-            text, how, genes = self.player(mother, father)
+            text, how, made = self.player(mother, father)
             if text not in there and self.works(text):
                 break
         else:
-            text, how, genes = self.file(mother).read_text(), "a copy of the mother", []
-        teams = {}
+            text, how, made = self.file(mother).read_text(), "a copy of the mother", {}
+        teams, changes = {}, {}
         for g in self.games:
             teams[g], new = self.team(g, first["teams"][g], second["teams"][g])
             how += new
+            changes[g] = new.removeprefix(f", {g}: ")
         return self.born(
             text,
             teams,
@@ -368,8 +389,9 @@ class World:
             (a["id"], b["id"]),
             how,
             program_from=mother["id"],
-            genes=genes,
+            **made,
             team_from=first["id"],
+            team_mutation=changes,
         )
 
     def exam(self, some: list[dict], rival: str, count: int = 240) -> list[dict]:
@@ -411,6 +433,9 @@ def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10
             e["fit"][g] = fit[e["id"]]
             w.record.save(e)
         w.record.genes(w.all)
+        w.record.progress(g, w.all)
+        w.record.mutations(w.all)
+        w.record.winner(g, w.all)
         if g == generations:
             break
         if luck:

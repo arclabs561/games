@@ -1,5 +1,6 @@
 "use strict";
 // What happened in a battle and why, as data: for every turn the options of both sides, how the programs rated them, what they picked, and the events.
+// `notes` marks the choices worth a look: several options rated best, or a likely knockout not taken.
 // It only watches, so a traced battle goes exactly like the same battle in a match.
 const {load, player, OLD} = require("./view");
 const round = x => typeof x === "number" ? Math.round(x * 1000) / 1000 : x;
@@ -42,16 +43,16 @@ function trace(q, g, play) {
   function chose(i, side, choose) {
     if (!seen[i]) return;
     const {actions, forced, rated, pick} = seen[i], h = habits[i], options = choose.options() || [], slots = side.active[0]?.moveSlots || [], chosen = actions[pick];
-    const values = Object.values(rated), best = Math.max(...values);
+    const values = Object.values(rated), best = Math.max(...values), notes = [];
     if (actions.length > 1 && chosen) {
       h.choices++;
       h[chosen.kind === "switch" ? "switch" : chosen.damage > 0 ? "attack" : "other"]++;
-      if (values.filter(v => v === best).length > 1) h.undecided++;
+      if (values.filter(v => v === best).length > 1) { h.undecided++; notes.push("tied"); }
       const hit = a => (a.damage || 0) * (a.accuracy || 0), kill = a => (a.knockout || 0) * (a.accuracy || 0);
       if (!forced && hit(chosen) > 0 && hit(chosen) >= Math.max(...actions.map(hit)) - 1e-9) h.hardest++;
-      if (!forced && actions.some(a => kill(a) > 0.5)) { h.couldKnockout++; if (kill(chosen) <= 0.5) h.missedKnockout++; }
+      if (!forced && actions.some(a => kill(a) > 0.5)) { h.couldKnockout++; if (kill(chosen) <= 0.5) { h.missedKnockout++; notes.push("missed knockout"); } }
     }
-    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), options: actions.map((a, k) => {
+    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), ...notes.length && {notes}, options: actions.map((a, k) => {
       const [what, n] = String(options[k]).split(" "), name = what === "switch" ? side.pokemon[n - 1]?.species.name : slots[n - 1]?.move || options[k];
       const facts = a.kind === "switch" ? {} : {damage: round(a.damage), accuracy: round(a.accuracy), knockout: round(a.knockout), ...a.inflicts && a.inflicts !== "none" && {inflicts: a.inflicts}, ...a.heal && {heal: round(a.heal)}};
       return {[what === "switch" ? "switch" : "move"]: name, ...facts, rated: round(rated[k]), ...k === pick && {picked: true}};
