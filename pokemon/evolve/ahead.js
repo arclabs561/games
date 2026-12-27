@@ -3,7 +3,7 @@
 // battle, and in each copy everything hidden is replaced by a guess that fits what was seen. The program then plays
 // this side of every copy, and a player from `library` the other. It leaves its own choice only for one that does clearly
 // better on the same guesses and luck.
-const {player} = require("./view");
+const {player, looked} = require("./view");
 const {guessTeam, relabel} = require("../search_player");
 const {drive} = require("../match");
 // How long these last is drawn by the game and never announced.
@@ -32,7 +32,8 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     const share = rival.pokemon.map(p => Math.ceil(48 * p.hp / p.maxhp));
     rival.pokemon.forEach((p, i) => { p.position0 = i; if (p.isActive || p.previouslySwitchedIn) appeared.add(i); });
     const places = rival.pokemon.map(p => rival.team.indexOf(p.set));
-    guessTeam(c, {...own.memory(side), appeared}, sets, luck, rival);
+    const {species, moves} = c.dex, dex = {species: {get: x => looked(species, x)}, moves};
+    guessTeam({dex}, {...own.memory(side), appeared}, sets, luck, rival);
     // A copy of this copy is built from the sets of the team.
     rival.pokemon.forEach((p, i) => { rival.team[places[i]] = p.set; });
     rival.pokemon.forEach((p, i) => {
@@ -106,7 +107,8 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
   }
   // Take `option` in one copy and play on. The result is this side's health left minus the opponent's, in full teams.
   function trial(side, option, {state, foe, rival, reply}) {
-    const c = Battle.fromJSON(structuredClone(state)), me = c.sides[side.n], who = [], first = [];
+    // The simulator copies all of a state but its log, and the sets, which no battle changes.
+    const c = Battle.fromJSON({...state, log: []}), me = c.sides[side.n], who = [], first = [];
     try {
       who[side.n] = own.fork(side, me, option);
       who[1 - side.n] = reply === null || !foe.fork ? foe : foe.fork(rival, me.foe, reply);

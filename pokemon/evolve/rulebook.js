@@ -163,14 +163,19 @@ function guess(p, stat, gen) {
 function physical(move, gen) {
   return gen <= 3 ? !SPECIAL.includes(move.type) : move.category === "Physical";
 }
+// The ability of each species that has just one.
+const only = new WeakMap();
 function abilityOf(p, own) {
   // Gen 2 has no abilities: its Gengar and Misdreavus are hit by Ground moves.
   if (p.side.battle.gen < 3) return "";
   if (own) return p.ability;
   const told = memory.get(p.side.foe)?.abilities.get(p.side.id + "a: " + p.name);
   if (told) return told;
-  const all = [...new Set(Object.values(p.species.abilities).map(id))];
-  return all.length === 1 ? all[0] : "";
+  if (!only.has(p.species)) {
+    const all = [...new Set(Object.values(p.species.abilities).map(id))];
+    only.set(p.species, all.length === 1 ? all[0] : "");
+  }
+  return only.get(p.species);
 }
 const BOOSTER = {silkscarf:"Normal", pinkbow:"Normal", polkadotbow:"Normal", charcoal:"Fire", mysticwater:"Water", magnet:"Electric",
   miracleseed:"Grass", nevermeltice:"Ice", blackbelt:"Fighting", poisonbarb:"Poison", softsand:"Ground", sharpbeak:"Flying",
@@ -469,7 +474,9 @@ function habits(side, m) {
   return {leaves: h.leaves, attacks: h.attacks, boosts: h.boosts, heals: h.heals, other: h.other, turnsIn: h.turnsIn, myTurnsIn: h.myTurnsIn};
 }
 function look(side) {
-  const req = side.activeRequest, b = side.battle, m = watch(side);
+  // The battle stands still meanwhile, so what is asked of it for every move is asked once.
+  const req = side.activeRequest, {gen, turn, dex, field} = side.battle, sky = field.effectiveWeather(), m = watch(side);
+  const b = {gen, turn, dex, field: {weather: field.weather, effectiveWeather: () => sky}};
   // Places stay the same all battle: ours in the order of the first turn, theirs as they appeared.
   const team = m.team ||= side.pokemon, foes = m.met ||= [];
   for (const p of side.foe.pokemon) if (!foes.includes(p)) foes.push(p);

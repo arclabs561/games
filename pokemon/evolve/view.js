@@ -75,6 +75,14 @@ function load(path, rate) {
     return m.exports;
   };
 }
+// The game's data on a name. It never changes, but the simulator works out the name anew each time.
+const data = new WeakMap();
+function looked(table, name) {
+  if (!data.has(table)) data.set(table, new Map());
+  const known = data.get(table);
+  if (!known.has(name)) known.set(name, table.get(name));
+  return known.get(name);
+}
 function player(fresh, make) {
   const mod = fresh(), views = new WeakMap(), logs = new WeakMap(), foul = [];
   const no = what => { foul.push(what); throw Error("Not visible: " + what); };
@@ -118,7 +126,7 @@ function player(fresh, make) {
   }
   function battle(b) {
     const dex = {gen: b.gen, getImmunity: (...a) => b.dex.getImmunity(...a), getEffectiveness: (...a) => b.dex.getEffectiveness(...a)};
-    for (const k of ["moves", "species", "items", "abilities", "natures", "types"]) dex[k] = {get: x => b.dex[k].get(x)};
+    for (const k of ["moves", "species", "items", "abilities", "natures", "types"]) dex[k] = {get: x => looked(b.dex[k], x)};
     return wrap(b, "battle", (k, stop) => {
       if (k === "dex") return dex;
       if (k === "field") return {weather: b.field.weather, effectiveWeather: () => b.field.effectiveWeather()};
@@ -147,4 +155,4 @@ function player(fresh, make) {
 }
 // The hand-written players by name, as paths from this folder.
 const OLD = {plan: "../plan_player", estimate: "../generation_policy", gen3: "../tactical_retaliation"};
-module.exports = {load, player, OLD};
+module.exports = {load, player, looked, OLD};
