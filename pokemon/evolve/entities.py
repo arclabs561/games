@@ -61,6 +61,8 @@ SETTINGS = {
 LEAST, SHIFT = 0.1, 0.4
 # Generations between two meetings of the islands, guests in each knockout, and dummy genes of an entity.
 EPOCH, GUESTS, DUMMIES = 3, 2, 20
+# Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
+LOOK = 240
 # The share of new Pokémon among the changes of a team. The others change one part of a member.
 MEMBER = 0.3
 # The share of changes of a team that only let another one begin.
@@ -157,7 +159,10 @@ class World:
         self, out: Path, workers: int, seed: int, games: tuple, team: int = TEAM, **settings
     ):
         self.out, self.rng, self.all = out, np.random.default_rng(seed), []
-        self.ideas: list[list] = []
+        self.ideas: list[tuple] = []
+        # The coins that fell and the changes that were tried for the current child.
+        self.coins: list[dict] = []
+        self.tried: list[dict] = []
         self.rows: list[tuple] = []
         # Where the next entities are born, and who lives there.
         self.island, self.near = 0, []  # fmt: skip
@@ -174,12 +179,12 @@ class World:
         self.workers = battles.Workers(out, workers)
         self.grower = grow.Grower(self.facts(), self.rng)
 
-    def facts(self, count: int = 240) -> grow.Facts:
+    def facts(self) -> grow.Facts:
         """What there is to see, from battles of random teams between players that choose without looking."""
         walker = self.out / "walker.js"
         walker.write_text("module.exports = { act: (s, notes) => { notes.n = (notes.n || 0) + 7; return (s.turn * 5 + notes.n) % s.actions.length; } };\n")  # fmt: skip
         asked = []
-        for game, seed in self.seeds(count):
+        for game, seed in self.seeds(LOOK):
             team, rival = (self.games[game].team(self.rng) for _ in range(2))
             asked.append(dict(job="states", rules=self.games[game].rules, turns=30, picks=True, player=str(walker), against=str(walker), games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
         met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
@@ -195,7 +200,7 @@ class World:
     def born(self, tree: list, teams: dict, generation: int, parents: tuple = (), how: str = "random", **made) -> dict:  # fmt: skip
         n = len(self.all)
         if not parents:
-            made |= dict(player_parents=[], team_parents=[], dummies=[f"{n}.{k}" for k in range(DUMMIES)])  # fmt: skip
+            made |= dict(player_parents=[], team_parents=[], dummies=[f"{n}.{k}" for k in range(DUMMIES)], birth="random")  # fmt: skip
         e = dict(id=n, born=generation, died=None, island=self.island, parents=list(parents), how=how, **made, tree=tree, teams=teams, fit={}, skill={}, power={}, habits={}, children=[])  # fmt: skip
         file = self.file(e)
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -371,8 +376,9 @@ class World:
             # Another child may have it.
             self.ideas.append((old, new))
             return []
-        child = grow.put(tree, self.grower.pick(places), new)
-        return [(child, dict(kind="idea", old=grow.show(old), new=grow.show(new)))]
+        at = self.grower.pick(places)
+        child = grow.put(tree, at, new)
+        return [(child, dict(kind="idea", at=[*at], old=grow.show(old), new=grow.show(new)))]
 
     def telling(self, tree: list, tries: int = 8) -> tuple[list, dict]:
         """A change after which the player chooses otherwise in some recorded position. Most random changes do nothing, and a tournament cannot tell them apart."""
@@ -381,12 +387,16 @@ class World:
         some = ideas + [self.grower.mutate(tree, weights) for _ in range(tries)]
         before, *after = map(np.array, self.chosen([tree, *(t for t, _ in some)]))
         share = np.array([np.mean(x != before) for x in after])
-        if ideas and share[0]:
-            return some[0]
+        first = bool(ideas and share[0])
         # A change of twice as many choices is half as likely. Of 105 children with over 40% of their choices changed, 90% were much worse than their parent and 3%
         # better. With up to 2% changed, 2% were much worse and 39% better.
         chance = np.divide(1, share, out=np.zeros(len(share)), where=share > 0)
-        return some[self.rng.choice(len(some), p=chance / chance.sum())] if chance.any() else some[0]  # fmt: skip
+        if first or not chance.any():
+            chance = np.eye(len(some))[0]
+        chance /= chance.sum()
+        n = int(self.rng.choice(len(some), p=chance))
+        self.tried = [x | dict(changes=round(100 * s, 1), chance=round(100 * p, 1), took=k == n) for k, ((_, x), s, p) in enumerate(zip(some, share.tolist(), chance.tolist(), strict=True))]  # fmt: skip
+        return some[n]
 
     def place(self, tree: list, tries: int = 8, probes: int = 3) -> tuple[tuple, list, tuple, list[int]]:  # fmt: skip
         """A place whose branch matters, and the recorded positions where random other branches there change the choice."""
@@ -487,49 +497,60 @@ class World:
         new = [n for n in rest if n not in places]
         return [pool[n if n in first or n in rest else new.pop()] for n in places]
 
-    def vary(self, game: str, team: list[dict]) -> tuple[list[dict], str]:
-        """The team with one new Pokémon, one new part for a member, or another one that begins."""
+    def vary(self, game: str, team: list[dict]) -> tuple[list[dict], str, dict]:
+        """The team with one new Pokémon, one new part for a member, or another one that begins. Also what that was in words and as data."""
         u, rng, out = self.games[game], self.rng, [*team]
         if len(out) > 1 and rng.random() < LEAD:
             place = int(rng.integers(1, len(out)))
             out[0], out[place] = out[place], out[0]
-            return out, f"{out[0]['species']} begins"
+            return out, f"{out[0]['species']} begins", dict(kind="begins", places=[0, place])
         for _ in range(50):
             place = int(rng.integers(len(out)))
             if rng.random() < MEMBER:
                 new = u.member(rng)
                 if u.number(new) not in [u.number(m) for i, m in enumerate(out) if i != place]:
-                    out[place] = new
-                    return out, f"new {new['species']}"
+                    out[place], was = new, out[place]
+                    return out, f"new {new['species']}", dict(kind="new Pokémon", place=place, was=was, now=new)  # fmt: skip
             else:
-                out[place], part = u.vary(rng, out[place], [m for e in self.near for m in e["teams"][game]])  # fmt: skip
+                near = [(e["id"], m) for e in self.near for m in e["teams"][game]]
+                new, part, source = u.vary(rng, out[place], [m for _, m in near])
                 if part:
-                    return out, f"{out[place]['species']} new {part}"
-        return out, "nothing"
+                    key, was = "moves" if part == "move" else part, out[place]
+                    out[place] = new
+                    of = None if source is None else dict(entity=near[source][0], species=near[source][1]["species"])  # fmt: skip
+                    return out, f"{new['species']} new {part}", dict(kind="new part", place=place, part=part, was=was[key], now=new[key], copied_from=of)  # fmt: skip
+        return out, "nothing", {}
 
     def happens(self, what: str, chance: float) -> bool:
         """A coin that the alarms check afterwards."""
         self.meant[what, "tries"] += 1
         self.meant[what, "expected"] += chance
-        return bool(self.rng.random() < chance)
+        came = bool(self.rng.random() < chance)
+        self.coins.append(dict(what=what, chance=chance, came=came))
+        return came
 
     def child(self, players: tuple, teamed: tuple, whole: int, generation: int) -> dict:
+        """A new entity. `birth` has all that happened, so that the child can be worked out again from its parents."""
         now, how = self.set, []
+        self.coins, self.tried, team_change = [], [], {}
         pair = self.happens("pair stays together", now["pair"])
         if pair:
             players = teamed = (whole, whole)
             a = b = self.all[whole]
             tree, teams, genes = a["tree"], a["teams"], []
+            mated = tree
             how.append(f"player and team of #{whole}")
         else:
             a, b = (self.all[i] for i in players)
             tree, genes = self.grower.mate(a["tree"], b["tree"])
+            mated = tree
             # Before any change, so that the change falls on something that matters.
             tree = grow.simplify(tree)
             first, second = sorted((self.all[i] for i in teamed), key=lambda e: 0 if self.record.settings.get("luck") else -e["power"][generation - 1])  # fmt: skip
             teams = {g: self.team(g, first["teams"][g], second["teams"][g]) for g in self.games}
             how.append(f"player of #{a['id']} with {sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from #{b['id']}, team of #{first['id']} and #{second['id']}")  # fmt: skip
         mutation, varied = dict(kind="none", old="", new=""), ""
+        tidied, joined = tree, teams
         if self.happens("change", now["change"]):
             if self.happens("change in the player", now["player"]):
                 tree, mutation = self.telling(tree)
@@ -537,7 +558,8 @@ class World:
                 self.meant["change in the player", "done"] += mutation["kind"] != "none"
             else:
                 g = self.grower.pick([*self.games])
-                new, varied = self.vary(g, teams[g])
+                new, varied, team_change = self.vary(g, teams[g])
+                team_change = dict(game=g) | team_change
                 teams = teams | {g: new}
                 how.append(f"{g}: {varied}")
             self.meant["change", "done"] += mutation["kind"] != "none" or varied not in ("", "nothing")  # fmt: skip
@@ -545,11 +567,13 @@ class World:
         self.meant["difference taken", "tries"] += len(genes)
         self.meant["difference taken", "expected"] += len(genes) / 2
         self.meant["difference taken", "done"] += sum(x["fate"] == "taken" for x in genes)
+        birth = dict(settings=now, coins=self.coins, mated=grow.show(mated), tidied=grow.show(tidied), changes_tried=self.tried,
+                     team_better=None if pair else first["id"], team_other=None if pair else second["id"], teams_mated=joined, team_change=team_change)  # fmt: skip
         dummies = [x if self.rng.random() < 0.5 else y for x, y in zip(a["dummies"], b["dummies"], strict=True)]  # fmt: skip
         if mutation["kind"] != "none":
             # A new dummy beside each new gene, so that both have had the same time to spread.
             dummies[self.rng.integers(DUMMIES)] = f"{len(self.all)}.new"
-        return self.born(tree, teams, generation, tuple(dict.fromkeys((*players, *teamed))), "; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)], genes=genes, mutation=mutation, team_mutation=varied, dummies=dummies)  # fmt: skip
+        return self.born(tree, teams, generation, tuple(dict.fromkeys((*players, *teamed))), "; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)], genes=genes, mutation=mutation, team_mutation=varied, dummies=dummies, birth=birth)  # fmt: skip
 
     def alarms(self) -> list[str]:
         """What happened much more or less often than it should. By luck alone there is one in some thousand runs."""
@@ -644,8 +668,11 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30
                 fit = play = teams = {e["id"]: 2 * rng.random() for e in live[i]}
                 order.sort(key=lambda e: -fit[e["id"]])
             play, teams = ({e["id"]: x[e["id"]] for e in live[i]} for x in (play, teams))
-            chance = np.array([w.set["pull"] ** play[e["id"]] for e in order])
-            w.record.choice(g, i, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(play[e["id"]], 3), as_team=round(teams[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=round(c, 1), lives=n < STAY) for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True))])  # fmt: skip
+            # In percent, how likely each is the first parent of a player, of a team, and of a pair.
+            both = {k: (play[k] + teams[k]) / 2 for k in play}
+            pulls = [np.array([w.set["pull"] ** x[e["id"]] for e in order]) for x in (play, teams, both)]  # fmt: skip
+            chances = [dict(zip(("player", "team", "pair"), row, strict=True)) for row in zip(*((100 * x / x.sum()).round(1).tolist() for x in pulls), strict=True)]  # fmt: skip
+            w.record.choice(g, i, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(play[e["id"]], 3), as_team=round(teams[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=c, lives=n < STAY) for n, (e, c) in enumerate(zip(order, chances, strict=True))])  # fmt: skip
             if say:
                 w.ask(say, order[0], g, f"island{i}-")
             next_ = order[:STAY]
@@ -704,7 +731,7 @@ def meet(w: World, g: int, live: list[list], best: list[dict], sets: list[dict],
         lost["died"] = g
         w.record.save(lost)
         live[b][-places[b]] = moved = w.born(x["tree"], x["teams"], g + 1, (x["id"],), f"moved from island {a} to {b}",
-                                             player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies=[*x["dummies"]])  # fmt: skip
+                                             player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies=[*x["dummies"]], birth=dict(copy_of=x["id"], island=a))  # fmt: skip
         w.behave([moved])
     w.record.meeting(g, [dict(island=i, role=roles[i], entity=best[i]["id"], rounds=round(fit[best[i]["id"]], 3)) for i in order], [dict(entity=best[a]["id"], of=a, to=b) for a, b in moves], sets)  # fmt: skip
 

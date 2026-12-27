@@ -27,6 +27,13 @@ HIT, IDLE = (
 )
 
 
+@pytest.fixture(scope="module", autouse=True)
+def fewer_battles_at_the_start():
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(entities, "LOOK", 32)
+        yield
+
+
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
     out = tmp_path_factory.mktemp("run") / "run"
@@ -146,7 +153,7 @@ def test_a_change_makes_the_player_choose_otherwise(tmp_path):
     teams = {"emerald": w.games["emerald"].team(w.rng)}
     first = w.born(HIT, teams, 0)
     w.behave([first])
-    kids = [w.born(t, teams, 1, (0,), genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m in done]  # fmt: skip
+    kids = [w.born(t, teams, 1, (0,), player_parents=[0], genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m in done]  # fmt: skip
     w.behave(kids)
     assert sum(k["differs"][0] > 0 for k in kids) >= 11
 
@@ -184,7 +191,7 @@ def test_the_opener_of_the_better_team_stays_the_opener(tmp_path):
     # Four of six come from `a`, and one more on average with the rest.
     assert 35 < sum(k[0] == a[0] for k in kids) < 58
     begins = [w.vary("emerald", a) for _ in range(300)]
-    assert 10 < sum("begins" in how for _, how in begins) < 60
+    assert 10 < sum("begins" in how for _, how, _ in begins) < 60
 
 
 def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
@@ -203,6 +210,55 @@ def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
         e = w.child((0, 1), (2, 3), 0, 1)
         assert e["tree"] == HIT and (e["player_parents"], e["team_parents"]) == ([0, 1], [2, 3])
         assert {number(m) for m in e["teams"]["emerald"]} <= {number(m) for i in (2, 3) for m in w.all[i]["teams"]["emerald"]}  # fmt: skip
+
+
+def branch(x, at):
+    return branch(x[at[0]], at[1:]) if at else x
+
+
+def test_a_child_can_be_worked_out_again_from_what_was_written_down(run):
+    out, _ = run
+    saved = {
+        int(f.parent.name): json.loads(f.read_text()) for f in out.glob("entities/*/entity.json")
+    }
+    kids = [e for e in saved.values() if isinstance(e["birth"], dict) and "coins" in e["birth"]]
+    changed = set()
+    for e in kids:
+        birth = e["birth"]
+        # The player: the first parent, each difference that was taken from the second, tidied, then the change.
+        mother, father = (saved[i]["tree"] for i in (e["player_parents"] * 2)[:2])
+        tree = mother
+        for x in e["genes"]:
+            assert grow.show(branch(mother, x["at"])) == x["old"] and grow.show(branch(father, x["at"])) == x["new"]  # fmt: skip
+            if x["fate"] == "taken":
+                tree = grow.put(tree, x["at"], branch(father, x["at"])) if x["at"] else father
+        assert grow.show(tree) == birth["mated"]
+        if e["genes"] or len(e["player_parents"]) == 2:
+            tree = grow.simplify(tree)
+        assert grow.show(tree) == birth["tidied"]
+        if e["mutation"]["kind"] != "none":
+            (took,) = [x for x in birth["changes_tried"] if x["took"]]
+            assert {k: took[k] for k in ("kind", "old", "new")} == {k: e["mutation"][k] for k in ("kind", "old", "new")}  # fmt: skip
+            assert sum(x["chance"] for x in birth["changes_tried"]) == pytest.approx(100, abs=1)
+            assert grow.show(branch(tree, took["at"])) == took["old"] and grow.show(branch(e["tree"], took["at"])) == took["new"]  # fmt: skip
+            changed.add("player")
+        else:
+            assert grow.show(tree) == e["shown"]
+        # The team: as it was mated, then the change.
+        team, x = [*birth["teams_mated"]["emerald"]], birth["team_change"]
+        if x.get("kind") == "begins":
+            i, j = x["places"]
+            team[i], team[j] = team[j], team[i]
+        elif x.get("kind") == "new Pokémon":
+            assert team[x["place"]] == x["was"]
+            team[x["place"]] = x["now"]
+        elif x.get("kind") == "new part":
+            key = "moves" if x["part"] == "move" else x["part"]
+            assert team[x["place"]][key] == x["was"]
+            team[x["place"]] = team[x["place"]] | {key: x["now"]}
+            changed.add("team")
+        assert team == e["teams"]["emerald"]
+    assert changed == {"player", "team"}
 
 
 def test_small_changes_are_drawn_more_often_than_large_ones(tmp_path):
@@ -310,8 +366,8 @@ def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
     e = w.born(player(tree), {"emerald": w.games["emerald"].team(w.rng)}, 0)
     w.behave([e])
     for _ in range(4):
-        at, old, _scope, moved = w.place(e["tree"])
-        assert moved and "a.uses" not in grow.show(old)
+        at, _, _, moved = w.place(e["tree"])
+        assert moved and at[:2] != (3, 3)
     replies = [
         "BRANCH: (best (* a.damage 2))\nBRANCH: (best a.uses)\nBRANCH: (best (* 3 a.uses))",
         "",

@@ -12,8 +12,9 @@ meetings.jsonl                    who won when the islands met, and who moved wh
 critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
 ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
 exam.json                         wins against two fixed players at the end
-entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life
-generations/2/choice-island0.json who lives on, who dies, and the chance of each to be a parent
+entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life. `birth` has every step from parents
+                                  to child: settings, coins, both genomes after mating and tidying, all changes that were tried with their chance, and the change of the team
+generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
 generations/2/battles/*.json      the first battle of each match: every option, its rating, the pick, and what happened
 generations/2/ideas/              the questions to a language model, its answers, and what was read from them
@@ -114,8 +115,8 @@ class Record:
 
     def choice(self, g: int, island: int, rows: list[dict]) -> None:
         dump(self.generation(g) / f"choice-island{island}.json", rows)
-        self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
-        self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {r['chance']:.0f} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
+        self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
+        self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
 
     def ideas(self, g: int, name: str, asked: str, reply: str, ideas: list, faults: list) -> None:
         folder = self.generation(g) / "ideas"

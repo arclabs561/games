@@ -361,7 +361,7 @@ class Grower:
                 continue
             child = put(x, at, new)
             if size(child) <= MOST and sound(child):
-                return child, dict(kind=how, old=show(old), new=show(new))
+                return child, dict(kind=how, at=[*at], old=show(old), new=show(new))
         return x, dict(kind="none", old="", new="")
 
     def replace(self, _x, old, scope):
@@ -391,12 +391,14 @@ class Grower:
         """A child of both, and each place where they differ with whose branch it got."""
         genes: list[dict] = []
 
-        def join(x, y):
+        def join(x, y, at=()):
             same = x[0] == y[0] and [k for k, _ in parts(x)] == [k for k, _ in parts(y)]
             if x == y or same and parts(x) and (x[0] not in OVER or x[1] == y[1]):
-                return x if x == y else [join(x[k], y[k]) if k in dict(parts(x)) else x[k] for k in range(len(x))]  # fmt: skip
+                return x if x == y else [join(x[k], y[k], (*at, k)) if k in dict(parts(x)) else x[k] for k in range(len(x))]  # fmt: skip
             taken = bool(self.rng.random() < 0.5)
-            genes.append(dict(old=show(x), new=show(y), fate="taken" if taken else "left"))
+            genes.append(
+                dict(at=[*at], old=show(x), new=show(y), fate="taken" if taken else "left")
+            )
             return y if taken else x
 
         child = copy.deepcopy(join(a, b))

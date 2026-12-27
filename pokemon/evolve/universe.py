@@ -75,12 +75,15 @@ class Universe:
             if rng.random() < 0.1:
                 return self.member(rng)
 
-    def vary(self, rng, member: dict, others: list[dict] | None = None) -> tuple[dict, str]:
-        """The member with one part changed, and which part. The part comes from one of `others` or is new. New training and inborn values are a small step."""
+    def vary(
+        self, rng, member: dict, others: list[dict] | None = None
+    ) -> tuple[dict, str, int | None]:
+        """The member with one part changed, which part, and the place in `others` of the one that had it. The part comes from one of `others` or is new. New training and inborn values are a small step."""
         s = self.species[member["species"]]
         for _ in range(30):
             part, new = str(rng.choice(PARTS)), dict(member)
-            of = others[rng.integers(len(others))] if others and rng.random() < BORROW else None
+            source = int(rng.integers(len(others))) if others and rng.random() < BORROW else None
+            of = None if source is None else others[source]
             if of and part != "move":
                 if part == "ability" and of[part] not in s["abilities"]:
                     continue
@@ -106,8 +109,8 @@ class Universe:
             else:
                 new[part] = str(rng.choice({"item": self.items, "ability": s["abilities"], "nature": self.natures}[part]))  # fmt: skip
             if new != member and not self.faults(new):
-                return new, part
-        return member, ""
+                return new, part, source
+        return member, "", None
 
     def blend(self, rng, a: dict, b: dict) -> dict:
         """A child of two members of one species: each part from either, if the whole is legal."""

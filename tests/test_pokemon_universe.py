@@ -44,7 +44,7 @@ def test_a_mutation_changes_one_part_and_every_part_can_change():
     seen: Counter = Counter()
     for _ in range(120):
         m = u.member(rng)
-        new, part = u.vary(rng, m)
+        new, part, _ = u.vary(rng, m)
         assert not u.faults(new)
         key = "moves" if part == "move" else part
         assert {k for k in m if m[k] != new[k]} == ({key} if part else set())
@@ -57,7 +57,7 @@ def test_a_child_of_two_members_has_only_what_they_had():
     a = u.member(rng)
     b = a
     for _ in range(12):
-        b, _ = u.vary(rng, b)
+        b, *_ = u.vary(rng, b)
     kids = [u.blend(rng, a, b) for _ in range(20)]
     for kid in kids:
         assert {*kid["moves"]} <= {*a["moves"], *b["moves"]}
@@ -70,7 +70,7 @@ def test_training_and_inborn_values_change_in_small_steps():
     u, rng = Universe("emerald"), np.random.default_rng(6)
     m, seen = u.member(rng), Counter()
     for _ in range(200):
-        new, part = u.vary(rng, m)
+        new, part, _ = u.vary(rng, m)
         if part in ("evs", "ivs"):
             differ = [k for k in m[part] if m[part][k] != new[part][k]]
             assert len(differ) == (2 if part == "evs" else 1)
@@ -90,7 +90,7 @@ def test_a_nature_can_spread_to_another_species():
     others = [u.member(rng) | dict(nature="Jolly") for _ in range(4)]
     natures = Counter(
         new["nature"]
-        for new, part in (u.vary(rng, m, others) for _ in range(300))
+        for new, part, _ in (u.vary(rng, m, others) for _ in range(300))
         if part == "nature"
     )
     # Half of the changes take it over, and the others draw one of 25.
