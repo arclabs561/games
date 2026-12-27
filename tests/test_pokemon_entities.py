@@ -170,6 +170,14 @@ def test_an_alarm_sounds_when_changes_hardly_ever_happen(tmp_path):
         {("change", "tries"): 200, ("change", "expected"): 160, ("change", "done"): 2}
     )
     assert len(w.breeder.alarms()) == 1
+    # Nor when the better ones are hardly ever chosen.
+    some, worth = [dict(id=i) for i in range(10)], {i: float(i) for i in range(10)}
+    lot_, best = ([dict(players=(some[a], some[b]), teams=(some[9], some[9]))] * 30 for a, b in ((2, 7), (9, 8)))  # fmt: skip
+    w.breeder.chosen(best, (worth, worth), some)
+    assert len(w.breeder.alarms()) == 1
+    w.breeder.lead["players"].clear()
+    w.breeder.chosen(lot_, (worth, worth), some)
+    assert any(x.startswith("players: parents are only") for x in w.breeder.alarms())
 
 
 def test_a_changed_child_chooses_otherwise_than_its_parents(tmp_path):
@@ -259,6 +267,29 @@ def test_a_kind_does_not_get_more_children_by_being_many(monkeypatch):
     # The dead take nothing away from the living: with six of the seven dead, both kinds are as rare.
     x = first(lot(8, dead=range(6)), (even, even), 4.0, (near, near))["team"]
     assert x[6] == pytest.approx(x[7])
+
+
+def test_the_better_are_parents_also_when_all_differ_by_little():
+    rng = np.random.default_rng(1)
+    some, good = lot(200), rng.normal(size=200)
+    for spread in (0.2, 0.9):
+        worth = dict(enumerate(spread * good))
+        mates = birth.Mates(rng, some, (worth, worth), 4.0)
+        drawn = [i for _ in range(300) for i in mates.two()[0]]
+        # Of a bell curve, 4 times as likely for each spread more moves the mean by log(4) spreads.
+        assert np.mean(good[drawn]) == pytest.approx(np.log(4), abs=0.35)
+
+
+def test_a_player_is_one_parent_however_many_have_it():
+    even = dict.fromkeys(range(8), 1.0)
+    same = {i: min(i, 1) for i in range(8)}
+    mates = birth.Mates(np.random.default_rng(0), lot(8), (even, even), 4.0, None, same)
+    chances = mates.chances()
+    assert chances["player"][:2].tolist() == [0.5, 0.5] and chances["team"][7] == pytest.approx(1 / 8)  # fmt: skip
+    assert all({*mates.two()[0]} == {0, 1} for _ in range(20))
+    # With nobody else it is its own mate.
+    alone = birth.Mates(np.random.default_rng(0), lot(3), ({0: 1.0, 1: 1.0, 2: 1.0},) * 2, 4.0, None, dict.fromkeys(range(3), 0))  # fmt: skip
+    assert alone.two()[0] == (0, 0)
 
 
 def test_the_dead_can_be_parents(tmp_path):
@@ -472,7 +503,8 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
-    w = entities.run(tmp_path / "x", 4, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
+    # With two seeds of seven no child had the place of an idea, as only twenty are born.
+    w = entities.run(tmp_path / "x", 2, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
     first = [x for x in asked if x.startswith("# Other branches")]
     assert len(first) == 2 and "Nothing yet." in first[0] and ideas

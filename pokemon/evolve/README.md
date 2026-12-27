@@ -30,8 +30,8 @@ fitness   rounds won. The player counts for what it won with any team,
           the team for what it won with any player
 select    the best two stay, all others die
 mate      each child has two parents for its player and two others for its team, among all who ever
-          lived, drawn by how good they were in all battles so far. Whoever has many like it among
-          the living is drawn less
+          lived, drawn by how good they were in all battles so far: one spread better is four times as
+          likely. Whoever has many like it among the living is drawn less
           Three in ten children take player and team from one entity
 change    four in five children change, in the player once or in the team once or more
 choose    this makes several players, all of which play differently (two written ones or twelve trees),
@@ -126,6 +126,21 @@ exam (1 is perfect, 0 a guess, 0.8 what the exam agrees with itself):
 
 Each new program also has a trial of 240 battles with human teams before parents are chosen. Knockouts alone gave it
 about 50, and then chance moves its result by as much as good and bad programs differ.
+
+## Has evolving helped written players?
+
+Not yet. Both runs so far were flawed, and their best players were no better than the best of 100 that Haiku wrote from
+nothing, against the same opponents with the human teams of the exam.
+
+| Run | Flaw | Best evolved minus best of 100 |
+| --- | --- | --- |
+| 5 generations, own teams only | near random teams decided who plays well | +0.5 ± 2.1 (older, 13 exam teams) |
+| 8 generations, with `human` | programs were drawn as parents nearly by lot, 0.04 in log-odds better than all, the best tenth 0.30 | +1.9 ± 2.0 |
+
+A run now sounds an alarm when parents are hardly better than those who could have been.
+
+Looking one turn ahead (`ahead.js`) did help: +9.8 ± 2.3 with 8 guesses of what is hidden and +6.8 ± 1.9 with 24, over the
+same 400 battles against `race.js`, where the player alone won 56.8%.
 
 ## What we know about making a better program
 

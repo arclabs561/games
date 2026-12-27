@@ -267,7 +267,7 @@ class World:
             some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0]]  # fmt: skip
             player, team = self.ratings
             near = ahead.alike([e["id"] for e in some])
-        mates = birth.Mates(self.rng, some, (player, team), now["pull"], near)
+        mates = birth.Mates(self.rng, some, (player, team), now["pull"], near, self.same)
         self.record.choice(generation, island.number, order[:STAY], order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
@@ -275,6 +275,7 @@ class World:
         for k in range(self.size - len(next_)):
             still = self.author is not None and k >= WRITERS
             plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
+        self.breeder.chosen(plans, (player, team), some)
         programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
             child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip

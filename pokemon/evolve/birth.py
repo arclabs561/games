@@ -21,6 +21,8 @@ SETTINGS = {
     **dict.fromkeys(grow.CHANGES, 1.0),
 }
 LEAST, SHIFT = 0.1, 0.4
+# How many spreads better than the rest parents have to be, or there is an alarm. With the settings above it should be about 1.
+LEAD = 0.4
 # Players and teams that are made for each child, of which one is born. Most changes of a player change nothing that it does, so more are made, at most MORE times as many.
 TRIES, MORE = 12, 5
 # A team costs no work to look at, so there are more of these, and the chance that a changed one gets one more change, and so on.
@@ -39,27 +41,45 @@ class Mates:
 
     `worth` has how good each player and each team is, in log-odds or in rounds won. `near` has how alike each two players and each two teams are, from 0 to 1. Then
     a parent that has many like it among the living is less likely by as much, so that a kind cannot take over by numbers alone (fitness sharing).
+
+    One more round or log-odds makes a parent `pull` times as likely, or one spread more where they differ by less. Programs differed by 0.2 in log-odds and teams by
+    1.7, so without that teams were chosen and programs drawn by lot. `same` gives the first entity with the same player for each, as a program is one parent
+    however many had it.
     """
 
-    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None):  # fmt: skip
+    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None):  # fmt: skip
         self.rng, self.ids = rng, [e["id"] for e in some]
         near = np.zeros((2, len(some), len(some))) if near is None else np.array(near)
         living = np.array([e["died"] is None for e in some])
-        others = near * (living & ~np.eye(len(some), dtype=bool))
-        crowd = np.log(1 + others.sum(2))
-        # For the player, for the team, and for a pair.
-        self.logs = np.array([[x[i] for i in self.ids] for x in worth]) * np.log(pull) - crowd
-        self.pairs = soft(self.logs.mean(0))
+        # The place of the first entity with the same player, for each. A team has no copies.
+        at: dict = {}
+        first = np.array([at.setdefault((same or {}).get(i, i), k) for k, i in enumerate(self.ids)])
+        # For the player and for the team: what counts for an entity, and what counts for a draw, where all copies are one.
+        self.logs, whole = [], []
+        for x, of, close in zip(worth, (first, np.arange(len(some))), near, strict=True):
+            one = of == np.arange(len(some))
+            lives = np.bincount(of[living], minlength=len(some)) > 0
+            crowd = np.log(1 + (close * (lives & ~np.eye(len(some), dtype=bool))).sum(1))
+            good = np.array([x[i] for i in self.ids], float)
+            spread = good[one].std() or 1.0
+            logs = good * np.log(pull) / min(1.0, spread) - crowd
+            whole.append(logs[of])
+            self.logs.append(np.where(one, logs, -np.inf))
+        self.pairs = soft(np.mean(whole, 0))
 
     def whole(self) -> int:
         """One by both its genomes, for a pair that stays together."""
         return self.ids[self.rng.choice(len(self.ids), p=self.pairs)]
 
     def two(self) -> list[tuple[int, int]]:
-        """Two different ones for the player, and two for the team."""
+        """Two different ones for the player, if there are, and two for the team."""
         out = []
         for logs in self.logs:
-            a, b = self.rng.choice(len(logs), 2, replace=False, p=soft(logs))
+            a, b = (
+                self.rng.choice(len(logs), 2, replace=False, p=soft(logs))
+                if np.isfinite(logs).sum() > 1
+                else [int(np.argmax(logs))] * 2
+            )
             out.append((self.ids[a], self.ids[b]))
         return out
 
@@ -88,6 +108,8 @@ class Breeder:
         self.ideas: list[tuple] = []
         # What was meant to happen and what did, for the alarms.
         self.meant: Counter = Counter()
+        # How much better parents were than all who could have been, in spreads, for each parent.
+        self.lead: dict[str, list[float]] = dict(players=[], teams=[])
 
     def idea(self, tree: list, old: list, new: list) -> tuple[list, dict] | None:
         """The tree with a branch that a language model wrote, in place of the one that it was written for, if the tree has that."""
@@ -292,6 +314,12 @@ class Breeder:
         return dict(tree=x["tree"], teams=y["teams"], generation=generation, parents=tuple(dict.fromkeys((*players, *teamed))), how="; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)],
                     genes=genes, mutation=mutation, team_mutation=y["how"], dummies=dummies, ways=now, birth=birth)  # fmt: skip
 
+    def chosen(self, plans: list[dict], worth: tuple[dict, dict], some: list[dict]) -> None:
+        """Notes how much better the parents are than everybody in `some`."""
+        for part, x in zip(self.lead, worth, strict=True):
+            all_ = np.array([x[e["id"]] for e in some])
+            self.lead[part] += [(x[e["id"]] - all_.mean()) / (all_.std() or 1) for p in plans for e in p[part]]  # fmt: skip
+
     def alarms(self) -> list[str]:
         """What happened much more or less often than it should. By luck alone there is one in some thousand runs."""
         out = []
@@ -300,4 +328,8 @@ class Breeder:
             spread = (want * (1 - want / n)) ** 0.5 if n else 0
             if abs(did - want) > 4 * spread + 1:
                 out.append(f"{what}: {did} of {n}, but {want:.0f} expected")
+        for part, leads in self.lead.items():
+            # Once programs were drawn nearly by lot for a whole run, and nothing told.
+            if not self.luck and len(leads) >= 40 and np.mean(leads) < LEAD:
+                out.append(f"{part}: parents are only {np.mean(leads):.2f} spreads better than all who could have been")  # fmt: skip
         return out
