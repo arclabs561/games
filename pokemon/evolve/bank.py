@@ -66,7 +66,7 @@ SPREAD, NOISE = 1.2, 200
 # Generations of teams per cycle. One generation is only 62 contests per game, against 100,000 for the programs.
 BREEDS = 80
 # The language model that writes edits, "" for none, or "replay:RUN" for the replies saved in another run, and the contests that it may try each edit on.
-MODEL, TALK = "sonnet", 6000
+MODEL, TALK = "haiku", 6000
 # Pairs of copies that show which way to move the numbers, and the contests each copy plays.
 PAIRS, TUNING = 48, 125
 # How far to move a number per error that its slope is above zero, as a power of e. Each is an edit of its own.
