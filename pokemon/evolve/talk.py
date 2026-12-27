@@ -79,7 +79,7 @@ def saved(folder: Path):
     return say
 
 
-def read(reply: str) -> list[dict]:
+def read(reply: str, most: int | None = None) -> list[dict]:
     """The edits in a reply."""
     out = []
     for part in re.split(r"^#+ *Edit\b.*$", reply, flags=re.M)[1:]:
@@ -96,7 +96,7 @@ def read(reply: str) -> list[dict]:
                 replace=[(NOTE.sub("", a), NOTE.sub("", b)) for a, b in BLOCK.findall(part)],
             )
         )
-    return out[:EACH]
+    return out[: most or EACH]
 
 
 def fit(source: str, edit: dict) -> str:

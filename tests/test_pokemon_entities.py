@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 
 import numpy as np
@@ -44,11 +45,49 @@ def test_a_child_has_genes_of_its_parents_or_a_logged_mutation(run):
         assert not any(u.faults(m) for m in e["teams"]["emerald"])
 
 
-def test_fitness_is_the_rounds_won(run):
-    _, world = run
-    # Five of six leave each knockout, so five matches are won in it.
-    for g in range(3):
-        assert sum(e["fit"].get(g, 0) for e in world.all) == pytest.approx(5)
+def test_fitness_is_the_rounds_won_without_even_matches(run):
+    out, world = run
+    rows = [json.loads(x) for x in (out / "matches.jsonl").open()]
+    # Five of six leave each of the two knockouts.
+    assert [sum(r["generation"] == g for r in rows) for g in range(3)] == [10] * 3
+    for e in world.all:
+        for g, fit in e["fit"].items():
+            won = [r for r in rows if r["generation"] == g and r["winner"] == e["id"]]
+            assert fit == sum(not r["even"] for r in won) / 2
+
+
+def test_two_that_never_attack_play_even(tmp_path):
+    w = entities.World(tmp_path, 1, 9, ("emerald",))
+    idle = {"emerald": [m | dict(moves=["splash"]) for m in w.games["emerald"].team(w.rng)]}
+    live = [w.born(entities.program(w.rng), idle, 0) for _ in range(2)]
+    assert w.cups(live, 2) == {0: 0, 1: 0}
+
+
+def test_a_good_player_and_a_good_team_are_told_apart(tmp_path):
+    w = entities.World(tmp_path, 2, 8, ("emerald",))
+    good = entities.HEAD + "    v += 1.0 * (a.damage || 0) * (a.accuracy || 0);\n" + entities.TAIL
+    bad = entities.HEAD + "    v -= 1.0 * (a.damage || 0);\n" + entities.TAIL
+    weak = w.games["emerald"].team(w.rng)
+    weak = [m | dict(moves=["return", "growl"], level=40) for m in weak]
+    strong = [m | dict(level=60) for m in weak]
+    a, b = w.born(good, {"emerald": weak}, 0), w.born(bad, {"emerald": strong}, 0)
+    w.cups([a, b], 6)
+    assert a["skill"][0] > 65 and b["skill"][0] < 35
+    c, d = w.born(good, {"emerald": weak}, 0), w.born(good, {"emerald": strong}, 0)
+    fit = w.cups([c, d], 6)
+    assert c["power"][0] < 35 and d["power"][0] > 65 and fit[d["id"]] == 1
+    assert 30 < c["skill"][0] < 70
+
+
+def test_the_story_tells_every_match_and_birth(run):
+    out, world = run
+    text = (out / "story.md").read_text()
+    # Five matches in each of two knockouts and three generations.
+    assert len(re.findall(r"^- #\d+ (?:beat|and neither won against) #\d+", text, re.M)) == 30
+    for e in world.all:
+        assert f"### #{e['id']} is born" in text
+        for m in e["teams"]["emerald"]:
+            assert m["species"] in text
 
 
 def test_the_log_tells_every_life(run):
@@ -76,3 +115,35 @@ def test_a_random_program_runs_and_two_differ(tmp_path):
     w = entities.World(tmp_path, 1, 2, ("emerald",))
     assert w.works(a) and w.works(b)
     assert not w.works("module.exports = { act: () => 99 };")
+
+
+def test_ideas_of_a_model_enter_children_and_the_next_question_tells_how_they_did(tmp_path):
+    asked = []
+
+    def say(text):
+        asked.append(text)
+        blocks = [
+            f"### Edit\nIDEA: number {k} of question {len(asked)}\n<<<<<<< SEARCH\n    let v = 0;\n=======\n    let v = {k};\n>>>>>>> REPLACE"
+            for k in range(1, 6)
+        ]
+        return "\n\n".join(blocks)
+
+    w = entities.run(tmp_path, 4, 2, generations=2, size=8, cups=1, say=say)
+    with_idea = [e for e in w.all if "idea: " in e["how"]]
+    assert len(asked) == 2 and "Nothing yet." in asked[0]
+    first = [e for e in with_idea if "question 1" in e["how"]]
+    assert first
+    for e in first:
+        assert e["how"].split("idea: ")[1] in asked[1]
+    # Random mutations go on beside them.
+    assert any("->" in e["how"] or "new term" in e["how"] for e in w.all)
+
+
+def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):
+    w = entities.World(tmp_path, 1, 6, ("emerald",))
+    teams = {"emerald": w.games["emerald"].team(w.rng)}
+    good = w.born(entities.program(w.rng), teams, 0)
+    bad = w.born("module.exports = { act: s => (s.turn > 1 ? 0.5 : 0) };", teams, 0)
+    a, b = w.file(good), w.file(bad)
+    rows = w.play([(a, teams, b, teams, w.seeds(2)), (b, teams, a, teams, w.seeds(2))])
+    assert (rows[0][:, 0] == 1).all() and (rows[1][:, 0] == 0).all()
