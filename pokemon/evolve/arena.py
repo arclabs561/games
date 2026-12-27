@@ -174,6 +174,13 @@ class Arena:
         dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
         return found
 
+    def fault(self, file: Path) -> str | None:
+        """What goes wrong when this program chooses in the recorded positions, if anything does."""
+        (reply,) = self.workers.ask([dict(job="choices", states=str(self.positions), players=[str(file)])], 60)  # fmt: skip
+        if "ok" not in reply:
+            return reply["error"]
+        return reply["ok"][0] if isinstance(reply["ok"][0], str) else None
+
     def choices(self, files: list[Path], **how) -> list[list | None]:
         """What each program would choose in the recorded positions, or with `rated=True` how it rates the actions. None for one that needs too much work."""
         parts = [files[k : k + 10] for k in range(0, len(files), 10)]

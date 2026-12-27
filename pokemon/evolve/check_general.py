@@ -54,6 +54,13 @@ def still(file: Path) -> list[str]:
     if error := tidy(file):
         return [f"{file.name} does not parse: {error}"]
     faults = lint(file)
+    if named := names(file):
+        faults.append(f"names a move, Pokémon, item or ability: {named}")
+    return faults
+
+
+def names(file: Path) -> list[str]:
+    """What a program calls by its name in the game."""
     node = [
         "node",
         str(battles.HERE / "names.js"),
@@ -62,7 +69,4 @@ def still(file: Path) -> list[str]:
     ]
     found = json.loads(subprocess.run(node, capture_output=True, text=True, check=True).stdout)
     # The state itself uses these words for conditions.
-    named = sorted({n for k, v in found.items() if k != "file" for n in v} - {"confusion"})
-    if named:
-        faults.append(f"names a move, Pokémon, item or ability: {named}")
-    return faults
+    return sorted({n for k, v in found.items() if k != "file" for n in v} - {"confusion"})

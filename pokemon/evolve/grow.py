@@ -29,6 +29,8 @@ PLAIN = {
 }  # fmt: skip
 OVER = {"most": (NUM, NUM), "least": (NUM, NUM), "sum": (NUM, NUM), "count": (NUM, YES), "any": (YES, YES)}  # fmt: skip
 MEMORY = 2
+# A player can also be a program that somebody wrote: this and the text. It is a tree of one leaf, which `author.py` makes and which has no places to change here.
+CODE = "code"
 # The place of the branch that sends in, after those of the memory and of the action, and what its scope has beside the variables.
 SENDS, FORCED = MEMORY + 2, "forced"
 CHANGES = ("replace", "delete", "wrap", "copy", "nudge")
@@ -125,6 +127,9 @@ class Facts:
             values = [x for g in groups for x in g if x is not None]
             kinds = {type(x) for x in values}
             often, forced = (self.differs(v, [g for g, f in rows if bool(f) == which]) / max(asked[which], 1) for which in (False, True))  # fmt: skip
+            # What can be looked up about a Pokémon or a move is for players that are code. Trees have not been tried with it.
+            if k in ("type", "power") or k.startswith("base."):
+                continue
             if not often + forced or k == "to" or v == "s" and k in ("active", "foeActive"):
                 continue
             fact = dict(often=often, often_forced=forced)
@@ -233,6 +238,9 @@ def put(x: list, at: tuple, new: list) -> list:
 
 
 def size(x: list) -> int:
+    """How many blocks, or lines of code."""
+    if x[0] == CODE:
+        return sum(1 for line in x[1].splitlines() if line.strip())
     return 1 + sum(1 for _ in walk(x))
 
 
@@ -428,6 +436,8 @@ class Grower:
 
 def show(x: list) -> str:
     """A branch in brackets, for reading."""
+    if x[0] == CODE:
+        return x[1]
     if x[0] == "number":
         return f"{x[1]:g}"
     if x[0] in ("fact", "is"):
@@ -467,6 +477,8 @@ def js(x: list) -> str:
 
 def program(x: list) -> str:
     """The JavaScript of a player. All numbers to remember are worked out from the old ones before any changes."""
+    if x[0] == CODE:
+        return x[1]
     *memory, act, sends = x[1:]
     new = ", ".join(f"m{k}: {js(m)}" for k, m in enumerate(memory))
     return f"{HEAD}function act(s, notes) {{\n  Object.assign(notes, {{ {new} }});\n  return s.forced ? {js(sends)} : {js(act)};\n}}\nmodule.exports = {{ act }};\n"  # fmt: skip

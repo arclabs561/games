@@ -385,7 +385,7 @@ function describe(b, move, from, to, own, m) {
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
   const twice = (move.flags?.charge && !(move.id === "solarbeam" && sun === "sunnyday")) || false;
   return {
-    attack, damage: share(dealt, foeMax), knockout: doll ? 0 : knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
+    type: move.id === "hiddenpower" && own ? from.hpType || move.type : move.type, power: (move.basePower || 0) / 100, attack, damage: share(dealt, foeMax), knockout: doll ? 0 : knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
     physical: attack && physical(move, b.gen),
     heal: move.id === "rest" ? 1 : HALF.has(move.id) ? (SUN.has(move.id) && sun ? (sun === "sunnyday" ? 2 / 3 : 0.25) : 0.5) : move.heal ? move.heal[0] / move.heal[1] : move.id === "wish" ? 0.5 :
       move.drain ? Math.min(dealt, left) * move.drain[0] / move.drain[1] / mine : 0,
@@ -421,7 +421,9 @@ function wears(b, p, m, key, own) {
 }
 function body(b, p, m, key, own) {
   const item = own ? p.item : m.items.get(key);
-  return {wear: wears(b, p, m, key, own), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
+  // What everybody can look up about a Pokémon that they see. Its own numbers stay hidden.
+  const base = p.species.baseStats, looked = {types: p.types.slice(), base: Object.fromEntries(Object.entries({hp: "hp", ...STATS}).filter(([k]) => k in base).map(([k, name]) => [name, base[k] / 100]))};
+  return {...looked, wear: wears(b, p, m, key, own), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
     selfSleep: Boolean(p.status === "slp" && m.slept.get(key)?.rest), decoy: Boolean(p.volatiles.substitute), seeded: Boolean(p.volatiles.leechseed), confused: Boolean(p.volatiles.confusion),
     mustRest: Boolean(p.volatiles.mustrecharge), noRepeats: Boolean(p.volatiles.torment), repeating: Boolean(p.volatiles.encore), yawning: Boolean(p.volatiles.yawn)};
 }

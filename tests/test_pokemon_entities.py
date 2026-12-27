@@ -156,7 +156,7 @@ def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
         order = sorted(live, key=lambda e: -play[e["id"]] - team[e["id"]])
         mates = birth.Mates(w.rng, live, (play, team), 4.0)
         drawn = [mates.whole() for _ in range(6)]
-        live = order[:2] + [w.born(**w.breeder.child(w.all, *mates.two(i, now), i, g + 1, now, live), home=0) for i in drawn]  # fmt: skip
+        live = order[:2] + [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, *mates.two(i, now), i, now), g + 1, live), home=0) for i in drawn]  # fmt: skip
     assert sum(e["tree"] == HIT for e in live) >= 6
     assert w.breeder.alarms() == []
 
@@ -174,7 +174,7 @@ def test_a_changed_child_chooses_otherwise_than_its_parents(tmp_path):
     first = w.born(HIT, {"emerald": w.games["emerald"].team(w.rng)}, 0)
     w.behave([first])
     now, taken = birth.SETTINGS | {"pair": 1.0, "change": 1.0, "player": 0.9}, {tuple(w.does[0])}
-    kids = [w.born(**w.breeder.child(w.all, (0, 0), (0, 0), 0, 1, now, [first], None, taken), home=0) for _ in range(12)]  # fmt: skip
+    kids = [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, (0, 0), (0, 0), 0, now), 1, [first], None, taken), home=0) for _ in range(12)]  # fmt: skip
     w.behave(kids)
     changed = [k for k in kids if k["mutation"]["kind"] != "none"]
     assert len(changed) > 6 and all(k["differs"][0] > 0 for k in changed)
@@ -318,7 +318,7 @@ def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
     now = birth.SETTINGS | {"pair": 0.0, "change": 0.0}
     number = w.games["emerald"].number
     for _ in range(10):
-        e = w.breeder.child(w.all, (0, 1), (2, 3), 0, 1, now, w.all)
+        e = w.breeder.child(w.all, w.breeder.plan(w.all, (0, 1), (2, 3), 0, now), 1, w.all)
         assert e["ways"] == now
         assert e["tree"] == HIT and (e["player_parents"], e["team_parents"]) == ([0, 1], [2, 3])
         assert {number(m) for m in e["teams"]["emerald"]} <= {number(m) for i in (2, 3) for m in w.all[i]["teams"]["emerald"]}  # fmt: skip
@@ -721,3 +721,38 @@ def test_in_the_exam_two_teams_meet_twice_changed_over(run, monkeypatch):
     ((_, mine, _, foes, _), *_) = seen
     for g in world.games:
         assert mine[g][::2] == foes[g][1::2] and mine[g][1::2] == foes[g][::2] != mine[g][::2]
+
+
+def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
+    """A stand-in for the language model. One of its first answers has a fault, which it is told, and children are written from the code of both parents."""
+    heard = []
+    good = "// {n}\nfunction act(s) {{ return s.turn % {n} ? 0 : s.actions.length - 1; }}\nmodule.exports = {{act}};"
+
+    def model():
+        mine = []
+
+        def say(text):
+            mine.append(text)
+            heard.append(text)
+            n = 2 + len(heard) % 5
+            bad = len(heard) == 1
+            return (
+                f"```js\n{'module.exports = {act: () => surf};' if bad else good.format(n=n)}\n```"
+            )
+
+        return say
+
+    out = tmp_path / "x"
+    w = entities.run(out, 1, 2, generations=2, size=4, cups=2, code=model)
+    assert all(e["tree"][0] == grow.CODE for e in w.all) and len(w.all) == 4 + 2 * 2
+    assert any("cannot be used" in x and "surf" in x for x in heard)
+    kids = [e for e in w.all if e["parents"]]
+    asked = [f.read_text() for f in out.glob("generations/*/written/*child*-asked.md")]
+    assert asked and all(
+        "{" + k + "}" not in x for x in asked for k in ("state", "parents", "task")
+    )
+    assert any("Program B" in x for x in asked) == any(len(e["player_parents"]) > 1 for e in kids)
+    # What a child is comes from an answer, or it is its parent's player again.
+    answers = "".join(f.read_text() for f in out.glob("generations/*/written/*answer.md"))
+    assert all(e["tree"][1].strip() in answers for e in w.all)
+    assert (out / "winner.json").exists()

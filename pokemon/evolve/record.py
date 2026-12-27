@@ -17,6 +17,7 @@ entities/7/player.js, entity.json its program, and its tree, teams, parents, eac
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
 generations/2/battles/*.json      the first battle of every final and of one match in TRACED, or of all if a language model writes: every option, its rating, the pick, and what happened
+generations/2/written/            the questions for players that are code, and the answers
 generations/2/ideas/              the questions to a language model, its answers, and what was read from them
 """
 
@@ -91,7 +92,7 @@ class Record:
         self.save(e)
         name = lambda some: " and ".join(f"#{i}" for i in some) or "nobody"  # noqa: E731
         self.tell("", f"### #{e['id']} is born" + (f" of {name(e['parents'])}" if old else ""), "", e["how"], "")  # fmt: skip
-        self.tell("```", e["shown"], "```", "")
+        self.tell("```js" if e["tree"][0] == grow.CODE else "```", e["shown"], "```", "")
         if old:
             self.tell(
                 *(
@@ -132,6 +133,14 @@ class Record:
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
         self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
         self.tell(*(f"| #{r['id']} | | | | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | is dead, but can be a parent |" for r in dead))  # fmt: skip
+
+    def question(self, name: str, asked: str, answer: str) -> None:
+        """One conversation with a language model about a player. `name` is the generation and who it is for."""
+        when, _, who = name.partition("/")
+        folder = self.generation(when) / "written"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{who}-asked.md").write_text(asked)
+        (folder / f"{who}-answer.md").write_text(answer)
 
     def ideas(self, g: int, name: str, asked: str, reply: str, ideas: list, faults: list) -> None:
         folder = self.generation(g) / "ideas"

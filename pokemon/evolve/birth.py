@@ -138,6 +138,20 @@ class Breeder:
                 tree, mutation = self.grower.mutate(tidied, {k: now[k] for k in grow.CHANGES})
         return dict(tree=tree, genes=genes, mated=mated, tidied=tidied, mutation=mutation, idea=idea if mutation["kind"] == "idea" else None)  # fmt: skip
 
+    def written(self, a: dict, some: list[list], change: bool, forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
+        """`player` for a player that is code: one of the programs that `author.py` has for this child, or the first parent's again if there is none."""
+        does = [tuple(d) for d in self.arena.chosen([a["tree"], *some])]
+        new = [k for k, d in enumerate(does) if k and d not in taken]
+        places = new or [0]
+        n, marks = self.pick(forecast and forecast.players([does[k] for k in places]), len(places))
+        tried = [dict(program=places[k], **mark, took=k == n) for k, mark in enumerate(marks)]
+        tree = [a["tree"], *some][places[n]]
+        taken.add(does[places[n]])
+        # The first line says what is new.
+        note = tree[1].strip().splitlines()[0].strip("/* ")
+        mutation = dict(kind="written" if places[n] else "none", old="", new=note if places[n] else "")  # fmt: skip
+        return dict(tree=tree, genes=[], mated=a["tree"], tidied=a["tree"], mutation=mutation, tried=tried, alike=len(some) - len(new), slow=0)  # fmt: skip
+
     def player(self, a: dict, b: dict, change: bool, now: dict, forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
         """TRIES children of two trees, of which one is born. No two choose alike in all recorded positions, nor like anyone in `taken`, if that can be."""
         some: list[dict] = []
@@ -249,21 +263,30 @@ class Breeder:
         coins.append(dict(what=what, chance=chance, came=came))
         return came
 
-    def child(self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, generation: int, now: dict, near: list[dict], forecast: Forecast | None = None, taken: set | None = None) -> dict:  # fmt: skip
-        """What a new entity is made of, with the settings `now`. `birth` has all that happened, so that the child can be worked out again from its parents.
-
-        `taken` has what those who are there already choose in the recorded positions. The child's choices are added.
-        """
+    def plan(
+        self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, now: dict
+    ) -> dict:
+        """The coins of a child, thrown before anything of it is made: who its parents are, and whether its player or its team changes."""
         coins: list[dict] = []
         pair = self.happens("pair stays together", now["pair"], coins)
         change = self.happens("change", now["change"], coins)
         inside = change and self.happens("change in the player", now["player"], coins)
         if pair:
             players = teamed = (whole, whole)
-        a, b = (everyone[i] for i in players)
-        c, d = (everyone[i] for i in teamed)
-        x = self.player(a, b, inside, now, forecast, set() if taken is None else taken)
-        y = self.party(c, d, change and not inside, near, forecast)
+        a, b, c, d = (everyone[i] for i in (*players, *teamed))
+        return dict(coins=coins, pair=pair, inside=inside, outside=change and not inside, whole=whole, players=(a, b), teams=(c, d), ways=now)  # fmt: skip
+
+    def child(self, everyone: list[dict], plan: dict, generation: int, near: list[dict], forecast: Forecast | None = None, taken: set | None = None, programs: list | None = None) -> dict:  # fmt: skip
+        """What a new entity is made of. `birth` has all that happened, so that the child can be worked out again from its parents.
+
+        `taken` has what those who are there already choose in the recorded positions. The child's choices are added. `programs` are the ones written for it, if players are code.
+        """
+        coins, now, inside, whole, pair = (plan[k] for k in ("coins", "ways", "inside", "whole", "pair"))  # fmt: skip
+        (a, b), (c, d) = plan["players"], plan["teams"]
+        players, teamed = ([e["id"] for e in x] for x in (plan["players"], plan["teams"]))
+        taken = set() if taken is None else taken
+        x = self.player(a, b, inside, now, forecast, taken) if programs is None else self.written(a, programs, inside, forecast, taken)  # fmt: skip
+        y = self.party(c, d, plan["outside"], near, forecast)
         genes, mutation = x["genes"], x["mutation"]
         self.meant["pair stays together", "done"] += pair
         self.meant["change", "done"] += mutation["kind"] != "none" or any(
@@ -281,6 +304,8 @@ class Breeder:
                 dummies[part][self.rng.integers(DUMMIES)] = f"{len(everyone)}.new"
         how = [f"player and team of #{whole}" if pair else f"player of #{a['id']} with {sum(g['fate'] == 'taken' for g in genes)} of {len(genes)} differences from #{b['id']}, team of #{y['first']} and #{y['second']}"]  # fmt: skip
         how += [f"{mutation['kind']} {mutation['old']} -> {mutation['new']}"] if inside else []
+        if programs is not None:
+            how = [f"player and team of #{whole}" if pair else f"player written from #{a['id']} and #{b['id']}, team of #{y['first']} and #{y['second']}", *([f"new: {mutation['new']}"] if mutation["new"] else [])]  # fmt: skip
         how += [y["how"]] if y["how"] else []
         return dict(tree=x["tree"], teams=y["teams"], generation=generation, parents=tuple(dict.fromkeys((*players, *teamed))), how="; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)],
                     genes=genes, mutation=mutation, team_mutation=y["how"], dummies=dummies, ways=now, birth=birth)  # fmt: skip

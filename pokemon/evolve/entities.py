@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [by=strength] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [luck]
 
 An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
@@ -34,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import arena, battles, birth, forecast, grow, ideas, talk
+from pokemon.evolve import arena, author, battles, birth, forecast, grow, ideas, talk
 from pokemon.evolve.forecast import Forecast
 from pokemon.evolve.record import Record, dump
 from pokemon.evolve.universe import Universe
@@ -44,6 +44,8 @@ from pokemon.evolve.universe import Universe
 TEAM = 6
 # Entities that live on, and random entities drawn for each place at the beginning.
 STAY, DRAW = 2, 4
+# Programs written for each child, of which the forecast chooses one, if players are code.
+WRITTEN = 2
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
 # Whether the dead can be parents too, by their rating from all battles of the run, and whether kinds that many are of have fewer children each.
@@ -79,17 +81,19 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
         self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown lost battles, so then all are traced.
-        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else arena.TRACED)  # fmt: skip
+        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say or code else arena.TRACED)  # fmt: skip
         self.grower = grow.Grower(self.arena.look(), self.rng)
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
+        # With `code` players are programs that a language model writes, and trees otherwise.
+        self.author = author.Author(code, self.arena) if code else None
         self.all: list[dict] = []
         self.islands: list[Island] = []
         # The furthest of each generation on every island, and those of the main ones alone.
@@ -142,7 +146,8 @@ class World:
 
     def settle(self, island: Island, generation: int) -> None:
         """Random entities play for the places of an island."""
-        trees = [self.grower.player() for _ in range(DRAW * self.size)]
+        # Written players are few and good, so all of them stay.
+        trees = [self.grower.player() for _ in range(DRAW * self.size)] if not self.author else self.author.first(self.size, f"{generation}-start" if generation else "start", island.name)  # fmt: skip
         while slow := [k for k, x in enumerate(self.arena.chosen(trees)) if x is None]:
             for k in slow:
                 trees[k] = self.grower.player()
@@ -150,9 +155,11 @@ class World:
         self.record.tell("", f"# Island {island.number}, {island.role}: {len(some)} random entities play for {self.size} places")  # fmt: skip
         self.behave(some)
         when = f"{generation}-start" if generation else "start"
-        came = self.arena.cups(some, 1, when, island.name, self.size, game=island.game)
-        self.rows += came.rows
-        island.live = came.left[0][: self.size]
+        island.live = some
+        if len(some) > self.size:
+            came = self.arena.cups(some, 1, when, island.name, self.size, game=island.game)
+            self.rows += came.rows
+            island.live = came.left[0][: self.size]
         if self.luck:
             island.live = [some[k] for k in self.rng.permutation(len(some))[: self.size]]
         stay = {e["id"] for e in island.live}
@@ -226,15 +233,19 @@ class World:
         self.record.choice(generation, island.number, order[:STAY], order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
-        while len(next_) < self.size:
+        plans = []
+        for _ in range(self.size - len(next_)):
             whole = mates.whole()
             home = self.all[whole]["home"]
             if HOMES > 1 and self.rng.random() < MOVES:
                 home = int(self.rng.integers(HOMES))
             # The ways change first and then make the child, so that good ones are known by their children.
             ways = birth.settings(self.rng, self.all[whole]["ways"]) if WAYS else now
-            child = self.breeder.child(self.all, *mates.two(whole, ways), whole, generation + 1, ways, island.live, ahead, taken)  # fmt: skip
-            next_.append(self.born(**child, home=home, island=island.number))
+            plans.append(self.breeder.plan(self.all, *mates.two(whole, ways), whole, ways) | dict(home=home))  # fmt: skip
+        programs = self.author.children(plans, generation, island.name, WRITTEN) if self.author else [None] * len(plans)  # fmt: skip
+        for plan, some_ in zip(plans, programs, strict=True):
+            child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
+            next_.append(self.born(**child, home=plan["home"], island=island.number))
         for e in order[STAY:]:
             self.dies(e, generation)
         island.live = next_
@@ -334,9 +345,10 @@ if __name__ == "__main__":
     model, by_ = more.pop("model", None), more.pop("by", "rounds")
     # Whenever a model writes, a better one reads what it did, unless critic=none.
     critic_ = more.pop("critic", "sonnet")
+    code_ = more.pop("code", None)
     say_, read_ = (talk.claude(x) if model and x != "none" else None for x in (model, critic_))
     islands_ = more.pop("islands", "1")
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, by=by_, say=say_, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, by=by_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

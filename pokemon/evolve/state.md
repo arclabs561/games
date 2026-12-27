@@ -6,6 +6,7 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 | `turn`, `forced` | turn number; `forced` is true when you must send in a replacement |
 | `active`, `foeActive` | places of the two Pokémon in front, in `mine` and `foes`. A Pokémon keeps its place all battle, so `notes` can store facts about it by place |
 | `mine[i]`, `foes[j]` | `hp`, `fainted`, `active` (in front now), `status` ("none", "burn", "paralysis", "sleep", "freeze", "poison", "badPoison"), `stats` (stages by name: attack, defense, specialAttack, specialDefense, speed, accuracy, evasion; absent means 0), `poisonTurns`, `sleepTurns`, `selfSleep`, `decoy`, `seeded`, `confused`, `mustRest`, `noRepeats`, `repeating`, `yawning`, `wear` and `regains` (HP lost and regained at the end of each turn in front). Yours also: `canBoost`, `canHeal`, `actsAsleep` |
+| `types`, `base` | in every Pokémon of `mine` and `foes`: its types, a list such as `["Water", "Ground"]`, and its species' stats divided by 100: `hp`, `attack`, `defense`, `specialAttack`, `specialDefense`, `speed`. Everybody can look these up |
 | `unseen` | opponents that have not appeared yet. `foes` holds only those seen |
 | `give[i][j]` | damage your i does to foe j with its best move per turn, accuracy included. Moves that take two turns count half, and moves that make the user faint are left out |
 | `take[i][j]` | damage foe j does to your i the same way, from its seen moves and a guess for unseen ones. Moves that make the user faint count here |
@@ -16,7 +17,7 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 | `habits` | counts of what this opponent chose: `leaves`, `attacks`, `boosts`, `heals`, `other`. Also `turnsIn` and `myTurnsIn`, turns since each side last came in |
 
 An action is `{kind: "switch", to: i}` or `{kind: "move", ...}` with:
-`attack`, `damage`, `knockout` (chance, before accuracy), `accuracy`, `priority`, `physical`, `works` (false if it would do nothing as things stand), `heal`,
+`type` (a word such as "Fire"), `power` (divided by 100), `attack` (true if it is meant to do damage), `damage`, `knockout` (chance, before accuracy), `accuracy`, `priority`, `physical`, `works` (false if it would do nothing as things stand), `heal`,
 `healsLater`, `sleepsUser`, `cost` (HP it costs you), `spendsUser` (you faint), `inflicts` (a status, "confusion" or "none"), `inflictChance`, `flinch`, `myStats`, `foeStats`,
 `statChance`, `wear` (damage each turn after), `wearHeals`, `blocks`, `decoy`, `forcesOut`, `clearsStats`, `trapsFoe`, `hazard`, `clearsHazard`, `curesTeam`,
 `screen` ("physical", "special" or "none"), `weather` (1 if it changes the weather), `stopsRepeats`, `forcesRepeat`, `stopsStatusMoves`, `returns` (sends back "physical" or "special" damage, else "none"), `takesFoeAlong`, `onlyAsleep`, `sharesHP`, `waits`, `rests`, `failsIfHit`,
