@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+import subprocess
 
 import numpy as np
 import pytest
@@ -194,3 +195,33 @@ def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):
     a, b = w.file(good), w.file(bad)
     rows = w.play([(a, teams, b, teams, w.seeds(2)), (b, teams, a, teams, w.seeds(2))])
     assert (rows[0][:, 0] == 1).all() and (rows[1][:, 0] == 0).all()
+
+
+def test_no_fact_of_a_random_rule_outweighs_the_others(run):
+    # The mean gap that each fact makes between the best and the worst option, in the battles of a run.
+    out, _ = run
+    script = """
+const fs = require("fs"), [, sim, here, folder, facts] = process.argv;
+const {battles, drive} = require(here + "/../match"), begin = battles(require(sim)), {player} = require(here + "/view");
+const fact = JSON.parse(facts).map(x => new Function("s", "a", `return +(${x}) || 0`)), gap = fact.map(() => 0);
+let count = 0;
+for (const file of fs.readdirSync(folder)) {
+  const q = JSON.parse(fs.readFileSync(folder + "/" + file)), b = begin({rules: q.rules, seed: q.seed, team: q.teams.a, rival: q.teams.b}, false);
+  const seat = () => player(() => ({act: s => {
+    fact.forEach((f, i) => { const v = s.actions.map(a => f(s, a)); gap[i] += Math.max(...v) - Math.min(...v); });
+    count++;
+    return s.turn % s.actions.length;
+  }}));
+  const who = [seat(), seat()];
+  drive(b, 20, i => who[i](b.sides[i]));
+  b.destroy();
+}
+console.log(JSON.stringify(gap.map(x => x / count)));
+"""
+    done = subprocess.run(
+        ["node", "-e", script, str(battles.DEPS / "showdown/dist/sim"), str(battles.HERE), str(out / "generations/0/battles"), json.dumps(entities.ACTION)],
+        capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    gaps = dict(zip(entities.ACTION, json.loads(done.stdout), strict=True))
+    assert max(gaps.values()) <= 1, gaps
+    assert gaps["a.damage"] > 0.1 and gaps["a.uses / 40"] > 0.1

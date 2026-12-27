@@ -50,8 +50,9 @@ IDEAS, BLIND = 5, 0.5
 # The terms of a random program. With four, most of ten programs never look at damage.
 TERMS = 6
 # What a random term multiplies: something about the action, and something about the position. Most are 0 for most actions.
+# All are about 0 to 1. The uses left of a move go up to 64, so in plain numbers a term with them outweighed all others together.
 ACTION = (
-    "a.damage", "a.knockout", "a.accuracy", "a.heal", "a.cost", "a.inflictChance", "a.priority", "a.statChance", "a.flinch", "a.uses",
+    "a.damage", "a.knockout", "a.accuracy", "a.heal", "a.cost", "a.inflictChance", "a.priority", "a.statChance", "a.flinch", "a.uses / 40",
     '(a.kind === "switch" ? 1 : 0)', "(a.hazard ? 1 : 0)", "(a.blocks ? 1 : 0)", "(a.to === undefined ? 0 : s.mine[a.to].hp)",
     "(a.to === undefined ? 0 : s.give[a.to][s.foeActive])", "(a.to === undefined ? 0 : s.take[a.to][s.foeActive])",
 )  # fmt: skip
