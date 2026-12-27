@@ -28,7 +28,8 @@ class Writer:
         some = [w for w in grow.walk(tree) if grow.size(w[1]) > 1] or [*grow.walk(tree)]
         some = [some[k] for k in self.grower.rng.permutation(len(some))[:tries]]
         others = [grow.put(tree, at, self.grower.grow(grow.kind(old), scope)) for at, old, scope in some for _ in range(probes)]  # fmt: skip
-        before, *after = map(np.array, self.arena.chosen([tree, *others]))
+        now, *then = self.arena.chosen([tree, *others])
+        before, after = np.array(now), [np.array(now if x is None else x) for x in then]
         moved = [np.flatnonzero(np.any([x != before for x in after[probes * n : probes * (n + 1)]], 0)) for n in range(len(some))]  # fmt: skip
         good = [n for n, x in enumerate(moved) if len(x)] or [0]
         n = self.grower.pick(good)
@@ -40,6 +41,7 @@ class Writer:
         number = grow.kind(old) == grow.NUM
         more = grow.put(tree, at, ["+", old, ["number", 1.0]] if number else old)
         now, then = self.arena.chosen([tree, more], rated=True)
+        then = then or now
         size = lambda k, v: round(v / self.grower.facts.known.get(tuple(k.split(".", 1)), {}).get("size", 1), 2) if isinstance(v, int | float) and not isinstance(v, bool) else v  # noqa: E731  # fmt: skip
         out = []
         for k in self.grower.rng.permutation(which)[:count]:
@@ -100,6 +102,8 @@ class Writer:
             for x, whole, does in zip(found, trees, self.arena.chosen(trees) if trees else [], strict=True):  # fmt: skip
                 if not grow.sound(whole):
                     faults.append(f"{grow.show(x)}: a block around it needs its variable")
+                elif does is None:
+                    faults.append(f"{grow.show(x)}: takes too long, as lists are inside of lists")
                 elif does in seen:
                     faults.append(f"{grow.show(x)}: chooses in all recorded positions like {'the branch that is there now' if does == seen[0] else 'another of your branches'}")  # fmt: skip
                 else:

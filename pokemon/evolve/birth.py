@@ -92,7 +92,8 @@ class Breeder:
         """TRIES children of two trees, of which one is born. No two choose alike in all recorded positions, nor like anyone in `taken`, if that can be."""
         some: list[dict] = []
         fresh: list[dict] = []
-        seen, alike = {*taken}, 0
+        every: list[dict] = []
+        seen, alike, slow = {*taken}, 0, 0
         weights = np.array([now[k] for k in grow.CHANGES])
         # Up to half of the first ones have a branch from the language model.
         ideas = self.ideas[: TRIES // 2]
@@ -103,8 +104,11 @@ class Breeder:
                 kind = str(self.rng.choice(grow.CHANGES, p=weights / weights.sum()))
             made = [self.attempt(a, b, change, now, kind, ideas.pop(0) if ideas else None) for _ in range(TRIES)]  # fmt: skip
             fresh = []
-            for x, does in zip(made, self.arena.chosen([x["tree"] for x in made]), strict=True):
-                x["does"] = tuple(does)
+            does = self.arena.chosen([x["tree"] for x in made])
+            # Lists inside of lists can take more work than a choice is allowed.
+            slow += does.count(None)
+            every += (made := [x | dict(does=tuple(d)) for x, d in zip(made, does, strict=True) if d is not None])  # fmt: skip
+            for x in made:
                 if x["does"] in seen:
                     alike += 1
                 else:
@@ -113,13 +117,13 @@ class Breeder:
             some += fresh
             if len(some) >= TRIES:
                 break
-        some = some[:TRIES] or made
+        some = (some or every)[:TRIES]
         n, marks = self.pick(forecast and forecast.players([x["does"] for x in some]), len(some))
         tried = [dict(taken=[g["fate"] == "taken" for g in x["genes"]], **{k: x["mutation"][k] for k in ("kind", "old", "new")}, **mark, took=k == n) for k, (x, mark) in enumerate(zip(some, marks, strict=True))]  # fmt: skip
         if some[n]["idea"]:
             self.ideas.remove(some[n]["idea"])
         taken.add(some[n]["does"])
-        return some[n] | dict(tried=tried, alike=alike)
+        return some[n] | dict(tried=tried, alike=alike, slow=slow)
 
     def party(self, a: dict, b: dict, change: bool, near: list[dict], forecast: Forecast | None) -> dict:  # fmt: skip
         """The same for teams. Either parent can give most members, and from one to half of them come from the other."""
@@ -212,7 +216,7 @@ class Breeder:
         self.meant["change", "done"] += mutation["kind"] != "none" or bool(y["change"].get("kind"))
         if inside:
             self.meant["change in the player", "done"] += mutation["kind"] != "none"
-        birth = dict(settings=now, coins=coins, players_tried=x["tried"], players_alike=x["alike"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
+        birth = dict(settings=now, coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
                      teams_tried=y["tried"], team_first=y["first"], team_second=y["second"], teams_mated=y["mated"], team_change=y["change"])  # fmt: skip
         # Dummies are inherited like the genes beside them, and a new gene has a new dummy, so that both have had the same time to spread.
         dummies = {}

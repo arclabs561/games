@@ -172,16 +172,17 @@ class Arena:
         dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
         return found
 
-    def choices(self, files: list[Path], **how) -> list[list]:
-        """What each program would choose in the recorded positions, or with `rated=True` how it rates the actions."""
+    def choices(self, files: list[Path], **how) -> list[list | None]:
+        """What each program would choose in the recorded positions, or with `rated=True` how it rates the actions. None for one that needs too much work."""
         parts = [files[k : k + 10] for k in range(0, len(files), 10)]
         asked = [dict(how, job="choices", states=str(self.positions), players=[*map(str, x)]) for x in parts]  # fmt: skip
         found = [x for r in self.workers.ask(asked, 60) for x in r["ok"]]
+        found = [None if x == "Too much work for one choice" else x for x in found]
         if faults := [f"{file}: {x}" for file, x in zip(files, found, strict=True) if isinstance(x, str)]:  # fmt: skip
             raise RuntimeError("; ".join(faults))
         return found
 
-    def chosen(self, trees: list[list], **how) -> list[list]:
+    def chosen(self, trees: list[list], **how) -> list[list | None]:
         """The same for trees that nobody has yet."""
         files = [self.out / f"try{k}.js" for k in range(len(trees))]
         for file, x in zip(files, trees, strict=True):

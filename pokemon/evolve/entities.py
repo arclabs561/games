@@ -132,7 +132,11 @@ class World:
 
     def settle(self, island: Island, generation: int) -> None:
         """Random entities play for the places of an island."""
-        some = [self.born(self.grower.player(), {k: u.team(self.rng) for k, u in self.games.items()}, generation, island=island.number) for _ in range(DRAW * self.size)]  # fmt: skip
+        trees = [self.grower.player() for _ in range(DRAW * self.size)]
+        while slow := [k for k, x in enumerate(self.arena.chosen(trees)) if x is None]:
+            for k in slow:
+                trees[k] = self.grower.player()
+        some = [self.born(x, {k: u.team(self.rng) for k, u in self.games.items()}, generation, island=island.number) for x in trees]  # fmt: skip
         self.record.tell("", f"# Island {island.number}, {island.role}: {len(some)} random entities play for {self.size} places")  # fmt: skip
         self.behave(some)
         when = f"{generation}-start" if generation else "start"

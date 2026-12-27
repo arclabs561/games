@@ -93,6 +93,26 @@ def test_a_program_that_cannot_be_read_is_an_error_and_no_loss(tmp_path):
         w.arena.play([(w.out / "missing.js", team, "estimate", team, w.arena.seeds(1))])
 
 
+def test_a_player_that_needs_too_much_work_is_never_born(tmp_path, monkeypatch):
+    w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
+    slow = fact("i", "hp")
+    for _ in range(12):
+        slow = ["sum", "i", slow]
+    slow, good = player(["best", ["+", slow, fact("a", "damage")]]), player(["best", fact("a", "damage")])  # fmt: skip
+    assert [x is None for x in w.arena.chosen([slow, good])] == [True, False]
+    a = w.born(good, {}, 0)
+    whole = w.breeder.attempt
+    monkeypatch.setattr(w.breeder, "attempt", lambda *x: whole(*x) | (dict(tree=slow) if w.rng.random() < 0.5 else {}))  # fmt: skip
+    got = w.breeder.player(a, a, True, birth.SETTINGS, None, set())
+    assert got["tree"] != slow and got["slow"] > 0
+    # Nor does one begin.
+    monkeypatch.setattr(entities, "DRAW", 2)
+    w.size, trees = 2, [slow, good, good, slow, good, slow, good]
+    monkeypatch.setattr(w.grower, "player", lambda: trees.pop(0))
+    w.settle(entities.Island(0, "main", {}, []), 0)
+    assert not trees and all(e["tree"] == good for e in w.all)
+
+
 def test_two_that_never_attack_play_even(tmp_path):
     w = entities.World(tmp_path / "x", 1, 9, ("emerald",))
     # Four moves, as one alone is used up before the battle is stopped, and then they have to struggle.
