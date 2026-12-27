@@ -13,6 +13,17 @@ Write {count} other branches for one place in it, where this one is now:
 
 It must give: {kind}. Variables that are known in this place: {scope}.
 
+What is known in this place, from the conditions around it:
+
+{given}
+
+In {often} recorded positions the choice depends on this place. Some of them, with the facts that differ between the actions (0, false and none are left out):
+
+{examples}
+
+Your branches are tried in all these positions first. One that never changes the choice, or always chooses like another of yours, is refused.
+In a `best`, only what differs between the actions counts: a term without `a` or `to` that is added to the rating, or a positive one that multiplies it, changes no choice.
+
 ## The language
 
 {blocks}
@@ -21,7 +32,7 @@ A branch can only use a variable that is known in its place, or that a block aro
 
 ## What the facts mean
 
-The table describes them as fields of a JavaScript object. Here `a.damage` is the field `damage` of an action, and `me.hp` the field `hp` of our Pokémon in front.
+The table describes them for programs in another language. Only the facts listed above exist here, and lists such as `against` do not. Here `a.damage` is the field `damage` of an action, and `me.hp` the field `hp` of our Pokémon in front.
 
 {state}
 

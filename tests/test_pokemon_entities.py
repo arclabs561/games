@@ -4,7 +4,7 @@ import shutil
 import numpy as np
 import pytest
 
-from pokemon.evolve import battles, entities
+from pokemon.evolve import battles, entities, grow
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -195,26 +195,65 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
 
     def say(text):
         asked.append(text)
+        # A second question is about the place of the first.
+        text = [x for x in asked if x.startswith("# Other branches")][-1]
         want, scope = (text.split(x)[1].split(".")[0] for x in ("It must give: ", "known in this place: "))  # fmt: skip
-        number = lambda k: f"(* {'a.damage' if 'a' in scope else 'me.hp'} {k}.123)"  # noqa: E731
-        some = {"number": number, "yes or no": lambda k: f"(< me.hp 0.{k}123)", "action": lambda k: f"(best (* a.damage -{k}.123))"}  # fmt: skip
+        numbers = [
+            "(- 0.1123 a.damage)",
+            "(* a.uses 2.123)",
+            "(- 0.3123 a.uses)",
+            "(* a.knockout 4.123)",
+            "(* a.uses 5.123)",
+        ]
+        if "a" not in scope:
+            numbers = [f"(- {k}.123 me.hp)" for k in range(5)]
+        some = {"number": lambda k: numbers[k - 1], "yes or no": lambda k: f"(< me.hp 0.{k}123)", "action": lambda k: f"(best {numbers[k - 1]})"}  # fmt: skip
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
     w = entities.run(tmp_path / "x", 4, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
-    assert len(asked) == 2 and "Nothing yet." in asked[0] and ideas
+    first = [x for x in asked if x.startswith("# Other branches")]
+    assert len(first) == 2 and "Nothing yet." in first[0] and ideas
+    # Two in each reply cannot be read, so the model was told and asked again.
+    assert len(asked) == 4 and "fly" in asked[1]
     for e in ideas:
-        assert "123)" in e["shown"]
+        assert e["mutation"]["new"] in e["shown"]
+        # It went where the branch was that it was written for.
+        assert any(e["mutation"]["old"] in x["shown"] for x in w.all if x["id"] < e["id"])
         if e["born"] == 1:
-            assert e["mutation"]["new"] in asked[1]
+            assert e["mutation"]["new"] in first[1]
     # The critic read every prompt, reply and result.
     (text,) = read
-    assert all(x in text for x in asked) and text.count("BRANCH: (fly me.hp)") == 2
+    assert all(x in text for x in asked) and text.count("BRANCH: (fly me.hp)") == 4
     assert all(json.dumps(e["mutation"]["new"]) in text for e in ideas)
     assert (tmp_path / "x/critiques/2.md").read_text() == "It is short.\n"
     faults = json.loads((tmp_path / "x/generations/0/ideas/island0-ideas.json").read_text())["faults"]  # fmt: skip
-    assert len(faults) == 2
+    assert sum("fly" in x for x in faults) == 2
+
+
+def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
+    # The second arm can never be reached.
+    tree = grow.parse(
+        "(when (< (* 0 me.hp) 1) (best a.damage) (best (- 2 a.uses)))", w.grower.facts
+    )
+    e = w.born(player(tree), {"emerald": w.games["emerald"].team(w.rng)}, 0)
+    w.behave([e])
+    for _ in range(4):
+        at, old, _scope, moved = w.place(e["tree"])
+        assert moved and "a.uses" not in grow.show(old)
+    replies = [
+        "BRANCH: (best (* a.damage 2))\nBRANCH: (best a.uses)\nBRANCH: (best (* 3 a.uses))",
+        "",
+    ]
+    w.place = lambda _: ((3, 2), e["tree"][3][2], (), moved)
+    w.record.lost = lambda *_: ""
+    asked = []
+    w.ask(lambda text: asked.append(text) or replies.pop(0), e, 0)
+    assert [grow.show(x) for _, x in w.ideas] == ["(best a.uses)"]
+    assert "the branch that is there now" in asked[1] and "another of your branches" in asked[1]
+    assert "- (< (* 0 me.hp) 1) is true" in asked[0]
 
 
 def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):

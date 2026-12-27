@@ -22,6 +22,7 @@ A run also watches itself. Dummy genes do nothing and are inherited like the oth
 or matings do not happen as often as they should, `progress.jsonl` has an alarm. Every run leaves a trace of itself in OUT: `record.py` lists the files.
 """
 
+import json
 import os
 import sys
 import time
@@ -327,52 +328,104 @@ class World:
                     now = self.all[i]["habits"].setdefault(self.now, {})
                     now.update({k: now.get(k, 0) + v for k, v in h.items()})
 
+    def chosen(self, trees: list[list]) -> list[list[int]]:
+        """What each tree would choose in the recorded positions."""
+        files = [self.out / f"try{k}.js" for k in range(len(trees))]
+        for file, x in zip(files, trees, strict=True):
+            file.write_text(grow.program(x))
+        (r,) = self.workers.ask([dict(job="choices", states=str(self.out / "positions.json"), players=[*map(str, files)])], 60)  # fmt: skip
+        return r["ok"]
+
     def idea(self, tree: list) -> list[tuple[list, dict]]:
-        """The next branch that the language model wrote, in a place where it fits, if there is one."""
+        """The next branch that the language model wrote, in place of the one that it was written for, if this player has that."""
         if not self.ideas or self.rng.random() < BLIND:
             return []
-        new = self.ideas.pop(0)
-        places = [(at, old) for at, old, scope in grow.walk(tree) if grow.kind(old) == grow.kind(new) and grow.free(new) <= {*scope} and old != new]  # fmt: skip
+        old, new = self.ideas.pop(0)
+        places = [at for at, x, scope in grow.walk(tree) if x == old and grow.free(new) <= {*scope}]
         if not places:
-            # Another child may have a place for it.
-            self.ideas.append(new)
+            # Another child may have it.
+            self.ideas.append((old, new))
             return []
-        at, old = self.grower.pick(places)
-        child = grow.put(tree, at, new)
-        return [(child, dict(kind="idea", old=grow.show(old), new=grow.show(new)))] if grow.sound(child) else []  # fmt: skip
+        child = grow.put(tree, self.grower.pick(places), new)
+        return [(child, dict(kind="idea", old=grow.show(old), new=grow.show(new)))]
 
     def telling(self, tree: list, tries: int = 8) -> tuple[list, dict]:
         """A change after which the player chooses otherwise in some recorded position. Most random changes do nothing, and a tournament cannot tell them apart."""
         weights = {k: self.set[k] for k in grow.CHANGES}
         some = self.idea(tree) + [self.grower.mutate(tree, weights) for _ in range(tries)]
-        files = []
-        for k, x in enumerate([tree, *(t for t, _ in some)]):
-            files.append(self.out / f"try{k}.js")
-            files[-1].write_text(grow.program(x))
-        (r,) = self.workers.ask([dict(job="choices", states=str(self.out / "positions.json"), players=[*map(str, files)])], 60)  # fmt: skip
-        before, *after = r["ok"]
+        before, *after = self.chosen([tree, *(t for t, _ in some)])
         return next((x for x, does in zip(some, after, strict=True) if does != before), some[0])
 
+    def place(self, tree: list, tries: int = 8, probes: int = 3) -> tuple[tuple, list, tuple, list[int]]:  # fmt: skip
+        """A place whose branch matters, and the recorded positions where random other branches there change the choice."""
+        some = [w for w in grow.walk(tree) if grow.size(w[1]) > 1] or [*grow.walk(tree)]
+        some = [some[k] for k in self.rng.permutation(len(some))[:tries]]
+        others = [grow.put(tree, at, self.grower.grow(grow.kind(old), scope)) for at, old, scope in some for _ in range(probes)]  # fmt: skip
+        before, *after = map(np.array, self.chosen([tree, *others]))
+        moved = [np.flatnonzero(np.any([x != before for x in after[probes * n : probes * (n + 1)]], 0)) for n in range(len(some))]  # fmt: skip
+        good = [n for n, x in enumerate(moved) if len(x)] or [0]
+        n = self.grower.pick(good)
+        return *some[n], moved[n].tolist()
+
+    def examples(self, which: list[int], count: int = 3) -> str:
+        """Some recorded positions as the actions with every fact that differs between them."""
+        met = [s for battle in json.loads((self.out / "positions.json").read_text()) for s in battle]  # fmt: skip
+        out = []
+        for k in self.rng.permutation(which)[:count]:
+            s = met[k]
+            some = [{f"a.{x}": v for x, v in grow.Facts.flat(a) if x != "to"} | ({f"to.{x}": v for x, v in grow.Facts.flat(s["mine"][a["to"]])} if "to" in a else {}) for a in s["actions"]]  # fmt: skip
+            differ = [x for x in dict.fromkeys(x for a in some for x in a) if len({str(a.get(x)) for a in some}) > 1]  # fmt: skip
+            out += [
+                "",
+                f"A position{' where a replacement must be sent in' if s['forced'] else ''}:",
+            ]
+            out += ["- " + ", ".join(f"{x} {round(a[x], 2) if isinstance(a[x], float) else a[x]}" for x in differ if a.get(x) not in (None, 0, False, "none")) for a in some]  # fmt: skip
+        return "\n".join(out).strip() or "None was found."
+
     def ask(self, say, best: dict, generation: int, name: str = "") -> None:
-        """Let a language model write other branches for one place of the player that got furthest. `say` takes a text and returns the reply."""
-        at, old, scope = self.grower.pick([w for w in grow.walk(best["tree"]) if grow.size(w[1]) > 1] or [*grow.walk(best["tree"])])  # fmt: skip
+        """Let a language model write other branches for one place of the player that got furthest. `say` takes a text and returns the reply.
+
+        A branch with which that player chooses like before, or like with another one, is refused. The model is told once, and may send others.
+        """
+        tree = best["tree"]
+        at, old, scope, moved = self.place(tree)
         tried = []
         for e in self.all:
             if e.get("mutation", {}).get("kind") == "idea" and e["fit"]:
                 before = [self.all[i]["fit"][e["born"] - 1] for i in e["parents"]]
-                tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {' and '.join(f'{x:.1f}' for x in before)}: {e['mutation']['new']}")  # fmt: skip
-        parts = dict(program=grow.show(best["tree"]), branch=grow.show(old), kind=grow.kind(old), scope=", ".join(scope) or "none", blocks=grow.manual(self.grower.facts),
+                tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {' and '.join(f'{x:.1f}' for x in before)}: {e['mutation']['new']} instead of {e['mutation']['old']}")  # fmt: skip
+        parts = dict(program=grow.show(tree), branch=grow.show(old), kind=grow.kind(old), scope=", ".join(scope) or "none", blocks=grow.manual(self.grower.facts),
+                     given="\n".join(f"- {x}" for x in grow.given(tree, at)) or "- nothing special", often=f"{len(moved)} of {len(self.does[best['id']])}", examples=self.examples(moved),
                      state=(battles.HERE / "state.md").read_text().strip(), lost=self.record.lost(best, generation), tried="\n".join(tried[-20:]) or "Nothing yet.", count=str(IDEAS))  # fmt: skip
         text = (battles.HERE / "idea.md").read_text()
         for k, v in parts.items():
             text = text.replace("{" + k + "}", v)
-        try:
-            reply = say(text)
-        except talk.NoReplyError as e:
-            print("no ideas:", e, flush=True)
-            return
-        self.ideas, faults = grow.read(reply, grow.kind(old), scope, self.grower.facts)
-        self.record.ideas(generation, name, text, reply, [grow.show(x) for x in self.ideas], faults)
+        kept, faults, seen, replies = [], [], [self.chosen([tree])[0]], []
+        for again in (False, True):
+            if again:
+                missing = IDEAS - len(kept)
+                if missing <= 0 or not faults:
+                    break
+                text += "\n\n# Second question\n\n" + (more := "Refused:\n\n" + "\n".join(f"- {x}" for x in faults) + f"\n\nWrite {missing} others in the same form, for the same place.")  # fmt: skip
+            try:
+                replies.append(say(more if again else text))
+            except talk.NoReplyError as e:
+                print("no ideas:", e, flush=True)
+                break
+            found, wrong = grow.read(replies[-1], grow.kind(old), scope, self.grower.facts)
+            faults += wrong
+            trees = [grow.put(tree, at, x) for x in found]
+            for x, whole, does in zip(found, trees, self.chosen(trees) if trees else [], strict=True):  # fmt: skip
+                if not grow.sound(whole):
+                    faults.append(f"{grow.show(x)}: a block around it needs its variable")
+                elif does in seen:
+                    faults.append(f"{grow.show(x)}: chooses in all recorded positions like {'the branch that is there now' if does == seen[0] else 'another of your branches'}")  # fmt: skip
+                else:
+                    seen.append(does)
+                    kept.append(x)
+        self.ideas = [(old, x) for x in kept[:IDEAS]]
+        if replies:
+            self.record.ideas(generation, name, text, "\n\n# Second reply\n\n".join(replies), [grow.show(x) for _, x in self.ideas], faults)  # fmt: skip
 
     def team(self, game: str, a: list[dict], b: list[dict]) -> list[dict]:
         """As many members, two in three from `a`, the better team. Where both have the same Pokémon, a child of the two takes its place."""

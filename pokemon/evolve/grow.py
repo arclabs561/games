@@ -197,6 +197,16 @@ def walk(x: list, scope: tuple = (), at: tuple = ()):
         yield from walk(x[k], scope + new, (*at, k))
 
 
+def given(x: list, at: tuple) -> list[str]:
+    """What holds whenever the place is worked out, from the conditions above it."""
+    out = []
+    for k in at:
+        if x[0] in ("when", "if") and k > 1 or x[0] in ("and", "or") and k > 1:
+            out.append(f"{show(x[1])} is {'true' if (k == 2) == (x[0] != 'or') else 'false'}")
+        x = x[k]
+    return out
+
+
 def put(x: list, at: tuple, new: list) -> list:
     out = copy.deepcopy(x)
     spot = out
