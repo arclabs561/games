@@ -263,7 +263,7 @@ def test_a_child_can_be_worked_out_again_from_what_was_written_down(run):
         # The best guess of those that were allowed was born.
         for tried in (birth["players_tried"], birth["teams_tried"]):
             (took,) = [x for x in tried if x["took"]]
-            assert took["guess"] == max(x["guess"] for x in tried if x["guess"] is not None)
+            assert took["guess"] == max(x["guess"] for x in tried)
         if (took := e["mutation"])["kind"] != "none":
             assert [x["new"] for x in birth["players_tried"] if x["took"]] == [took["new"]]
             assert grow.show(branch(tree, took["at"])) == took["old"] and grow.show(branch(e["tree"], took["at"])) == took["new"]  # fmt: skip
@@ -316,10 +316,26 @@ def test_a_forecast_knows_players_that_choose_alike_and_teams_that_share(tmp_pat
 def test_the_forecast_picks_the_better_of_the_children_that_were_made(tmp_path):
     w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
     mean = np.arange(12.0)
-    n, marks = w.breeder.pick((mean, 1e-6 * np.eye(12)), [True] * 11 + [False])
-    assert n == 10 and marks[10]["expected"] == 10 and marks[11]["guess"] is None
-    blind = [w.breeder.pick(None, [k in (3, 7) for k in range(12)])[0] for _ in range(100)]
-    assert 25 < blind.count(3) < 75 and blind.count(3) + blind.count(7) == 100
+    n, marks = w.breeder.pick((mean, 1e-6 * np.eye(12)), 12)
+    assert n == 11 and marks[10]["expected"] == 10
+    blind = [w.breeder.pick(None, 2)[0] for _ in range(100)]
+    assert 25 < blind.count(0) < 75 and blind.count(0) + blind.count(1) == 100
+
+
+def test_a_child_is_chosen_among_players_that_all_choose_otherwise(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
+    hit = w.born(player(["best", ["fact", "a", "damage", 1]]), {}, 0)
+    w.behave([hit])
+    taken = {tuple(w.does[hit["id"]])}
+    for _ in range(4):
+        # Most changes of this player do nothing, and none of those is offered.
+        got = w.breeder.player(hit, hit, True, birth.SETTINGS, None, taken)
+        assert len(got["tried"]) == 12 and got["alike"] > 0
+        assert len({x["new"] for x in got["tried"]}) == 12
+    # Whoever was born is taken as well.
+    assert len(taken) == 5
+    # Nothing is wrong with a player like its parent if the team is what changes.
+    assert w.breeder.player(hit, hit, False, birth.SETTINGS, None, taken)["tree"] == hit["tree"]
 
 
 def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
@@ -367,7 +383,7 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
     monkeypatch.setattr(
         birth.Breeder,
         "pick",
-        lambda _self, _expected, able: (int(np.argmax(able)), [{} for _ in able]),
+        lambda _self, _expected, count: (0, [{} for _ in range(count)]),
     )
     asked, read = [], []
 
