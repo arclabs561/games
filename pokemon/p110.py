@@ -313,7 +313,7 @@ def main():
     q = a.parse_args()
     os.nice(19)
     q.out.mkdir(parents=True, exist_ok=True)
-    pools = {g: Pool(g) for g in battles.GAMES}
+    pools = {g: Pool(g) for g in battles.TWO_GAMES}
     if q.part == "search":
         searches(pools, q.out / "searches.jsonl", METHODS, q.runs, q.battles, q.seed, q.workers)
     if q.part == "field":

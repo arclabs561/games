@@ -71,7 +71,7 @@ def test_unfinished_teams_and_sets_above_level_50_stay_out(tmp_path, monkeypatch
 
 
 @needs_simulator
-@pytest.mark.parametrize("game", battles.GAMES)
+@pytest.mark.parametrize("game", battles.TWO_GAMES)
 def test_a_new_build_is_legal_and_differs_in_one_way(game):
     pool, rng, worker = p110.Pool(game), np.random.default_rng(0), Worker(battles.DEPS)
     first, changed = len(pool.sets), set()

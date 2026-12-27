@@ -3,25 +3,17 @@
 const path = require("node:path"), code = process.argv[3];
 const {Battle, Dex} = require(process.argv[2]);
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
-const {load, player} = require("./view");
-const {ahead} = require("./ahead");
-const OLD = {plan: () => require(path.join(code, "plan_player")).choose, estimate: () => require(path.join(code, "generation_policy")).choose,
-  gen3: () => require(path.join(code, "tactical_retaliation")).choose};
+const {load, player, OLD} = require("./view");
 const loaded = new Map();
-// One compile per file and process. A process serves one batch of requests, within which no file changes.
+// One compile per file and request.
 function compiled(file) {
   if (!loaded.has(file)) loaded.set(file, load(file));
   return loaded.get(file);
 }
 function seat(name) {
-  if (OLD[name]) return OLD[name]();
+  if (OLD[name]) return require(OLD[name]).choose;
   if (!loaded.has(name)) loaded.set(name, load(name));
   return player(loaded.get(name));
-}
-// The same program, looking ahead. `library` names the players it takes the opponent for, and "" is the program itself.
-function looking(q, g) {
-  const seed = g.seed.reduce((n, x) => (Math.imul(n, 31) + x) >>> 0, 7);
-  return ahead(Battle, compiled(q.player), {...q.ahead, seed, library: (q.ahead.library || [""]).map(name => () => seat(name || q.player))});
 }
 class Match extends Battle {
   start() {
@@ -40,7 +32,7 @@ function play(q, g) {
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
   // Whatever goes wrong inside a program, even while it loads, is that program's fault.
   const blame = (i, what) => { try { return what(); } catch (e) { e.fault = i; throw e; } };
-  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : q.ahead ? looking(q, g) : seat(q.player)), blame(1, () => seat(q.against))];
+  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
   const old = [q.player, q.against].map(name => Boolean(OLD[name]));
   let slips = 0;
   const ask = i => blame(i, () => who[i](b.sides[i]));
@@ -49,7 +41,6 @@ function play(q, g) {
     while (!b.ended && b.turn <= q.turns) {
       if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
       const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
-      q.before?.(b, waiting);
       const picks = [0, 1].map(i => waiting[i] ? ask(i) : null);
       for (let i = 0; i < 2; i++) {
         let tries = 0;
@@ -64,7 +55,7 @@ function play(q, g) {
     }
     // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
     const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
-    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1]), ...who[0].tally ? [who[0].tally] : []];
+    return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1])];
   } finally { b.destroy(); }
 }
 // Positions one general player meets, battle by battle, so that children can be compared without playing.
@@ -93,31 +84,24 @@ function choices(q) {
     } catch (e) { return String(e.message).split("\n")[0]; }
   });
 }
-// How much each child gains over its parent, scored from the first choice where they differ. Until that choice the two
-// battles are the same battle, so it is played once. From there each plays on as itself, with the same few new seeds.
-// `skip` leaves out seeds that an earlier request used. With no samples, it only tells which battles a child changes.
-// `keep` adds the position itself and both choices.
+// Which battles each child would change, found by asking it along while its parent plays: the first choice where they
+// differ and the situation there. `keep` adds the position itself and both choices.
 function forks(q) {
   // Plain facts about a position, and what kind of action was chosen, so that many positions can be added up.
   const kind = a => a.kind === "switch" ? "switch" : a.attack ? "attack" : a.heal ? "heal" : Object.values(a.myStats).some(x => x > 0) ? "boost" : "use another move";
   const facts = s => {
     const me = s.mine[s.active], foe = s.foes[s.foeActive], total = list => list.reduce((x, p) => x + p.hp, 0), lead = total(s.mine) - total(s.foes) - s.unseen;
     const lethal = list => list.some(x => x.attack && x.works && x.knockout * x.accuracy > 0.5);
-    return {forced: s.forced, kill: !s.forced && lethal(s.actions), danger: !s.forced && lethal(s.foeMoves), first: !s.forced && s.faster[s.active][s.foeActive] === 1, ahead: lead > 0.25, behind: lead < -0.25,
+    return {kill: !s.forced && lethal(s.actions), danger: !s.forced && lethal(s.foeMoves), first: !s.forced && s.faster[s.active][s.foeActive] === 1, ahead: lead > 0.25, behind: lead < -0.25,
       weak: !s.forced && me.hp < 1 / 3, boosted: Boolean(foe) && !foe.fainted && Object.values(foe.stats).some(x => x > 0), late: s.mine.filter(p => !p.fainted).length < 3};
   };
   const parent = load(q.player), late = q.children.map(file => { try { return compiled(file); } catch (e) { return e; } });
   const errors = late.map(x => x instanceof Error ? x.message : null);
-  const run = (g, fresh, at, seed) => {
-    const act = fresh().act, notes = {}; let n = 0;
-    return play({...q, player: "general", spy: s => (n++, act(s, notes)),
-      before: (b, waiting) => { if (waiting[0] && n === at) b.resetRNG(seed); }}, g)[0];
-  };
-  const games = q.games.map((g, x) => {
+  const games = q.games.map(g => {
     const act = parent().act, notes = {}, out = q.children.map(() => null); let n = 0;
     const shadows = late.map((fresh, i) => errors[i] ? null : {act: fresh().act, notes: {}});
     const fail = (i, e) => { errors[i] ||= String(e.message).split("\n")[0]; shadows[i] = null; };
-    const won = play({...q, player: "general", spy: s => {
+    play({...q, player: "general", spy: s => {
       const seen = shadows.map(c => c && copy(s)), k = act(s, notes);
       shadows.forEach((c, i) => {
         if (!c) return;
@@ -125,14 +109,8 @@ function forks(q) {
       });
       n++;
       return k;
-    }}, g)[0];
-    const usual = new Map(), seeds = at => Array.from({length: q.samples}, (_, i) => [g.seed[0] ^ (x + 1), g.seed[1] ^ ((q.skip || 0) + i + 1), g.seed[2] ^ (at + 1), g.seed[3]]);
-    out.forEach((o, i) => {
-      if (!o || errors[i]) return;
-      if (!usual.has(o.at)) usual.set(o.at, seeds(o.at).map(seed => run(g, parent, o.at, seed)));
-      try { o.child = seeds(o.at).map(seed => run(g, late[i], o.at, seed)); o.parent = usual.get(o.at); } catch (e) { fail(i, e); }
-    });
-    return {won, choices: n, forks: out};
+    }}, g);
+    return {forks: out};
   });
   return {games, errors};
 }

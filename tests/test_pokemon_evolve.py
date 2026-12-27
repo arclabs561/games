@@ -1,19 +1,15 @@
 """Generated players must see only public facts, and must not hang or reach the machine."""
 
 import json
-import os
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
-from pokemon import practice
 from pokemon.evolve import battles
 
-DEPS = Path(os.environ.get("POKEMON_DEPS", practice.DEFAULT_DEPS))
 pytestmark = pytest.mark.skipif(
-    not (DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
+    not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
     reason="Requires frontier-setup and macOS",
 )
 MON = dict(
@@ -136,10 +132,8 @@ def test_a_player_that_never_answers_is_stopped(tmp_path):
 
 
 def test_the_sandbox_blocks_files_and_network():
-    w = battles.Workers(DEPS, 1)
+    w = battles.Workers(battles.DEPS, 1)
     node = w.command[: w.command.index("--disallow-code-generation-from-strings")]
-    import subprocess
-
     probe = (
         "const fs=require('fs');const t=f=>{try{f();return 1}catch{return 0}};"
         "const home=process.env.HOME;const s=require('net').connect(443,'1.1.1.1');"
@@ -187,7 +181,7 @@ function act() {
 module.exports = {act};
 """)
     code = f"const a = require({json.dumps(str(battles.HERE / 'view.js'))}).load({json.dumps(str(program))})().act; console.log(a())"
-    sim = str(DEPS / "showdown/dist/sim")
+    sim = str(battles.DEPS / "showdown/dist/sim")
     done = subprocess.run(["node", "-e", code, "x", sim], capture_output=True, text=True, check=True)  # fmt: skip
     # 6 + 2 + 3 * 6, then 6, 6 and 6.
     assert int(done.stdout) == 44
