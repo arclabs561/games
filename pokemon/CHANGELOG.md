@@ -6,16 +6,35 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ## Where things stand
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
-- **Now:** the player search mends some of the mistakes that we plant in a program. In the long run its two
-  good programs now win about 1 point more against its own opponents (planner 1.2 ± 0.3, short player 0.9 ± 0.3, in 5,000 new contests).
-  It is not shown that they win more against anyone else.
-- **One loop:** `bank.py` now runs everything in each cycle: edits by a model, tuning, random edits, evolving teams, team questions
-  and a check against Kakuna. We keep this run going ([P137](../experiments/plans/P137.md)).
-- **How we test an idea:** copy the run's folder, change one setting or one part of the code, and continue both.
-- **In the loop:** two players, and teams for five games (Blue, Gold, Sapphire, Emerald, Platinum). Evolution chooses which Pokémon stand together.
-  Their moves and items are fixed, and the look-ahead has fixed settings.
+- **Two loops.** `entities.py` begins at random: an entity is a player with a team, and tournaments decide who breeds ([guide](evolve/README.md)).
+  `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
+- **Now:** one of four runs of the first loop evolved a player from nothing that wins 82 to 87% against "use the strongest move" with teams it had never seen.
+  With teams that people built it is 62%, and our best hand-made player beats it.
+- **Open:** how often a run finds such a player, and why its skill carries over to human teams only in part.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
-- **The picture to look at:** `python -m pokemon.evolve.progress RUN` draws the share of battles won against Kakuna, cycle by cycle, next to the starting program's.
+
+## 27 December 2026
+
+### Good teams show who plays well
+
+- With random teams there is little to decide. Sending in whoever makes the better trade of damage wins 52% against "use the strongest move" with random teams,
+  66% with teams that people built and 72% with teams that a run had evolved. A second script gave 71% and 80% with the teams of two runs, and 56% with those of a third.
+- So players are now judged with good teams. The exam with random teams gave the strong evolved player 57%.
+- That exam was also lopsided. It had the same 40 pairs of teams from one side only, and a player got about 33% against itself. Each pair now meets twice, changed over.
+
+### A player evolved from a random start
+
+- Its rule: attack with the strongest move, leave when a teammate would hit much harder, sooner if much damage is coming, and send in the hardest hitter after a faint.
+- The core was there in a random player, under a condition that was nearly always true. Mating freed it, a small change set how much harder is hard enough,
+  and a last change made it watch the danger. No language model took part.
+- Three other runs stayed at "use the strongest move".
+
+### Changes to the loop
+
+- Twelve children are made for each place, and a forecast from all battles so far chooses one. With random teams this showed no clear gain in two pairs of runs.
+- Those twelve now all play differently. Before, about ten of them played exactly like somebody who was alive.
+- A player has one branch for what to do and one for whom to send in after a faint. Of 240 random changes to "use the strongest move", 8 won 58 to 62% with this, and none without.
+- Scoring faults are mended: teams in duels were dealt unevenly, slow workers counted as losses, and the luck control depended on results.
 
 ## 26 December 2026
 

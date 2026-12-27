@@ -1,5 +1,6 @@
-# How the search works
+# The earlier loop
 
+This is how `bank.py` works. The current loop is on [the first page](README.md).
 Two player programs and the teams of five games improve against each other in one loop, `bank.py`.
 The numbers below are the settings of the long run (P137). Each run can change them in its `settings.json`.
 
@@ -89,6 +90,11 @@ each reply, plays the duels out with simple formulas, and mixes the opponent's l
 | which three Pokémon stand together | each Pokémon's moves, items and stats |
 | | `rulebook.js`: what a player can know, and all damage formulas |
 | | the scoring, the settings, the prompt and the table of human play |
+
+## Trying an idea, and looking at a run
+
+Copy the folder of the run, change one setting or one part of the code, and continue both.
+`python -m pokemon.evolve.progress RUN` draws the share of battles won against Kakuna, cycle by cycle, next to the starting program's.
 
 ## Where to be suspicious
 

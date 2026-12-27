@@ -1,0 +1,99 @@
+# How players and teams evolve
+
+Both begin at random and improve only by winning battles. `entities.py` is the loop.
+An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
+
+```bash
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45
+```
+
+## Who evolves
+
+An **entity** is a player with a team. Each has a genome of its own.
+
+| | Player | Team |
+| --- | --- | --- |
+| Genome | two trees of blocks: what to do, such as `(best a.damage)`, and whom to send in after a faint, such as `(best give[to,foe])` | six Pokémon, each with moves, item, ability, nature, training and inborn values |
+| At random | two random trees | any six Pokémon of the game, with any legal parts |
+| Mating | each tree of its own: where the parents' trees differ, the child gets either branch | one parent's team, with one to three members of the other's |
+| One change | replace, delete, wrap or copy a branch, or nudge a number | a new Pokémon, one new part of a member, or another one that begins |
+
+A program gets no names. It is told what a move would do, not what it is called.
+
+## One generation
+
+```text
+play      six knockouts. In three everyone has its own team, in three the teams are dealt out.
+          Two champions of the past take part
+fitness   rounds won. The player counts for what it won with any team,
+          the team for what it won with any player
+select    the best two stay, all others die
+mate      each child has two parents for its player and two others for its team.
+          One round more makes a parent four times as likely.
+          Three in ten children take player and team from one entity
+change    four in five children get one change, in the player or in the team
+choose    this makes twelve players, all of which play differently, and twelve teams.
+          A forecast picks one of each
+```
+
+The **forecast** learns from all battles so far. It expects two players to be about as good if they choose alike in
+recorded positions, and two teams if they share Pokémon. It costs no battles.
+
+Nothing here uses a language model. With `model=haiku` one writes some of the changes, and `critic=sonnet` reads
+its prompts and answers and says what to improve. Selection never listens to either.
+
+## How one player came about
+
+From the trace of a run without a language model. It wins 82 to 87% against `(best a.damage)` with teams from another run.
+
+```text
+#22   born at random   (when (or foe.active me.canHeal) ... (best (+ a.damage (if a.attack memory[1] (+ give[to,foe] -0.76)))))
+                       a good rule, under a condition that is nearly always true. It wins little
+#229  mated            (when me.status=badPoison ... the same rule)      now the rule is used nearly always
+#277  mated, nudged    -0.76 -> -0.668                                   how much harder a teammate must hit
+#315, #391, #401       mated three times                                 other branches come and go around it
+#468  one change       memory[1] = -(take[me,foe] - 1.25)                it leaves sooner when much damage is coming
+#496  mated            the best of the last generation
+```
+
+A team is mated by members. This child has Starmie from its second parent:
+
+```text
+#190  Chikorita  Latios   Gyarados  Metang  Kabutops  Smeargle
+#217  Meganium   Politoed  Sunkern  Starmie  Breloom   Raikou
+#230  Chikorita  Starmie  Gyarados  Metang  Kabutops  Smeargle
+```
+
+## Islands
+
+`islands=main,challengers,young` runs several populations side by side. On `main` everybody plays everybody.
+Challengers only play recent champions of `main`, to find their weak spots. `young` begins anew after each meeting.
+A name such as `gold` makes an island for that game. Every three generations the best of each meet and some move.
+
+## What a run leaves behind
+
+A folder of structured files with every genome, parent, coin, candidate, battle and prompt. `record.py` lists them.
+
+## Is it real?
+
+- **Luck control:** `luck` draws who lives and breeds by lot. What still happens is not evolution's merit.
+- **Dummy genes** do nothing. A gene that spreads no faster than they do was only lucky.
+- **Exams** use fixed opponents and are never used for breeding: random teams first, then teams that people built.
+
+The first exam misled us: with random teams there is little to decide, so good and bad players look alike.
+Judge players with teams that evolved in another run, or with human ones.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `entities.py` | who lives where, and when |
+| `arena.py` | battles, ratings, exams |
+| `birth.py`, `forecast.py` | parents, mating, changes, and which child is born |
+| `grow.py` | the language of players |
+| `universe.py` | what a legal team is |
+| `ideas.py`, `idea.md` | branches from a language model |
+| `record.py`, `critic.md` | the trace, and its critic |
+| `rulebook.js`, `view.js`, `state.md` | what a player can see |
+| `battles.py`, `worker.js`, `trace.js`, `talk.py` | running battles and language models |
+| everything else | the [earlier loop](bank.md) and its studies |

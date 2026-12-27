@@ -661,8 +661,8 @@ could act, so the recorded actions are not a fair sample of every choice.
 
 ## Can players and teams evolve together?
 
-Two player programs and the teams of five games play each other and change, cycle after cycle. [How the search works](evolve/README.md) explains the loop,
-and the [changelog](CHANGELOG.md) says what worked, what failed and what is open.
+Yes, from a random start, though not yet in every run. Each entity is a small program with a team, and whoever gets far in tournaments breeds.
+[How players and teams evolve](evolve/README.md) explains the loop, and the [changelog](CHANGELOG.md) says what worked, what failed and what is open.
 
 ## Questions left open
 
@@ -714,6 +714,6 @@ The one-on-one battles (39,000) took 132 seconds on one core, and the 39,060 ful
 | `teams_usage.py`, `teams_data.py`, `teams_model.py` | per-Pokémon use, the moves and abilities, sets and matchups at levels 1 to 4 |
 | `teams.py` | the team game, double oracle, the cross-level tournament; writes `results/teams.json` and `results/teams.md` |
 | `teams_showdown.py`, `teams_showdown.js`, `teams_figures.py` | level 5 in Pokémon Showdown; the team pictures |
-| `evolve/` | players and teams that evolve together; `bank.py` is the loop |
+| `evolve/` | players and teams that evolve together; `entities.py` is the loop, and `bank.py` an earlier one |
 | `emerald_kaizo/` | IV and catch odds for Emerald Kaizo |
 | `results/` | results files, and notes with the detail behind each section ([index](results/README.md)) |
