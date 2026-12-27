@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=10] [cups=6] [islands=3] [team=6] [games=emerald,gold] [model=haiku] [by=strength] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1] [team=6] [games=emerald,gold] [model=haiku] [by=strength] [luck]
 
 An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
@@ -34,8 +34,9 @@ from pokemon.evolve import battles, coevolve, grow, talk
 from pokemon.evolve.record import Record, dump
 from pokemon.evolve.universe import Universe
 
-# Battles in a match, half in each seat. With an even number, health left settles a tie.
-MATCH = 12
+# Battles in a match: each seat, with own teams and with swapped ones. Health left settles a tie. With 12, strengths agree hardly better with separate battles
+# (0.93 instead of 0.92 for players, 0.84 instead of 0.81 for teams), and three times as many entities do more against luck.
+MATCH = 4
 # With as many battles won as lost, a match is even if the health left differs by less than this share.
 EVEN = 0.02
 # A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
@@ -229,9 +230,12 @@ class World:
                 e["differs"] = {p: round(100 * float(np.mean(np.array(got) != self.does[p])), 1) for p in e["parents"]}  # fmt: skip
                 self.record.save(e)
 
-    def seeds(self, count: int, rng=None) -> list:
+    def seeds(self, count: int, rng=None, first: int = 0) -> list:
         rng, games = rng or self.rng, [*self.games]
-        return [(games[k % len(games)], rng.integers(0, 65536, 4).tolist()) for k in range(count)]
+        return [
+            (games[(first + k) % len(games)], rng.integers(0, 65536, 4).tolist())
+            for k in range(count)
+        ]
 
     def cups(
         self, live: list[dict], count: int, name: str = "", until: int = 1, guests: tuple = ()
@@ -257,7 +261,7 @@ class World:
                 # Both seats play, as the first seat can matter, each with its own team and with the other's.
                 for p, q in ((a, b), (b, a)):
                     for x, y in ((p, q), (q, p)):
-                        matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4)))  # fmt: skip
+                        matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4, first=n)))  # fmt: skip
             played = self.play(matches)
             rows = [x.mean(0) for x in played]
             shown = []
@@ -457,7 +461,7 @@ class World:
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
-def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10, cups: int = 6, islands: int = 3, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, by: str = "rounds", say=None) -> World:  # fmt: skip
+def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30, cups: int = 6, islands: int = 1, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, by: str = "rounds", say=None) -> World:  # fmt: skip
     """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit.
 
     With `by="strength"`, fitness is not the rounds won but how good player and team each seem from all battles of the same knockouts, whoever they met.
