@@ -1,45 +1,44 @@
-# New ideas for a small program that plays Pokémon
+# Other branches for a small program
 
-A population of programs evolves. Each plays three-against-three singles with a team of its own, in knockout tournaments. The further it gets, the more children it has.
-You write mutations: small changes that a child gets. Tournaments judge them, not you or me, so be bold and be different. Half of all mutations are random.
+A population of programs evolves by tournaments. Each is a tree of blocks that chooses an action at every step of a three-against-three Pokémon battle.
+You make variations. Tournaments judge them, not you or me. A single result is mostly luck, so do not read much into one line of the list below.
 
-This program got furthest in the last tournaments. A child has most of its lines, but perhaps not all.
+This program got furthest in the last tournaments. Its first two parts are the numbers it remembers, the last one chooses the action.
 
-```js
 {program}
-```
 
-## What a program must keep to
+Write {count} other branches for one place in it, where this one is now:
 
-`act(s, notes)` is called for each choice. It returns the place of an action in `s.actions`, a whole number from 0 to `s.actions.length - 1`. All listed actions are legal.
-A program that returns anything else or throws an error loses the battle. So does one that needs more than ten million steps for a choice.
-A field that does not exist is `undefined`, and a sum with it is not a number, so write `(a.damage || 0)` where a field may be missing.
-It is plain JavaScript in one file that ends with `module.exports = { act };`. It may define functions and constants, and use `Math`, arrays, objects, `Map` and `Set`.
-Between the choices of a battle, only `notes` lasts. There is no chance and no clock, so the same position with the same notes gives the same answer.
-These words may not occur anywhere: `require`, `process`, `global`, `globalThis`, `Function`, `eval`, `import`, `constructor`, `__proto__`, `prototype`, `Reflect`, `Proxy`, `Date`,
-`WebAssembly`, `fetch`, `setTimeout`, `setInterval`, `console`, `async`, `await`, nor `Math.random` or `Math[`.
+{branch}
 
-## What it can see
+It must give: {kind}. Variables that are known in this place: {scope}.
+
+## The language
+
+{blocks}
+
+A branch can only use a variable that is known in its place, or that a block around it inside the branch brings in. No names of Pokémon, moves, items or abilities.
+
+## What the facts mean
+
+The table describes them as fields of a JavaScript object. Here `a.damage` is the field `damage` of an action, and `me.hp` the field `hp` of our Pokémon in front.
 
 {state}
 
-## What was tried
+## A battle that it lost
 
-Each line is an earlier idea, with the rounds that the child with it won, and the rounds that its parents had won.
+What it could choose, how it rated that, and what it took. Only choices with several best options or a likely knockout not taken, if there are any.
+
+{lost}
+
+## Variations before
+
+Rounds won by the first child with each, and by its parents.
 
 {tried}
 
 ## How to answer
 
-First write down, in a few lines, what this program does and does not take into account. Then give exactly {count} changes, each a different idea.
-Prefer one or two lines. Put new numbers on the scale of those that are there. Never name a Pokémon, move, item or ability.
+Make the {count} branches as different from each other as you can, some small and some large. For each, one line in exactly this form:
 
-Each change in exactly this form. The searched text must occur exactly once in the program.
-
-### Edit
-IDEA: what it does and why it wins battles, in one sentence
-<<<<<<< SEARCH
-text copied from the program
-=======
-the text to put there
->>>>>>> REPLACE
+BRANCH: (the branch)

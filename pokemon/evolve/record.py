@@ -1,18 +1,20 @@
 """The trace that every run of `entities.py` leaves behind, written as it goes.
 
-run.json                      settings, seed, code version, and at the end the time and the tokens used
-story.md                      the whole run in words
-    progress.jsonl                a line per generation: how the players behave, how different they are, what changed in the children
-    winner.json                   where each rule and Pokémon of the current winner comes from, and its line of mothers
-    mutations.json                each mutation with how far its child got, against its parents, and whether anyone still has it
-genes.json                    each rule and each Pokémon: who carried it in each generation, and how far they got compared with the rest
-exam.json                     wins against a fixed player at the end
-entities/7/player.js          its program
-entities/7/entity.json        its teams, parents, each gene taken or left, mutation, origins, and its life: rounds won, habits, children, death
-generations/2/choice.json     who lives on, who dies, and the chance of each to be a parent
-generations/2/matches.jsonl   each match with the results of all its battles
-generations/2/battles/*.json  the first battle of each match: every option, its rating, the pick, and what happened
-generations/2/ideas/          the question to a language model, its answer, and the ideas read from it
+run.json                          settings, seed, code version, and at the end the time, the tokens used and the settings that the islands ended with
+story.md                          the whole run in words
+    positions.json                recorded positions in which every player is asked what it would do
+facts.json                        what players can see, with the usual size of each number, taken from battles at the start
+progress.jsonl                    a line per generation and island: how the players behave, how different they are, what changed, the settings, and alarms
+winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
+genes.json                        each branch and each Pokémon: who carried it in each generation, how far they got, and how many dummy genes spread as far
+    mutations.json                each change of a player, in how many percent of the positions the child chooses otherwise, how far the child got,
+meetings.jsonl                    who won when the islands met, and what the last one took over
+exam.json                         wins against two fixed players at the end
+entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life
+generations/2/choice-island0.json who lives on, who dies, and the chance of each to be a parent
+generations/2/matches.jsonl       each match with the results of all its battles
+generations/2/battles/*.json      the first battle of each match: every option, its rating, the pick, and what happened
+generations/2/ideas/              the questions to a language model, its answers, and what was read from them
 """
 
 import json
@@ -21,6 +23,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
+
+from pokemon.evolve import grow
 
 HERE = Path(__file__).resolve().parent
 
@@ -37,8 +41,8 @@ def code() -> str:
 
 
 class Record:
-    def __init__(self, out: Path, frame: str, settings: dict):
-        self.out, self.frame = out, {x.strip() for x in frame.split("\n")}
+    def __init__(self, out: Path, settings: dict):
+        self.out = out
         if (out / "run.json").exists():
             raise FileExistsError(f"{out} has a run already")
         out.mkdir(parents=True, exist_ok=True)
@@ -59,18 +63,13 @@ class Record:
     def generation(self, g: int) -> Path:
         return self.out / "generations" / str(g)
 
-    def rules(self, e: dict) -> list[str]:
-        """The lines of a program that are not in every program."""
-        lines = (x.strip() for x in self.program(e).read_text().split("\n"))
-        return [x for x in lines if x and x not in self.frame]
-
     def save(self, e: dict) -> None:
         dump(self.program(e).with_name("entity.json"), e)
 
     def birth(self, e: dict, old: list[dict]) -> None:
-        """What a child has from whom, rule by rule and Pokémon by Pokémon."""
-        lines = [set(self.rules(p)) for p in old]
-        e["rules"] = [{"rule": x, "from": [p["id"] for p, some in zip(old, lines, strict=True) if x in some]} for x in self.rules(e)]  # fmt: skip
+        """What a child has from whom, branch by branch and Pokémon by Pokémon."""
+        e["shown"] = grow.show(e["tree"])
+        e["chunks"] = grow.chunks(e["tree"], {p["id"]: {*grow.branches(p["tree"])} for p in old})
         e["members"] = {}
         for g, team in e["teams"].items():
             e["members"][g] = []
@@ -84,7 +83,15 @@ class Record:
         self.save(e)
         name = lambda some: " and ".join(f"#{i}" for i in some) or "nobody"  # noqa: E731
         self.tell("", f"### #{e['id']} is born" + (f" of {name(e['parents'])}" if old else ""), "", e["how"], "")  # fmt: skip
-        self.tell(*(f"- `{x['rule']}` from {name(x['from'])}" for x in e["rules"]))
+        self.tell("```", e["shown"], "```", "")
+        if old:
+            self.tell(
+                *(
+                    f"- `{x['branch']}` {'from ' + name(x['of']) if x['of'] else 'is new'}"
+                    for x in e["chunks"]
+                    if x["of"] or "..." not in x["branch"]
+                )
+            )
         for g, some in e["members"].items():
             for m, x in zip(e["teams"][g], some, strict=True):
                 changed = f", changed {', '.join(x['changed'])}" if x.get("changed") else ""
@@ -103,91 +110,128 @@ class Record:
         body = ",\n".join(json.dumps(t, ensure_ascii=False) for t in turns)
         file.write_text(json.dumps(facts, ensure_ascii=False)[:-1] + ', "turns": [\n' + body + "\n]}\n")  # fmt: skip
 
-    def choice(self, g: int, rows: list[dict]) -> None:
-        dump(self.generation(g) / "choice.json", rows)
+    def choice(self, g: int, island: int, rows: list[dict]) -> None:
+        dump(self.generation(g) / f"choice-island{island}.json", rows)
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
         self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {r['chance']:.0f} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
 
-    def ideas(self, g: int, asked: str, reply: str, ideas: list[dict]) -> None:
+    def ideas(self, g: int, name: str, asked: str, reply: str, ideas: list, faults: list) -> None:
         folder = self.generation(g) / "ideas"
-        dump(folder / "ideas.json", ideas)
-        (folder / "asked.md").write_text(asked)
-        (folder / "reply.md").write_text(reply)
+        dump(folder / f"{name}ideas.json", dict(ideas=ideas, faults=faults))
+        (folder / f"{name}asked.md").write_text(asked)
+        (folder / f"{name}reply.md").write_text(reply)
+
+    def lost(self, e: dict, g: int, most: int = 8) -> str:
+        """The choices worth a look in a battle that an entity lost with its own team, without any names."""
+        for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):
+            first = m["blocks"][0]
+            side = {first["first"]: "a", first["second"]: "b"}.get(e["id"])
+            if not side or first[f"{'first' if side == 'a' else 'second'}_team"] != e["id"]:
+                continue
+            b = json.loads((self.generation(g) / m["battle"]).read_text())
+            if b.get("won") != (0 if side == "a" else 1):
+                continue
+            some = [(t["turn"], c) for t in b["turns"] for c in t["choices"] if c["side"] == side]
+            some = [x for x in some if x[1].get("notes")] or some
+            out = []
+            for turn, c in some[:most]:
+                out.append(f"Turn {turn}{' (' + ', '.join(c['notes']) + ')' if c.get('notes') else ''}:")  # fmt: skip
+                for n, o in enumerate(c["options"]):
+                    facts = ", ".join(f"{k} {v}" for k, v in o.items() if k not in ("move", "switch", "picked", "rated"))  # fmt: skip
+                    out.append(f"- {'move' if 'move' in o else 'switch'} {n + 1}{': ' + facts if facts else ''}, rated {o.get('rated')}{', taken' if o.get('picked') else ''}")  # fmt: skip
+            return "\n".join(out)
+        return "It lost none of those that were written down."
+
+    def meeting(self, g: int, places: list[dict], moved: int, to: int, sets: list[dict]) -> None:
+        with (self.out / "meetings.jsonl").open("a") as f:
+            f.write(json.dumps(dict(generation=g, places=places, moved=moved, to=to, settings=sets)) + "\n")  # fmt: skip
+        self.tell("", *(f"- island {x['island']}: #{x['entity']} won {x['rounds']} rounds" for x in places), f"- island {to} gets #{moved} and new settings {sets[to]}")  # fmt: skip
 
     def genes(self, everyone: list[dict]) -> None:
         """Whether selection finds the good ones: a gene that helps gets its carriers further, and has more of them later."""
-        found: dict = {"rules": defaultdict(dict), "pokemon": defaultdict(dict)}
+        found: dict = {"branches": defaultdict(dict), "pokemon": defaultdict(dict)}
+        spread_: dict = {}
         last = max(g for e in everyone for g in e["fit"])
         for g in range(last + 1):
             live = [e for e in everyone if g in e["fit"]]
-            has: dict = {"rules": defaultdict(list), "pokemon": defaultdict(list)}
+            has: dict = {"branches": defaultdict(list), "pokemon": defaultdict(list)}
             for e in live:
-                for x in {r["rule"] for r in e["rules"]}:
-                    has["rules"][x].append(e)
+                for x in (b for b in grow.branches(e["tree"]) if b[0] == "("):
+                    has["branches"][x].append(e)
                 for x in {f"{game}: {m['species']}" for game, t in e["teams"].items() for m in t}:
                     has["pokemon"][x].append(e)
+            # How many a dummy gene reaches that began before now. A gene that helps should reach more.
+            count = Counter(x for e in live for x in e["dummies"])
+            spread_[g] = sorted(count.values())
             for kind, some in has.items():
                 for x, carriers in some.items():
                     rest = [e["fit"][g] for e in live if e not in carriers]
                     found[kind][x][g] = {"carriers": [e["id"] for e in carriers], "rounds": round(float(np.mean([e["fit"][g] for e in carriers])), 2),
-                                         "others": round(float(np.mean(rest)), 2) if rest else None}  # fmt: skip
+                                         "others": round(float(np.mean(rest)), 2) if rest else None,
+                                         "dummies_as_far": round(float(np.mean(np.array(spread_[g]) >= len(carriers))), 2)}  # fmt: skip
         spread = lambda seen: (-max(map(int, seen)), -len(seen[max(seen)]["carriers"]))  # noqa: E731
         dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: spread(y[1]))] for k, v in found.items()})  # fmt: skip
 
-    def progress(self, g: int, everyone: list[dict]) -> None:
-        live = [e for e in everyone if g in e["fit"]]
+    def progress(self, g: int, island: int, live: list[dict], settings: dict, alarms: list, guests: dict, different: int) -> None:  # fmt: skip
         did = sum((Counter(e["habits"].get(g, {})) for e in live), Counter())
         of = lambda k, whole: round(100 * did[k] / max(1, did[whole]))  # noqa: E731
-        sizes = [len(e["rules"]) for e in live]
         row = {
             "generation": g,
+            "island": island,
             "furthest": max(live, key=lambda e: e["fit"][g])["id"],
             # Shares in percent of the choices with more than one option, in the replayed battles.
             "choices": {k: of(k, "choices") for k in ("attack", "other", "switch", "hardest", "undecided")},
             "missed_knockouts": of("missedKnockout", "couldKnockout"),
-            "different_rules": len({r["rule"] for e in live for r in e["rules"]}),
-            "rules_per_player": round(float(np.mean(sizes)), 1),
+            # Champions of the past among them, with the rounds they won as players. Below the mean of the others, the island is better than its past.
+            "guests": guests,
+            "mean_rounds": round(float(np.mean([e["fit"][g] for e in live])), 2),
+            "blocks_per_player": round(float(np.mean([grow.size(e["tree"]) for e in live])), 1),
+            # Players that choose differently somewhere in the recorded positions, whatever their code.
+            "different_players": different,
+            # Of the children, how many choose exactly like a parent.
+            "like_a_parent": sum(0 in e["differs"].values() for e in live if e["born"] == g and e["parents"]),
             "different_pokemon": len({m["species"] for e in live for t in e["teams"].values() for m in t}),
-            "mutations": dict(Counter(e["mutation"]["kind"] for e in live if e["born"] == g and "mutation" in e)),
+            "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e)),
+            "settings": settings,
+            "alarms": alarms,
         }  # fmt: skip
         with (self.out / "progress.jsonl").open("a") as f:
             f.write(json.dumps(row) + "\n")
 
     def mutations(self, everyone: list[dict]) -> None:
         last = max(g for e in everyone for g in e["fit"])
-        now = {r["rule"] for e in everyone if last in e["fit"] for r in e["rules"]}
+        now = Counter(b for e in everyone if last in e["fit"] for b in grow.branches(e["tree"]))
         rows = []
         for e in everyone:
             if e.get("mutation", {}).get("kind", "none") == "none" or not e["fit"]:
                 continue
             b, old = e["born"], [everyone[i] for i in e["parents"]]
-            new = [r["rule"] for r in e["rules"] if not r["from"]]
             rows.append(e["mutation"] | dict(
-                entity=e["id"], generation=b, rules=new, rounds=e["fit"][b], parents_rounds=[p["fit"][b - 1] for p in old],
+                entity=e["id"], generation=b, differs=[*e["differs"].values()], rounds=e["fit"][b], parents_rounds=[p["fit"][b - 1] for p in old],
                 plays=e["skill"][b], parents_play=[p["skill"][b - 1] for p in old], generations_lived=len(e["fit"]), children=len(e["children"]),
-                still_there=any(x in now for x in new)))  # fmt: skip
+                carriers_now=now[e["mutation"]["new"]]))  # fmt: skip
         dump(self.out / "mutations.json", rows)
 
     def winner(self, g: int, everyone: list[dict]) -> None:
-        """Where the best of the generation has everything from."""
+        """Where the best of the generation has everything from: the largest branches that were there before, with the first who had them."""
         e = max((e for e in everyone if g in e["fit"]), key=lambda e: e["fit"][g])
-
-        def origin(has) -> dict:
-            first = next(x for x in everyone if has(x))
-            source = first.get("mutation", {}).get("kind", "copy") if first["parents"] else "random start"  # fmt: skip
-            return dict(entity=first["id"], generation=first["born"], source=source)
-
-        rules = [dict(rule=r["rule"]) | origin(lambda x, r=r: r["rule"] in [y["rule"] for y in x["rules"]]) for r in e["rules"]]  # fmt: skip
+        before = {x["id"]: {*grow.branches(x["tree"])} for x in everyone[: e["id"]]}
+        players = []
+        for c in grow.chunks(e["tree"], before):
+            first = everyone[c["of"][0]] if c["of"] else e
+            source = first["mutation"]["kind"] if "mutation" in first else "random start"
+            players.append(dict(branch=c["branch"], entity=first["id"], generation=first["born"], source=source))  # fmt: skip
         members = {}
         for game, team in e["teams"].items():
             members[game] = []
             for m in team:
-                first, same = (origin(lambda x, f=f, m=m, game=game: any(f(m, y) for y in x["teams"][game])) for f in (lambda a, b: a["species"] == b["species"], dict.__eq__))  # fmt: skip
-                members[game].append(dict(species=m["species"], first=first["entity"], as_it_is=same["entity"], generation=same["generation"]))  # fmt: skip
+                first = next(x for x in everyone if m["species"] in [y["species"] for y in x["teams"][game]])  # fmt: skip
+                same = next(x for x in everyone if m in x["teams"][game])
+                members[game].append(dict(species=m["species"], first=first["id"], as_it_is=same["id"], generation=same["born"]))  # fmt: skip
         line, x = [], e
         while True:
-            line.append({k: x[k] for k in ("id", "born", "how", "fit", "skill", "power")})
-            if "program_from" not in x:
+            line.append({k: x[k] for k in ("id", "born", "how", "shown", "fit", "skill", "power")})
+            if not x["parents"]:
                 break
-            x = everyone[x["program_from"]]
-        dump(self.out / "winner.json", dict(entity=e["id"], generation=g, rules=rules, members=members, mothers=line))  # fmt: skip
+            x = everyone[x["parents"][0]]
+        dump(self.out / "winner.json", dict(entity=e["id"], generation=g, player=e["shown"], branches=players, members=members, first_parents=line))  # fmt: skip
