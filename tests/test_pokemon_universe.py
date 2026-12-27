@@ -1,0 +1,65 @@
+import shutil
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from pokemon.evolve import battles
+from pokemon.evolve.universe import PARTS, Universe
+
+pytestmark = pytest.mark.skipif(
+    not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("node"),
+    reason="Requires frontier-setup",
+)
+
+
+# How many species each game has in all: 151, 251, 386 and 493, less those that the tournament bans.
+@pytest.mark.parametrize(
+    ("game", "count"), [("blue", 151), ("gold", 251), ("emerald", 386), ("platinum", 493)]
+)
+def test_every_species_that_is_not_banned_can_be_drawn(game, count):
+    u = Universe(game)
+    banned = u.spec["teams"]["banned"]
+    numbers = {s["number"] for s in u.species.values()}
+    assert len(numbers) == count - len(banned)
+    assert not set(u.species) & set(banned)
+
+
+@pytest.mark.parametrize("game", ["blue", "gold", "sapphire", "emerald", "platinum"])
+def test_random_members_are_legal_and_vary_in_everything(game):
+    u, rng = Universe(game), np.random.default_rng(3)
+    some = [u.member(rng) for _ in range(60)]
+    assert not any(u.faults(m) for m in some)
+    assert len({m["species"] for m in some}) > 45
+    assert len({str(m["ivs"]) for m in some}) > 50
+    if u.gen > 1:
+        assert len({m["item"] for m in some}) > 25
+    if u.gen > 2:
+        assert len({m["nature"] for m in some}) > 15 and len({str(m["evs"]) for m in some}) > 50
+        assert all(sum(m["evs"].values()) <= 510 and max(m["evs"].values()) <= 252 for m in some)
+
+
+def test_a_mutation_changes_one_part_and_every_part_can_change():
+    u, rng = Universe("emerald"), np.random.default_rng(4)
+    seen: Counter = Counter()
+    for _ in range(120):
+        m = u.member(rng)
+        new, part = u.vary(rng, m)
+        assert not u.faults(new)
+        key = "moves" if part == "move" else part
+        assert {k for k in m if m[k] != new[k]} == ({key} if part else set())
+        seen[part] += 1
+    assert {*PARTS} <= {*seen}
+
+
+def test_a_child_of_two_members_has_only_what_they_had():
+    u, rng = Universe("emerald"), np.random.default_rng(5)
+    a = u.member(rng)
+    b = a
+    for _ in range(12):
+        b, _ = u.vary(rng, b)
+    kids = [u.blend(rng, a, b) for _ in range(20)]
+    for kid in kids:
+        assert {*kid["moves"]} <= {*a["moves"], *b["moves"]}
+        assert all(kid[k] in (a[k], b[k]) for k in a if k != "moves")
+    assert len({str(k) for k in kids}) > 5
