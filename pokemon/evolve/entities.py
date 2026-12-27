@@ -33,6 +33,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -94,7 +95,7 @@ class World:
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
         # With `code` players are programs that a language model writes, and trees otherwise.
-        self.author = author.Author(code, self.arena) if code else None
+        self.author = author.Author(code, self.arena, human) if code else None
         # Teams that people built, only to play with: they are nobody's parents. Their numbers are below 0.
         if human and set(games) != {"emerald"}:
             raise ValueError("There are human teams for emerald only")
@@ -239,7 +240,9 @@ class World:
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
             teams = {i: (self.all[i] if i >= 0 else self.lent[-1 - i])["teams"] for i in met}
-            ahead = Forecast(self.rows, self.does, teams, self.arena.forced, self.numbers)  # fmt: skip
+            # One for players and one for teams, or one for both.
+            of_players, of_teams = (Forecast(x, self.does, teams, self.arena.forced, self.numbers) for x in arena.apart(self.rows))  # fmt: skip
+            ahead = SimpleNamespace(players=of_players.players, parties=of_teams.parties, alike=of_teams.alike)  # fmt: skip
         some, near = island.live, None
         if ahead:
             # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
@@ -302,8 +305,9 @@ class World:
         same = self.same
         rows = [(same[p], x, same[q], y, *r) for p, x, q, y, *r in self.rows]
         kin = ({i: [same[k] for k in self.all[i]["player_parents"]] for i in same.values()}, {e["id"]: e["team_parents"] for e in self.all})  # fmt: skip
-        player, team = arena.strengths(rows, kin)
-        met = {i for r in self.rows for i in r[:4] if i >= 0}
+        player, team = (arena.strengths(some, kin)[k] for k, some in enumerate(arena.apart(rows)))
+        # Whoever lost its place at the beginning has not played with human teams.
+        met = {i for r in self.rows for i in r[:4] if i in team and self.same.get(i) in player}
         self.ratings = {i: player[same[i]] for i in met}, {i: team[i] for i in met}
 
     def review(self, generation: int) -> None:

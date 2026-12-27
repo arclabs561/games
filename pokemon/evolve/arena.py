@@ -95,6 +95,16 @@ def strengths(rows: list[tuple], kin: tuple = ({}, {})) -> tuple[dict, dict]:
     return dict(zip(ids, b[:n].tolist(), strict=True)), dict(zip(ids, b[n:].tolist(), strict=True))
 
 
+def apart(rows: list[tuple]) -> tuple[list[tuple], list[tuple]]:
+    """The rows that tell how good players are, and those that tell how good teams are: all for both, unless some were played with human teams.
+
+    Then those say it of players, and the others of teams. In a check with 16 programs, what a run said of a player from battles with human teams agreed with its
+    strength in the exam at 0.55, from those with evolved teams at -0.04, and from both together at 0.26.
+    """
+    lent = [r for r in rows if r[1] < 0]
+    return (lent, [r for r in rows if r[1] >= 0]) if lent else (rows, rows)
+
+
 def alike(some: dict, like: dict) -> dict:
     """The numbers of `some` for everyone in `like`, moved and stretched to the mean and spread of `like`."""
     x, y = np.array([some.get(i, 0.0) for i in like]), np.array([*like.values()])
@@ -259,7 +269,7 @@ class Arena:
         """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
 
         With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. In half of the knockouts
-        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody and win nothing for anybody's team. `when` and `name` are for the record.
+        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. `when` and `name` are for the record.
         """
         won = Counter({e["id"]: 0 for e in live})
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
@@ -305,7 +315,7 @@ class Arena:
                     a if (self.rng.random() < 0.5 if even else tuple(mine) > (0.5, 0)) else b
                 )
                 cup = n // (len(pairs) // count)
-                won[winners[-1]["id"]] += not even
+                won[winners[-1]["id"]] += not even and (not others or cup >= count - others)
                 carried[owner[cup][winners[-1]["id"]]["id"]] += not even
                 first, last = (a, b) if winners[-1] is a else (b, a)
                 share = mine[0] if first is a else 1 - mine[0]
@@ -329,8 +339,9 @@ class Arena:
         self.record.matches(when, met)
         blocks = [x for m in met for x in m["blocks"]]
         rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
-        player, team = ({e["id"]: x[e["id"]] / count for e in live} for x in (won, carried))
-        return Cups(player, team, *strengths(rows), habits, fields, met, rows)
+        player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, count - others)))  # fmt: skip
+        skill, power = (strengths(some)[k] for k, some in enumerate(apart(rows)))
+        return Cups(player, team, skill, power, habits, fields, met, rows)
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
         """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""

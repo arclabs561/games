@@ -172,16 +172,18 @@ class Record:
         except talk.NoReplyError as e:
             print("no critique:", e, flush=True)
 
-    def met(self, some: list[dict], same: dict[int, int]) -> dict[int, dict]:
+    def met(self, some: list[dict], same: dict[int, int], lent: bool = False) -> dict[int, dict]:
         """Everybody that a player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it lost.
 
         `some` are all entities that have it, and `same` gives the first entity with the same player for each.
         """
         ids = {e["id"] for e in some}
         out: dict = defaultdict(lambda: dict(won=0.0, played=0, own=0.0, owned=0, lost=[]))
-        # Also those that it played as a guest after its death.
+        # Also those that it played as a guest after its death. With human teams in play, only the matches with those, as they decide who breeds.
         for g in sorted(int(f.parent.name) for f in self.out.glob("generations/[0-9]*/matches.jsonl") if f.parent.name.isdigit()):  # fmt: skip
             for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):
+                if lent and m["blocks"][0]["first_team"] >= 0:
+                    continue
                 for me, foe in ((m["a"], m["b"]), (m["b"], m["a"])):
                     if me not in ids or foe in ids:
                         continue

@@ -50,10 +50,10 @@ def reasons(reply: str) -> dict:
 
 
 class Author:
-    def __init__(self, model, arena: Arena):
+    def __init__(self, model, arena: Arena, human: bool = False):
         """`model` starts a conversation: it returns a function that takes a text and returns the reply."""
         self.model, self.arena, self.record = model, arena, arena.record
-        self.dollars = 0.0
+        self.dollars, self.human = 0.0, human
         # So that a program need not guess whether a chance is a share or a percentage.
         self.values = fields.table(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
 
@@ -136,7 +136,9 @@ class Author:
 
     def past(self, a: dict, b: dict, everyone: list[dict], same: dict) -> str:
         """How program A did against everybody it met, whole battles that it lost to those it does worst against, and the program that beats it most."""
-        met = self.record.met([e for e in everyone if same[e["id"]] == same[a["id"]]], same)
+        met = self.record.met(
+            [e for e in everyone if same[e["id"]] == same[a["id"]]], same, self.human
+        )
         worst = sorted(met, key=lambda i: (met[i]["won"] / met[i]["played"], -met[i]["played"]))
         if not worst:
             return "\n# Battles of program A\n\nIt has not played yet.\n"

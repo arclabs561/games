@@ -4,7 +4,7 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=12 size=48 cups=6 code=haiku   # Haiku writes the players
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=48 cups=12 code=haiku human   # Haiku writes the players
 python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
@@ -110,7 +110,19 @@ A folder of structured files with every genome, parent, coin, candidate, battle 
 
 **Teams decide what good play is.** In the first run with written players, teams stayed near random. Its players won more
 with those teams from generation to generation (44.5 to 46.6%) and less with human teams (44.4 to 38.9%), against the
-same opponents. Judge players with human teams, and look whether the run's own rating agrees.
+same opponents. Teams that evolved alone for 14 generations were no better at telling who plays well.
+
+With `human`, half of the knockouts are played with teams that people built. Players are judged by those and teams by the
+others. A human team is never a parent. There are 200 for this and 200 others for the exam, and no two across the halves
+share more than three Pokémon. For 16 programs, this is how the run's view of a player agreed with its strength in the
+exam (1 is perfect, 0 a guess, 0.8 what the exam agrees with itself):
+
+| Judged by battles with | Agreement |
+| --- | --- |
+| human teams | 0.55 |
+| evolved teams of the same run | -0.04 |
+| both together | 0.26 |
+| evolved teams, in a run without human ones | -0.11 |
 
 ## What we know about making a better program
 

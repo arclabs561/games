@@ -661,10 +661,23 @@ def test_human_teams_are_played_with_but_never_bred(tmp_path):
     for e in w.all:
         assert min([e["id"], *e["team_parents"], *e["player_parents"]]) >= 0
         assert not training & {json.dumps(m, sort_keys=True) for m in e["teams"]["emerald"]}
-    # Every round is won for a player, and only half of them for somebody's team.
-    came = w.cups(w.islands[0].live, 4, 9)
-    assert sum(came.player.values()) == pytest.approx(2 * sum(came.team.values()), rel=0.5)
-    assert set(came.player) == set(came.team) == {e["id"] for e in w.islands[0].live}
+    # Rounds with human teams count for players and the others for teams.
+    live = w.islands[0].live
+    came = w.cups(live, 4, 9)
+    assert set(came.player) == set(came.team) == {e["id"] for e in live}
+    lent = {e["id"]: 0 for e in live}
+    for m in came.met:
+        lent[m["winner"]] += (m["blocks"][0]["first_team"] < 0) and not m["even"]
+    assert came.player == {i: n / 2 for i, n in lent.items()}
+
+
+def test_players_are_judged_with_human_teams_and_teams_without():
+    # Player 0 wins with human teams and loses with others, and team 1 the other way round.
+    rows = [(0, -1, 1, -2, 9, 10), (0, 0, 1, 1, 1, 10)]
+    of_players, of_teams = arena.apart(rows)
+    skill, power = arena.strengths(of_players)[0], arena.strengths(of_teams)[1]
+    assert skill[0] > skill[1] and power[0] < power[1]
+    assert arena.apart(rows[1:]) == (rows[1:], rows[1:])
 
 
 @needs_humans
