@@ -53,12 +53,17 @@ def draw(run: Path, file: Path) -> None:
             gain = "{:+.1f} ± {:.1f} points over its start".format(*x["over"])
         ax.set_title(f"{name}: {gain}", loc="left", fontsize=11)
         ax.set_xlabel("cycle")
+        ax.set_xlim(-0.5, cycles[-1] + 0.5)
         ax.xaxis.get_major_locator().set_params(integer=True)
         ax.set_facecolor(PAPER)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.tick_params(length=0)
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
+    # At least 20 points high, so that luck does not look like progress.
+    low, high = axes[0][0].get_ylim()
+    spare = max(0, 20 - (high - low)) / 2
+    axes[0][0].set_ylim(max(0, low - spare), min(100, high + spare))
     axes[0][0].set_ylabel("battles won against Kakuna, %")
     axes[0][0].legend(frameon=False, loc="best")
     fig.supxlabel("Bars and band: one standard error", fontsize=9, color=SOFT)
