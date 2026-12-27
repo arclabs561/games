@@ -74,7 +74,7 @@ def test_fitness_is_the_mean_of_what_player_and_team_won(run):
     for g in range(4):
         rows = [json.loads(x) for x in (out / "generations" / str(g) / "matches.jsonl").open()]
         for island in range(2):
-            some = [r for r in rows if r["battle"].startswith(f"battles/island{island}-")]
+            some = [r for r in rows if r["where"] == f"island{island}"]
             for c in json.loads((out / "generations" / str(g) / f"choice-island{island}.json").read_text()) if g < 3 else []:  # fmt: skip
                 won = [r for r in some if not r["even"]]
                 as_player = sum(r["winner"] == c["id"] for r in won) / 2
@@ -203,14 +203,14 @@ def test_each_island_does_what_it_is_for(tmp_path):
     roles = ("main", "challengers", "young", "gold")
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=5, cups=2, islands=roles, games=("emerald", "gold"))  # fmt: skip
     rows = {g: [json.loads(x) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()] for g in range(4)}  # fmt: skip
-    on = lambda g, i: [r for r in rows[g] if r["battle"].startswith(f"battles/island{i}-")]  # noqa: E731
+    on = lambda g, i: [r for r in rows[g] if r["where"] == f"island{i}"]  # noqa: E731
     for g in range(4):
         # Every challenger plays a champion of the main island twice, and nobody else.
         met = on(g, 1)
         assert len(met) == 10 and {r["round"] for r in met} == {0}
         for r in met:
             assert w.all[r["a"]]["island"] == 1 and w.all[r["b"]]["island"] == 0
-        for r in on(g, 3):
+        for r in [r for r in on(g, 3) if r["battle"]]:
             assert json.loads((tmp_path / f"x/generations/{g}" / r["battle"]).read_text())["rules"] == w.games["gold"].rules  # fmt: skip
     (met,) = map(json.loads, (tmp_path / "x/meetings.jsonl").open())
     assert sorted((m["of"], m["to"]) for m in met["moves"]) == [(1, 0), (2, 0), (3, 0)]
@@ -396,8 +396,12 @@ def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
     assert len([*(out / "meetings.jsonl").open()]) == 1
 
 
-def test_the_same_seed_gives_the_same_run(tmp_path):
-    a, b = (entities.run(tmp_path / x, seed=5, workers=2, generations=1, size=3, cups=1, islands=1) for x in "ab")  # fmt: skip
+def test_the_same_seed_gives_the_same_run_however_much_is_traced(tmp_path, monkeypatch):
+    a = entities.run(tmp_path / "a", seed=5, workers=2, generations=1, size=4, cups=2, islands=1)
+    monkeypatch.setattr(arena, "TRACED", 1)
+    b = entities.run(tmp_path / "b", seed=5, workers=2, generations=1, size=4, cups=2, islands=1)
+    count = lambda x: len([*x.out.glob("generations/*/battles/*.json")])  # noqa: E731
+    assert count(a) < count(b)
     assert [e["shown"] for e in a.all] == [e["shown"] for e in b.all]
     assert [e["fit"] for e in a.all] == [e["fit"] for e in b.all]
 
@@ -540,7 +544,13 @@ def test_a_replayed_battle_ends_like_the_one_in_the_match(run):
     out, _ = run
     for g in range(4):
         folder = out / "generations" / str(g)
-        for m in map(json.loads, (folder / "matches.jsonl").open()):
+        met = [*map(json.loads, (folder / "matches.jsonl").open())]
+        traced = [m for m in met if m["battle"]]
+        # Every final, and some of the others.
+        last = {(m["where"], m["cup"]): m for m in met}
+        assert all(m["battle"] for m in last.values()) and len(last) < len(traced) < len(met)
+        assert {str(folder / m["battle"]) for m in traced} == {*map(str, folder.glob("battles/*"))}
+        for m in traced:
             b = json.loads((folder / m["battle"]).read_text())
             won, lead = m["blocks"][0]["battles"][0]
             assert (b["won"], round(b["lead"], 2)) == (won, pytest.approx(lead, abs=0.01))

@@ -16,7 +16,7 @@ entities/7/player.js, entity.json its program, and its tree, teams, parents, eac
                                   to child: settings, coins, all players and teams that were made with what was expected of each, and both genomes after mating, tidying and change
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
-generations/2/battles/*.json      the first battle of each match: every option, its rating, the pick, and what happened
+generations/2/battles/*.json      the first battle of every final and of one match in TRACED, or of all if a language model writes: every option, its rating, the pick, and what happened
 generations/2/ideas/              the questions to a language model, its answers, and what was read from them
 """
 
@@ -164,7 +164,11 @@ class Record:
         for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):
             first = m["blocks"][0]
             side = {first["first"]: "a", first["second"]: "b"}.get(e["id"])
-            if not side or first[f"{'first' if side == 'a' else 'second'}_team"] != e["id"]:
+            if (
+                not side
+                or not m["battle"]
+                or first[f"{'first' if side == 'a' else 'second'}_team"] != e["id"]
+            ):
                 continue
             b = json.loads((self.generation(g) / m["battle"]).read_text())
             if b.get("won") != (0 if side == "a" else 1):
@@ -244,8 +248,8 @@ class Record:
             # Champions of the past among them, with the rounds they won as players. Below the mean of the others, the island is better than its past.
             "guests": guests,
             "mean_rounds": round(float(np.mean([e["fit"][g] for e in live])), 2),
-            # Of the matches: how many one side won with at least 80% of the battles, how many nobody won, and how many of the replayed battles were stopped.
-            "matches": {"all": len(met), "clear": int(sum(abs(x - 0.5) >= 0.3 for x in shares)), "even": sum(m["even"] for m in met), "stopped": sum((m["turns"] or 0) >= self.settings["TURNS"] for m in met)},
+            # Of the matches: how many one side won with at least 80% of the battles, how many nobody won, how many had a battle replayed, and how many of those were stopped.
+            "matches": {"all": len(met), "clear": int(sum(abs(x - 0.5) >= 0.3 for x in shares)), "even": sum(m["even"] for m in met), "replayed": sum(m["battle"] is not None for m in met), "stopped": sum((m["turns"] or 0) >= self.settings["TURNS"] for m in met)},
             # Those that lived on, with their fitness before and now. If the two have nothing in common, it is luck that chooses.
             "lived_on": {e["id"]: [round(e["fit"][g - 1], 2), round(e["fit"][g], 2)] for e in lived},
             "blocks_per_player": round(float(np.mean([grow.size(e["tree"]) for e in live])), 1),

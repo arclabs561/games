@@ -79,7 +79,8 @@ class World:
         self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
-        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record)  # fmt: skip
+        # A language model is shown lost battles, so then all are traced.
+        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else arena.TRACED)  # fmt: skip
         self.grower = grow.Grower(self.arena.look(), self.rng)
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None

@@ -22,6 +22,8 @@ EVEN = 0.02
 # A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
 # went on to turn 300, at 30 times the cost of a normal one, which takes about 10 turns.
 TURNS = 80
+# One match in so many is replayed for the trace, and every final. Replays of all took a fifth of the time of a run and most of its files.
+TRACED = 5
 # Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
 LOOK = 240
 # Whole teams that people built, for the hard exam: Smogon's sample teams and those in Metamon's `competitive` set. `pokemon.online` fetches the latter.
@@ -138,8 +140,8 @@ def human_teams(u: Universe) -> list[list[dict]]:
 
 
 class Arena:
-    def __init__(self, out: Path, workers: int, rng, games: dict[str, Universe], record: Record):
-        self.out, self.rng, self.games, self.record = out, rng, games, record
+    def __init__(self, out: Path, workers: int, rng, games: dict[str, Universe], record: Record, traced: int = TRACED):  # fmt: skip
+        self.out, self.rng, self.games, self.record, self.traced = out, rng, games, record, traced
         self.workers = battles.Workers(out, workers)
         # Some whole battles with arbitrary choices, in which players are asked what they would do.
         self.positions = out / "positions.json"
@@ -287,13 +289,17 @@ class Arena:
                 share = mine[0] if first is a else 1 - mine[0]
                 left = mine[1] if first is a else -mine[1]
                 total = (mine + swapped)[0] / 2 if first is a else 1 - (mine + swapped)[0] / 2
-                met.append(dict(cup=cup, round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3), health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3),
+                met.append(dict(where=name.rstrip("-"), cup=cup, round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3), health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3),
                                 # Per block of battles: whose team each side had, and won and health left for the first side.
                                 blocks=[dict(first=p["id"], first_team=owner[cup][x["id"]]["id"], second=q["id"], second_team=owner[cup][y["id"]]["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
-                                battle=f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"))  # fmt: skip
-                shown.append(samples[4 * n])
+                                turns=None, battle=None))  # fmt: skip
+                if (len(met) - 1) % self.traced == 0 or len(fields[0]) == 2:
+                    met[-1]["battle"] = (
+                        f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"
+                    )
+                    shown.append((met[-1], samples[4 * n]))
                 self.record.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
-            self.replay(met[-len(pairs) :], shown, when, habits)
+            self.replay(shown, when, habits)
             level += 1
             step = len(pairs) // count
             # Whoever had the bye plays first in the next round.
@@ -304,9 +310,9 @@ class Arena:
         player, team = ({i: n / count for i, n in x.items()} for x in (won, carried))
         return Cups(player, team, *strengths(rows), habits, fields, met, rows)
 
-    def replay(self, met: list[dict], asked: list[dict], when: int | str, habits: dict) -> None:
-        """The first battle of each match once more, this time writing down what each side could do, how it rated that, and what happened."""
-        for m, q, r in zip(met, asked, self.workers.ask(asked), strict=True):
+    def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
+        """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""
+        for (m, q), r in zip(some, self.workers.ask([q for _, q in some]), strict=True):
             got = r["ok"][0] if "ok" in r else dict(error=r["error"], turns=[], habits=[{}, {}])
             m["turns"] = got.get("length")
             turns, did = got.pop("turns"), got.pop("habits")
