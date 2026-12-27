@@ -48,12 +48,6 @@ STAY, DRAW = 2, 4
 WRITTEN = 2
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
-# Whether the dead can be parents too, by their rating from all battles of the run, and whether kinds that many are of have fewer children each.
-ELDERS, SHARED = False, False
-# How many homes the first entities are spread over, and the chance that a child moves to another one. Everybody plays everybody, but parents are of one home.
-HOMES, MOVES = 1, 0.05
-# Whether each entity has settings of its own, as genes, in place of those of its island.
-WAYS = False
 # What an island is for. On a `main` one everybody plays everybody. `challengers` only play the latest champions of the main ones, and so look for their weak spots.
 # `young` ones have only the usual guests from outside. Both begin anew after each meeting, with new blood. An island with the name of a game only plays that game.
 ROLES, AGAIN = ("main", "challengers", "young"), ("challengers", "young")
@@ -67,6 +61,8 @@ class Island:
     role: str
     settings: dict
     live: list[dict]
+    # The generation in which it last began anew.
+    since: int = 0
 
     @property
     def game(self) -> str | None:
@@ -108,7 +104,7 @@ class World:
     def born(self, tree: list, teams: dict, generation: int, parents: tuple = (), how: str = "random", island: int = 0, **made) -> dict:  # fmt: skip
         n = len(self.all)
         if not parents:
-            made |= dict(player_parents=[], team_parents=[], dummies={part: [f"{n}.{k}" for k in range(birth.DUMMIES)] for part in ("player", "team")}, birth="random", home=int(self.rng.integers(HOMES)), ways=birth.settings(self.rng, birth.SETTINGS) if WAYS else dict(birth.SETTINGS))  # fmt: skip
+            made |= dict(player_parents=[], team_parents=[], dummies={part: [f"{n}.{k}" for k in range(birth.DUMMIES)] for part in ("player", "team")}, birth="random", ways=dict(birth.SETTINGS))  # fmt: skip
         e = dict(id=n, born=generation, died=None, island=island, parents=list(parents), how=how, **made, tree=tree, teams=teams, fit={}, skill={}, power={}, habits={}, children=[])  # fmt: skip
         file = self.record.program(e)
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -118,6 +114,9 @@ class World:
         self.record.birth(e, old)
         for p in old:
             p["children"].append(e["id"])
+            # The dead have been written for the last time otherwise.
+            if p["died"] is not None:
+                self.record.save(p)
         return e
 
     def numbers(self, teams: dict) -> list[float]:
@@ -155,7 +154,7 @@ class World:
         self.record.tell("", f"# Island {island.number}, {island.role}: {len(some)} random entities play for {self.size} places")  # fmt: skip
         self.behave(some)
         when = f"{generation}-start" if generation else "start"
-        island.live = some
+        island.live, island.since = some, generation
         if len(some) > self.size:
             came = self.arena.cups(some, 1, when, island.name, self.size, game=island.game)
             self.rows += came.rows
@@ -198,8 +197,7 @@ class World:
             e["fit"][generation] = came.fit[e["id"]]
             self.record.save(e)
         different = len({tuple(self.does[e["id"]]) for e in live})
-        ways = {k: round(float(np.mean([e["ways"][k] for e in live])), 3) for k in island.settings} if WAYS else island.settings  # fmt: skip
-        self.record.progress(generation, island.number, live, came.met, ways, self.breeder.alarms(), {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
+        self.record.progress(generation, island.number, live, came.met, island.settings, self.breeder.alarms(), {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
         order = sorted(live, key=lambda e: (-came.fit[e["id"]], self.rng.random()))
         # In the luck control not even the guests of later tournaments may depend on results.
         self.champions.append(self.grower.pick(live) if self.luck else order[0])
@@ -222,13 +220,12 @@ class World:
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
             ahead = Forecast(self.rows, self.does, {i: self.all[i]["teams"] for i in met}, self.arena.forced, self.numbers)  # fmt: skip
-        some = island.live
-        if ELDERS and not self.luck:
-            some = [
-                e for e in self.all if e["island"] == island.number and e["id"] in self.ratings[0]
-            ]
+        some, near = island.live, None
+        if ahead:
+            # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
+            some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0]]  # fmt: skip
             player, team = self.ratings
-        near = ahead.alike([e["id"] for e in some]) if SHARED and ahead else None
+            near = ahead.alike([e["id"] for e in some])
         mates = birth.Mates(self.rng, some, (player, team), now["pull"], near)
         self.record.choice(generation, island.number, order[:STAY], order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
@@ -236,16 +233,11 @@ class World:
         plans = []
         for _ in range(self.size - len(next_)):
             whole = mates.whole()
-            home = self.all[whole]["home"]
-            if HOMES > 1 and self.rng.random() < MOVES:
-                home = int(self.rng.integers(HOMES))
-            # The ways change first and then make the child, so that good ones are known by their children.
-            ways = birth.settings(self.rng, self.all[whole]["ways"]) if WAYS else now
-            plans.append(self.breeder.plan(self.all, *mates.two(whole, ways), whole, ways) | dict(home=home))  # fmt: skip
+            plans.append(self.breeder.plan(self.all, *mates.two(), whole, now))
         programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0]) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
             child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
-            next_.append(self.born(**child, home=plan["home"], island=island.number))
+            next_.append(self.born(**child, island=island.number))
         for e in order[STAY:]:
             self.dies(e, generation)
         island.live = next_
@@ -275,7 +267,7 @@ class World:
             x, place = best[a.number], -places[b.number]
             self.dies(b.live[place], generation)
             b.live[place] = self.born(x["tree"], x["teams"], generation + 1, (x["id"],), f"moved from island {a.number} to {b.number}", b.number,
-                                      player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies={k: [*v] for k, v in x["dummies"].items()}, birth=dict(copy_of=x["id"], island=a.number), home=x["home"], ways=x["ways"])  # fmt: skip
+                                      player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies={k: [*v] for k, v in x["dummies"].items()}, birth=dict(copy_of=x["id"], island=a.number), ways=x["ways"])  # fmt: skip
             self.behave([b.live[place]])
         self.record.meeting(generation, [dict(island=x.number, role=x.role, entity=best[x.number]["id"], rounds=round(fit[best[x.number]["id"]], 3)) for x in order],
                             [dict(entity=best[a.number]["id"], of=a.number, to=b.number) for a, b in moves], [x.settings for x in self.islands])  # fmt: skip

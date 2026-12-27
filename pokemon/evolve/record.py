@@ -128,7 +128,7 @@ class Record:
         live = {e["id"] for e in order}
         dead = [dict(id=i, died=True, chance=x) for i in mates.ids if i not in live and max((x := {k: v[i] for k, v in chance.items()}).values()) >= 1]  # fmt: skip
         rows = [dict(id=e["id"], rounds=round(came.fit[e["id"]], 3), as_player=round(came.player[e["id"]], 3), as_team=round(came.team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
-                     chance={k: x[e["id"]] for k, x in chance.items()}, home=e["home"], lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
+                     chance={k: x[e["id"]] for k, x in chance.items()}, lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
         dump(self.generation(g) / f"choice-island{island}.json", rows + dead)
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
         self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
@@ -330,9 +330,7 @@ class Record:
             "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e and "copy_of" not in e["birth"])),
             # How well the forecast at birth agrees with the strength that the children then showed: 1 is perfect, 0 is a guess.
             "forecast": {k: self.agree(live, g, tried, mark) for k, tried, mark in (("player", "players_tried", "skill"), ("team", "teams_tried", "power"))},
-            # The settings of the island, or the mean of those that each has as genes, and how many live in each home.
             "settings": settings,
-            "homes": dict(sorted(Counter(e["home"] for e in live).items())),
             "alarms": alarms,
         }  # fmt: skip
         with (self.out / "progress.jsonl").open("a") as f:

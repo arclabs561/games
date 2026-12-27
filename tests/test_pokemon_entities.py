@@ -76,6 +76,8 @@ def test_fitness_is_the_mean_of_what_player_and_team_won(run):
         for island in range(2):
             some = [r for r in rows if r["where"] == f"island{island}"]
             for c in json.loads((out / "generations" / str(g) / f"choice-island{island}.json").read_text()) if g < 3 else []:  # fmt: skip
+                if c.get("died"):
+                    continue
                 won = [r for r in some if not r["even"]]
                 as_player = sum(r["winner"] == c["id"] for r in won) / 2
                 own = lambda r: next(b[f"{s}_team"] for b in r["blocks"][:1] for s in ("first", "second") if b[s] == r["winner"])  # noqa: E731  # fmt: skip
@@ -156,7 +158,7 @@ def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
         order = sorted(live, key=lambda e: -play[e["id"]] - team[e["id"]])
         mates = birth.Mates(w.rng, live, (play, team), 4.0)
         drawn = [mates.whole() for _ in range(6)]
-        live = order[:2] + [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, *mates.two(i, now), i, now), g + 1, live), home=0) for i in drawn]  # fmt: skip
+        live = order[:2] + [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, *mates.two(), i, now), g + 1, live)) for i in drawn]  # fmt: skip
     assert sum(e["tree"] == HIT for e in live) >= 6
     assert w.breeder.alarms() == []
 
@@ -174,7 +176,7 @@ def test_a_changed_child_chooses_otherwise_than_its_parents(tmp_path):
     first = w.born(HIT, {"emerald": w.games["emerald"].team(w.rng)}, 0)
     w.behave([first])
     now, taken = birth.SETTINGS | {"pair": 1.0, "change": 1.0, "player": 0.9}, {tuple(w.does[0])}
-    kids = [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, (0, 0), (0, 0), 0, now), 1, [first], None, taken), home=0) for _ in range(12)]  # fmt: skip
+    kids = [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, (0, 0), (0, 0), 0, now), 1, [first], None, taken)) for _ in range(12)]  # fmt: skip
     w.behave(kids)
     changed = [k for k in kids if k["mutation"]["kind"] != "none"]
     assert len(changed) > 6 and all(k["differs"][0] > 0 for k in changed)
@@ -239,8 +241,8 @@ def test_mated_teams_keep_places_and_have_only_what_the_parents_had(tmp_path):
     assert [step["kind"] for *_, step in begins] == ["begins", "new part"] * 10
 
 
-def lot(count, homes=None, dead=()):
-    return [dict(id=i, home=homes[i] if homes else 0, died=0 if i in dead else None) for i in range(count)]  # fmt: skip
+def lot(count, dead=()):
+    return [dict(id=i, died=0 if i in dead else None) for i in range(count)]  # fmt: skip
 
 
 def test_a_kind_does_not_get_more_children_by_being_many(monkeypatch):
@@ -258,48 +260,12 @@ def test_a_kind_does_not_get_more_children_by_being_many(monkeypatch):
     assert x[6] == pytest.approx(x[7])
 
 
-def test_parents_live_in_one_home_and_a_home_grows_by_how_good_it_is():
-    rng = np.random.default_rng(0)
-    # Six live in one home and two in another. All are as good, so both get as many children.
-    even = dict.fromkeys(range(8), 1.0)
-    homes = [0] * 6 + [1] * 2
-    mates = birth.Mates(rng, lot(8, homes), (even, even), 4.0)
-    drawn = [(i, mates.two(i, birth.SETTINGS)) for i in (mates.whole() for _ in range(1000))]
-    assert all({homes[x] for pair in two for x in pair} == {homes[i]} for i, two in drawn)
-    assert 430 < sum(homes[i] for i, _ in drawn) < 570
-    # Those of the small one win one more round each, so it gets four times as many.
-    better = {i: 1.0 + homes[i] for i in range(8)}
-    mates = birth.Mates(rng, lot(8, homes), (better, better), 4.0)
-    assert mates.chances()["pair"][6:].sum() == pytest.approx(0.8)
-    assert mates.chances()["player"][6:].sum() == pytest.approx(0.8)
-    # Whoever is alone has no choice.
-    alone = birth.Mates(rng, lot(8, [0] * 7 + [1]), (even, even), 4.0)
-    assert alone.two(7, birth.SETTINGS) == [(7, 7), (7, 7)]
-
-
-def test_a_parent_takes_the_mate_that_its_genes_ask_for():
-    even, near = dict.fromkeys(range(9), 1.0), np.eye(9)
-    near[:5, :5] = near[5:, 5:] = 1
-    mates = birth.Mates(np.random.default_rng(0), lot(9), (even, even), 4.0, None)
-    mates.near = np.array([near, near])
-    share = lambda like: np.mean([near[a, b] for _ in range(300) for a, b in mates.two(0, birth.SETTINGS | {"like": like})])  # noqa: E731  # fmt: skip
-    assert share(4.0) > 0.9 and share(-4.0) < 0.1 and 0.3 < share(0.0) < 0.6
-
-
-def test_every_way_of_choosing_parents_leaves_a_whole_trace(tmp_path, monkeypatch):
-    for name, x in dict(ELDERS=True, SHARED=True, HOMES=3, MOVES=0.5, WAYS=True).items():
-        monkeypatch.setattr(entities, name, x)
+def test_the_dead_can_be_parents(tmp_path):
     w = entities.run(tmp_path / "x", 4, 2, generations=3, size=6, cups=2)
     kids = [e for e in w.all if e["parents"]]
     # With so few some are born of the dead, and all of them have been in the run before.
     late = [e for e in kids if any(w.all[i]["died"] is not None and w.all[i]["died"] < e["born"] - 1 for i in e["parents"])]  # fmt: skip
     assert late and all(i < e["id"] for e in kids for i in e["parents"])
-    assert len({e["home"] for e in w.all}) == 3
-    for e in kids:
-        assert len({w.all[i]["home"] for i in e["parents"]}) == 1
-        assert e["ways"] != birth.SETTINGS
-    row = [json.loads(x) for x in (tmp_path / "x/progress.jsonl").open()][-1]
-    assert sum(row["homes"].values()) == 6 and row["settings"].keys() == birth.SETTINGS.keys()
     rows = json.loads((tmp_path / "x/generations/2/choice-island0.json").read_text())
     assert any(r.get("died") for r in rows) and sum(r["chance"]["pair"] for r in rows) == pytest.approx(100, abs=12)  # fmt: skip
 
@@ -309,7 +275,7 @@ def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
     # 0 and 1 are the good players, 2 and 3 have the good teams.
     play, team = {0: 9.0, 1: 9.0, 2: 0.0, 3: 0.0}, {0: 0.0, 1: 0.0, 2: 9.0, 3: 9.0}
     mates = birth.Mates(rng, lot(4), (play, team), 4.0)
-    drawn = [mates.two(mates.whole(), birth.SETTINGS) for _ in range(100)]
+    drawn = [mates.two() for _ in range(100)]
     assert sum({*a} == {0, 1} and {*b} == {2, 3} for a, b in drawn) > 95
     w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
     for tree in (HIT, HIT, IDLE, IDLE):
@@ -574,9 +540,7 @@ def test_settings_change_a_little_and_never_run_away():
     rng, now = np.random.default_rng(0), dict(birth.SETTINGS)
     for _ in range(300):
         now = birth.settings(rng, now)
-        assert (
-            min(v for k, v in now.items() if k != "like") >= birth.LEAST and abs(now["like"]) <= 4
-        )
+        assert min(now.values()) >= birth.LEAST
         assert now["change"] <= 1 and now["pair"] <= 0.9
     assert now != birth.SETTINGS
 
