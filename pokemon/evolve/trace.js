@@ -13,11 +13,13 @@ function trace(q, g, play) {
   const habits = [0, 1].map(() => ({choices: 0, attack: 0, other: 0, switch: 0, undecided: 0, hardest: 0, couldKnockout: 0, missedKnockout: 0}));
   const seats = [q.player, q.against].map((file, i) => {
     if (OLD[file]) return require(OLD[file]).choose;
+    // Health of the two in front, and what each switch would deal and take.
+    const pair = s => ({ours: round(s.mine[s.active]?.hp), theirs: round(s.foes[s.foeActive]?.hp), trade: s.actions.map(a => a.kind === "switch" ? {hp: round(s.mine[a.to].hp), deals: round(s.give[a.to]?.[s.foeActive]), takes: round(s.take[a.to]?.[s.foeActive])} : null)});
     let rated = {};
     const fresh = load(file, (k, v) => { rated[k] = v; });
     return player(() => {
       const {act} = fresh();
-      return {act: (s, notes) => { rated = {}; seen[i] = null; const {actions, forced} = structuredClone({actions: s.actions, forced: s.forced}), pick = act(s, notes); seen[i] = {actions, forced, rated, pick}; return pick; }};
+      return {act: (s, notes) => { rated = {}; seen[i] = null; const {actions, forced, front} = structuredClone({actions: s.actions, forced: s.forced, front: pair(s)}), pick = act(s, notes); seen[i] = {actions, forced, front, rated, pick}; return pick; }};
     });
   });
   const who = x => ({side: x.startsWith("p1") ? "a" : "b", pokemon: x.replace(/^p\d\w?: /, "")});
@@ -42,7 +44,7 @@ function trace(q, g, play) {
   }
   function chose(i, side, choose) {
     if (!seen[i]) return;
-    const {actions, forced, rated, pick} = seen[i], h = habits[i], options = choose.options() || [], slots = side.active[0]?.moveSlots || [], chosen = actions[pick];
+    const {actions, forced, front, rated, pick} = seen[i], h = habits[i], options = choose.options() || [], slots = side.active[0]?.moveSlots || [], chosen = actions[pick];
     const values = Object.values(rated), best = Math.max(...values), notes = [];
     if (actions.length > 1 && chosen) {
       h.choices++;
@@ -52,9 +54,9 @@ function trace(q, g, play) {
       if (!forced && hit(chosen) > 0 && hit(chosen) >= Math.max(...actions.map(hit)) - 1e-9) h.hardest++;
       if (!forced && actions.some(a => kill(a) > 0.5)) { h.couldKnockout++; if (kill(chosen) <= 0.5) { h.missedKnockout++; notes.push("missed knockout"); } }
     }
-    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), ...notes.length && {notes}, options: actions.map((a, k) => {
+    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), ours: front.ours, theirs: front.theirs, ...notes.length && {notes}, options: actions.map((a, k) => {
       const [what, n] = String(options[k]).split(" "), name = what === "switch" ? side.pokemon[n - 1]?.species.name : slots[n - 1]?.move || options[k];
-      const facts = a.kind === "switch" ? {} : {damage: round(a.damage), accuracy: round(a.accuracy), knockout: round(a.knockout), ...a.inflicts && a.inflicts !== "none" && {inflicts: a.inflicts}, ...a.heal && {heal: round(a.heal)}};
+      const facts = a.kind === "switch" ? front.trade[k] : {damage: round(a.damage), accuracy: round(a.accuracy), knockout: round(a.knockout), ...a.inflicts && a.inflicts !== "none" && {inflicts: a.inflicts}, ...a.heal && {heal: round(a.heal)}};
       return {[what === "switch" ? "switch" : "move"]: name, ...facts, rated: round(rated[k]), ...k === pick && {picked: true}};
     })});
   }

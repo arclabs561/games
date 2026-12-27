@@ -749,6 +749,23 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     asked = [f.read_text() for f in out.glob("generations/*/written/*child*-asked.md")]
     assert any("Program B" in x for x in asked) and any("SEARCH" in x for x in asked)
     assert not any(re.search(r"\{(state|parents|task|answer|code|most)\}", x) for x in asked)
+    # The record against each opponent is that of the matches, and lost battles are told whole.
+    e = next(e for e in w.all if len(e["fit"]) > 1)
+    met = w.record.met(e)
+    rows = [
+        json.loads(x) for g in e["fit"] for x in (out / f"generations/{g}/matches.jsonl").open()
+    ]
+    assert sum(x["played"] for x in met.values()) == 4 * sum(
+        e["id"] in (m["a"], m["b"]) for m in rows
+    )
+    for i, x in met.items():
+        assert x["won"] + w.record.met(w.all[i]).get(e["id"], x | dict(won=x["played"] - x["won"]))["won"] >= x["played"] - 1e-9  # fmt: skip
+        for f in x["lost"]:
+            b = json.loads(f.read_text())
+            assert b["won"] != (1 if b["a"] == e["id"] else 0)
+    assert any(
+        "A battle that it lost to #" in x and "You took: " in x and "deals" in x for x in asked
+    )
     # What came of a change is told to those who come later.
     assert any("Another turn" in x and "Came out:" in x for x in asked)
     changed = [e for e in w.all if e.get("mutation", {}).get("kind") == "written"]

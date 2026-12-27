@@ -172,6 +172,62 @@ class Record:
         except talk.NoReplyError as e:
             print("no critique:", e, flush=True)
 
+    def met(self, e: dict) -> dict[int, dict]:
+        """Everybody that an entity's player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it lost."""
+        out: dict = defaultdict(lambda: dict(won=0.0, played=0, own=0.0, owned=0, lost=[]))
+        for g in e["fit"]:
+            for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):
+                if e["id"] not in (m["a"], m["b"]):
+                    continue
+                x = out[m["b"] if m["a"] == e["id"] else m["a"]]
+                for block in m["blocks"]:
+                    mine, theirs = ("first", "second") if block["first"] == e["id"] else ("second", "first")  # fmt: skip
+                    won = sum(b[0] if mine == "first" else 1 - b[0] for b in block["battles"])
+                    x["won"], x["played"] = x["won"] + won, x["played"] + len(block["battles"])
+                    # With dealt teams nobody has its own.
+                    if (
+                        block[f"{mine}_team"] == e["id"]
+                        and block[f"{theirs}_team"] == block[theirs]
+                    ):
+                        x["own"], x["owned"] = x["own"] + won, x["owned"] + len(block["battles"])
+                if m["battle"] and (m["blocks"][0]["battles"][0][0] == 1) != (m["blocks"][0]["first"] == e["id"]):  # fmt: skip
+                    x["lost"].append(self.generation(g) / m["battle"])
+        return dict(out)
+
+    @staticmethod
+    def told(file: Path, me: int, most: int = 40) -> str:
+        """A battle turn by turn for the program that played it: what it could do, what it did, and what came of it. No names, as it may not use any."""
+        b = json.loads(file.read_text())
+        ours = "a" if b["a"] == me else "b"
+
+        def say(o: dict) -> str:
+            if "switch" in o:
+                return f"switch (hp {o['hp']}, deals {o['deals']}, takes {o['takes']})"
+            facts = [f"{k} {v}" for k, v in o.items() if k not in ("move", "picked", "rated") and v not in (0, None)]  # fmt: skip
+            return f"move ({', '.join(facts)})"
+
+        out = []
+        for t in b["turns"][:most]:
+            if not t["choices"]:
+                continue
+            words = []
+            for c in t["choices"]:
+                (did,) = [o for o in c["options"] if o.get("picked")] or [None]
+                if c["side"] == ours:
+                    rest = [say(o) for o in c["options"] if o is not did]
+                    words.append(f"{'Had to send one in' if c['forced'] else f'Ours has {c["ours"]} left, theirs {c["theirs"]}'}. You took: {say(did) if did else 'nothing'}." + (f" Instead of: {'; '.join(rest)}." if rest else ""))  # fmt: skip
+                elif did:
+                    words.append(f"They {'sent one in' if c['forced'] else 'switched' if 'switch' in did else f'took: {say(did)}'}.")  # fmt: skip
+            for x in t["events"]:
+                who = "Ours" if x.get("side") == ours else "Theirs"
+                if x["what"] in ("damage", "heal") and x.get("was") is not None:
+                    words.append(f"{who} {x['was']} -> {x['health']}%.")
+                elif x["what"] in ("faint", "miss", "crit", "status", "cant", "fail"):
+                    more = {"faint": "faints", "miss": "is missed", "crit": "takes a critical hit", "status": f"gets {x.get('status')}", "cant": f"cannot move ({x.get('why')})", "fail": "fails"}  # fmt: skip
+                    words.append(f"{who} {more[x['what']]}.")
+            out.append(f"{t['turn']}. " + " ".join(words))
+        return "\n".join(out)
+
     def lost(self, e: dict, g: int, most: int = 8) -> str:
         """The choices worth a look in a battle that an entity lost with its own team, without any names."""
         for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):

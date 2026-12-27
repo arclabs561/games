@@ -33,8 +33,8 @@ old lines
 new lines
 >>>>>>> REPLACE"""
 BLOCK = re.compile(r"```(?:js|javascript)?\s*\n(.*?)```", re.S)
-# How many earlier changes a question tells of.
-TOLD = 12
+# How many earlier changes a question tells of, and how many whole battles that were lost.
+TOLD, BATTLES = 12, 3
 
 
 def reasons(reply: str) -> dict:
@@ -131,6 +131,22 @@ class Author:
             out += [x["tree"] for x in got if x]
         return out
 
+    def past(self, a: dict, b: dict, everyone: list[dict]) -> str:
+        """How program A did against everybody it met, whole battles that it lost to those it does worst against, and the program that beats it most."""
+        met = self.record.met(a)
+        worst = sorted(met, key=lambda i: (met[i]["won"] / met[i]["played"], -met[i]["played"]))
+        if not worst:
+            return "\n# Battles of program A\n\nIt has not played yet.\n"
+        rows = [f"- #{i}: won {x['won']:g} of {x['played']}" + (f", {x['own']:g} of {x['owned']} when each had its own team" if x["owned"] else "") for i in worst for x in [met[i]]]  # fmt: skip
+        out = ["\n# Battles of program A", "Against each opponent, the hardest first. Teams were swapped in half of them, so that a good team does not hide a bad program:", "\n".join(rows)]  # fmt: skip
+        files = [(i, f) for i in worst for f in met[i]["lost"][-1:]][:BATTLES]
+        for i, file in files:
+            out += [f"## A battle that it lost to #{i}, turn by turn", "Health, damage and what a switch deals and takes are shares of full health, as in the position.", self.record.told(file, a["id"])]  # fmt: skip
+        rival = everyone[worst[0]]
+        if met[worst[0]]["won"] < met[worst[0]]["played"] / 2 and rival is not b:
+            out += [f"# The program that beats it most, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
+        return "\n\n".join(out) + "\n"
+
     def before(self, everyone: list[dict], a: dict, ratings: dict) -> str:
         """Earlier changes, what was expected of them, and what came of them: first those in the line of `a`, then the latest others."""
         line, todo = {}, [a]
@@ -158,7 +174,7 @@ class Author:
                 continue
             task = CHANGE if a is b else BOTH if x["inside"] else MATE
             parents = self.parent(a, "A", generation) + (self.parent(b, "B", generation) if a is not b else "")  # fmt: skip
-            parents += f"\n# A battle that program A lost\n\n{self.record.lost(a, max(a['fit'], default=generation))}\n"  # fmt: skip
+            parents += self.past(a, b, everyone)
             parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
             text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."))
             for k in range(each):
