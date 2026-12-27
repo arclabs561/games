@@ -2,10 +2,9 @@ import json
 import shutil
 import subprocess
 
-import numpy as np
 import pytest
 
-from pokemon.evolve import battles, coevolve, entities
+from pokemon.evolve import battles, coevolve
 from tests import pokemon_trios
 
 MODULES = battles.DEPS / "showdown/node_modules"
@@ -246,19 +245,19 @@ module.exports = { act };
     assert broken(child["child"]) is None
 
 
-def test_rules_inside_a_loop_are_differences_of_their_own():
-    def loop(*rules):
-        body = "\n".join(f"    v += {r};" for r in rules)
-        return f"function act(s) {{\n  let best = 0, top = -9;\n  s.actions.forEach((a, k) => {{\n    let v = 0;\n{body}\n    if (v > top) {{\n      top = v;\n      best = k;\n    }}\n  }});\n  return best;\n}}\nmodule.exports = {{ act }};\n"
+def loop(*rules):
+    body = "\n".join(f"    v += {r};" for r in rules)
+    return f"function act(s) {{\n  let best = 0, top = -9;\n  s.actions.forEach((a, k) => {{\n    let v = 0;\n{body}\n    if (v > top) {{\n      top = v;\n      best = k;\n    }}\n  }});\n  return best;\n}}\nmodule.exports = {{ act }};\n"
 
+
+def test_rules_inside_a_loop_are_differences_of_their_own():
     one, two, three = "1.5 * a.damage", "0.3 * a.heal", "2.0 * a.knockout"
     kids = {flat(x["child"]) for x in merged(loop(one, two), loop(one, three))}
     assert kids == {flat(loop(one)), flat(loop(one, two, three))}
 
 
 def test_a_child_has_each_rule_of_either_parent_half_the_time():
-    rng = np.random.default_rng(5)
-    mother, father = entities.program(rng), entities.program(rng)
+    mother, father = (loop(*(f"{w} * a.{k}" for k in some)) for w, some in ((1.5, ("damage", "heal", "uses", "drain", "recoil")), (0.4, ("knockout", "accuracy", "priority", "wear", "damage"))))  # fmt: skip
     rules = [{x for x in t.split("\n") if "+= " in x} for t in (mother, father)]
     asks = [dict(how="mate", mother=mother, father=father, seed=k) for k in range(80)]
     kids = [x["child"] for x in breed(*asks)]
