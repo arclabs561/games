@@ -138,19 +138,18 @@ class Breeder:
                 tree, mutation = self.grower.mutate(tidied, {k: now[k] for k in grow.CHANGES})
         return dict(tree=tree, genes=genes, mated=mated, tidied=tidied, mutation=mutation, idea=idea if mutation["kind"] == "idea" else None)  # fmt: skip
 
-    def written(self, a: dict, some: list[list], change: bool, forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
+    def written(self, a: dict, some: list[dict], forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
         """`player` for a player that is code: one of the programs that `author.py` has for this child, or the first parent's again if there is none."""
-        does = [tuple(d) for d in self.arena.chosen([a["tree"], *some])]
+        trees = [a["tree"], *(x["tree"] for x in some)]
+        does = [tuple(d) for d in self.arena.chosen(trees)]
         new = [k for k, d in enumerate(does) if k and d not in taken]
         places = new or [0]
         n, marks = self.pick(forecast and forecast.players([does[k] for k in places]), len(places))
         tried = [dict(program=places[k], **mark, took=k == n) for k, mark in enumerate(marks)]
-        tree = [a["tree"], *some][places[n]]
-        taken.add(does[places[n]])
-        # The first line says what is new.
-        note = tree[1].strip().splitlines()[0].strip("/* ")
-        mutation = dict(kind="written" if places[n] else "none", old="", new=note if places[n] else "")  # fmt: skip
-        return dict(tree=tree, genes=[], mated=a["tree"], tidied=a["tree"], mutation=mutation, tried=tried, alike=len(some) - len(new), slow=0)  # fmt: skip
+        taken.add(does[k := places[n]])
+        why = {x: v for x, v in some[k - 1].items() if x != "tree"} if k else {}
+        mutation = dict(kind="written" if k else "none", old="", new=why.get("change", "")) | why
+        return dict(tree=trees[k], genes=[], mated=a["tree"], tidied=a["tree"], mutation=mutation, tried=tried, alike=len(some) - len(new), slow=0)  # fmt: skip
 
     def player(self, a: dict, b: dict, change: bool, now: dict, forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
         """TRIES children of two trees, of which one is born. No two choose alike in all recorded positions, nor like anyone in `taken`, if that can be."""
@@ -285,7 +284,7 @@ class Breeder:
         (a, b), (c, d) = plan["players"], plan["teams"]
         players, teamed = ([e["id"] for e in x] for x in (plan["players"], plan["teams"]))
         taken = set() if taken is None else taken
-        x = self.player(a, b, inside, now, forecast, taken) if programs is None else self.written(a, programs, inside, forecast, taken)  # fmt: skip
+        x = self.player(a, b, inside, now, forecast, taken) if programs is None else self.written(a, programs, forecast, taken)  # fmt: skip
         y = self.party(c, d, plan["outside"], near, forecast)
         genes, mutation = x["genes"], x["mutation"]
         self.meant["pair stays together", "done"] += pair

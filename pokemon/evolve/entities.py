@@ -242,7 +242,7 @@ class World:
             # The ways change first and then make the child, so that good ones are known by their children.
             ways = birth.settings(self.rng, self.all[whole]["ways"]) if WAYS else now
             plans.append(self.breeder.plan(self.all, *mates.two(whole, ways), whole, ways) | dict(home=home))  # fmt: skip
-        programs = self.author.children(plans, generation, island.name, WRITTEN) if self.author else [None] * len(plans)  # fmt: skip
+        programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0]) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
             child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
             next_.append(self.born(**child, home=plan["home"], island=island.number))

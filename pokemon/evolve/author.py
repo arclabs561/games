@@ -4,6 +4,7 @@ It is the mating and the mutation of players that are code, in place of those of
 as for all players. Every question and answer is in the trace.
 """
 
+import math
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -13,10 +14,36 @@ from pokemon.evolve.arena import Arena
 # Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault.
 AT_ONCE, LONGEST, AGAIN = 6, 400, 1
 NEW = "Write a JavaScript program that plays Pokémon battles, as strong as you can make it."
-CHANGE = "Improve a JavaScript program that plays Pokémon battles. Make one change to how it chooses that should win it more battles against strong opponents. It can be small or large. Look at the lost battle first. Leave the rest as it is."  # fmt: skip
+CHANGE = "Improve a JavaScript program that plays Pokémon battles, so that it wins more of them against strong opponents. Make one change to how it chooses, small or large, and leave the rest as it is."  # fmt: skip
 MATE = "Two JavaScript programs that play Pokémon battles have a child. Write it: one program that joins what each of them does better. Where they decide the same thing in different ways, choose one or find a better one. Do not simply paste both together."  # fmt: skip
 BOTH = MATE + " Then make one change of your own that should win it more battles."
+WHOLE = "The whole program in one ```js block"
+# A child comes with its reasons, so that they can be read later and the next one can be told which expectations were wrong. They never count for who lives.
+WHY = """Four parts, in this order:
+
+SEEN: what in the lost battle, in the program or in what was tried before leads you to this. Quote it word for word in double quotes. If nothing there does, write: nothing.
+CHANGE: what you change and why, in at most three sentences.
+EXPECT: in which positions it will now choose what instead, and how that wins battles. Results will be compared with this.
+{code}"""
+PATCH = """Then the change itself, as one or more blocks like this. The text to search must be in the program exactly once, exactly as it stands there, and as short as that allows.
+
+<<<<<<< SEARCH
+old lines
+=======
+new lines
+>>>>>>> REPLACE"""
 BLOCK = re.compile(r"```(?:js|javascript)?\s*\n(.*?)```", re.S)
+# How many earlier changes a question tells of.
+TOLD = 12
+
+
+def reasons(reply: str) -> dict:
+    """What the answer saw, changes and expects, each on one line."""
+    out = {}
+    for k in ("SEEN", "CHANGE", "EXPECT"):
+        found = re.search(rf"^\W*{k}\W*:[* \t]*(.*?)(?=^\W*(?:SEEN|CHANGE|EXPECT)\W*:|^<{{5,}}|^```|\Z)", reply, re.M | re.S)  # fmt: skip
+        out[k.lower()] = " ".join(found[1].split()) if found else ""
+    return out
 
 
 class Author:
@@ -25,8 +52,8 @@ class Author:
         self.model, self.arena, self.record = model, arena, arena.record
         self.dollars = 0.0
 
-    def ask(self, task: str, parents: str) -> str:
-        parts = dict(task=task, parents=parents, most=str(LONGEST), state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
+    def ask(self, task: str, parents: str, answer: str) -> str:
+        parts = dict(task=task, parents=parents, answer=answer, most=str(LONGEST), state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / "author.md").read_text())  # fmt: skip
 
@@ -39,9 +66,9 @@ class Author:
         )
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
-    def write(self, name: str, text: str) -> list | None:
-        """The program of one conversation, or None if there is none that can be used."""
-        say, asked, talked, tree = self.model(), text, [], None
+    def write(self, name: str, text: str, parent: str | None = None, why: bool = True) -> dict | None:  # fmt: skip
+        """What one conversation made: a program and the reasons for it, or None if there is none that can be used. With `parent`, the answer changes that program."""
+        say, asked, talked, made = self.model(), text, [], None
         for _ in range(1 + AGAIN):
             try:
                 reply = say(asked)
@@ -49,16 +76,35 @@ class Author:
                 talked.append(f"# No answer\n\n{e}")
                 break
             talked.append(reply)
-            found = BLOCK.findall(reply)
-            tree = [grow.CODE, max(found, key=len).strip() + "\n"] if found else None
-            fault = self.fault(tree, name) if tree else "There is no program in a ```js block."
-            if not fault:
+            try:
+                made = self.read(reply, name, parent, why)
+                # Whether what it quotes is really there. This only tells how much its reasons are worth.
+                quotes = re.findall(r'"([^"]{4,})"', made.get("seen", ""))
+                made["quotes"] = [sum(q in text for q in quotes), len(quotes)]
                 break
-            tree, asked = None, f"That program cannot be used: {fault}\n\nSend the whole program again, mended."  # fmt: skip
-            talked.append(asked)
+            except ValueError as e:
+                asked = f"That cannot be used: {e}\n\nSend the whole answer again, mended."
+                talked.append(asked)
         self.dollars += getattr(say, "used", {}).get("dollars", 0)
         self.record.question(name, text, "\n\n---\n\n".join(talked))
-        return tree
+        return made
+
+    def read(self, reply: str, name: str, parent: str | None, why: bool) -> dict:
+        """The program in a reply, and its reasons. The error says what is wrong with it."""
+        told = reasons(reply) if why else {}
+        if missing := [k.upper() for k, v in told.items() if not v]:
+            raise ValueError(f"it has no {' and no '.join(missing)}.")
+        whole = BLOCK.findall(reply)
+        if parent is not None and (patch := talk.BLOCK.findall(reply)):
+            code = talk.fit(parent, dict(idea=told["change"], replace=patch))
+        elif whole:
+            code = max(whole, key=len)
+        else:
+            raise ValueError("there is no program in a ```js block." if parent is None else "it has no complete SEARCH and REPLACE block.")  # fmt: skip
+        tree = [grow.CODE, code.strip() + "\n"]
+        if fault := self.fault(tree, name):
+            raise ValueError(fault)
+        return dict(tree=tree) | told
 
     def fault(self, tree: list, name: str) -> str | None:
         if (n := grow.size(tree)) > LONGEST:
@@ -69,8 +115,8 @@ class Author:
             return f"it names a move, Pokémon, item or ability: {', '.join(named)}."
         return self.arena.fault(file)
 
-    def many(self, jobs: list[tuple[str, str]]) -> list[list | None]:
-        """Conversations at the same time, each (name, text)."""
+    def many(self, jobs: list[tuple]) -> list[dict | None]:
+        """Conversations at the same time, each as `write` takes it."""
         with ThreadPoolExecutor(AT_ONCE) as pool:
             return [*pool.map(lambda x: self.write(*x), jobs)]
 
@@ -78,13 +124,32 @@ class Author:
         """Players from nothing. Whoever gives no answer is asked again, as an island has to be full."""
         out: list = []
         while len(out) < count:
-            got = self.many([(f"{when}/{name}new{len(out) + k}", self.ask(NEW, "")) for k in range(count - len(out))])  # fmt: skip
+            text = self.ask(NEW, "", WHOLE + " and nothing else.")
+            got = self.many([(f"{when}/{name}new{len(out) + k}", text, None, False) for k in range(count - len(out))])  # fmt: skip
             if not any(got):
                 raise RuntimeError("The language model wrote no player that can be used")
-            out += [x for x in got if x]
+            out += [x["tree"] for x in got if x]
         return out
 
-    def children(self, plans: list[dict], generation: int, name: str, each: int) -> list[list]:
+    def before(self, everyone: list[dict], a: dict, ratings: dict) -> str:
+        """Earlier changes, what was expected of them, and what came of them: first those in the line of `a`, then the latest others."""
+        line, todo = {}, [a]
+        while todo:
+            e = todo.pop()
+            if e["id"] not in line:
+                line[e["id"]] = e
+                todo += [everyone[i] for i in e["player_parents"]]
+        tried = [e for e in everyone if e.get("mutation", {}).get("change") and e["id"] in ratings]
+        tried.sort(key=lambda e: (e["id"] not in line, -e["id"]))
+        out = []
+        for e in tried[:TOLD]:
+            gap = ratings[e["id"]] - sum(ratings.get(i, 0) for i in e["player_parents"]) / len(e["player_parents"])  # fmt: skip
+            share, m = 100 / (1 + math.exp(-gap)), e["mutation"]
+            other = " and ".join(f"{x:.0f}%" for x in e["differs"].values())
+            out.append(f"- {'In the line of program A. ' if e['id'] in line else ''}{m['change']}\n  Expected: {m['expect']}\n  Came out: it chooses otherwise than its parent{'s' if len(e['differs']) > 1 else ''} in {other} of recorded positions, and would win {share:.0f}% of battles against {'them' if len(e['differs']) > 1 else 'it'}, by all battles so far.")  # fmt: skip
+        return "\n".join(out) or "Nothing yet."
+
+    def children(self, plans: list[dict], generation: int, name: str, each: int, everyone: list[dict], ratings: dict) -> list[list[dict]]:  # fmt: skip
         """For each plan of `Breeder.plan` the programs that were written for it, `each` if all went well."""
         jobs, of = [], []
         for n, x in enumerate(plans):
@@ -94,11 +159,13 @@ class Author:
             task = CHANGE if a is b else BOTH if x["inside"] else MATE
             parents = self.parent(a, "A", generation) + (self.parent(b, "B", generation) if a is not b else "")  # fmt: skip
             parents += f"\n# A battle that program A lost\n\n{self.record.lost(a, max(a['fit'], default=generation))}\n"  # fmt: skip
+            parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
+            text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."))
             for k in range(each):
-                jobs.append((f"{generation}/{name}child{n}-{k}", self.ask(task, parents)))
+                jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None))  # fmt: skip
                 of.append(n)
         out: list = [[] for _ in plans]
-        for n, tree in zip(of, self.many(jobs), strict=True):
-            if tree:
-                out[n].append(tree)
+        for n, made in zip(of, self.many(jobs), strict=True):
+            if made:
+                out[n].append(made)
         return out

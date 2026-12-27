@@ -15,4 +15,4 @@ move, item or ability. `state.actions` is never empty. A choice may take at most
 {parents}
 # How to answer
 
-The whole program in one ```js block and nothing else. Its first line is a comment of at most 20 words that says what is new in it.
+{answer}

@@ -724,35 +724,41 @@ def test_in_the_exam_two_teams_meet_twice_changed_over(run, monkeypatch):
 
 
 def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
-    """A stand-in for the language model. One of its first answers has a fault, which it is told, and children are written from the code of both parents."""
+    """A stand-in for the language model: it is told what is wrong with an answer, and children come with their reasons."""
     heard = []
     good = "// {n}\nfunction act(s) {{ return s.turn % {n} ? 0 : s.actions.length - 1; }}\nmodule.exports = {{act}};"
+    why = 'SEEN: "It wins about" and "no such words"\nCHANGE: Another turn {n}.\nEXPECT: It switches\non other turns.\n\n'
 
     def model():
-        mine = []
-
         def say(text):
-            mine.append(text)
             heard.append(text)
-            n = 2 + len(heard) % 5
-            bad = len(heard) == 1
-            return (
-                f"```js\n{'module.exports = {act: () => surf};' if bad else good.format(n=n)}\n```"
-            )
+            n = 2 + len(heard) % 7
+            if len(heard) == 1:
+                return "```js\nmodule.exports = {act: () => surf};\n```"
+            if "SEARCH" not in text:
+                return ("" if "CHANGE" not in text else why.format(n=n)) + f"```js\n{good.format(n=n)}\n```"  # fmt: skip
+            old = re.search(r"s\.turn % \d+", text)[0]
+            return why.format(n=n) + f"<<<<<<< SEARCH\n{old}\n=======\ns.turn % {n + 9}\n>>>>>>> REPLACE\n"  # fmt: skip
 
         return say
 
     out = tmp_path / "x"
-    w = entities.run(out, 1, 2, generations=2, size=4, cups=2, code=model)
-    assert all(e["tree"][0] == grow.CODE for e in w.all) and len(w.all) == 4 + 2 * 2
+    w = entities.run(out, 1, 2, generations=3, size=5, cups=2, code=model)
+    assert all(e["tree"][0] == grow.CODE for e in w.all) and len(w.all) == 5 + 3 * 3
     assert any("cannot be used" in x and "surf" in x for x in heard)
-    kids = [e for e in w.all if e["parents"]]
     asked = [f.read_text() for f in out.glob("generations/*/written/*child*-asked.md")]
-    assert asked and all(
-        "{" + k + "}" not in x for x in asked for k in ("state", "parents", "task")
-    )
-    assert any("Program B" in x for x in asked) == any(len(e["player_parents"]) > 1 for e in kids)
-    # What a child is comes from an answer, or it is its parent's player again.
-    answers = "".join(f.read_text() for f in out.glob("generations/*/written/*answer.md"))
-    assert all(e["tree"][1].strip() in answers for e in w.all)
-    assert (out / "winner.json").exists()
+    assert any("Program B" in x for x in asked) and any("SEARCH" in x for x in asked)
+    assert not any(re.search(r"\{(state|parents|task|answer|code|most)\}", x) for x in asked)
+    # What came of a change is told to those who come later.
+    assert any("Another turn" in x and "Came out:" in x for x in asked)
+    changed = [e for e in w.all if e.get("mutation", {}).get("kind") == "written"]
+    assert changed
+    for e in changed:
+        m = e["mutation"]
+        assert (
+            m["change"].startswith("Another turn") and m["expect"] == "It switches on other turns."
+        )
+        assert m["quotes"] == [1, 2]
+        n = int(re.search(r"\d+", m["change"])[0])
+        # A patch changes only its place, and mating brings a whole program.
+        assert f"s.turn % {n + 9}" in e["tree"][1] or good.format(n=n) in e["tree"][1]
