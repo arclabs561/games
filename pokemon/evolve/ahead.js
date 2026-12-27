@@ -31,7 +31,10 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     const luck = () => (g = next(g)) / 4294967296;
     const share = rival.pokemon.map(p => Math.ceil(48 * p.hp / p.maxhp));
     rival.pokemon.forEach((p, i) => { p.position0 = i; if (p.isActive || p.previouslySwitchedIn) appeared.add(i); });
+    const places = rival.pokemon.map(p => rival.team.indexOf(p.set));
     guessTeam(c, {...own.memory(side), appeared}, sets, luck, rival);
+    // A copy of this copy is built from the sets of the team.
+    rival.pokemon.forEach((p, i) => { rival.team[places[i]] = p.set; });
     rival.pokemon.forEach((p, i) => {
       // Health is public only in 48ths.
       p.hp = share[i] && Math.max(1, Math.floor(share[i] * p.maxhp / 48));
@@ -94,14 +97,22 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     });
     share.sort((x, y) => x[0] - y[0]).forEach(([, i], k) => { worlds[k].foe = i; });
   }
+  // The guess and what the opponent does first are the same whatever this side does, so both are worked out once for all options.
+  function opened(state, side, world) {
+    const battle = guessed(state, side, world), foe = library[world.foe || 0](), rival = battle.sides[1 - side.n];
+    const waits = !rival.activeRequest || rival.activeRequest.wait, reply = waits ? null : foe(rival);
+    // Whoever plays on in a copy takes along what it noted, and needs no log.
+    return {battle, foe, rival, reply, state: Object.assign(battle.toJSON(), {log: [], lastMoveLine: -1})};
+  }
   // Take `option` in one copy and play on. The result is this side's health left minus the opponent's, in full teams.
-  function trial(state, side, option, world) {
-    const c = guessed(state, side, world), me = c.sides[side.n], who = [];
+  function trial(side, option, {state, foe, rival, reply}) {
+    const c = Battle.fromJSON(structuredClone(state)), me = c.sides[side.n], who = [], first = [];
     try {
       who[side.n] = own.fork(side, me, option);
-      who[1 - side.n] = library[world.foe || 0]();
-      let first = true;
-      drive(c, c.turn + turns - 1, i => { if (i !== side.n || !first) return who[i](c.sides[i]); first = false; return option; });
+      who[1 - side.n] = reply === null || !foe.fork ? foe : foe.fork(rival, me.foe, reply);
+      first[side.n] = option;
+      if (reply !== null) first[1 - side.n] = reply;
+      drive(c, c.turn + turns - 1, i => { const given = first[i]; first[i] = undefined; return given ?? who[i](c.sides[i]); });
       return left(me) - left(me.foe);
     } finally { c.destroy(); }
   }
@@ -122,8 +133,11 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
       // After half the guesses, only options that look better so far are tried further.
       if (i === guesses >> 1) for (const [x, d] of gain) if (mean(d) <= 0) gain.delete(x);
       if (!gain.size) return;
-      base[i] = trial(state, side, usual, w);
-      for (const [x, d] of gain) d.push(trial(state, side, x, w) - base[i]);
+      const start = opened(state, side, w);
+      try {
+        base[i] = trial(side, usual, start);
+        for (const [x, d] of gain) d.push(trial(side, x, start) - base[i]);
+      } finally { start.battle.destroy(); }
     });
     let best = usual, top = margin;
     for (const [x, d] of gain) {
