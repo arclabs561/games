@@ -151,6 +151,21 @@ def test_a_change_makes_the_player_choose_otherwise(tmp_path):
     assert sum(k["differs"][0] > 0 for k in kids) >= 11
 
 
+def test_small_changes_are_drawn_more_often_than_large_ones(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
+    small, large, none = (
+        ["player", ["number", x], ["number", 0.0], HIT[3]] for x in (1.0, 2.0, 3.0)
+    )
+    w.grower.mutate = lambda *_: (next(some), {})
+    w.chosen = lambda trees: [{1.0: [1] * 5 + [0] * 95, 2.0: [1] * 50 + [0] * 50}.get(x[1][1], [0] * 100) for x in trees]  # fmt: skip
+    drawn = []
+    for _ in range(300):
+        some = iter([large, none, small, large, none, small, none, none])
+        drawn.append(w.telling(HIT)[0][1][1])
+    # 5 changed choices in 100 against 50: ten times as likely.
+    assert 0.85 < drawn.count(1.0) / 300 < 0.96 and not drawn.count(3.0)
+
+
 def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
     out, world = run
     text = (out / "story.md").read_text()

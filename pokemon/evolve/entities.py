@@ -352,9 +352,16 @@ class World:
     def telling(self, tree: list, tries: int = 8) -> tuple[list, dict]:
         """A change after which the player chooses otherwise in some recorded position. Most random changes do nothing, and a tournament cannot tell them apart."""
         weights = {k: self.set[k] for k in grow.CHANGES}
-        some = self.idea(tree) + [self.grower.mutate(tree, weights) for _ in range(tries)]
-        before, *after = self.chosen([tree, *(t for t, _ in some)])
-        return next((x for x, does in zip(some, after, strict=True) if does != before), some[0])
+        ideas = self.idea(tree)
+        some = ideas + [self.grower.mutate(tree, weights) for _ in range(tries)]
+        before, *after = map(np.array, self.chosen([tree, *(t for t, _ in some)]))
+        share = np.array([np.mean(x != before) for x in after])
+        if ideas and share[0]:
+            return some[0]
+        # A change of twice as many choices is half as likely. Of 105 children with over 40% of their choices changed, 90% were much worse than their parent and 3%
+        # better. With up to 2% changed, 2% were much worse and 39% better.
+        chance = np.divide(1, share, out=np.zeros(len(share)), where=share > 0)
+        return some[self.rng.choice(len(some), p=chance / chance.sum())] if chance.any() else some[0]  # fmt: skip
 
     def place(self, tree: list, tries: int = 8, probes: int = 3) -> tuple[tuple, list, tuple, list[int]]:  # fmt: skip
         """A place whose branch matters, and the recorded positions where random other branches there change the choice."""
