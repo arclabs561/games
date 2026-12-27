@@ -149,7 +149,7 @@ class Arena:
         return self.choices(files, **how)
 
     def play(
-        self, matches: list, limit: float = 120, turns: int = TURNS
+        self, matches: list, limit: float = 120, turns: int = TURNS, shuffle: bool = True
     ) -> tuple[list[np.ndarray], dict]:
         """Plays (player, its teams, rival, its teams, [(game, seed), ...]). Rows of (won, health left) per battle, and a lost battle for a fault.
 
@@ -160,29 +160,38 @@ class Arena:
             for game in dict.fromkeys(g for g, _ in some):
                 team, rival = (z[game] if isinstance(z[game][0], list) else [z[game]] for z in (x, y))  # fmt: skip
                 seeds = [s for g, s in some if g == game]
-                rows = [dict(team=self.shuffled(team[k % len(team)]), rival=self.shuffled(rival[k % len(rival)]), seed=s) for k, s in enumerate(seeds)]  # fmt: skip
+                mix = self.shuffled if shuffle else list
+                rows = [dict(team=mix(team[k % len(team)]), rival=mix(rival[k % len(rival)]), seed=s) for k, s in enumerate(seeds)]  # fmt: skip
                 asked.append(dict(job="match", rules=self.games[game].rules, turns=turns, player=str(a), against=str(b), games=rows))  # fmt: skip
                 where.append(n)
         samples = {
             n: dict(q, job="trace", games=q["games"][:1])
             for n, q in reversed([*zip(where, asked, strict=True)])
         }
+        replies = self.workers.ask(asked, limit)
+        # A program stops itself after too much work, so a worker that is late says something about this computer, and not about the player.
+        if late := [k for k, r in enumerate(replies) if str(r.get("error", "")).startswith("Worker stopped")]:  # fmt: skip
+            for k, r in zip(late, self.workers.ask([asked[k] for k in late], 4 * limit), strict=True):  # fmt: skip
+                replies[k] = r
+                if str(r.get("error", "")).startswith("Worker stopped"):
+                    raise RuntimeError(f"A match did not end within {4 * limit} seconds: {asked[k]['player']} against {asked[k]['against']}")  # fmt: skip
         out: list = [[] for _ in matches]
-        for n, q, r in zip(where, asked, self.workers.ask(asked, limit), strict=True):
+        for n, q, r in zip(where, asked, replies, strict=True):
             if "ok" in r:
                 out[n] += [(g[0], g[3]) for g in r["ok"]]
             elif r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
                 raise RuntimeError(f"{q['against']} failed: {r['error']}")
-            elif r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
-                raise RuntimeError(f"A player cannot be read, which is no lost battle: {r['error']}")  # fmt: skip
+            elif "fault" not in r or r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
+                raise RuntimeError(f"No player is to blame, so this is no lost battle: {r['error']}")  # fmt: skip
             else:
                 # Whoever breaks a rule loses these battles. A mutation can do so in rare positions only, which no check at birth sees.
                 out[n] += [(1, 1) if r.get("fault") == 1 else (0, -1)] * len(q["games"])
         return [np.array(x, float) for x in out], samples
 
-    def shuffled(self, team: list[dict]) -> list[dict]:
+    def shuffled(self, team: list[dict], rng=None) -> list[dict]:
         """The order of moves means nothing in the game, but a program that rates two alike takes the first."""
-        return [m | dict(moves=self.rng.permutation(m["moves"]).tolist()) for m in team]
+        rng = rng or self.rng
+        return [m | dict(moves=rng.permutation(m["moves"]).tolist()) for m in team]
 
     def cups(
         self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None,
@@ -194,12 +203,15 @@ class Arena:
         won = Counter({e["id"]: 0 for e in live})
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
         # The entity whose team each one plays with in each knockout.
+        hosts = live
         if duels:
             hosts = [e for e in live if not any(e is x for x in guests)]
             fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
         dealt = count // 2 if until == 1 else 0
         until = len(fields[0]) // 2 if duels else until
-        owner = [{e["id"]: e for e in live}] * (count - dealt) + deal(self.rng, live, dealt + 1)[1:]
+        home = {e["id"]: e for e in live}
+        # In duels guests keep their own teams, or a team lent to them would count once for each of their duels, and one lent by them not at all.
+        owner = [home] * (count - dealt) + [home | x for x in deal(self.rng, hosts, dealt + 1)[1:]]
         carried = Counter({e["id"]: 0 for e in live})
         level, met, habits = 0, [], {}
         while len(fields[0]) > until:
@@ -207,11 +219,12 @@ class Arena:
             pairs = [(f[k], f[k + 1]) for f in fields for k in range(0, len(f) - 1, 2)]
             matches = []
             for n, (a, b) in enumerate(pairs):
-                own = owner[n // (len(pairs) // count)]
+                cup, place = divmod(n, len(pairs) // count)
+                own = owner[cup]
                 # Both seats play, as the first seat can matter, each with its own team and with the other's.
                 for p, q in ((a, b), (b, a)):
                     for x, y in ((p, q), (q, p)):
-                        matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4, first=n, game=game)))  # fmt: skip
+                        matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4, first=place + cup, game=game)))  # fmt: skip
             played, samples = self.play(matches)
             rows = [x.mean(0) for x in played]
             shown = []
@@ -263,13 +276,23 @@ class Arena:
                 now.update({k: now.get(k, 0) + v for k, v in h.items()})
 
     def exam(self, some: list[dict], rival: str, count: int = 240) -> list[dict]:
-        """Wins in percent against `rival`, in the same battles for all: the player with random teams, the team with `rival` playing it, and both together."""
+        """Wins in percent against `rival`, in the same battles for all: the player with random teams, the team with `rival` playing it, and both together.
+
+        Each two random teams meet twice, changed over, so that a player against itself gets half.
+        """
         rng = np.random.default_rng(4242)
         seeds = self.seeds(count, rng)
-        mine, foes = ({g: [u.team(rng) for _ in range(count)] for g, u in self.games.items()} for _ in range(2))  # fmt: skip
+        drawn = {g: [[u.team(rng) for _ in range(2)] for _ in range((count + 1) // 2)] for g, u in self.games.items()}  # fmt: skip
+        mine, foes = ({g: [x[(side + k) % 2] for x in pairs for k in range(2)] for g, pairs in drawn.items()} for side in range(2))  # fmt: skip
         parts = [seeds[k : k + 60] for k in range(0, count, 60)]
         cut = lambda t, k: {g: x[60 * k : 60 * k + 60] for g, x in t.items()}  # noqa: E731
-        kinds = {"player": lambda e, k: (self.file(e), cut(mine, k)), "team": lambda e, _: (rival, e["teams"]), "both": lambda e, _: (self.file(e), e["teams"])}  # fmt: skip
+
+        # Orders of moves are drawn from the same numbers for all.
+        def fixed(e):
+            order = np.random.default_rng(2424)
+            return {g: [self.shuffled(x, order) for _ in range(60)] for g, x in e["teams"].items()}
+
+        kinds = {"player": lambda e, k: (self.file(e), cut(mine, k)), "team": lambda e, _: (rival, fixed(e)), "both": lambda e, _: (self.file(e), fixed(e))}  # fmt: skip
         asked = [(*kind(e, k), rival, cut(foes, k), part) for e in some for kind in kinds.values() for k, part in enumerate(parts)]  # fmt: skip
-        got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
+        got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300, shuffle=False)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]

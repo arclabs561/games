@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -87,7 +88,7 @@ def test_fitness_is_the_mean_of_what_player_and_team_won(run):
 def test_a_program_that_cannot_be_read_is_an_error_and_no_loss(tmp_path):
     w = entities.World(tmp_path / "x", 1, 8, ("emerald",))
     team = {"emerald": w.games["emerald"].team(w.rng)}
-    with pytest.raises(RuntimeError, match="cannot be read"):
+    with pytest.raises(RuntimeError, match="No player is to blame"):
         w.arena.play([(w.out / "missing.js", team, "estimate", team, w.arena.seeds(1))])
 
 
@@ -462,3 +463,45 @@ def test_teams_are_dealt_evenly():
         assert len({d[k]["id"] for d in dealt}) == 6 and k in {d[k]["id"] for d in dealt}
         assert len({p for d in dealt for p, e in d.items() if e["id"] == k}) == 6
     assert len(arena.deal(rng, live, 23)) == 23
+
+
+def test_duels_treat_everyone_alike(tmp_path, monkeypatch):
+    class Coin(arena.Arena):
+        """Battles are coins, and it is kept which player had which game."""
+
+        def play(self, matches, *_args, **_kwargs):
+            self.seen += [(e, game) for a, _, b, _, some in matches for e in (a, b) for game, _ in some]  # fmt: skip
+            return [np.array([[self.rng.random() < 0.5, self.rng.normal()]]) for _ in matches], {n: {} for n in range(len(matches))}  # fmt: skip
+
+    monkeypatch.setattr(Coin, "file", lambda _self, e: e["id"])
+    monkeypatch.setattr(Coin, "replay", lambda *_: None)
+    record = SimpleNamespace(tell=lambda *_: None, matches=lambda *_: None)
+    everyone = [dict(id=i, teams={}) for i in range(18)]
+    team = []
+    for hosts in (13, 14):
+        x = Coin(tmp_path, 1, np.random.default_rng(0), {"emerald": None, "gold": None}, record)
+        x.seen = []
+        live, guests = everyone[:hosts], tuple(everyone[14:])
+        for _ in range(10):
+            came = x.cups([*live, *guests], 6, 0, guests=guests, duels=True)
+            # Nobody's team can win more than its one duel in each round of duels.
+            team += [came.team[e["id"]] for e in live]
+            assert max(team) <= 1
+        # Even and odd numbers of challengers play both games.
+        assert {(e["id"], g) for e in live for g in x.games} <= {*x.seen}
+    assert 0.4 < np.mean(team) < 0.6
+
+
+def test_in_the_exam_two_teams_meet_twice_changed_over(run, monkeypatch):
+    _, world = run
+    seen = []
+
+    def play(matches, **_):
+        seen.extend(matches)
+        return [np.zeros((len(m[4]), 2)) for m in matches], {}
+
+    monkeypatch.setattr(world.arena, "play", play)
+    world.arena.exam([world.all[0]], "estimate", count=8)
+    ((_, mine, _, foes, _), *_) = seen
+    for g in world.games:
+        assert mine[g][::2] == foes[g][1::2] and mine[g][1::2] == foes[g][::2] != mine[g][::2]
