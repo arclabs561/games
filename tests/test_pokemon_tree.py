@@ -187,3 +187,59 @@ module.exports = { act };
         for d in did
         if d["line"] == 3 and d["edit"] == "field" and d["old"] in ("attack", "active")
     ]
+
+
+def merged(mother, father):
+    (row,) = breed(dict(how="merge", mother=mother, father=father, seed=0))
+    return row["children"]
+
+
+def flat(text):
+    return "".join(text.split())
+
+
+def test_every_difference_between_two_programs_becomes_a_gene_of_its_own():
+    one = "if (a.priority > 0 && a.knockout > 0.5) v += 0.4;"
+    two = "if (a.wear) v += 2.5 * a.wear * foe.hp;"
+    number = "0.95 * Math.min(a.heal", "0.11 * Math.min(a.heal"
+    assert all(RACE.count(x) == 1 for x in (one, two, number[0]))
+    mother = RACE.replace(one, "").replace(*number)
+    father = RACE.replace(two, "")
+    want = [mother.replace(two, ""), mother.replace(*number[::-1]), RACE.replace(*number)]
+    assert sorted(flat(x["child"]) for x in merged(mother, father)) == sorted(map(flat, want))
+
+
+def test_a_program_merged_with_itself_gives_no_gene():
+    assert merged(RACE, RACE) == []
+
+
+def test_a_sum_from_the_other_program_keeps_its_meaning():
+    def source(x):
+        return f"function act(s) {{ return {x}; }}\nmodule.exports = {{ act }};\n"
+
+    (child,) = merged(source("s.turn - s.unseen"), source("s.turn - (s.unseen + s.active)"))
+    assert flat(child["child"]) == flat(source("s.turn - (s.unseen + s.active)"))
+
+
+def test_a_rule_brings_the_helpers_that_it_needs():
+    mother = """function act(s) {
+  let v = 0;
+  if (s.turn > 3) v += 1;
+  return v;
+}
+module.exports = { act };
+"""
+    father = """const HALF = 0.5;
+function danger(s) { return s.unseen * HALF; }
+function act(s) {
+  let v = 0;
+  if (s.turn > 3) v += 1;
+  const fear = danger(s);
+  if (fear > 1) v -= fear;
+  return v;
+}
+module.exports = { act };
+"""
+    (child,) = merged(mother, father)
+    assert flat(child["child"]) == flat(father)
+    assert broken(child["child"]) is None

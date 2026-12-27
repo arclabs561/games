@@ -1,7 +1,8 @@
 "use strict";
 // Breeds programs by their syntax trees: tree.js NODE_MODULES, one JSON request per line.
-//   {mother, father, how: "change" | "clean" | "whole", seed}
-// "change" makes one edit to the mother, which may copy a piece of the father. "clean" drops what the mother does not
+//   {mother, father, how: "change" | "merge" | "clean" | "whole", seed}
+// "change" makes one edit to the mother, which may copy a piece of the father. "merge" gives one child
+// for each difference between the two, the mother with only that taken from the father. "clean" drops what the mother does not
 // use, and "whole" first says why she cannot run, if she cannot.
 // Every edit keeps the kind of value (number, yes/no, word, Pokémon), and a child that uses an undeclared name is
 // thrown away. Text outside the edit is untouched, so a child reads like its parents.
@@ -232,10 +233,78 @@ function change({mother, father, seed}) {
   }
   return {child: text, did};
 }
-module.exports = {broken, clean, change, GROUPS};
+// Every place where the father differs from the mother, each as a child that takes only this one difference. The trees are lined
+// up from the top, and lists of statements by their text with numbers hidden, so a rule that only one of them has is one difference.
+function merge({mother, father}) {
+  const A = parse(mother), B = parse(father), a = n => mother.slice(n.start, n.end), b = n => father.slice(n.start, n.end), found = [];
+  const shape = s => s.replace(/\d*\.?\d+/g, "#").replace(/\s+/g, " ");
+  const named = n => n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.map(d => d.id.name).filter(Boolean) : [];
+  // Two statements are the same rule if they start alike: same names declared, same condition or same target.
+  const label = (n, src) => n.type === "VariableDeclaration" ? "let " + n.declarations.map(d => src(d.id)) : n.type === "FunctionDeclaration" ? "function " + n.id.name
+    : n.type === "IfStatement" ? "if " + shape(src(n.test)) : n.type === "ReturnStatement" ? "return" : shape(src(n));
+  function list(xs, ys, end) {
+    const p = xs.map(n => label(n, a)), q = ys.map(n => label(n, b)), L = Array.from({length: xs.length + 1}, () => Array(ys.length + 1).fill(0));
+    for (let i = xs.length - 1; i >= 0; i--) for (let j = ys.length - 1; j >= 0; j--) L[i][j] = p[i] === q[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    let i = 0, j = 0;
+    while (i < xs.length || j < ys.length) {
+      if (i < xs.length && j < ys.length && p[i] === q[j]) join(xs[i++], ys[j++]);
+      else {
+        const only = i < xs.length && (j >= ys.length || L[i + 1][j] >= L[i][j + 1]), n = only ? xs[i++] : ys[j++];
+        // A name does nothing by itself. It comes along with the rule that uses it.
+        if (/Declaration$/.test(n.type)) continue;
+        const at = i < xs.length ? xs[i].start : end;
+        found.push(only ? [n.start, n.end, ""] : [at, at, b(n) + "\n"]);
+      }
+    }
+  }
+  function join(x, y) {
+    if (a(x) === b(y)) return;
+    if (x.type === y.type) {
+      if (x.type === "Program") return list(x.body, y.body, x.end);
+      if (x.type === "BlockStatement") return list(x.body, y.body, x.end - 1);
+      // Same kind of node with the same sign: only its parts differ, and each is settled on its own.
+      const parts = [];
+      const same = fieldsOf(x).every(k => {
+        const u = x[k], v = y[k], us = Array.isArray(u) ? u : [u], vs = Array.isArray(v) ? v : [v];
+        return us.length === vs.length && us.every((n, i) => isNode(n) && isNode(vs[i]) ? parts.push([n, vs[i]]) : !isNode(n) && !isNode(vs[i]) && (typeof n === "object" || n === vs[i]));
+      });
+      if (same && parts.length) {
+        // `{hp}` holds its name twice, at one place.
+        const seen = new Set();
+        for (const [u, v] of parts) if (!seen.has(u.start)) { seen.add(u.start); join(u, v); }
+        return;
+      }
+    }
+    // A part may need brackets that it did not have in the father. Two sums can bind differently, as in a - (b + c).
+    const plain = !/Expression$/.test(y.type) || /^(ArrowFunction|Function|Member|Call|Array|Object)Expression$/.test(y.type);
+    found.push([x.start, x.end, plain ? b(y) : `(${b(y)})`]);
+  }
+  join(A, B);
+  // Where the father declares each name, outermost first.
+  const homes = {};
+  each(B, n => { for (const name of named(n)) homes[name] ||= n; });
+  // New names go below "use strict", which only counts on the first line.
+  const start = A.body.find(n => !n.directive)?.start ?? A.end, children = [];
+  for (const [from, to, text] of found) {
+    let child = edit(mother, [[from, to, text]]), why = broken(child), top = "", near = "";
+    const tried = new Set();
+    // What the rule needs comes along: from the top of the father to the top, and anything else to just before the rule.
+    for (let name; why && (name = /^unknown name (.+)/.exec(why)?.[1]) && homes[name] && !tried.has(name); why = broken(child)) {
+      tried.add(name);
+      if (B.body.includes(homes[name])) top = b(homes[name]) + "\n" + top;
+      else near = b(homes[name]) + "\n" + near;
+      child = edit(mother, near && from !== to ? [[start, start, top], [from, to, text]] : [[start, start, top], [from, to, near + text]]);
+    }
+    child = why ? mother : clean(child);
+    if (child === mother) continue;
+    children.push({child, did: [{edit: "merge", line: mother.slice(0, from).split("\n").length, old: mother.slice(from, to).slice(0, 160), new: text.trim().slice(0, 160)}]});
+  }
+  return {children};
+}
+module.exports = {broken, clean, change, merge, GROUPS};
 if (require.main === module) require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;
-  try { out = {change, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
+  try { out = {change, merge, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
   process.stdout.write(JSON.stringify(out) + "\n");
 });
