@@ -5,7 +5,7 @@ import shutil
 import numpy as np
 import pytest
 
-from pokemon.evolve import battles, entities, grow
+from pokemon.evolve import arena, battles, birth, entities, grow, ideas
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -30,7 +30,7 @@ HIT, IDLE = (
 @pytest.fixture(scope="module", autouse=True)
 def fewer_battles_at_the_start():
     with pytest.MonkeyPatch.context() as m:
-        m.setattr(entities, "LOOK", 32)
+        m.setattr(arena, "LOOK", 32)
         yield
 
 
@@ -88,7 +88,7 @@ def test_a_program_that_cannot_be_read_is_an_error_and_no_loss(tmp_path):
     w = entities.World(tmp_path / "x", 1, 8, ("emerald",))
     team = {"emerald": w.games["emerald"].team(w.rng)}
     with pytest.raises(RuntimeError, match="cannot be read"):
-        w.play([(w.out / "missing.js", team, "estimate", team, w.seeds(1))])
+        w.arena.play([(w.out / "missing.js", team, "estimate", team, w.arena.seeds(1))])
 
 
 def test_two_that_never_attack_play_even(tmp_path):
@@ -97,7 +97,7 @@ def test_two_that_never_attack_play_even(tmp_path):
     quiet = ["splash", "harden", "defensecurl", "growl"]
     idle = {"emerald": [m | dict(moves=quiet) for m in w.games["emerald"].team(w.rng)]}
     live = [w.born(w.grower.player(), idle, 0) for _ in range(2)]
-    assert w.cups(live, 2) == {0: 0, 1: 0}
+    assert w.cups(live, 2, 0).fit == {0: 0, 1: 0}
 
 
 def test_a_good_player_and_a_good_team_are_told_apart(tmp_path):
@@ -105,55 +105,55 @@ def test_a_good_player_and_a_good_team_are_told_apart(tmp_path):
     weak = [m | dict(moves=["return", "growl"], level=40) for m in w.games["emerald"].team(w.rng)]
     strong = [m | dict(level=60) for m in weak]
     a, b = w.born(HIT, {"emerald": weak}, 0), w.born(IDLE, {"emerald": strong}, 0)
-    w.cups([a, b], 6)
+    w.cups([a, b], 6, 0)
     assert a["skill"][0] > 65 and b["skill"][0] < 35
     c, d = w.born(HIT, {"emerald": weak}, 0), w.born(HIT, {"emerald": strong}, 0)
-    w.cups([c, d], 6)
+    came = w.cups([c, d], 6, 0)
     assert c["power"][0] < 35 and d["power"][0] > 65 and 30 < c["skill"][0] < 70
     # Whoever plays it, the strong team gets the credit.
-    players, teams = w.halves
-    assert teams[d["id"]] == 1 and players[d["id"]] < 1
+    assert came.team[d["id"]] == 1 and came.player[d["id"]] < 1
 
 
 def test_strength_as_fitness_has_the_spread_of_rounds_and_finds_the_good_player(tmp_path):
     w = entities.World(tmp_path / "x", 2, 5, ("emerald",), by="strength")
     live = [w.born(HIT if k == 0 else IDLE, {"emerald": w.games["emerald"].team(w.rng)}, 0) for k in range(4)]  # fmt: skip
-    fit = w.cups(live, 4)
-    play, team = w.halves
+    came = w.cups(live, 4, 0)
+    play, team = came.player, came.team
     assert max(play, key=play.get) == 0
-    assert fit == {i: (play[i] + team[i]) / 2 for i in play}
+    assert came.fit == {i: (play[i] + team[i]) / 2 for i in play}
     # As with rounds, one is won in each match that is not even.
-    assert sum(play.values()) == pytest.approx(sum(not m["even"] for m in w.met) / 4)
+    assert sum(play.values()) == pytest.approx(sum(not m["even"] for m in came.met) / 4)
 
 
 def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
     """The whole engine at once: if choosing, mating or the credit for player and team is broken, this good player does not take over."""
     w = entities.World(tmp_path / "x", 3, 4, ("emerald",))
     live = [w.born(HIT if k == 0 else IDLE, {"emerald": w.games["emerald"].team(w.rng)}, 0) for k in range(8)]  # fmt: skip
-    w.set = dict(entities.SETTINGS) | {"change": 0.0}
+    now = birth.SETTINGS | {"change": 0.0}
     for g in range(4):
-        w.now = g
-        w.cups(live, 4)
-        play, team = w.halves
+        came = w.cups(live, 4, g)
+        play, team = came.player, came.team
         order = sorted(live, key=lambda e: -play[e["id"]] - team[e["id"]])
-        live = order[:2] + [w.child(*entities.parents(w.rng, play, team, 4.0), g + 1) for _ in range(6)]  # fmt: skip
+        live = order[:2] + [w.born(**w.breeder.child(w.all, *birth.parents(w.rng, play, team, 4.0), g + 1, now, live)) for _ in range(6)]  # fmt: skip
     assert sum(e["tree"] == HIT for e in live) >= 6
-    assert w.alarms() == []
+    assert w.breeder.alarms() == []
 
 
 def test_an_alarm_sounds_when_changes_hardly_ever_happen(tmp_path):
     w = entities.World(tmp_path / "x", 1, 4, ("emerald",))
-    w.meant.update({("change", "tries"): 200, ("change", "expected"): 160, ("change", "done"): 2})
-    assert len(w.alarms()) == 1
+    w.breeder.meant.update(
+        {("change", "tries"): 200, ("change", "expected"): 160, ("change", "done"): 2}
+    )
+    assert len(w.breeder.alarms()) == 1
 
 
 def test_a_change_makes_the_player_choose_otherwise(tmp_path):
     w = entities.World(tmp_path / "x", 1, 5, ("emerald",))
-    done = [w.telling(HIT) for _ in range(12)]
+    done = [w.breeder.telling(HIT, birth.SETTINGS) for _ in range(12)]
     teams = {"emerald": w.games["emerald"].team(w.rng)}
     first = w.born(HIT, teams, 0)
     w.behave([first])
-    kids = [w.born(t, teams, 1, (0,), player_parents=[0], genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m in done]  # fmt: skip
+    kids = [w.born(t, teams, 1, (0,), player_parents=[0], genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m, _ in done]  # fmt: skip
     w.behave(kids)
     assert sum(k["differs"][0] > 0 for k in kids) >= 11
 
@@ -184,13 +184,13 @@ def test_each_island_does_what_it_is_for(tmp_path):
 def test_the_opener_of_the_better_team_stays_the_opener(tmp_path):
     w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
     a, b = (w.games["emerald"].team(w.rng) for _ in range(2))
-    kids = [w.team("emerald", a, b) for _ in range(60)]
+    kids = [w.breeder.team("emerald", a, b) for _ in range(60)]
     for k in kids:
         assert len({w.games["emerald"].number(m) for m in k}) == 6
         assert all(m == x for m, x in zip(k, a, strict=True) if m in a)
     # Four of six come from `a`, and one more on average with the rest.
     assert 35 < sum(k[0] == a[0] for k in kids) < 58
-    begins = [w.vary("emerald", a) for _ in range(300)]
+    begins = [w.breeder.vary("emerald", a, []) for _ in range(300)]
     assert 10 < sum("begins" in how for _, how, _ in begins) < 60
 
 
@@ -198,16 +198,16 @@ def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
     rng = np.random.default_rng(0)
     # 0 and 1 are the good players, 2 and 3 have the good teams.
     play, team = {0: 9.0, 1: 9.0, 2: 0.0, 3: 0.0}, {0: 0.0, 1: 0.0, 2: 9.0, 3: 9.0}
-    drawn = [entities.parents(rng, play, team, 4.0) for _ in range(100)]
+    drawn = [birth.parents(rng, play, team, 4.0) for _ in range(100)]
     assert sum({*a} == {0, 1} and {*b} == {2, 3} for a, b, _ in drawn) > 95
     w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
     for tree in (HIT, HIT, IDLE, IDLE):
         w.born(tree, {"emerald": w.games["emerald"].team(w.rng)}, 0)["power"][0] = 50
     w.behave(w.all)
-    w.set = dict(entities.SETTINGS) | {"pair": 0.0, "change": 0.0}
+    now = birth.SETTINGS | {"pair": 0.0, "change": 0.0}
     number = w.games["emerald"].number
     for _ in range(10):
-        e = w.child((0, 1), (2, 3), 0, 1)
+        e = w.breeder.child(w.all, (0, 1), (2, 3), 0, 1, now, w.all)
         assert e["tree"] == HIT and (e["player_parents"], e["team_parents"]) == ([0, 1], [2, 3])
         assert {number(m) for m in e["teams"]["emerald"]} <= {number(m) for i in (2, 3) for m in w.all[i]["teams"]["emerald"]}  # fmt: skip
 
@@ -267,11 +267,11 @@ def test_small_changes_are_drawn_more_often_than_large_ones(tmp_path):
         ["player", ["number", x], ["number", 0.0], HIT[3]] for x in (1.0, 2.0, 3.0)
     )
     w.grower.mutate = lambda *_: (next(some), {})
-    w.chosen = lambda trees: [{1.0: [1] * 5 + [0] * 95, 2.0: [1] * 50 + [0] * 50}.get(x[1][1], [0] * 100) for x in trees]  # fmt: skip
+    w.arena.chosen = lambda trees: [{1.0: [1] * 5 + [0] * 95, 2.0: [1] * 50 + [0] * 50}.get(x[1][1], [0] * 100) for x in trees]  # fmt: skip
     drawn = []
     for _ in range(300):
         some = iter([large, none, small, large, none, small, none, none])
-        drawn.append(w.telling(HIT)[0][1][1])
+        drawn.append(w.breeder.telling(HIT, birth.SETTINGS)[0][1][1])
     # 5 changed choices in 100 against 50: ten times as likely.
     assert 0.85 < drawn.count(1.0) / 300 < 0.96 and not drawn.count(3.0)
 
@@ -315,7 +315,7 @@ def test_the_same_seed_gives_the_same_run(tmp_path):
 
 
 def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they_did(tmp_path, monkeypatch):  # fmt: skip
-    monkeypatch.setattr(entities, "BLIND", 0)
+    monkeypatch.setattr(birth, "BLIND", 0)
     asked, read = [], []
 
     def say(text):
@@ -365,23 +365,24 @@ def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
     )
     e = w.born(player(tree), {"emerald": w.games["emerald"].team(w.rng)}, 0)
     w.behave([e])
+    asked = []
+    writer = ideas.Writer(lambda text: asked.append(text) or replies.pop(0), w.arena, w.grower)
     for _ in range(4):
-        at, _, _, moved = w.place(e["tree"])
+        at, _, _, moved = writer.place(e["tree"])
         assert moved and at[:2] != (3, 3)
     replies = [
         "BRANCH: (best (* a.damage 2))\nBRANCH: (best a.uses)\nBRANCH: (best (* 3 a.uses))",
         "",
     ]
-    w.place = lambda _: ((3, 2), e["tree"][3][2], (), moved)
+    writer.place = lambda _: ((3, 2), e["tree"][3][2], (), moved)
     w.record.lost = lambda *_: ""
-    asked = []
-    w.ask(lambda text: asked.append(text) or replies.pop(0), e, 0)
-    assert [grow.show(x) for _, x in w.ideas] == ["(best a.uses)"]
+    kept = writer.ask(w.all, e, 0)
+    assert [grow.show(x) for _, x in kept] == ["(best a.uses)"]
     assert "the branch that is there now" in asked[1] and "another of your branches" in asked[1]
     assert "- (< (* 0 me.hp) 1) is true" in asked[0]
     # The number of a branch that is taken from the rating: more of it is worse.
     tree = player(["best", ["-", fact("a", "damage"), fact("a", "accuracy")]])
-    text = w.examples(tree, (3, 1, 2), fact("a", "accuracy"), [*range(40)])
+    text = writer.examples(tree, (3, 1, 2), fact("a", "accuracy"), [*range(40)])
     pairs = re.findall(r"rated (-?[\d.]+), and (-?[\d.]+) if", text)
     assert pairs and all(float(y) == pytest.approx(float(x) - 1, abs=0.011) for x, y in pairs)
     assert (
@@ -392,18 +393,20 @@ def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
 def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):
     w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
     teams = {"emerald": w.games["emerald"].team(w.rng)}
-    good, bad = w.file(w.born(HIT, teams, 0)), w.out / "bad.js"
+    good, bad = w.record.program(w.born(HIT, teams, 0)), w.out / "bad.js"
     bad.write_text("module.exports = { act: s => (s.turn > 1 ? 0.5 : 0) };")
-    rows = w.play([(good, teams, bad, teams, w.seeds(2)), (bad, teams, good, teams, w.seeds(2))])
+    rows, _ = w.arena.play(
+        [(good, teams, bad, teams, w.arena.seeds(2)), (bad, teams, good, teams, w.arena.seeds(2))]
+    )
     assert (rows[0][:, 0] == 1).all() and (rows[1][:, 0] == 0).all()
 
 
 def test_settings_change_a_little_and_never_run_away():
-    rng, now = np.random.default_rng(0), dict(entities.SETTINGS)
+    rng, now = np.random.default_rng(0), dict(birth.SETTINGS)
     for _ in range(300):
-        now = entities.settings(rng, now)
-        assert min(now.values()) >= entities.LEAST and now["change"] <= 1 and now["pair"] <= 0.9
-    assert now != entities.SETTINGS
+        now = birth.settings(rng, now)
+        assert min(now.values()) >= birth.LEAST and now["change"] <= 1 and now["pair"] <= 0.9
+    assert now != birth.SETTINGS
 
 
 def test_strengths_are_found_whoever_met_whom():
@@ -415,7 +418,7 @@ def test_strengths_are_found_whoever_met_whom():
         x, y = ((p, q), (q, p))[rng.integers(2)]
         chance = 1 / (1 + np.exp(-(play[p] + team[x] - play[q] - team[y])))
         rows.append((int(p), int(x), int(q), int(y), int(rng.binomial(12, chance)), 12))
-    found = entities.strengths(rows)
+    found = arena.strengths(rows)
     for real, got in zip((play, team), found, strict=True):
         assert np.corrcoef(real, [got[i] for i in range(10)])[0, 1] > 0.95
 
@@ -431,7 +434,7 @@ def test_one_rating_over_generations_sees_progress_that_rounds_cannot():
                 for x, y in ((p, q), (q, p)):
                     rows.append((p, x, q, y, int(rng.binomial(40, 1 / (1 + np.e))), 40))
     kin = {i: [i - 4] for i in range(4, 24)}
-    skill, power = entities.strengths(rows, (kin, kin))
+    skill, power = arena.strengths(rows, (kin, kin))
     means = [np.mean([skill[4 * g + k] for k in range(4)]) for g in range(6)]
     assert np.diff(means) == pytest.approx([1] * 5, abs=0.2)
     assert max(map(abs, power.values())) < 0.7
@@ -453,9 +456,9 @@ def test_a_replayed_battle_ends_like_the_one_in_the_match(run):
 
 def test_teams_are_dealt_evenly():
     rng, live = np.random.default_rng(0), [{"id": k} for k in range(10)]
-    dealt = entities.deal(rng, live, 6)
+    dealt = arena.deal(rng, live, 6)
     for k in range(10):
         # Six different teams for a player, its own among them, and six different players for a team.
         assert len({d[k]["id"] for d in dealt}) == 6 and k in {d[k]["id"] for d in dealt}
         assert len({p for d in dealt for p, e in d.items() if e["id"] == k}) == 6
-    assert len(entities.deal(rng, live, 23)) == 23
+    assert len(arena.deal(rng, live, 23)) == 23

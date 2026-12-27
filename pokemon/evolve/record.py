@@ -113,7 +113,15 @@ class Record:
         body = ",\n".join(json.dumps(t, ensure_ascii=False) for t in turns)
         file.write_text(json.dumps(facts, ensure_ascii=False)[:-1] + ', "turns": [\n' + body + "\n]}\n")  # fmt: skip
 
-    def choice(self, g: int, island: int, rows: list[dict]) -> None:
+    def choice(self, g: int, island: int, stay: list[dict], order: list[dict], fit: dict, player: dict, team: dict, pull: float) -> None:  # fmt: skip
+        """Who lives on, and in percent how likely each is the first parent of a player, of a team, and of a pair."""
+        pair = {i: (player[i] + team[i]) / 2 for i in player}
+        chance = {}
+        for kind, by in (("player", player), ("team", team), ("pair", pair)):
+            pulls = np.array([pull ** by[e["id"]] for e in order])
+            chance[kind] = (100 * pulls / pulls.sum()).round(1).tolist()
+        rows = [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(player[e["id"]], 3), as_team=round(team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
+                     chance={k: x[n] for k, x in chance.items()}, lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
         dump(self.generation(g) / f"choice-island{island}.json", rows)
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
         self.tell(*(f"| #{r['id']} | {r['rounds']:.2f} | {r['skill']} | {r['power']} | {' / '.join(f'{x:.0f}' for x in r['chance'].values())} | {'lives on' if r['lives'] else 'dies'} |" for r in rows))  # fmt: skip
@@ -124,7 +132,7 @@ class Record:
         (folder / f"{name}asked.md").write_text(asked)
         (folder / f"{name}reply.md").write_text(reply)
 
-    def critique(self, g: int, everyone: list[dict], critic) -> None:
+    def critique(self, g: int, critic) -> None:
         """Let a language model judge the work of the one that writes branches, since the last critique."""
         since = max((int(f.stem) for f in (self.out / "critiques").glob("*[0-9].md")), default=-1)
         batch = []
@@ -207,7 +215,7 @@ class Record:
                                          "others": round(float(np.mean(rest)), 2) if rest else None,
                                          "dummies_as_far": round(float(np.mean(np.array(spread_[g]) >= len(carriers))), 2)}  # fmt: skip
         spread = lambda seen: (-max(map(int, seen)), -len(seen[max(seen)]["carriers"]))  # noqa: E731
-        dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: spread(y[1])) if max(len(s["carriers"]) for s in seen.values()) > 1] for k, v in found.items()})  # fmt: skip
+        dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: (*spread(y[1]), y[0])) if max(len(s["carriers"]) for s in seen.values()) > 1] for k, v in found.items()})  # fmt: skip
 
     def progress(self, g: int, island: int, live: list[dict], met: list[dict], settings: dict, alarms: list, guests: dict, different: int) -> None:  # fmt: skip
         did = sum((Counter(e["habits"].get(g, {})) for e in live), Counter())
