@@ -6,15 +6,51 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ## Where things stand
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
-- **Now:** the player search repairs most of the damage in a program we broke on purpose. It now also improves a good one a little: 1.8 ± 0.3 points more battles won.
+- **Now:** the player search mends some of the mistakes that we plant in a program. In the long run it made two good programs win a few points more
+  against its own opponents. It is not shown that they also win more against anyone else ([P138](../experiments/plans/P138.md) tests this).
 - **One loop:** `bank.py` now runs everything in each cycle: edits by a model, tuning, random edits, evolving teams, team questions
   and a check against Kakuna. We keep this run going ([P137](../experiments/plans/P137.md)).
 - **How we test an idea:** copy the run's folder, change one setting or one part of the code, and continue both.
-- **In the loop:** teams of five games (Blue, Gold, Sapphire, Emerald, Platinum) and the settings of the look-ahead.
+- **In the loop:** two players, and teams for five games (Blue, Gold, Sapphire, Emerald, Platinum). Evolution chooses which Pokémon stand together.
+  Their moves and items are fixed, and the look-ahead has fixed settings.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
-- **Two player loops exist.** `coevolve.py` breeds whole programs (P126, P127). `bank.py` judges single edits (P130). New work goes into `bank.py`.
+- **The picture to look at:** `python -m pokemon.evolve.progress RUN` draws the share of battles won against Kakuna, cycle by cycle, next to the starting program's.
 
 ## 26 December 2026
+
+### Small gains now stay, and we removed what was half finished
+
+- **A new program leads if it gains more than its extra code costs.** Before, the gain had to be clear in one last check. All ten checks of the long run came out positive,
+  and seven programs were thrown away. In a simulation where each edit is truly worth +0.2 or −0.2 points, the new rule gained 1.08 ± 0.06 points and the old one 0.24 ± 0.05.
+  Later cycles offer to undo earlier edits, whole or in parts, so what came in by luck can go out again. The long run has not yet used this rule.
+- **Undoing earlier edits had a fault**, which is fixed. A rare crash of one player now costs that contest and no longer ends the run.
+- **A program that reads a field no position has is now an error.** Such a rule did nothing, and nobody was told.
+- **Removed as unproven, not as refuted:** several leaders per player at once (worse than one leader in our simulations), evolving the settings of the look-ahead,
+  letting it guess today's teams (no gain measured, with an error of 3 points), and a table that ranked edits before they played (no advantage in two tries).
+- **Removed as finished:** the first loop, which bred whole programs (P126, P127), and the code of old studies. The search has about 2,800 lines less, and `bank.py` is the only loop.
+  Commit 320a452 still has them.
+- The check against Kakuna now includes the starting programs, in the same contests.
+
+### Both players of the long run improved in the same cycle
+
+- In cycle 4 of [P137](../experiments/plans/P137.md) the planner gained 2.0 ± 0.5 points and the short player 1.5 ± 0.4, each in 2,500 new contests.
+  It was the first gain of the short player in this run. Of the eight attempts in the four cycles before, seven were rejected.
+- Random edits supplied a copied rule in each winner, and a `min` turned into a `max` in the planner. No one asked for these.
+- The language model supplied the ideas with a reason. In the planner: a rare chance to slow the foe does not make you faster, and a flinch or sleep stops the reply.
+  In the short player: damage and healing at the end of a turn count in a duel, and leaving throws away raised stats but also sheds lowered ones.
+  A model knows Pokémon from its training, so these ideas are not discoveries of evolution. What evolution did was to choose among them in battles.
+- The battles confirmed each group of edits as a whole. They do not show that each idea in it is right.
+
+### What the run found, and what we gave it
+
+- **We gave it:** both starting programs, the facts a player can read (`rulebook.js` works out damage and effects), the way of scoring, and the advice in `edit.md`.
+  Two edits that we put in by hand never got in, nor did parts cut from them.
+- **It found:** the choice of edits. By signs of code, the planner is 97% as it was when this run started, 2% from the model and 1% from random edits.
+  The short player is 93%, 6% and 1%. The planner it started with had already evolved in earlier runs.
+- `python -m pokemon.evolve.ledger RUN` now shows who wrote each changed line of a leader, and counts edits we supply apart from the model's own.
+  Applying the logged edits again gives the three winners of this run sign for sign, so the record is exact.
+- New versions of the prompt show how strong people play. That is a hint from us. `PEOPLE` = 0 in a run's `settings.json` hides it, so a copy of the run can show what is found without it.
+  The runs up to here did not have it.
 
 ### The model kept having the same ideas
 
@@ -32,7 +68,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - Trying one of the four lines, the real turn order, 11 times gave −1.27 ± 0.10 points together. Why the planner is better without it is not settled.
 - Each line that evolution rewrote now carries a note with the original text, and the prompt lists the lines that evolution took out.
 - Small real gains were thrown away. A program that is truly 0.5 points better passes the last check 23% of the time.
-  A bundle that gains but does not pass now goes back into the bank as one edit and keeps its battles, so the evidence adds up over cycles.
+  The entry above changes that rule.
+- Many small edits together do gain. Fifteen joined edits won 2.1 ± 0.4 points of health in new contests, and 24 whose own results were near zero won 1.4 ± 0.5.
 
 ### What strong people do
 
@@ -59,24 +96,23 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ### The model now looks for mistakes before it proposes new ideas
 
 - We reversed one sign in a good 70-line program, which cost it 7.1 ± 1.8 points. The comment above that line still said what it should do.
-- With the old prompt, none of six first replies found it (three by Sonnet, three by Haiku). With one sentence that asks for mistakes, all six did.
+- With the old prompt, none of six first replies found it (three by Sonnet, three by Haiku). With one sentence that asks for mistakes, all six did. This is one mistake in one program.
 - In the full loop, Haiku then mended it in its first reply (+11.0 ± 1.0 points).
 - In a full loop with the old prompt, Sonnet missed it. Evolution won 8.0 ± 1.6 points back with a second wrong change that made up for the first.
   Battles alone cannot tell a correct program from such a pair. The model has to read the code as well.
 - `tests/test_pokemon_live.py` repeats this with a real model: `POKEMON_LIVE=haiku pytest tests/test_pokemon_live.py`.
 
-### The loop covers five games and tunes its own look-ahead ([P137](../experiments/plans/P137.md))
+### The loop covers five games ([P137](../experiments/plans/P137.md))
 
 - Players are now judged in five games, and each game has its own evolving teams.
-- One setting of the look-ahead changes at a time. It stays only if it wins more contests by three errors.
+- It also tried one new setting of the look-ahead per cycle. This was removed later, see above.
 - An edit in several places is also judged in parts, so that one bad part does not sink a good one.
 - A new leader drops code that never changes a choice. An edit that rarely acts is no longer thrown away because a small sample missed it.
-- `python -m pokemon.evolve.progress RUN` draws the points gained against computing time, and what each source of edits gave.
 
 ### Four short cycles of random edits did not improve the players ([P136](../experiments/plans/P136.md))
 
 - The planner gained 0.2 ± 0.2 points in 5,000 new contests, and the other program never changed.
-- The teams improved a lot. The last ones won 30 ± 1 points more often than an even match against the random ones they began as.
+- The last teams beat the random ones they began as, by 30 ± 1 points over an even match. That is a low bar. They met no teams from outside.
 
 ### The parts now run as one loop ([P137](../experiments/plans/P137.md))
 
@@ -159,7 +195,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ### Edits are judged one at a time ([P132](../experiments/plans/P132.md))
 
 - Only battles that an edit changes are played. The old way mixed many edits in one program.
-- At equal cost the new set beat the old one by 1.0 ± 0.3 points over two banks. All of that gain came from one bank.
+- At equal cost the new set beat the old one by 1.0 ± 0.3 points over two banks. All of that gain came from one bank, and the error does not count how banks differ.
 - Letting at most two clear winners join per round added another 2.1 points on average, with fewer edits.
 
 ### Letting teams change moves, items and spreads made them worse ([P130](../experiments/plans/P130.md))
