@@ -105,8 +105,6 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
         MEET=1,
         MEET_AHEAD=0,
         GAMES=["emerald", "gold"],
-        TABLE=2,
-        MANY=3,
     ).items():
         monkeypatch.setattr(bank, name, value)
     for name, value in dict(ROUNDS=1, FINAL=2, CONTESTS=2).items():
@@ -440,7 +438,6 @@ def test_an_edit_seen_to_act_stays_in_the_bank_when_the_watched_states_miss_it(
 ):
     """A rare edit can miss every watched state. Its conversation, or an earlier cycle, saw it act."""
     monkeypatch.setattr(bank, "BANK", 4)
-    monkeypatch.setattr(bank, "TABLE", 0)
     (start := tmp_path / "start.json").write_text(
         f'{{"race": {{"program": "{battles.HERE / "general/race.js"}", "edits": []}}}}'
     )
@@ -451,7 +448,7 @@ def test_an_edit_seen_to_act_stays_in_the_bank_when_the_watched_states_miss_it(
     monkeypatch.setattr(bank, "acts", lambda _, states, files: [own] * len(files))
     seen, other, never = ([(a, b, "0")] for a, b in tune.genes(base)[:3])
     old = [dict(edit=e, did=[dict(edit="model", new=n)], moved=m) for e, n, m in ((seen, "a", 0.02), (other, "b", 0.01), (never, "c", 0))]  # fmt: skip
-    found, cuts = bank.supply(world, s["rng"], s["teams"], leader, [], old, None)
+    found, cuts = bank.supply(world, s["rng"], s["teams"], leader, [], old)
     assert [(x["did"][0]["new"], x["moved"]) for x in found] == [("a", 0.02), ("b", 0.01)]
     assert not {"a", "b"} & {x["did"][0]["new"] for x in cuts}
 
@@ -787,8 +784,8 @@ def test_a_player_is_compared_with_another_contest_by_contest(tmp_path, monkeypa
         rows.write_text("".join(json.dumps(dict(job=j, won=int(j[2] % 2 or (j[0] == "1" and j[2] == 0)))) + "\n" for j in jobs))  # fmt: skip
 
     monkeypatch.setenv("KAKUNA_HOME", str(tmp_path))
-    monkeypatch.setattr(outside.inside, "build", lambda *_: None)
-    monkeypatch.setattr(outside.inside, "play", play)
+    monkeypatch.setattr(outside, "build", lambda *_: None)
+    monkeypatch.setattr(outside, "play", play)
     teams = {"gold": Teams("gold", np.random.default_rng(1))}
     file = battles.HERE / "general/race.js"
     found = outside.check(tmp_path / "o", teams, {1: file, 2: file}, 10, 1, over={1: 2})
@@ -893,83 +890,3 @@ def test_the_order_of_moves_is_unclear_when_the_foes_speed_could_be_either_side(
     [reply] = battles.Workers(tmp_path, 1).ask([asked])
     first = reply["ok"][0][0]
     assert first["faster"][0][0] == 0.5
-
-
-def small_table(tmp_path, seed=7):
-    """A leader, two battles against the old planner and a table of what each choice in them is worth."""
-    from pokemon.evolve import table
-    from pokemon.evolve.coevolve import Teams
-
-    leader = tmp_path / "players/0.js"
-    leader.parent.mkdir(exist_ok=True)
-    leader.write_text(RACE)
-    world = bank.Arena(tmp_path)
-    world.add("", old="plan", how="anchor", parents=[])
-    world.workers = battles.Workers(tmp_path, 2)
-    rng = np.random.default_rng(1)
-    slots = world.slots(rng, {"gold": Teams("gold", rng)}, np.ones(1), 2)
-    return world, leader, table.make(world, leader, slots, positions=3, repeats=2, seed=seed)
-
-
-@needs
-def test_the_table_scores_a_program_by_the_options_it_would_pick(tmp_path):
-    from pokemon.evolve import table
-
-    world, leader, made = small_table(tmp_path)
-    rows = made["rows"]
-    assert made["battles"] == 4 and len(rows) == 12
-    # The leader's own choice is worth nothing over itself, also when replayed like any other option.
-    assert all((r["advantage"][r["own"]] == 0).all() for r in rows)
-    assert any(r["advantage"].any() for r in rows)
-    own = table.choices(world, made, [leader])[0]
-    assert all(own[r["at"]] == r["own"] for r in rows)
-    assert table.score(made, own) == 0
-    # A program that differs in one position of the table gets that option's advantage, as often as it was sampled.
-    r = max(rows, key=lambda r: abs(r["advantage"].mean(1)).max())
-    j = int(abs(r["advantage"].mean(1)).argmax())
-    other = list(own)
-    other[r["at"]] = j
-    assert table.score(made, other) == pytest.approx(
-        100 * r["weight"] * r["advantage"][j].mean() / 4
-    )
-    last = tmp_path / "last.js"
-    last.write_text("module.exports = {act: s => s.actions.length - 1};\n")
-    broken = tmp_path / "broken.js"
-    broken.write_text("module.exports = {act: s => { throw Error('no'); }};\n")
-    scores = table.scores(world, made, [leader, last, broken])
-    assert scores[0] == 0 and scores[1] != 0 and np.isnan(scores[2])
-
-
-@needs
-def test_the_same_seed_gives_the_same_table(tmp_path):
-    def flat(seed):
-        *_, made = small_table(tmp_path, seed)
-        return np.concatenate([r["advantage"].ravel() for r in made["rows"]])
-
-    first = flat(7)
-    assert np.array_equal(first, flat(7))
-    assert not np.array_equal(first, flat(8))
-
-
-@needs
-def test_most_of_a_bank_comes_from_the_top_of_a_table_and_the_rest_by_chance(tmp_path, monkeypatch):
-    for name, value in dict(BANK=10, WATCH=3, TABLE=3, MANY=4, UNRANKED=0.2).items():
-        monkeypatch.setattr(bank, name, value)
-    start, source = tmp_path / "start.json", tmp_path / "race.js"
-    source.write_text(RACE)
-    start.write_text(f'{{"race": {{"program": "{source}", "edits": []}}}}')
-    s = bank.begin(tmp_path / "out", start, 5)
-    world = s["world"]
-    world.workers = battles.Workers(world.out, 2)
-    teams = {"gold": s["teams"]["gold"]}
-    leader = s["leaders"]["race"]
-    weights = bank.rivals(world, s["leaders"])
-    old = [dict(edit=[(0, 0, "let waiting = 1;\n")], did=[dict(edit="model", new="w")], moved=0.1)]
-    rows, _ = bank.supply(world, np.random.default_rng(1), teams, leader, [], old, weights)
-    assert len(rows) == 10
-    # An edit that waited from last time keeps its place and carries no mark.
-    assert rows[0]["edit"] == old[0]["edit"] and "pick" not in rows[0]
-    by = {how: [x["score"] for x in rows[1:] if x["pick"] == how] for how in ("table", "random")}
-    assert len(by["table"]) >= 6 and 1 <= len(by["random"]) <= 3
-    assert np.mean(by["table"]) > np.mean(by["random"])
-    json.dumps(rows)

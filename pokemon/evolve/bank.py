@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 
 from pokemon import tournament
-from pokemon.evolve import battles, coevolve, ledger, outside, questions, table, tune
+from pokemon.evolve import battles, coevolve, ledger, outside, questions, tune
 from pokemon.evolve.coevolve import PRICE, Teams, World, evolve_teams, size, trees
 
 # The games whose rules and Pokémon the programs must play well with. A game that joins later starts with random teams.
@@ -82,10 +82,6 @@ QUESTIONS = 1
 PEOPLE = 1
 # Battles per game that supply those choices. With 6, two in five edits seemed to change nothing, among them a useful one.
 WATCH = 60
-# Contests from which a table of what each of the leader's choices is worth is made, see `table.py`, 0 for no table. With
-# it, MANY times BANK new edits are written and the table picks those that play battles, but for a share UNRANKED of them,
-# taken by chance so that the two can be compared. A table of a quarter of this size could not tell good edits from bad.
-TABLE, POSITIONS, REPEATS, MANY, UNRANKED = 0, 4, 2, 10, 0.2
 TOKEN = re.compile(r"\s+|\d*\.?\d+|\w+|[^\w\s]")
 
 Span = tuple[int, int, str]
@@ -412,29 +408,7 @@ def judged(world: World, name: str, leader: int) -> set[str]:
     return {key(x["edit"]) for x in map(json.loads, tried.open()) if x["line"] == name and x["cycle"] in cycles}  # fmt: skip
 
 
-def ranked(world: World, rng, made: dict, base: str, new: list, count: int) -> list[dict]:
-    """The `count` new edits that the bank looks at, in turn: the best by the table, and some taken by chance."""
-    files = [world.out / f"trial/t{k}.js" for k in range(len(new))]
-    for f, x in zip(files, new, strict=True):
-        f.write_text(apply(base, x["edit"]))
-    got = table.scores(world, made, files)
-    some = [x | dict(score=round(float(g), 3)) for x, g in zip(new, got, strict=True) if not np.isnan(g)]  # fmt: skip
-    queues = dict(
-        table=iter(sorted(some, key=lambda x: -x["score"])),
-        random=iter([some[i] for i in rng.permutation(len(some))]),
-    )
-    out, placed = [], set()
-    for n in range(min(count, len(some))):
-        how = "random" if int((n + 1) * UNRANKED) > int(n * UNRANKED) else "table"
-        x = next((x for x in queues[how] if id(x) not in placed), None)
-        if x is None:
-            break
-        placed.add(id(x))
-        out.append(x | dict(pick=how))
-    return out
-
-
-def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list, weights: np.ndarray) -> tuple[list, list]:  # fmt: skip
+def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: list) -> tuple[list, list]:  # fmt: skip
     """A full bank: edits that were not settled last time, then new ones that run and act differently.
 
     Also returns edits that only seem to shorten the program, those that save most first.
@@ -445,11 +419,6 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
     seen: set = set()
     cuts, length = [], size(base)
     waiting, bank, done = bank, [], judged(world, world.players[leader]["line"], leader)
-    made = None
-    if TABLE:
-        slots = world.slots(rng, teams, weights, TABLE)
-        seed = int(rng.integers(2**31))
-        made = table.make(world, Path(world.path(leader)), slots, POSITIONS, REPEATS, seed)
     for _ in range(8):
         want = BANK - len(bank)
         if want <= 0:
@@ -458,7 +427,7 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
         asks = [
             dict(how="change", mother=base, seed=int(rng.integers(2**31)), times=1,
                  father=world.source(int(rng.choice(others))) if others else base)
-            for _ in range((MANY if made else 2) * want)
+            for _ in range(2 * want)
         ]  # fmt: skip
         new = [
             dict(edit=spans(base, x["child"]), did=x["did"])
@@ -472,9 +441,6 @@ def supply(world: World, rng, teams: dict, leader: int, others: list[int], old: 
             new.append(dict(edit=[(a, b, value)], did=did))
         new = [x for x in new if key(x["edit"]) not in done]
         rng.shuffle(new)
-        if made:
-            # As many are asked what they would do as without a table.
-            new = ranked(world, rng, made, base, new, 5 * want // 2)
         tries, waiting = waiting + new, []
         files = [trial / f"s{k}.js" for k in range(len(tries))]
         for f, x in zip(files, tries, strict=True):
@@ -688,7 +654,7 @@ def cycle(world: Arena, rng, teams: dict, leaders: dict, name: str, old: list, n
     old = ideas(world, name, leader) + old
     old += pieces(world, name, leader, old)
     bank, cuts = supply(
-        world, rng, teams, leader, [i for n, i in leaders.items() if n != name], old, weights
+        world, rng, teams, leader, [i for n, i in leaders.items() if n != name], old
     )
     edits = [x["edit"] for x in bank]
     clashes = np.array([[i != j and clash(e, f) for j, f in enumerate(edits)] for i, e in enumerate(edits)])  # fmt: skip

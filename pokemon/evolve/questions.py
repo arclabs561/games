@@ -110,8 +110,7 @@ def main() -> None:
     out, game, question = Path(sys.argv[1]).resolve(), sys.argv[2], json.loads(sys.argv[3])
     s = pickle.loads((out / "state.pkl").read_bytes())
     world = s["world"]
-    # The run goes on elsewhere, so nothing is written down here.
-    world.out, world.keep, world.workers = out, lambda rows: None, battles.Workers(out, 3)
+    world.out, world.workers = out, battles.Workers(out, 3)
     weights = np.zeros(len(world.players))
     weights[list(s["leaders"].values())] = 1 / len(s["leaders"])
     rng = np.random.default_rng([139, *game.encode()])

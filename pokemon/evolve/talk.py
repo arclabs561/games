@@ -1,8 +1,6 @@
 """A conversation in which a language model edits a leader of P130's loop, sees what each edit does, and revises it.
 
-python -m pokemon.evolve.talk RUN [--model haiku] [--lines NAME ...] [--contests 6000] [--workers 3]
-
-Run it between two cycles of `bank.py`. Each reply holds edits as text to replace. An edit that does not fit, does not parse, names a
+Every cycle of `bank.py` starts with one per player. Each reply holds edits as text to replace. An edit that does not fit, does not parse, names a
 Pokémon or crashes comes back with its error. Any other plays the battles that it changes, out of a fixed set of contests,
 until the error of its gain is small. It comes back with that gain, the choices it changed and typical positions. The best edit of a round goes
 into the program when its gain is clear, so the next round builds on it.
@@ -15,10 +13,7 @@ evolution then tunes its numbers and changes its parts.
 The model sees the same battles in every round, so its last scores flatter it. They only guide it. The bank decides.
 """
 
-import argparse
 import json
-import os
-import pickle
 import re
 import subprocess
 from collections import Counter, defaultdict
@@ -351,23 +346,3 @@ def talk(world, name: str, leader: int, slots: list[dict], say, cycle: int) -> l
             row = {k: x.get(k) for k in ("round", "joined", "idea", "expect", "replace", "error", "m", "s", "n", "share", "cost")}  # fmt: skip
             f.write(json.dumps(dict(cycle=cycle, line=name, leader=leader) | row) + "\n")
     return tried
-
-
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("run", type=Path)
-    p.add_argument("--model", default="haiku")
-    p.add_argument("--lines", nargs="*")
-    p.add_argument("--contests", type=int, default=6000)
-    p.add_argument("--workers", type=int, default=3)
-    a = p.parse_args()
-    s = pickle.loads((a.run / "state.pkl").read_bytes())
-    world = s["world"]
-    world.out, world.workers = a.run, battles.Workers(a.run, a.workers)
-    for name in a.lines or s["leaders"]:
-        bank.converse(world, s["teams"], s["leaders"], name, s["cycle"], a.model, a.contests)
-
-
-if __name__ == "__main__":
-    os.nice(19)
-    main()

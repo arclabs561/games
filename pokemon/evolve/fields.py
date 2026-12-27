@@ -1,16 +1,12 @@
 """What each field that a program can read really holds, taken from positions of real battles.
 
-python -m pokemon.evolve.fields STATES.json
-
 `state.md` explains the fields by hand. This adds the type, the range and how often each value occurs, so that a
 language model need not guess them, and names the fields that `state.md` forgot.
 """
 
 import json
 import re
-import sys
 from collections import Counter, defaultdict
-from pathlib import Path
 
 import numpy as np
 
@@ -113,9 +109,3 @@ def unexplained(states, text: str) -> list[str]:
         if not {x for x in re.split(r"[.\[\]]+", re.sub(r"\[[^]]*\]", "", k)) if x not in ("", "*")}
         <= said
     ]
-
-
-if __name__ == "__main__":
-    states = json.loads(Path(sys.argv[1]).read_text())
-    print(table(states))
-    print("\nNot explained:", unexplained(states, (Path(__file__).parent / "state.md").read_text()))

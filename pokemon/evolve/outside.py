@@ -1,27 +1,41 @@
 """Today's leaders against a trained network from outside.
 
 Leaders are bred to beat each other, so their own contests cannot tell whether they get better at Pokémon.
-Kakuna never breeds and no edit is judged by it. The teams, seeds and Kakuna's luck are the same each time, so two leaders
+Kakuna never breeds and no edit is judged by it. The teams, seeds and Kakuna's luck are the same each time for one seed, so two leaders
 can be compared battle by battle. It needs KAKUNA_HOME, see `outside_player.js`.
 """
 
 import json
 import os
+import subprocess
+import threading
+import time
 from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import battles, inside
+from pokemon.evolve import battles
+
+
+def build(out: Path) -> None:
+    """Copy the code that plays these battles, so that a later version of it does not change a run halfway."""
+    out.mkdir(parents=True, exist_ok=True)
+    source = battles.HERE.parent
+    for f in [*source.glob("*.js"), *source.glob("*.json"), source / "kakuna_server.py"]:
+        (out / f.name).write_bytes(f.read_bytes())
+    worker, old = (out / "tournament_worker.js").read_text(), "mod: rules});"
+    assert worker.count(old) == 1, "The debugging format shows exact health in the public log"
+    (out / "tournament_worker.js").write_text(worker.replace(old, "mod: rules, debug: false});"))
 
 
 def jobs(
-    out: Path, teams: dict, players: dict, contests: int, think: dict | None = None
+    out: Path, teams: dict, players: dict, contests: int, think: dict | None = None, seed: int = 137
 ) -> list[dict]:
     """Every player on both sides of the same contests, in random teams that no search has touched."""
     rows = []
     for g, t in teams.items():
-        rng = np.random.default_rng([137, *g.encode()])
+        rng = np.random.default_rng([seed, *g.encode()])
         for k in range(contests):
             a, b = ([t.pool.sets[i] for i in trio] for trio in t.draw(rng, 2))
             seed = rng.integers(2**16, size=4).tolist()
@@ -39,9 +53,67 @@ def jobs(
     return sorted(rows, key=lambda x: x["job"][2])
 
 
-def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None, over=None) -> dict:  # fmt: skip
+def play(code: Path, asked: Path, rows: Path, count: int) -> None:
+    """Play the saved battles. Rows append as they finish and a rerun skips them."""
+    done = {tuple(json.loads(x)["job"]) for x in rows.open()} if rows.exists() else set()
+    todo = [j for j in map(json.loads, asked.open()) if tuple(j["job"]) not in done][::-1]
+    print(len(todo), "battles to play", flush=True)
+    lock = threading.Lock()
+
+    def drive():
+        p = subprocess.Popen(
+            [
+                "node",
+                "--max-semi-space-size=64",
+                str(code / "tournament_worker.js"),
+                str(battles.DEPS / "showdown/dist/sim"),
+            ],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        assert p.stdin and p.stdout
+        while True:
+            with lock:
+                if not todo:
+                    break
+                j = todo.pop()
+            start = time.time()
+            p.stdin.write(json.dumps(j["request"]) + "\n")
+            p.stdin.flush()
+            reply = json.loads(p.stdout.readline())
+            with lock, rows.open("a") as f:
+                if "error" in reply:
+                    print(j["job"], reply["error"], flush=True)
+                else:
+                    r = reply["ok"]
+                    f.write(
+                        json.dumps(
+                            dict(
+                                job=j["job"],
+                                won={"p1": 1, "p2": 0}.get(r["winner"], 0.5),
+                                turns=r["turns"],
+                                seconds=round(time.time() - start, 1),
+                            )
+                        )
+                        + "\n"
+                    )
+        p.kill()
+        # Its processor time counts only once it has been waited for.
+        p.wait()
+
+    threads = [threading.Thread(target=drive) for _ in range(count)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    print("finished", flush=True)
+
+
+def check(out: Path, teams: dict, players: dict, contests: int, count: int, think=None, over=None, seed: int = 137) -> dict:  # fmt: skip
     """The share of battles each player wins against Kakuna, its error and the contests behind it. Finished battles are kept.
 
+    Another `seed` gives new contests, for a test that no earlier look has touched. It needs a folder of its own.
     `over` names for some players the one they are compared with, contest by contest, as `[points, error]`.
     """
     if not contests:
@@ -52,10 +124,10 @@ def check(out: Path, teams: dict, players: dict, contests: int, count: int, thin
     out.mkdir(exist_ok=True)
     players = {i: Path(f).resolve() for i, f in players.items()}
     if not (out / "code").exists():
-        inside.build(next(iter(players.values())), out / "code")
+        build(out / "code")
     asked, rows = out / "jobs.jsonl", out / "rows.jsonl"
-    asked.write_text("".join(json.dumps(x) + "\n" for x in jobs(out.resolve(), teams, players, contests, think)))  # fmt: skip
-    inside.play(out / "code", asked, rows, count)
+    asked.write_text("".join(json.dumps(x) + "\n" for x in jobs(out.resolve(), teams, players, contests, think, seed)))  # fmt: skip
+    play(out / "code", asked, rows, count)
     wins: dict = {}
     wanted = {tuple(json.loads(x)["job"]) for x in asked.open()}
     for x in map(json.loads, rows.open()) if rows.exists() else ():
