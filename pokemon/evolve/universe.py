@@ -25,9 +25,11 @@ def facts(rules: str) -> dict:
 
 
 class Universe:
-    def __init__(self, game: str):
+    def __init__(self, game: str, size: int | None = None):
+        """With `size`, a team has so many Pokémon instead of what the game's tournament asks for."""
         self.game, self.spec = game, tournament.load(f"{game}-climb")
         self.rules = self.spec["rules"]["simulator"]
+        self.size = size or self.spec["teams"]["size"]
         x = facts(self.rules)
         # A ban holds for every form of the Pokémon.
         banned = {s["number"] for s in x["species"] if s["name"] in self.spec["teams"]["banned"]}
@@ -101,7 +103,7 @@ class Universe:
 
     def team(self, rng) -> list[dict]:
         out: list = []
-        while len(out) < self.spec["teams"]["size"]:
+        while len(out) < self.size:
             m = self.member(rng)
             if self.number(m) not in [self.number(x) for x in out]:
                 out.append(m)

@@ -1,6 +1,6 @@
 # Other branches for a small program
 
-A population of programs evolves by tournaments. Each is a tree of blocks that chooses an action at every step of a three-against-three Pokémon battle.
+A population of programs evolves by tournaments. Each is a tree of blocks that chooses an action at every step of a six-against-six Pokémon battle.
 You make variations. Tournaments judge them, not you or me. A single result is mostly luck, so do not read much into one line of the list below.
 
 This program got furthest in the last tournaments. Its first two parts are the numbers it remembers, the last one chooses the action.

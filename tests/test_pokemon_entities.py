@@ -53,7 +53,7 @@ def test_a_child_changes_in_its_player_or_its_team_but_never_in_both(run):
         u = world.games["emerald"]
         known = {u.number(m) for p in old for m in p["teams"]["emerald"]}
         numbers = {u.number(m) for m in e["teams"]["emerald"]}
-        assert len(numbers) == 3 and len(numbers - known) <= ("new " in e["team_mutation"])
+        assert len(numbers) == entities.TEAM and len(numbers - known) <= ("new " in e["team_mutation"])
         assert not any(u.faults(m) for m in e["teams"]["emerald"])
         if len(old) == 1 and e["mutation"]["kind"] == "none":
             assert e["tree"] == old[0]["tree"]

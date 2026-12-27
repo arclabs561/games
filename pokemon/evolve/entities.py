@@ -1,8 +1,8 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=10] [cups=6] [islands=3] [games=emerald,gold] [model=haiku] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=10] [cups=6] [islands=3] [team=6] [games=emerald,gold] [model=haiku] [luck]
 
-An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its three members, each any
+An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
 
     beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full
@@ -40,7 +40,10 @@ MATCH = 12
 EVEN = 0.02
 # A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
 # went on to turn 300, at 30 times the cost of a normal one, which takes about 10 turns.
-TURNS = 40
+TURNS = 80
+# Pokémon in a team. With random sets of three, the best player that we have does not beat one that always takes the strongest move (50.2 +- 1.8%), so nothing
+# better could be selected. With six it wins 60.0 +- 1.9%.
+TEAM = 6
 # Entities that live on, and random entities drawn for each place at the beginning.
 STAY, DRAW = 2, 4
 # What each island sets for itself: how much likelier one more round won makes a parent, the chance that a pair stays together, that a child changes at all, that the
@@ -118,7 +121,9 @@ def settings(rng, old: dict) -> dict:
 
 
 class World:
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple, **settings):
+    def __init__(
+        self, out: Path, workers: int, seed: int, games: tuple, team: int = TEAM, **settings
+    ):
         self.out, self.rng, self.all = out, np.random.default_rng(seed), []
         self.ideas: list[list] = []
         self.now, self.set = 0, dict(SETTINGS)
@@ -129,8 +134,8 @@ class World:
         numbers = {
             k: v for k, v in globals().items() if k.isupper() and isinstance(v, int | float | dict)
         }
-        self.record = Record(out, dict(seed=seed, games=games) | settings | numbers)
-        self.games = {g: Universe(g) for g in games}
+        self.record = Record(out, dict(seed=seed, games=games, team=team) | settings | numbers)
+        self.games = {g: Universe(g, team) for g in games}
         self.workers = battles.Workers(out, workers)
         self.grower = grow.Grower(self.facts(), self.rng)
 
@@ -341,18 +346,16 @@ class World:
         self.record.ideas(generation, name, text, reply, [grow.show(x) for x in self.ideas], faults)
 
     def team(self, game: str, a: list[dict], b: list[dict]) -> list[dict]:
-        """Three of the parents' members. Where both have the same Pokémon, a child of the two takes its place."""
+        """As many members, two in three from `a`, the better team. Where both have the same Pokémon, a child of the two takes its place."""
         u, rng = self.games[game], self.rng
         pool = {u.number(m): m for m in b}
         for m in a:
             n = u.number(m)
             same = n in pool and pool[n]["species"] == m["species"] and pool[n] != m
             pool[n] = u.blend(rng, m, pool[n]) if same else m
-        # `a` is the better team, so it gives all but one.
-        first = rng.permutation([u.number(m) for m in a])[: len(a) - 1].tolist()
-        rest = [n for n in pool if n not in first]
-        out = [pool[n] for n in [*first, rest[rng.integers(len(rest))]]]
-        return out
+        first = rng.permutation([u.number(m) for m in a])[: round(len(a) * 2 / 3)].tolist()
+        rest = rng.permutation([n for n in pool if n not in first])[: len(a) - len(first)].tolist()
+        return [pool[n] for n in [*first, *rest]]
 
     def vary(self, game: str, team: list[dict]) -> tuple[list[dict], str]:
         """The team with one new Pokémon, or one new part for a member."""
@@ -432,10 +435,10 @@ class World:
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
-def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10, cups: int = 6, islands: int = 3, games: tuple = ("emerald",), luck: bool = False, say=None) -> World:  # fmt: skip
+def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10, cups: int = 6, islands: int = 3, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, say=None) -> World:  # fmt: skip
     """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit."""
     start = time.time()
-    w = World(out, workers, seed, games, generations=generations, size=size, cups=cups, islands=islands, luck=luck)  # fmt: skip
+    w = World(out, workers, seed, games, team, generations=generations, size=size, cups=cups, islands=islands, luck=luck)  # fmt: skip
     rng, places, champions = w.rng, range(islands), []
     live: list[list] = []
     for i in places:
@@ -461,7 +464,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10
             guests = [w.grower.pick(champions) for _ in range(GUESTS)] if champions else []
             guests = [e for e in {x["id"]: x for x in guests}.values() if not any(e is x for x in live[i])]  # fmt: skip
             fit = w.cups([*live[i], *guests], cups, f"island{i}-", guests=tuple(guests))
-            play, team = w.halves
+            play, teams = w.halves
             fit = {e["id"]: fit[e["id"]] for e in live[i]}
             for e in live[i]:
                 e["fit"][g] = fit[e["id"]]
@@ -472,16 +475,16 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10
             if g == generations:
                 continue
             if luck:
-                fit = play = team = {e["id"]: 2 * rng.random() for e in live[i]}
+                fit = play = teams = {e["id"]: 2 * rng.random() for e in live[i]}
                 order.sort(key=lambda e: -fit[e["id"]])
-            play, team = ({e["id"]: x[e["id"]] for e in live[i]} for x in (play, team))
+            play, teams = ({e["id"]: x[e["id"]] for e in live[i]} for x in (play, teams))
             chance = np.array([w.set["pull"] ** play[e["id"]] for e in order])
-            w.record.choice(g, i, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(play[e["id"]], 3), as_team=round(team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=round(c, 1), lives=n < STAY) for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True))])  # fmt: skip
+            w.record.choice(g, i, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(play[e["id"]], 3), as_team=round(teams[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=round(c, 1), lives=n < STAY) for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True))])  # fmt: skip
             if say:
                 w.ask(say, order[0], g, f"island{i}-")
             next_ = order[:STAY]
             while len(next_) < size:
-                a, b = (w.all[k] for k in parents(rng, play, team, w.set["pull"]))
+                a, b = (w.all[k] for k in parents(rng, play, teams, w.set["pull"]))
                 next_.append(w.child(a, b, g + 1))
             for e in order[STAY:]:
                 e["died"] = g
