@@ -95,14 +95,33 @@ def test_strengths_are_found_whoever_met_whom():
         assert np.corrcoef(real, [got[i] for i in range(10)])[0, 1] > 0.95
 
 
-def test_a_good_player_with_a_bad_team_lives_on_when_chosen_apart(tmp_path):
-    w = entities.run(tmp_path, 7, 2, generations=2, size=6, cups=2, apart=True)
-    for g in range(2):
-        rows = json.loads((tmp_path / "generations" / str(g) / "choice.json").read_text())
-        first, second, *rest = rows
-        assert first["rounds"] == max(r["rounds"] for r in rows)
-        assert second["lives"] and second["skill"] == max(r["skill"] for r in rows[1:])
-    assert all(e["parents"][0] != e["parents"][1] for e in w.all if e["parents"])
+def test_teams_are_dealt_evenly():
+    rng, live = np.random.default_rng(0), [{"id": k} for k in range(10)]
+    dealt = entities.deal(rng, live, 6)
+    for k in range(10):
+        # Six different teams for a player, its own among them, and six different players for a team.
+        assert len({d[k]["id"] for d in dealt}) == 6 and k in {d[k]["id"] for d in dealt}
+        assert len({p for d in dealt for p, e in d.items() if e["id"] == k}) == 6
+    assert len(entities.deal(rng, live, 23)) == 23
+
+
+def test_with_random_pairs_a_team_gets_credit_whoever_plays_it(tmp_path):
+    w = entities.World(tmp_path, 2, 8, ("emerald",))
+    text = entities.HEAD + "    v += 1.0 * (a.damage || 0);\n" + entities.TAIL
+    weak = [m | dict(moves=["return", "growl"], level=30) for m in w.games["emerald"].team(w.rng)]
+    strong = [m | dict(level=70) for m in weak]
+    live = [w.born(text, {"emerald": strong if k == 0 else weak}, 0) for k in range(4)]
+    w.cups(live, 8, mixed=True)
+    players, teams = w.halves
+    # The strong team wins both of its rounds each time, and its own player no more than its share.
+    assert teams[0] == 2 and max(teams[k] for k in (1, 2, 3)) <= 1
+    assert players[0] < 2
+    assert sum(players.values()) == pytest.approx(sum(teams.values()))
+
+
+def test_a_run_with_random_pairs_goes_through(tmp_path):
+    w = entities.run(tmp_path, 7, 2, generations=2, size=6, cups=2, mixed=True)
+    assert max(e["born"] for e in w.all) == 2
 
 
 def test_the_story_tells_every_match_and_birth(run):
