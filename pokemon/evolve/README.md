@@ -108,9 +108,9 @@ A folder of structured files with every genome, parent, coin, candidate, battle 
 - **Dummy genes** do nothing. A gene that spreads no faster than they do was only lucky.
 - **Exams** use fixed opponents and are never used for breeding: random teams first, then teams that people built.
 
-**Teams decide what good play is.** In the first run with written players, teams stayed near random. Its players won more
-with those teams from generation to generation (44.5 to 46.6%) and less with human teams (44.4 to 38.9%), against the
-same opponents. Teams that evolved alone for 14 generations were no better at telling who plays well.
+**Teams decide what good play is.** In the first run with written players, teams stayed near random. From the first two
+generations to the last two, its players fell from 47.6 to 42.2% (-5.4 ± 1.5) against the same opponents with the human
+teams of the exam. With the run's own teams they stayed about level (+1.1 ± 2.1). Teams that evolved alone for 14 generations were no better at telling who plays well.
 
 With `human`, half of the knockouts are played with teams that people built. Players are judged by those and teams by the
 others. A human team is never a parent. There are 200 for this and 200 others for the exam, and no two across the halves

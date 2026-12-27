@@ -50,7 +50,7 @@ STAY, DRAW = 2, 4
 # Programs written for each child, of which the forecast chooses one, if players are code.
 WRITTEN = 2
 # Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
-# teams can have many more tries. With as many tries for both, teams stayed near random, and players got better with those and worse with human ones.
+# teams can have many more tries. With as many tries for both, teams stayed near random, and players got worse with human ones.
 WRITERS = 8
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
