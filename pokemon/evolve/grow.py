@@ -1,7 +1,8 @@
 """Players as trees of small blocks, grown at random.
 
 A tree is a nested list, [block, part, ...], and every part has a kind: a number, a yes or no, or an action. Nothing here says how to play. The blocks are arithmetic,
-comparisons, conditions, two numbers remembered from turn to turn, and looking over the actions, the opponent's moves and the Pokémon of both sides. The facts are
+comparisons, conditions, two numbers remembered from turn to turn, and looking over the actions, the opponent's moves and the Pokémon of both sides. The game asks a
+player two things: what to do, and whom to send in after a faint (`s.forced`). A player has a branch for each, so that each can be mated and changed alone. The facts are
 whatever fields real positions have (`Facts`), each on a scale of about 1. A program is compiled to JavaScript that keeps to `state.md`.
 
 Mutations know only kinds: replace a branch, delete one, wrap one, copy one, or nudge a number. Two parents are lined up from the root, and wherever they differ,
@@ -28,6 +29,8 @@ PLAIN = {
 }  # fmt: skip
 OVER = {"most": (NUM, NUM), "least": (NUM, NUM), "sum": (NUM, NUM), "count": (NUM, YES), "any": (YES, YES)}  # fmt: skip
 MEMORY = 2
+# The place of the branch that sends in, after those of the memory and of the action, and what its scope has beside the variables.
+SENDS, FORCED = MEMORY + 2, "forced"
 CHANGES = ("replace", "delete", "wrap", "copy", "nudge")
 # How deep a fresh branch may grow, and the most blocks of a program.
 DEEP, MOST = 4, 150
@@ -63,14 +66,16 @@ def told(battles: list[list[dict]]) -> dict:
     As the choices were arbitrary, a fact cannot look good only because good players like it. Nobody has to say which facts matter.
     """
     lead = lambda s: sum(x["hp"] for x in s["mine"]) - sum(x["hp"] for x in s["foes"]) - s["unseen"]  # noqa: E731  # fmt: skip
-    seen: dict = {"a": [], "to": []}
+    seen: dict = {"a": [], "to": [], FORCED: []}
     for battle in battles:
         for s, then in zip(battle, battle[2:], strict=False):
             a = s["actions"][s["picked"]]
-            if len(s["actions"]) > 1 and not s["forced"]:
-                seen["a"].append((lead(then) - lead(s), dict(Facts.flat(a))))
+            if len(s["actions"]) > 1:
+                came = lead(then) - lead(s)
+                if not s["forced"]:
+                    seen["a"].append((came, dict(Facts.flat(a))))
                 if "to" in a:
-                    seen["to"].append((lead(then) - lead(s), dict(Facts.flat(s["mine"][a["to"]]))))
+                    seen[FORCED if s["forced"] else "to"].append((came, dict(Facts.flat(s["mine"][a["to"]]))))  # fmt: skip
     out = {}
     for v, rows in seen.items():
         for k in sorted({k for _, r in rows for k in r}):
@@ -83,7 +88,7 @@ def told(battles: list[list[dict]]) -> dict:
             bits = float(np.sum(p[p > 0] * np.log2(p[p > 0] / both[p > 0])))
             # What a fact seems to tell by luck alone.
             luck = (len({*fact}) - 1) * (len({*after}) - 1) / 2 / len(some) / np.log(2)
-            out[v, k] = max(0.0, bits - luck) * len(some) / len(seen["a"])
+            out[v, k] = max(0.0, bits - luck) * len(some) / len(seen[FORCED if v == FORCED else "a"])  # fmt: skip
     return out
 
 
@@ -97,7 +102,8 @@ def quarters(values: list) -> list[int]:
 
 
 class Facts:
-    """The fields of positions: numbers with their usual size, yes or no, and words with their values. A field is drawn as often as it makes a difference.
+    """The fields of positions: numbers with their usual size, yes or no, and words with their values. A field is drawn as often as it makes a difference, which is
+    counted on its own for the choices after a faint (`often_forced`).
 
     With `told`, the share TOLD of the draws among the facts of an action goes to those that tell what comes of it.
     """
@@ -111,19 +117,17 @@ class Facts:
             for v, some in groups.items():
                 rows = [dict(self.flat(x)) for x in some]
                 for k in {k for r in rows for k in r}:
-                    seen[v, k].append([r.get(k) for r in rows])
+                    seen[v, k].append(([r.get(k) for r in rows], s["forced"]))
         self.known: dict = {}
-        for (v, k), groups in sorted(seen.items()):
+        asked = Counter(bool(s["forced"]) for s in positions)
+        for (v, k), rows in sorted(seen.items()):
+            groups = [g for g, _ in rows]
             values = [x for g in groups for x in g if x is not None]
             kinds = {type(x) for x in values}
-            # How often it differs: within one position, or for what there is only one of, how often it is not as usual.
-            if v in ("s", "me", "foe"):
-                differs = 1 - Counter(map(str, values)).most_common(1)[0][1] / len(values)
-            else:
-                differs = float(np.mean([len({*map(str, g)}) > 1 for g in groups]))
-            if not differs or k == "to" or v == "s" and k in ("active", "foeActive"):
+            often, forced = (self.differs(v, [g for g, f in rows if bool(f) == which]) / max(asked[which], 1) for which in (False, True))  # fmt: skip
+            if not often + forced or k == "to" or v == "s" and k in ("active", "foeActive"):
                 continue
-            fact = dict(often=float(differs) * len(groups) / len(positions))
+            fact = dict(often=often, often_forced=forced)
             if kinds <= {int, float}:
                 size = float(np.quantile(np.abs([x for x in values if x] or [1]), 0.9))
                 fact |= dict(kind=NUM, size=round(max(size, 1), 1) if size > 1.5 else 1)
@@ -134,13 +138,21 @@ class Facts:
             else:
                 continue
             self.known[v, k] = fact
-        of = [k for k in self.known if k[0] in ("a", "to")]
-        bits = {k: (told or {}).get(k, 0) for k in of}
-        if any(bits.values()):
-            scale = sum(self.known[k]["often"] for k in of) / sum(bits.values())
-            for k in of:
-                x = self.known[k]
-                x |= dict(often=(1 - TOLD) * x["often"] + TOLD * scale * bits[k], bits=round(bits[k], 4))  # fmt: skip
+        for often, name, of in (("often", "bits", ("a", "to")), ("often_forced", "bits_forced", ("to",))):  # fmt: skip
+            some = {k: x for k, x in self.known.items() if k[0] in of}
+            bits = {k: (told or {}).get(k if often == "often" else (FORCED, k[1]), 0) for k in some}
+            if any(bits.values()):
+                scale = sum(x[often] for x in some.values()) / sum(bits.values())
+                for k, x in some.items():
+                    x |= {often: (1 - TOLD) * x[often] + TOLD * scale * bits[k], name: round(bits[k], 4)}  # fmt: skip
+
+    @staticmethod
+    def differs(v: str, groups: list[list]) -> float:
+        """In how many positions it differs: within one, or for what there is only one of, how many are not as usual."""
+        if v in ("s", "me", "foe"):
+            values = [str(x) for g in groups for x in g if x is not None]
+            return len(groups) * (1 - Counter(values).most_common(1)[0][1] / len(values)) if values else 0.0  # fmt: skip
+        return float(sum(len({*map(str, g)}) > 1 for g in groups))
 
     @staticmethod
     def flat(x: dict, name: str = ""):
@@ -152,19 +164,21 @@ class Facts:
 
     def draw(self, rng, kind: str, scope: tuple) -> list | None:
         """A fact of a kind about something in scope: a number, or a yes or no, which may be about a word."""
-        some, often = [], []
+        some, often, which = [], [], "often_forced" if FORCED in scope else "often"
         for v in ("s", "me", "foe", *scope, *(("to",) if "a" in scope else ())):
             for (w, k), x in self.known.items():
                 if w == v and (x["kind"] == kind or kind == YES and x["kind"] == "word"):
                     some.append((v, k, x))
-                    often.append(max(x["often"], 0.02))
+                    often.append(max(x[which], 0.02) if x[which] else 0)
         if kind == NUM:
             for t in TABLES:
                 for row in ("me", *(("to",) if "a" in scope else ()), *(("i",) if "i" in scope else ())):  # fmt: skip
                     for column in ("foe", *(("j",) if "j" in scope else ())):
                         some.append((t, row, column))
                         often.append(1)
-        x = some[rng.choice(len(some), p=np.array(often) / sum(often))]
+        # In few recorded positions there may be nothing that differs.
+        weights = np.array(often if any(often) else [1] * len(often), float)
+        x = some[rng.choice(len(some), p=weights / weights.sum())]
         if x[0] in TABLES:
             return [*x]
         v, k, fact = x
@@ -187,7 +201,9 @@ def parts(x: list) -> list[tuple[int, tuple]]:
         return [(2, (x[1],))]
     if x[0] == "best":
         return [(1, ("a",))]
-    return [(k, ()) for k in range(1, len(x))] if x[0] in PLAIN or x[0] == "player" else []
+    if x[0] == "player":
+        return [*((k, ()) for k in range(1, SENDS)), (SENDS, (FORCED,))]
+    return [(k, ()) for k in range(1, len(x))] if x[0] in PLAIN else []
 
 
 def walk(x: list, scope: tuple = (), at: tuple = ()):
@@ -199,7 +215,7 @@ def walk(x: list, scope: tuple = (), at: tuple = ()):
 
 def given(x: list, at: tuple) -> list[str]:
     """What holds whenever the place is worked out, from the conditions above it."""
-    out = []
+    out = [f"s.forced is {'true' if at[0] == SENDS else 'false'}"] if x[0] == "player" and at[0] > MEMORY else []  # fmt: skip
     for k in at:
         if x[0] in ("when", "if") and k > 1 or x[0] in ("and", "or") and k > 1:
             out.append(f"{show(x[1])} is {'true' if (k == 2) == (x[0] != 'or') else 'false'}")
@@ -282,6 +298,9 @@ def shorter(x: list, known: dict) -> list:
             return q if truth(q, known) is stop else [x[0], p, q]
     out = list(x)
     for k, new in parts(x):
+        if x[0] == "player":
+            out[k] = shorter(x[k], known if k <= MEMORY else learn(known, ["fact", "s", FORCED], k == SENDS))  # fmt: skip
+            continue
         # Inside a list its variable means something else, so what was known of it is forgotten.
         out[k] = shorter(x[k], {c: w for c, w in known.items() if not w[1] & {*new}})
         if new and new[0] not in free(out[k]):
@@ -343,16 +362,18 @@ class Grower:
 
     def player(self) -> list:
         """A random player. It remembers nothing yet."""
-        return ["player", *(["number", 0.0] for _ in range(MEMORY)), self.grow(ACT)]
+        return ["player", *(["number", 0.0] for _ in range(MEMORY)), self.grow(ACT), self.grow(ACT, (FORCED,))]  # fmt: skip
 
     def mutate(self, x: list, weights: dict | None = None) -> tuple[list, dict]:
         """One change, and what it was. `weights` says how likely each kind is."""
         p = np.array([(weights or {}).get(k, 1.0) for k in CHANGES])
         for _ in range(50):
             how = str(self.rng.choice(CHANGES, p=p / p.sum()))
+            # Both questions are as likely to get the change, however long their branches are.
+            sends = self.rng.random() < 0.5
             # What nobody reads is left alone: a change there would change nothing.
             read = {w[1][1] for w in walk(x) if w[1][0] == "memory"}
-            some = [w for w in walk(x) if (how != "nudge" or w[1][0] == "number") and (w[0][0] > MEMORY or w[0][0] - 1 in read)]  # fmt: skip
+            some = [w for w in walk(x) if (how != "nudge" or w[1][0] == "number") and (w[0][0] == SENDS) == sends and (w[0][0] > MEMORY or w[0][0] - 1 in read)]  # fmt: skip
             if not some:
                 continue
             at, old, scope = self.pick(some)
@@ -426,7 +447,9 @@ def js(x: list) -> str:
             field = f"{PLACES[v]}?.{path.replace('.', '?.')}"
             if x[0] == "is":
                 return f"({field} === {json.dumps(more[0])})"
-            return f"({field} === true)" if not more else f"n({field})" + (f" / {more[0]}" if more[0] != 1 else "")  # fmt: skip
+            if not more:
+                return f"({field} === true)"
+            return f"n({field})" if more[0] == 1 else f"(n({field}) / {more[0]})"
         case [t, row, column] if t in TABLES:
             return f"n(s.{t}[{ROWS[row]}]?.[{COLUMNS[column]}])"
         case ["if" | "when", yes, a, b]:
@@ -444,9 +467,9 @@ def js(x: list) -> str:
 
 def program(x: list) -> str:
     """The JavaScript of a player. All numbers to remember are worked out from the old ones before any changes."""
-    *memory, act = x[1:]
+    *memory, act, sends = x[1:]
     new = ", ".join(f"m{k}: {js(m)}" for k, m in enumerate(memory))
-    return f"{HEAD}function act(s, notes) {{\n  Object.assign(notes, {{ {new} }});\n  return {js(act)};\n}}\nmodule.exports = {{ act }};\n"  # fmt: skip
+    return f"{HEAD}function act(s, notes) {{\n  Object.assign(notes, {{ {new} }});\n  return s.forced ? {js(sends)} : {js(act)};\n}}\nmodule.exports = {{ act }};\n"  # fmt: skip
 
 
 def chunks(x: list, sources: dict) -> list[dict]:

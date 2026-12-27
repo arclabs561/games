@@ -76,7 +76,7 @@ class Writer:
             if e.get("mutation", {}).get("kind") == "idea" and e["fit"]:
                 before = [everyone[i]["fit"][e["born"] - 1] for i in e["player_parents"]]
                 tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {' and '.join(f'{x:.1f}' for x in before)}: {e['mutation']['new']} instead of {e['mutation']['old']}")  # fmt: skip
-        parts = dict(program=grow.show(tree), branch=grow.show(old), kind=grow.kind(old), scope=", ".join(scope) or "none", blocks=grow.manual(self.grower.facts),
+        parts = dict(program=grow.show(tree), branch=grow.show(old), kind=grow.kind(old), scope=", ".join(v for v in scope if v in grow.LISTS) or "none", blocks=grow.manual(self.grower.facts),
                      given="\n".join(f"- {x}" for x in grow.given(tree, at)) or "- nothing special", often=f"{len(moved)} of {len(now)}", examples=self.examples(tree, at, old, moved),
                      state=meaning(), lost=self.record.lost(best, generation), tried="\n".join(tried[-20:]) or "Nothing yet.", count=str(IDEAS))  # fmt: skip
         text = (battles.HERE / "idea.md").read_text()

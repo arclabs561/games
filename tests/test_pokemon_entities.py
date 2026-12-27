@@ -19,8 +19,8 @@ def fact(v, k):
     return ["fact", v, k, 1]
 
 
-def player(act):
-    return ["player", ["number", 0.0], ["number", 0.0], act]
+def player(act, sends=("best", ("fact", "to", "hp", 1))):
+    return json.loads(json.dumps(["player", ["number", 0.0], ["number", 0.0], act, sends]))
 
 
 HIT, IDLE = (
@@ -330,8 +330,9 @@ def test_a_child_is_chosen_among_players_that_all_choose_otherwise(tmp_path):
     for _ in range(4):
         # Most changes of this player do nothing, and none of those is offered.
         got = w.breeder.player(hit, hit, True, birth.SETTINGS, None, taken)
-        assert len(got["tried"]) == 12 and got["alike"] > 0
-        assert len({x["new"] for x in got["tried"]}) == 12
+        # Twelve, or as many as there are among sixty.
+        assert 5 < len(got["tried"]) <= 12 and got["alike"] > 0
+        assert len(got["tried"]) == 12 or len(got["tried"]) + got["alike"] == 60
     # Whoever was born is taken as well.
     assert len(taken) == 5
     # Nothing is wrong with a player like its parent if the team is what changes.

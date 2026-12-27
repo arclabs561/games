@@ -1,7 +1,7 @@
 """How good players and teams are likely to be, also those that have never played.
 
 As in `arena.strengths`, the log-odds of a win are player + team - rival - its team. Here two players are expected to be about as good if they choose alike in the recorded
-positions, and two teams if they share Pokémon. So every battle also tells something about all who are like those that played it. Of children that had not played yet,
+positions, where what to do and whom to send in after a faint count alike, and two teams if they share Pokémon. So every battle also tells something about all who are like those that played it. Of children that had not played yet,
 the forecast agreed with their later strength at 0.87 for players and 0.70 for teams, and the mean of their parents at 0.36 and 0.50 (three runs, 45 entities).
 """
 
@@ -24,13 +24,13 @@ def shared(some: list[tuple], others: list[tuple]) -> np.ndarray:
     return SPREAD * np.array([[alike(a, b) for b in others] for a in some])
 
 
-def chosen_alike(some: np.ndarray, others: np.ndarray) -> np.ndarray:
-    return SPREAD * np.exp(-np.array([(others != x).mean(1) for x in some]) / SCALE)
+def chosen_alike(some: np.ndarray, others: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    return SPREAD * np.exp(-np.array([(others != x) @ weights for x in some]) / SCALE)
 
 
 class Forecast:
-    def __init__(self, rows: list[tuple], choices: dict[int, list[int]], teams: dict[int, dict]):
-        """`rows` as for `strengths`, with what each player chooses in the recorded positions, and each team."""
+    def __init__(self, rows: list[tuple], choices: dict[int, list[int]], teams: dict[int, dict], forced: np.ndarray | None = None):  # fmt: skip
+        """`rows` as for `strengths`, with what each player chooses in the recorded positions, and each team. `forced` says in which positions somebody is sent in."""
         ids = sorted({x for r in rows for x in r[:4]})
         at, n = {x: k for k, x in enumerate(ids)}, len(ids)
         self.half = n
@@ -41,7 +41,10 @@ class Forecast:
                 row[k] += sign
         won, played = np.array([r[4:] for r in rows], float).T
         prior = np.zeros((2 * n, 2 * n))
-        prior[:n, :n] = chosen_alike(self.choices, self.choices)
+        # The share of the first question that is answered otherwise, and that of the second. Few positions ask the second, though it decides as many battles.
+        asked = np.zeros(self.choices.shape[1], bool) if forced is None else forced
+        self.weights = sum(x / max(x.sum(), 1) for x in (asked, ~asked))
+        prior[:n, :n] = chosen_alike(self.choices, self.choices, self.weights)
         prior[n:, n:] = shared(self.teams, self.teams)
         self.prior = np.linalg.inv(prior + REST * np.eye(2 * n))
         b = np.zeros(2 * n)
@@ -56,7 +59,7 @@ class Forecast:
     def players(self, choices: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
         """The strengths to expect, and their covariance."""
         x = np.array(choices)
-        return self._expect(chosen_alike(x, self.choices), chosen_alike(x, x), slice(self.half))
+        return self._expect(chosen_alike(x, self.choices, self.weights), chosen_alike(x, x, self.weights), slice(self.half))  # fmt: skip
 
     def parties(self, teams: list[dict]) -> tuple[np.ndarray, np.ndarray]:
         """The same for teams."""

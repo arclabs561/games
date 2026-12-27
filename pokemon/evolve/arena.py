@@ -168,6 +168,7 @@ class Arena:
             del s["picked"]
         found = grow.Facts([s for battle in met for s in battle], told)
         dump(self.positions, met[::16])
+        self.forced = np.array([bool(s["forced"]) for battle in met[::16] for s in battle])
         dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
         return found
 
