@@ -8,6 +8,10 @@ place of the action that it takes.
 
 {state}
 
+# What the fields hold
+
+{values}
+
 # Rules
 
 Plain JavaScript without `require`, randomness, clocks or console. It may define any functions and constants, and keep what it likes in `notes`. It must not name any Pokémon,

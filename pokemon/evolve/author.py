@@ -4,11 +4,12 @@ It is the mating and the mutation of players that are code, in place of those of
 as for all players. Every question and answer is in the trace.
 """
 
+import json
 import math
 import re
 from concurrent.futures import ThreadPoolExecutor
 
-from pokemon.evolve import battles, check_general, grow, talk
+from pokemon.evolve import battles, check_general, fields, grow, talk
 from pokemon.evolve.arena import Arena
 
 # Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault.
@@ -51,9 +52,11 @@ class Author:
         """`model` starts a conversation: it returns a function that takes a text and returns the reply."""
         self.model, self.arena, self.record = model, arena, arena.record
         self.dollars = 0.0
+        # So that a program need not guess whether a chance is a share or a percentage.
+        self.values = fields.table(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
 
     def ask(self, task: str, parents: str, answer: str) -> str:
-        parts = dict(task=task, parents=parents, answer=answer, most=str(LONGEST), state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
+        parts = dict(task=task, parents=parents, answer=answer, most=str(LONGEST), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / "author.md").read_text())  # fmt: skip
 

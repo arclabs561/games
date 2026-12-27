@@ -763,6 +763,8 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
         for f in x["lost"]:
             b = json.loads(f.read_text())
             assert b["won"] != (1 if b["a"] == e["id"] else 0)
+    # It need not guess whether a chance is a share or a percentage.
+    assert all("`actions[k, move].accuracy` | number, 0" in x for x in asked)
     assert any(
         "A battle that it lost to #" in x and "You took: " in x and "deals" in x for x in asked
     )

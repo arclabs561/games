@@ -77,10 +77,10 @@ def holds(some: list) -> str:
     return ", ".join(f"{k} {100 * n / len(some):.0f}%" for k, n in often)
 
 
-def table(states) -> str:
+def table(states, of: str = "battles between a recent leader and an old player") -> str:
     """One row for each field."""
     found, holders, count = gather(states)
-    out = [f"From {count} positions of battles between a recent leader and an old player:", "", "| Field | Holds |", "|---|---|"]  # fmt: skip
+    out = [f"From {count} positions of {of}:", "", "| Field | Holds |", "|---|---|"]  # fmt: skip
     same = defaultdict(list)
     for name, some in found.items():
         if not some:
