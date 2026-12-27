@@ -9,7 +9,17 @@ This program got furthest in the last tournaments. A child has most of its lines
 {program}
 ```
 
-`act(s)` is called for each choice. It returns the place of an action in `s.actions`.
+## What a program must keep to
+
+`act(s, notes)` is called for each choice. It returns the place of an action in `s.actions`, a whole number from 0 to `s.actions.length - 1`. All listed actions are legal.
+A program that returns anything else or throws an error loses the battle. So does one that needs more than ten million steps for a choice.
+A field that does not exist is `undefined`, and a sum with it is not a number, so write `(a.damage || 0)` where a field may be missing.
+It is plain JavaScript in one file that ends with `module.exports = { act };`. It may define functions and constants, and use `Math`, arrays, objects, `Map` and `Set`.
+Between the choices of a battle, only `notes` lasts. There is no chance and no clock, so the same position with the same notes gives the same answer.
+These words may not occur anywhere: `require`, `process`, `global`, `globalThis`, `Function`, `eval`, `import`, `constructor`, `__proto__`, `prototype`, `Reflect`, `Proxy`, `Date`,
+`WebAssembly`, `fetch`, `setTimeout`, `setInterval`, `console`, `async`, `await`, nor `Math.random` or `Math[`.
+
+## What it can see
 
 {state}
 
@@ -21,9 +31,8 @@ Each line is an earlier idea, with the rounds that the child with it won, and th
 
 ## How to answer
 
-First write down, in a few lines, what this program gets wrong: which facts that decide battles does it never look at? Think of the turn order, a knockout that comes first,
-what the opponent does to us, who should come in against whom, and when a status or a boost is worth a turn. Then give exactly {count} changes, each a different idea.
-Prefer one or two lines that read a fact which the program does not use yet. Put them on the scale of the numbers that are there. Never name a Pokémon, move, item or ability.
+First write down, in a few lines, what this program does and does not take into account. Then give exactly {count} changes, each a different idea.
+Prefer one or two lines. Put new numbers on the scale of those that are there. Never name a Pokémon, move, item or ability.
 
 Each change in exactly this form. The searched text must occur exactly once in the program.
 

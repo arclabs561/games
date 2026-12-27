@@ -160,6 +160,12 @@ def test_the_winner_and_each_mutation_can_be_traced(run):
     assert [json.loads(x)["generation"] for x in (out / "progress.jsonl").open()] == [0, 1, 2]
 
 
+def test_the_question_to_a_model_names_every_forbidden_word():
+    code, asked = ((battles.HERE / f).read_text() for f in ("view.js", "idea.md"))
+    words = re.search(r"const BANNED = /\\b\(([^)]*)\)", code)[1].split("|")
+    assert len(words) > 15 and [w for w in words if f"`{w}`" not in asked] == []
+
+
 def test_the_story_tells_every_match_and_birth(run):
     out, world = run
     text = (out / "story.md").read_text()
