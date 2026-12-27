@@ -129,18 +129,26 @@ about 50, and then chance moves its result by as much as good and bad programs d
 
 ## Has evolving helped written players?
 
-Not yet. Both runs so far were flawed, and their best players were no better than the best of 100 that Haiku wrote from
-nothing, against the same opponents with the human teams of the exam.
+It makes the average player better and the best one not. No run's best player was better than the best of 100 that Haiku
+wrote from nothing, against the same opponents with the human teams of the exam.
 
 | Run | Flaw | Best evolved minus best of 100 |
 | --- | --- | --- |
 | 5 generations, own teams only | near random teams decided who plays well | +0.5 ± 2.1 (older, 13 exam teams) |
 | 8 generations, with `human` | programs were drawn as parents nearly by lot, 0.04 in log-odds better than all, the best tenth 0.30 | +1.9 ± 2.0 |
+| 8 generations, better programs preferred | none known | -0.3 ± 1.8, and 46.9 ± 2.0% head to head |
 
+In the last run, programs born from its parents won about 54% and those from nothing 49.2 ± 0.7%. That gain came in the
+first generation. After it, not one of 49 new programs was clearly better than its better parent.
 A run now sounds an alarm when parents are hardly better than those who could have been.
 
 Looking one turn ahead (`ahead.js`) did help: +9.8 ± 2.3 with 8 guesses of what is hidden and +6.8 ± 1.9 with 24, over the
 same 400 battles against `race.js`, where the player alone won 56.8%.
+
+It compares the positions it reaches by the health left on both sides. Haiku also wrote 16 functions that say who is likely
+to win from a position. They told winners apart about as well as health does (0.78 to 0.80, health 0.785, where 0.5 is a
+guess), but none played better than it in 40 to 80 battles, and most played worse, because they made the player switch too often. The
+look-ahead also needs its margin: if it leaves the program's own choice for any small gain in health, it wins 17.5 ± 7.3% less.
 
 ## What we know about making a better program
 
