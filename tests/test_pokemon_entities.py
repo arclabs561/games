@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 
 import numpy as np
@@ -322,6 +323,14 @@ def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
     assert [grow.show(x) for _, x in w.ideas] == ["(best a.uses)"]
     assert "the branch that is there now" in asked[1] and "another of your branches" in asked[1]
     assert "- (< (* 0 me.hp) 1) is true" in asked[0]
+    # The number of a branch that is taken from the rating: more of it is worse.
+    tree = player(["best", ["-", fact("a", "damage"), fact("a", "accuracy")]])
+    text = w.examples(tree, (3, 1, 2), fact("a", "accuracy"), [*range(40)])
+    pairs = re.findall(r"rated (-?[\d.]+), and (-?[\d.]+) if", text)
+    assert pairs and all(float(y) == pytest.approx(float(x) - 1, abs=0.011) for x, y in pairs)
+    assert (
+        "give[to,foe]" in text and "module.exports" not in asked[0] and "against[" not in asked[0]
+    )
 
 
 def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):

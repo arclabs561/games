@@ -16,6 +16,8 @@ from pokemon.tournament_run import Worker
 
 STATS = ("hp", "atk", "def", "spa", "spd", "spe")
 PARTS = ("move", "item", "ability", "nature", "evs", "ivs")
+# The share of changes that take over the part of another Pokémon. Otherwise a good item or nature could only spread together with its species.
+BORROW = 0.5
 
 
 @cache
@@ -73,17 +75,32 @@ class Universe:
             if rng.random() < 0.1:
                 return self.member(rng)
 
-    def vary(self, rng, member: dict) -> tuple[dict, str]:
-        """The member with one part drawn anew, and which part."""
+    def vary(self, rng, member: dict, others: list[dict] | None = None) -> tuple[dict, str]:
+        """The member with one part changed, and which part. The part comes from one of `others` or is new. New training and inborn values are a small step."""
         s = self.species[member["species"]]
         for _ in range(30):
             part, new = str(rng.choice(PARTS)), dict(member)
-            if part == "move":
-                left = [x for x in s["moves"] if x not in member["moves"]]
+            of = others[rng.integers(len(others))] if others and rng.random() < BORROW else None
+            if of and part != "move":
+                if part == "ability" and of[part] not in s["abilities"]:
+                    continue
+                new[part] = of[part]
+            elif part == "move":
+                left = [x for x in (of or s)["moves"] if x in s["moves"] and x not in member["moves"]]  # fmt: skip
                 if not left:
                     continue
                 new["moves"] = [*member["moves"]]
                 new["moves"][rng.integers(len(new["moves"]))] = str(rng.choice(left))
+            elif part == "evs" and self.gen > 2:
+                # Some points of one stat go to another.
+                a, b = rng.permutation(STATS)[:2]
+                most = min(member["evs"][a], 252 - member["evs"][b]) // 4
+                if most < 1:
+                    continue
+                step = 4 * int(rng.integers(1, most + 1))
+                new["evs"] = member["evs"] | {str(a): member["evs"][a] - step, str(b): member["evs"][b] + step}  # fmt: skip
+            elif part == "ivs" and self.gen > 2:
+                new["ivs"] = member["ivs"] | {str(rng.choice(STATS)): int(rng.integers(32))}
             elif part in ("evs", "ivs"):
                 new[part] = getattr(self, part)(rng)
             else:
@@ -97,6 +114,8 @@ class Universe:
         for _ in range(10):
             new = {k: (a, b)[rng.integers(2)][k] for k in a}
             new["moves"] = rng.choice(sorted({*a["moves"], *b["moves"]}), len(a["moves"]), replace=False).tolist()  # fmt: skip
+            if self.gen > 2:
+                new["ivs"] = {s: (a, b)[rng.integers(2)]["ivs"][s] for s in STATS}
             if not self.faults(new):
                 return new
         return a

@@ -17,12 +17,12 @@ What is known in this place, from the conditions around it:
 
 {given}
 
-In {often} recorded positions the choice depends on this place. Some of them, with the facts that differ between the actions (0, false and none are left out):
+In {often} recorded positions the choice depends on this place. The action with the largest rating is taken. Some of these positions, with the facts that differ between the actions, on the same scale as in the program (0, false and none are left out):
 
 {examples}
 
 Your branches are tried in all these positions first. One that never changes the choice, or always chooses like another of yours, is refused.
-In a `best`, only what differs between the actions counts: a term without `a` or `to` that is added to the rating, or a positive one that multiplies it, changes no choice.
+In a `best`, only what differs between the actions counts: a term without `a` or `to` that is added to the rating, or a positive one that multiplies it, changes no choice. A fact that is alike for all actions in the positions above rates them all alike.
 
 ## The language
 
@@ -32,7 +32,7 @@ A branch can only use a variable that is known in its place, or that a block aro
 
 ## What the facts mean
 
-The table describes them for programs in another language. Only the facts listed above exist here, and lists such as `against` do not. Here `a.damage` is the field `damage` of an action, and `me.hp` the field `hp` of our Pokémon in front.
+Every amount of health or damage is a share of the full health of the Pokémon that loses it. The table names whole objects. Only the facts listed above can be used. `a.damage` is the field `damage` of an action, and `me.hp` the field `hp` of our Pokémon in front.
 
 {state}
 

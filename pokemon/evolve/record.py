@@ -6,7 +6,7 @@ story.md                          the whole run in words
 facts.json                        what players can see, from battles at the start: the usual size, how often it is drawn, and how many bits it tells about what comes of an action
 progress.jsonl                    a line per generation and island: how the players behave, how different they are, what changed, the settings, and alarms
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
-genes.json                        each branch and each Pokémon that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far
+genes.json                        each branch, Pokémon, item, ability, nature and move that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far
     mutations.json                each change of a player, in how many percent of the positions the child chooses otherwise, how far the child got,
 meetings.jsonl                    who won when the islands met, and who moved where
 critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
@@ -175,17 +175,27 @@ class Record:
 
     def genes(self, everyone: list[dict]) -> None:
         """Whether selection finds the good ones: a gene that helps gets its carriers further, and has more of them later."""
-        found: dict = {"branches": defaultdict(dict), "pokemon": defaultdict(dict)}
+        found: dict = {k: defaultdict(dict) for k in ("branches", "pokemon", "parts")}
         spread_: dict = {}
         last = max(g for e in everyone for g in e["fit"])
         for g in range(last + 1):
             live = [e for e in everyone if g in e["fit"]]
-            has: dict = {"branches": defaultdict(list), "pokemon": defaultdict(list)}
+            has: dict = {k: defaultdict(list) for k in found}
             for e in live:
                 for x in (b for b in grow.branches(e["tree"]) if b[0] == "("):
                     has["branches"][x].append(e)
                 for x in {f"{game}: {m['species']}" for game, t in e["teams"].items() for m in t}:
                     has["pokemon"][x].append(e)
+                for x in {
+                    f"{game}: {k} {v}"
+                    for game, t in e["teams"].items()
+                    for m in t
+                    for k, v in (
+                        *((k, m[k] or "none") for k in ("item", "ability", "nature")),
+                        *(("move", x) for x in m["moves"]),
+                    )
+                }:
+                    has["parts"][x].append(e)
             # How many a dummy gene reaches that began before now. A gene that helps should reach more.
             count = Counter(x for e in live for x in e["dummies"])
             spread_[g] = sorted(count.values())

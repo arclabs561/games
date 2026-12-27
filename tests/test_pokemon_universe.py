@@ -61,5 +61,37 @@ def test_a_child_of_two_members_has_only_what_they_had():
     kids = [u.blend(rng, a, b) for _ in range(20)]
     for kid in kids:
         assert {*kid["moves"]} <= {*a["moves"], *b["moves"]}
-        assert all(kid[k] in (a[k], b[k]) for k in a if k != "moves")
+        assert all(kid[k] in (a[k], b[k]) for k in a if k not in ("moves", "ivs"))
+        assert all(v in (a["ivs"][k], b["ivs"][k]) for k, v in kid["ivs"].items())
     assert len({str(k) for k in kids}) > 5
+
+
+def test_training_and_inborn_values_change_in_small_steps():
+    u, rng = Universe("emerald"), np.random.default_rng(6)
+    m, seen = u.member(rng), Counter()
+    for _ in range(200):
+        new, part = u.vary(rng, m)
+        if part in ("evs", "ivs"):
+            differ = [k for k in m[part] if m[part][k] != new[part][k]]
+            assert len(differ) == (2 if part == "evs" else 1)
+            assert (
+                part == "ivs"
+                or sum(new["evs"].values()) == sum(m["evs"].values())
+                and max(new["evs"].values()) <= 252
+            )
+            seen[part] += 1
+        m = new
+    assert min(seen.values()) > 15
+
+
+def test_a_nature_can_spread_to_another_species():
+    u, rng = Universe("emerald"), np.random.default_rng(7)
+    m = u.member(rng) | dict(nature="Bold")
+    others = [u.member(rng) | dict(nature="Jolly") for _ in range(4)]
+    natures = Counter(
+        new["nature"]
+        for new, part in (u.vary(rng, m, others) for _ in range(300))
+        if part == "nature"
+    )
+    # Half of the changes take it over, and the others draw one of 25.
+    assert 0.35 < natures["Jolly"] / natures.total() < 0.75

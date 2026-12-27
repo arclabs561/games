@@ -108,6 +108,12 @@ def alike(some: dict, like: dict) -> dict:
     return dict(zip(like, (y.mean() + y.std() * (x - x.mean()) / (x.std() or 1)).tolist(), strict=True))  # fmt: skip
 
 
+def meaning() -> str:
+    """The parts of state.md that hold in the language of trees as well."""
+    parts = (battles.HERE / "state.md").read_text().strip().split("\n\n")
+    return "\n\n".join(x for x in parts if not any(y in x for y in ("module.exports", "against[", "!==")))  # fmt: skip
+
+
 def deal(rng, live: list[dict], count: int) -> list[dict]:
     """Whose team each player gets in each of `count` knockouts: its own once, and otherwise other ones, as evenly as can be.
 
@@ -153,8 +159,8 @@ class World:
         self.out, self.rng, self.all = out, np.random.default_rng(seed), []
         self.ideas: list[list] = []
         self.rows: list[tuple] = []
-        # Where the next entities are born.
-        self.island = 0
+        # Where the next entities are born, and who lives there.
+        self.island, self.near = 0, []  # fmt: skip
         self.now, self.set, self.by = 0, dict(SETTINGS), settings.get("by", "rounds")
         # What was meant to happen and what did, for the alarms.
         self.meant: Counter = Counter()
@@ -347,12 +353,12 @@ class World:
                     now = self.all[i]["habits"].setdefault(self.now, {})
                     now.update({k: now.get(k, 0) + v for k, v in h.items()})
 
-    def chosen(self, trees: list[list]) -> list[list[int]]:
-        """What each tree would choose in the recorded positions."""
+    def chosen(self, trees: list[list], **how) -> list[list]:
+        """What each tree would choose in the recorded positions, or with `rated=True` how it rates the actions."""
         files = [self.out / f"try{k}.js" for k in range(len(trees))]
         for file, x in zip(files, trees, strict=True):
             file.write_text(grow.program(x))
-        (r,) = self.workers.ask([dict(job="choices", states=str(self.out / "positions.json"), players=[*map(str, files)])], 60)  # fmt: skip
+        (r,) = self.workers.ask([dict(how, job="choices", states=str(self.out / "positions.json"), players=[*map(str, files)])], 60)  # fmt: skip
         return r["ok"]
 
     def idea(self, tree: list) -> list[tuple[list, dict]]:
@@ -393,19 +399,32 @@ class World:
         n = self.grower.pick(good)
         return *some[n], moved[n].tolist()
 
-    def examples(self, which: list[int], count: int = 3) -> str:
-        """Some recorded positions as the actions with every fact that differs between them."""
+    def examples(self, tree: list, at: tuple, old: list, which: list[int], count: int = 3) -> str:
+        """Some recorded positions with every fact that differs between the actions, on the scale of the program, and how a larger number in the place would move each rating."""
         met = [s for battle in json.loads((self.out / "positions.json").read_text()) for s in battle]  # fmt: skip
+        number = grow.kind(old) == grow.NUM
+        more = grow.put(tree, at, ["+", old, ["number", 1.0]] if number else old)
+        now, then = self.chosen([tree, more], rated=True)
+        size = lambda k, v: round(v / self.grower.facts.known.get(tuple(k.split(".", 1)), {}).get("size", 1), 2) if isinstance(v, int | float) and not isinstance(v, bool) else v  # noqa: E731  # fmt: skip
         out = []
         for k in self.rng.permutation(which)[:count]:
             s = met[k]
-            some = [{f"a.{x}": v for x, v in grow.Facts.flat(a) if x != "to"} | ({f"to.{x}": v for x, v in grow.Facts.flat(s["mine"][a["to"]])} if "to" in a else {}) for a in s["actions"]]  # fmt: skip
+            some = []
+            for a in s["actions"]:
+                x = {f"a.{x}": v for x, v in grow.Facts.flat(a) if x != "to"}
+                if "to" in a:
+                    x |= {f"to.{y}": v for y, v in grow.Facts.flat(s["mine"][a["to"]])}
+                    x |= {f"{t}[to,foe]": s[t][a["to"]][s["foeActive"]] for t in grow.TABLES if s["foes"]}  # fmt: skip
+                some.append(x)
             differ = [x for x in dict.fromkeys(x for a in some for x in a) if len({str(a.get(x)) for a in some}) > 1]  # fmt: skip
-            out += [
-                "",
-                f"A position{' where a replacement must be sent in' if s['forced'] else ''}:",
-            ]
-            out += ["- " + ", ".join(f"{x} {round(a[x], 2) if isinstance(a[x], float) else a[x]}" for x in differ if a.get(x) not in (None, 0, False, "none")) for a in some]  # fmt: skip
+            out += ["", f"A position{' where a replacement must be sent in' if s['forced'] else ''}. For all actions alike: "
+                    + ", ".join(f"{t}[me,foe] {size(t, s[t][s['active']][s['foeActive']])}" for t in grow.TABLES if s["foes"])]  # fmt: skip
+            for n, a in enumerate(some):
+                facts = ", ".join(f"{x} {size(x, a[x])}" for x in differ if a.get(x) not in (None, 0, False, "none"))  # fmt: skip
+                rating = "not rated" if now[k][n] is None else f"rated {now[k][n]:.2f}"
+                if number and None not in (now[k][n], then[k][n]):
+                    rating += f", and {then[k][n]:.2f} if this place gave 1 more"
+                out.append(f"- {rating}: {facts or 'nothing that the others do not have'}")
         return "\n".join(out).strip() or "None was found."
 
     def ask(self, say, best: dict, generation: int, name: str = "") -> None:
@@ -421,8 +440,8 @@ class World:
                 before = [self.all[i]["fit"][e["born"] - 1] for i in e["player_parents"]]
                 tried.append(f"- {e['fit'][e['born']]:.1f} rounds, parents {' and '.join(f'{x:.1f}' for x in before)}: {e['mutation']['new']} instead of {e['mutation']['old']}")  # fmt: skip
         parts = dict(program=grow.show(tree), branch=grow.show(old), kind=grow.kind(old), scope=", ".join(scope) or "none", blocks=grow.manual(self.grower.facts),
-                     given="\n".join(f"- {x}" for x in grow.given(tree, at)) or "- nothing special", often=f"{len(moved)} of {len(self.does[best['id']])}", examples=self.examples(moved),
-                     state=(battles.HERE / "state.md").read_text().strip(), lost=self.record.lost(best, generation), tried="\n".join(tried[-20:]) or "Nothing yet.", count=str(IDEAS))  # fmt: skip
+                     given="\n".join(f"- {x}" for x in grow.given(tree, at)) or "- nothing special", often=f"{len(moved)} of {len(self.does[best['id']])}", examples=self.examples(tree, at, old, moved),
+                     state=meaning(), lost=self.record.lost(best, generation), tried="\n".join(tried[-20:]) or "Nothing yet.", count=str(IDEAS))  # fmt: skip
         text = (battles.HERE / "idea.md").read_text()
         for k, v in parts.items():
             text = text.replace("{" + k + "}", v)
@@ -483,7 +502,7 @@ class World:
                     out[place] = new
                     return out, f"new {new['species']}"
             else:
-                out[place], part = u.vary(rng, out[place])
+                out[place], part = u.vary(rng, out[place], [m for e in self.near for m in e["teams"][game]])  # fmt: skip
                 if part:
                     return out, f"{out[place]['species']} new {part}"
         return out, "nothing"
@@ -507,7 +526,7 @@ class World:
             tree, genes = self.grower.mate(a["tree"], b["tree"])
             # Before any change, so that the change falls on something that matters.
             tree = grow.simplify(tree)
-            first, second = sorted((self.all[i] for i in teamed), key=lambda e: -e["power"][generation - 1])  # fmt: skip
+            first, second = sorted((self.all[i] for i in teamed), key=lambda e: 0 if self.record.settings.get("luck") else -e["power"][generation - 1])  # fmt: skip
             teams = {g: self.team(g, first["teams"][g], second["teams"][g]) for g in self.games}
             how.append(f"player of #{a['id']} with {sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from #{b['id']}, team of #{first['id']} and #{second['id']}")  # fmt: skip
         mutation, varied = dict(kind="none", old="", new=""), ""
@@ -597,7 +616,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30
     for g in range(generations + 1):
         w.now = g
         for i in places:
-            w.set, w.island = sets[i], i
+            w.set, w.island, w.near = sets[i], i, live[i]
             w.record.tell("", f"# Generation {g}, island {i}")
             duels = roles[i] == "challengers"
             guests = tops[-RIVALS:] if duels else [w.grower.pick(champions) for _ in range(GUESTS)] if champions else []  # fmt: skip

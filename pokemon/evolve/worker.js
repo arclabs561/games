@@ -43,18 +43,20 @@ function states(q) {
     return met;
   });
 }
-// What each player chooses in recorded positions. A crash or an impossible choice is reported instead.
+// What each player chooses in recorded positions, or with `rated` how it rates each action there. A crash or an impossible choice is reported instead.
 function choices(q) {
   const met = JSON.parse(require("node:fs").readFileSync(q.states, "utf8"));
   return q.players.map(file => {
     try {
-      const fresh = load(file);
+      let rated = {};
+      const fresh = load(file, q.rated && ((k, v) => { rated[k] = v; }));
       return met.flatMap(battle => {
         const act = fresh().act, notes = {};
         return battle.map(s => {
+          rated = {};
           const k = act(structuredClone(s), notes);
           if (!s.actions[k]) throw Error("No such action: " + k);
-          return k;
+          return q.rated ? s.actions.map((_, i) => rated[i] ?? null) : k;
         });
       });
     } catch (e) { return String(e.message).split("\n")[0]; }
