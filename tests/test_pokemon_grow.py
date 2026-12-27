@@ -108,3 +108,132 @@ def test_actions_that_are_rated_alike_take_turns(tmp_path):
     code = f"const p = require({json.dumps(str(file))}); console.log({json.dumps([state(t) for t in range(4)])}.map(s => p.act(s, {{}})).join())"
     out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout
     assert out.strip() == "0,1,2,3"
+
+
+@pytest.mark.parametrize(
+    "before, after",
+    [
+        ("(when s.forced (when s.forced (best a.uses) (best a.damage)) (best to.hp))", "(when s.forced (best a.uses) (best to.hp))"),
+        ("(when s.forced (best a.uses) (when (not s.forced) (best to.hp) (best a.damage)))", "(when s.forced (best a.uses) (best to.hp))"),
+        ("(best (if (and s.forced me.status=burn) (if me.status=burn a.uses 1) a.damage))", "(best (if (and s.forced me.status=burn) a.uses a.damage))"),
+        ("(best (if (or s.forced me.status=burn) a.uses (if s.forced 1 a.damage)))", "(best (if (or s.forced me.status=burn) a.uses a.damage))"),
+        ("(best (if (< me.hp a.uses) a.damage a.damage))", "(best a.damage)"),
+        ("(best (if (not (not s.forced)) a.uses 1))", "(best (if s.forced a.uses 1))"),
+        ("(best (if (and s.forced s.forced) a.uses 1))", "(best (if s.forced a.uses 1))"),
+        ("(best (if (or (< 1 2) s.forced) a.uses 1))", "(best a.uses)"),
+        ("(best (+ a.uses (if (< (+ 1 2) 2) me.hp (* 2 3))))", "(best (+ a.uses 6))"),
+        ("(best (+ a.uses (- me.hp me.hp)))", "(best (+ a.uses 0))"),
+        ("(best (if (< a.uses a.uses) 1 a.damage))", "(best a.damage)"),
+        # What must stay: a product may be infinite, q alone settles nothing for p, and a list has to use its variable.
+        ("(best (- (* a.uses a.uses) (* a.uses a.uses)))", None),
+        ("(best (if (and s.forced (not s.forced)) a.uses 1))", None),
+        ("(best (- a.uses a.uses))", None),
+        ("(best (if (< 2 1) a.uses me.hp))", None),
+        # The variable of an inner list is another one than that of the outer list.
+        ("(best (+ a.uses (sum i (if i.fainted (sum i (if i.fainted i.hp 1)) 0))))", None),
+        ("(best (if (< a.damage 1) (+ a.uses (sum a (if (< a.damage 1) a.uses 0))) 1))", None),
+        ("(best (+ a.uses (sum i (if i.fainted (sum m (if i.fainted m.damage 1)) 0))))", "(best (+ a.uses (sum i (if i.fainted (sum m m.damage) 0))))"),
+    ],
+)  # fmt: skip
+def test_what_can_never_matter_is_left_out(before, after):
+    assert grow.simplify(grow.parse(before, FACTS)) == grow.parse(after or before, FACTS)
+
+
+def plant(g, x, conditions):
+    """Repeats conditions all over a tree, so that there is something to leave out."""
+    for _ in range(12):
+        at, old, scope = g.pick(list(grow.walk(x))) if g.rng.random() < 0.9 else ((3,), x[3], ())
+        k, some = grow.kind(old), [c for c in conditions if grow.free(c) <= {*scope}]
+        if not some or at[0] <= grow.MEMORY and len(at) == 1 and g.rng.random() < 0.5:
+            continue
+        c, d = g.pick(some), g.pick(some)
+        if k == grow.YES:
+            new = g.pick([["and", c, old], ["or", c, old], ["and", old, c], ["or", old, old], ["not", ["not", old]]])  # fmt: skip
+        else:
+            word = "when" if k == grow.ACT else "if"
+            new = g.pick([[word, c, old, old], [word, c, [word, d, old, g.grow(k, scope, 1)], old], [word, c, old, [word, c, g.grow(k, scope, 1), old]]])  # fmt: skip
+            if k == grow.NUM and g.rng.random() < 0.3:
+                leaf = g.facts.draw(g.rng, grow.NUM, scope)
+                new = g.pick([["+", old, ["-", leaf, leaf]], ["*", old, ["+", ["number", 0.1], ["number", 0.2]]], ["-", old, old]])  # fmt: skip
+        y = grow.put(x, at, new)
+        x = y if grow.sound(y) else x
+    return x
+
+
+def positions(rng, many):
+    """Positions with few different numbers, so that ties are common, and with fields that are absent or no number."""
+    pick = lambda *some: some[rng.integers(len(some))]  # noqa: E731
+    num = lambda: pick(0, 0.5, 1, 1, 2, float("nan"), None, True, 1e308)  # noqa: E731
+    some = lambda make, least=0: [make() for _ in range(rng.integers(least, 4))]  # noqa: E731
+    mon = lambda: dict(hp=num(), fainted=pick(True, False, None), status=pick("burn", "none", None))  # noqa: E731
+    act = lambda: dict(kind="move", damage=num(), uses=num()) if rng.random() < 0.7 else dict(kind="switch", to=pick(0, 1, 5))  # noqa: E731  # fmt: skip
+    table = lambda: [[num() for _ in range(3)] for _ in range(3)]  # noqa: E731
+    return [dict(turn=t, forced=pick(True, False, None), unseen=num(), active=0, foeActive=0, give=table(), take=table(), faster=table(),
+                 mine=some(mon, 1), foes=some(mon), foeMoves=some(lambda: dict(kind="move", damage=num())), actions=some(act, 1)) for t in range(many)]  # fmt: skip
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_simplified_player_chooses_and_remembers_the_same(tmp_path):
+    g, pairs, smaller = grower(3), [], 0
+    for k in range(300):
+        x = g.player()
+        x[1], x[2] = g.grow(grow.NUM), g.grow(grow.NUM)
+        for _ in range(int(g.rng.integers(30))):
+            x = g.mutate(x, dict(copy=3, wrap=3))[0]
+        if k % 4:
+            x = plant(g, x, [w[1] for w in grow.walk(x) if grow.kind(w[1]) == grow.YES][:2] + [g.grow(grow.YES, deep=2), grow.parse("(< 1 2)", FACTS), grow.parse("(< memory[0] 1)", FACTS)])  # fmt: skip
+        y = grow.simplify(x)
+        assert grow.sound(y) and grow.size(y) <= grow.size(x)
+        smaller += grow.size(y) < grow.size(x)
+        pairs.append([grow.program(x), grow.program(y)])
+    assert smaller > 150
+    wrap = lambda code: f"(() => {{ const module = {{}};\n{code}return module.exports.act; }})()"  # noqa: E731
+    players = ",".join(f"[{wrap(a)},{wrap(b)}]" for a, b in pairs)
+    states = json.dumps(positions(g.rng, 60))
+    code = f"""const states = {states};
+[{players}].forEach((pair, p) => {{
+  const notes = [{{}}, {{}}];
+  states.forEach((s, t) => {{
+    const [a, b] = pair.map((act, k) => [act(s, notes[k]), String(notes[k].m0), String(notes[k].m1)].join());
+    if (a !== b) {{ console.log(`player ${{p}} position ${{t}}: ${{a}} but ${{b}}`); process.exit(); }}
+  }});
+}});"""
+    assert node(tmp_path, code) == ""
+
+
+def test_a_fact_is_drawn_more_if_it_tells_what_comes_of_an_action():
+    # In these battles `damage` takes that much health from the opponent, and nothing else does anything.
+    rng, battles = np.random.default_rng(0), []
+    for _ in range(300):
+        foe, battle = 1.0, []
+        for _ in range(4):
+            some = [
+                dict(damage=x, noise=float(rng.random()), sort=str(rng.integers(3)))
+                for x in rng.choice([0, 0.1, 0.2, 0.3], 3).tolist()
+            ]
+            pick = int(rng.integers(3))
+            battle.append(
+                dict(
+                    turn=1,
+                    forced=False,
+                    unseen=0,
+                    active=0,
+                    foeActive=0,
+                    mine=[dict(hp=1.0)],
+                    foes=[dict(hp=foe)],
+                    foeMoves=[],
+                    actions=some,
+                    picked=pick,
+                )
+            )
+            foe -= some[pick]["damage"]
+        battles.append(battle)
+    bits = grow.told(battles)
+    assert bits["a", "damage"] > 0.2 > 0.02 > max(bits["a", "noise"], bits["a", "sort"])
+    positions = [s for b in battles for s in b]
+    plain, taught = grow.Facts(positions).known, grow.Facts(positions, bits).known
+    total = lambda known: sum(x["often"] for (v, _), x in known.items() if v == "a")  # noqa: E731
+    assert total(taught) == pytest.approx(total(plain))
+    assert taught["a", "damage"]["often"] > 1.8 * plain["a", "damage"]["often"]
+    # What tells nothing yet is still drawn, as it may matter to a better player.
+    assert taught["a", "noise"]["often"] > 0.45 * plain["a", "noise"]["often"]

@@ -31,6 +31,8 @@ MEMORY = 2
 CHANGES = ("replace", "delete", "wrap", "copy", "nudge")
 # How deep a fresh branch may grow, and the most blocks of a program.
 DEEP, MOST = 4, 150
+# With half of the draws by what facts tell, 18 of 140 random players won at least 40% against a plain hard hitter, instead of 3.
+TOLD = 0.5
 HEAD = """const n = x => (typeof x === "boolean" ? +x : Number.isFinite(x) ? x : 0);
 const over = (list, f) => list.map((_, k) => n(f(k)));
 const most = (list, f) => Math.max(...over(list, f), list.length ? -Infinity : 0);
@@ -55,10 +57,52 @@ function best(s, f) {
 """
 
 
-class Facts:
-    """The fields of positions: numbers with their usual size, yes or no, and words with their values. A field is drawn as often as it makes a difference."""
+def told(battles: list[list[dict]]) -> dict:
+    """How many bits each fact of an action tells about the health won or lost two choices later, where `picked` was chosen without looking.
 
-    def __init__(self, positions: list[dict]):
+    As the choices were arbitrary, a fact cannot look good only because good players like it. Nobody has to say which facts matter.
+    """
+    lead = lambda s: sum(x["hp"] for x in s["mine"]) - sum(x["hp"] for x in s["foes"]) - s["unseen"]  # noqa: E731  # fmt: skip
+    seen: dict = {"a": [], "to": []}
+    for battle in battles:
+        for s, then in zip(battle, battle[2:], strict=False):
+            a = s["actions"][s["picked"]]
+            if len(s["actions"]) > 1 and not s["forced"]:
+                seen["a"].append((lead(then) - lead(s), dict(Facts.flat(a))))
+                if "to" in a:
+                    seen["to"].append((lead(then) - lead(s), dict(Facts.flat(s["mine"][a["to"]]))))
+    out = {}
+    for v, rows in seen.items():
+        for k in sorted({k for _, r in rows for k in r}):
+            # Only among actions that have it. Otherwise each fact of a move also tells that it is no switch.
+            some = [(x, r[k]) for x, r in rows if k in r]
+            after, fact = quarters([x for x, _ in some]), quarters([x for _, x in some])
+            table = np.zeros((max(fact) + 1, max(after) + 1))
+            np.add.at(table, (fact, after), 1)
+            p, both = table / len(some), table.sum(1, keepdims=True) * table.sum(0, keepdims=True) / len(some) ** 2  # fmt: skip
+            bits = float(np.sum(p[p > 0] * np.log2(p[p > 0] / both[p > 0])))
+            # What a fact seems to tell by luck alone.
+            luck = (len({*fact}) - 1) * (len({*after}) - 1) / 2 / len(some) / np.log(2)
+            out[v, k] = max(0.0, bits - luck) * len(some) / len(seen["a"])
+    return out
+
+
+def quarters(values: list) -> list[int]:
+    """Numbers as the quarter that they fall into, and other values as they are, all numbered from 0."""
+    numbers = [x for x in values if isinstance(x, int | float) and not isinstance(x, bool)]
+    cuts = np.unique(np.quantile(numbers, [0.25, 0.5, 0.75])) if numbers else []
+    names = [str(np.searchsorted(cuts, x)) if isinstance(x, int | float) and not isinstance(x, bool) else f"{x}" for x in values]  # fmt: skip
+    at = {x: k for k, x in enumerate(sorted({*names}))}
+    return [at[x] for x in names]
+
+
+class Facts:
+    """The fields of positions: numbers with their usual size, yes or no, and words with their values. A field is drawn as often as it makes a difference.
+
+    With `told`, the share TOLD of the draws among the facts of an action goes to those that tell what comes of it.
+    """
+
+    def __init__(self, positions: list[dict], told: dict | None = None):
         seen: dict = defaultdict(list)
         for s in positions:
             comes = [s["mine"][x["to"]] for x in s["actions"] if "to" in x]
@@ -90,11 +134,19 @@ class Facts:
             else:
                 continue
             self.known[v, k] = fact
+        of = [k for k in self.known if k[0] in ("a", "to")]
+        bits = {k: (told or {}).get(k, 0) for k in of}
+        if any(bits.values()):
+            scale = sum(self.known[k]["often"] for k in of) / sum(bits.values())
+            for k in of:
+                x = self.known[k]
+                x |= dict(often=(1 - TOLD) * x["often"] + TOLD * scale * bits[k], bits=round(bits[k], 4))  # fmt: skip
 
-    def flat(self, x: dict, name: str = ""):
+    @staticmethod
+    def flat(x: dict, name: str = ""):
         for k, v in x.items():
             if isinstance(v, dict):
-                yield from self.flat(v, f"{name}{k}.")
+                yield from Facts.flat(v, f"{name}{k}.")
             elif not isinstance(v, list):
                 yield name + k, v
 
@@ -174,6 +226,74 @@ def sound(x: list) -> bool:
     """Whether every block that looks over a list depends on what it looks at."""
     own = {"best": "a"}.get(x[0]) or (x[1] if x[0] in OVER else None)
     return (own is None or any(own in free(x[k]) for k, _ in parts(x))) and all(sound(x[k]) for k, _ in parts(x))  # fmt: skip
+
+
+def truth(x: list, known: dict) -> bool | None:
+    """What a condition is sure to be, or None for either."""
+    if x[0] == "not":
+        t = truth(x[1], known)
+        return None if t is None else not t
+    if x[0] == "<":
+        if x[1] == x[2]:  # also false of NaN
+            return False
+        if x[1][0] == x[2][0] == "number":
+            return x[1][1] < x[2][1]
+    return known.get(json.dumps(x), (None,))[0]
+
+
+def learn(known: dict, x: list, value: bool) -> dict:
+    """What is known once a condition has a value, each with the variables it speaks of."""
+    known = {**known, json.dumps(x): (value, free(x))}
+    if x[0] == "not":
+        return learn(known, x[1], not value)
+    if x[0] == ("and" if value else "or"):
+        return learn(learn(known, x[1], value), x[2], value)
+    return known
+
+
+def shorter(x: list, known: dict) -> list:
+    match x[0]:
+        case "if" | "when":
+            c = shorter(x[1], known)
+            if (t := truth(c, known)) is not None:
+                return shorter(x[2 if t else 3], known)
+            a, b = shorter(x[2], learn(known, c, True)), shorter(x[3], learn(known, c, False))
+            return a if a == b else [x[0], c, a, b]
+        case "and" | "or":
+            stop = x[0] == "or"  # the value of one part that settles the whole
+            p = shorter(x[1], known)
+            then = learn(known, p, not stop)
+            q = shorter(x[2], then)
+            if truth(p, known) is (not stop):
+                return q
+            if truth(p, known) is stop or truth(q, then) is (not stop) or p == q:
+                return p
+            # q was shortened as if p had not settled it, so only what holds without that counts here.
+            return q if truth(q, known) is stop else [x[0], p, q]
+    out = list(x)
+    for k, new in parts(x):
+        # Inside a list its variable means something else, so what was known of it is forgotten.
+        out[k] = shorter(x[k], {c: w for c, w in known.items() if not w[1] & {*new}})
+        if new and new[0] not in free(out[k]):
+            out[k] = x[k]  # keeps the tree `sound`
+    match out:
+        case ["not", ["not", a]]:
+            return a
+        case ["+" | "-" | "*" as sign, ["number", a], ["number", b]]:
+            # Python and JavaScript round these alike. A number that could not be read back is left unworked.
+            v = a + b if sign == "+" else a - b if sign == "-" else a * b
+            return ["number", v] if abs(v) <= 1e6 else out
+        # A leaf is finite; a sum or product may not be, and then the difference is no number.
+        case ["-", a, b] if a == b and not parts(a):
+            return ["number", 0.0]
+    return out
+
+
+def simplify(x: list) -> list:
+    """The same player, or branch, without what can never matter: equal in every position, ties and memory included."""
+    while (new := shorter(x, {})) != x:
+        x = new
+    return copy.deepcopy(x)
 
 
 class Grower:

@@ -34,12 +34,12 @@ function play(q, g) {
     return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1])];
   } finally { b.destroy(); }
 }
-// Positions one general player meets, battle by battle, so that children can be compared without playing.
+// Positions one general player meets, battle by battle, so that children can be compared without playing. With `picks`, each has the place of the action that was taken.
 function states(q) {
   const fresh = load(q.player);
   return q.games.map(g => {
     const act = fresh().act, notes = {}, met = [];
-    play({...q, player: "general", spy: s => { met.push(structuredClone(s)); return act(s, notes); }}, g);
+    play({...q, player: "general", spy: s => { met.push(structuredClone(s)); const k = act(s, notes); if (q.picks) met.at(-1).picked = k; return k; }}, g);
     return met;
   });
 }

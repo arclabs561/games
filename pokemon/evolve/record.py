@@ -3,7 +3,7 @@
 run.json                          settings, seed, code version, and at the end the time, the tokens used and the settings that the islands ended with
 story.md                          the whole run in words
     positions.json                recorded positions in which every player is asked what it would do
-facts.json                        what players can see, with the usual size of each number, taken from battles at the start
+facts.json                        what players can see, from battles at the start: the usual size, how often it is drawn, and how many bits it tells about what comes of an action
 progress.jsonl                    a line per generation and island: how the players behave, how different they are, what changed, the settings, and alarms
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
 genes.json                        each branch and each Pokémon that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far

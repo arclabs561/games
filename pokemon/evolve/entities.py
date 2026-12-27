@@ -153,18 +153,21 @@ class World:
         self.workers = battles.Workers(out, workers)
         self.grower = grow.Grower(self.facts(), self.rng)
 
-    def facts(self, count: int = 60) -> grow.Facts:
+    def facts(self, count: int = 240) -> grow.Facts:
         """What there is to see, from battles of random teams between players that choose without looking."""
         walker = self.out / "walker.js"
         walker.write_text("module.exports = { act: (s, notes) => { notes.n = (notes.n || 0) + 7; return (s.turn * 5 + notes.n) % s.actions.length; } };\n")  # fmt: skip
         asked = []
         for game, seed in self.seeds(count):
             team, rival = (self.games[game].team(self.rng) for _ in range(2))
-            asked.append(dict(job="states", rules=self.games[game].rules, turns=30, player=str(walker), against=str(walker), games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
+            asked.append(dict(job="states", rules=self.games[game].rules, turns=30, picks=True, player=str(walker), against=str(walker), games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
         met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
-        found = grow.Facts([s for battle in met for s in battle])
+        told = grow.told(met)
+        for s in (s for battle in met for s in battle):
+            del s["picked"]
+        found = grow.Facts([s for battle in met for s in battle], told)
         # Some whole battles, in which all players are asked what they would do.
-        dump(self.out / "positions.json", met[::4])
+        dump(self.out / "positions.json", met[::16])
         dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
         return found
 
@@ -413,6 +416,8 @@ class World:
             how.append(f"player and team of #{a['id']}")
         else:
             tree, genes = self.grower.mate(a["tree"], b["tree"])
+            # Before any change, so that the change falls on something that matters.
+            tree = grow.simplify(tree)
             first, second = sorted((a, b), key=lambda e: -e["power"][generation - 1])
             teams = {g: self.team(g, first["teams"][g], second["teams"][g]) for g in self.games}
             how.append(f"{sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from #{b['id']}")  # fmt: skip
