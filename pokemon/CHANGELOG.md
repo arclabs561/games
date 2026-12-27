@@ -1,13 +1,14 @@
 # What changed in the Pokémon player and team search
 
-The newest entry comes first. Each one says what changed, what we learned and what it means for the next step. The linked plans hold the numbers and limits.
+The newest entry comes first. Each one says what changed, what we learned and what it means for the next step. Where an entry links a plan, the plan holds the numbers and limits. [How the search works](evolve/README.md) explains the whole loop on one page.
 "Points" are percentage points of win rate, and ± is one standard error.
 
 ## Where things stand
 
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
-- **Now:** the player search mends some of the mistakes that we plant in a program. In the long run it made two good programs win a few points more
-  against its own opponents. It is not shown that they also win more against anyone else ([P138](../experiments/plans/P138.md) tests this).
+- **Now:** the player search mends some of the mistakes that we plant in a program. In the long run its two
+  good programs now win about 1 point more against its own opponents (planner 1.2 ± 0.3, short player 0.9 ± 0.3, in 5,000 new contests).
+  It is not shown that they win more against anyone else.
 - **One loop:** `bank.py` now runs everything in each cycle: edits by a model, tuning, random edits, evolving teams, team questions
   and a check against Kakuna. We keep this run going ([P137](../experiments/plans/P137.md)).
 - **How we test an idea:** copy the run's folder, change one setting or one part of the code, and continue both.
@@ -109,7 +110,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - An edit in several places is also judged in parts, so that one bad part does not sink a good one.
 - A new leader drops code that never changes a choice. An edit that rarely acts is no longer thrown away because a small sample missed it.
 
-### Four short cycles of random edits did not improve the players ([P136](../experiments/plans/P136.md))
+### Four short cycles of random edits showed no gain in the players ([P136](../experiments/plans/P136.md))
 
 - The planner gained 0.2 ± 0.2 points in 5,000 new contests, and the other program never changed.
 - The last teams beat the random ones they began as, by 30 ± 1 points over an even match. That is a low bar. They met no teams from outside.
@@ -178,6 +179,11 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 25 December 2026
 
+### The first run that evolved players and teams together ([P126](../experiments/plans/P126.md))
+
+- With a language model, the best player beat the one evolved with numbers alone: 53.8% [51.8, 55.7]. Its team beat P110's by 9.4 points [3.7, 14.5].
+- It did not clearly beat the player it started from: 52.0% [50.0, 54.1], corrected p .0502. One run per arm.
+
 ### A language model now tries its edits before the search gets them ([P132](../experiments/plans/P132.md))
 
 - `talk.py` lets a model edit a program, play it on past matchups, read what changed and try again, for up to four rounds.
@@ -188,7 +194,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ### Prompts show evidence in place of examples
 
-- `edit.md` asks for small replacements, where `writer.md` asks for whole programs.
+- `edit.md` asks for small replacements, where `writer.md` (removed after 320a452) asks for whole programs.
 - `ledger.py` adds up all judged edits. It marks lines where changes helped or hurt, and lists which choices did better than others.
 - Example positions are typical ones. They used to be the most extreme, which were mostly luck.
 
@@ -198,7 +204,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - At equal cost the new set beat the old one by 1.0 ± 0.3 points over two banks. All of that gain came from one bank, and the error does not count how banks differ.
 - Letting at most two clear winners join per round added another 2.1 points on average, with fewer edits.
 
-### Letting teams change moves, items and spreads made them worse ([P130](../experiments/plans/P130.md))
+### Letting teams change moves, items and spreads did not help ([P130](../experiments/plans/P130.md))
 
 - The chosen teams won 4.0 points less on average with one player and 10.4 less with another, so each Pokémon keeps its fixed set by default.
 - The cause is open. The wider search had no more battles to spend.
@@ -227,7 +233,7 @@ These tests had faults that we later found. [P132](../experiments/plans/P132.md)
 
 ### Evolved teams fit the player that chose them ([P110](results/p110.md))
 
-- With other players, or against teams that people built, our own teams usually did as well or better.
+- With other players, or against teams that people built, the teams we wrote by hand usually did as well or better.
 - This is why players and teams should evolve together.
 
 ## Earlier
