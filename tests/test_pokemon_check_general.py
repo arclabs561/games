@@ -3,7 +3,7 @@ import subprocess
 
 import pytest
 
-from pokemon.evolve import battles, check_general
+from pokemon.evolve import battles, check_general, fields
 
 RACE = (battles.HERE / "general/race.js").read_text()
 pytestmark = pytest.mark.skipif(
@@ -43,23 +43,6 @@ def test_the_linter_finds_mistakes_in_the_code(tmp_path, old, new, said):
     assert any(said in x for x in faults), faults
 
 
-def test_a_misspelt_field_is_found_even_inside_a_helper(tmp_path):
-    good, bad = tmp_path / "good.js", tmp_path / "bad.js"
-    good.write_text(RACE)
-    # Without this check `poisonTurn` is undefined, the score becomes NaN and only the answer looks odd.
-    bad.write_text(RACE.replace("me.hp - entry)", "me.hp - entry - 0 * (me.poisonTurn || 0))"))
-    assert good.read_text() != bad.read_text()
-    t = battles.splits("gold")
-    games = battles.matchups(t["train"], 3, "fields-test")
-    ask = [
-        dict(job="fields", rules=t["rules"], turns=300, player=str(f), against="plan", games=games)
-        for f in (good, bad)
-    ]
-    found = [r["ok"] for r in battles.Workers(tmp_path, 1).ask(ask)]
-    missing = [{k for k, v in f.items() if not v} - check_general.ABSENT for f in found]
-    assert missing == [set(), {"state.mine[i].poisonTurn"}]
-
-
 def test_every_state_field_in_the_writers_table_exists():
     code = (battles.HERE / "rulebook.js").read_text()
     guide = (battles.HERE / "state.md").read_text()
@@ -81,3 +64,27 @@ def test_a_word_field_used_as_yes_or_no_is_a_fault(tmp_path):
     file.write_text(f"function f(a, m) {{ let y, z; {bad} return [x, y, z]; }} module.exports = f;")
     faults, _ = check_general.lint(file)
     assert [f.split("`")[1] for f in faults] == ["screen", "status", "inflicts"]
+
+
+@pytest.mark.parametrize(
+    ("line", "wrong"),
+    [
+        ("return s.mine[0].hpp", ["hpp"]),
+        ("const {hp, wears} = s.mine[0]; return hp + wears", ["wears"]),
+        ("const own = {odds: 1}; own.sum = 2; return own.odds + own.sum + s.mine.length", []),
+    ],
+)
+def test_a_field_that_no_state_has_is_a_fault(tmp_path, line, wrong):
+    # It would be undefined, which turns scores into NaN without an error.
+    file = tmp_path / "1.js"
+    file.write_text(f"module.exports = {{act: s => {{ {line}; }}}};")
+    faults, _ = check_general.lint(file)
+    assert [f.split("`")[1] for f in faults] == wrong
+
+
+def test_the_guide_explains_every_field_of_real_positions(tmp_path):
+    """The check above takes its list of fields from the guide."""
+    t = battles.splits("gold")
+    ask = dict(job="states", rules=t["rules"], turns=300, player=str(battles.HERE / "general/race.js"), against="plan", games=battles.matchups(t["train"], 3, "guide"))  # fmt: skip
+    [got] = battles.Workers(tmp_path, 1).ask([ask])
+    assert fields.unexplained(got["ok"], (battles.HERE / "state.md").read_text()) == []

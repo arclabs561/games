@@ -1,7 +1,7 @@
 "use strict";
 // Plays many battles between two rule players per request: worker.js SHOWDOWN CODE_DIR
 const path = require("node:path"), code = process.argv[3];
-const {Battle, Dex, Teams} = require(process.argv[2]);
+const {Battle, Dex} = require(process.argv[2]);
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
 const {load, player} = require("./view");
 const {ahead} = require("./ahead");
@@ -15,8 +15,6 @@ function compiled(file) {
 }
 function seat(name) {
   if (OLD[name]) return OLD[name]();
-  // Tests compare a guarded program with the same file run without the guard.
-  if (name.startsWith("raw:")) return require(name.slice(4)).choose;
   if (!loaded.has(name)) loaded.set(name, load(name));
   return player(loaded.get(name));
 }
@@ -35,14 +33,7 @@ class Match extends Battle {
     super.start();
   }
 }
-// The log both players may read. After "|split|" comes a private line, then the public one.
-const open = log => log.filter((x, i) => x !== "|" && !x.startsWith("|t:|") && !x.startsWith("|split|") && !log[i - 1]?.startsWith("|split|"));
-function named(side, pick) {
-  const [kind, k] = (pick || "").split(" ");
-  if (kind === "switch") return `switch to ${side.pokemon[k - 1].species.name}`;
-  return kind === "move" ? side.active[0].moveSlots[k - 1]?.move || pick : pick;
-}
-function play(q, g, record) {
+function play(q, g) {
   const gen = Dex.mod(q.rules).gen, // The custom format is a debugging one, whose public log gives exact HP.
     format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules, debug: false};
   const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
@@ -69,77 +60,12 @@ function play(q, g, record) {
           if (tries > 3) { picks[i] = "default"; slips += i === 0; }
         }
       }
-      if (record && picks[0]) record.push({turn: b.turn, pick: named(b.sides[0], picks[0]), at: open(b.log).length});
       b.commitChoices();
     }
     // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
     const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
     return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1]), ...who[0].tally ? [who[0].tally] : []];
-  } finally { if (record) record.log = open(b.log); b.destroy(); }
-}
-function generated(q) {
-  // Three members of a public random-battle team, as in the climbs.
-  const gen = Dex.mod(q.rules).gen;
-  return q.seeds.map(seed => Teams.getGenerator(`gen${gen}randombattle`, seed).getTeam().slice(0, q.size || 3).map(m => ({...m, name: "", level: q.size === 6 ? m.level : 50, plainPP: true, nature: m.nature || "Serious"})));
-}
-// Where a program and its parent first act differently in the same battle, and what came of it.
-function trace(q) {
-  return q.games.map(g => {
-    const [mine, old] = [q.player, q.parent].map(player => {
-      const record = [], result = play({...q, player}, g, record);
-      return {record, won: result[0]};
-    });
-    const n = mine.record.findIndex((x, i) => x.pick !== old.record[i]?.pick);
-    if (n < 0) return null;
-    const after = r => r.record.log.slice(r.record[n]?.at, r.record[n + 3]?.at);
-    return {turn: mine.record[n].turn, before: mine.record.log.slice(0, mine.record[n].at), child: mine.record[n].pick, parent: old.record[n]?.pick,
-      childAfter: after(mine), parentAfter: after(old), childWon: mine.won, parentWon: old.won};
-  });
-}
-// Does a general player choose the same thing when its moves and its bench are listed in another order?
-function shuffled(q) {
-  const fresh = load(q.player), out = {asked: 0, moved: 0};
-  const flip = n => [...Array(n).keys()].reverse();
-  for (const g of q.games) {
-    const act = fresh().act, notes = {};
-    const other = fresh().act, notes2 = {};
-    const spy = s => {
-      const k = act(s, notes), mine = flip(s.mine.length), at = i => mine.indexOf(i), list = flip(s.actions.length);
-      const t = structuredClone({...s, active: at(s.active), mine: mine.map(i => s.mine[i]), give: mine.map(i => s.give[i]), take: mine.map(i => s.take[i]),
-        faster: mine.map(i => s.faster[i]), actions: list.map(i => s.actions[i].kind === "switch" ? {...s.actions[i], to: at(s.actions[i].to)} : s.actions[i])});
-      const back = list[other(t, notes2)];
-      out.asked++;
-      // Two actions described alike are the same choice.
-      if (back !== k && JSON.stringify(s.actions[back]) !== JSON.stringify(s.actions[k])) out.moved++;
-      return k;
-    };
-    play({...q, player: "general", spy}, g);
-  }
-  return out;
-}
-// Every field a general player asks for, with whether it was ever there. A misspelt field gives undefined, which turns
-// scores into NaN without an error, so the check compares these over many battles.
-function fields(q) {
-  const fresh = load(q.player), seen = {}, wrapped = new WeakMap();
-  const watched = (x, place) => {
-    if (x === null || typeof x !== "object") return x;
-    if (!wrapped.has(x)) wrapped.set(x, new Proxy(x, {get(o, k) {
-      if (typeof k === "symbol" || k === "toJSON" || k in Object.prototype || (Array.isArray(o) && k in Array.prototype)) return o[k];
-      const spot = place + (/^\d+$/.test(k) ? "[i]" : "." + k);
-      seen[spot] ||= k in o;
-      return watched(o[k], spot);
-    }}));
-    return wrapped.get(x);
-  };
-  const bad = (x, place) => {
-    if (typeof x === "number" && !Number.isFinite(x)) throw Error("The rulebook gave a number that is not finite at " + place);
-    if (x && typeof x === "object") for (const k in x) bad(x[k], place + "." + k);
-  };
-  for (const g of q.games) {
-    const act = fresh().act, notes = {};
-    play({...q, player: "general", spy: s => { bad(s, "state"); return act(watched(s, "state"), notes); }}, g);
-  }
-  return seen;
+  } finally { b.destroy(); }
 }
 // Positions one general player meets, battle by battle, so that children can be compared without playing.
 function states(q) {
@@ -284,7 +210,7 @@ function family(q) {
     return out;
   })};
 }
-const jobs = {table, family, forks, trace, shuffled, fields, states, choices, match: q => q.games.map(g => play(q, g)), generated};
+const jobs = {table, family, forks, states, choices, match: q => q.games.map(g => play(q, g))};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

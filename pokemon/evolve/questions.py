@@ -64,7 +64,7 @@ def fill(question: dict, facts: list[dict], order) -> tuple | None:
 def answer(world: World, rng, t: Teams, weights, number: int, question: dict) -> dict:
     """Search for the best team that meets the condition, and measure it in new contests."""
     asked, question = question, ask(question)
-    facts, pilots = known(t), Pilots(world, t, weights, number)
+    facts, pilots = known(t), Pilots(world, t, weights)
     names = {x["name"] for x in facts}
     if missing := set(question["include"]) - names:
         raise ValueError(f"No set for {sorted(missing)}")

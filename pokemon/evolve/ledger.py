@@ -103,11 +103,6 @@ def alike(ideas: list[dict]) -> list[list[dict]]:
         count[i] += count[j]
 
 
-def sides(some: list[dict]) -> str:
-    good, bad = (sum(k * x["m"] > 2 * x["s"] for x in some) for k in (1, -1))
-    return f"{len(some)} | {good} | {bad} | {len(some) - good - bad}"
-
-
 def edits(run: Path, line: str, now: str) -> tuple[dict, str]:
     """The history of one line of programs: notes for lines of its current program `now`, by number, and the rest in words."""
     log = [x for x in rows(run / "log.jsonl") if x["line"] == line]

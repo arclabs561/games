@@ -138,10 +138,6 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
     )
     assert asked and not list((tmp_path / "out/inbox").iterdir())
     assert len(json.loads((tmp_path / "out/states.json").read_text())) == 9 * len(bank.GAMES)
-    kinds = [json.loads(x) for x in (tmp_path / "out/contests.jsonl").open()]
-    assert {x["generation"] for x in kinds} == {0, 1}
-    # Two cycles of two generations of two knockouts, with 31 contests each, and then the team questions.
-    assert sum(x["game"] == "gold" for x in kinds) > 2 * 2 * 2 * 31
     answers = [json.loads(x) for x in (tmp_path / "out/questions.jsonl").open()]
     assert [(x["cycle"], x["game"]) for x in answers] == [(c, g) for c in (0,) for g in bank.GAMES for _ in range(2)]  # fmt: skip
     assert all(len(set(x["team"])) == 3 for x in answers if "failed" not in x)
@@ -502,7 +498,7 @@ def test_copies_that_act_alike_share_a_battle_and_get_the_result_of_their_own(tm
 @needs
 def test_workers_stay_up_between_requests_and_stop_with_their_owner(tmp_path):
     workers = battles.Workers(tmp_path, 1)
-    ask = [dict(job="generated", rules="gen3customgame", seeds=[])]
+    ask = [dict(job="match", games=[])]
     workers.ask(ask)
     (process,) = workers.live
     workers.ask(ask)
@@ -663,7 +659,7 @@ def test_programs_and_teams_evolve_in_every_game(tmp_path, monkeypatch):
         x["rules"] for x in tournament.GAMES.values()
     }
     for game, t in teams.items():
-        bank.evolve_teams(world, rng, t, np.array([0, 0, 0, 1.0]), 0)
+        bank.evolve_teams(world, rng, t, np.array([0, 0, 0, 1.0]))
         worker, count = Worker(battles.DEPS), t.n
         try:
             for i in range(12):

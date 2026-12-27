@@ -2,9 +2,9 @@ import re
 
 import numpy as np
 
-from pokemon.evolve import tune
+from pokemon.evolve import battles, tune
 
-SOURCE = tune.BASE.read_text()
+SOURCE = (battles.HERE / "programs/final.js").read_text()
 PLACES = tune.genes(SOURCE)
 
 

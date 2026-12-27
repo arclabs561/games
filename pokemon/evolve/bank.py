@@ -555,7 +555,7 @@ def tuned(world: Arena, rng, teams: dict, leaders: dict, name: str) -> list[dict
     z = rng.standard_normal((PAIRS, len(places)))
     files = [trial / f"{name}-{k}{sign}.js" for k in range(PAIRS) for sign in ("up", "down")]
     for k, f in enumerate(files):
-        f.write_text(tune.build(base, places, tune.SPREAD * (1 - 2 * (k % 2)) * z[k // 2]))
+        f.write_text(tune.build(base, places, tune.STEP * (1 - 2 * (k % 2)) * z[k // 2]))
     slots = world.slots(rng, teams, rivals(world, leaders), TUNING)
     gaps, _, errors, _ = world.watched(Path(world.path(leaders[name])), files, slots)
     whole = np.array(
@@ -852,6 +852,8 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
     saved = out / "state.pkl"
     if saved.exists():
         s = pickle.loads(saved.read_bytes())
+        # Runs saved before December 2026 carry a list of contests that nothing reads.
+        s["world"].__dict__.pop("contests", None)
     else:
         # The settings say which games to begin with.
         out.mkdir(parents=True, exist_ok=True)
@@ -880,7 +882,7 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
         with spending(world, number, "teams"):
             for t in teams.values():
                 for _ in range(BREEDS):
-                    evolve_teams(world, s["rng"], t, weights, number)
+                    evolve_teams(world, s["rng"], t, weights)
         if OUTSIDE and number % OUTSIDE == 0:
             with spending(world, number, "questions"):
                 wondered(world, teams, weights, number)

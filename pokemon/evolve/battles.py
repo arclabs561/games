@@ -13,9 +13,6 @@ from pokemon import p97, tournament
 HERE = Path(__file__).resolve().parent
 DEPS = Path.home() / "Data/Pokemon/Simulator"
 GAMES = ("emerald", "gold")
-PUBLIC_LOG = """
-function publicLog(log) { return log.filter((x, i) => !x.startsWith("|split|") && !log[i - 1]?.startsWith("|split|")); }
-"""
 # Generated code may read the simulator and players, and nothing else of the user's.
 PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (allow file-write* (literal "/dev/null"))(deny process-fork)
@@ -187,75 +184,3 @@ def score(
         mine["slips"] += sum(x[2] for x in r["ok"])
         mine["long"] += sum(x[1] > 300 for x in r["ok"])
     return out
-
-
-def lesson_code(program: Path, out: Path) -> None:
-    """Copy the player code, put `program` in the rule player's place and let the referee watch each choice."""
-    out.mkdir(parents=True, exist_ok=True)
-    source = HERE.parent
-    for f in [*source.glob("*.js"), *source.glob("*.json")]:
-        (out / f.name).write_bytes(f.read_bytes())
-    for name in ("lessons.js", "decisions.js"):
-        (out / name).write_bytes((HERE / name).read_bytes())
-    # The simulator's own log also holds private lines, with exact HP. Evolution hides them, so hide them here too.
-    text = program.read_text().replace("side.battle.log", "publicLog(side.battle.log)")
-    (out / "plan_player.js").write_text(text + PUBLIC_LOG)
-
-    def change(name, old, new):
-        text = (out / name).read_text()
-        assert text.count(old) == 1, (name, old)
-        (out / name).write_text(text.replace(old, new))
-
-    change(
-        "search_player.js",
-        "    return best;\n  };",
-        "    globalThis.referee?.({side, options, usual, best, trial});\n    return best;\n  };",
-    )
-    change("tournament_worker.js", "mod: rules});", "mod: rules, debug: false});")
-    change(
-        "tournament_worker.js",
-        "const jobs = {prepare,",
-        'const lessons = q => require("./lessons")({play, stream}, q);\nconst decisions = q => require("./decisions")({play, stream}, q);\nconst jobs = {lessons, decisions, prepare,',
-    )
-
-
-def lessons(
-    program: Path, code: Path, teams: dict, against: tuple, battles: int, label: str, count: int = 3
-) -> tuple[list, dict]:
-    """Costly choices the program made in lost practice battles, worst first."""
-    lesson_code(program, code)
-    workers = Workers(code, count)
-    workers.command[-3:] = [str(code / "tournament_worker.js"), str(DEPS / "showdown/dist/sim")]
-    requests, rng = [], random.Random(label)
-    for game in teams:
-        for rival in against:
-            for g in matchups(teams[game]["train"], battles // 2, f"{label}-{game}-{rival}"):
-                requests.append(
-                    dict(
-                        job="lessons",
-                        rules=teams[game]["rules"],
-                        turns=300,
-                        game=game,
-                        against=rival,
-                        aiSeed=rng.getrandbits(32),
-                        pick=rng.getrandbits(32),
-                        most=6,
-                        share=0.4,
-                        screen=16,
-                        check=48,
-                        least=0.12,
-                        **g,
-                    )
-                )
-    replies = workers.ask(requests)
-    errors = [r["error"] for r in replies if "error" in r]
-    good = [r["ok"] for r in replies if "ok" in r]
-    found = sorted((x for r in good for x in r["found"]), key=lambda x: -x["gain"])
-    return found, dict(
-        battles=len(replies),
-        lost=sum(r["lost"] for r in good),
-        judged=sum(r["judged"] for r in good),
-        costly=len(found),
-        errors=errors[:3],
-        failed=len(errors),
-    )
