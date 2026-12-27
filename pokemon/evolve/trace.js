@@ -1,0 +1,65 @@
+"use strict";
+// What happened in a battle and why, as data: for every turn the options of both sides, how the programs rated them, what they picked, and the events.
+// It only watches, so a traced battle goes exactly like the same battle in a match.
+const {load, player, OLD} = require("./view");
+const round = x => typeof x === "number" ? Math.round(x * 1000) / 1000 : x;
+const STATUS = {brn: "burn", par: "paralysis", slp: "sleep", psn: "poison", tox: "bad poison", frz: "freeze"};
+
+// `play` is the worker's own. Turn 0 is the start. A choice between turns, after a faint, belongs to the turn before.
+function trace(q, g, play) {
+  const turns = [{turn: 0, choices: [], events: []}], health = {}, seen = [null, null];
+  // How often each side did what, over the choices with more than one option. `undecided`: its program rated several options best, so the list's order decided.
+  const habits = [0, 1].map(() => ({choices: 0, attack: 0, other: 0, switch: 0, undecided: 0, hardest: 0, couldKnockout: 0, missedKnockout: 0}));
+  const seats = [q.player, q.against].map((file, i) => {
+    if (OLD[file]) return require(OLD[file]).choose;
+    let rated = {};
+    const fresh = load(file, (k, v) => { rated[k] = v; });
+    return player(() => {
+      const {act} = fresh();
+      return {act: (s, notes) => { rated = {}; seen[i] = null; const {actions, forced} = structuredClone({actions: s.actions, forced: s.forced}), pick = act(s, notes); seen[i] = {actions, forced, rated, pick}; return pick; }};
+    });
+  });
+  const who = x => ({side: x.startsWith("p1") ? "a" : "b", pokemon: x.replace(/^p\d\w?: /, "")});
+  let read = 0;
+  function saw(b) {
+    for (; read < b.log.length; read++) {
+      // After "|split|" comes a private line with exact HP, then the public one in percent.
+      if (b.log[read].startsWith("|split|")) read += 2;
+      const [, kind, ...x] = (b.log[read] || "").split("|"), cause = x.find(y => y.startsWith("[from] "))?.slice(7);
+      const add = more => turns.at(-1).events.push({what: kind.replace(/^-/, ""), ...who(x[0]), ...more, ...cause && {cause}});
+      if (kind === "turn") turns.push({turn: Number(x[0]), choices: [], events: []});
+      else if (kind === "switch" || kind === "drag") add({health: health[x[0]] = parseInt(x[2])});
+      else if (kind === "move") add({move: x[1]});
+      else if (kind === "-damage" || kind === "-heal") { const was = health[x[0]]; add({was, health: health[x[0]] = parseInt(x[1])}); }
+      else if (kind === "-status" || kind === "-curestatus") add({status: STATUS[x[1]] || x[1]});
+      else if (kind === "-boost" || kind === "-unboost") add({stat: x[1], by: kind === "-boost" ? Number(x[2]) : -x[2]});
+      else if (["faint", "-supereffective", "-resisted", "-immune", "-miss", "-crit", "-fail"].includes(kind)) add();
+      else if (kind === "cant") add({why: x[1]});
+      else if (kind === "-start" || kind === "-end" || kind === "-activate") add({effect: x[1]});
+      else if (kind === "-weather" && !x.includes("[upkeep]")) turns.at(-1).events.push({what: "weather", weather: x[0]});
+    }
+  }
+  function chose(i, side, choose) {
+    if (!seen[i]) return;
+    const {actions, forced, rated, pick} = seen[i], h = habits[i], options = choose.options() || [], slots = side.active[0]?.moveSlots || [], chosen = actions[pick];
+    const values = Object.values(rated), best = Math.max(...values);
+    if (actions.length > 1 && chosen) {
+      h.choices++;
+      h[chosen.kind === "switch" ? "switch" : chosen.damage > 0 ? "attack" : "other"]++;
+      if (values.filter(v => v === best).length > 1) h.undecided++;
+      const hit = a => (a.damage || 0) * (a.accuracy || 0), kill = a => (a.knockout || 0) * (a.accuracy || 0);
+      if (!forced && hit(chosen) > 0 && hit(chosen) >= Math.max(...actions.map(hit)) - 1e-9) h.hardest++;
+      if (!forced && actions.some(a => kill(a) > 0.5)) { h.couldKnockout++; if (kill(chosen) <= 0.5) h.missedKnockout++; }
+    }
+    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), options: actions.map((a, k) => {
+      const [what, n] = String(options[k]).split(" "), name = what === "switch" ? side.pokemon[n - 1]?.species.name : slots[n - 1]?.move || options[k];
+      const facts = a.kind === "switch" ? {} : {damage: round(a.damage), accuracy: round(a.accuracy), knockout: round(a.knockout), ...a.inflicts && a.inflicts !== "none" && {inflicts: a.inflicts}, ...a.heal && {heal: round(a.heal)}};
+      return {[what === "switch" ? "switch" : "move"]: name, ...facts, rated: round(rated[k]), ...k === pick && {picked: true}};
+    })});
+  }
+  try {
+    const [won, length, , lead] = play({...q, seats, watch: {saw, chose}}, g);
+    return {won, length, lead: round(lead), habits, turns};
+  } catch (e) { return {fault: e.fault, error: String(e.message).split("\n")[0], habits, turns}; }
+}
+module.exports = {trace};

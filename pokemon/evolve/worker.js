@@ -32,14 +32,15 @@ function play(q, g) {
     p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
   // Whatever goes wrong inside a program, even while it loads, is that program's fault.
   const blame = (i, what) => { try { return what(); } catch (e) { e.fault = i; throw e; } };
-  const who = [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
+  const who = q.seats || [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
   const old = [q.player, q.against].map(name => Boolean(OLD[name]));
   let slips = 0;
-  const ask = i => blame(i, () => who[i](b.sides[i]));
+  const ask = i => { const command = blame(i, () => who[i](b.sides[i])); q.watch?.chose(i, b.sides[i], who[i]); return command; };
   try {
     let n = 0;
     while (!b.ended && b.turn <= q.turns) {
       if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
+      q.watch?.saw(b);
       const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
       const picks = [0, 1].map(i => waiting[i] ? ask(i) : null);
       for (let i = 0; i < 2; i++) {
@@ -53,6 +54,7 @@ function play(q, g) {
       }
       b.commitChoices();
     }
+    q.watch?.saw(b);
     // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
     const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;
     return [b.winner === "p1" ? 1 : b.winner === "p2" ? 0 : 0.5, b.turn, slips, left(b.sides[0]) - left(b.sides[1])];
@@ -156,7 +158,8 @@ function family(q) {
     return out;
   })};
 }
-const jobs = {family, forks, states, choices, match: q => q.games.map(g => play(q, g))};
+const {trace} = require("./trace");
+const jobs = {family, forks, states, choices, trace: q => q.games.map(g => trace(q, g, play)), match: q => q.games.map(g => play(q, g))};
 require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   let out;
   const q = JSON.parse(line), start = process.cpuUsage();

@@ -17,19 +17,19 @@ They win, breed and die together:
 In half the battles of a match the two swap teams. The match goes to whoever wins more with its own team, but a player's `skill` counts all its battles,
 and a team's `power` all battles played with it. So a strong team does not hide a weak player from the choice of genes, or the other way round.
 
-OUT/story.md tells each step in words: every match, choice, death and birth, and what a child has from whom. OUT/entities.jsonl and
-OUT/matches.jsonl have the same as data, and `story.py` makes a page of it in which battles can be replayed. The exam at the end is never used for breeding.
+Every run leaves a trace of itself in OUT, as structured files and in words: `record.py` lists them. The exam at the end is never used for breeding.
 """
 
-import json
 import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 
 from pokemon.evolve import bank, battles, coevolve, talk, tune
+from pokemon.evolve.record import Record, dump
 from pokemon.evolve.universe import Universe
 
 # Battles in a match, half in each seat. With an even number, health left settles a tie.
@@ -90,51 +90,29 @@ def parents(rng, fit: dict) -> tuple[int, int]:
 
 
 class World:
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple):
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple, **settings):
         self.out, self.rng, self.all = out, np.random.default_rng(seed), []
         self.ideas: list[dict] = []
         self.now = 0
-        out.mkdir(parents=True, exist_ok=True)
-        (out / "entities.jsonl").write_text("")
-        (out / "story.md").write_text("")
-        (out / "matches.jsonl").write_text("")
+        numbers = {k: v for k, v in globals().items() if k.isupper() and isinstance(v, int | float)}
+        self.record = Record(out, HEAD + TAIL, dict(seed=seed, games=games) | settings | numbers)
         self.games = {g: Universe(g) for g in games}
         self.workers = battles.Workers(out, workers)
 
-    def tell(self, *lines: str) -> None:
-        with (self.out / "story.md").open("a") as f:
-            f.write("\n".join(lines) + "\n")
-
-    def birth(self, e: dict) -> None:
-        """What a child has from whom, line by line and Pokémon by Pokémon."""
-        old = [self.all[i] for i in e["parents"]]
-        lines = [{x.strip() for x in self.file(p).read_text().split("\n")} for p in old]
-        self.tell("", f"### #{e['id']} is born" + (f" of #{old[0]['id']} and #{old[1]['id']}" if old else ""), "", f"{e['how']}", "")  # fmt: skip
-        frame = {x.strip() for x in (HEAD + TAIL).split("\n")}
-        for x in self.file(e).read_text().split("\n"):
-            if (x := x.strip()) and x not in frame:
-                has = [f"#{p['id']}" for p, some in zip(old, lines, strict=True) if x in some]
-                self.tell(f"- `{x}` from {' and '.join(has) or 'nobody'}")
-        for g, team in e["teams"].items():
-            for m in team:
-                has, alike = ([f"#{p['id']}" for p in old if any(same(m, q) for q in p["teams"][g])] for same in (dict.__eq__, lambda m, q: m["species"] == q["species"]))  # fmt: skip
-                source = " and ".join(has) or (f"{' and '.join(alike)}, changed" if alike else "nobody")  # fmt: skip
-                self.tell(f"- {g}: {m['species']}, {'/'.join(m['moves'])}, {m['item'] or 'no item'}, {m['nature']}, from {source}")  # fmt: skip
-
-    def log(self, event: str, generation: int, e: dict) -> None:
-        with (self.out / "entities.jsonl").open("a") as f:
-            f.write(json.dumps(dict(event=event, generation=generation) | e) + "\n")
-
-    def born(self, text: str, teams: dict, generation: int, parents: tuple = (), how: str = "random") -> dict:  # fmt: skip
-        e = dict(id=len(self.all), born=generation, parents=list(parents), how=how, teams=teams, fit={}, skill={}, power={}, died=None)  # fmt: skip
-        self.file(e).write_text(text)
+    def born(self, text: str, teams: dict, generation: int, parents: tuple = (), how: str = "random", **made) -> dict:  # fmt: skip
+        e = dict(id=len(self.all), born=generation, died=None, parents=list(parents), how=how, **made, teams=teams, fit={}, skill={}, power={}, habits={}, children=[])  # fmt: skip
+        file = self.file(e)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
         self.all.append(e)
-        self.log("birth", generation, e)
-        self.birth(e)
+        old = [self.all[i] for i in parents]
+        self.record.birth(e, old)
+        for p in old:
+            p["children"].append(e["id"])
         return e
 
     def file(self, e: dict) -> Path:
-        return self.out / f"{e['id']}.js"
+        return self.record.program(e)
 
     def play(self, matches: list, limit: float = 120, turns: int = TURNS) -> list[np.ndarray]:
         """Plays (player, its teams, rival, its teams, [(game, seed), ...]). Rows of (won, health left) per battle, and a lost battle for a fault."""
@@ -147,7 +125,10 @@ class World:
                 asked.append(dict(job="match", rules=self.games[game].rules, turns=turns, player=str(a), against=str(b), games=rows))  # fmt: skip
                 where.append(n)
         # The first battle of each match, so that it can be replayed.
-        self.samples = {n: q["games"][0] for n, q in reversed([*zip(where, asked, strict=True)])}
+        self.samples = {
+            n: dict(q, job="trace", games=q["games"][:1])
+            for n, q in reversed([*zip(where, asked, strict=True)])
+        }
         out: list = [[] for _ in matches]
         for n, q, r in zip(where, asked, self.workers.ask(asked, limit), strict=True):
             if "ok" in r:
@@ -182,7 +163,7 @@ class World:
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
         level, met = 0, []
         while len(fields[0]) > 1:
-            self.tell("", f"Round of {len(fields[0])}", "")
+            self.record.tell("", f"Round of {len(fields[0])}", "")
             pairs = [(f[k], f[k + 1]) for f in fields for k in range(0, len(f) - 1, 2)]
             matches = []
             for a, b in pairs:
@@ -190,7 +171,9 @@ class World:
                 for p, q in ((a, b), (b, a)):
                     for x, y in ((p, q), (q, p)):
                         matches.append((self.file(p), x["teams"], self.file(q), y["teams"], self.seeds(MATCH // 4)))  # fmt: skip
-            rows = [x.mean(0) for x in self.play(matches)]
+            played = self.play(matches)
+            rows = [x.mean(0) for x in played]
+            shown = []
             winners = []
             for n, (a, b) in enumerate(pairs):
                 # Share won and health left: A against B with own teams, with swapped teams, then from the other seat.
@@ -207,37 +190,55 @@ class World:
                 share = mine[0] if first is a else 1 - mine[0]
                 left = mine[1] if first is a else -mine[1]
                 total = (mine + swapped)[0] / 2 if first is a else 1 - (mine + swapped)[0] / 2
-                met.append(dict(generation=self.now, cup=n // (len(pairs) // count), round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3),
-                                health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3), game=self.samples[4 * n]))  # fmt: skip
-                self.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
+                cup = n // (len(pairs) // count)
+                met.append(dict(cup=cup, round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3), health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3),
+                                # Per block of battles: whose team each side had, and won and health left for the first side.
+                                blocks=[dict(first=p["id"], first_team=x["id"], second=q["id"], second_team=y["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
+                                battle=f"battles/cup{cup}-round{level}-{a['id']}v{b['id']}.json"))  # fmt: skip
+                shown.append(self.samples[4 * n])
+                self.record.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
                 for e, player, team in ((a, mine + swapped, mine + flip - swapped), (b, 2 * flip - mine - swapped, flip - mine + swapped)):  # fmt: skip
                     skill[e["id"]].append(50 * player[0])
                     power[e["id"]].append(50 * team[0])
+            self.replay(met[-len(pairs) :], shown)
             level += 1
             step = len(pairs) // count
             # Whoever had the bye plays first in the next round.
             fields = [f[2 * step :] + winners[c * step : (c + 1) * step] for c, f in enumerate(fields)]  # fmt: skip
-        with (self.out / "matches.jsonl").open("a") as f:
-            f.writelines(json.dumps(x) + "\n" for x in met)
+        self.record.matches(self.now, met)
         for e in live:
             e["skill"][self.now], e["power"][self.now] = (round(float(np.mean(x[e["id"]])), 1) for x in (skill, power))  # fmt: skip
         return {i: n / count for i, n in won.items()}
 
-    def player(self, a: dict, b: dict) -> tuple[str, str]:
-        """The program of a child of `a` and `b`, and how it came about."""
+    def replay(self, met: list[dict], asked: list[dict]) -> None:
+        """The first battle of each match once more, this time writing down what each side could do, how it rated that, and what happened."""
+        for m, q, r in zip(met, asked, self.workers.ask(asked), strict=True):
+            got = r["ok"][0] if "ok" in r else dict(error=r["error"], turns=[], habits=[{}, {}])
+            turns, habits = got.pop("turns"), got.pop("habits")
+            (game,) = q["games"]
+            self.record.battle(self.now, m["battle"], dict(a=m["a"], b=m["b"], rules=q["rules"], seed=game["seed"], teams=dict(a=game["team"], b=game["rival"])) | got | dict(habits=dict(zip("ab", habits, strict=True))), turns)  # fmt: skip
+            for i, h in zip((m["a"], m["b"]), habits, strict=True):
+                now = self.all[i]["habits"].setdefault(self.now, {})
+                now.update({k: now.get(k, 0) + v for k, v in h.items()})
+
+    def player(self, a: dict, b: dict) -> tuple[str, str, list[dict]]:
+        """The program of a child of `a` and `b`, how it came about, and each difference of `b` with whether the child has it."""
         mother, father = self.file(a).read_text(), self.file(b).read_text()
         (merged,) = coevolve.trees([dict(how="merge", mother=mother, father=father, seed=0)])
-        taken: list = []
+        taken, genes = [], []
         for x in merged["children"]:
             part = bank.spans(mother, x["child"])
-            if self.rng.random() < 0.5 and not any(bank.clash(part, t) for t in taken):
+            takes = self.rng.random() < 0.5
+            clash = takes and any(bank.clash(part, t) for t in taken)
+            if takes and not clash:
                 taken.append(part)
+            genes.append(dict(change=[dict(at=i, old=mother[i:j], new=new) for i, j, new in part], fate="clash" if clash else "taken" if takes else "left"))  # fmt: skip
         text = bank.apply(mother, [s for t in taken for s in t])
         how = f"{len(taken)} of {len(merged['children'])} differences from the other"
         if self.rng.random() < CHANGE:
             text, what = self.mutate(text, father)
             how += f", {what}"
-        return text, how
+        return text, how, genes
 
     def ask(self, say, best: dict, generation: int) -> None:
         """Let a language model write ideas for the program that got furthest. `say` takes a text and returns the reply."""
@@ -251,14 +252,13 @@ class World:
         text = (battles.HERE / "idea.md").read_text()
         for k, v in parts.items():
             text = text.replace("{" + k + "}", v)
-        (self.out / f"idea-{generation}-asked.md").write_text(text)
         try:
             reply = say(text)
         except talk.NoReplyError as e:
             print("no ideas:", e, flush=True)
             return
-        (self.out / f"idea-{generation}-reply.md").write_text(reply)
         self.ideas = talk.read(reply, IDEAS)
+        self.record.ideas(generation, text, reply, self.ideas)
 
     def mutate(self, text: str, father: str) -> tuple[str, str]:
         if self.ideas and self.rng.random() > BLIND:
@@ -305,17 +305,27 @@ class World:
 
     def child(self, a: dict, b: dict, generation: int, there: set) -> dict:
         better = lambda of: sorted((a, b), key=lambda e: -e[of][generation - 1])  # noqa: E731
+        (mother, father), (first, second) = better("skill"), better("power")
         for _ in range(30):
-            text, how = self.player(*better("skill"))
+            text, how, genes = self.player(mother, father)
             if text not in there and self.works(text):
                 break
         else:
-            text, how = self.file(a).read_text(), "a copy of the mother"
+            text, how, genes = self.file(mother).read_text(), "a copy of the mother", []
         teams = {}
         for g in self.games:
-            teams[g], new = self.team(g, *(e["teams"][g] for e in better("power")))
+            teams[g], new = self.team(g, first["teams"][g], second["teams"][g])
             how += new
-        return self.born(text, teams, generation, (a["id"], b["id"]), how)
+        return self.born(
+            text,
+            teams,
+            generation,
+            (a["id"], b["id"]),
+            how,
+            program_from=mother["id"],
+            genes=genes,
+            team_from=first["id"],
+        )
 
     def exam(self, some: list[dict], rival: str, count: int = 240) -> list[dict]:
         """Wins in percent against `rival`, in the same battles for all: the player with random teams, the team with `rival` playing it, and both together."""
@@ -332,26 +342,26 @@ class World:
 
 def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10, cups: int = 6, games: tuple = ("emerald",), luck: bool = False, say=None) -> World:  # fmt: skip
     """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit."""
-    w = World(out, workers, seed, games)
+    start = time.time()
+    w = World(out, workers, seed, games, generations=generations, size=size, cups=cups, luck=luck)
     live: list = []
     while len(live) < size:
         if w.works(text := program(w.rng)):
             live.append(w.born(text, {g: u.team(w.rng) for g, u in w.games.items()}, 0))
     for g in range(generations + 1):
         w.now = g
-        w.tell("", f"# Generation {g}")
+        w.record.tell("", f"# Generation {g}")
         fit = w.cups(live, cups)
         for e in live:
             e["fit"][g] = fit[e["id"]]
+        w.record.genes(w.all)
         if g == generations:
             break
         if luck:
             fit = {i: 2 * w.rng.random() for i in fit}
         order = sorted(live, key=lambda e: (-fit[e["id"]], w.rng.random()))
         chance = np.array([float(PULL) ** fit[e["id"]] for e in order])
-        w.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
-        for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True)):
-            w.tell(f"| #{e['id']} | {fit[e['id']]:.2f} | {e['skill'][g]} | {e['power'][g]} | {c:.0f} | {'lives on' if n < STAY else 'dies'} |")  # fmt: skip
+        w.record.choice(g, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=round(c, 1), lives=n < STAY) for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True))])  # fmt: skip
         next_ = order[:STAY]
         there = {w.file(e).read_text() for e in next_}
         if say:
@@ -362,9 +372,12 @@ def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10
             there.add(w.file(next_[-1]).read_text())
         for e in order[STAY:]:
             e["died"] = g
-            w.log("death", g, e)
+            w.record.save(e)
         live = next_
         print(g, "furthest:", [(e["id"], round(fit[e["id"]], 2)) for e in order[:3]], flush=True)
+    for e in live:
+        w.record.save(e)
+    w.record.finish(seconds=round(time.time() - start), used=dict(getattr(say, "used", {})))
     return w
 
 
@@ -377,7 +390,7 @@ if __name__ == "__main__":
     done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     last = max(done.all[0]["fit"].keys() | {g for e in done.all for g in e["fit"]})
     exam = dict(zip([e["id"] for e in done.all], done.exam(done.all, "estimate", 120), strict=True))
-    (done.out / "exam.json").write_text(json.dumps(exam))
+    dump(done.out / "exam.json", exam)
     for g_ in range(last + 1):
         marks = [exam[e["id"]] for e in done.all if g_ in e["fit"]]
         print(

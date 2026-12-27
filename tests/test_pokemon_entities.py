@@ -47,7 +47,8 @@ def test_a_child_has_genes_of_its_parents_or_a_logged_mutation(run):
 
 def test_fitness_is_the_rounds_won_without_even_matches(run):
     out, world = run
-    rows = [json.loads(x) for x in (out / "matches.jsonl").open()]
+    files = [out / "generations" / str(g) / "matches.jsonl" for g in range(3)]
+    rows = [json.loads(x) | {"generation": g} for g, f in enumerate(files) for x in f.open()]
     # Five of six leave each of the two knockouts.
     assert [sum(r["generation"] == g for r in rows) for g in range(3)] == [10] * 3
     for e in world.all:
@@ -90,13 +91,38 @@ def test_the_story_tells_every_match_and_birth(run):
             assert m["species"] in text
 
 
-def test_the_log_tells_every_life(run):
+def test_each_entity_has_a_file_with_its_whole_life(run):
     out, world = run
-    rows = [json.loads(x) for x in (out / "entities.jsonl").open()]
-    assert [r["id"] for r in rows if r["event"] == "birth"] == [e["id"] for e in world.all]
-    assert {r["id"] for r in rows if r["event"] == "death"} == {
-        e["id"] for e in world.all if e["died"] is not None
-    }
+    for e in world.all:
+        saved = json.loads((out / "entities" / str(e["id"]) / "entity.json").read_text())
+        assert saved == json.loads(json.dumps(e))
+        assert set(saved["children"]) == {k["id"] for k in world.all if e["id"] in k["parents"]}
+        mother = world.file(world.all[e["program_from"]]).read_text() if e["parents"] else ""
+        for gene in e.get("genes", []):
+            assert all(mother[c["at"] :].startswith(c["old"]) for c in gene["change"])
+
+
+def test_a_replayed_battle_ends_like_the_one_in_the_match(run):
+    out, _ = run
+    for g in range(3):
+        folder = out / "generations" / str(g)
+        for m in map(json.loads, (folder / "matches.jsonl").open()):
+            b = json.loads((folder / m["battle"]).read_text())
+            won, lead = m["blocks"][0]["battles"][0]
+            assert (b["won"], round(b["lead"], 2)) == (won, pytest.approx(lead, abs=0.01))
+            for t in b["turns"]:
+                for c in t["choices"]:
+                    (pick,) = [x for x in c["options"] if x.get("picked")]
+                    assert pick["rated"] == max(x["rated"] for x in c["options"])
+
+
+def test_the_census_of_genes_names_every_carrier(run):
+    out, world = run
+    genes = json.loads((out / "genes.json").read_text())
+    for x in genes["pokemon"]:
+        for g, now in x["generations"].items():
+            has = [e["id"] for e in world.all if int(g) in e["fit"] and any(f"emerald: {m['species']}" == x["gene"] for m in e["teams"]["emerald"])]  # fmt: skip
+            assert now["carriers"] == has
 
 
 def test_those_that_got_further_have_more_children():

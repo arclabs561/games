@@ -52,20 +52,21 @@ function counted(code) {
   return out + code.slice(at);
 }
 
-function load(path) {
+// With `rate`, the program tells it how it rated each action: rate(action, value).
+function load(path, rate) {
   // Text in quotes stays whole, so "//" inside it hides nothing. What runs is what was checked, plus the counts.
   const TEXT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`)|\/\/.*|\/\*[\s\S]*?\*\//g;
   const code = fs.readFileSync(path, "utf8").replace(TEXT, (all, quoted) => quoted ?? " " + all.replace(/[^\n]/g, ""));
-  const bad = BANNED.exec(code) || /\$step\b/.exec(code);
+  const bad = BANNED.exec(code) || /\$(step|rate)\b/.exec(code);
   if (bad) throw Error("Banned word: " + bad[0]);
   harden();
   const vm = require("node:vm");
   // In strict code `this` never means the global object, which holds everything the ban keeps out.
-  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch, $step){\"use strict\";" + counted(code) + "\n})", {filename: path});
+  const make = vm.runInThisContext("(function(module, exports, require, process, globalThis, global, console, fetch, $step, $rate){\"use strict\";" + counted(rate ? code.replace(/if \(v > top\)/g, "$$rate(k, v); if (v > top)") : code) + "\n})", {filename: path});
   return () => {
     const m = {exports: {}}; let steps = 0;
     const step = () => { if (++steps > LIMIT) throw Error("Too much work for one choice"); };
-    make(m, m.exports, ...Array(6), step);
+    make(m, m.exports, ...Array(6), step, rate);
     for (const k of ["act", "choose"]) {
       const f = m.exports[k];
       // Checked once more at the end, in case the program caught the error.
