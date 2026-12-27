@@ -1,4 +1,6 @@
+import json
 import shutil
+import subprocess
 from collections import Counter
 
 import numpy as np
@@ -95,3 +97,16 @@ def test_a_nature_can_spread_to_another_species():
     )
     # Half of the changes take it over, and the others draw one of 25.
     assert 0.35 < natures["Jolly"] / natures.total() < 0.75
+
+
+@pytest.mark.parametrize("game", ["emerald", "gold", "platinum"])
+def test_the_numbers_of_a_team_are_those_of_the_simulator(game):
+    u, rng = Universe(game, 6), np.random.default_rng(2)
+    team = u.team(rng)
+    code = "const {Dex, Battle} = require(process.argv[1]), [team, mod] = JSON.parse(process.argv[2]); const b = new Battle({formatid: Dex.mod(mod).gen === 3 ? 'gen3customgame' : `gen${Dex.mod(mod).gen}customgame`, p1: {name: 'a', team}, p2: {name: 'b', team}}); console.log(JSON.stringify(b.p1.pokemon.map(p => Object.values(p.baseStoredStats))))"
+    done = subprocess.run(["node", "-e", code, str(battles.DEPS / "showdown/dist/sim"), json.dumps([team, u.rules])], capture_output=True, text=True, check=True)  # fmt: skip
+    for member, real in zip(team, json.loads(done.stdout), strict=True):
+        if member["species"] != "Shedinja":
+            assert [int(x) for x in u.stats(member)] == real, member
+    weak = [m | dict(moves=["splash"]) for m in team]
+    assert u.numbers(weak)[:6] == u.numbers(team)[:6] and u.numbers(weak)[6:] == [0, 0, 0]

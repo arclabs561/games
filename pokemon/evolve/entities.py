@@ -109,6 +109,9 @@ class World:
             p["children"].append(e["id"])
         return e
 
+    def numbers(self, teams: dict) -> list[float]:
+        return [x for g, u in self.games.items() for x in u.numbers(teams[g])]
+
     def dies(self, e: dict, generation: int) -> None:
         e["died"] = generation
         self.record.save(e)
@@ -205,7 +208,7 @@ class World:
         ahead = None
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
-            ahead = Forecast(self.rows, self.does, {i: self.all[i]["teams"] for i in met}, self.arena.forced)  # fmt: skip
+            ahead = Forecast(self.rows, self.does, {i: self.all[i]["teams"] for i in met}, self.arena.forced, self.numbers)  # fmt: skip
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
         while len(next_) < self.size:

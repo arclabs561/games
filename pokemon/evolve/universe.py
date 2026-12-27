@@ -36,6 +36,7 @@ class Universe:
         # A ban holds for every form of the Pokémon.
         banned = {s["number"] for s in x["species"] if s["name"] in self.spec["teams"]["banned"]}
         self.gen, self.items, self.natures = x["gen"], x["items"], x["natures"]
+        self.attacks, self.bends = x["attacks"], x["bends"]
         self.species = {s["name"]: s for s in x["species"] if s["number"] not in banned}
         self.referee = Worker(battles.DEPS)
 
@@ -45,6 +46,27 @@ class Universe:
 
     def faults(self, member: dict) -> list:
         return self.referee.ask(job="legal", rules=self.rules, team=[member])
+
+    def stats(self, member: dict) -> list[float]:
+        """What the game makes of species, level, nature, training and inborn values."""
+        base, bend, level = self.species[member["species"]]["stats"], self.bends[member["nature"]], member["level"]  # fmt: skip
+        out = []
+        for s in STATS:
+            x = (2 * base[s] + member["ivs"][s] + member["evs"][s] // 4) * level // 100
+            bent = 1 + 0.1 * ((s == bend.get("plus")) - (s == bend.get("minus")))
+            out.append(x + level + 10 if s == "hp" else (x + 5) * bent)
+        return out
+
+    def numbers(self, team: list[dict]) -> list[float]:
+        """The team in numbers of the game, without a judgement: the mean stats, and how hard members hit with their strongest attack, with an average move, and how many
+        moves are attacks."""
+        rows = []
+        for m in team:
+            stats = dict(zip(STATS, self.stats(m), strict=True))
+            types = self.species[m["species"]]["types"]
+            hits = [x["power"] * stats[x["stat"]] * (1.5 if x["type"] in types else 1) if (x := self.attacks.get(k)) else 0.0 for k in m["moves"]]  # fmt: skip
+            rows.append([*stats.values(), max(hits), sum(hits) / 4, sum(h > 0 for h in hits)])
+        return np.mean(rows, 0).tolist()
 
     def evs(self, rng) -> dict:
         if self.gen < 3:

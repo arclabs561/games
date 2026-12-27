@@ -291,18 +291,19 @@ def test_a_child_can_be_worked_out_again_from_what_was_written_down(run):
         else:
             assert grow.show(tree) == e["shown"]
         # The team: as it was mated, then the change.
-        team, x = [*birth["teams_mated"]["emerald"]], birth["team_change"]
-        if x.get("kind") == "begins":
-            i, j = x["places"]
-            team[i], team[j] = team[j], team[i]
-        elif x.get("kind") == "new Pokémon":
-            assert team[x["place"]] == x["was"]
-            team[x["place"]] = x["now"]
-        elif x.get("kind") == "new part":
-            key = "moves" if x["part"] == "move" else x["part"]
-            assert team[x["place"]][key] == x["was"]
-            team[x["place"]] = team[x["place"]] | {key: x["now"]}
-        changed |= {"team"} if x else set()
+        team = [*birth["teams_mated"]["emerald"]]
+        for x in birth["team_changes"]:
+            if x.get("kind") == "begins":
+                i, j = x["places"]
+                team[i], team[j] = team[j], team[i]
+            elif x.get("kind") == "new Pokémon":
+                assert team[x["place"]] == x["was"]
+                team[x["place"]] = x["now"]
+            elif x.get("kind") == "new part":
+                key = "moves" if x["part"] == "move" else x["part"]
+                assert team[x["place"]][key] == x["was"]
+                team[x["place"]] = team[x["place"]] | {key: x["now"]}
+            changed.add("team")
         assert team == e["teams"]["emerald"]
     assert changed == {"player", "team"}
 
@@ -329,6 +330,12 @@ def test_a_forecast_knows_players_that_choose_alike_and_teams_that_share(tmp_pat
     _, strange = ahead.players([[9] * 60])
     # Between two kinds that are known there is less doubt, though how good both are together stays open.
     assert 2 * strange[0, 0] > 2.5 * (doubt[0, 0] + doubt[1, 1] - 2 * doubt[0, 1])
+    # Teams of strangers with more health do better, and so will one with more health than any that has played.
+    health = {i: {"emerald": [dict(species=f"{i}.{k}", hp=i / 10) for k in range(6)]} for i in range(20)}  # fmt: skip
+    rows = [(0, a, 1, b, int(rng.binomial(4, 1 / (1 + np.exp((b - a) / 5)))), 4) for a, b in (rng.permutation(20)[:2].tolist() for _ in range(150))]  # fmt: skip
+    new = [{"emerald": [dict(species=f"new{k}", hp=x) for k in range(6)]} for x in (0.0, 1.0, 3.0)]
+    low, middle, high = Forecast(rows, choices, health, numbers=lambda t: [t["emerald"][0]["hp"]]).parties(new)[0]  # fmt: skip
+    assert middle - low > 0.5 and high - middle > 1
     drawn = [forecast.draw(rng, np.array([good, bad]), doubt).argmax() for _ in range(200)]
     assert drawn.count(0) > 150
 

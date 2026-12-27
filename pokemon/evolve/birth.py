@@ -23,6 +23,8 @@ SETTINGS = {
 LEAST, SHIFT = 0.1, 0.4
 # Players and teams that are made for each child, of which one is born. Most changes of a player change nothing that it does, so more are made, at most MORE times as many.
 TRIES, MORE = 12, 5
+# A team costs no work to look at, so there are more of these, and the chance that a changed one gets one more change, and so on.
+PARTIES, ONWARD = 60, 0.5
 # Genes that do nothing, in the player and in the team of each entity.
 DUMMIES = 20
 # How often each kind of change of a team comes: another one begins the battle, a new Pokémon, or one new part for a member.
@@ -129,16 +131,19 @@ class Breeder:
         """The same for teams. Either parent can give most members, and from one to half of them come from the other."""
         some = []
         kind = str(self.rng.choice([*KINDS], p=[*KINDS.values()]))
-        for _ in range(TRIES):
+        for _ in range(PARTIES):
             first, second = (a, b) if self.rng.random() < 0.5 else (b, a)
             teams = first["teams"] if a is b else {g: self.team(g, first["teams"][g], second["teams"][g]) for g in self.games}  # fmt: skip
-            mated, how, step = teams, "", {}
-            if change:
+            mated, how, steps, now = teams, [], [], kind
+            while change:
                 g = self.grower.pick([*self.games])
-                new, how, step = self.vary(g, teams[g], near, kind)
-                teams, how, step = teams | {g: new}, f"{g}: {how}", dict(game=g) | step
-            some.append(dict(teams=teams, first=first["id"], second=second["id"], mated=mated, how=how, change=step))  # fmt: skip
-        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), TRIES)  # fmt: skip
+                new, what, step = self.vary(g, teams[g], near, now)
+                teams, how, steps = teams | {g: new}, [*how, f"{g}: {what}"], [*steps, dict(game=g) | step]  # fmt: skip
+                if self.rng.random() >= ONWARD:
+                    break
+                now = str(self.rng.choice([*KINDS], p=[*KINDS.values()]))
+            some.append(dict(teams=teams, first=first["id"], second=second["id"], mated=mated, how=", ".join(how), changes=steps))  # fmt: skip
+        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), PARTIES)  # fmt: skip
         tried = [dict(first=x["first"], how=x["how"], members={g: [m["species"] for m in team] for g, team in x["teams"].items()}, **mark, took=k == n) for k, (x, mark) in enumerate(zip(some, marks, strict=True))]  # fmt: skip
         return some[n] | dict(tried=tried)
 
@@ -213,14 +218,16 @@ class Breeder:
         y = self.party(c, d, change and not inside, near, forecast)
         genes, mutation = x["genes"], x["mutation"]
         self.meant["pair stays together", "done"] += pair
-        self.meant["change", "done"] += mutation["kind"] != "none" or bool(y["change"].get("kind"))
+        self.meant["change", "done"] += mutation["kind"] != "none" or any(
+            "kind" in x for x in y["changes"]
+        )
         if inside:
             self.meant["change in the player", "done"] += mutation["kind"] != "none"
         birth = dict(settings=now, coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
-                     teams_tried=y["tried"], team_first=y["first"], team_second=y["second"], teams_mated=y["mated"], team_change=y["change"])  # fmt: skip
+                     teams_tried=y["tried"], team_first=y["first"], team_second=y["second"], teams_mated=y["mated"], team_changes=y["changes"])  # fmt: skip
         # Dummies are inherited like the genes beside them, and a new gene has a new dummy, so that both have had the same time to spread.
         dummies = {}
-        for part, (p, q), new in (("player", (a, b), mutation["kind"] != "none"), ("team", (c, d), bool(y["change"].get("kind")))):  # fmt: skip
+        for part, (p, q), new in (("player", (a, b), mutation["kind"] != "none"), ("team", (c, d), any("kind" in x for x in y["changes"]))):  # fmt: skip
             dummies[part] = [m if self.rng.random() < 0.5 else n for m, n in zip(p["dummies"][part], q["dummies"][part], strict=True)]  # fmt: skip
             if new:
                 dummies[part][self.rng.integers(DUMMIES)] = f"{len(everyone)}.new"
