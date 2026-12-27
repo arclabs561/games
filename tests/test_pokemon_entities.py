@@ -732,6 +732,13 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     assert any(
         "A battle that it lost to #" in x and "You took: " in x and "deals" in x for x in asked
     )
+    # A child has little more room than its longer parent, or programs would only grow.
+    a, b = w.all[0], w.all[1]
+    w.author.children([dict(players=(a, b), inside=False)], 9, "room-", 1, w.all, w.ratings[0])
+    assert "may have at most 13 lines" in heard[-1]
+    long = "```js\n" + "// more\n" * 11 + good.format(n=2) + "\n```"
+    with pytest.raises(ValueError, match="14 lines, and 13 are the most"):
+        w.author.read(long, "9/long", None, False, 13)
     # What came of a change is told to those who come later.
     assert any("Another turn" in x and "Came out:" in x for x in asked)
     changed = [e for e in w.all if e.get("mutation", {}).get("kind") == "written"]

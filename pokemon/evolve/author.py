@@ -14,6 +14,8 @@ from pokemon.evolve.arena import Arena
 
 # Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault.
 AT_ONCE, LONGEST, AGAIN = 6, 400, 1
+# Lines that a child may have more than the longer of its parents. Without such a limit programs doubled in five generations and played worse.
+ROOM = 10
 NEW = "Write a JavaScript program that plays Pokémon battles, as strong as you can make it."
 CHANGE = "Improve a JavaScript program that plays Pokémon battles, so that it wins more of them against strong opponents. Make one change to how it chooses, small or large, and leave the rest as it is."  # fmt: skip
 MATE = "Two JavaScript programs that play Pokémon battles have a child. Write it: one program that joins what each of them does better. Where they decide the same thing in different ways, choose one or find a better one. Do not simply paste both together."  # fmt: skip
@@ -55,8 +57,8 @@ class Author:
         # So that a program need not guess whether a chance is a share or a percentage.
         self.values = fields.table(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
 
-    def ask(self, task: str, parents: str, answer: str) -> str:
-        parts = dict(task=task, parents=parents, answer=answer, most=str(LONGEST), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
+    def ask(self, task: str, parents: str, answer: str, most: int = LONGEST) -> str:
+        parts = dict(task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / "author.md").read_text())  # fmt: skip
 
@@ -69,7 +71,7 @@ class Author:
         )
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
-    def write(self, name: str, text: str, parent: str | None = None, why: bool = True) -> dict | None:  # fmt: skip
+    def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST) -> dict | None:  # fmt: skip
         """What one conversation made: a program and the reasons for it, or None if there is none that can be used. With `parent`, the answer changes that program."""
         say, asked, talked, made = self.model(), text, [], None
         for _ in range(1 + AGAIN):
@@ -80,7 +82,7 @@ class Author:
                 break
             talked.append(reply)
             try:
-                made = self.read(reply, name, parent, why)
+                made = self.read(reply, name, parent, why, most)
                 # Whether what it quotes is really there. This only tells how much its reasons are worth.
                 quotes = re.findall(r'"([^"]{4,})"', made.get("seen", ""))
                 made["quotes"] = [sum(q in text for q in quotes), len(quotes)]
@@ -92,7 +94,9 @@ class Author:
         self.record.question(name, text, "\n\n---\n\n".join(talked))
         return made
 
-    def read(self, reply: str, name: str, parent: str | None, why: bool) -> dict:
+    def read(
+        self, reply: str, name: str, parent: str | None, why: bool, most: int = LONGEST
+    ) -> dict:
         """The program in a reply, and its reasons. The error says what is wrong with it."""
         told = reasons(reply) if why else {}
         if missing := [k.upper() for k, v in told.items() if not v]:
@@ -105,13 +109,13 @@ class Author:
         else:
             raise ValueError("there is no program in a ```js block." if parent is None else "it has no complete SEARCH and REPLACE block.")  # fmt: skip
         tree = [grow.CODE, code.strip() + "\n"]
-        if fault := self.fault(tree, name):
+        if fault := self.fault(tree, name, most):
             raise ValueError(fault)
         return dict(tree=tree) | told
 
-    def fault(self, tree: list, name: str) -> str | None:
-        if (n := grow.size(tree)) > LONGEST:
-            return f"it has {n} lines, and {LONGEST} are the most."
+    def fault(self, tree: list, name: str, most: int = LONGEST) -> str | None:
+        if (n := grow.size(tree)) > most:
+            return f"it has {n} lines, and {most} are the most."
         file = self.arena.out / f"try-{name.replace('/', '-')}.js"
         file.write_text(tree[1])
         if named := check_general.names(file):
@@ -179,9 +183,10 @@ class Author:
             parents = self.parent(a, "A", generation) + (self.parent(b, "B", generation) if a is not b else "")  # fmt: skip
             parents += self.past(a, b, everyone)
             parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
-            text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."))
+            most = min(LONGEST, ROOM + max(grow.size(x["tree"]) for x in (a, b)))
+            text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."), most)
             for k in range(each):
-                jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None))  # fmt: skip
+                jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None, True, most))  # fmt: skip
                 of.append(n)
         out: list = [[] for _ in plans]
         for n, made in zip(of, self.many(jobs), strict=True):
