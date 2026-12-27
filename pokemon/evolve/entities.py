@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=3] [size=10] [cups=6] [games=emerald,gold] [model=haiku] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=3] [size=10] [cups=6] [games=emerald,gold] [model=haiku] [apart] [luck]
 
 An entity is a player with its own team for each game. The player's genome is its program, the team's genome is its three members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`).
@@ -14,8 +14,10 @@ They win, breed and die together:
             player     the program of the parent that plays better, with each part in which the other differs taken over by a coin, then perhaps a mutation
             team       two members of the parent with the better team and one of the other, then perhaps one new Pokémon, or one new part for a member
 
-In half the battles of a match the two swap teams. The match goes to whoever wins more with its own team, but a player's `skill` counts all its battles,
-and a team's `power` all battles played with it. So a strong team does not hide a weak player from the choice of genes, or the other way round.
+In half the battles of a match the two swap teams. The match goes to whoever wins more with its own team. All battles of a generation together
+give each player and each team a strength (`strengths`), so winning with a weak team counts for more, and whom one happened to meet does not matter.
+With `apart`, that decides more: the second place among the living goes to the best player whatever its team, and of the two parents one is drawn
+for its play and the other for its team. So a good player with a bad team gets a second chance.
 
 Every run leaves a trace of itself in OUT, as structured files and in words: `record.py` lists them. The exam at the end is never used for breeding.
 """
@@ -28,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import bank, battles, coevolve, talk, tune
+from pokemon.evolve import battles, coevolve, talk, tune
 from pokemon.evolve.record import Record, dump
 from pokemon.evolve.universe import Universe
 
@@ -83,10 +85,42 @@ def program(rng) -> str:
     return HEAD + "".join(term(rng) for _ in range(TERMS)) + TAIL
 
 
-def parents(rng, fit: dict) -> tuple[int, int]:
-    p = np.array([float(PULL) ** x for x in fit.values()])
-    a, b = rng.choice([*fit], 2, replace=False, p=p / p.sum())
-    return int(a), int(b)
+def strengths(rows: list[tuple]) -> tuple[dict, dict]:
+    """How good each player and each team is, from rows of (player, its team, rival, its team, battles won, battles).
+
+    The log-odds of a win are player + team - rival - its team. Before any battle each is 0, give or take 1, so few battles move it little.
+    """
+    ids = sorted({x for r in rows for x in r[:4]})
+    at, n = {x: k for k, x in enumerate(ids)}, len(ids)
+    signs = np.zeros((len(rows), 2 * n))
+    for row, (p, x, q, y, _, _) in zip(signs, rows, strict=True):
+        for k, sign in ((at[p], 1), (n + at[x], 1), (at[q], -1), (n + at[y], -1)):
+            row[k] += sign
+    won, played = np.array([r[4:] for r in rows], float).T
+    b = np.zeros(2 * n)
+    for _ in range(20):
+        chance = 1 / (1 + np.exp(-signs @ b))
+        bend = (signs.T * (played * chance * (1 - chance))) @ signs + np.eye(2 * n)
+        b += np.linalg.solve(bend, signs.T @ (won - played * chance) - b)
+    return dict(zip(ids, b[:n].tolist(), strict=True)), dict(zip(ids, b[n:].tolist(), strict=True))
+
+
+def pull(good: dict) -> dict:
+    """Strengths on a scale like rounds won, for `parents`."""
+    x = np.array([*good.values()])
+    return dict(zip(good, ((x - x.mean()) / (x.std() or 1)).tolist(), strict=True))
+
+
+def parents(rng, fit: dict, second: dict | None = None) -> tuple[int, int]:
+    """Two different entities, the first drawn by `fit`, the other by `second`, or by `fit` too."""
+
+    def draw(by: dict, without: tuple = ()) -> int:
+        some = [i for i in by if i not in without]
+        p = np.array([float(PULL) ** by[i] for i in some])
+        return int(rng.choice(some, p=p / p.sum()))
+
+    a = draw(fit)
+    return a, draw(second or fit, (a,))
 
 
 class World:
@@ -159,7 +193,6 @@ class World:
     def cups(self, live: list[dict], count: int) -> dict:
         """Mean rounds won in `count` knockouts that are played at the same time. With an odd number one has a bye, which is no win."""
         won = Counter({e["id"]: 0 for e in live})
-        skill, power = ({e["id"]: [] for e in live} for _ in range(2))
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
         level, met = 0, []
         while len(fields[0]) > 1:
@@ -197,17 +230,16 @@ class World:
                                 battle=f"battles/cup{cup}-round{level}-{a['id']}v{b['id']}.json"))  # fmt: skip
                 shown.append(self.samples[4 * n])
                 self.record.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
-                for e, player, team in ((a, mine + swapped, mine + flip - swapped), (b, 2 * flip - mine - swapped, flip - mine + swapped)):  # fmt: skip
-                    skill[e["id"]].append(50 * player[0])
-                    power[e["id"]].append(50 * team[0])
             self.replay(met[-len(pairs) :], shown)
             level += 1
             step = len(pairs) // count
             # Whoever had the bye plays first in the next round.
             fields = [f[2 * step :] + winners[c * step : (c + 1) * step] for c, f in enumerate(fields)]  # fmt: skip
         self.record.matches(self.now, met)
+        blocks = [x for m in met for x in m["blocks"]]
+        skill, power = strengths([(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks])  # fmt: skip
         for e in live:
-            e["skill"][self.now], e["power"][self.now] = (round(float(np.mean(x[e["id"]])), 1) for x in (skill, power))  # fmt: skip
+            e["skill"][self.now], e["power"][self.now] = (round(100 / (1 + float(np.exp(-x[e["id"]]))), 1) for x in (skill, power))  # fmt: skip
         return {i: n / count for i, n in won.items()}
 
     def replay(self, met: list[dict], asked: list[dict]) -> None:
@@ -224,17 +256,11 @@ class World:
     def player(self, a: dict, b: dict) -> tuple[str, str, list[dict]]:
         """The program of a child of `a` and `b`, how it came about, and each difference of `b` with whether the child has it."""
         mother, father = self.file(a).read_text(), self.file(b).read_text()
-        (merged,) = coevolve.trees([dict(how="merge", mother=mother, father=father, seed=0)])
-        taken, genes = [], []
-        for x in merged["children"]:
-            part = bank.spans(mother, x["child"])
-            takes = self.rng.random() < 0.5
-            clash = takes and any(bank.clash(part, t) for t in taken)
-            if takes and not clash:
-                taken.append(part)
-            genes.append(dict(change=[dict(at=i, old=mother[i:j], new=new) for i, j, new in part], fate="clash" if clash else "taken" if takes else "left"))  # fmt: skip
-        text = bank.apply(mother, [s for t in taken for s in t])
-        how = f"{len(taken)} of {len(merged['children'])} differences from the other"
+        (child,) = coevolve.trees([dict(how="mate", mother=mother, father=father, seed=int(self.rng.integers(2**31)))])  # fmt: skip
+        text, genes = child["child"], child["genes"]
+        how = (
+            f"{sum(x['fate'] == 'taken' for x in genes)} of {len(genes)} differences from the other"
+        )
         if self.rng.random() < CHANGE:
             text, what = self.mutate(text, father)
             how += f", {what}"
@@ -340,10 +366,20 @@ class World:
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
-def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10, cups: int = 6, games: tuple = ("emerald",), luck: bool = False, say=None) -> World:  # fmt: skip
+def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10, cups: int = 6, games: tuple = ("emerald",), luck: bool = False, apart: bool = False, say=None) -> World:  # fmt: skip
     """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit."""
     start = time.time()
-    w = World(out, workers, seed, games, generations=generations, size=size, cups=cups, luck=luck)
+    w = World(
+        out,
+        workers,
+        seed,
+        games,
+        generations=generations,
+        size=size,
+        cups=cups,
+        luck=luck,
+        apart=apart,
+    )
     live: list = []
     while len(live) < size:
         if w.works(text := program(w.rng)):
@@ -361,14 +397,23 @@ def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10
         if luck:
             fit = {i: 2 * w.rng.random() for i in fit}
         order = sorted(live, key=lambda e: (-fit[e["id"]], w.rng.random()))
-        chance = np.array([float(PULL) ** fit[e["id"]] for e in order])
+        play, team = (pull({e["id"]: e[k][g] for e in live}) for k in ("skill", "power"))
+        if apart and not luck:
+            best = max(order[1:], key=lambda e: play[e["id"]])
+            order = [order[0], best, *(e for e in order[1:] if e is not best)]
+        chance = np.array(
+            [float(PULL) ** (play if apart and not luck else fit)[e["id"]] for e in order]
+        )
         w.record.choice(g, [dict(id=e["id"], rounds=round(fit[e["id"]], 3), skill=e["skill"][g], power=e["power"][g], chance=round(c, 1), lives=n < STAY) for n, (e, c) in enumerate(zip(order, 100 * chance / chance.sum(), strict=True))])  # fmt: skip
         next_ = order[:STAY]
         there = {w.file(e).read_text() for e in next_}
         if say:
             w.ask(say, order[0], g)
         while len(next_) < size:
-            a, b = (w.all[i] for i in parents(w.rng, fit))
+            a, b = (
+                w.all[i]
+                for i in (parents(w.rng, play, team) if apart and not luck else parents(w.rng, fit))
+            )
             next_.append(w.child(a, b, g + 1, there))
             there.add(w.file(next_[-1]).read_text())
         for e in order[STAY:]:
@@ -386,7 +431,7 @@ if __name__ == "__main__":
     games_ = tuple(more.pop("games", "emerald").split(","))
     model = more.pop("model", None)
     say_ = talk.claude(model) if model else None
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, apart="apart" in sys.argv, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     last = max(done.all[0]["fit"].keys() | {g for e in done.all for g in e["fit"]})
     exam = dict(zip([e["id"] for e in done.all], done.exam(done.all, "estimate", 120), strict=True))
     dump(done.out / "exam.json", exam)

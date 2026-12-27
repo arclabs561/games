@@ -2,9 +2,10 @@ import json
 import shutil
 import subprocess
 
+import numpy as np
 import pytest
 
-from pokemon.evolve import battles, coevolve
+from pokemon.evolve import battles, coevolve, entities
 from tests import pokemon_trios
 
 MODULES = battles.DEPS / "showdown/node_modules"
@@ -253,3 +254,16 @@ def test_rules_inside_a_loop_are_differences_of_their_own():
     one, two, three = "1.5 * a.damage", "0.3 * a.heal", "2.0 * a.knockout"
     kids = {flat(x["child"]) for x in merged(loop(one, two), loop(one, three))}
     assert kids == {flat(loop(one)), flat(loop(one, two, three))}
+
+
+def test_a_child_has_each_rule_of_either_parent_half_the_time():
+    rng = np.random.default_rng(5)
+    mother, father = entities.program(rng), entities.program(rng)
+    rules = [{x for x in t.split("\n") if "+= " in x} for t in (mother, father)]
+    asks = [dict(how="mate", mother=mother, father=father, seed=k) for k in range(80)]
+    kids = [x["child"] for x in breed(*asks)]
+    assert all(broken(k) is None for k in kids[:5])
+    has = [{x.strip() for x in k.split("\n") if "+= " in x} for k in kids]
+    # A random rule may differ from one of the other parent only in its number. That number is then the difference.
+    for x in rules[0] ^ rules[1]:
+        assert 20 <= sum(x.strip() in h for h in has) <= 60, x

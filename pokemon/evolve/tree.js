@@ -1,8 +1,9 @@
 "use strict";
 // Breeds programs by their syntax trees: tree.js NODE_MODULES, one JSON request per line.
-//   {mother, father, how: "change" | "merge" | "clean" | "whole", seed}
+//   {mother, father, how: "change" | "merge" | "mate" | "clean" | "whole", seed}
 // "change" makes one edit to the mother, which may copy a piece of the father. "merge" gives one child
-// for each difference between the two, the mother with only that taken from the father. "clean" drops what the mother does not
+// for each difference between the two, the mother with only that taken from the father. "mate" gives
+// one child that takes each difference by a coin. "clean" drops what the mother does not
 // use, and "whole" first says why she cannot run, if she cannot.
 // Every edit keeps the kind of value (number, yes/no, word, Pokémon), and a child that uses an undeclared name is
 // thrown away. Text outside the edit is untouched, so a child reads like its parents.
@@ -212,9 +213,11 @@ function gifts(texts) {
   }
   return out;
 }
+// Several insertions at one place go in as listed, before what replaces the text there.
 function edit(text, edits) {
-  for (const [a, b, s] of [...edits].sort((x, y) => y[0] - x[0])) text = text.slice(0, a) + s + text.slice(b);
-  return text;
+  let out = "", last = 0;
+  for (const [a, b, s] of [...edits].sort((x, y) => x[0] - y[0] || x[1] - y[1])) { out += text.slice(last, a) + s; last = b; }
+  return out + text.slice(last);
 }
 function change({mother, father, seed}) {
   const next = random(seed), pick = list => list[Math.floor(next() * list.length)], did = [];
@@ -233,9 +236,9 @@ function change({mother, father, seed}) {
   }
   return {child: text, did};
 }
-// Every place where the father differs from the mother, each as a child that takes only this one difference. The trees are lined
-// up from the top, and lists of statements by their text with numbers hidden, so a rule that only one of them has is one difference.
-function merge({mother, father}) {
+// Every place where the father differs from the mother, as an edit, and `take`, which makes a child with some of them, or null if it would not run.
+// The trees are lined up from the top, and lists of statements by their text with numbers hidden, so a rule that only one of them has is one difference.
+function differences(mother, father) {
   const A = parse(mother), B = parse(father), a = n => mother.slice(n.start, n.end), b = n => father.slice(n.start, n.end), found = [];
   const shape = s => s.replace(/\d*\.?\d+/g, "#").replace(/\s+/g, " ");
   const named = n => n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.map(d => d.id.name).filter(Boolean) : [];
@@ -292,27 +295,49 @@ function merge({mother, father}) {
   const homes = {};
   each(B, n => { for (const name of named(n)) homes[name] ||= n; });
   // New names go below "use strict", which only counts on the first line.
-  const start = A.body.find(n => !n.directive)?.start ?? A.end, children = [];
-  for (const [from, to, text] of found) {
-    let child = edit(mother, [[from, to, text]]), why = broken(child), top = "", near = "";
-    const tried = new Set();
-    // What the rule needs comes along: from the top of the father to the top, and anything else to just before the rule.
+  const start = A.body.find(n => !n.directive)?.start ?? A.end;
+  function take(some) {
+    const edits = some.map(x => [...x]), tried = new Set();
+    let child = edit(mother, edits), why = broken(child), top = "";
+    // What a rule needs comes along: from the top of the father to the top, and anything else to just before the rule.
     for (let name; why && (name = /^unknown name (.+)/.exec(why)?.[1]) && homes[name] && !tried.has(name); why = broken(child)) {
       tried.add(name);
       if (B.body.includes(homes[name])) top = b(homes[name]) + "\n" + top;
-      else near = b(homes[name]) + "\n" + near;
-      child = edit(mother, near && from !== to ? [[start, start, top], [from, to, text]] : [[start, start, top], [from, to, near + text]]);
+      else {
+        const user = edits.find(x => x[0] === x[1] && x[2].split(/[^\w$]+/).includes(name));
+        if (!user) return null;
+        user[2] = b(homes[name]) + "\n" + user[2];
+      }
+      child = edit(mother, [[start, start, top], ...edits]);
     }
-    child = why ? mother : clean(child);
-    if (child === mother) continue;
-    children.push({child, did: [{edit: "merge", line: mother.slice(0, from).split("\n").length, old: mother.slice(from, to).slice(0, 160), new: text.trim().slice(0, 160)}]});
+    return why ? null : clean(child);
   }
-  return {children};
+  return {found, take};
 }
-module.exports = {broken, clean, change, merge, GROUPS};
+const told = (mother, [from, to, text]) => ({line: mother.slice(0, from).split("\n").length, old: mother.slice(from, to).slice(0, 160), new: text.trim().slice(0, 160)});
+// One child for each difference.
+function merge({mother, father}) {
+  const {found, take} = differences(mother, father);
+  return {children: found.flatMap(x => { const child = take([x]); return child === null || child === mother ? [] : [{child, did: [{edit: "merge", ...told(mother, x)}]}]; })};
+}
+// One child that has each difference with the same chance as not. One that would not run beside the others is left out.
+function mate({mother, father, seed}) {
+  const {found, take} = differences(mother, father), next = random(seed), taken = [];
+  let child = mother;
+  const genes = found.map(x => {
+    let fate = next() < 0.5 ? "taken" : "left";
+    if (fate === "taken") {
+      const more = take([...taken, x]);
+      if (more === null) fate = "would not run"; else { taken.push(x); child = more; }
+    }
+    return {...told(mother, x), fate};
+  });
+  return {child, genes};
+}
+module.exports = {broken, clean, change, merge, mate, GROUPS};
 if (require.main === module) require("node:readline").createInterface({input: process.stdin}).on("line", line => {
   const q = JSON.parse(line);
   let out;
-  try { out = {change, merge, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
+  try { out = {change, merge, mate, clean: q => ({child: clean(q.mother)}), whole: q => { const why = broken(q.mother); return why ? {error: why} : {child: clean(q.mother)}; }}[q.how](q); } catch (e) { out = {error: String(e.stack).split("\n").slice(0, 3).join(" ")}; }
   process.stdout.write(JSON.stringify(out) + "\n");
 });

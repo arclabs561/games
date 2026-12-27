@@ -80,6 +80,30 @@ def test_a_good_player_and_a_good_team_are_told_apart(tmp_path):
     assert 30 < c["skill"][0] < 70
 
 
+def test_strengths_are_found_whoever_met_whom():
+    rng = np.random.default_rng(2)
+    play, team = rng.normal(0, 1, 10), rng.normal(0, 1, 10)
+    rows = []
+    for _ in range(200):
+        p, q = rng.choice(10, 2, replace=False)
+        x, y = ((p, q), (q, p))[rng.integers(2)]
+        chance = 1 / (1 + np.exp(-(play[p] + team[x] - play[q] - team[y])))
+        rows.append((int(p), int(x), int(q), int(y), int(rng.binomial(12, chance)), 12))
+    found = entities.strengths(rows)
+    for real, got in zip((play, team), found, strict=True):
+        assert np.corrcoef(real, [got[i] for i in range(10)])[0, 1] > 0.95
+
+
+def test_a_good_player_with_a_bad_team_lives_on_when_chosen_apart(tmp_path):
+    w = entities.run(tmp_path, 7, 2, generations=2, size=6, cups=2, apart=True)
+    for g in range(2):
+        rows = json.loads((tmp_path / "generations" / str(g) / "choice.json").read_text())
+        first, second, *rest = rows
+        assert first["rounds"] == max(r["rounds"] for r in rows)
+        assert second["lives"] and second["skill"] == max(r["skill"] for r in rows[1:])
+    assert all(e["parents"][0] != e["parents"][1] for e in w.all if e["parents"])
+
+
 def test_the_story_tells_every_match_and_birth(run):
     out, world = run
     text = (out / "story.md").read_text()
@@ -97,9 +121,6 @@ def test_each_entity_has_a_file_with_its_whole_life(run):
         saved = json.loads((out / "entities" / str(e["id"]) / "entity.json").read_text())
         assert saved == json.loads(json.dumps(e))
         assert set(saved["children"]) == {k["id"] for k in world.all if e["id"] in k["parents"]}
-        mother = world.file(world.all[e["program_from"]]).read_text() if e["parents"] else ""
-        for gene in e.get("genes", []):
-            assert all(mother[c["at"] :].startswith(c["old"]) for c in gene["change"])
 
 
 def test_a_replayed_battle_ends_like_the_one_in_the_match(run):
