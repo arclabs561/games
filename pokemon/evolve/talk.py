@@ -38,7 +38,7 @@ class NoReplyError(Exception):
 def claude(model: str):
     """A chat with one of Anthropic's models through the `claude` program, without tools or settings.
 
-    `say.used` counts the tokens.
+    `say.used` counts the tokens and what they would cost in dollars at list price.
     """
     session: list[str] = []
 
@@ -57,6 +57,8 @@ def claude(model: str):
         reply = json.loads(done.stdout)
         session.append(reply["session_id"])
         say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})
+        # The program reports the whole conversation so far.
+        say.used["dollars"] = reply["total_cost_usd"]
         return reply["result"]
 
     say.used = Counter()

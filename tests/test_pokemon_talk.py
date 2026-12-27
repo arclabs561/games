@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 
 import numpy as np
 import pytest
@@ -411,3 +412,16 @@ def test_a_run_tells_who_wrote_each_piece_of_its_leader(tmp_path):
 def test_the_table_of_human_play_can_be_left_out(monkeypatch):
     monkeypatch.setattr(talk.bank, "PEOPLE", 0)
     assert talk.beside_people(None, None, None) == ""
+
+
+def test_a_conversation_costs_what_its_last_reply_reports(monkeypatch):
+    totals = iter((0.5, 0.8))
+
+    def run(command, **_):
+        reply = dict(result="ok", session_id="a", total_cost_usd=next(totals), usage=dict(output_tokens=10))  # fmt: skip
+        return subprocess.CompletedProcess(command, 0, json.dumps(reply), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    say = talk.claude("haiku")
+    say("one"), say("two")
+    assert dict(say.used) == dict(output_tokens=20, dollars=0.8)
