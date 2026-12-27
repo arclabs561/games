@@ -10,7 +10,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
 - **Now:** one of four runs of the first loop evolved a player from nothing that wins 82 to 87% against "use the strongest move" with teams it had never seen.
   With teams that people built it is 62%, and our best hand-made player beats it.
-- **Open:** how often a run finds such a player, and why its skill carries over to human teams only in part.
+- **Teams** climb for as long as we let them. After 24 generations the best run wins 18% against whole teams that people built, and 70% if half of their members are random.
+- **Open:** teams shrink to about a dozen species within eight generations, players then learn only those, and good players of the beginning get lost.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 
 ## 27 December 2026
@@ -29,8 +30,21 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   and a last change made it watch the danger. No language model took part.
 - Three other runs stayed at "use the strongest move".
 
+### Teams keep getting better, players stop
+
+- Two runs of 24 generations, the three teams that each run rates best, both sides led by the same player: against human teams with half of their members random they win
+  5 and 10% at the beginning, 46 and 57% after 8 generations, 57 and 70% after 24. Against whole human teams 0, then 2 and 13%, then 5 and 18%.
+- What they came to is close to what people play: Gengar, Tauros, Suicune, Raikou, Lapras and Rhydon in one run, Lapras, Snorlax, Zapdos, Blastoise and Suicune in the other,
+  with Leftovers on some of them. Nobody named a Pokémon or an item to the loop.
+- Players won 68 to 70% against "use the strongest move" after 8 generations. One run then reached 78%, the other fell to 44%: its teams had become ten to thirteen species
+  that heal, and its players learned to play those only. That run also had a player at 79% among its random starters, and lost it.
+- In six runs with three seeds each, five found better players than "use the strongest move". With a branch of its own for whom to send in they won 71%, and without 64%.
+  That is no proof with three seeds, and a second script agrees on both numbers and on the doubt.
+
 ### Changes to the loop
 
+- The forecast of teams also looks at mean stats and the strength of attacks, and sixty teams with one change or more are made for each child. With three seeds there is no clear gain:
+  6% against whole human teams instead of 2%, and 44% instead of 46% against half ones.
 - Twelve children are made for each place, and a forecast from all battles so far chooses one. With random teams this showed no clear gain in two pairs of runs.
 - Those twelve now all play differently. Before, about ten of them played exactly like somebody who was alive.
 - A player has one branch for what to do and one for whom to send in after a faint. Of 240 random changes to "use the strongest move", 8 won 58 to 62% with this, and none without.

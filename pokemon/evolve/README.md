@@ -31,13 +31,13 @@ select    the best two stay, all others die
 mate      each child has two parents for its player and two others for its team.
           One round more makes a parent four times as likely.
           Three in ten children take player and team from one entity
-change    four in five children get one change, in the player or in the team
-choose    this makes twelve players, all of which play differently, and twelve teams.
+change    four in five children change, in the player once or in the team once or more
+choose    this makes twelve players, all of which play differently, and sixty teams.
           A forecast picks one of each
 ```
 
 The **forecast** learns from all battles so far. It expects two players to be about as good if they choose alike in
-recorded positions, and two teams if they share Pokémon. It costs no battles.
+recorded positions, and two teams if they share Pokémon or have similar stats and attacks. It costs no battles.
 
 Nothing here uses a language model. With `model=haiku` one writes some of the changes, and `critic=sonnet` reads
 its prompts and answers and says what to improve. Selection never listens to either.
