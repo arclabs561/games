@@ -190,6 +190,55 @@ console.log(JSON.stringify(out));
     assert (found["spikes3"], found["wish"], found["later"]) == (False, False, True)
 
 
+# The move marked as the latest one, by place among the moves, and whether it is marked as having done nothing.
+LAST = """
+const last = b => { const moves = look(b.p1).state.actions.filter(a => a.kind === "move"), k = moves.findIndex(a => a.lastUsed);
+  if (moves.some((a, j) => a.lastFailed && j !== k)) throw Error("Failed without being used");
+  return k < 0 ? null : [k, moves[k].lastFailed]; };
+"""
+
+
+def test_the_latest_move_says_whether_it_did_anything():
+    found = in_battle(
+        LAST
+        + """
+const out = {};
+let b = start(3, [["Snorlax", ["raindance", "swordsdance", "bodyslam", "thunder"]], ["Pikachu", ["agility"]]], [["Blissey", ["splash", "protect"]]]);
+const after = (mine, theirs = "move 1") => { b.makeChoices(mine, theirs); return last(b); };
+out.first = last(b);
+out.rain = after("move 1"); out.again = after("move 1");
+out.hit = after("move 3"); out.blocked = after("move 3", "move 2");
+out.boost = after("move 2"); after("move 2"); after("move 2"); out.capped = after("move 2");
+// Thunder with the worst accuracy, until it has missed once.
+b.p1.active[0].boosts.accuracy = -6;
+for (let k = 0; k < 8 && !out.missed; k++) { const at = b.log.length, seen = after("move 4"); if (b.log.slice(at).some(x => x.startsWith("|-miss|p1a"))) out.missed = seen; }
+b.makeChoices("switch 2", "move 1"); out.newcomer = last(b);
+b.makeChoices("switch 2", "move 1"); out.back = last(b);
+after("move 1"); b.p1.active[0].setStatus("slp"); out.asleep = after("move 1");
+console.log(JSON.stringify(out));
+"""
+    )
+    assert found == {
+        "first": None, "rain": [0, False], "again": [0, True], "boost": [1, False], "capped": [1, True],
+        "hit": [2, False], "blocked": [2, True], "missed": [3, True], "newcomer": None, "back": None, "asleep": None,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize("gen", [1, 2])
+def test_a_move_with_no_line_of_its_own_did_nothing_in_the_first_games(gen):
+    found = in_battle(
+        LAST
+        + f"""
+const b = start({gen}, [["Snorlax", ["teleport"]]], [["Blissey", ["splash"]]]);
+// Poison takes its share right after our move there.
+b.p1.active[0].setStatus("psn");
+b.makeChoices("move 1", "move 1");
+console.log(JSON.stringify(last(b)));
+"""
+    )
+    assert found == [0, True]
+
+
 def test_status_and_counter_follow_the_rules_in_use():
     found = in_battle("""
 const move = (s, n) => s.actions.filter(a => a.kind === "move")[n], out = {};

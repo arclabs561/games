@@ -23,6 +23,9 @@ An action is `{kind: "switch", to: i}` or `{kind: "move", ...}` with:
 `passesStats`, `curesSelf`, `sleepsLater` (the foe sleeps after its next turn), `endsBoth` (both faint in three turns unless they leave), `guardsTeam` (stops statuses),
 `repeats` (same as your last move; in `foeMoves`, the foe's), `uses` (left).
 
+Your own move actions also have `lastUsed` (the Pokémon in front used it on its latest turn since it came in; false if that
+turn it could not move) and `lastFailed` (that use visibly did nothing: it failed, missed or was blocked).
+
 Your own move actions also have `against`: `against[j]` is what `damage` would be if foe `j` were in front now, so
 `against[foeActive]` equals `damage`. It is 0 for a fainted foe, and also where the move does no damage to that foe.
 Use it for the foe that may switch in. `unseen` foes have no place in it. Switches and `foeMoves` have no `against`.

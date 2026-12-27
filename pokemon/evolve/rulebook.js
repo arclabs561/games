@@ -434,11 +434,24 @@ function quickness(b, p, own) {
   if (p.status && a === "quickfeet") return x * 1.5;
   return p.status === "par" && (!own || b.gen > 2) ? x / 4 : x;
 }
-// Habits of the opponent, from the public log: how often it leaves, attacks, boosts and heals.
+const NOTHING = new Set(["-fail", "-miss", "-immune", "-notarget", "-nothing", "-block"]);
+// Habits of the opponent, from the public log: how often it leaves, attacks, boosts and heals. Also notes our latest
+// move since coming in (`used`), and whether any line under it shows that it did something (`did`) or not (`said`).
 function habits(side, m) {
-  const h = m.habits ||= {at: 0, leaves: 0, attacks: 0, boosts: 0, heals: 0, other: 0, dead: true, turnsIn: 0, myTurnsIn: 0}, log = side.battle.log, foe = side.foe.id + "a: ", me = side.id + "a: ";
+  const h = m.habits ||= {at: 0, leaves: 0, attacks: 0, boosts: 0, heals: 0, other: 0, dead: true, turnsIn: 0, myTurnsIn: 0, used: "", open: false, said: false, did: false}, log = side.battle.log, foe = side.foe.id + "a: ", me = side.id + "a: ";
   for (; h.at < log.length; h.at++) {
-    const f = log[h.at].split("|");
+    const f = log[h.at].split("|"), ours = Boolean(f[2]?.startsWith(me)), muddled = f[1] === "-activate" && f[3] === "confusion";
+    // A move called by another (Sleep Talk) is part of that use.
+    if (f[1] === "move" && !(ours && f.some(x => x.startsWith("[from]") && !x.includes("lockedmove")))) {
+      h.open = ours;
+      if (ours) Object.assign(h, {used: id(f[3]), said: false, did: false});
+    } else if (["", "turn", "upkeep", "cant"].includes(f[1]) || muddled) h.open = false;
+    else if (h.open && f[1]?.[0] === "-" && f[1] !== "-hint" && f[1] !== "-message") {
+      if (NOTHING.has(f[1]) || /boost$/.test(f[1]) && f[4] === "0" || f[1] === "-activate" && /(Protect|Detect)$/.test(f[3])) h.said = true;
+      // Burn and Leftovers ticks, and the opponent waking up or snapping out before its turn, are not the move's doing.
+      else if (!(/^-(damage|heal)$/.test(f[1]) && f.some(x => x.startsWith("[from]")) || !ours && (f[1] === "-curestatus" && f.includes("[msg]") || f[3] === "confusion" && f[1] === "-end"))) h.did = true;
+    }
+    if (ours && (["cant", "faint", "switch", "drag"].includes(f[1]) || muddled)) h.used = "";
     if (f[1] === "turn") { h.turnsIn++; h.myTurnsIn++; }
     if (f[1] === "faint" && f[2].startsWith(foe)) h.dead = true;
     if (f[1] === "switch" || f[1] === "drag") {
@@ -468,13 +481,15 @@ function look(side) {
   const give = team.map((p, i) => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(blow(x, p, q, j))))));
   const take = team.map(p => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(describe(b, x.move, q, p, false, m))))));
   const faster = team.map(p => foes.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
-  const actions = [], command = [], now = req.active?.[0];
+  const actions = [], command = [], now = req.active?.[0], seen = habits(side, m), h = m.habits;
+  // The first two generations show some failures, such as Roar, by no line at all.
+  const failed = !h.did && (h.said || b.gen < 3);
   if (!forced) now.moves.forEach((x, k) => {
     if (x.disabled || x.pp === 0) return;
     const move = b.dex.moves.get(x.id);
     // The same move on each opponent seen, were it in front now, for the one that may come in.
     const against = foes.map((q, j) => q.fainted ? 0 : front[j].get(move) ?? share(damage(b, me, q, move, true), full(b, q, true)));
-    actions.push({kind: "move", repeats: m.mine === move.id, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m), against}); command.push([`move ${k + 1}`, move.id]);
+    actions.push({kind: "move", repeats: m.mine === move.id, lastUsed: h.used === move.id, lastFailed: h.used === move.id && failed, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m), against}); command.push([`move ${k + 1}`, move.id]);
   });
   if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) team.forEach((p, i) => {
     if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${side.pokemon.indexOf(p) + 1}`, ""]); }
@@ -487,7 +502,7 @@ function look(side) {
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
     foes: foes.map(p => body(b, p, m, foeKey(p), false)), unseen: side.foe.pokemonLeft - foes.filter(p => !p.fainted).length, give, take, faster,
     foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
-    myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: habits(side, m), actions,
+    myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: seen, actions,
   };
   return {state, command, m};
 }
