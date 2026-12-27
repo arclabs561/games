@@ -34,7 +34,8 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import arena, battles, birth, grow, ideas, talk
+from pokemon.evolve import arena, battles, birth, forecast, grow, ideas, talk
+from pokemon.evolve.forecast import Forecast
 from pokemon.evolve.record import Record, dump
 from pokemon.evolve.universe import Universe
 
@@ -46,8 +47,8 @@ STAY, DRAW = 2, 4
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
 # What an island is for. On a `main` one everybody plays everybody. `challengers` only play the latest champions of the main ones, and so look for their weak spots.
-# `young` begins anew after each meeting, so that new blood grows up among its own kind. An island with the name of a game only plays that game.
-ROLES = ("main", "challengers", "young")
+# `young` ones have only the usual guests from outside. Both begin anew after each meeting, with new blood. An island with the name of a game only plays that game.
+ROLES, AGAIN = ("main", "challengers", "young"), ("challengers", "young")
 # Champions that the challengers face.
 RIVALS = 4
 
@@ -74,10 +75,11 @@ class World:
 
     def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
-        numbers = {k: v for m in (arena, birth, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
+        numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
         self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team) for g in games}
-        self.arena = arena.Arena(out, workers, self.rng, self.games, self.record)
+        # Battles have random numbers of their own, or results would change which numbers births get.
+        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record)  # fmt: skip
         self.grower = grow.Grower(self.arena.look(), self.rng)
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
@@ -90,11 +92,12 @@ class World:
         self.does: dict[int, list[int]] = {}
         # All battles so far, for one rating over the whole run.
         self.rows: list[tuple] = []
+        self.ratings: tuple[dict, dict] = ({}, {})
 
     def born(self, tree: list, teams: dict, generation: int, parents: tuple = (), how: str = "random", island: int = 0, **made) -> dict:  # fmt: skip
         n = len(self.all)
         if not parents:
-            made |= dict(player_parents=[], team_parents=[], dummies=[f"{n}.{k}" for k in range(birth.DUMMIES)], birth="random")  # fmt: skip
+            made |= dict(player_parents=[], team_parents=[], dummies={part: [f"{n}.{k}" for k in range(birth.DUMMIES)] for part in ("player", "team")}, birth="random")  # fmt: skip
         e = dict(id=n, born=generation, died=None, island=island, parents=list(parents), how=how, **made, tree=tree, teams=teams, fit={}, skill={}, power={}, habits={}, children=[])  # fmt: skip
         file = self.record.program(e)
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -136,10 +139,18 @@ class World:
         came = self.arena.cups(some, 1, when, island.name, self.size, game=island.game)
         self.rows += came.rows
         island.live = came.left[0][: self.size]
+        if self.luck:
+            island.live = [some[k] for k in self.rng.permutation(len(some))[: self.size]]
         stay = {e["id"] for e in island.live}
         for e in some:
             if e["id"] not in stay:
                 self.dies(e, generation)
+
+    def good(self, e: dict) -> float:
+        """Player and team in log-odds, from the whole run so far. A child that has not played is like its parents."""
+        if e["id"] in self.ratings[0]:
+            return sum(x[e["id"]] for x in self.ratings)
+        return sum(float(np.mean([x[i] for i in e[k] if i in x] or [0])) for x, k in zip(self.ratings, ("player_parents", "team_parents"), strict=True))  # fmt: skip
 
     def guests(self, island: Island) -> tuple:
         """Champions who play along. Challengers have nobody else to play."""
@@ -147,6 +158,13 @@ class World:
             some = self.tops[-RIVALS:]
         else:
             some = [self.grower.pick(self.champions) for _ in range(GUESTS)] if self.champions else []  # fmt: skip
+            if some and not self.luck:
+                # Rather those who still beat the ones that live here than those who are beaten for good.
+                level = np.mean([self.good(e) for e in island.live])
+                there = [*{e["id"]: e for e in self.champions}.values()]
+                chance = np.array([1 / (1 + np.exp(level - self.good(e))) for e in there])
+                drawn = self.rng.choice(len(there), min(GUESTS, len(there)), replace=False, p=chance / chance.sum())  # fmt: skip
+                some = [there[k] for k in drawn]
         here = {e["id"] for e in island.live}
         return tuple(e for i, e in {x["id"]: x for x in some}.items() if i not in here)
 
@@ -161,24 +179,36 @@ class World:
         different = len({tuple(self.does[e["id"]]) for e in live})
         self.record.progress(generation, island.number, live, came.met, island.settings, self.breeder.alarms(), {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
         order = sorted(live, key=lambda e: (-came.fit[e["id"]], self.rng.random()))
-        self.champions.append(order[0])
+        # In the luck control not even the guests of later tournaments may depend on results.
+        self.champions.append(self.grower.pick(live) if self.luck else order[0])
         self.tops += order[:1] if island.role == "main" else []
         return came, order
 
     def breed(self, island: Island, generation: int, came: arena.Cups, order: list[dict]) -> None:
         """The first STAY live on, the others die, and children take their places."""
         now = island.settings
-        fit, player, team = ({e["id"]: x[e["id"]] for e in island.live} for x in (came.fit, came.player, came.team))  # fmt: skip
+        # A duel counts for as many rounds as a knockout has, or `pull` would hardly choose among the challengers.
+        rounds = np.log2(self.size) if island.role == "challengers" else 1
+        real = came
+        fit, player, team = ({e["id"]: rounds * x[e["id"]] for e in island.live} for x in (came.fit, came.player, came.team))  # fmt: skip
         if self.luck:
             fit = player = team = {e["id"]: 2 * self.rng.random() for e in island.live}
             order.sort(key=lambda e: -fit[e["id"]])
-        self.record.choice(generation, island.number, order[:STAY], order, fit, player, team, now["pull"])  # fmt: skip
+        self.record.choice(generation, island.number, order[:STAY], order, real, player, team, now["pull"])  # fmt: skip
         if self.writer:
             self.breeder.ideas = self.writer.ask(self.all, order[0], generation, island.name)
         next_ = order[:STAY]
+        ahead = None
+        if not self.luck:
+            met = {i for r in self.rows for i in r[:4]}
+            ahead = Forecast(self.rows, self.does, {i: self.all[i]["teams"] for i in met})
+        # Twins of the two that live on, or of each other, would only be more of the same.
+        taken = {tuple(self.does[e["id"]]) for e in next_}
         while len(next_) < self.size:
             drawn = birth.parents(self.rng, player, team, now["pull"])
-            child = self.breeder.child(self.all, *drawn, generation + 1, now, island.live)
+            child = self.breeder.child(
+                self.all, *drawn, generation + 1, now, island.live, ahead, taken
+            )
             next_.append(self.born(**child, island=island.number))
         for e in order[STAY:]:
             self.dies(e, generation)
@@ -188,8 +218,8 @@ class World:
     def meet(self, generation: int) -> None:
         """The best of each island play. The last main island gets the winner of the main ones and its settings, a little changed.
 
-        The best of the other islands come to all main ones, whatever they won: they have what is missing there. The challengers get the main winner,
-        and the young begin anew.
+        The best of the other islands come to all main ones, whatever they won: they have what is missing there. The challengers and the young
+        begin anew.
         """
         self.record.tell("", f"# The islands meet after generation {generation}")
         best = self.champions[-len(self.islands) :]
@@ -202,7 +232,6 @@ class World:
         if moves:
             main[-1].settings = birth.settings(self.rng, main[0].settings)
         moves += [(x, y) for x in others for y in main]
-        moves += [(main[0], x) for x in others if x.role == "challengers"]
         # Each takes the place of a child, which has not played yet.
         places: Counter = Counter()
         for a, b in moves:
@@ -210,12 +239,12 @@ class World:
             x, place = best[a.number], -places[b.number]
             self.dies(b.live[place], generation)
             b.live[place] = self.born(x["tree"], x["teams"], generation + 1, (x["id"],), f"moved from island {a.number} to {b.number}", b.number,
-                                      player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies=[*x["dummies"]], birth=dict(copy_of=x["id"], island=a.number))  # fmt: skip
+                                      player_parents=[x["id"]], team_parents=[x["id"]], genes=[], mutation=dict(kind="none", old="", new=""), team_mutation="", dummies={k: [*v] for k, v in x["dummies"].items()}, birth=dict(copy_of=x["id"], island=a.number))  # fmt: skip
             self.behave([b.live[place]])
         self.record.meeting(generation, [dict(island=x.number, role=x.role, entity=best[x.number]["id"], rounds=round(fit[best[x.number]["id"]], 3)) for x in order],
                             [dict(entity=best[a.number]["id"], of=a.number, to=b.number) for a, b in moves], [x.settings for x in self.islands])  # fmt: skip
         for x in self.islands:
-            if x.role == "young":
+            if x.role in AGAIN:
                 for e in x.live:
                     self.dies(e, generation)
                 self.settle(x, generation + 1)
@@ -227,7 +256,8 @@ class World:
         self.record.mutations(self.all)
         self.record.winner(generation, self.all, max(self.tops[-mains:], key=lambda e: e["fit"][generation]))  # fmt: skip
         kin = tuple({e["id"]: e[k] for e in self.all} for k in ("player_parents", "team_parents"))
-        self.record.ratings(self.all, *arena.strengths(self.rows, kin))
+        self.ratings = arena.strengths(self.rows, kin)
+        self.record.ratings(self.all, *self.ratings)
         print(generation, "furthest:", [(e["id"], round(e["fit"][generation], 2)) for e in self.champions[-len(self.islands) :]], flush=True)  # fmt: skip
 
 
@@ -240,8 +270,10 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
     """
     start = time.time()
     roles = ("main",) * islands if isinstance(islands, int) else tuple(islands)
-    if "main" not in roles or {*roles} - {*ROLES, *more.get("games", ())}:
-        raise ValueError(f"islands: {ROLES} or a game, at least one main, not {roles}")
+    if roles[0] != "main" or {*roles} - {*ROLES, *more.get("games", ())}:
+        raise ValueError(f"islands: {ROLES} or a game, the first one main, not {roles}")
+    if more.get("luck") and (len(roles) > 1 or more.get("say")):
+        raise ValueError("The luck control is for one island without a model, as meetings and prompts depend on results")  # fmt: skip
     w = World(out, workers, seed, generations=generations, islands=roles, **more)
     w.islands = [Island(i, role, dict(birth.SETTINGS), []) for i, role in enumerate(roles)]
     for x in w.islands:
@@ -252,12 +284,14 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
     for g in range(generations + 1):
         for x in w.islands:
             came, order = w.tournament(x, g)
-            if g < generations:
+            # Children of an island that is about to begin anew would never play.
+            meets = len(roles) > 1 and g % EPOCH == EPOCH - 1 and g < generations
+            if g < generations and not (meets and x.role in AGAIN):
                 w.breed(x, g, came, order)
         w.review(g)
         if critic and (g == generations or g % EPOCH == EPOCH - 1):
             w.record.critique(g, critic)
-        if len(roles) > 1 and g % EPOCH == EPOCH - 1 and g < generations and not w.luck:
+        if meets:
             w.meet(g)
     used = {k: dict(getattr(x, "used", {})) for k, x in (("used", more.get("say")), ("used_by_critic", critic))}  # fmt: skip
     w.record.finish(seconds=round(time.time() - start), **used, settings=[x.settings for x in w.islands])  # fmt: skip

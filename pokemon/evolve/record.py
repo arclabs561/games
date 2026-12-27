@@ -11,9 +11,9 @@ genes.json                        each branch, Pokémon, item, ability, nature a
 meetings.jsonl                    who won when the islands met, and who moved where
 critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
 ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
-exam.json                         wins against two fixed players at the end
+exam.json                         wins against two fixed players at the end, with random teams and, under `_humans`, against teams that people built
 entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life. `birth` has every step from parents
-                                  to child: settings, coins, both genomes after mating and tidying, all changes that were tried with their chance, and the change of the team
+                                  to child: settings, coins, all players and teams that were made with what was expected of each, and both genomes after mating, tidying and change
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
 generations/2/battles/*.json      the first battle of each match: every option, its rating, the pick, and what happened
@@ -113,14 +113,17 @@ class Record:
         body = ",\n".join(json.dumps(t, ensure_ascii=False) for t in turns)
         file.write_text(json.dumps(facts, ensure_ascii=False)[:-1] + ', "turns": [\n' + body + "\n]}\n")  # fmt: skip
 
-    def choice(self, g: int, island: int, stay: list[dict], order: list[dict], fit: dict, player: dict, team: dict, pull: float) -> None:  # fmt: skip
-        """Who lives on, and in percent how likely each is the first parent of a player, of a team, and of a pair."""
+    def choice(self, g: int, island: int, stay: list[dict], order: list[dict], came, player: dict, team: dict, pull: float) -> None:  # fmt: skip
+        """Who lives on, and in percent how likely each is the first parent of a player, of a team, and of a pair.
+
+        `came` has the rounds won, and `player` and `team` what the choice went by, which are lots in the luck control.
+        """
         pair = {i: (player[i] + team[i]) / 2 for i in player}
         chance = {}
         for kind, by in (("player", player), ("team", team), ("pair", pair)):
             pulls = np.array([pull ** by[e["id"]] for e in order])
             chance[kind] = (100 * pulls / pulls.sum()).round(1).tolist()
-        rows = [dict(id=e["id"], rounds=round(fit[e["id"]], 3), as_player=round(player[e["id"]], 3), as_team=round(team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
+        rows = [dict(id=e["id"], rounds=round(came.fit[e["id"]], 3), as_player=round(came.player[e["id"]], 3), as_team=round(came.team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
                      chance={k: x[n] for k, x in chance.items()}, lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
         dump(self.generation(g) / f"choice-island{island}.json", rows)
         self.tell("", "## Choice", "", "| entity | rounds won | plays, % | team, % | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip
@@ -206,16 +209,25 @@ class Record:
                 }:
                     has["parts"][x].append(e)
             # How many a dummy gene reaches that began before now. A gene that helps should reach more.
-            count = Counter(x for e in live for x in e["dummies"])
-            spread_[g] = sorted(count.values())
+            spread_[g] = {k: np.array([*Counter(x for e in live for x in e["dummies"][k]).values()]) for k in ("player", "team")}  # fmt: skip
             for kind, some in has.items():
                 for x, carriers in some.items():
                     rest = [e["fit"][g] for e in live if e not in carriers]
                     found[kind][x][g] = {"carriers": [e["id"] for e in carriers], "rounds": round(float(np.mean([e["fit"][g] for e in carriers])), 2),
                                          "others": round(float(np.mean(rest)), 2) if rest else None,
-                                         "dummies_as_far": round(float(np.mean(np.array(spread_[g]) >= len(carriers))), 2)}  # fmt: skip
+                                         "dummies_as_far": round(float(np.mean(spread_[g]["player" if kind == "branches" else "team"] >= len(carriers))), 2)}  # fmt: skip
         spread = lambda seen: (-max(map(int, seen)), -len(seen[max(seen)]["carriers"]))  # noqa: E731
         dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: (*spread(y[1]), y[0])) if max(len(s["carriers"]) for s in seen.values()) > 1] for k, v in found.items()})  # fmt: skip
+
+    @staticmethod
+    def agree(live: list[dict], g: int, tried: str, mark: str) -> float | None:
+        rows = [(x["expected"], np.log(max(e[mark][g], 0.1) / max(100 - e[mark][g], 0.1))) for e in live if e["born"] == g and tried in e["birth"] for x in e["birth"][tried] if x["took"] and "expected" in x]  # fmt: skip
+        x, y = np.array(rows).T if rows else (np.zeros(1), np.zeros(1))
+        return (
+            round(float(np.corrcoef(x, y)[0, 1]), 2)
+            if len(rows) > 4 and x.std() and y.std()
+            else None
+        )
 
     def progress(self, g: int, island: int, live: list[dict], met: list[dict], settings: dict, alarms: list, guests: dict, different: int) -> None:  # fmt: skip
         did = sum((Counter(e["habits"].get(g, {})) for e in live), Counter())
@@ -240,9 +252,11 @@ class Record:
             # Players that choose differently somewhere in the recorded positions, whatever their code.
             "different_players": different,
             # Of the children, how many choose exactly like a parent.
-            "like_a_parent": sum(0 in e["differs"].values() for e in live if e["born"] == g and e["parents"]),
+            "like_a_parent": sum(0 in e["differs"].values() for e in live if e["born"] == g and e["parents"] and "copy_of" not in e["birth"]),
             "different_pokemon": len({m["species"] for e in live for t in e["teams"].values() for m in t}),
-            "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e)),
+            "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e and "copy_of" not in e["birth"])),
+            # How well the forecast at birth agrees with the strength that the children then showed: 1 is perfect, 0 is a guess.
+            "forecast": {k: self.agree(live, g, tried, mark) for k, tried, mark in (("player", "players_tried", "skill"), ("team", "teams_tried", "power"))},
             "settings": settings,
             "alarms": alarms,
         }  # fmt: skip

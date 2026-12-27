@@ -6,7 +6,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import arena, battles, birth, entities, grow, ideas
+from pokemon.evolve import arena, battles, birth, entities, forecast, grow, ideas
+from pokemon.evolve.forecast import Forecast
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -67,7 +68,7 @@ def test_a_child_changes_in_its_player_or_its_team_but_never_in_both(run):
         )
         assert not any(u.faults(m) for m in e["teams"]["emerald"])
         if len(old) == 1 and e["mutation"]["kind"] == "none":
-            assert e["tree"] == old[0]["tree"]
+            assert e["tree"] == grow.simplify(old[0]["tree"])
 
 
 def test_fitness_is_the_mean_of_what_player_and_team_won(run):
@@ -148,15 +149,36 @@ def test_an_alarm_sounds_when_changes_hardly_ever_happen(tmp_path):
     assert len(w.breeder.alarms()) == 1
 
 
-def test_a_change_makes_the_player_choose_otherwise(tmp_path):
+def test_a_changed_child_chooses_otherwise_than_its_parents(tmp_path):
     w = entities.World(tmp_path / "x", 1, 5, ("emerald",))
-    done = [w.breeder.telling(HIT, birth.SETTINGS) for _ in range(12)]
-    teams = {"emerald": w.games["emerald"].team(w.rng)}
-    first = w.born(HIT, teams, 0)
+    first = w.born(HIT, {"emerald": w.games["emerald"].team(w.rng)}, 0)
     w.behave([first])
-    kids = [w.born(t, teams, 1, (0,), player_parents=[0], genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m, _ in done]  # fmt: skip
+    now, taken = birth.SETTINGS | {"pair": 1.0, "change": 1.0, "player": 0.9}, {tuple(w.does[0])}
+    kids = [w.born(**w.breeder.child(w.all, (0, 0), (0, 0), 0, 1, now, [first], None, taken)) for _ in range(12)]  # fmt: skip
     w.behave(kids)
-    assert sum(k["differs"][0] > 0 for k in kids) >= 11
+    changed = [k for k in kids if k["mutation"]["kind"] != "none"]
+    assert len(changed) > 6 and all(k["differs"][0] > 0 for k in changed)
+    # Nor like each other.
+    assert len({tuple(w.does[k["id"]]) for k in changed}) == len(changed)
+
+
+def turned_round(self, *asked, play=arena.Arena.play, **how):
+    rows, samples = play(self, *asked, **how)
+    return [np.array([1, 0]) - x * [1, 1] for x in rows], samples
+
+
+def test_luck_does_not_look_at_results(tmp_path):
+    """The same run with all results turned round has the same families, or the control would not be one."""
+    families = []
+    for turned in (False, True):
+        with pytest.MonkeyPatch.context() as m:
+            if turned:
+                m.setattr(arena.Arena, "play", turned_round)
+            w = entities.run(tmp_path / str(turned), 7, 2, generations=2, size=6, cups=2, luck=True)
+        families.append([(e["parents"], e["died"], e["shown"]) for e in w.all])
+    assert families[0] == families[1]
+    with pytest.raises(ValueError, match="one island"):
+        entities.run(tmp_path / "y", 7, 1, luck=True, islands=2)
 
 
 def test_each_island_does_what_it_is_for(tmp_path):
@@ -173,26 +195,28 @@ def test_each_island_does_what_it_is_for(tmp_path):
         for r in on(g, 3):
             assert json.loads((tmp_path / f"x/generations/{g}" / r["battle"]).read_text())["rules"] == w.games["gold"].rules  # fmt: skip
     (met,) = map(json.loads, (tmp_path / "x/meetings.jsonl").open())
-    assert sorted((m["of"], m["to"]) for m in met["moves"]) == [(0, 1), (1, 0), (2, 0), (3, 0)]
+    assert sorted((m["of"], m["to"]) for m in met["moves"]) == [(1, 0), (2, 0), (3, 0)]
     # After the meeting the young island has only new blood.
     young = [e for e in w.all if e["island"] == 2 and 3 in e["fit"]]
     assert len(young) == 5 and all(e["born"] == 3 and not e["parents"] for e in young)
     assert w.all[json.loads((tmp_path / "x/winner.json").read_text())["entity"]]["island"] == 0
-    with pytest.raises(ValueError, match="at least one main"):
-        entities.run(tmp_path / "y", 1, 1, islands=("young",))
+    with pytest.raises(ValueError, match="the first one main"):
+        entities.run(tmp_path / "y", 1, 1, islands=("challengers", "main"))
 
 
-def test_the_opener_of_the_better_team_stays_the_opener(tmp_path):
+def test_mated_teams_keep_places_and_have_only_what_the_parents_had(tmp_path):
     w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
+    number = w.games["emerald"].number
     a, b = (w.games["emerald"].team(w.rng) for _ in range(2))
-    kids = [w.breeder.team("emerald", a, b) for _ in range(60)]
+    kids = [w.breeder.team("emerald", a, b) for _ in range(100)]
     for k in kids:
-        assert len({w.games["emerald"].number(m) for m in k}) == 6
-        assert all(m == x for m, x in zip(k, a, strict=True) if m in a)
-    # Four of six come from `a`, and one more on average with the rest.
-    assert 35 < sum(k[0] == a[0] for k in kids) < 58
-    begins = [w.breeder.vary("emerald", a, []) for _ in range(300)]
-    assert 10 < sum("begins" in how for _, how, _ in begins) < 60
+        assert len({number(m) for m in k}) == 6
+        come = [m for m, x in zip(k, a, strict=True) if m != x]
+        assert 1 <= len(come) <= 3 and all(m in b for m in come)
+    # Two of six change places on average, so the first one stays in two of three.
+    assert 50 < sum(k[0] == a[0] for k in kids) < 85
+    begins = [w.breeder.vary("emerald", a, [], k) for k in ["begins", "new part"] * 10]
+    assert [step["kind"] for *_, step in begins] == ["begins", "new part"] * 10
 
 
 def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
@@ -234,13 +258,14 @@ def test_a_child_can_be_worked_out_again_from_what_was_written_down(run):
             if x["fate"] == "taken":
                 tree = grow.put(tree, x["at"], branch(father, x["at"])) if x["at"] else father
         assert grow.show(tree) == birth["mated"]
-        if e["genes"] or len(e["player_parents"]) == 2:
-            tree = grow.simplify(tree)
+        tree = grow.simplify(tree)
         assert grow.show(tree) == birth["tidied"]
-        if e["mutation"]["kind"] != "none":
-            (took,) = [x for x in birth["changes_tried"] if x["took"]]
-            assert {k: took[k] for k in ("kind", "old", "new")} == {k: e["mutation"][k] for k in ("kind", "old", "new")}  # fmt: skip
-            assert sum(x["chance"] for x in birth["changes_tried"]) == pytest.approx(100, abs=1)
+        # The best guess of those that were allowed was born.
+        for tried in (birth["players_tried"], birth["teams_tried"]):
+            (took,) = [x for x in tried if x["took"]]
+            assert took["guess"] == max(x["guess"] for x in tried if x["guess"] is not None)
+        if (took := e["mutation"])["kind"] != "none":
+            assert [x["new"] for x in birth["players_tried"] if x["took"]] == [took["new"]]
             assert grow.show(branch(tree, took["at"])) == took["old"] and grow.show(branch(e["tree"], took["at"])) == took["new"]  # fmt: skip
             changed.add("player")
         else:
@@ -257,24 +282,44 @@ def test_a_child_can_be_worked_out_again_from_what_was_written_down(run):
             key = "moves" if x["part"] == "move" else x["part"]
             assert team[x["place"]][key] == x["was"]
             team[x["place"]] = team[x["place"]] | {key: x["now"]}
-            changed.add("team")
+        changed |= {"team"} if x else set()
         assert team == e["teams"]["emerald"]
     assert changed == {"player", "team"}
 
 
-def test_small_changes_are_drawn_more_often_than_large_ones(tmp_path):
+def test_a_forecast_knows_players_that_choose_alike_and_teams_that_share(tmp_path):
+    rng = np.random.default_rng(0)
+    # Players 0 to 9 choose nearly alike and are good, 10 to 19 are another kind and bad. The team does not matter.
+    kinds = rng.integers(0, 4, (3, 60))
+    choices = {i: np.where(rng.random(60) < 0.05, 0, kinds[i // 10]).tolist() for i in range(22)}
+    member = lambda n: dict(species=str(n), item="")  # noqa: E731
+    teams = {i: {"emerald": [member(rng.integers(30)) for _ in range(6)]} for i in range(20)}
+    rows = []
+    for _ in range(150):
+        a, b = rng.permutation(20)[:2].tolist()
+        chance = 0.5 + 0.4 * ((a < 10) - (b < 10))
+        # With any team, as otherwise nobody could tell player and team apart.
+        x, y = rng.permutation(20)[:2].tolist()
+        rows.append((a, x, b, y, int(rng.binomial(4, chance)), 4))
+    ahead = Forecast(rows, choices, teams)
+    new = [np.where(rng.random(60) < 0.05, 0, k).tolist() for k in kinds[:2]]
+    (good, bad), doubt = ahead.players(new)
+    assert good - bad > 1
+    # Nobody chooses like this one, so it could be anything.
+    _, strange = ahead.players([[9] * 60])
+    # Between two kinds that are known there is less doubt, though how good both are together stays open.
+    assert 2 * strange[0, 0] > 2.5 * (doubt[0, 0] + doubt[1, 1] - 2 * doubt[0, 1])
+    drawn = [forecast.draw(rng, np.array([good, bad]), doubt).argmax() for _ in range(200)]
+    assert drawn.count(0) > 150
+
+
+def test_the_forecast_picks_the_better_of_the_children_that_were_made(tmp_path):
     w = entities.World(tmp_path / "x", 1, 6, ("emerald",))
-    small, large, none = (
-        ["player", ["number", x], ["number", 0.0], HIT[3]] for x in (1.0, 2.0, 3.0)
-    )
-    w.grower.mutate = lambda *_: (next(some), {})
-    w.arena.chosen = lambda trees: [{1.0: [1] * 5 + [0] * 95, 2.0: [1] * 50 + [0] * 50}.get(x[1][1], [0] * 100) for x in trees]  # fmt: skip
-    drawn = []
-    for _ in range(300):
-        some = iter([large, none, small, large, none, small, none, none])
-        drawn.append(w.breeder.telling(HIT, birth.SETTINGS)[0][1][1])
-    # 5 changed choices in 100 against 50: ten times as likely.
-    assert 0.85 < drawn.count(1.0) / 300 < 0.96 and not drawn.count(3.0)
+    mean = np.arange(12.0)
+    n, marks = w.breeder.pick((mean, 1e-6 * np.eye(12)), [True] * 11 + [False])
+    assert n == 10 and marks[10]["expected"] == 10 and marks[11]["guess"] is None
+    blind = [w.breeder.pick(None, [k in (3, 7) for k in range(12)])[0] for _ in range(100)]
+    assert 25 < blind.count(3) < 75 and blind.count(3) + blind.count(7) == 100
 
 
 def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
@@ -316,7 +361,14 @@ def test_the_same_seed_gives_the_same_run(tmp_path):
 
 
 def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they_did(tmp_path, monkeypatch):  # fmt: skip
-    monkeypatch.setattr(birth, "BLIND", 0)
+    # Most children are changed ones of the best player, which has the place that the model was asked about.
+    monkeypatch.setattr(birth, "SETTINGS", birth.SETTINGS | dict(pull=16.0, change=1.0, player=0.9))
+    # The first child that is allowed, as ideas are tried first and these are no good.
+    monkeypatch.setattr(
+        birth.Breeder,
+        "pick",
+        lambda _self, _expected, able: (int(np.argmax(able)), [{} for _ in able]),
+    )
     asked, read = [], []
 
     def say(text):
@@ -324,16 +376,17 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         # A second question is about the place of the first.
         text = [x for x in asked if x.startswith("# Other branches")][-1]
         want, scope = (text.split(x)[1].split(".")[0] for x in ("It must give: ", "known in this place: "))  # fmt: skip
-        numbers = [
-            "(- 0.1123 a.damage)",
-            "(* a.uses 2.123)",
-            "(- 0.3123 a.uses)",
-            "(* a.knockout 4.123)",
-            "(* a.uses 5.123)",
-        ]
-        if "a" not in scope:
-            numbers = [f"(- {k}.123 me.hp)" for k in range(5)]
-        some = {"number": lambda k: numbers[k - 1], "yes or no": lambda k: f"(< me.hp 0.{k}123)", "action": lambda k: f"(best {numbers[k - 1]})"}  # fmt: skip
+        # Blocks around the place may need any of the variables that are known there.
+        need = [{"a": "a.damage", "m": "m.damage", "i": "i.hp", "j": "j.hp"}[x] for x in scope.split(", ") if x != "none"]  # fmt: skip
+        if want == "action" and "a.damage" not in need:
+            need.append("a.damage")
+        numbers = []
+        for k in range(5):
+            x = f"(- {k}.1123 me.hp)"
+            for y in need:
+                x = f"(+ (* {y} {(-1) ** k * (k + 1)}.123) {x})"
+            numbers.append(x)
+        some = {"number": lambda k: numbers[k - 1], "yes or no": lambda k: f"(< 0 {numbers[k - 1]})", "action": lambda k: f"(best {numbers[k - 1]})"}  # fmt: skip
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 

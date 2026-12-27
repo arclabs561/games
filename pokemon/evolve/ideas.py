@@ -67,7 +67,8 @@ class Writer:
 
         A branch with which that player chooses like before, or like with another one, is refused. The model is told once, and may send others.
         """
-        tree = best["tree"]
+        # Tidied like the children, as they get a branch only where they still have the old one.
+        tree = grow.simplify(best["tree"])
         at, old, scope, moved = self.place(tree)
         (now,) = self.arena.chosen([tree])
         tried = []
