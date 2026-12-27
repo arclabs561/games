@@ -354,6 +354,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10
         fit = w.cups(live, cups)
         for e in live:
             e["fit"][g] = fit[e["id"]]
+            w.record.save(e)
         w.record.genes(w.all)
         if g == generations:
             break
@@ -375,8 +376,6 @@ def run(out: Path, seed: int, workers: int, generations: int = 3, size: int = 10
             w.record.save(e)
         live = next_
         print(g, "furthest:", [(e["id"], round(fit[e["id"]], 2)) for e in order[:3]], flush=True)
-    for e in live:
-        w.record.save(e)
     w.record.finish(seconds=round(time.time() - start), used=dict(getattr(say, "used", {})))
     return w
 

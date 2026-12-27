@@ -1,7 +1,7 @@
 "use strict";
 // Plays many battles between two rule players per request: worker.js SHOWDOWN CODE_DIR
 const path = require("node:path"), code = process.argv[3];
-const {Battle, Dex} = require(process.argv[2]);
+const {battles, drive} = require("../match"), begin = battles(require(process.argv[2]));
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
 const {load, player, OLD} = require("./view");
 const loaded = new Map();
@@ -15,21 +15,8 @@ function seat(name) {
   if (!loaded.has(name)) loaded.set(name, load(name));
   return player(loaded.get(name));
 }
-class Match extends Battle {
-  start() {
-    for (const side of this.sides) for (const p of side.pokemon) if (p.set.plainPP) {
-      p.ppUps.fill(0);
-      for (const slot of p.baseMoveSlots) slot.pp = slot.maxpp = this.dex.moves.get(slot.id).pp;
-      p.moveSlots = p.baseMoveSlots.slice();
-    }
-    super.start();
-  }
-}
 function play(q, g) {
-  const gen = Dex.mod(q.rules).gen, // The custom format is a debugging one, whose public log gives exact HP.
-    format = {...Dex.formats.get(`gen${gen}customgame`), mod: q.rules, debug: false};
-  const b = new Match({formatid: `gen${gen}customgame`, format, seed: g.seed,
-    p1: {name: "p1", team: structuredClone(g.team)}, p2: {name: "p2", team: structuredClone(g.rival)}});
+  const b = begin({rules: q.rules, ...g}, false);
   // Whatever goes wrong inside a program, even while it loads, is that program's fault.
   const blame = (i, what) => { try { return what(); } catch (e) { e.fault = i; throw e; } };
   const who = q.seats || [blame(0, () => q.spy ? player(() => ({act: q.spy})) : seat(q.player)), blame(1, () => seat(q.against))];
@@ -37,23 +24,10 @@ function play(q, g) {
   let slips = 0;
   const ask = i => { const command = blame(i, () => who[i](b.sides[i])); q.watch?.chose(i, b.sides[i], who[i]); return command; };
   try {
-    let n = 0;
-    while (!b.ended && b.turn <= q.turns) {
-      if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
-      q.watch?.saw(b);
-      const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
-      const picks = [0, 1].map(i => waiting[i] ? ask(i) : null);
-      for (let i = 0; i < 2; i++) {
-        let tries = 0;
-        while (picks[i] && !b.sides[i].choose(picks[i])) {
-          if (tries++ > 5) throw Error(`${picks[i]}: ${b.sides[i].choice.error}`);
-          picks[i] = ask(i);
-          if (tries > 3 && !old[i]) blame(i, () => { throw Error(`Illegal command ${picks[i]}: ${b.sides[i].choice.error}`); });
-          if (tries > 3) { picks[i] = "default"; slips += i === 0; }
-        }
-      }
-      b.commitChoices();
-    }
+    drive(b, q.turns, ask, {look: q.watch?.saw, refused: (i, command, error) => {
+      if (!old[i]) blame(i, () => { throw Error(`Illegal command ${command}: ${error}`); });
+      slips += i === 0;
+    }});
     q.watch?.saw(b);
     // The last number is the health p1 has left minus p2's, in full teams. It tells more than the winner does.
     const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.pokemon.length;

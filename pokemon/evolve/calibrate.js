@@ -3,10 +3,12 @@
 //   node calibrate.js SIMULATOR GENERATION BATTLES
 // Both sides play race.js with a third of their choices at random, so unusual moves are tried too.
 const path = require("node:path");
-const { Battle, Dex, Teams } = require(process.argv[2]);
+const { Dex, Teams } = require(process.argv[2]);
+const { battles, drive } = require("../match");
+const begin = battles(require(process.argv[2]));
 const { load, player } = require("./view");
 const gen = Number(process.argv[3]),
-  battles = Number(process.argv[4]);
+  count = Number(process.argv[4]);
 const race = load(path.join(__dirname, "general/race.js"))().act;
 const id = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
 let state = 1;
@@ -94,10 +96,8 @@ function study(b, from, made, hp) {
   }
 }
 
-for (let n = 1; n <= battles; n++) {
-  const format = { ...Dex.formats.get(`gen${gen}customgame`), debug: false };
-  const b = new Battle({ formatid: `gen${gen}customgame`, format, seed: [n, 2, 3, 4],
-    p1: { name: "p1", team: team([n, 5, 6, 7]) }, p2: { name: "p2", team: team([n, 8, 9, 10]) } }); // prettier-ignore
+for (let n = 1; n <= count; n++) {
+  const b = begin({ rules: `gen${gen}`, seed: [n, 2, 3, 4], team: team([n, 5, 6, 7]), rival: team([n, 8, 9, 10]) }, false);
   const last = [null, null],
     hp = new Map();
   const seats = [0, 1].map((i) =>
@@ -110,22 +110,25 @@ for (let n = 1; n <= battles; n++) {
       },
     })),
   );
-  let from = 0;
-  while (!b.ended && b.turn <= 150) {
-    const made = b.sides.map((side, i) => {
-      last[i] = null;
-      if (!side.activeRequest || side.activeRequest.wait) return null;
-      const preview = side.activeRequest.teamPreview,
-        pick = seats[i](side);
-      if (!side.choose(pick)) side.choose("default");
-      const slot = /^move (\d)/.exec(pick);
-      return last[i] && !preview && { ...last[i], move: slot && side.activeRequest.active?.[0].moves[slot[1] - 1]?.id,
-        with: `own ${side.active[0].item} ${side.active[0].ability}`, against: `foe ${side.foe.active[0].item} ${side.foe.active[0].ability}` };
-    });
-    b.commitChoices();
-    study(b, from, made, hp);
+  let from = 0,
+    made = null;
+  const look = () => {
+    if (made) study(b, from, made, hp);
     from = b.log.length;
-  }
+    made = [null, null];
+  };
+  const ask = (i) => {
+    const side = b.sides[i];
+    last[i] = null;
+    const preview = side.activeRequest.teamPreview,
+      pick = seats[i](side),
+      slot = /^move (\d)/.exec(pick);
+    made[i] = last[i] && !preview && { ...last[i], move: slot && side.activeRequest.active?.[0].moves[slot[1] - 1]?.id,
+      with: `own ${side.active[0].item} ${side.active[0].ability}`, against: `foe ${side.foe.active[0].item} ${side.foe.active[0].ability}` }; // prettier-ignore
+    return pick;
+  };
+  drive(b, 150, ask, { look });
+  look();
   b.destroy();
 }
 hits.sort((a, b) => a - b);

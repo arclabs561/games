@@ -4,6 +4,7 @@ const readline = require("node:readline");
 const {Battle, Dex, TeamValidator, Teams} = require(process.argv[2]);
 // Set ENGINE_EVENTS=1 to use the engine's own event lookup, which gives the same battles more slowly.
 if (!process.env.ENGINE_EVENTS) require("./fast_events").install(require(process.argv[2]));
+const {battles, drive} = require("./match"), begin = battles(require(process.argv[2]));
 const script = require("./emerald_script");
 const tables = process.argv[3] ? script.load(process.argv[3]) : null;
 const PLAYERS = {
@@ -51,17 +52,6 @@ const names = {hijumpkick: "highjumpkick", faintattack: "feintattack", smellings
 const stream = seed => () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 const format = rules => ({...Dex.formats.get("gen" + Dex.mod(rules).gen + "customgame"), mod: rules});
 
-// Cartridge opponents carry plain PP. An entrant may have used PP Ups.
-class Match extends Battle {
-  start() {
-    for (const side of this.sides) for (const p of side.pokemon) if (p.set.plainPP) {
-      p.ppUps.fill(0);
-      for (const slot of p.baseMoveSlots) slot.pp = slot.maxpp = this.dex.moves.get(slot.id).pp;
-      p.moveSlots = p.baseMoveSlots.slice();
-    }
-    super.start();
-  }
-}
 function complete(rules, mon) {
   const dex = Dex.mod(rules), s = dex.species.get(mon.species);
   const form = mon.form ? dex.species.get([s.name, ...(s.otherFormes || [])][mon.form]) : s;
@@ -176,8 +166,7 @@ function gen1Script(side, rng, entered) {
   return "move " + (tied[Math.floor(rng() * tied.length)].i + 1);
 }
 function play(q, look) {
-  const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
-    p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
+  const b = begin(q);
   b.trainer = q.trainer;
   const rng = stream(q.aiSeed >>> 0), mine = controller(q.player, q), other = q.choices === "entrant" ? controller(q.rivalPlayer, {...q, tune: q.rivalTune, aiSeed: q.rivalAiSeed ?? q.aiSeed}) : PLAYERS.estimate();
   let entered = 0, active = null;
@@ -191,23 +180,7 @@ function play(q, look) {
     return other(side);
   };
   try {
-    let n = 0;
-    while (!b.ended && b.turn <= q.turns) {
-      if (n++ > 4 * q.turns + 100) throw Error("Too many requests");
-      look?.(b);
-      const waiting = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
-      const picks = [waiting[0] ? mine(b.p1) : null, waiting[1] ? reply(b.p2) : null];
-      for (let i = 0; i < 2; i++) {
-        let tries = 0;
-        while (picks[i] && !b.sides[i].choose(picks[i])) {
-          // Hidden trapping or Imprison appears only after a refused choice.
-          if (tries++ > 5) throw Error(`${picks[i]}: ${b.sides[i].choice.error}`);
-          picks[i] = i ? reply(b.p2) : mine(b.p1);
-          if (tries > 3) { picks[i] = "default"; fallbacks[i]++; }
-        }
-      }
-      b.commitChoices();
-    }
+    drive(b, q.turns, i => i ? reply(b.p2) : mine(b.p1), {look, refused: i => { fallbacks[i]++; }});
     return {winner: b.winner || "", turns: b.turn, capped: !b.ended, ...(q.audit ? {fallbacks} : {}), ...(q.trace ? {log: b.log.filter(x => !x.startsWith("|t:"))} : {}),
       left: b.p1.pokemonLeft, by: b.p2.active[0]?.species.name, lost: b.p1.active[0]?.species.name};
   } finally { b.destroy(); }
@@ -239,14 +212,12 @@ function positions(q) {
 }
 // The opening command alone, for checking what a player can see.
 function first(q) {
-  const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
-    p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
+  const b = begin(q);
   try { return controller(q.player, q)(b.p1); } finally { b.destroy(); }
 }
 function struggle(q) {
   const mon = {species: "Snorlax", ability: "Immunity", nature: "Hardy", level: 50, moves: ["Splash"], item: "", evs: {}, ivs: {}};
-  const b = new Match({format: format(q.rules), formatid: "gen3customgame", seed: [1, 2, 3, 4],
-    p1: {name: "p1", team: [structuredClone(mon)]}, p2: {name: "p2", team: [structuredClone(mon)]}});
+  const b = begin({rules: q.rules, seed: [1, 2, 3, 4], team: [mon], rival: [mon]});
   try {
     const [me, foe] = [b.p1.active[0], b.p2.active[0]];
     for (const slot of me.moveSlots) slot.pp = 0;
@@ -267,13 +238,9 @@ function facts(q) {
 // What the public log has told our side after some turns, beside the truth.
 function told(q) {
   const plan = require("./plan_player");
-  const b = new Match({formatid: "gen" + Dex.mod(q.rules).gen + "customgame", format: format(q.rules), seed: q.seed,
-    p1: {name: "p1", team: structuredClone(q.team)}, p2: {name: "p2", team: structuredClone(q.rival)}});
+  const b = begin(q);
   try {
-    while (!b.ended && b.turn <= q.turns) {
-      for (const side of b.sides) { const c = plan.choose(side); if (c && !side.choose(c)) side.choose("default"); }
-      b.commitChoices();
-    }
+    drive(b, q.turns, i => plan.choose(b.sides[i]));
     const m = plan.watch(b.p1), strip = x => x.slice(5);
     return {items: [...m.items].map(([k, v]) => [strip(k), v]), abilities: [...m.abilities].map(([k, v]) => [strip(k), v]),
       moves: [...m.seen].map(([k, v]) => [strip(k), [...v.keys()]]),

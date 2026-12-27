@@ -5,6 +5,7 @@
 // better on the same guesses and luck.
 const {player} = require("./view");
 const {guessTeam, relabel} = require("../search_player");
+const {drive} = require("../match");
 // How long these last is drawn by the game and never announced.
 const TIMED = ["partiallytrapped", "encore", "disable", "uproar", "lockedmove"];
 // After "|split|" comes a private line with exact HP, then the public one.
@@ -99,13 +100,8 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     try {
       who[side.n] = own.fork(side, me, option);
       who[1 - side.n] = library[world.foe || 0]();
-      const start = c.turn;
-      for (let n = 0; !c.ended && c.turn < start + turns && n < 4 * turns + 100; n++) {
-        const waiting = c.sides.map(x => x.activeRequest && !x.activeRequest.wait);
-        const picks = c.sides.map((x, i) => !waiting[i] ? null : x === me && !n ? option : who[i](x));
-        c.sides.forEach((x, i) => { if (picks[i] && !x.choose(picks[i]) && !x.choose(who[i](x))) x.choose("default"); });
-        c.commitChoices();
-      }
+      let first = true;
+      drive(c, c.turn + turns - 1, i => { if (i !== side.n || !first) return who[i](c.sides[i]); first = false; return option; });
       return left(me) - left(me.foe);
     } finally { c.destroy(); }
   }
