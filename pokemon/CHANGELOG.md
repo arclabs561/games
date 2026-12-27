@@ -36,7 +36,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   5 and 10% at the beginning, 46 and 57% after 8 generations, 57 and 70% after 24. Against whole human teams 0, then 2 and 13%, then 5 and 18%.
 - What they came to is close to what people play: Gengar, Tauros, Suicune, Raikou, Lapras and Rhydon in one run, Lapras, Snorlax, Zapdos, Blastoise and Suicune in the other,
   with Leftovers on some of them. Nobody named a Pokémon or an item to the loop.
-- Players won 68 to 70% against "use the strongest move" after 8 generations. One run then reached 78%, the other fell to 44%: its teams had become ten to thirteen species
+- The three best-rated players won 64 and 68% against "use the strongest move" after 8 generations. One run then reached 78%, the other fell to 44%: its teams had become ten to thirteen species
   that heal, and its players learned to play those only. That run also had a player at 79% among its random starters, and lost it.
 - In six runs with three seeds each, five found better players than "use the strongest move". With a branch of its own for whom to send in they won 71%, and without 64%.
   That is no proof with three seeds, and a second script agrees on both numbers and on the doubt.
