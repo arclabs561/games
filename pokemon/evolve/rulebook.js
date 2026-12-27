@@ -190,7 +190,8 @@ function damage(b, from, to, move, own, raw) {
   if (!struggle && ((shield === "levitate" && type === "Ground") || (shield === "voltabsorb" && type === "Electric") ||
       (shield === "motordrive" && type === "Electric") ||
       (["waterabsorb", "dryskin"].includes(shield) && type === "Water") || (shield === "flashfire" && type === "Fire"))) return 0;
-  if (move.ohko) return shield === "sturdy" ? 0 : (own ? guess(to, "hp", b.gen) : to.maxhp) * 0.3;
+  // It takes everything if it hits, which its accuracy says. It cannot hit a higher level, or in the first generation a faster one.
+  if (move.ohko) return shield === "sturdy" || (b.gen > 1 ? from.level < to.level : quickness(b, from, own) < quickness(b, to, !own)) ? 0 : own ? guess(to, "hp", b.gen) : to.maxhp;
   if (move.damage === "level") return from.level;
   if (typeof move.damage === "number") return move.damage;
   const phys = physical(hidden ? {type, category: move.category} : move, b.gen), a = phys ? "atk" : "spa", d = phys ? "def" : "spd";
@@ -384,7 +385,7 @@ function describe(b, move, from, to, own, m) {
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
   const twice = (move.flags?.charge && !(move.id === "solarbeam" && sun === "sunnyday")) || false;
   return {
-    attack, damage: share(dealt, foeMax), knockout: knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
+    attack, damage: share(dealt, foeMax), knockout: doll ? 0 : knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
     physical: attack && physical(move, b.gen),
     heal: move.id === "rest" ? 1 : HALF.has(move.id) ? (SUN.has(move.id) && sun ? (sun === "sunnyday" ? 2 / 3 : 0.25) : 0.5) : move.heal ? move.heal[0] / move.heal[1] : move.id === "wish" ? 0.5 :
       move.drain ? Math.min(dealt, left) * move.drain[0] / move.drain[1] / mine : 0,

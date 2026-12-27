@@ -190,6 +190,25 @@ console.log(JSON.stringify(out));
     assert (found["spikes3"], found["wish"], found["later"]) == (False, False, True)
 
 
+def test_a_one_hit_knockout_and_a_decoy_say_who_would_faint():
+    found = in_battle("""
+const of = b => look(b.p1).state.actions.slice(0, 2).map(a => [a.damage, a.knockout, a.accuracy]);
+const walrein = ["Walrein", ["sheercold", "surf"]], out = {};
+out.open = of(start(3, [walrein], [["Swampert", ["splash"]]]));
+out.sturdy = of(start(3, [walrein], [["Shuckle", ["splash"], {ability: "Sturdy"}]]));
+out.higher = of(start(3, [walrein], [["Swampert", ["splash"], {level: 51}]]));
+const b = start(3, [["Snorlax", ["selfdestruct", "splash"]]], [["Jolteon", ["substitute"]]]);
+out.before = of(b)[0]; b.makeChoices("move 2", "move 1"); out.behind = of(b)[0];
+b.makeChoices("move 1", "move 1"); out.survived = b.p2.active[0].hp > 0;
+console.log(JSON.stringify(out));
+""")
+    assert found["open"][0] == [1, 1, 0.3]
+    assert found["sturdy"][0][:2] == found["higher"][0][:2] == [0, 0]
+    assert found["before"][:2] == [pytest.approx(found["behind"][0]), 1] and found["behind"][0] > 1
+    # Behind a decoy nobody faints, as the simulator shows.
+    assert found["behind"][1] == 0 and found["survived"]
+
+
 # The move marked as the latest one, by place among the moves, and whether it is marked as having done nothing.
 LAST = """
 const last = b => { const moves = look(b.p1).state.actions.filter(a => a.kind === "move"), k = moves.findIndex(a => a.lastUsed);
