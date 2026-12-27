@@ -30,6 +30,9 @@ from pokemon.evolve.universe import Universe
 
 # Battles in a match, half in each seat. With an even number, health left settles a tie.
 MATCH = 12
+# A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
+# went on to turn 300, at 30 times the cost of a normal one, which takes about 10 turns.
+TURNS = 40
 # Entities that live on, and how much likelier one more round won makes a parent.
 STAY, PULL = 2, 4
 # The chance of a mutation in a child's program, of a new member in each of its teams, and of one new part for a member.
@@ -98,7 +101,7 @@ class World:
     def file(self, e: dict) -> Path:
         return self.out / f"{e['id']}.js"
 
-    def play(self, matches: list, limit: float = 120) -> list[np.ndarray]:
+    def play(self, matches: list, limit: float = 120, turns: int = TURNS) -> list[np.ndarray]:
         """Plays (player, its teams, rival, its teams, [(game, seed), ...]). Rows of (won, health left) per battle, or zeros after a fault."""
         asked, where = [], []
         for n, (a, x, b, y, some) in enumerate(matches):
@@ -106,7 +109,7 @@ class World:
                 team, rival = (z[game] if isinstance(z[game][0], list) else [z[game]] for z in (x, y))  # fmt: skip
                 seeds = [s for g, s in some if g == game]
                 rows = [dict(team=team[k % len(team)], rival=rival[k % len(rival)], seed=s) for k, s in enumerate(seeds)]  # fmt: skip
-                asked.append(dict(job="match", rules=self.games[game].rules, turns=300, player=str(a), against=str(b), games=rows))  # fmt: skip
+                asked.append(dict(job="match", rules=self.games[game].rules, turns=turns, player=str(a), against=str(b), games=rows))  # fmt: skip
                 where.append(n)
         out: list = [[] for _ in matches]
         for n, q, r in zip(where, asked, self.workers.ask(asked, limit), strict=True):
@@ -220,7 +223,7 @@ class World:
         cut = lambda t, k: {g: x[60 * k : 60 * k + 60] for g, x in t.items()}  # noqa: E731
         kinds = {"player": lambda e, k: (self.file(e), cut(mine, k)), "team": lambda e, _: (rival, e["teams"]), "both": lambda e, _: (self.file(e), e["teams"])}  # fmt: skip
         asked = [(*kind(e, k), rival, cut(foes, k), part) for e in some for kind in kinds.values() for k, part in enumerate(parts)]  # fmt: skip
-        got = np.array([x[:, 0].mean() for x in self.play(asked)]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
+        got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300)]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
