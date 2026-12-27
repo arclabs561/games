@@ -243,3 +243,13 @@ module.exports = { act };
     (child,) = merged(mother, father)
     assert flat(child["child"]) == flat(father)
     assert broken(child["child"]) is None
+
+
+def test_rules_inside_a_loop_are_differences_of_their_own():
+    def loop(*rules):
+        body = "\n".join(f"    v += {r};" for r in rules)
+        return f"function act(s) {{\n  let best = 0, top = -9;\n  s.actions.forEach((a, k) => {{\n    let v = 0;\n{body}\n    if (v > top) {{\n      top = v;\n      best = k;\n    }}\n  }});\n  return best;\n}}\nmodule.exports = {{ act }};\n"
+
+    one, two, three = "1.5 * a.damage", "0.3 * a.heal", "2.0 * a.knockout"
+    kids = {flat(x["child"]) for x in merged(loop(one, two), loop(one, three))}
+    assert kids == {flat(loop(one)), flat(loop(one, two, three))}

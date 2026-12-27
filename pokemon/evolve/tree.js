@@ -239,9 +239,17 @@ function merge({mother, father}) {
   const A = parse(mother), B = parse(father), a = n => mother.slice(n.start, n.end), b = n => father.slice(n.start, n.end), found = [];
   const shape = s => s.replace(/\d*\.?\d+/g, "#").replace(/\s+/g, " ");
   const named = n => n.type === "FunctionDeclaration" ? [n.id.name] : n.type === "VariableDeclaration" ? n.declarations.map(d => d.id.name).filter(Boolean) : [];
+  // What stands in a block inside a statement is compared on its own, so a loop is the same loop whatever its rules are.
+  const outline = (n, src) => {
+    let text = src(n);
+    const blocks = [];
+    each(n, x => { if (x.type === "BlockStatement" && !blocks.some(b => x.start >= b.start && x.end <= b.end)) blocks.push(x); });
+    for (const x of blocks.reverse()) text = text.slice(0, x.start - n.start) + "{}" + text.slice(x.end - n.start);
+    return text;
+  };
   // Two statements are the same rule if they start alike: same names declared, same condition or same target.
   const label = (n, src) => n.type === "VariableDeclaration" ? "let " + n.declarations.map(d => src(d.id)) : n.type === "FunctionDeclaration" ? "function " + n.id.name
-    : n.type === "IfStatement" ? "if " + shape(src(n.test)) : n.type === "ReturnStatement" ? "return" : shape(src(n));
+    : n.type === "IfStatement" ? "if " + shape(src(n.test)) : n.type === "ReturnStatement" ? "return" : shape(outline(n, src));
   function list(xs, ys, end) {
     const p = xs.map(n => label(n, a)), q = ys.map(n => label(n, b)), L = Array.from({length: xs.length + 1}, () => Array(ys.length + 1).fill(0));
     for (let i = xs.length - 1; i >= 0; i--) for (let j = ys.length - 1; j >= 0; j--) L[i][j] = p[i] === q[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
