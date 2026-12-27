@@ -1,0 +1,275 @@
+"""Battles between entities: matches, knockouts, what they say about players and teams, and what a player would do in recorded positions."""
+
+from collections import Counter
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+import numpy as np
+
+from pokemon.evolve import battles, coevolve, grow
+from pokemon.evolve.record import Record, dump
+from pokemon.evolve.universe import Universe
+
+# Battles in a match: each seat, with own teams and with swapped ones. Health left settles a tie. With 12, strengths agree hardly better with separate battles
+# (0.93 instead of 0.92 for players, 0.84 instead of 0.81 for teams), and three times as many entities do more against luck.
+MATCH = 4
+# With as many battles won as lost, a match is even if the health left differs by less than this share.
+EVEN = 0.02
+# A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
+# went on to turn 300, at 30 times the cost of a normal one, which takes about 10 turns.
+TURNS = 80
+# Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
+LOOK = 240
+
+
+@dataclass
+class Cups:
+    """What some knockouts that were played at the same time came to, by the number of each entity."""
+
+    # The mean of the rounds won: by its player with whatever team, and with its team by whatever player.
+    player: dict
+    team: dict
+    # Log-odds of a win, from all battles.
+    skill: dict
+    power: dict
+    # What each player did in the replayed battles.
+    habits: dict
+    # Who was left in each knockout, every match, and the rows for `strengths`.
+    left: list[list[dict]]
+    met: list[dict]
+    rows: list[tuple]
+
+    @property
+    def fit(self) -> dict:
+        return {i: (x + self.team[i]) / 2 for i, x in self.player.items()}
+
+    def by_strength(self) -> "Cups":
+        """With strengths in place of rounds, on the scale of rounds."""
+        return replace(self, player=alike(self.skill, self.player), team=alike(self.power, self.team))  # fmt: skip
+
+
+def strengths(rows: list[tuple], kin: tuple = ({}, {})) -> tuple[dict, dict]:
+    """How good each player and each team is, from rows of (player, its team, rival, its team, battles won, battles).
+
+    The log-odds of a win are player + team - rival - its team. Before any battle each is 0, give or take 1, so few battles move it little.
+    With `kin`, the parents of each player and of each team, a child is expected to be like the mean of its parents instead, give or take 1.
+    """
+    ids = sorted({x for r in rows for x in r[:4]})
+    at, n = {x: k for k, x in enumerate(ids)}, len(ids)
+    signs = np.zeros((len(rows), 2 * n))
+    for row, (p, x, q, y, _, _) in zip(signs, rows, strict=True):
+        for k, sign in ((at[p], 1), (n + at[x], 1), (at[q], -1), (n + at[y], -1)):
+            row[k] += sign
+    won, played = np.array([r[4:] for r in rows], float).T
+    prior = np.zeros((2 * n, 2 * n))
+    for k, of in enumerate(kin):
+        off = np.eye(n)
+        for x in ids:
+            old = [at[p] for p in of.get(x, ()) if p in at]
+            off[at[x], old] -= 1 / max(1, len(old))
+        prior[k * n : (k + 1) * n, k * n : (k + 1) * n] = off.T @ off
+    b = np.zeros(2 * n)
+    for _ in range(20):
+        chance = 1 / (1 + np.exp(-signs @ b))
+        bend = (signs.T * (played * chance * (1 - chance))) @ signs + prior
+        b += np.linalg.solve(bend, signs.T @ (won - played * chance) - prior @ b)
+    return dict(zip(ids, b[:n].tolist(), strict=True)), dict(zip(ids, b[n:].tolist(), strict=True))
+
+
+def alike(some: dict, like: dict) -> dict:
+    """The numbers of `some` for everyone in `like`, moved and stretched to the mean and spread of `like`."""
+    x, y = np.array([some.get(i, 0.0) for i in like]), np.array([*like.values()])
+    return dict(zip(like, (y.mean() + y.std() * (x - x.mean()) / (x.std() or 1)).tolist(), strict=True))  # fmt: skip
+
+
+def deal(rng, live: list[dict], count: int) -> list[dict]:
+    """Whose team each player gets in each of `count` knockouts: its own once, and otherwise other ones, as evenly as can be.
+
+    All sit in a random circle, and in each knockout everyone takes the team so many seats further on. With no more knockouts than
+    entities, nobody has a team twice, and no team has a player twice.
+    """
+    n, circle = len(live), rng.permutation(len(live))
+    steps: list = []
+    while len(steps) < count:
+        steps += [0, *(1 + rng.permutation(n - 1))]
+    return [
+        {live[circle[k]]["id"]: live[circle[(k + step) % n]] for k in range(n)}
+        for step in steps[:count]
+    ]
+
+
+class Arena:
+    def __init__(self, out: Path, workers: int, rng, games: dict[str, Universe], record: Record):
+        self.out, self.rng, self.games, self.record = out, rng, games, record
+        self.workers = battles.Workers(out, workers)
+        # Some whole battles with arbitrary choices, in which players are asked what they would do.
+        self.positions = out / "positions.json"
+
+    def file(self, e: dict) -> Path:
+        return self.record.program(e)
+
+    def seeds(self, count: int, rng=None, first: int = 0, game: str | None = None) -> list:
+        rng, games = rng or self.rng, [game] if game else [*self.games]
+        return [
+            (games[(first + k) % len(games)], rng.integers(0, 65536, 4).tolist())
+            for k in range(count)
+        ]
+
+    def look(self) -> grow.Facts:
+        """What there is to see, from battles of random teams between players that choose without looking."""
+        walker = self.out / "walker.js"
+        walker.write_text("module.exports = { act: (s, notes) => { notes.n = (notes.n || 0) + 7; return (s.turn * 5 + notes.n) % s.actions.length; } };\n")  # fmt: skip
+        asked = []
+        for game, seed in self.seeds(LOOK):
+            team, rival = (self.games[game].team(self.rng) for _ in range(2))
+            asked.append(dict(job="states", rules=self.games[game].rules, turns=30, picks=True, player=str(walker), against=str(walker), games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
+        met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
+        told = grow.told(met)
+        for s in (s for battle in met for s in battle):
+            del s["picked"]
+        found = grow.Facts([s for battle in met for s in battle], told)
+        dump(self.positions, met[::16])
+        dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
+        return found
+
+    def choices(self, files: list[Path], **how) -> list[list]:
+        """What each program would choose in the recorded positions, or with `rated=True` how it rates the actions."""
+        parts = [files[k : k + 10] for k in range(0, len(files), 10)]
+        asked = [dict(how, job="choices", states=str(self.positions), players=[*map(str, x)]) for x in parts]  # fmt: skip
+        found = [x for r in self.workers.ask(asked, 60) for x in r["ok"]]
+        if faults := [f"{file}: {x}" for file, x in zip(files, found, strict=True) if isinstance(x, str)]:  # fmt: skip
+            raise RuntimeError("; ".join(faults))
+        return found
+
+    def chosen(self, trees: list[list], **how) -> list[list]:
+        """The same for trees that nobody has yet."""
+        files = [self.out / f"try{k}.js" for k in range(len(trees))]
+        for file, x in zip(files, trees, strict=True):
+            file.write_text(grow.program(x))
+        return self.choices(files, **how)
+
+    def play(
+        self, matches: list, limit: float = 120, turns: int = TURNS
+    ) -> tuple[list[np.ndarray], dict]:
+        """Plays (player, its teams, rival, its teams, [(game, seed), ...]). Rows of (won, health left) per battle, and a lost battle for a fault.
+
+        Also the first battle of each match, as a question that replays it.
+        """
+        asked, where = [], []
+        for n, (a, x, b, y, some) in enumerate(matches):
+            for game in dict.fromkeys(g for g, _ in some):
+                team, rival = (z[game] if isinstance(z[game][0], list) else [z[game]] for z in (x, y))  # fmt: skip
+                seeds = [s for g, s in some if g == game]
+                rows = [dict(team=self.shuffled(team[k % len(team)]), rival=self.shuffled(rival[k % len(rival)]), seed=s) for k, s in enumerate(seeds)]  # fmt: skip
+                asked.append(dict(job="match", rules=self.games[game].rules, turns=turns, player=str(a), against=str(b), games=rows))  # fmt: skip
+                where.append(n)
+        samples = {
+            n: dict(q, job="trace", games=q["games"][:1])
+            for n, q in reversed([*zip(where, asked, strict=True)])
+        }
+        out: list = [[] for _ in matches]
+        for n, q, r in zip(where, asked, self.workers.ask(asked, limit), strict=True):
+            if "ok" in r:
+                out[n] += [(g[0], g[3]) for g in r["ok"]]
+            elif r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
+                raise RuntimeError(f"{q['against']} failed: {r['error']}")
+            elif r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
+                raise RuntimeError(f"A player cannot be read, which is no lost battle: {r['error']}")  # fmt: skip
+            else:
+                # Whoever breaks a rule loses these battles. A mutation can do so in rare positions only, which no check at birth sees.
+                out[n] += [(1, 1) if r.get("fault") == 1 else (0, -1)] * len(q["games"])
+        return [np.array(x, float) for x in out], samples
+
+    def shuffled(self, team: list[dict]) -> list[dict]:
+        """The order of moves means nothing in the game, but a program that rates two alike takes the first."""
+        return [m | dict(moves=self.rng.permutation(m["moves"]).tolist()) for m in team]
+
+    def cups(
+        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None,
+    ) -> Cups:  # fmt: skip
+        """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
+
+        With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. `when` and `name` are for the record.
+        """
+        won = Counter({e["id"]: 0 for e in live})
+        fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
+        # The entity whose team each one plays with in each knockout.
+        if duels:
+            hosts = [e for e in live if not any(e is x for x in guests)]
+            fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
+        dealt = count // 2 if until == 1 else 0
+        until = len(fields[0]) // 2 if duels else until
+        owner = [{e["id"]: e for e in live}] * (count - dealt) + deal(self.rng, live, dealt + 1)[1:]
+        carried = Counter({e["id"]: 0 for e in live})
+        level, met, habits = 0, [], {}
+        while len(fields[0]) > until:
+            self.record.tell("", f"Round of {len(fields[0])}", "")
+            pairs = [(f[k], f[k + 1]) for f in fields for k in range(0, len(f) - 1, 2)]
+            matches = []
+            for n, (a, b) in enumerate(pairs):
+                own = owner[n // (len(pairs) // count)]
+                # Both seats play, as the first seat can matter, each with its own team and with the other's.
+                for p, q in ((a, b), (b, a)):
+                    for x, y in ((p, q), (q, p)):
+                        matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4, first=n, game=game)))  # fmt: skip
+            played, samples = self.play(matches)
+            rows = [x.mean(0) for x in played]
+            shown = []
+            winners = []
+            for n, (a, b) in enumerate(pairs):
+                # Share won and health left: A against B with own teams, with swapped teams, then from the other seat.
+                own, lent, own2, lent2 = rows[4 * n : 4 * n + 4]
+                flip = np.array([1, 0])
+                mine, swapped = (own + flip - own2) / 2, (lent + flip - lent2) / 2
+                # When neither gets anywhere, a coin decides who goes on, and nobody has won a round.
+                even = bool(mine[0] == 0.5 and abs(mine[1]) < EVEN)
+                winners.append(
+                    a if (self.rng.random() < 0.5 if even else tuple(mine) > (0.5, 0)) else b
+                )
+                cup = n // (len(pairs) // count)
+                won[winners[-1]["id"]] += not even
+                carried[owner[cup][winners[-1]["id"]]["id"]] += not even
+                first, last = (a, b) if winners[-1] is a else (b, a)
+                share = mine[0] if first is a else 1 - mine[0]
+                left = mine[1] if first is a else -mine[1]
+                total = (mine + swapped)[0] / 2 if first is a else 1 - (mine + swapped)[0] / 2
+                met.append(dict(cup=cup, round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3), health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3),
+                                # Per block of battles: whose team each side had, and won and health left for the first side.
+                                blocks=[dict(first=p["id"], first_team=owner[cup][x["id"]]["id"], second=q["id"], second_team=owner[cup][y["id"]]["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
+                                battle=f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"))  # fmt: skip
+                shown.append(samples[4 * n])
+                self.record.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
+            self.replay(met[-len(pairs) :], shown, when, habits)
+            level += 1
+            step = len(pairs) // count
+            # Whoever had the bye plays first in the next round.
+            fields = [f[2 * step :] + winners[c * step : (c + 1) * step] for c, f in enumerate(fields)]  # fmt: skip
+        self.record.matches(when, met)
+        blocks = [x for m in met for x in m["blocks"]]
+        rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
+        player, team = ({i: n / count for i, n in x.items()} for x in (won, carried))
+        return Cups(player, team, *strengths(rows), habits, fields, met, rows)
+
+    def replay(self, met: list[dict], asked: list[dict], when: int | str, habits: dict) -> None:
+        """The first battle of each match once more, this time writing down what each side could do, how it rated that, and what happened."""
+        for m, q, r in zip(met, asked, self.workers.ask(asked), strict=True):
+            got = r["ok"][0] if "ok" in r else dict(error=r["error"], turns=[], habits=[{}, {}])
+            m["turns"] = got.get("length")
+            turns, did = got.pop("turns"), got.pop("habits")
+            (game,) = q["games"]
+            self.record.battle(when, m["battle"], dict(a=m["a"], b=m["b"], rules=q["rules"], seed=game["seed"], teams=dict(a=game["team"], b=game["rival"])) | got | dict(habits=dict(zip("ab", did, strict=True))), turns)  # fmt: skip
+            for i, h in zip((m["a"], m["b"]), did, strict=True):
+                now = habits.setdefault(i, {})
+                now.update({k: now.get(k, 0) + v for k, v in h.items()})
+
+    def exam(self, some: list[dict], rival: str, count: int = 240) -> list[dict]:
+        """Wins in percent against `rival`, in the same battles for all: the player with random teams, the team with `rival` playing it, and both together."""
+        rng = np.random.default_rng(4242)
+        seeds = self.seeds(count, rng)
+        mine, foes = ({g: [u.team(rng) for _ in range(count)] for g, u in self.games.items()} for _ in range(2))  # fmt: skip
+        parts = [seeds[k : k + 60] for k in range(0, count, 60)]
+        cut = lambda t, k: {g: x[60 * k : 60 * k + 60] for g, x in t.items()}  # noqa: E731
+        kinds = {"player": lambda e, k: (self.file(e), cut(mine, k)), "team": lambda e, _: (rival, e["teams"]), "both": lambda e, _: (self.file(e), e["teams"])}  # fmt: skip
+        asked = [(*kind(e, k), rival, cut(foes, k), part) for e in some for kind in kinds.values() for k, part in enumerate(parts)]  # fmt: skip
+        got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
+        return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
