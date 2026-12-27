@@ -53,7 +53,9 @@ def test_a_child_changes_in_its_player_or_its_team_but_never_in_both(run):
         u = world.games["emerald"]
         known = {u.number(m) for p in old for m in p["teams"]["emerald"]}
         numbers = {u.number(m) for m in e["teams"]["emerald"]}
-        assert len(numbers) == entities.TEAM and len(numbers - known) <= ("new " in e["team_mutation"])
+        assert len(numbers) == entities.TEAM and len(numbers - known) <= (
+            "new " in e["team_mutation"]
+        )
         assert not any(u.faults(m) for m in e["teams"]["emerald"])
         if len(old) == 1 and e["mutation"]["kind"] == "none":
             assert e["tree"] == old[0]["tree"]
@@ -74,9 +76,18 @@ def test_fitness_is_the_mean_of_what_player_and_team_won(run):
                 assert world.all[c["id"]]["fit"][g] == (as_player + as_team) / 2
 
 
+def test_a_program_that_cannot_be_read_is_an_error_and_no_loss(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 8, ("emerald",))
+    team = {"emerald": w.games["emerald"].team(w.rng)}
+    with pytest.raises(RuntimeError, match="cannot be read"):
+        w.play([(w.out / "missing.js", team, "estimate", team, w.seeds(1))])
+
+
 def test_two_that_never_attack_play_even(tmp_path):
     w = entities.World(tmp_path / "x", 1, 9, ("emerald",))
-    idle = {"emerald": [m | dict(moves=["splash"]) for m in w.games["emerald"].team(w.rng)]}
+    # Four moves, as one alone is used up before the battle is stopped, and then they have to struggle.
+    quiet = ["splash", "harden", "defensecurl", "growl"]
+    idle = {"emerald": [m | dict(moves=quiet) for m in w.games["emerald"].team(w.rng)]}
     live = [w.born(w.grower.player(), idle, 0) for _ in range(2)]
     assert w.cups(live, 2) == {0: 0, 1: 0}
 
@@ -94,6 +105,17 @@ def test_a_good_player_and_a_good_team_are_told_apart(tmp_path):
     # Whoever plays it, the strong team gets the credit.
     players, teams = w.halves
     assert teams[d["id"]] == 1 and players[d["id"]] < 1
+
+
+def test_strength_as_fitness_has_the_spread_of_rounds_and_finds_the_good_player(tmp_path):
+    w = entities.World(tmp_path / "x", 2, 5, ("emerald",), by="strength")
+    live = [w.born(HIT if k == 0 else IDLE, {"emerald": w.games["emerald"].team(w.rng)}, 0) for k in range(4)]  # fmt: skip
+    fit = w.cups(live, 4)
+    play, team = w.halves
+    assert max(play, key=play.get) == 0
+    assert fit == {i: (play[i] + team[i]) / 2 for i in play}
+    # As with rounds, one is won in each match that is not even.
+    assert sum(play.values()) == pytest.approx(sum(not m["even"] for m in w.met) / 4)
 
 
 def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
@@ -139,10 +161,20 @@ def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
         assert set(saved["children"]) == {k["id"] for k in world.all if e["id"] in k["parents"]}
     rows = [json.loads(x) for x in (out / "progress.jsonl").open()]
     assert [(r["generation"], r["island"]) for r in rows] == [(g, i) for g in range(4) for i in range(2)]  # fmt: skip
+    for r in rows:
+        met = r["matches"]
+        # Two knockouts of five and the guests, in which all but one lose a match.
+        assert met["all"] == 2 * (4 + len(r["guests"])) == max(met.values())
+        old = {e["id"] for e in world.all if {r["generation"], r["generation"] - 1} <= {*e["fit"]}}
+        assert {*map(int, r["lived_on"])} <= old
+    assert all(sum(len(r["lived_on"]) for r in rows if r["generation"] == g) == 2 * entities.STAY for g in range(1, 4))  # fmt: skip
     genes = json.loads((out / "genes.json").read_text())
     for x in genes["branches"][:20]:
         for g, now in x["generations"].items():
             assert now["carriers"] == [e["id"] for e in world.all if int(g) in e["fit"] and x["gene"] in e["shown"]]  # fmt: skip
+    ratings = json.loads((out / "ratings.json").read_text())
+    assert {*ratings["generations"]} == {*"0123"}
+    assert {str(e["id"]) for e in world.all if e["fit"]} <= {*ratings["entities"]}
     winner = json.loads((out / "winner.json").read_text())
     assert winner["first_parents"][-1]["born"] == 0
     for b in winner["branches"]:
@@ -209,6 +241,23 @@ def test_strengths_are_found_whoever_met_whom():
     found = entities.strengths(rows)
     for real, got in zip((play, team), found, strict=True):
         assert np.corrcoef(real, [got[i] for i in range(10)])[0, 1] > 0.95
+
+
+def test_one_rating_over_generations_sees_progress_that_rounds_cannot():
+    # Each generation is 1 better than the last, and only neighbours meet, so that within each meeting everything looks alike.
+    rng = np.random.default_rng(0)
+    rows = []
+    for g in range(5):
+        for a in range(4):
+            for b in range(4):
+                p, q = 4 * g + a, 4 * (g + 1) + b
+                for x, y in ((p, q), (q, p)):
+                    rows.append((p, x, q, y, int(rng.binomial(40, 1 / (1 + np.e))), 40))
+    kin = {i: [i - 4] for i in range(4, 24)}
+    skill, power = entities.strengths(rows, kin)
+    means = [np.mean([skill[4 * g + k] for k in range(4)]) for g in range(6)]
+    assert np.diff(means) == pytest.approx([1] * 5, abs=0.2)
+    assert max(map(abs, power.values())) < 0.7
 
 
 def test_a_replayed_battle_ends_like_the_one_in_the_match(run):

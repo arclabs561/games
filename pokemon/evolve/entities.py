@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=10] [cups=6] [islands=3] [team=6] [games=emerald,gold] [model=haiku] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=10] [cups=6] [islands=3] [team=6] [games=emerald,gold] [model=haiku] [by=strength] [luck]
 
 An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
@@ -64,10 +64,11 @@ MEMBER = 0.3
 IDEAS, BLIND = 5, 0.5
 
 
-def strengths(rows: list[tuple]) -> tuple[dict, dict]:
+def strengths(rows: list[tuple], kin: dict | None = None) -> tuple[dict, dict]:
     """How good each player and each team is, from rows of (player, its team, rival, its team, battles won, battles).
 
     The log-odds of a win are player + team - rival - its team. Before any battle each is 0, give or take 1, so few battles move it little.
+    With `kin`, the parents of each, a child is expected to be like the mean of its parents instead, give or take 1.
     """
     ids = sorted({x for r in rows for x in r[:4]})
     at, n = {x: k for k, x in enumerate(ids)}, len(ids)
@@ -76,12 +77,23 @@ def strengths(rows: list[tuple]) -> tuple[dict, dict]:
         for k, sign in ((at[p], 1), (n + at[x], 1), (at[q], -1), (n + at[y], -1)):
             row[k] += sign
     won, played = np.array([r[4:] for r in rows], float).T
+    off = np.eye(n)
+    for x in ids:
+        old = [at[p] for p in (kin or {}).get(x, ()) if p in at]
+        off[at[x], old] -= 1 / max(1, len(old))
+    prior = np.kron(np.eye(2), off.T @ off)
     b = np.zeros(2 * n)
     for _ in range(20):
         chance = 1 / (1 + np.exp(-signs @ b))
-        bend = (signs.T * (played * chance * (1 - chance))) @ signs + np.eye(2 * n)
-        b += np.linalg.solve(bend, signs.T @ (won - played * chance) - b)
+        bend = (signs.T * (played * chance * (1 - chance))) @ signs + prior
+        b += np.linalg.solve(bend, signs.T @ (won - played * chance) - prior @ b)
     return dict(zip(ids, b[:n].tolist(), strict=True)), dict(zip(ids, b[n:].tolist(), strict=True))
+
+
+def alike(some: dict, like: dict) -> dict:
+    """The numbers of `some` for everyone in `like`, moved and stretched to the mean and spread of `like`."""
+    x, y = np.array([some.get(i, 0.0) for i in like]), np.array([*like.values()])
+    return dict(zip(like, (y.mean() + y.std() * (x - x.mean()) / (x.std() or 1)).tolist(), strict=True))  # fmt: skip
 
 
 def deal(rng, live: list[dict], count: int) -> list[dict]:
@@ -126,7 +138,8 @@ class World:
     ):
         self.out, self.rng, self.all = out, np.random.default_rng(seed), []
         self.ideas: list[list] = []
-        self.now, self.set = 0, dict(SETTINGS)
+        self.rows: list[tuple] = []
+        self.now, self.set, self.by = 0, dict(SETTINGS), settings.get("by", "rounds")
         # What was meant to happen and what did, for the alarms.
         self.meant: Counter = Counter()
         # What each player would choose in the positions of positions.json.
@@ -193,6 +206,8 @@ class World:
                 out[n] += [(g[0], g[3]) for g in r["ok"]]
             elif r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
                 raise RuntimeError(f"{q['against']} failed: {r['error']}")
+            elif r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
+                raise RuntimeError(f"A player cannot be read, which is no lost battle: {r['error']}")  # fmt: skip
             else:
                 # Whoever breaks a rule loses these battles. A mutation can do so in rare positions only, which no check at birth sees.
                 out[n] += [(1, 1) if r.get("fault") == 1 else (0, -1)] * len(q["games"])
@@ -277,19 +292,26 @@ class World:
             fields = [f[2 * step :] + winners[c * step : (c + 1) * step] for c, f in enumerate(fields)]  # fmt: skip
         self.left = fields
         self.record.matches(self.now, met)
+        self.met = met
         blocks = [x for m in met for x in m["blocks"]]
-        skill, power = strengths([(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks])  # fmt: skip
+        rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
+        self.rows += rows
+        skill, power = strengths(rows)
         for e in live:
             if any(e is x for x in guests):
                 continue
             e["skill"][self.now], e["power"][self.now] = (round(100 / (1 + float(np.exp(-x[e["id"]]))), 1) for x in (skill, power))  # fmt: skip
         self.halves = tuple({i: n / count for i, n in x.items()} for x in (won, carried))
-        return {i: (n + carried[i]) / 2 / count for i, n in won.items()}
+        if self.by == "strength" and until == 1:
+            self.halves = tuple(alike(x, y) for x, y in zip((skill, power), self.halves, strict=True))  # fmt: skip
+        play, team = self.halves
+        return {i: (play[i] + team[i]) / 2 for i in play}
 
     def replay(self, met: list[dict], asked: list[dict], guests: set) -> None:
         """The first battle of each match once more, this time writing down what each side could do, how it rated that, and what happened."""
         for m, q, r in zip(met, asked, self.workers.ask(asked), strict=True):
             got = r["ok"][0] if "ok" in r else dict(error=r["error"], turns=[], habits=[{}, {}])
+            m["turns"] = got.get("length")
             turns, habits = got.pop("turns"), got.pop("habits")
             (game,) = q["games"]
             self.record.battle(self.now, m["battle"], dict(a=m["a"], b=m["b"], rules=q["rules"], seed=game["seed"], teams=dict(a=game["team"], b=game["rival"])) | got | dict(habits=dict(zip("ab", habits, strict=True))), turns)  # fmt: skip
@@ -435,10 +457,13 @@ class World:
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
-def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10, cups: int = 6, islands: int = 3, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, say=None) -> World:  # fmt: skip
-    """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit."""
+def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10, cups: int = 6, islands: int = 3, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, by: str = "rounds", say=None) -> World:  # fmt: skip
+    """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit.
+
+    With `by="strength"`, fitness is not the rounds won but how good player and team each seem from all battles of the same knockouts, whoever they met.
+    """
     start = time.time()
-    w = World(out, workers, seed, games, team, generations=generations, size=size, cups=cups, islands=islands, luck=luck)  # fmt: skip
+    w = World(out, workers, seed, games, team, generations=generations, size=size, cups=cups, islands=islands, luck=luck, by=by)  # fmt: skip
     rng, places, champions = w.rng, range(islands), []
     live: list[list] = []
     for i in places:
@@ -469,7 +494,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10
             for e in live[i]:
                 e["fit"][g] = fit[e["id"]]
                 w.record.save(e)
-            w.record.progress(g, i, live[i], sets[i], w.alarms(), {e["id"]: play[e["id"]] for e in guests}, len({tuple(w.does[e["id"]]) for e in live[i]}))  # fmt: skip
+            w.record.progress(g, i, live[i], w.met, sets[i], w.alarms(), {e["id"]: play[e["id"]] for e in guests}, len({tuple(w.does[e["id"]]) for e in live[i]}))  # fmt: skip
             order = sorted(live[i], key=lambda e: (-fit[e["id"]], rng.random()))
             champions.append(order[0])
             if g == generations:
@@ -494,6 +519,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 10
         w.record.genes(w.all)
         w.record.mutations(w.all)
         w.record.winner(g, w.all)
+        w.record.ratings(w.all, *strengths(w.rows, {e["id"]: e["parents"] for e in w.all}))
         print(g, "furthest:", [(champions[i - islands]["id"], round(champions[i - islands]["fit"][g], 2)) for i in places], flush=True)  # fmt: skip
         if islands > 1 and g % EPOCH == EPOCH - 1 and g < generations and not luck:
             meet(w, g, live, champions[-islands:], sets, cups)
@@ -521,9 +547,9 @@ if __name__ == "__main__":
     os.nice(19)
     more: dict = dict(x.split("=") for x in sys.argv[4:] if "=" in x)
     games_ = tuple(more.pop("games", "emerald").split(","))
-    model = more.pop("model", None)
+    model, by_ = more.pop("model", None), more.pop("by", "rounds")
     say_ = talk.claude(model) if model else None
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, by=by_, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

@@ -6,9 +6,10 @@ story.md                          the whole run in words
 facts.json                        what players can see, with the usual size of each number, taken from battles at the start
 progress.jsonl                    a line per generation and island: how the players behave, how different they are, what changed, the settings, and alarms
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
-genes.json                        each branch and each Pokémon: who carried it in each generation, how far they got, and how many dummy genes spread as far
+genes.json                        each branch and each Pokémon that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far
     mutations.json                each change of a player, in how many percent of the positions the child chooses otherwise, how far the child got,
 meetings.jsonl                    who won when the islands met, and what the last one took over
+ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
 exam.json                         wins against two fixed players at the end
 entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be a parent
@@ -170,11 +171,13 @@ class Record:
                                          "others": round(float(np.mean(rest)), 2) if rest else None,
                                          "dummies_as_far": round(float(np.mean(np.array(spread_[g]) >= len(carriers))), 2)}  # fmt: skip
         spread = lambda seen: (-max(map(int, seen)), -len(seen[max(seen)]["carriers"]))  # noqa: E731
-        dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: spread(y[1]))] for k, v in found.items()})  # fmt: skip
+        dump(self.out / "genes.json", {k: [{"gene": x, "generations": seen} for x, seen in sorted(v.items(), key=lambda y: spread(y[1])) if max(len(s["carriers"]) for s in seen.values()) > 1] for k, v in found.items()})  # fmt: skip
 
-    def progress(self, g: int, island: int, live: list[dict], settings: dict, alarms: list, guests: dict, different: int) -> None:  # fmt: skip
+    def progress(self, g: int, island: int, live: list[dict], met: list[dict], settings: dict, alarms: list, guests: dict, different: int) -> None:  # fmt: skip
         did = sum((Counter(e["habits"].get(g, {})) for e in live), Counter())
         of = lambda k, whole: round(100 * did[k] / max(1, did[whole]))  # noqa: E731
+        shares = [np.mean([b[0] if x["first"] == m["a"] else 1 - b[0] for x in m["blocks"] for b in x["battles"]]) for m in met]  # fmt: skip
+        lived = [e for e in live if g - 1 in e["fit"]]
         row = {
             "generation": g,
             "island": island,
@@ -185,6 +188,10 @@ class Record:
             # Champions of the past among them, with the rounds they won as players. Below the mean of the others, the island is better than its past.
             "guests": guests,
             "mean_rounds": round(float(np.mean([e["fit"][g] for e in live])), 2),
+            # Of the matches: how many one side won with at least 80% of the battles, how many nobody won, and how many of the replayed battles were stopped.
+            "matches": {"all": len(met), "clear": int(sum(abs(x - 0.5) >= 0.3 for x in shares)), "even": sum(m["even"] for m in met), "stopped": sum((m["turns"] or 0) >= self.settings["TURNS"] for m in met)},
+            # Those that lived on, with their fitness before and now. If the two have nothing in common, it is luck that chooses.
+            "lived_on": {e["id"]: [round(e["fit"][g - 1], 2), round(e["fit"][g], 2)] for e in lived},
             "blocks_per_player": round(float(np.mean([grow.size(e["tree"]) for e in live])), 1),
             # Players that choose differently somewhere in the recorded positions, whatever their code.
             "different_players": different,
@@ -197,6 +204,14 @@ class Record:
         }  # fmt: skip
         with (self.out / "progress.jsonl").open("a") as f:
             f.write(json.dumps(row) + "\n")
+
+    def ratings(self, everyone: list[dict], skill: dict, power: dict) -> None:
+        """Log-odds of a win: with 1 more, an even battle is won in 73 of 100 cases. Survivors and guests tie the generations together, meetings the islands."""
+        means = {}
+        for g in sorted({g for e in everyone for g in e["fit"]}):
+            live = [e["id"] for e in everyone if g in e["fit"]]
+            means[g] = {k: round(float(np.mean([x[i] for i in live])), 2) for k, x in (("player", skill), ("team", power))}  # fmt: skip
+        dump(self.out / "ratings.json", dict(generations=means, entities={i: dict(player=round(skill[i], 2), team=round(power[i], 2)) for i in sorted(skill)}))  # fmt: skip
 
     def mutations(self, everyone: list[dict]) -> None:
         last = max(g for e in everyone for g in e["fit"])
