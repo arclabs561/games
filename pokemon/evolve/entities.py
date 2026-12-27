@@ -47,6 +47,9 @@ TEAM = 6
 STAY, DRAW = 2, 4
 # Programs written for each child, of which the forecast chooses one, if players are code.
 WRITTEN = 2
+# Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
+# teams can have many more tries. With as many tries for both, teams stayed near random, and players got better with those and worse with human ones.
+WRITERS = 8
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
 # What an island is for. On a `main` one everybody plays everybody. `challengers` only play the latest champions of the main ones, and so look for their weak spots.
@@ -98,6 +101,9 @@ class World:
         self.tops: list[dict] = []
         # What each player would choose in the recorded positions.
         self.does: dict[int, list[int]] = {}
+        # The first entity with the same player, for each: what one of them does tells of all.
+        self.same: dict[int, int] = {}
+        self.known: dict[str, int] = {}
         # All battles so far, for one rating over the whole run.
         self.rows: list[tuple] = []
         self.ratings: tuple[dict, dict] = ({}, {})
@@ -111,6 +117,7 @@ class World:
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(grow.program(tree))
         self.all.append(e)
+        self.same[n] = self.known.setdefault(grow.program(tree), n)
         old = [self.all[i] for i in parents]
         self.record.birth(e, old)
         for p in old:
@@ -147,7 +154,11 @@ class World:
     def settle(self, island: Island, generation: int) -> None:
         """Random entities play for the places of an island."""
         # Written players are few and good, so all of them stay.
-        trees = [self.grower.player() for _ in range(DRAW * self.size)] if not self.author else self.author.first(self.size, f"{generation}-start" if generation else "start", island.name)  # fmt: skip
+        if self.author:
+            some = self.author.first(min(self.size, 2 * WRITERS), f"{generation}-start" if generation else "start", island.name)  # fmt: skip
+            trees = [some[k % len(some)] for k in range(self.size)]
+        else:
+            trees = [self.grower.player() for _ in range(DRAW * self.size)]
         while slow := [k for k, x in enumerate(self.arena.chosen(trees)) if x is None]:
             for k in slow:
                 trees[k] = self.grower.player()
@@ -232,10 +243,10 @@ class World:
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
         plans = []
-        for _ in range(self.size - len(next_)):
-            whole = mates.whole()
-            plans.append(self.breeder.plan(self.all, *mates.two(), whole, now))
-        programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0]) if self.author else [None] * len(plans)  # fmt: skip
+        for k in range(self.size - len(next_)):
+            still = self.author is not None and k >= WRITERS
+            plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
+        programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
             child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
             next_.append(self.born(**child, island=island.number))
@@ -280,8 +291,12 @@ class World:
 
     def rate(self) -> None:
         """Everybody who has played, on one scale, from all battles so far."""
-        kin = tuple({e["id"]: e[k] for e in self.all} for k in ("player_parents", "team_parents"))
-        self.ratings = arena.strengths(self.rows, kin)
+        same = self.same
+        rows = [(same[p], x, same[q], y, *r) for p, x, q, y, *r in self.rows]
+        kin = ({i: [same[k] for k in self.all[i]["player_parents"]] for i in same.values()}, {e["id"]: e["team_parents"] for e in self.all})  # fmt: skip
+        player, team = arena.strengths(rows, kin)
+        met = {i for r in self.rows for i in r[:4]}
+        self.ratings = {i: player[same[i]] for i in met}, {i: team[i] for i in met if i in team}
 
     def review(self, generation: int) -> None:
         """What can only be told from everyone together."""

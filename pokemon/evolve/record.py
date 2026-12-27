@@ -172,26 +172,29 @@ class Record:
         except talk.NoReplyError as e:
             print("no critique:", e, flush=True)
 
-    def met(self, e: dict) -> dict[int, dict]:
-        """Everybody that an entity's player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it lost."""
+    def met(self, some: list[dict], same: dict[int, int]) -> dict[int, dict]:
+        """Everybody that a player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it lost.
+
+        `some` are all entities that have it, and `same` gives the first entity with the same player for each.
+        """
+        ids = {e["id"] for e in some}
         out: dict = defaultdict(lambda: dict(won=0.0, played=0, own=0.0, owned=0, lost=[]))
-        for g in e["fit"]:
+        # Also those that it played as a guest after its death.
+        for g in sorted(int(f.parent.name) for f in self.out.glob("generations/[0-9]*/matches.jsonl") if f.parent.name.isdigit()):  # fmt: skip
             for m in map(json.loads, (self.generation(g) / "matches.jsonl").open()):
-                if e["id"] not in (m["a"], m["b"]):
-                    continue
-                x = out[m["b"] if m["a"] == e["id"] else m["a"]]
-                for block in m["blocks"]:
-                    mine, theirs = ("first", "second") if block["first"] == e["id"] else ("second", "first")  # fmt: skip
-                    won = sum(b[0] if mine == "first" else 1 - b[0] for b in block["battles"])
-                    x["won"], x["played"] = x["won"] + won, x["played"] + len(block["battles"])
-                    # With dealt teams nobody has its own.
-                    if (
-                        block[f"{mine}_team"] == e["id"]
-                        and block[f"{theirs}_team"] == block[theirs]
-                    ):
-                        x["own"], x["owned"] = x["own"] + won, x["owned"] + len(block["battles"])
-                if m["battle"] and (m["blocks"][0]["battles"][0][0] == 1) != (m["blocks"][0]["first"] == e["id"]):  # fmt: skip
-                    x["lost"].append(self.generation(g) / m["battle"])
+                for me, foe in ((m["a"], m["b"]), (m["b"], m["a"])):
+                    if me not in ids or foe in ids:
+                        continue
+                    x = out[same[foe]]
+                    for block in m["blocks"]:
+                        mine, theirs = ("first", "second") if block["first"] == me else ("second", "first")  # fmt: skip
+                        won = sum(b[0] if mine == "first" else 1 - b[0] for b in block["battles"])
+                        x["won"], x["played"] = x["won"] + won, x["played"] + len(block["battles"])
+                        # With dealt teams nobody has its own.
+                        if block[f"{mine}_team"] == me and block[f"{theirs}_team"] == foe:
+                            x["own"], x["owned"] = x["own"] + won, x["owned"] + len(block["battles"])  # fmt: skip
+                    if m["battle"] and (m["blocks"][0]["battles"][0][0] == 1) != (m["blocks"][0]["first"] == me):  # fmt: skip
+                        x["lost"].append((self.generation(g) / m["battle"], me))
         return dict(out)
 
     @staticmethod

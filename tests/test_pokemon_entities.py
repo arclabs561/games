@@ -687,6 +687,28 @@ def test_in_the_exam_two_teams_meet_twice_changed_over(run, monkeypatch):
         assert mine[g][::2] == foes[g][1::2] and mine[g][1::2] == foes[g][::2] != mine[g][::2]
 
 
+def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tmp_path, monkeypatch):  # fmt: skip
+    monkeypatch.setattr(entities, "WRITERS", 2)
+    count = iter(range(2, 99))
+
+    def model():
+        return lambda _: f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+
+    w = entities.run(tmp_path / "x", 3, 2, generations=2, size=9, cups=2, code=model)
+    assert len({e["tree"][1] for e in w.all if e["born"] == 0}) == 4
+    for g in (1, 2):
+        kids = [e for e in w.all if e["born"] == g]
+        still = [e for e in kids if e["mutation"]["kind"] == "none"]
+        assert len(kids) == 7 and len(still) >= 5
+        assert all(e["tree"] == w.all[e["player_parents"][0]]["tree"] for e in still)
+        assert sum(e["teams"] != w.all[e["team_parents"][0]]["teams"] for e in still) >= 3
+    skill = w.ratings[0]
+    for e in w.all:
+        same = [x for x in w.all if x["tree"] == e["tree"]]
+        assert len({w.same[x["id"]] for x in same}) == 1
+        assert len({skill[x["id"]] for x in same if x["id"] in skill}) <= 1
+
+
 def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     """A stand-in for the language model: it is told what is wrong with an answer, and children come with their reasons."""
     heard = []
@@ -713,20 +735,21 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     asked = [f.read_text() for f in out.glob("generations/*/written/*child*-asked.md")]
     assert any("Program B" in x for x in asked) and any("SEARCH" in x for x in asked)
     assert not any(re.search(r"\{(state|parents|task|answer|code|most)\}", x) for x in asked)
-    # The record against each opponent is that of the matches, and lost battles are told whole.
-    e = next(e for e in w.all if len(e["fit"]) > 1)
-    met = w.record.met(e)
-    rows = [
-        json.loads(x) for g in e["fit"] for x in (out / f"generations/{g}/matches.jsonl").open()
-    ]
-    assert sum(x["played"] for x in met.values()) == 4 * sum(
-        e["id"] in (m["a"], m["b"]) for m in rows
-    )
-    for i, x in met.items():
-        assert x["won"] + w.record.met(w.all[i]).get(e["id"], x | dict(won=x["played"] - x["won"]))["won"] >= x["played"] - 1e-9  # fmt: skip
-        for f in x["lost"]:
-            b = json.loads(f.read_text())
-            assert b["won"] != (1 if b["a"] == e["id"] else 0)
+
+    # The record against each opponent is that of all matches of a program, whoever had it, and lost battles are told whole.
+    def record(e):
+        return w.record.met([x for x in w.all if w.same[x["id"]] == w.same[e["id"]]], w.same)
+
+    rows = [json.loads(x) for f in out.glob("generations/[0-9]/matches.jsonl") for x in f.open()]
+    for e in w.all[:5]:
+        met, me = record(e), w.same[e["id"]]
+        pairs = [(w.same[m["a"]], w.same[m["b"]]) for m in rows]
+        assert sum(x["played"] for x in met.values()) == 4 * sum(me in p and p != (me, me) for p in pairs)  # fmt: skip
+        for i, x in met.items():
+            assert x["won"] + record(w.all[i])[me]["won"] == pytest.approx(x["played"])
+            for f, who in x["lost"]:
+                b = json.loads(f.read_text())
+                assert w.same[who] == me and b["won"] != (1 if b["a"] == who else 0)
     # It need not guess whether a chance is a share or a percentage.
     assert all("`actions[k, move].accuracy` | number, 0" in x for x in asked)
     assert any(
@@ -734,7 +757,9 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     )
     # A child has little more room than its longer parent, or programs would only grow.
     a, b = w.all[0], w.all[1]
-    w.author.children([dict(players=(a, b), inside=False)], 9, "room-", 1, w.all, w.ratings[0])
+    w.author.children(
+        [dict(players=(a, b), inside=False)], 9, "room-", 1, w.all, w.ratings[0], w.same
+    )
     assert "may have at most 13 lines" in heard[-1]
     long = "```js\n" + "// more\n" * 11 + good.format(n=2) + "\n```"
     with pytest.raises(ValueError, match="14 lines, and 13 are the most"):

@@ -242,16 +242,19 @@ class Breeder:
         coins.append(dict(what=what, chance=chance, came=came))
         return came
 
-    def plan(
-        self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, now: dict
-    ) -> dict:
-        """The coins of a child, thrown before anything of it is made: who its parents are, and whether its player or its team changes."""
+    def plan(self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, now: dict, still: bool = False) -> dict:  # fmt: skip
+        """The coins of a child, thrown before anything of it is made: who its parents are, and whether its player or its team changes.
+
+        With `still` it has the player of its first parent as it is, and only its team can change.
+        """
         coins: list[dict] = []
         pair = self.happens("pair stays together", now["pair"], coins)
         change = self.happens("change", now["change"], coins)
-        inside = change and self.happens("change in the player", now["player"], coins)
+        inside = change and not still and self.happens("change in the player", now["player"], coins)
         if pair:
             players = teamed = (whole, whole)
+        if still:
+            players = (players[0], players[0])
         a, b, c, d = (everyone[i] for i in (*players, *teamed))
         return dict(coins=coins, pair=pair, inside=inside, outside=change and not inside, whole=whole, players=(a, b), teams=(c, d), ways=now)  # fmt: skip
 

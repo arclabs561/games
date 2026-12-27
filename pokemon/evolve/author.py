@@ -62,13 +62,9 @@ class Author:
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / "author.md").read_text())  # fmt: skip
 
-    def parent(self, e: dict, letter: str, generation: int) -> str:
-        won = e["skill"].get(generation)
-        how = (
-            f"It wins about {won:.0f}% of its battles, with whatever team.\n\n"
-            if won is not None
-            else ""
-        )
+    def parent(self, e: dict, letter: str, ratings: dict) -> str:
+        mean = sum(ratings.values()) / max(1, len(ratings))
+        how = f"It wins about {100 / (1 + math.exp(mean - ratings[e['id']])):.0f}% of its battles against the programs so far, with whatever team.\n\n" if e["id"] in ratings else ""  # fmt: skip
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
     def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST) -> dict | None:  # fmt: skip
@@ -138,19 +134,19 @@ class Author:
             out += [x["tree"] for x in got if x]
         return out
 
-    def past(self, a: dict, b: dict, everyone: list[dict]) -> str:
+    def past(self, a: dict, b: dict, everyone: list[dict], same: dict) -> str:
         """How program A did against everybody it met, whole battles that it lost to those it does worst against, and the program that beats it most."""
-        met = self.record.met(a)
+        met = self.record.met([e for e in everyone if same[e["id"]] == same[a["id"]]], same)
         worst = sorted(met, key=lambda i: (met[i]["won"] / met[i]["played"], -met[i]["played"]))
         if not worst:
             return "\n# Battles of program A\n\nIt has not played yet.\n"
         rows = [f"- #{i}: won {x['won']:g} of {x['played']}" + (f", {x['own']:g} of {x['owned']} when each had its own team" if x["owned"] else "") for i in worst for x in [met[i]]]  # fmt: skip
         out = ["\n# Battles of program A", "Against each opponent, the hardest first. Teams were swapped in half of them, so that a good team does not hide a bad program:", "\n".join(rows)]  # fmt: skip
-        files = [(i, f) for i in worst for f in met[i]["lost"][-1:]][:BATTLES]
-        for i, file in files:
-            out += [f"## A battle that it lost to #{i}, turn by turn", "Health, damage and what a switch deals and takes are shares of full health, as in the position.", self.record.told(file, a["id"])]  # fmt: skip
+        files = [(i, *x) for i in worst for x in met[i]["lost"][-1:]][:BATTLES]
+        for i, file, me in files:
+            out += [f"## A battle that it lost to #{i}, turn by turn", "Health, damage and what a switch deals and takes are shares of full health, as in the position.", self.record.told(file, me)]  # fmt: skip
         rival = everyone[worst[0]]
-        if met[worst[0]]["won"] < met[worst[0]]["played"] / 2 and rival is not b:
+        if met[worst[0]]["won"] < met[worst[0]]["played"] / 2 and rival["tree"] != b["tree"]:
             out += [f"# The program that beats it most, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
         return "\n\n".join(out) + "\n"
 
@@ -172,7 +168,7 @@ class Author:
             out.append(f"- {'In the line of program A. ' if e['id'] in line else ''}{m['change']}\n  Expected: {m['expect']}\n  Came out: it chooses otherwise than its parent{'s' if len(e['differs']) > 1 else ''} in {other} of recorded positions, and would win {share:.0f}% of battles against {'them' if len(e['differs']) > 1 else 'it'}, by all battles so far.")  # fmt: skip
         return "\n".join(out) or "Nothing yet."
 
-    def children(self, plans: list[dict], generation: int, name: str, each: int, everyone: list[dict], ratings: dict) -> list[list[dict]]:  # fmt: skip
+    def children(self, plans: list[dict], generation: int, name: str, each: int, everyone: list[dict], ratings: dict, same: dict) -> list[list[dict]]:  # fmt: skip
         """For each plan of `Breeder.plan` the programs that were written for it, `each` if all went well."""
         jobs, of = [], []
         for n, x in enumerate(plans):
@@ -180,8 +176,8 @@ class Author:
             if a is b and not x["inside"]:
                 continue
             task = CHANGE if a is b else BOTH if x["inside"] else MATE
-            parents = self.parent(a, "A", generation) + (self.parent(b, "B", generation) if a is not b else "")  # fmt: skip
-            parents += self.past(a, b, everyone)
+            parents = self.parent(a, "A", ratings) + (self.parent(b, "B", ratings) if a is not b else "")  # fmt: skip
+            parents += self.past(a, b, everyone, same)
             parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
             most = min(LONGEST, ROOM + max(grow.size(x["tree"]) for x in (a, b)))
             text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."), most)
