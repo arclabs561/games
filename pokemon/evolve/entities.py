@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1] [team=6] [games=emerald,gold] [model=haiku] [by=strength] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [by=strength] [luck]
 
 An entity is a player with its own team for each game. The player's genome is a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
@@ -466,8 +466,10 @@ class World:
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
 
-def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30, cups: int = 6, islands: int = 1, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, by: str = "rounds", say=None) -> World:  # fmt: skip
-    """With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit.
+def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30, cups: int = 6, islands: int = 1, team: int = TEAM, games: tuple = ("emerald",), luck: bool = False, by: str = "rounds", say=None, critic=None) -> World:  # fmt: skip
+    """`say` asks the language model that writes branches, and `critic` a better one that reads all that work every EPOCH generations and at the end.
+
+    With `luck`, who lives on and breeds does not depend on fitness: what happens then is not evolution's merit.
 
     With `by="strength"`, fitness is not the rounds won but how good player and team each seem from all battles of the same knockouts, whoever they met.
     """
@@ -528,11 +530,13 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, size: int = 30
         w.record.genes(w.all)
         w.record.mutations(w.all)
         w.record.winner(g, w.all)
+        if critic and (g == generations or g % EPOCH == EPOCH - 1):
+            w.record.critique(g, w.all, critic)
         w.record.ratings(w.all, *strengths(w.rows, {e["id"]: e["parents"] for e in w.all}))
         print(g, "furthest:", [(champions[i - islands]["id"], round(champions[i - islands]["fit"][g], 2)) for i in places], flush=True)  # fmt: skip
         if islands > 1 and g % EPOCH == EPOCH - 1 and g < generations and not luck:
             meet(w, g, live, champions[-islands:], sets, cups)
-    w.record.finish(seconds=round(time.time() - start), used=dict(getattr(say, "used", {})), settings=sets)  # fmt: skip
+    w.record.finish(seconds=round(time.time() - start), used=dict(getattr(say, "used", {})), used_by_critic=dict(getattr(critic, "used", {})), settings=sets)  # fmt: skip
     return w
 
 
@@ -557,8 +561,10 @@ if __name__ == "__main__":
     more: dict = dict(x.split("=") for x in sys.argv[4:] if "=" in x)
     games_ = tuple(more.pop("games", "emerald").split(","))
     model, by_ = more.pop("model", None), more.pop("by", "rounds")
-    say_ = talk.claude(model) if model else None
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, by=by_, say=say_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    # Whenever a model writes, a better one reads what it did, unless critic=none.
+    critic_ = more.pop("critic", "sonnet")
+    say_, read_ = (talk.claude(x) if model and x != "none" else None for x in (model, critic_))
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, luck="luck" in sys.argv, by=by_, say=say_, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

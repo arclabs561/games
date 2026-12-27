@@ -191,7 +191,7 @@ def test_the_same_seed_gives_the_same_run(tmp_path):
 
 def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they_did(tmp_path, monkeypatch):  # fmt: skip
     monkeypatch.setattr(entities, "BLIND", 0)
-    asked = []
+    asked, read = [], []
 
     def say(text):
         asked.append(text)
@@ -201,13 +201,18 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
-    w = entities.run(tmp_path / "x", 4, 2, generations=2, size=12, cups=1, islands=1, say=say)
+    w = entities.run(tmp_path / "x", 4, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
     assert len(asked) == 2 and "Nothing yet." in asked[0] and ideas
     for e in ideas:
         assert "123)" in e["shown"]
         if e["born"] == 1:
             assert e["mutation"]["new"] in asked[1]
+    # The critic read every prompt, reply and result.
+    (text,) = read
+    assert all(x in text for x in asked) and text.count("BRANCH: (fly me.hp)") == 2
+    assert all(json.dumps(e["mutation"]["new"]) in text for e in ideas)
+    assert (tmp_path / "x/critiques/2.md").read_text() == "It is short.\n"
     faults = json.loads((tmp_path / "x/generations/0/ideas/island0-ideas.json").read_text())["faults"]  # fmt: skip
     assert len(faults) == 2
 

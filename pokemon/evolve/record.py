@@ -9,6 +9,7 @@ winner.json                       where each branch and Pokémon of the current 
 genes.json                        each branch and each Pokémon that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far
     mutations.json                each change of a player, in how many percent of the positions the child chooses otherwise, how far the child got,
 meetings.jsonl                    who won when the islands met, and what the last one took over
+critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
 ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
 exam.json                         wins against two fixed players at the end
 entities/7/player.js, entity.json its program, and its tree, teams, parents, each difference taken or left, origins, and its life
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from pokemon.evolve import grow
+from pokemon.evolve import grow, talk
 
 HERE = Path(__file__).resolve().parent
 
@@ -121,6 +122,30 @@ class Record:
         dump(folder / f"{name}ideas.json", dict(ideas=ideas, faults=faults))
         (folder / f"{name}asked.md").write_text(asked)
         (folder / f"{name}reply.md").write_text(reply)
+
+    def critique(self, g: int, everyone: list[dict], critic) -> None:
+        """Let a language model judge the work of the one that writes branches, since the last critique."""
+        since = max((int(f.stem) for f in (self.out / "critiques").glob("*[0-9].md")), default=-1)
+        batch = []
+        for k in range(since + 1, g + 1):
+            for file in sorted((self.generation(k) / "ideas").glob("*asked.md")):
+                name = file.name.removesuffix("asked.md")
+                reply, ideas = (file.with_name(name + x).read_text() for x in ("reply.md", "ideas.json"))  # fmt: skip
+                batch += [f"## Generation {k}, {name or 'the only place'}", "", f"<prompt>\n{file.read_text()}\n</prompt>", f"<reply>\n{reply}\n</reply>", f"<read_from_it>\n{ideas}</read_from_it>", ""]  # fmt: skip
+        if not batch:
+            return
+        rows = json.loads((self.out / "mutations.json").read_text())
+        keep = ("kind", "old", "new", "entity", "generation", "differs", "rounds", "parents_rounds", "plays", "parents_play", "generations_lived", "children")  # fmt: skip
+        ideas, others = ([{k: r[k] for k in keep} for r in rows if (r["kind"] == "idea") == x and r["generation"] > since] for x in (True, False))  # fmt: skip
+        batch += ["## What became of its branches", "", *map(json.dumps, ideas), "", "## Random changes in the same generations, to compare", "", *map(json.dumps, others[:40])]  # fmt: skip
+        text = (HERE / "critic.md").read_text().replace("{batch}", "\n".join(batch))
+        folder = self.out / "critiques"
+        folder.mkdir(exist_ok=True)
+        (folder / f"{g}-asked.md").write_text(text)
+        try:
+            (folder / f"{g}.md").write_text(critic(text) + "\n")
+        except talk.NoReplyError as e:
+            print("no critique:", e, flush=True)
 
     def lost(self, e: dict, g: int, most: int = 8) -> str:
         """The choices worth a look in a battle that an entity lost with its own team, without any names."""
