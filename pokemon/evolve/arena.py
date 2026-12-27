@@ -1,8 +1,10 @@
 """Battles between entities: matches, knockouts, what they say about players and teams, and what a player would do in recorded positions."""
 
+import functools
 import json
 import subprocess
 import sys
+import tarfile
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -26,20 +28,17 @@ TURNS = 80
 TRACED = 5
 # Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
 LOOK = 240
-# Whole teams that people built, for the hard exam: Smogon's sample teams and those in Metamon's `competitive` set. `pokemon.online` fetches the latter.
-# Smogon claims its guides and Metamon states no terms, so they are read from where they are and never copied here.
-HUMANS = Path.home() / "Data/Pokemon/Online"
-SMOGON, METAMON = (
-    "Smogon-Sets-And-Teams/teams-gen3ou.json",
-    ("metamon-teams/competitive/gen3ou.tar.gz", "metamon-teams/competitive/gen3uu.tar.gz"),
-)
+# Six Pokémon each that people played on the ladder with a high rating, from Metamon. Parts that a replay does not show are guessed. The source states no terms, so they are
+# read from where they are and never copied here. `pokemon.online` fetches them.
+HUMANS = Path.home() / "Data/Pokemon/Online/metamon-teams/hl_05_26/gen3ou.tar.gz"
+# Teams in each half, one for battles while players evolve and one for exams, and how many Pokémon a team of one half may share with any of the other.
+HALF, SHARE = 200, 3
 # Members of each human team that evolved teams meet in that exam, the rest random. Against whole ones those of the first runs with six won 0 to 3%, which
 # tells nothing apart, against random teams 98%, and with 3 kept 30 to 40%.
 KNOWN = 3
-# The simulator reads the text in which the second source has its teams.
-READ = """const {Teams} = require(process.argv[1]), {execFileSync: run} = require("node:child_process");
-const tar = (...a) => run("tar", a, {encoding: "utf8"});
-console.log(JSON.stringify(process.argv.slice(2).flatMap(f => tar("-tzf", f).split("\\n").filter(n => n.endsWith("_team")).sort().map(n => Teams.import(tar("-xOzf", f, n))))));"""
+# The simulator reads the text that they are written in.
+READ = """const {Teams} = require(process.argv[1]); let s = "";
+process.stdin.on("data", x => s += x).on("end", () => console.log(JSON.stringify(JSON.parse(s).map(x => Teams.import(x) || []))));"""
 
 
 @dataclass
@@ -118,25 +117,36 @@ def deal(rng, live: list[dict], count: int) -> list[dict]:
     ]
 
 
-def human_teams(u: Universe) -> list[list[dict]]:
-    """Those of the human teams that are legal here: six different Pokémon, at this level and without the banned ones. Most of the strongest are not."""
-    files = [HUMANS / x for x in (SMOGON, *METAMON)]
-    if missing := [str(x) for x in files if not x.is_file()]:
-        raise FileNotFoundError(f"The hard exam needs teams that people built, which are not in the repository: {', '.join(missing)}")  # fmt: skip
-    node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim"), *map(str, files[1:])]
-    found = [x["data"] for x in json.loads(files[0].read_text())] + json.loads(subprocess.run(node, capture_output=True, text=True, check=True).stdout)  # fmt: skip
-    out, seen = [], set()
-    for team in found:
-        if any(m["species"] not in u.species for m in team):
+@functools.cache
+def human_teams(half: str, game: str = "emerald") -> list[list[dict]]:
+    """The human teams for "training" or for the "exam". All are legal here: six different Pokémon, at this level and without the banned ones."""
+    if not HUMANS.is_file():
+        raise FileNotFoundError(f"This needs teams that people built, which are not in the repository: {HUMANS}")  # fmt: skip
+    u = Universe(game, 6)
+    with tarfile.open(HUMANS) as tar:
+        texts = sorted(tar.extractfile(m).read().decode() for m in tar if m.name.endswith("_team"))
+    node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim")]
+    found = json.loads(subprocess.run(node, input=json.dumps(texts), capture_output=True, text=True, check=True).stdout)  # fmt: skip
+    halves: dict = dict(training=[], exam=[])
+    kinds: dict = {k: [] for k in halves}
+    for n in np.random.default_rng(6).permutation(len(found)):
+        team = found[n]
+        kind = {m["species"] for m in team}
+        if len(kind) != 6 or not kind <= u.species.keys() or any(kind == x for some in kinds.values() for x in some):  # fmt: skip
+            continue
+        to = min(halves, key=lambda k: len(halves[k]))
+        if len(halves[to]) == HALF:
+            break
+        other = kinds["exam" if to == "training" else "training"]
+        if any(len(kind & x) > SHARE for x in other):
             continue
         team = [dict(name="", species=m["species"], moves=m["moves"], item=m.get("item") or "", ability=m.get("ability") or u.species[m["species"]]["abilities"][0],
                      nature=m.get("nature") or "Serious", evs={s: (m.get("evs") or {}).get(s, 0) for s in STATS}, ivs={s: (m.get("ivs") or {}).get(s, 31) for s in STATS},
                      gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.spec["rules"]["level"], shiny=False) for m in team]  # fmt: skip
-        key = tuple(sorted((m["species"], *sorted(m["moves"])) for m in team))
-        if len(team) == 6 == len({u.number(m) for m in team}) and key not in seen and not any(u.faults(m) for m in team):  # fmt: skip
-            seen.add(key)
-            out.append(team)
-    return out
+        if len({u.number(m) for m in team}) == 6 and not any(u.faults(m) for m in team):
+            halves[to].append(team)
+            kinds[to].append(kind)
+    return halves[half]
 
 
 class Arena:
@@ -244,11 +254,12 @@ class Arena:
         return [m | dict(moves=rng.permutation(m["moves"]).tolist()) for m in team]
 
     def cups(
-        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None,
+        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (),
     ) -> Cups:  # fmt: skip
         """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
 
-        With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. `when` and `name` are for the record.
+        With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. In half of the knockouts
+        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody and win nothing for anybody's team. `when` and `name` are for the record.
         """
         won = Counter({e["id"]: 0 for e in live})
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
@@ -257,11 +268,15 @@ class Arena:
         if duels:
             hosts = [e for e in live if not any(e is x for x in guests)]
             fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
-        dealt = count // 2 if until == 1 else 0
+        others = count // 2 if lent else 0
+        dealt = (count - others) // 2 if until == 1 else 0
         until = len(fields[0]) // 2 if duels else until
         home = {e["id"]: e for e in live}
         # In duels guests keep their own teams, or a team lent to them would count once for each of their duels, and one lent by them not at all.
-        owner = [home] * (count - dealt) + [home | x for x in deal(self.rng, hosts, dealt + 1)[1:]]
+        owner = [home] * (count - others - dealt) + [home | x for x in deal(self.rng, hosts, dealt + 1)[1:]]  # fmt: skip
+        for _ in range(others):
+            drawn = self.rng.choice(len(lent), len(live), replace=len(lent) < len(live))
+            owner.append({e["id"]: lent[k] for e, k in zip(live, drawn, strict=True)})
         carried = Counter({e["id"]: 0 for e in live})
         level, met, habits = 0, [], {}
         while len(fields[0]) > until:
@@ -314,7 +329,7 @@ class Arena:
         self.record.matches(when, met)
         blocks = [x for m in met for x in m["blocks"]]
         rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
-        player, team = ({i: n / count for i, n in x.items()} for x in (won, carried))
+        player, team = ({e["id"]: x[e["id"]] / count for e in live} for x in (won, carried))
         return Cups(player, team, *strengths(rows), habits, fields, met, rows)
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
@@ -361,7 +376,7 @@ class Arena:
         """
         rng = np.random.default_rng(4242)
         u = self.games[game]
-        teams, seeds = human_teams(u), self.seeds(count, rng, game=game)
+        teams, seeds = human_teams("exam", game), self.seeds(count, rng, game=game)
         # Two contests for each draw, with the teams changed over, so that a player against itself gets half.
         drawn = [rng.choice(len(teams), 2, replace=False) for _ in range((count + 1) // 2)]
         pairs = [p for x in drawn for p in (x, x[::-1])][:count]

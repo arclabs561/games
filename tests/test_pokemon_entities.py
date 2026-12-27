@@ -633,17 +633,38 @@ def test_duels_treat_everyone_alike(tmp_path, monkeypatch):
     assert 0.4 < np.mean(team) < 0.6
 
 
-needs_humans = pytest.mark.skipif(not (arena.HUMANS / arena.SMOGON).is_file(), reason="Requires the human teams in ~/Data")  # fmt: skip
+needs_humans = pytest.mark.skipif(not arena.HUMANS.is_file(), reason="Requires the human teams in ~/Data")  # fmt: skip
 
 
 @needs_humans
 def test_every_human_team_is_legal_and_has_six_different_pokemon():
     u = entities.Universe("emerald", 6)
-    teams = arena.human_teams(u)
-    assert len(teams) >= 10
-    for team in teams:
+    halves = [arena.human_teams(x) for x in ("training", "exam")]
+    assert [len(x) for x in halves] == [arena.HALF] * 2
+    for team in halves[0] + halves[1]:
         assert len({u.number(m) for m in team}) == 6
         assert [u.faults(m) for m in team] == [[]] * 6
+    # Whoever learns with one half has not seen the teams of the other, nor any that are nearly the same.
+    kinds = [[{m["species"] for m in t} for t in x] for x in halves]
+    assert max(len(a & b) for a in kinds[0] for b in kinds[1]) <= arena.SHARE
+
+
+@needs_humans
+def test_human_teams_are_played_with_but_never_bred(tmp_path):
+    w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
+    rows = [json.loads(x) for g in range(3) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()]  # fmt: skip
+    of = [{b[f"{s}_team"] < 0 for b in m["blocks"] for s in ("first", "second")} for m in rows]
+    # In half of the knockouts everybody has one, and in the others nobody.
+    assert [len(x) for x in of] == [1] * len(rows)
+    assert {m["cup"] for m, x in zip(rows, of, strict=True) if x == {True}} == {2, 3}
+    training = {json.dumps(m, sort_keys=True) for t in arena.human_teams("training") for m in t}
+    for e in w.all:
+        assert min([e["id"], *e["team_parents"], *e["player_parents"]]) >= 0
+        assert not training & {json.dumps(m, sort_keys=True) for m in e["teams"]["emerald"]}
+    # Every round is won for a player, and only half of them for somebody's team.
+    came = w.cups(w.islands[0].live, 4, 9)
+    assert sum(came.player.values()) == pytest.approx(2 * sum(came.team.values()), rel=0.5)
+    assert set(came.player) == set(came.team) == {e["id"] for e in w.islands[0].live}
 
 
 @needs_humans

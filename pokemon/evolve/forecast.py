@@ -38,7 +38,9 @@ class Forecast:
         ids = sorted({x for r in rows for x in r[:4]})
         at, n = {x: k for k, x in enumerate(ids)}, len(ids)
         self.half = n
-        self.choices, self.teams = np.array([choices[i] for i in ids]), [members(teams[i]) for i in ids]  # fmt: skip
+        # Whoever only lends its team chooses like nobody.
+        nobody = [-1] * len(next(iter(choices.values())))
+        self.choices, self.teams = np.array([choices.get(i, nobody) for i in ids]), [members(teams[i]) for i in ids]  # fmt: skip
         self.numbers = numbers or (lambda _: [0.0])
         x = np.array([self.numbers(teams[i]) for i in ids])
         self.middle, self.width = x.mean(0), x.std(0) + 1e-9

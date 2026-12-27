@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [luck]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [luck] [human]
 
 An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
@@ -9,7 +9,8 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
     beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full
     each generation, on each island
         a few knockouts, each with its own draw. In half of them everyone plays with its own team, in the others the teams are dealt out evenly (`deal`).
-            champions of the past take part as guests, so that nobody gets by with beating only its relatives
+            champions of the past take part as guests, so that nobody gets by with beating only its relatives. With `human`, everyone plays with teams that people
+            built in half of the knockouts. No such team is ever a parent, and the exams have other ones
         fitness   the mean of the rounds that the player won, with whatever team, and the rounds won with its team, by whatever player
         the two that got furthest live on, the others die, and children take their places
             parents   two for the player and two for the team, among all who ever lived there, drawn by how good players and teams were in all battles so far.
@@ -81,10 +82,10 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown lost battles, so then all are traced.
@@ -94,6 +95,10 @@ class World:
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
         # With `code` players are programs that a language model writes, and trees otherwise.
         self.author = author.Author(code, self.arena) if code else None
+        # Teams that people built, only to play with: they are nobody's parents. Their numbers are below 0.
+        if human and set(games) != {"emerald"}:
+            raise ValueError("There are human teams for emerald only")
+        self.lent = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(arena.human_teams("training"))) if human else ()  # fmt: skip
         self.all: list[dict] = []
         self.islands: list[Island] = []
         # The furthest of each generation on every island, and those of the main ones alone.
@@ -143,7 +148,9 @@ class World:
 
     def cups(self, live: list[dict], count: int, generation: int | str, name: str = "", guests: tuple = (), **how) -> arena.Cups:  # fmt: skip
         """Knockouts that count: what they say goes into the life of everyone but the guests."""
-        came = self.arena.cups([*live, *guests], count, generation, name, guests=guests, **how)
+        came = self.arena.cups(
+            [*live, *guests], count, generation, name, guests=guests, lent=self.lent, **how
+        )
         self.rows += came.rows
         for e in live:
             i = e["id"]
@@ -231,7 +238,8 @@ class World:
         ahead = None
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
-            ahead = Forecast(self.rows, self.does, {i: self.all[i]["teams"] for i in met}, self.arena.forced, self.numbers)  # fmt: skip
+            teams = {i: (self.all[i] if i >= 0 else self.lent[-1 - i])["teams"] for i in met}
+            ahead = Forecast(self.rows, self.does, teams, self.arena.forced, self.numbers)  # fmt: skip
         some, near = island.live, None
         if ahead:
             # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
@@ -295,8 +303,8 @@ class World:
         rows = [(same[p], x, same[q], y, *r) for p, x, q, y, *r in self.rows]
         kin = ({i: [same[k] for k in self.all[i]["player_parents"]] for i in same.values()}, {e["id"]: e["team_parents"] for e in self.all})  # fmt: skip
         player, team = arena.strengths(rows, kin)
-        met = {i for r in self.rows for i in r[:4]}
-        self.ratings = {i: player[same[i]] for i in met}, {i: team[i] for i in met if i in team}
+        met = {i for r in self.rows for i in r[:4] if i >= 0}
+        self.ratings = {i: player[same[i]] for i in met}, {i: team[i] for i in met}
 
     def review(self, generation: int) -> None:
         """What can only be told from everyone together."""
@@ -356,7 +364,7 @@ if __name__ == "__main__":
     code_ = more.pop("code", None)
     say_, read_ = (talk.claude(x) if model and x != "none" else None for x in (model, critic_))
     islands_ = more.pop("islands", "1")
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, by=by_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip
