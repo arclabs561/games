@@ -128,8 +128,7 @@ def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
         w.cups(live, 4)
         play, team = w.halves
         order = sorted(live, key=lambda e: -play[e["id"]] - team[e["id"]])
-        pairs = [entities.parents(w.rng, play, team, 4.0) for _ in range(6)]
-        live = order[:2] + [w.child(w.all[a], w.all[b], g + 1) for a, b in pairs]
+        live = order[:2] + [w.child(*entities.parents(w.rng, play, team, 4.0), g + 1) for _ in range(6)]  # fmt: skip
     assert sum(e["tree"] == HIT for e in live) >= 6
     assert w.alarms() == []
 
@@ -149,6 +148,60 @@ def test_a_change_makes_the_player_choose_otherwise(tmp_path):
     kids = [w.born(t, teams, 1, (0,), genes=[], mutation=m, team_mutation="", dummies=first["dummies"]) for t, m in done]  # fmt: skip
     w.behave(kids)
     assert sum(k["differs"][0] > 0 for k in kids) >= 11
+
+
+def test_each_island_does_what_it_is_for(tmp_path):
+    roles = ("main", "challengers", "young", "gold")
+    w = entities.run(tmp_path / "x", 3, 2, generations=3, size=5, cups=2, islands=roles, games=("emerald", "gold"))  # fmt: skip
+    rows = {g: [json.loads(x) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()] for g in range(4)}  # fmt: skip
+    on = lambda g, i: [r for r in rows[g] if r["battle"].startswith(f"battles/island{i}-")]  # noqa: E731
+    for g in range(4):
+        # Every challenger plays a champion of the main island twice, and nobody else.
+        met = on(g, 1)
+        assert len(met) == 10 and {r["round"] for r in met} == {0}
+        for r in met:
+            assert w.all[r["a"]]["island"] == 1 and w.all[r["b"]]["island"] == 0
+        for r in on(g, 3):
+            assert json.loads((tmp_path / f"x/generations/{g}" / r["battle"]).read_text())["rules"] == w.games["gold"].rules  # fmt: skip
+    (met,) = map(json.loads, (tmp_path / "x/meetings.jsonl").open())
+    assert sorted((m["of"], m["to"]) for m in met["moves"]) == [(0, 1), (1, 0), (2, 0), (3, 0)]
+    # After the meeting the young island has only new blood.
+    young = [e for e in w.all if e["island"] == 2 and 3 in e["fit"]]
+    assert len(young) == 5 and all(e["born"] == 3 and not e["parents"] for e in young)
+    assert w.all[json.loads((tmp_path / "x/winner.json").read_text())["entity"]]["island"] == 0
+    with pytest.raises(ValueError, match="at least one main"):
+        entities.run(tmp_path / "y", 1, 1, islands=("young",))
+
+
+def test_the_opener_of_the_better_team_stays_the_opener(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
+    a, b = (w.games["emerald"].team(w.rng) for _ in range(2))
+    kids = [w.team("emerald", a, b) for _ in range(60)]
+    for k in kids:
+        assert len({w.games["emerald"].number(m) for m in k}) == 6
+        assert all(m == x for m, x in zip(k, a, strict=True) if m in a)
+    # Four of six come from `a`, and one more on average with the rest.
+    assert 35 < sum(k[0] == a[0] for k in kids) < 58
+    begins = [w.vary("emerald", a) for _ in range(300)]
+    assert 10 < sum("begins" in how for _, how in begins) < 60
+
+
+def test_player_and_team_each_come_from_parents_chosen_for_them(tmp_path):
+    rng = np.random.default_rng(0)
+    # 0 and 1 are the good players, 2 and 3 have the good teams.
+    play, team = {0: 9.0, 1: 9.0, 2: 0.0, 3: 0.0}, {0: 0.0, 1: 0.0, 2: 9.0, 3: 9.0}
+    drawn = [entities.parents(rng, play, team, 4.0) for _ in range(100)]
+    assert sum({*a} == {0, 1} and {*b} == {2, 3} for a, b, _ in drawn) > 95
+    w = entities.World(tmp_path / "x", 1, 2, ("emerald",))
+    for tree in (HIT, HIT, IDLE, IDLE):
+        w.born(tree, {"emerald": w.games["emerald"].team(w.rng)}, 0)["power"][0] = 50
+    w.behave(w.all)
+    w.set = dict(entities.SETTINGS) | {"pair": 0.0, "change": 0.0}
+    number = w.games["emerald"].number
+    for _ in range(10):
+        e = w.child((0, 1), (2, 3), 0, 1)
+        assert e["tree"] == HIT and (e["player_parents"], e["team_parents"]) == ([0, 1], [2, 3])
+        assert {number(m) for m in e["teams"]["emerald"]} <= {number(m) for i in (2, 3) for m in w.all[i]["teams"]["emerald"]}  # fmt: skip
 
 
 def test_small_changes_are_drawn_more_often_than_large_ones(tmp_path):
@@ -313,7 +366,7 @@ def test_one_rating_over_generations_sees_progress_that_rounds_cannot():
                 for x, y in ((p, q), (q, p)):
                     rows.append((p, x, q, y, int(rng.binomial(40, 1 / (1 + np.e))), 40))
     kin = {i: [i - 4] for i in range(4, 24)}
-    skill, power = entities.strengths(rows, kin)
+    skill, power = entities.strengths(rows, (kin, kin))
     means = [np.mean([skill[4 * g + k] for k in range(4)]) for g in range(6)]
     assert np.diff(means) == pytest.approx([1] * 5, abs=0.2)
     assert max(map(abs, power.values())) < 0.7

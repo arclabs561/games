@@ -8,7 +8,7 @@ progress.jsonl                    a line per generation and island: how the play
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
 genes.json                        each branch and each Pokémon that more than one had: who carried it in each generation, how far they got, and how many dummy genes spread as far
     mutations.json                each change of a player, in how many percent of the positions the child chooses otherwise, how far the child got,
-meetings.jsonl                    who won when the islands met, and what the last one took over
+meetings.jsonl                    who won when the islands met, and who moved where
 critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
 ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
 exam.json                         wins against two fixed players at the end
@@ -168,10 +168,10 @@ class Record:
             return "\n".join(out)
         return "It lost none of those that were written down."
 
-    def meeting(self, g: int, places: list[dict], moved: int, to: int, sets: list[dict]) -> None:
+    def meeting(self, g: int, places: list[dict], moves: list[dict], sets: list[dict]) -> None:
         with (self.out / "meetings.jsonl").open("a") as f:
-            f.write(json.dumps(dict(generation=g, places=places, moved=moved, to=to, settings=sets)) + "\n")  # fmt: skip
-        self.tell("", *(f"- island {x['island']}: #{x['entity']} won {x['rounds']} rounds" for x in places), f"- island {to} gets #{moved} and new settings {sets[to]}")  # fmt: skip
+            f.write(json.dumps(dict(generation=g, places=places, moves=moves, settings=sets)) + "\n")  # fmt: skip
+        self.tell("", *(f"- island {x['island']}, {x['role']}: #{x['entity']} won {x['rounds']} rounds" for x in places), *(f"- #{x['entity']} moves from island {x['of']} to {x['to']}" for x in moves))  # fmt: skip
 
     def genes(self, everyone: list[dict]) -> None:
         """Whether selection finds the good ones: a gene that helps gets its carriers further, and has more of them later."""
@@ -245,16 +245,15 @@ class Record:
         for e in everyone:
             if e.get("mutation", {}).get("kind", "none") == "none" or not e["fit"]:
                 continue
-            b, old = e["born"], [everyone[i] for i in e["parents"]]
+            b, old = e["born"], [everyone[i] for i in e["player_parents"]]
             rows.append(e["mutation"] | dict(
                 entity=e["id"], generation=b, differs=[*e["differs"].values()], rounds=e["fit"][b], parents_rounds=[p["fit"][b - 1] for p in old],
                 plays=e["skill"][b], parents_play=[p["skill"][b - 1] for p in old], generations_lived=len(e["fit"]), children=len(e["children"]),
                 carriers_now=now[e["mutation"]["new"]]))  # fmt: skip
         dump(self.out / "mutations.json", rows)
 
-    def winner(self, g: int, everyone: list[dict]) -> None:
-        """Where the best of the generation has everything from: the largest branches that were there before, with the first who had them."""
-        e = max((e for e in everyone if g in e["fit"]), key=lambda e: e["fit"][g])
+    def winner(self, g: int, everyone: list[dict], e: dict) -> None:
+        """Where `e`, the best of the main islands, has everything from: the largest branches that were there before, with the first who had them."""
         before = {x["id"]: {*grow.branches(x["tree"])} for x in everyone[: e["id"]]}
         players = []
         for c in grow.chunks(e["tree"], before):
