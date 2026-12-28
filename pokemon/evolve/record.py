@@ -30,7 +30,9 @@ About one generation:
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
 generations/2/sparring.json       of each team its battles against human ones: who led both, which team, by its place in the list, won, and the health left on its side less that on the other
-generations/2/battles/*.json      the first battle of every final and of some other matches: every option with its facts and rating, the pick, and what happened
+generations/2/played.jsonl.gz     every battle of the generation: who had the player and the team on either side, won and health left for the first, and the question with both teams and
+                                  the seed that plays it again. `python -m pokemon.evolve.arena replay RUN 2 LINE [BATTLE]` shows one turn by turn, counting from 0
+generations/2/battles/*.json      the first battle of every final, of some other matches and of some against human teams (`sparring-`): every option with its facts and rating, the pick, and what happened
 generations/2/written/            the questions for players that are code, and the answers
 generations/2/ideas/              the questions for branches, the answers, and what was read from them
 
@@ -42,6 +44,7 @@ facts.json                        what differs in them, the most telling first: 
 """
 
 import difflib
+import gzip
 import json
 import subprocess
 import time
@@ -164,6 +167,17 @@ class Record:
         old = json.loads(file.read_text()) if file.exists() else {}
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text("{" + ",\n".join(f'"{i}": {json.dumps(x)}' for i, x in (old | met).items()) + "}\n")  # fmt: skip
+
+    def played(self, g: int | str, rows: list[dict]) -> None:
+        """All that it takes to play these battles again: programs, teams with the order of their moves, and seeds. Teams repeat so much that packing makes them small."""
+        file = self.generation(g) / "played.jsonl.gz"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(file, "at") as f:
+            for x in rows:
+                near = {
+                    k: x["asked"][k].removeprefix(f"{self.out}/") for k in ("player", "against")
+                }
+                f.write(json.dumps(x | dict(asked=x["asked"] | near)) + "\n")
 
     def battle(self, g: int, name: str, facts: dict, turns: list) -> None:
         file = self.generation(g) / name

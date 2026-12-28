@@ -1,3 +1,4 @@
+import gzip
 import json
 import re
 import shutil
@@ -767,6 +768,17 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
     assert len(spar) == 4 * 4 * 3 and all(r[0] == r[2] for r in spar)
     told = [json.loads(f.read_text()) for f in w.out.glob("generations/*/sparring.json")]
     assert sum(len(x) for t in told for x in t.values()) == len(spar)
+    # Every battle is kept with what plays it again, those with human teams too, and some of these are written out.
+    rows = [(k, json.loads(x)) for k, x in enumerate(gzip.open(w.out / "generations/1/played.jsonl.gz", "rt"))]  # fmt: skip
+    met = [json.loads(x) for x in (w.out / "generations/1/matches.jsonl").open()]
+    known = sum(len(b["battles"]) for m in met for b in m["blocks"]) + 4 * 3
+    assert sum(len(x["got"]) for _, x in rows) == known
+    human = next((k, x) for k, x in rows if isinstance(x["who"][3], list))
+    assert human[1]["who"][3][0] < 0
+    for line, x in (rows[0], human):
+        shown = arena.again(w.out, 1, line)
+        assert shown["won"] == x["got"][0][0] and len(shown["turns"]) >= 1
+    assert [*w.out.glob("generations/1/battles/sparring-*.json")]
     # Random teams are worse than human ones, and those are at 0.
     assert np.mean([*w.ratings[1].values()]) < 0
     by_player, by_team = arena.apart(w.rows)
@@ -789,7 +801,7 @@ def test_equal_players_and_teams_get_equal_results(run):
     assert len(rows) == 6 * 3 * 4
     of = lambda e: [(x, y, won) for p, x, _, y, won, _ in rows if p == e["id"]]  # noqa: E731
     assert of(a) == of(twin) != of(b)
-    rows, met = it.spar([a, b, twin], [a, c], lent, 6)
+    rows, met = it.spar([a, b, twin], [a, c], lent, 6, 99)
     # Two players lead each team three times, all against the same teams.
     assert Counter((r[0], r[1]) for r in rows) == {(p["id"], e["id"]): 3 for p in (a, c) for e in (a, b, twin)}  # fmt: skip
     assert [x[:2] for x in met[a["id"]]] == [x[:2] for x in met[b["id"]]]

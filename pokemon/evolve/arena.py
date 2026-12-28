@@ -1,6 +1,7 @@
 """Battles between entities: matches, knockouts, what they say about players and teams, and what a player would do in recorded positions."""
 
 import functools
+import gzip
 import json
 import math
 import subprocess
@@ -233,11 +234,12 @@ class Arena:
                 file.unlink()
 
     def play(
-        self, matches: list, limit: float = 120, turns: int = TURNS, shuffle: bool = True
-    ) -> tuple[list[np.ndarray], dict]:
+        self, matches: list, limit: float = 120, turns: int = TURNS, shuffle: bool = True, when: int | str | None = None, who: list[tuple] | None = None
+    ) -> tuple[list[np.ndarray], dict]:  # fmt: skip
         """Plays (player, its teams, rival, its teams, [(game, seed), ...]). Rows of (won, health left) per battle, and a lost battle for a fault.
 
-        Also the first battle of each match, as a question that replays it.
+        Also the first battle of each match, as a question that replays it. With `when`, all battles are kept in that way, and `who` tells for each match which entities had
+        the player and the team on either side.
         """
         asked, where = [], []
         for n, (a, x, b, y, some) in enumerate(matches):
@@ -270,6 +272,12 @@ class Arena:
             else:
                 # Whoever breaks a rule loses these battles. A mutation can do so in rare positions only, which no check at birth sees.
                 out[n] += [(1, 1) if r.get("fault") == 1 else (0, -1)] * len(q["games"])
+        if when is not None:
+            done, rows = [0] * len(matches), []
+            for n, q in zip(where, asked, strict=True):
+                first, done[n] = done[n], done[n] + len(q["games"])
+                rows.append(dict(who=who[n], got=out[n][first : done[n]], asked=q))
+            self.record.played(when, rows)
         return [np.array(x, float) for x in out], samples
 
     def shuffled(self, team: list[dict], rng=None) -> list[dict]:
@@ -306,7 +314,7 @@ class Arena:
         level, met, habits = 0, [], {}
         while len(fields[0]) > until:
             pairs = [(f[k], f[k + 1]) for f in fields for k in range(0, len(f) - 1, 2)]
-            matches = []
+            matches, who = [], []
             for n, (a, b) in enumerate(pairs):
                 cup, place = divmod(n, len(pairs) // count)
                 own = owner[cup]
@@ -314,7 +322,8 @@ class Arena:
                 for p, q in ((a, b), (b, a)):
                     for x, y in ((p, q), (q, p)):
                         matches.append((self.file(p), own[x["id"]]["teams"], self.file(q), own[y["id"]]["teams"], self.seeds(MATCH // 4, first=place + cup, game=game)))  # fmt: skip
-            played, samples = self.play(matches)
+                        who.append((p["id"], own[x["id"]]["id"], q["id"], own[y["id"]]["id"]))
+            played, samples = self.play(matches, when=when, who=who)
             rows = [x.mean(0) for x in played]
             shown = []
             winners = []
@@ -369,7 +378,8 @@ class Arena:
             contests.append((k, guests[k % len(guests)], x, y, [self.seeds(1) for _ in range(4)]))
         pairs = [(e, *c) for c in contests for e in some if e is not c[1]]
         blocks = [[(a, x, b, y), (a, y, b, x), (b, x, a, y), (b, y, a, x)] for a, _, b, x, y, _ in pairs]  # fmt: skip
-        played, samples = self.play([(self.file(p), x["teams"], self.file(q), y["teams"], seed) for four, (*_, seeds) in zip(blocks, pairs, strict=True) for (p, x, q, y), seed in zip(four, seeds, strict=True)], shuffle=False)  # fmt: skip
+        who = [(p["id"], x["id"], q["id"], y["id"]) for four in blocks for p, x, q, y in four]
+        played, samples = self.play([(self.file(p), x["teams"], self.file(q), y["teams"], seed) for four, (*_, seeds) in zip(blocks, pairs, strict=True) for (p, x, q, y), seed in zip(four, seeds, strict=True)], shuffle=False, when=when, who=who)  # fmt: skip
         met, shown = [], []
         for n, ((a, k, b, *_), four) in enumerate(zip(pairs, blocks, strict=True)):
             some_ = [x.round(3).tolist() for x in played[4 * n : 4 * n + 4]]
@@ -383,7 +393,7 @@ class Arena:
         self.record.matches(when, met)
         return [(x["first"], x["first_team"], x["second"], x["second_team"], *tosses(x["battles"])) for m in met for x in m["blocks"]]  # fmt: skip
 
-    def spar(self, live: list[dict], leaders: list[dict], lent: tuple, count: int) -> tuple[list[tuple], dict[int, list]]:  # fmt: skip
+    def spar(self, live: list[dict], leaders: list[dict], lent: tuple, count: int, when: int | str) -> tuple[list[tuple], dict[int, list]]:  # fmt: skip
         """How good each team is: one of `leaders` in turn leads it, and the same player a team that people built, `count` times. Rows as for `strengths`, and per entity who led it,
         whom it met, won and health left.
 
@@ -395,12 +405,16 @@ class Arena:
             [range(n, count, len(leaders)) for n in range(len(leaders))],
         )
         jobs = [(e, p, some) for e in map(self.mixed, live) for p, some in zip(leaders, parts, strict=True) if some]  # fmt: skip
-        played, _ = self.play([(self.file(p), {g: [t] * len(some) for g, t in e["teams"].items()}, self.file(p), {g: [foes[k]["teams"][g] for k in some] for g in e["teams"]}, [seeds[k] for k in some]) for e, p, some in jobs], shuffle=False)  # fmt: skip
+        who = [(p["id"], e["id"], p["id"], [foes[k]["id"] for k in some]) for e, p, some in jobs]
+        played, samples = self.play([(self.file(p), {g: [t] * len(some) for g, t in e["teams"].items()}, self.file(p), {g: [foes[k]["teams"][g] for k in some] for g in e["teams"]}, [seeds[k] for k in some]) for e, p, some in jobs], shuffle=False, when=when, who=who)  # fmt: skip
         rows, met = [], {e["id"]: [] for e in live}
         for (e, p, some), results in zip(jobs, played, strict=True):
             for k, (won, left) in zip(some, results.tolist(), strict=True):
                 rows.append((p["id"], e["id"], p["id"], foes[k]["id"], *tosses([(won, left)])))
                 met[e["id"]].append((p["id"], foes[k]["id"], won, round(left, 3)))
+        # One more than a multiple of the leaders, so that each of them is seen.
+        shown = range(0, len(jobs), TRACED * len(leaders) + 1)
+        self.replay([(dict(a=e["id"], b=foes[some[0]]["id"], battle=f"battles/sparring-{e['id']}v{-foes[some[0]]['id']}-led-by-{p['id']}.json"), samples[n]) for n in shown for e, p, some in [jobs[n]]], when, {})  # fmt: skip
         return rows, met
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
@@ -498,6 +512,19 @@ def examine(run: Path, ids: list[int], count: int = 240, workers: int = 4) -> di
     return {n: dict(zip(ids, arena.exam_humans(some, r, count), strict=True)) for n, r in rivals}
 
 
+def again(run: Path, when: int | str, line: int, battle: int = 0) -> dict:
+    """One battle of a run once more, from its line in `played.jsonl.gz`: all that each side could do, how it rated that, and what happened."""
+    with gzip.open(run / f"generations/{when}/played.jsonl.gz", "rt") as f:
+        q = json.loads(next(x for k, x in enumerate(f) if k == line))["asked"]
+    q |= {k: str(run / q[k]) for k in ("player", "against") if (run / q[k]).exists()}
+    ask = q | dict(job="trace", games=q["games"][battle : battle + 1])
+    (reply,) = battles.Workers(run, 1).ask([ask])
+    return reply["ok"][0]
+
+
 if __name__ == "__main__":
-    # python -m pokemon.evolve.arena RUN ENTITY...
+    # python -m pokemon.evolve.arena RUN ENTITY..., or replay RUN GENERATION LINE [BATTLE] for one battle turn by turn
+    if sys.argv[1] == "replay":
+        print(json.dumps(again(Path(sys.argv[2]).resolve(), sys.argv[3], *map(int, sys.argv[4:]))))
+        sys.exit()
     print(json.dumps(examine(Path(sys.argv[1]).resolve(), [int(x) for x in sys.argv[2:]])))

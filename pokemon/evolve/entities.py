@@ -246,7 +246,7 @@ class World:
             # The same players lead all teams in turn, so that a team has to be good for more than one. Before the first ratings they are any.
             known = {self.same[e["id"]]: e for e in live}
             leaders = sorted(known.values(), key=lambda e: -self.ratings[0].get(self.same[e["id"]], 0))[:LEADERS]  # fmt: skip
-            rows, met = self.arena.spar(live, leaders, self.lent, SPAR)
+            rows, met = self.arena.spar(live, leaders, self.lent, SPAR, generation)
             self.rows += rows
             self.record.sparring(generation, met)
             self.trial(island, generation)
