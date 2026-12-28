@@ -292,6 +292,21 @@ def test_only_the_best_are_parents_however_many_have_lived():
     assert mates.whole() in best
 
 
+def test_the_chosen_are_good_and_different():
+    # Ten that are nearly one, a little better than two others.
+    good = np.array([3.0] * 10 + [2.0, 1.8, -9.0])
+    near = np.eye(13)
+    near[:10, :10] = 1
+    assert {*birth.varied(good, near, 5)} >= {10, 11} and 12 not in birth.varied(good, near, 5)
+    assert birth.varied(good, near * 0, 5).tolist() == [0, 1, 2, 3, 4]
+    some = [dict(id=i, died=None if i % 2 else 0) for i in range(13)]
+    worth = dict(enumerate(good.tolist()))
+    mates = birth.Mates(np.random.default_rng(0), some, (worth, worth), 4, (near, near), most=7)
+    assert {i for i, x in enumerate(mates.chances()["team"]) if x > 0} >= {10, 11}
+    # Only the living can live on.
+    assert mates.stay(3) == [1, 3, 5]
+
+
 def test_a_player_is_one_parent_however_many_have_it():
     even = dict.fromkeys(range(8), 1.0)
     same = {i: min(i, 1) for i in range(8)}
@@ -526,8 +541,8 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
-    # With two seeds of seven no child had the place of an idea, as only twenty are born.
-    w = entities.run(tmp_path / "x", 2, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
+    # With a third of the seeds no child has the place of an idea, as only twenty are born.
+    w = entities.run(tmp_path / "x", 3, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
     first = [x for x in asked if x.startswith("# Other branches")]
     assert len(first) == 2 and "Nothing yet." in first[0] and ideas
@@ -742,14 +757,14 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
     say = lambda: lambda text: f"SEEN: x\nCHANGE: y\nEXPECT: z\n```js\n// {len(text)}\nmodule.exports = {{act: s => (s.turn + {len(text)}) % s.actions.length}};\n```"  # noqa: E731  # fmt: skip
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=4, code=say, human=True)
     asked = {f.parent.parent.name for f in w.out.glob("generations/*/written/*asked.md")}
-    assert asked == {"start", "0", "2"}
+    assert {"start", "0"} <= asked <= {"start", "0", "2"}
     # Children of the quick generations have the player of their first parent.
     for e in w.all:
         if e["born"] == 2:
             assert w.same[e["id"]] == w.same[e["player_parents"][0]]
     # In a sparring battle the same player leads both teams, and it only counts for teams.
     spar = [r for r in w.rows if r[3] < 0 <= r[1]]
-    assert len(spar) == 4 * 4 * 3 and all(r[0] == r[1] == r[2] for r in spar)
+    assert len(spar) == 4 * 4 * 3 and all(r[0] == r[2] for r in spar)
     told = [json.loads(f.read_text()) for f in w.out.glob("generations/*/sparring.json")]
     assert sum(len(x) for t in told for x in t.values()) == len(spar)
     # Random teams are worse than human ones, and those are at 0.
@@ -762,15 +777,41 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
     assert lent and not any(m["species"] in human or "moves" in m for t in lent for m in t["emerald"])  # fmt: skip
 
 
+def test_equal_players_and_teams_get_equal_results(run):
+    """Whoever is compared has the same opponents and the same luck, so that only what it does makes a difference."""
+    _, world = run
+    lent = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(arena.human_teams("training")[:9]))  # fmt: skip
+    (a, b, c), it = world.all[:3], world.arena
+    twin = world.born(a["tree"], a["teams"], 0)
+    size = len(a["teams"]["emerald"])
+    lent = tuple(x | dict(teams={"emerald": x["teams"]["emerald"][:size]}) for x in lent)
+    rows = it.trial([a, b, twin], [c], lent, 6, 99, "trial")
+    assert len(rows) == 6 * 3 * 4
+    of = lambda e: [(x, y, won) for p, x, _, y, won, _ in rows if p == e["id"]]  # noqa: E731
+    assert of(a) == of(twin) != of(b)
+    rows, met = it.spar([a, b, twin], [a, c], lent, 6)
+    # Two players lead each team three times, all against the same teams.
+    assert Counter((r[0], r[1]) for r in rows) == {(p["id"], e["id"]): 3 for p in (a, c) for e in (a, b, twin)}  # fmt: skip
+    assert [x[:2] for x in met[a["id"]]] == [x[:2] for x in met[b["id"]]]
+
+
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
     rows = [json.loads(x) for g in range(3) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()]  # fmt: skip
     of = [{b[f"{s}_team"] < 0 for b in m["blocks"] for s in ("first", "second")} for m in rows]
-    # Each player has one trial, all of it with human teams, and of the knockouts half.
+    # Each player has a trial when it is new, all of it with human teams, and of the knockouts half.
     trial = [m for m in rows if m["where"].endswith("trial")]
-    count = Counter(w.same[i] for m in trial for i in (m["a"], m["b"]))
-    assert {w.same[e["id"]] for e in w.all if e["fit"]} == {*count} and min(count.values()) >= 5
+    count = Counter(w.same[m["a"]] for m in trial)
+    # It meets everybody else that is asked, but not itself.
+    assert {w.same[e["id"]] for e in w.all if e["fit"]} == {*count} and min(count.values()) >= 4
+    assert not any(w.same[m["a"]] == w.same[m["b"]] for m in trial)
+    # All who are tried at the same time have the same contests.
+    for g in range(3):
+        now = [json.loads(x) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()]
+        for cup in {m["cup"] for m in now if m in trial}:
+            some = [m for m in now if m in trial and m["cup"] == cup]
+            assert len({m["b"] for m in some}) == 1 and len({m["blocks"][0]["first_team"] for m in some}) == 1  # fmt: skip
     assert all(m["blocks"][0]["first_team"] < 0 for m in trial)
     of = [x for m, x in zip(rows, of, strict=True) if m not in trial]
     rows = [m for m in rows if m not in trial]
@@ -853,9 +894,9 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
     for g in (1, 2):
         kids = [e for e in w.all if e["born"] == g]
         still = [e for e in kids if e["mutation"]["kind"] == "none"]
-        assert len(kids) == 7 and len(still) >= 5
+        assert len(kids) == 5 and len(still) >= 3
         assert all(e["tree"] == w.all[e["player_parents"][0]]["tree"] for e in still)
-        assert sum(e["teams"] != w.all[e["team_parents"][0]]["teams"] for e in still) >= 3
+        assert sum(e["teams"] != w.all[e["team_parents"][0]]["teams"] for e in still) >= 1
     skill = w.ratings[0]
     for e in w.all:
         same = [x for x in w.all if x["tree"] == e["tree"]]

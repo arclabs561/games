@@ -2,6 +2,7 @@
 
 import functools
 import json
+import math
 import subprocess
 import sys
 import tarfile
@@ -27,6 +28,10 @@ EVEN = 0.02
 TURNS = 80
 # One match in so many is replayed for the trace, and every final. Replays of all took a fifth of the time of a run and most of its files.
 TRACED = 5
+# The health left, from -1 to 1, as a win that can be a part of one, and how many tosses of a coin that is worth: it varies half as much as wins do,
+# on nearly the same scale. A battle then tells 1.5 times as much of a player, and 3 times as much if those who are compared also have the same contests.
+# In three pairs of runs of 14 generations it was better each time than counting wins, by 3 to 10% of the health in battles with human teams.
+SOFT, TOSSES = 7, 2
 # Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
 LOOK = 240
 # Six Pokémon each that people played on the ladder with a high rating, from Metamon. Parts that a replay does not show are guessed. The source states no terms, so they are
@@ -66,6 +71,11 @@ class Cups:
     def by_strength(self) -> "Cups":
         """With strengths in place of rounds, on the scale of rounds."""
         return replace(self, player=alike(self.skill, self.player), team=alike(self.power, self.team))  # fmt: skip
+
+
+def tosses(battles) -> tuple[float, int]:
+    """Won and played, for a row of `strengths`, of battles as (won, health left)."""
+    return TOSSES * sum(1 / (1 + math.exp(-SOFT * left)) for _, left in battles), TOSSES * len(battles)  # fmt: skip
 
 
 def strengths(rows: list[tuple], kin: tuple = ({}, {})) -> tuple[dict, dict]:
@@ -171,6 +181,10 @@ class Arena:
             for k in range(count)
         ]
 
+    def mixed(self, e: dict) -> dict:
+        """The same with the moves in another order, for battles in which that must not differ between those who are compared."""
+        return e | dict(teams={g: self.shuffled(t) for g, t in e["teams"].items()})
+
     def look(self) -> grow.Facts:
         """What there is to see, from battles of random teams between players that choose without looking."""
         walker = self.out / "walker.js"
@@ -264,12 +278,12 @@ class Arena:
         return [m | dict(moves=rng.permutation(m["moves"]).tolist()) for m in team]
 
     def cups(
-        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (), trial: bool = False,
+        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (),
     ) -> Cups:  # fmt: skip
         """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
 
         With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. In half of the knockouts
-        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. A `trial` is only for players: all of it is with such teams, and few battles are replayed. `when` and `name` are for the record.
+        everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. `when` and `name` are for the record.
         """
         won = Counter({e["id"]: 0 for e in live})
         fields = [[live[i] for i in self.rng.permutation(len(live))] for _ in range(count)]
@@ -278,8 +292,7 @@ class Arena:
         if duels:
             hosts = [e for e in live if not any(e is x for x in guests)]
             fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
-        others = (count if trial else count // 2) if lent else 0
-        traced = TRACED if trial else self.traced
+        others = count // 2 if lent else 0
         dealt = (count - others) // 2 if until == 1 else 0
         until = len(fields[0]) // 2 if duels else until
         home = {e["id"]: e for e in live}
@@ -325,7 +338,7 @@ class Arena:
                                 # Per block of battles: whose team each side had, and won and health left for the first side.
                                 blocks=[dict(first=p["id"], first_team=owner[cup][x["id"]]["id"], second=q["id"], second_team=owner[cup][y["id"]]["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
                                 turns=None, battle=None))  # fmt: skip
-                if (len(met) - 1) % traced == 0 or (len(fields[0]) == 2 and not duels):
+                if (len(met) - 1) % self.traced == 0 or (len(fields[0]) == 2 and not duels):
                     met[-1]["battle"] = (
                         f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"
                     )
@@ -340,16 +353,54 @@ class Arena:
             fields = [f[2 * step :] + winners[c * step : (c + 1) * step] for c, f in enumerate(fields)]  # fmt: skip
         self.record.matches(when, met)
         blocks = [x for m in met for x in m["blocks"]]
-        rows = [(x["first"], x["first_team"], x["second"], x["second_team"], sum(b[0] for b in x["battles"]), len(x["battles"])) for x in blocks]  # fmt: skip
-        player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, max(1, count - others))))  # fmt: skip
+        rows = [(x["first"], x["first_team"], x["second"], x["second_team"], *tosses(x["battles"])) for x in blocks]  # fmt: skip
+        player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, count - others)))  # fmt: skip
         skill, power = (strengths(some)[k] for k, some in enumerate(apart(rows)))
         return Cups(player, team, skill, power, habits, fields, met, rows)
 
-    def spar(self, live: list[dict], lent: tuple, count: int) -> list[tuple]:
-        """Rows for how good each team is: its own player leads it, and the same player a team that people built, `count` times."""
-        drawn = [self.rng.choice(len(lent), count, replace=len(lent) < count) for _ in live]
-        matches = [(self.file(e), {g: [t] * count for g, t in e["teams"].items()}, self.file(e), {g: [lent[k]["teams"][g] for k in some] for g in e["teams"]}, self.seeds(count)) for e, some in zip(live, drawn, strict=True)]  # fmt: skip
-        return [(e["id"], e["id"], e["id"], lent[k]["id"], float(won), 1) for e, some, x in zip(live, drawn, self.play(matches)[0], strict=True) for k, won in zip(some, x[:, 0], strict=True)]  # fmt: skip
+    def trial(self, some: list[dict], guests: list[dict], lent: tuple, count: int, when: int | str, name: str) -> list[tuple]:  # fmt: skip
+        """Rows for how good each player is, from `count` contests that are the same for all: against the guests in turn, with the same two human teams and the same luck.
+
+        Each contest is four battles, as each side has each team and each seat. Nobody plays itself."""
+        contests = []
+        for k in range(count):
+            x, y = (self.mixed(lent[i]) for i in self.rng.choice(len(lent), 2, replace=False))
+            contests.append((k, guests[k % len(guests)], x, y, [self.seeds(1) for _ in range(4)]))
+        pairs = [(e, *c) for c in contests for e in some if e is not c[1]]
+        blocks = [[(a, x, b, y), (a, y, b, x), (b, x, a, y), (b, y, a, x)] for a, _, b, x, y, _ in pairs]  # fmt: skip
+        played, samples = self.play([(self.file(p), x["teams"], self.file(q), y["teams"], seed) for four, (*_, seeds) in zip(blocks, pairs, strict=True) for (p, x, q, y), seed in zip(four, seeds, strict=True)], shuffle=False)  # fmt: skip
+        met, shown = [], []
+        for n, ((a, k, b, *_), four) in enumerate(zip(pairs, blocks, strict=True)):
+            some_ = [x.round(3).tolist() for x in played[4 * n : 4 * n + 4]]
+            share, left = np.mean([y if p is a else [1 - y[0], -y[1]] for (p, *_), (y,) in zip(four, some_, strict=True)], 0)  # fmt: skip
+            met.append(dict(where=name, cup=k, round=0, a=a["id"], b=b["id"], winner=(a if share >= 0.5 else b)["id"], even=bool(share == 0.5), own=None, health=round(float(left), 3), swapped=round(float(share), 3),
+                            blocks=[dict(first=p["id"], first_team=x["id"], second=q["id"], second_team=y["id"], battles=z) for (p, x, q, y), z in zip(four, some_, strict=True)], turns=None, battle=None))  # fmt: skip
+            if n % TRACED == 0:
+                met[-1]["battle"] = f"battles/{name}-{n}-{a['id']}v{b['id']}.json"
+                shown.append((met[-1], samples[4 * n]))
+        self.replay(shown, when, {})
+        self.record.matches(when, met)
+        return [(x["first"], x["first_team"], x["second"], x["second_team"], *tosses(x["battles"])) for m in met for x in m["blocks"]]  # fmt: skip
+
+    def spar(self, live: list[dict], leaders: list[dict], lent: tuple, count: int) -> tuple[list[tuple], dict[int, list]]:  # fmt: skip
+        """How good each team is: one of `leaders` in turn leads it, and the same player a team that people built, `count` times. Rows as for `strengths`, and per entity who led it,
+        whom it met, won and health left.
+
+        All meet the same teams with the same luck, so that no one has it easier, and count by the health left. That told as much of a team with 8 battles as wins against
+        teams of its own did with 16."""
+        foes = [self.mixed(lent[k]) for k in self.rng.choice(len(lent), count, replace=len(lent) < count)]  # fmt: skip
+        seeds, parts = (
+            self.seeds(count),
+            [range(n, count, len(leaders)) for n in range(len(leaders))],
+        )
+        jobs = [(e, p, some) for e in map(self.mixed, live) for p, some in zip(leaders, parts, strict=True) if some]  # fmt: skip
+        played, _ = self.play([(self.file(p), {g: [t] * len(some) for g, t in e["teams"].items()}, self.file(p), {g: [foes[k]["teams"][g] for k in some] for g in e["teams"]}, [seeds[k] for k in some]) for e, p, some in jobs], shuffle=False)  # fmt: skip
+        rows, met = [], {e["id"]: [] for e in live}
+        for (e, p, some), results in zip(jobs, played, strict=True):
+            for k, (won, left) in zip(some, results.tolist(), strict=True):
+                rows.append((p["id"], e["id"], p["id"], foes[k]["id"], *tosses([(won, left)])))
+                met[e["id"]].append((p["id"], foes[k]["id"], won, round(left, 3)))
+        return rows, met
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
         """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""
@@ -385,12 +436,14 @@ class Arena:
         got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300, shuffle=False)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
 
-    def against_humans(self, teams: list[list[dict]], count: int, game: str = "emerald") -> list[float]:  # fmt: skip
-        """The share of battles that each team wins against whole teams that people built and nobody here ever meets, one strong player on both sides."""
-        rng, race = np.random.default_rng(4343), battles.HERE / "general/race.js"
-        some, seeds = human_teams("exam", game), self.seeds(count, rng, game=game)
+    def against_humans(self, teams: list[list[dict]], count: int, player: Path | None = None, game: str = "emerald") -> list[float]:  # fmt: skip
+        """The share of battles that each team wins against whole teams that people built and nobody here ever meets, the same player on both sides: a strong one from outside of the run, or `player`.
+
+        Only every second team of the exam is used, so that the others are new at the end."""
+        rng, player = np.random.default_rng(4343), player or battles.HERE / "general/race.js"
+        some, seeds = human_teams("exam", game)[::2], self.seeds(count, rng, game=game)
         foes = {game: [some[k] for k in rng.choice(len(some), count, replace=False)]}
-        won, _ = self.play([(race, {game: [t] * count}, race, foes, seeds) for t in teams], turns=300, shuffle=False)  # fmt: skip
+        won, _ = self.play([(player, {game: [t] * count}, player, foes, seeds) for t in teams], turns=300, shuffle=False)  # fmt: skip
         return [float(x[:, 0].mean()) for x in won]
 
     def exam_humans(

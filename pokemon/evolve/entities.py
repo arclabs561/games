@@ -45,23 +45,23 @@ from pokemon.evolve.universe import Universe
 # Pokémon in a team. With random sets of three, the best player that we have does not beat one that always takes the strongest move (50.2 +- 1.8%), so nothing
 # better could be selected. With six it wins 60.0 +- 1.9%.
 TEAM = 6
-# Entities that live on, and random entities drawn for each place at the beginning.
+# Entities that live on, if players are trees (half of them if they are code), and random entities drawn for each place at the beginning.
 STAY, DRAW = 2, 4
-# Programs written for each child, of which the forecast chooses one, if players are code.
-WRITTEN = 2
 # Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
 # teams can have many more tries. With as many tries for both, teams stayed near random, and players got worse with human ones.
-WRITERS = 8
-# With `code`, programs are written after one generation in so many. After the others only teams change, and they play a quarter of the knockouts. A run with 390 different
+WRITERS = 16
+# With `code`, programs are written after one generation in so many. After the others only teams change, in one knockout, or a quarter as many without human teams. A run with 390 different
 # teams had none that won more than 7% against human ones. In a trial of teams alone the best eight won 27% after 1000.
 PACE = 5
 # Battles of each team against human ones in each generation, to tell how good it is. Without them teams learned to beat each other: in the trial 25% fell to 8%.
-SPAR = 8
+SPAR = 16
+# So many different players, the best that live, lead all teams in these. Teams that evolved with one player only won 51% against human ones with it, and 30% with three others.
+LEADERS = 4
 # The forecast of teams looks at so many of the latest entities.
 RECENT = 700
-# Matches of four battles with human teams that each new program plays against programs that live, before parents are chosen. Knockouts alone gave it about 50 battles,
-# and then chance moves its result by as much as good and bad programs differ.
-TRIAL = 60
+# Contests of four battles with human teams that each new program plays before parents are chosen, and how many of the best older ones play the same contests. Knockouts alone
+# gave it about 50 battles, and then chance moves its result by as much as good and bad programs differ.
+TRIAL, AGAINST = 90, 8
 # Generations between two meetings of the islands, and guests in each knockout.
 EPOCH, GUESTS = 3, 2
 # What an island is for. On a `main` one everybody plays everybody. `challengers` only play the latest champions of the main ones, and so look for their weak spots.
@@ -233,41 +233,50 @@ class World:
         live, guests = island.live, self.guests(island)
         self.record.tell("", f"# Generation {generation}, island {island.number}")
         full = self.writes(generation - 1)
-        came = self.cups(live, self.count if full else max(2, self.count // 4), generation, island.name, guests, full, duels=island.role == "challengers", game=island.game)  # fmt: skip
+        came = self.cups(live, self.count if full else 1 if self.lent else max(2, self.count // 4), generation, island.name, guests, full, duels=island.role == "challengers", game=island.game)  # fmt: skip
         if self.lent:
-            rows = self.arena.spar(live, self.lent, SPAR)
+            # The same players lead all teams in turn, so that a team has to be good for more than one. Before the first ratings they are any.
+            known = {self.same[e["id"]]: e for e in live}
+            leaders = sorted(known.values(), key=lambda e: -self.ratings[0].get(self.same[e["id"]], 0))[:LEADERS]  # fmt: skip
+            rows, met = self.arena.spar(live, leaders, self.lent, SPAR)
             self.rows += rows
-            self.record.sparring(generation, rows)
+            self.record.sparring(generation, met)
             self.trial(island, generation)
         for e in live:
             e["fit"][generation] = came.fit[e["id"]]
             self.record.save(e)
         different = len({tuple(self.does[e["id"]]) for e in live})
         self.told[island.number] = live, self.record.progress(generation, island.number, live, came.met, island.settings, {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
+        self.rate()
         order = sorted(live, key=lambda e: (-came.fit[e["id"]], self.rng.random()))
-        # In the luck control not even the guests of later tournaments may depend on results.
-        self.champions.append(self.grower.pick(live) if self.luck else order[0])
-        self.tops += order[:1] if island.role == "main" else []
+        self.crown(island, order)
         return came, order
+
+    def crown(self, island: Island, order: list[dict]) -> None:
+        """Whom to remember of a generation: who got furthest, or if players are code the best by all battles, as a few quick knockouts are mostly luck."""
+        # In the luck control not even the guests of later tournaments may depend on results.
+        best = self.grower.pick(order) if self.luck else max(order, key=self.good) if self.author else order[0]  # fmt: skip
+        self.champions.append(best)
+        self.tops += [best] if island.role == "main" else []
 
     def writes(self, generation: int) -> bool:
         """Whether new players are made after this generation, or only new teams."""
         return generation < 0 or not self.author or generation % PACE == 0
 
     def trial(self, island: Island, generation: int) -> None:
-        """Every player that has not had one plays TRIAL matches, each against any of the different players that live here."""
+        """The new players and the best of the older ones play the same contests, against those older ones, or against some of the new if there are none.
+
+        So the best are tried again and again, and none stays the best because it was lucky once."""
         one = {self.same[e["id"]]: e for e in island.live}
         new = [e for i, e in one.items() if i not in self.tried]
+        old = sorted((self.all[i] for i in self.tried if i in self.ratings[0] and self.all[i]["island"] == island.number), key=lambda e: -self.ratings[0][e["id"]])[:AGAINST]  # fmt: skip
         self.tried |= {*one}
-        # Those that are tried cannot be opponents in the same battles, so half of the new ones wait for the other half.
-        for some in (new[::2], new[1::2]):
-            others = tuple(e for e in one.values() if not any(e is x for x in some))
-            if some and others:
-                self.record.tell("", f"## Trial of {len(some)} new players")
-                self.rows += self.arena.cups([*some, *others], TRIAL, generation, f"{island.name}trial-", guests=others, duels=True, lent=self.lent, trial=True).rows  # fmt: skip
+        if new and len(new) + len(old) > 1:
+            self.record.tell("", f"## Trial of {len(new)} new players and {len(old)} older ones")
+            self.rows += self.arena.trial([*new, *old], old or new[:AGAINST], self.lent, TRIAL, generation, f"{island.name}trial")  # fmt: skip
 
     def breed(self, island: Island, generation: int, came: arena.Cups, order: list[dict]) -> None:
-        """The first STAY live on, the others die, and children take their places."""
+        """The best live on, the others die, and children take their places."""
         now = island.settings
         # A duel counts for as many rounds as a knockout has, or `pull` would hardly choose among the challengers.
         rounds = np.log2(self.size) if island.role == "challengers" else 1
@@ -277,7 +286,6 @@ class World:
             order.sort(key=lambda e: -fit[e["id"]])
         if self.writer:
             self.breeder.ideas = self.writer.ask(self.all, order[0], generation, island.name)
-        next_ = order[:STAY]
         ahead, recent = None, len(self.all) - RECENT
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
@@ -298,7 +306,14 @@ class World:
         mates = birth.Mates(
             self.rng, some, (player, team), now["pull"], near, self.same, self.size // 2
         )
-        self.record.choice(generation, island.number, order[:STAY], order, came, mates)
+        next_ = order[:STAY]
+        if self.author and not self.luck:
+            # The best so far live on and play more battles. When nearly all died after one generation, those who had been lucky in their few battles were the parents: the best 24
+            # by sparring had won 41% there and won 30% afterwards.
+            next_ = [self.all[i] for i in mates.stay(self.size // 2)]
+            order = next_ + [e for e in order if not any(e is x for x in next_)]
+        stay = len(next_)
+        self.record.choice(generation, island.number, next_, order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
         plans = []
@@ -306,14 +321,14 @@ class World:
             still = self.author is not None and (k >= WRITERS or not self.writes(generation))
             plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
         self.breeder.chosen(plans, (player, team), some)
-        programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
+        programs = self.author.children(plans, generation, island.name, 1, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
             child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
             next_.append(self.born(**child, island=island.number))
-        for e in order[STAY:]:
+        for e in order[stay:]:
             self.dies(e, generation)
         island.live = next_
-        self.behave(next_[STAY:])
+        self.behave(next_[stay:])
 
     def meet(self, generation: int) -> None:
         """The best of each island play. The last main island gets the winner of the main ones and its settings, a little changed.
@@ -376,9 +391,12 @@ class World:
             self.author.work.clear()
         for live, row in self.told.values():
             best = sorted(live, key=lambda e: -self.ratings[1][e["id"]])[:LOOKED]
-            humans = self.arena.against_humans([e["teams"]["emerald"] for e in best], 40) if self.lent else []  # fmt: skip
+            # With a player that nobody here knows, and with the best of this run.
+            own = self.record.program(max(live, key=lambda e: self.ratings[0][e["id"]]))
+            humans = {name: self.arena.against_humans([e["teams"]["emerald"] for e in best], 40, file) for name, file in (("race.js", None), ("best player here", own))} if self.lent else {}  # fmt: skip
             self.record.line(row, live, self.ratings, humans, alarms=self.breeder.alarms(), **wrote)
-            marks = "; ".join(f"{k.replace('_', ' ')}: mean {x['mean']:g}, best {x['best']:g}" for k in ("players", "teams", "teams_beat_humans") if (x := row[k]))  # fmt: skip
+            marks = "; ".join(f"{k.replace('_', ' ')}: mean {x['mean']:g}, best {x['best']:g}" for k in ("players", "teams") if (x := row[k]))  # fmt: skip
+            marks += "".join(f"; teams led by {k} beat human ones: mean {x['mean']:g}%, best {x['best']:g}%" for k, x in row["teams_beat_humans"].items())  # fmt: skip
             cost = f", {row['dollars']} dollars" if wrote else ""
             print(f"generation {generation}, island {row['island']}: #{row['furthest']} got furthest; {marks}; {row['seconds']} s{cost}", *(f"ALARM {x}" for x in row["alarms"]), sep="\n  ", flush=True)  # fmt: skip
 
@@ -405,7 +423,6 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
         x.settings = birth.settings(w.rng, x.settings)
     for g in range(generations + 1):
         came = [w.tournament(x, g) for x in w.islands]
-        w.rate()
         meets = len(roles) > 1 and g % EPOCH == EPOCH - 1 and g < generations
         for x, got in zip(w.islands, came, strict=True):
             # Children of an island that is about to begin anew would never play.

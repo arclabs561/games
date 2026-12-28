@@ -29,7 +29,7 @@ About one generation:
 
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
-generations/2/sparring.json       of each team its battles against human ones: which one, by its place in the list, and whether it won
+generations/2/sparring.json       of each team its battles against human ones: who led both, which team, by its place in the list, won, and the health left on its side less that on the other
 generations/2/battles/*.json      the first battle of every final and of some other matches: every option with its facts and rating, the pick, and what happened
 generations/2/written/            the questions for players that are code, and the answers
 generations/2/ideas/              the questions for branches, the answers, and what was read from them
@@ -158,15 +158,12 @@ class Record:
         with file.open("a") as f:
             f.writelines(json.dumps(x) + "\n" for x in met)
 
-    def sparring(self, g: int, rows: list[tuple]) -> None:
-        """The rows of `Arena.spar`. A human team has its number below 0."""
-        out: dict = defaultdict(list)
-        for i, _, _, foe, won, _ in rows:
-            out[i].append([foe, won])
+    def sparring(self, g: int, met: dict[int, list]) -> None:
+        """Whom each met in `Arena.spar`. A human team has its number below 0."""
         file = self.generation(g) / "sparring.json"
         old = json.loads(file.read_text()) if file.exists() else {}
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text("{" + ",\n".join(f'"{i}": {json.dumps(x)}' for i, x in (old | out).items()) + "}\n")  # fmt: skip
+        file.write_text("{" + ",\n".join(f'"{i}": {json.dumps(x)}' for i, x in (old | met).items()) + "}\n")  # fmt: skip
 
     def battle(self, g: int, name: str, facts: dict, turns: list) -> None:
         file = self.generation(g) / name
@@ -386,6 +383,7 @@ class Record:
         of = lambda k, whole: round(100 * did[k] / max(1, did[whole]))  # noqa: E731
         shares = [np.mean([b[0] if x["first"] == m["a"] else 1 - b[0] for x in m["blocks"] for b in x["battles"]]) for m in met]  # fmt: skip
         lived = [e for e in live if g - 1 in e["fit"]]
+        kinds = Counter(m["species"] for e in live for t in e["teams"].values() for m in t)
         new = [e for e in live if e["born"] == g and e["parents"] and (len(e["player_parents"]) > 1 or e["mutation"]["kind"] != "none")]  # fmt: skip
         return {
             "generation": g,
@@ -407,20 +405,22 @@ class Record:
             # Of the children whose player is meant to be new, how many there are, and how many choose exactly like a parent.
             "new_players": len(new),
             "like_a_parent": sum(0 in e["differs"].values() for e in new),
-            "different_pokemon": len({m["species"] for e in live for t in e["teams"].values() for m in t}),
+            # In percent of all places, those of the six commonest Pokémon. At 100 all teams are the same.
+            "six_commonest_fill": round(100 * sum(n for _, n in kinds.most_common(6)) / kinds.total()),
+            "different_pokemon": len(kinds),
             "changes": dict(Counter(e["mutation"]["kind"] if e["mutation"]["kind"] != "none" else "team" if e["team_mutation"] else "none" for e in live if e["born"] == g and "mutation" in e and "copy_of" not in e["birth"])),
             # How well the forecast at birth agrees with the strength that the children then showed: 1 is perfect, 0 is a guess.
             "forecast": {k: self.agree(live, g, tried, mark) for k, tried, mark in (("player", "players_tried", "skill"), ("team", "teams_tried", "power"))},
             "settings": dict(settings),
         }  # fmt: skip
 
-    def line(self, row: dict, live: list[dict], ratings: tuple[dict, dict], humans: list[float], **more) -> None:  # fmt: skip
+    def line(self, row: dict, live: list[dict], ratings: tuple[dict, dict], humans: dict[str, list[float]], **more) -> None:  # fmt: skip
         """The line of an island in `progress.jsonl`, and what came of the changes that were tried for the first time."""
         g, (player, team) = row["generation"], ratings
         # Log-odds on the scale of the whole run, for the mean and the best of each kind.
         row |= {k: dict(mean=round(float(np.mean(x)), 2), best=round(max(x), 2)) for k, x in (("players", [player[e["id"]] for e in live]), ("teams", [team[e["id"]] for e in live]))}  # fmt: skip
         # Only to see how far the teams are. Nobody's life or birth depends on it.
-        row["teams_beat_humans"] = dict(mean=round(100 * float(np.mean(humans)), 1), best=round(100 * max(humans), 1)) if humans else None  # fmt: skip
+        row["teams_beat_humans"] = {k: dict(mean=round(100 * float(np.mean(x)), 1), best=round(100 * max(x), 1)) for k, x in humans.items()}  # fmt: skip
         row |= more | {"seconds": round(time.time() - self.began)}
         with (self.out / "progress.jsonl").open("a") as f:
             f.write(json.dumps(row) + "\n")
