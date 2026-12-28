@@ -15,7 +15,10 @@ function battles({Battle, Dex}) {
     }
   }
   // The custom format is a debugging one, whose public log gives exact HP. With `exact` false it shows 48ths, as a player sees.
+  // `rules` can also be a format of Showdown, such as gen3ou. Then its clauses hold in the battle too, such as one foe asleep at a time.
   return function begin({rules, seed, team, rival}, exact = true) {
+    const book = Dex.formats.get(rules);
+    if (book.exists) return new Match({formatid: book.id, seed, p1: {name: "p1", team: structuredClone(team)}, p2: {name: "p2", team: structuredClone(rival)}});
     const formatid = `gen${Dex.mod(rules).gen}customgame`;
     return new Match({formatid, format: {...Dex.formats.get(formatid), mod: rules, ...exact ? {} : {debug: false}}, seed,
       p1: {name: "p1", team: structuredClone(team)}, p2: {name: "p2", team: structuredClone(rival)}});

@@ -134,8 +134,14 @@ def deal(rng, live: list[dict], count: int) -> list[dict]:
 
 
 @functools.cache
-def human_teams(half: str, game: str = "emerald") -> list[list[dict]]:
-    """The human teams for "training" or for the "exam". All are legal here: six different Pokémon, at this level and without the banned ones."""
+def human_teams(half: str, game: str = "emerald", rules: str | None = None) -> list[list[dict]]:
+    """The human teams for "training" or for the "exam". All are legal here: six different Pokémon, at this level and without the banned ones.
+
+    With `rules`, as for `Universe`, those of the same half that these rules allow, so that no team changes over to the other half."""
+    if rules:
+        u = Universe(game, 6, rules)
+        some = [[m | dict(level=u.level) for m in t] for t in human_teams(half, game)]
+        return [t for t in some if not u.referee.ask(job="legal", rules=rules, team=t)]
     if not HUMANS.is_file():
         raise FileNotFoundError(f"This needs teams that people built, which are not in the repository: {HUMANS}")  # fmt: skip
     u = Universe(game, 6)
@@ -158,7 +164,7 @@ def human_teams(half: str, game: str = "emerald") -> list[list[dict]]:
             continue
         team = [dict(name="", species=m["species"], moves=m["moves"], item=m.get("item") or "", ability=m.get("ability") or u.species[m["species"]]["abilities"][0],
                      nature=m.get("nature") or "Serious", evs={s: (m.get("evs") or {}).get(s, 0) for s in STATS}, ivs={s: (m.get("ivs") or {}).get(s, 31) for s in STATS},
-                     gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.spec["rules"]["level"], shiny=False) for m in team]  # fmt: skip
+                     gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.level, shiny=False) for m in team]  # fmt: skip
         if len({u.number(m) for m in team}) == 6 and not any(u.faults(m) for m in team):
             halves[to].append(team)
             kinds[to].append(kind)
@@ -456,7 +462,10 @@ class Arena:
 
         Only every second team of the exam is used, so that the others are new at the end."""
         rng, player = np.random.default_rng(4343), player or battles.HERE / "general/race.js"
-        some, seeds = human_teams("exam", game)[::2], self.seeds(count, rng, game=game)
+        some, seeds = (
+            human_teams("exam", game, self.games[game].book)[::2],
+            self.seeds(count, rng, game=game),
+        )
         foes = {game: [some[k] for k in rng.choice(len(some), count, replace=False)]}
         won, _ = self.play([(player, {game: [t] * count}, player, foes, seeds) for t in teams], turns=300, shuffle=False)  # fmt: skip
         return [float(x[:, 0].mean()) for x in won]
@@ -471,7 +480,10 @@ class Arena:
         """
         rng = np.random.default_rng(4242)
         u = self.games[game]
-        teams, seeds = human_teams("exam", game), self.seeds(count, rng, game=game)
+        teams, seeds = (
+            human_teams("exam", game, self.games[game].book),
+            self.seeds(count, rng, game=game),
+        )
         # Two contests for each draw, with the teams changed over, so that a player against itself gets half.
         drawn = [rng.choice(len(teams), 2, replace=False) for _ in range((count + 1) // 2)]
         pairs = [p for x in drawn for p in (x, x[::-1])][:count]
@@ -507,7 +519,8 @@ def examine(run: Path, ids: list[int], count: int = 240, workers: int = 4) -> di
     """The hard exam for some entities of a finished run of teams of six, which is only read."""
     some = [json.loads((run / f"entities/{i}/entity.json").read_text()) for i in ids]
     record = SimpleNamespace(program=lambda e: run / f"entities/{e['id']}/player.js")
-    arena = Arena(run, workers, None, {"emerald": Universe("emerald", 6)}, record)
+    rules = json.loads((run / "run.json").read_text()).get("rules")
+    arena = Arena(run, workers, None, {"emerald": Universe("emerald", 6, rules)}, record)
     rivals = (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))
     return {n: dict(zip(ids, arena.exam_humans(some, r, count), strict=True)) for n, r in rivals}
 

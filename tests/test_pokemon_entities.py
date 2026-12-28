@@ -2,6 +2,7 @@ import gzip
 import json
 import re
 import shutil
+import subprocess
 from collections import Counter
 from types import SimpleNamespace
 
@@ -719,6 +720,55 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
     # Whoever learns with one half has not seen the teams of the other, nor any that are nearly the same.
     kinds = [[{m["species"] for m in t} for t in x] for x in halves]
     assert max(len(a & b) for a in kinds[0] for b in kinds[1]) <= arena.SHARE
+
+
+def test_with_rules_of_showdown_teams_keep_its_bans_and_emerald_stays_as_it_is():
+    free, strict = entities.Universe("emerald", 6), entities.Universe("emerald", 6, "gen3ou")
+    assert (free.rules, free.level, strict.level) == ("gen3", 50, 100)
+
+    # A species, an item, an ability and a move that these rules ban, and Emerald's tournament does not.
+    def has(u):
+        return ("Latios" in u.species, "Quick Claw" in u.items, "Sand Veil" in u.species.get("Sandslash", {"abilities": ()})["abilities"], "fissure" in u.species["Snorlax"]["moves"])  # fmt: skip
+
+    assert has(free) == (True,) * 4
+    assert has(strict) == (False,) * 4
+    rng = np.random.default_rng(5)
+    teams = [strict.team(rng) for _ in range(12)]
+    teams += [[strict.vary(rng, m, t)[0] for m in t] for t in teams]
+    assert not any(strict.referee.ask(job="legal", rules="gen3ou", team=t) for t in teams)
+    latios = dict(name="", species="Latios", moves=["psychic"], item="", ability="Levitate", nature="Calm", evs=free.evs(rng), ivs=free.ivs(rng), gender="M", level=50, shiny=False)  # fmt: skip
+    assert free.faults(latios) == []
+    assert strict.faults(latios | dict(level=100)) != []
+
+
+@needs_humans
+def test_human_teams_under_showdowns_rules_are_legal_and_stay_in_their_half():
+    u = entities.Universe("emerald", 6, "gen3ou")
+
+    def kinds(some):
+        return {tuple(sorted(m["species"] for m in t)) for t in some}
+
+    for half in ("training", "exam"):
+        some = arena.human_teams(half, rules="gen3ou")
+        assert len(some) > 0.9 * arena.HALF
+        assert kinds(some) <= kinds(arena.human_teams(half))
+        assert not any(u.referee.ask(job="legal", rules="gen3ou", team=t) for t in some)
+        assert {m["level"] for t in some for m in t} == {100}
+
+
+def test_only_with_rules_of_showdown_a_second_foe_cannot_be_put_to_sleep():
+    play = """
+const {battles} = require(process.argv[1]), begin = battles(require(process.argv[2]));
+const mon = (species, moves, spe) => ({name: species, species, moves, item: "", ability: species === "Breloom" ? "Effect Spore" : "Thick Fat", nature: "Serious", level: 100,
+  evs: {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe}, ivs: {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31}});
+const out = ["gen3", "gen3ou"].map(rules => {
+  const b = begin({rules, seed: [1, 2, 3, 4], team: [mon("Breloom", ["spore"], 252)], rival: [mon("Snorlax", ["splash"], 0), mon("Walrein", ["splash"], 0)]});
+  b.makeChoices("move 1", "move 1"); b.makeChoices("move 1", "switch 2"); b.makeChoices("move 1", "move 1");
+  return b.p2.pokemon.filter(p => p.status === "slp").length;
+});
+console.log(JSON.stringify(out));"""
+    got = subprocess.run(["node", "-e", play, str(battles.HERE.parent / "match.js"), str(battles.DEPS / "showdown/dist/sim")], capture_output=True, text=True, check=True)  # fmt: skip
+    assert json.loads(got.stdout) == [2, 1]
 
 
 @needs_humans

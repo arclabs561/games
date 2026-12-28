@@ -29,14 +29,21 @@ def facts(rules: str) -> dict:
 
 
 class Universe:
-    def __init__(self, game: str, size: int | None = None):
-        """With `size`, a team has so many Pokémon instead of what the game's tournament asks for."""
+    def __init__(self, game: str, size: int | None = None, rules: str | None = None):
+        """With `size`, a team has so many Pokémon instead of what the game's tournament asks for. With `rules`, a format of Showdown such as gen3ou, its bans and
+        clauses hold in place of the tournament's, at level 100. Teams that people built for it can only be compared fairly with teams made under the same rules."""
         self.game, self.spec = game, tournament.load(f"{game}-climb")
-        self.rules = self.spec["rules"]["simulator"]
+        self.rules = rules or self.spec["rules"]["simulator"]
+        self.book = rules
+        self.level = 100 if rules else self.spec["rules"]["level"]
         self.size = size or self.spec["teams"]["size"]
         x = facts(self.rules)
         # A ban holds for every form of the Pokémon.
-        banned = {s["number"] for s in x["species"] if s["name"] in self.spec["teams"]["banned"]}
+        banned = {
+            s["number"]
+            for s in x["species"]
+            if not rules and s["name"] in self.spec["teams"]["banned"]
+        }
         self.gen, self.items, self.natures = x["gen"], x["items"], x["natures"]
         self.attacks, self.bends = x["attacks"], x["bends"]
         self.species = {s["name"]: s for s in x["species"] if s["number"] not in banned}
@@ -92,7 +99,7 @@ class Universe:
         while True:
             moves = rng.choice(s["moves"], min(4, len(s["moves"])), replace=False).tolist()
             m = dict(name="", species=name, moves=moves, item=s["item"] or str(rng.choice(self.items)), ability=str(rng.choice(s["abilities"])), nature=str(rng.choice(self.natures)),
-                     evs=self.evs(rng), ivs=self.ivs(rng), gender=str(rng.choice(s["genders"])) if self.gen > 2 else "", level=self.spec["rules"]["level"], shiny=False)  # fmt: skip
+                     evs=self.evs(rng), ivs=self.ivs(rng), gender=str(rng.choice(s["genders"])) if self.gen > 2 else "", level=self.level, shiny=False)  # fmt: skip
             if not self.faults(m):
                 return m
             # Some species have no legal set at this level at all, so draw another one now and then.

@@ -81,6 +81,8 @@ function pool(q) {
   return pools.get(key);
 }
 function legal(q) {
+  // A format of Showdown has bans of its own. It wants names, and ours have none.
+  if (Dex.formats.get(q.rules).exists) return new TeamValidator(q.rules).validateTeam(q.team.map(m => ({...m, name: m.species}))) || [];
   // Teams may trade within the generation. Game-specific mods still govern battles.
   const {gen} = Dex.mod(q.rules);
   const v = new TeamValidator({...Dex.formats.get(`gen${gen}customgame`), name: "Entry", ruleset: ["Obtainable", "Max Level = 100"]});

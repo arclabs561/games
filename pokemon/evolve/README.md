@@ -152,6 +152,10 @@ sides here, and the human teams are 30 of the exam:
 
 One seed each, and the best eight teams of a generation. Without sparring, teams learned to beat each other.
 
+The two sides were built for different rules. The human teams keep those of gen3ou on Pokémon Showdown, which bans Latios, one-hit knockouts and Double Team among others, plays
+at level 100 and lets only one foe sleep at a time. Emerald's own tournament allows all of that at level 50. With `rules=gen3ou` a run plays by Showdown's rules, for a fair
+comparison with human teams.
+
 With three other players on both sides, the teams that won 52% won 27 to 30%. Human teams win 51 to 53% with all four.
 So in a run the four best players take turns at leading every team, and `progress.jsonl` tells how teams do with a player
 from outside and with the run's own best.
