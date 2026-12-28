@@ -29,6 +29,7 @@ About one generation:
 
 generations/2/choice-island0.json who lives on, who dies, and the chance of each to be the parent of a player, of a team, or of a pair
 generations/2/matches.jsonl       each match with the results of all its battles
+generations/2/sparring.json       of each team its battles against human ones: which one, by its place in the list, and whether it won
 generations/2/battles/*.json      the first battle of every final and of some other matches: every option with its facts and rating, the pick, and what happened
 generations/2/written/            the questions for players that are code, and the answers
 generations/2/ideas/              the questions for branches, the answers, and what was read from them
@@ -156,6 +157,16 @@ class Record:
         file.parent.mkdir(parents=True, exist_ok=True)
         with file.open("a") as f:
             f.writelines(json.dumps(x) + "\n" for x in met)
+
+    def sparring(self, g: int, rows: list[tuple]) -> None:
+        """The rows of `Arena.spar`. A human team has its number below 0."""
+        out: dict = defaultdict(list)
+        for i, _, _, foe, won, _ in rows:
+            out[i].append([foe, won])
+        file = self.generation(g) / "sparring.json"
+        old = json.loads(file.read_text()) if file.exists() else {}
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("{" + ",\n".join(f'"{i}": {json.dumps(x)}' for i, x in (old | out).items()) + "}\n")  # fmt: skip
 
     def battle(self, g: int, name: str, facts: dict, turns: list) -> None:
         file = self.generation(g) / name

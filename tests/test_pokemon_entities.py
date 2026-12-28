@@ -281,6 +281,17 @@ def test_the_better_are_parents_also_when_all_differ_by_little():
         assert np.mean(good[drawn]) == pytest.approx(np.log(4), abs=0.35)
 
 
+def test_only_the_best_are_parents_however_many_have_lived():
+    rng = np.random.default_rng(0)
+    some = [dict(id=i, died=None if i > 990 else 0) for i in range(1000)]
+    good = {i: float(x) for i, x in enumerate(rng.permutation(1000) / 200)}
+    mates = birth.Mates(rng, some, (good, good), 4, most=20)
+    best = sorted(good, key=good.get)[-20:]
+    assert all({i for i, x in enumerate(c) if x > 0} == {*best} for c in mates.chances().values())
+    assert all({*pair} <= {*best} for _ in range(50) for pair in mates.two())
+    assert mates.whole() in best
+
+
 def test_a_player_is_one_parent_however_many_have_it():
     even = dict.fromkeys(range(8), 1.0)
     same = {i: min(i, 1) for i in range(8)}
@@ -738,6 +749,8 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
     # In a sparring battle the same player leads both teams, and it only counts for teams.
     spar = [r for r in w.rows if r[3] < 0 <= r[1]]
     assert len(spar) == 4 * 4 * 3 and all(r[0] == r[1] == r[2] for r in spar)
+    told = [json.loads(f.read_text()) for f in w.out.glob("generations/*/sparring.json")]
+    assert sum(len(x) for t in told for x in t.values()) == len(spar)
     # Random teams are worse than human ones, and those are at 0.
     assert np.mean([*w.ratings[1].values()]) < 0
     by_player, by_team = arena.apart(w.rows)

@@ -43,11 +43,12 @@ class Mates:
     a parent that has many like it among the living is less likely by as much, so that a kind cannot take over by numbers alone (fitness sharing).
 
     One more round or log-odds makes a parent `pull` times as likely, or one spread more where they differ by less. Programs differed by 0.2 in log-odds and teams by
-    1.7, so without that teams were chosen and programs drawn by lot. `same` gives the first entity with the same player for each, as a program is one parent
+    1.7, so without that teams were chosen and programs drawn by lot. Only the `most` best can be parents, by each genome and as a pair: among all 500 who had ever lived
+    the best had a chance of 2%, the random ones of the beginning still had children, and teams got no better in 10 generations. `same` gives the first entity with the same player for each, as a program is one parent
     however many had it.
     """
 
-    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None):  # fmt: skip
+    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None, most: int | None = None):  # fmt: skip
         self.rng, self.ids = rng, [e["id"] for e in some]
         near = np.zeros((2, len(some), len(some))) if near is None else np.array(near)
         living = np.array([e["died"] is None for e in some])
@@ -56,6 +57,7 @@ class Mates:
         first = np.array([at.setdefault((same or {}).get(i, i), k) for k, i in enumerate(self.ids)])
         # For the player and for the team: what counts for an entity, and what counts for a draw, where all copies are one.
         self.logs, whole = [], []
+        best = lambda x: np.where(x >= np.sort(x)[-min(most or len(x), len(x))], x, -np.inf)  # noqa: E731
         for x, of, close in zip(worth, (first, np.arange(len(some))), near, strict=True):
             one = of == np.arange(len(some))
             lives = np.bincount(of[living], minlength=len(some)) > 0
@@ -64,8 +66,9 @@ class Mates:
             spread = good[one].std() or 1.0
             logs = good * np.log(pull) / min(1.0, spread) - crowd
             whole.append(logs[of])
-            self.logs.append(np.where(one, logs, -np.inf))
-        self.pairs = soft(np.mean(whole, 0))
+            self.logs.append(np.where(np.isfinite(best(np.where(one, good, -np.inf))), logs, -np.inf))  # fmt: skip
+        # A pair has to be good as a whole, so its two halves need not both be among the best.
+        self.pairs = soft(best(np.mean(whole, 0)))
 
     def whole(self) -> int:
         """One by both its genomes, for a pair that stays together."""

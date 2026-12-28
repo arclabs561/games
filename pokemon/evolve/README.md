@@ -4,7 +4,7 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=48 cups=12 code=haiku human   # Haiku writes the players
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=40 size=48 cups=12 code=haiku human  # Haiku writes the players
 python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
@@ -30,8 +30,8 @@ fitness   rounds won. The player counts for what it won with any team,
           the team for what it won with any player
 select    the best two stay, all others die
 mate      each child has two parents for its player and two others for its team, among all who ever
-          lived, drawn by how good they were in all battles so far: one spread better is four times as
-          likely. Whoever has many like it among the living is drawn less
+          lived. Only the best 24 of each kind can be parents, by all battles so far, and one spread
+          better is four times as likely. Whoever has many like it among the living is drawn less
           Three in ten children take player and team from one entity
 change    four in five children change, in the player once or in the team once or more
 choose    this makes several players, all of which play differently (two written ones or twelve trees),
@@ -51,8 +51,8 @@ improve. Selection never listens to a model, only to battles.
 - what every field of a position means, with its type and range (`state.md`, `fields.py`)
 - the program, and for mating the other parent's
 - its result against every opponent so far, hardest first
-- up to three lost battles turn by turn: every choice it had, what it took and what came of it
-- the program that beats it most
+- up to three lost battles turn by turn: who was in front, every fact about every choice it had, what it took, and what happened in which order
+- the best rated program of those that beat it
 - up to twelve earlier changes, what was expected of each, and what came out
 
 It answers in four parts, all of which are in the trace:
@@ -69,6 +69,8 @@ that is over ten lines longer than its longer parent, as programs, and with them
 
 Only eight children per generation get a new program. The others have a parent's and differ by their team, because teams
 cost battles but no questions. Entities with the same program share one rating.
+
+Programs are written after one generation in five. After the others only teams change (see [below](#can-teams-get-as-good-as-human-ones)).
 
 ## How one player came about
 
@@ -100,7 +102,9 @@ A name such as `gold` makes an island for that game. Every three generations the
 
 ## What a run leaves behind
 
-A folder of structured files with every genome, parent, coin, candidate, battle and prompt. `record.py` lists them.
+A folder of structured files with every genome, parent, coin, candidate, battle and prompt. Its `README.md` lists them.
+Begin with `story.md`, the run in words, and `progress.jsonl`, a line per generation with how good players and teams are,
+also against human teams, what the model did, time and cost.
 
 ## Is it real?
 
@@ -126,6 +130,28 @@ exam (1 is perfect, 0 a guess, 0.8 what the exam agrees with itself):
 
 Each new program also has a trial of 240 battles with human teams before parents are chosen. Knockouts alone gave it
 about 50, and then chance moves its result by as much as good and bad programs differ.
+
+## Can teams get as good as human ones?
+
+Not in the runs so far, but in a trial of teams alone. The same strong player leads both sides, and the human teams are
+30 of the exam:
+
+| Teams | Different teams tried | The best win against human teams |
+| --- | --- | --- |
+| the 8-generation run below | 390 | 0 to 7%, 1% on average |
+| trial, children picked blindly | 1944 | 14% |
+| trial, children picked by the forecast | 1944 | 25%, then down to 8% |
+| the same, half of the battles against human sparring teams | 1944 | 52% |
+| other human teams | | 46 to 50% |
+
+One seed each, and the best eight teams of a generation. Without sparring, teams learned to beat each other.
+
+A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
+Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
+the species 1%.
+
+So each team of a run now plays 8 battles in each generation against human teams of the sparring half. The forecast
+is told who won and not what those teams consist of.
 
 ## Has evolving helped written players?
 
@@ -168,6 +194,10 @@ against the same two opponents with human teams, child minus mother, with childr
 
 So blind merging is for trees and teams, not for programs. Changes by Haiku do little, and its matings vary enough to
 choose from: compared with the middle of both parents they gain 1.3 ± 2.2.
+
+Several rounds help programs that are not good yet. Haiku saw a table of what each action in recorded positions was worth,
+played on to the end many times. After five rounds 16 programs won 1.7 ± 0.5 more. The eight strongest gained nothing:
+-0.9 ± 1.4 when the table chose which change to keep, and 0.3 ± 0.7 when 800 battles chose.
 
 ## Files
 

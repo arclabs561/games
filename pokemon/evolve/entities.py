@@ -235,7 +235,9 @@ class World:
         full = self.writes(generation - 1)
         came = self.cups(live, self.count if full else max(2, self.count // 4), generation, island.name, guests, full, duels=island.role == "challengers", game=island.game)  # fmt: skip
         if self.lent:
-            self.rows += self.arena.spar(live, self.lent, SPAR)
+            rows = self.arena.spar(live, self.lent, SPAR)
+            self.rows += rows
+            self.record.sparring(generation, rows)
             self.trial(island, generation)
         for e in live:
             e["fit"][generation] = came.fit[e["id"]]
@@ -293,7 +295,9 @@ class World:
             some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0] and (e["id"] >= recent or self.same[e["id"]] == e["id"])]  # fmt: skip
             player, team = self.ratings
             near = ahead.alike([self.does[e["id"]] for e in some], [e["teams"] for e in some])
-        mates = birth.Mates(self.rng, some, (player, team), now["pull"], near, self.same)
+        mates = birth.Mates(
+            self.rng, some, (player, team), now["pull"], near, self.same, self.size // 2
+        )
         self.record.choice(generation, island.number, order[:STAY], order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
