@@ -244,13 +244,37 @@ battles (138,000 against 134,000) as those with 48 teams and 120 generations:
 | Kakuna | 14, 17, 25% | 39, 36, 34% |
 | the player from outside | 39, 39, 59% | 61, 54, 67% |
 
-The wide runs were still more different at the end, with 21 to 29 species alive instead of 9 or 10. Only these two sizes were tried.
+The gap with Kakuna is 17.8 points, with an error of 4.8 between starts. The wide runs were still more different at the end, with
+21 to 29 species alive instead of 9 or 10.
 
 The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
 followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
 of that changed, runs of 14 generations were better by 7.8 ± 4.4% of the health, in 5 of 6 seeds, and won 15.5% of battles
 instead of 9.4. Two seeds gave most of it. It was also meant to keep teams more different, and there it failed: two teams
 share 3.4 of 6 species instead of 3.0, as a better choice also agrees more on what is good.
+
+At full length, 48 teams and 120 generations from the same three starts, the changes helped with written players and not clearly
+with Kakuna:
+
+| Both sides led by | Before | With the changes | Difference, and its error between starts |
+|---|---|---|---|
+| Kakuna | 39, 36, 34% | 47, 22, 52% | 4 ± 9 |
+| the player from outside | 61, 54, 67% | 76, 59, 70% | 8 ± 4 |
+| `fresh-61`, a program that did not lead the battles with human teams | 48, 45, 60% | 81, 60, 73% | 21 ± 6 |
+
+### A run is one draw
+
+The best eight teams of each of these six runs are variants of one team, with the same six species. Half of all teams first had
+one same six by generation 15 to 27 in four of them, and by 67 and 68 in the others. After that 2469 children were born with
+other species, and only twice did one of these take over. A new Pokémon has parts that nobody has worked on, so it loses to one that
+has been improved for 50 generations, even if it could become better.
+
+So how good a run gets depends much on six species that it chose while all teams were still bad, and three runs say little about
+a method: to see a difference of 10 points with Kakuna takes about 15 starts for each. The written players do give some
+guide to which run is good. Over these six runs the player from outside agrees with Kakuna with a correlation of 0.69.
+
+`founders=RUN,RUN` begins a run with the best who live at the end of others, so that what each has improved can mix. Whether
+that makes better teams is not known yet.
 
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
