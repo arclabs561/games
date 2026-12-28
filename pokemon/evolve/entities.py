@@ -61,7 +61,7 @@ PACE = 5
 SPAR = 16
 # So many different players, the best that live, lead all teams in these. Teams that evolved with one player only won 51% against human ones with it, and 30% with three others.
 LEADERS = 4
-# The forecast of teams looks at so many of the latest entities.
+# The forecast of teams looks at so many of the latest entities, and at all who live.
 RECENT = 700
 # Contests of four battles with human teams that each new program plays before parents are chosen, and how many of the best older ones play the same contests. Knockouts alone
 # gave it about 50 battles, and then chance moves its result by as much as good and bad programs differ.
@@ -295,21 +295,22 @@ class World:
             order.sort(key=lambda e: -fit[e["id"]])
         if self.writer:
             self.breeder.ideas = self.writer.ask(self.all, order[0], generation, island.name)
-        ahead, recent = None, len(self.all) - RECENT
+        ahead = None
+        recent = {e["id"] for e in island.live + self.all[-RECENT:]}
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
             # Human teams are only there to play with, so the forecast must not learn from what is in them: each is a team like no other.
             teams = {i: self.all[i]["teams"] if i >= 0 else {g: [dict(species=f"{i}.{k}") for k in range(u.size)] for g, u in self.games.items()} for i in met}  # fmt: skip
             # One for players and one for teams, or one for both.
             by_player, by_team = arena.apart(self.rows)
-            by_team = [r for r in by_team if all(i < 0 or i >= recent for i in r[:4])]
+            by_team = [r for r in by_team if all(i < 0 or i in recent for i in r[:4])]
             of_players, of_teams = (Forecast(x, self.does, teams, self.arena.forced, self.numbers) for x in (by_player, by_team))  # fmt: skip
             ahead = SimpleNamespace(players=of_players.players, parties=of_teams.parties, alike=of_teams.alike)  # fmt: skip
         some, near, pool = island.live, None, {}
         if ahead:
             # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
-            # Of those long ago only the first with each player.
-            some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0] and (e["id"] >= recent or self.same[e["id"]] == e["id"])]  # fmt: skip
+            # Of the dead of long ago only the first with each player.
+            some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0] and (e["id"] in recent or self.same[e["id"]] == e["id"])]  # fmt: skip
             player, team = self.ratings
             near = ahead.alike([self.does[e["id"]] for e in some], [e["teams"] for e in some])
             # Each species as the best team had it that ever had one, so that what died out can come back, and not with random moves.

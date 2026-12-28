@@ -1121,3 +1121,21 @@ def test_two_teams_are_as_alike_from_either_side_whatever_they_know():
     assert np.allclose(near, near.T) and np.allclose(np.diag(near), forecast.SPREAD)
     # Or no guess could be drawn from it.
     assert np.linalg.eigvalsh(near).min() > -1e-9
+
+
+def test_who_lives_on_past_the_latest_births_still_counts(tmp_path, monkeypatch):
+    # With 192 teams a good one can live until 700 others are born after it.
+    monkeypatch.setattr(entities, "RECENT", 1)
+    monkeypatch.setattr(entities, "TRIAL", 2)
+    monkeypatch.setattr(entities, "SPAR", 3)
+    seen = []
+    old = entities.Forecast.__init__
+    monkeypatch.setattr(entities.Forecast, "__init__", lambda x, rows, *more: (seen.append({i for r in rows for i in r[:4]}), old(x, rows, *more))[1])  # fmt: skip
+    say = lambda: lambda _: "SEEN: x\nCHANGE: y\nEXPECT: z\n```js\nmodule.exports = {act: s => s.turn % s.actions.length};\n```"  # noqa: E731  # fmt: skip
+    w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=4, code=say, human=True)
+    assert len({*w.same.values()}) < len(w.same)
+    for g in range(2):
+        told = json.loads((w.out / f"generations/{g}/choice-island0.json").read_text())
+        live = {e["id"] for e in told if not e.get("died")}
+        # The second forecast of each generation is the one of teams.
+        assert len(live) == 4 and live <= seen[2 * g + 1]
