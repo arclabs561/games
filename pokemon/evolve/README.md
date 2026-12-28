@@ -24,18 +24,19 @@ A program gets no names. It is told what a move would do, not what it is called.
 ## One generation
 
 ```text
-play      six knockouts. In three everyone has its own team, in three the teams are dealt out.
+play      knockouts. In half everyone has its own team, in half the teams are dealt out.
           Two champions of the past take part
 fitness   rounds won. The player counts for what it won with any team,
           the team for what it won with any player
-select    the best two stay, all others die
+select    the best two stay, all others die. If players are programs, half stay: each is chosen for how good
+          it is, less for each one like it that was chosen before
 mate      each child has two parents for its player and two others for its team, among all who ever
           lived. Only the best 24 of each kind can be parents, by all battles so far, and one spread
           better is four times as likely. Whoever has many like it among the living is drawn less
           Three in ten children take player and team from one entity
 change    four in five children change, in the player once or in the team once or more
-choose    this makes several players, all of which play differently (two written ones or twelve trees),
-          and sixty teams. A forecast picks one of each
+choose    this makes twelve trees, all of which play differently, or one program, and sixty teams.
+          A forecast picks one of each
 ```
 
 The **forecast** learns from all battles so far. It expects two players to be about as good if they choose alike in
@@ -67,7 +68,7 @@ EXPECT   in which positions it will now choose what instead
 A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault. So does one
 that is over ten lines longer than its longer parent, as programs, and with them the questions, otherwise doubled in five generations.
 
-Only eight children per generation get a new program. The others have a parent's and differ by their team, because teams
+At most sixteen children per generation get a new program. The others have a parent's and differ by their team, because teams
 cost battles but no questions. Entities with the same program share one rating.
 
 Programs are written after one generation in five. After the others only teams change (see [below](#can-teams-get-as-good-as-human-ones)).
@@ -128,13 +129,17 @@ exam (1 is perfect, 0 a guess, 0.8 what the exam agrees with itself):
 | both together | 0.26 |
 | evolved teams, in a run without human ones | -0.11 |
 
-Each new program also has a trial of 240 battles with human teams before parents are chosen. Knockouts alone gave it
-about 50, and then chance moves its result by as much as good and bad programs differ.
+Each new program also has a trial of 360 battles with human teams before parents are chosen. The eight best older programs
+play the same contests again, so none stays the best because it was lucky once. Knockouts alone gave a program about 50
+battles, and then chance moves its result by as much as good and bad programs differ.
+
+A battle counts by the health left on both sides, not only by who won. With the same contests for all who are compared,
+one battle then tells 3.4 times as much about a player.
 
 ## Can teams get as good as human ones?
 
-Not in the runs so far, but in a trial of teams alone. The same strong player leads both sides, and the human teams are
-30 of the exam:
+Not yet. In a trial of teams alone they did, but only with the player that they had evolved with. That player leads both
+sides here, and the human teams are 30 of the exam:
 
 | Teams | Different teams tried | The best win against human teams |
 | --- | --- | --- |
@@ -146,11 +151,30 @@ Not in the runs so far, but in a trial of teams alone. The same strong player le
 
 One seed each, and the best eight teams of a generation. Without sparring, teams learned to beat each other.
 
+With three other players on both sides, the teams that won 52% won 27 to 30%. Human teams win 51 to 53% with all four.
+So in a run the four best players take turns at leading every team, and `progress.jsonl` tells how teams do with a player
+from outside and with the run's own best.
+
+The whole loop with eight programs that were ready was slower. After 40 generations its best teams won 32% with the player
+from outside and 17 to 20% with three others, and six species filled 91% of all places. To see what helps, 18 short runs of
+14 generations each had one part taken out. This is how the best eight teams of each then did with four players, against
+50 human teams of the exam:
+
+| Taken out | Seeds in which the run was worse without it | Health left without it, against with it (in percent, 0 is even) |
+| --- | --- | --- |
+| choosing those that differ | 3 of 3 | -59 against -50 |
+| counting the health left, not only wins | 3 of 3 | -57 against -50 |
+| the same four leaders for all teams (each had its own player) | 2 of 3 | -51 against -50 |
+| one knockout in a team generation (three were played) | 1 of 3 | -49 against -50, and 30% slower |
+
+Three seeds are few: the first two are likely to help, the others show nothing. A new Pokémon that kept the item, nature and
+training of the one before it did no better either, and is not in the code.
+
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
 the species 1%.
 
-So each team of a run now plays 8 battles in each generation against human teams of the sparring half. The forecast
+So each team of a run now plays 16 battles in each generation against human teams of the sparring half. The forecast
 is told who won and not what those teams consist of.
 
 ## Has evolving helped written players?
