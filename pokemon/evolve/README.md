@@ -223,8 +223,18 @@ Three more runs of that size played by the rules that human teams are built for 
 | three others | 45 to 66% | 48 to 50% |
 
 One error is 3 to 4 points. Together they are 12.7 ± 3.4 points below human teams with Kakuna, so the other rules were not the main
-reason. Two are left that this cannot tell apart: teams fit the players that they evolved with, or Kakuna, which learned from battles of
-people, leads teams like theirs better.
+reason. The teams of earlier generations, best eight of each run, tell more:
+
+| Generation | 20 | 40 | 60 | 80 | 100 | 120 |
+|---|---|---|---|---|---|---|
+| Kakuna | 6 | 14 | 31 | 28 | 29 | 36% |
+| the player from outside | 20 | 40 | 52 | 55 | 57 | 60% |
+
+From generation 40 to 120 both gained the same, 22 ± 3 and 21 ± 2 points. So the teams do not just fit the players that they evolved with
+better and better, and what they learn holds in strong hands, but most of it came by generation 60. A better player takes away
+most of their lead: with the player from outside on both sides they were 7.7 ± 2.5 points better than human teams, and
+1.1 ± 2.8 when it looked one turn ahead. That change of 6.5 ± 3.2 is likely and not certain. Perhaps weak players leave the
+weak points of a team unpunished, so that nothing is bred against them. This is not tested.
 
 The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
 followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
