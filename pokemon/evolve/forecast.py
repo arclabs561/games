@@ -5,13 +5,11 @@ positions, where what to do and whom to send in after a faint count alike, and t
 the forecast agreed with their later strength at 0.87 for players and 0.70 for teams, and the mean of their parents at 0.36 and 0.50 (three runs, 45 entities).
 """
 
-import json
-
 import numpy as np
 
 # The spread of strengths in log-odds, squared. How many choices have to differ until two players have little to do with each other. The part of a team that is
-# about species alone, the rest is about the whole set. What is left of a strength that likeness cannot tell.
-SPREAD, SCALE, SPECIES, REST = 1.5, 0.3, 0.75, 0.05
+# about species alone, the rest is about what they have: each move, item, ability and nature of a species. What is left of a strength that likeness cannot tell.
+SPREAD, SCALE, SPECIES, REST = 1.5, 0.3, 0.5, 0.05
 # The part of the numbers of a team. Strength is taken to rise or fall evenly with each, so that a forecast reaches beyond the teams that have played. Without them human teams
 # seemed no better than random ones after a run. With them they did, and less so with random moves, inborn values, training or natures.
 NUMBERS = 0.5
@@ -39,8 +37,10 @@ def fit(places: np.ndarray, won: np.ndarray, played: np.ndarray, prior: np.ndarr
 
 
 def members(teams: dict) -> tuple[set, set]:
-    some = [(game, m) for game, team in teams.items() for m in team]
-    return {(g, m["species"]) for g, m in some}, {(g, json.dumps(m | dict(moves=sorted(m.get("moves", []))), sort_keys=True)) for g, m in some}  # fmt: skip
+    """The species of a team, and each with every single thing that it has. A change is mostly one of these, so a battle says something about all who have it."""
+    some = [(game, m["species"], m) for game, team in teams.items() for m in team]
+    had = {(g, s, x) for g, s, m in some for x in (*m.get("moves", ()), *(m.get(k) for k in ("item", "ability", "nature")))}  # fmt: skip
+    return {(g, s) for g, s, _ in some}, had
 
 
 def shared(some: list[tuple], others: list[tuple]) -> np.ndarray:

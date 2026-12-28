@@ -6,14 +6,15 @@ An entity is a player with its own team for each game. The player's genome is a 
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
 
-    beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full
+    beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full. If players are programs, just enough of them
     each generation, on each island
         a few knockouts, each with its own draw. In half of them everyone plays with its own team, in the others the teams are dealt out evenly (`deal`).
             If players are programs, instead rounds in which nobody is out and everyone gets another team each time.
-            champions of the past take part as guests, so that nobody gets by with beating only its relatives. With `human`, everyone plays with teams that people
+            Champions of the past take part as guests, so that nobody gets by with beating only its relatives. With `human`, everyone plays with teams that people
             built in half of the knockouts. No such team is ever a parent, and the exams have other ones
         fitness   the mean of the rounds that the player won, with whatever team, and the rounds won with its team, by whatever player
-        the two that got furthest live on, or one in ELDERS if players are programs, the others die, and children take their places
+        the two that got furthest live on, the others die, and children take their places. If players are programs one in ELDERS lives on, good and different by all battles
+            so far, and the rounds won are only for the record
             parents   two for the player and two for the team, among all who ever lived there, drawn by how good players and teams were in all battles so far.
                       Whoever has many like it among the living is drawn less by as much, so that no kind takes over by numbers
             child     a pair of player and team that stays together, or both halves mated. Then one change, in the player or in the team, never in both
@@ -304,13 +305,18 @@ class World:
             by_team = [r for r in by_team if all(i < 0 or i >= recent for i in r[:4])]
             of_players, of_teams = (Forecast(x, self.does, teams, self.arena.forced, self.numbers) for x in (by_player, by_team))  # fmt: skip
             ahead = SimpleNamespace(players=of_players.players, parties=of_teams.parties, alike=of_teams.alike)  # fmt: skip
-        some, near = island.live, None
+        some, near, pool = island.live, None, {}
         if ahead:
             # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
             # Of those long ago only the first with each player.
             some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0] and (e["id"] >= recent or self.same[e["id"]] == e["id"])]  # fmt: skip
             player, team = self.ratings
             near = ahead.alike([self.does[e["id"]] for e in some], [e["teams"] for e in some])
+            # Each species as the best team had it that ever had one, so that what died out can come back, and not with random moves.
+            for e in sorted((e for e in self.all if e["id"] in team), key=lambda e: team[e["id"]]):
+                for g, x in e["teams"].items():
+                    pool.setdefault(g, {}).update({self.games[g].number(m): m for m in x})
+            pool = {g: [*x.values()] for g, x in pool.items()}
         mates = birth.Mates(
             self.rng, some, (player, team), now["pull"], near, self.same, self.size // 2
         )
@@ -331,7 +337,7 @@ class World:
         self.breeder.chosen(plans, (player, team), some)
         programs = self.author.children(plans, generation, island.name, 1, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
-            child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_)  # fmt: skip
+            child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_, pool)  # fmt: skip
             next_.append(self.born(**child, island=island.number))
         for e in order[stay:]:
             self.dies(e, generation)

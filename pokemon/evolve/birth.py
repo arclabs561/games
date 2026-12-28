@@ -10,6 +10,7 @@ import numpy as np
 from pokemon.evolve import grow
 from pokemon.evolve.arena import Arena
 from pokemon.evolve.forecast import Forecast, draw
+from pokemon.evolve.universe import BORROW
 
 # What each island sets for itself: how much likelier one more round won makes a parent, the chance that a pair stays together, that a child changes at all, that the
 # change is in the player rather than the team, and the weight of each kind of change. Never below LEAST, as most changes hurt and rates would shrink to nothing.
@@ -28,10 +29,14 @@ TRIES, MORE = 12, 5
 # A team costs no work to look at, so there are more of these, and the chance that a changed one gets one more change, and so on. One new part of a good team is worth 1.6%
 # of the health, up or down, which 16 battles with an error of 5 to 7% do not show. Several at once differ by two to three times as much and cost little on average.
 PARTIES, ONWARD = 60, 0.75
+# How much of the doubt decides which of those is born: with 0 the one that is expected to be best, with 1 the best by one guess that fits what is known. With 1 the guess agreed
+# at 0.05 with how good a team then was, and what was expected at 0.38, as the doubt was larger than the differences between the 60.
+BOLD = 0.25
 # Genes that do nothing, in the player and in the team of each entity.
 DUMMIES = 20
 # How often each kind of change of a team comes: another one begins the battle, a new Pokémon, or one new part for a member.
-# A random new Pokémon makes a good team worse by 8 to 15% of the health and hardly ever better, so it is rare.
+# A random new Pokémon makes a good team worse by 8 to 15% of the health and hardly ever better, so it is rare. Half of them are not random, but as the best team had it that
+# ever had one of its species.
 KINDS = {"begins": 0.05, "new Pokémon": 0.05, "new part": 0.9}
 
 
@@ -39,10 +44,15 @@ def varied(good: np.ndarray, near: np.ndarray, most: int) -> np.ndarray:
     """The places of `most` good ones, each chosen for how good it is less the log of how many like it have been chosen before.
 
     Of the plain best, after 40 generations 91% of all members were of six species, and the logarithm for the crowd was the same for all and chose nothing.
-    In three pairs of runs of 14 generations this was better each time, by 5 to 15% of the health in battles with human teams.
+    In three pairs of runs of 14 generations this was better each time, by 5 to 15% of the health in battles with human teams. Likeness counts from that of the two
+    most different, or where all share most of their Pokémon the crowd would be the same for all once more.
     """
+    some = np.isfinite(good)
+    least = near[np.ix_(some, some)].min() if some.any() else 0
+    # Those who cannot be chosen may be less alike than that.
+    near = np.maximum(near - least, 0) / (1 - least) if least < 1 else near
     left, crowd, out = good.astype(float), np.ones(len(good)), []
-    for _ in range(min(most, int(np.isfinite(good).sum()))):
+    for _ in range(min(most, int(some.sum()))):
         out.append(k := int(np.argmax(left - np.log(crowd))))
         left[k] = -np.inf
         crowd = crowd + near[k]
@@ -157,7 +167,7 @@ class Breeder:
         if expected is None:
             return int(self.rng.integers(count)), [{} for _ in range(count)]
         mean, doubt = expected
-        guess, spread = draw(self.rng, mean, doubt), np.sqrt(np.diag(doubt))
+        guess, spread = draw(self.rng, mean, BOLD**2 * doubt), np.sqrt(np.diag(doubt))
         return int(guess.argmax()), [dict(expected=round(float(m), 2), doubt=round(float(s), 2), guess=round(float(g), 2)) for m, s, g in zip(mean, spread, guess, strict=True)]  # fmt: skip
 
     def attempt(self, a: dict, b: dict, change: bool, now: dict, kind: str, idea: tuple | None) -> dict:  # fmt: skip
@@ -223,8 +233,8 @@ class Breeder:
         taken.add(some[n]["does"])
         return some[n] | dict(tried=tried, alike=alike, slow=slow)
 
-    def party(self, a: dict, b: dict, change: bool, near: list[dict], forecast: Forecast | None) -> dict:  # fmt: skip
-        """The same for teams. Either parent can give most members, and from one to half of them come from the other."""
+    def party(self, a: dict, b: dict, change: bool, near: list[dict], forecast: Forecast | None, pool: dict | None = None) -> dict:  # fmt: skip
+        """The same for teams. Either parent can give most members, and from one to half of them come from the other. None is a copy of one in `near`, if that can be."""
         some = []
         kind = str(self.rng.choice([*KINDS], p=[*KINDS.values()]))
         for _ in range(PARTIES):
@@ -233,13 +243,15 @@ class Breeder:
             mated, how, steps, now = teams, [], [], kind
             while change:
                 g = self.grower.pick([*self.games])
-                new, what, step = self.vary(g, teams[g], near, now)
+                new, what, step = self.vary(g, teams[g], near, now, pool)
                 teams, how, steps = teams | {g: new}, [*how, f"{g}: {what}"], [*steps, dict(game=g) | step]  # fmt: skip
                 if self.rng.random() >= ONWARD:
                     break
                 now = str(self.rng.choice([*KINDS], p=[*KINDS.values()]))
             some.append(dict(teams=teams, first=first["id"], second=second["id"], mated=mated, how=", ".join(how), changes=steps))  # fmt: skip
-        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), PARTIES)  # fmt: skip
+        there = [e["teams"] for e in near]
+        some = [x for x in some if x["teams"] not in there] or some
+        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), len(some))  # fmt: skip
         tried = [dict(first=x["first"], how=x["how"], members={g: [m["species"] for m in team] for g, team in x["teams"].items()}, **mark, took=k == n) for k, (x, mark) in enumerate(zip(some, marks, strict=True))]  # fmt: skip
         return some[n] | dict(tried=tried)
 
@@ -261,11 +273,11 @@ class Breeder:
         return [mine.get(n) or theirs[n] for n in places]
 
     def vary(
-        self, game: str, team: list[dict], near: list[dict], kind: str
+        self, game: str, team: list[dict], near: list[dict], kind: str, pool: dict | None = None
     ) -> tuple[list[dict], str, dict]:
         """The team with one new Pokémon, one new part for a member, or another one that begins. Also what that was in words and as data.
 
-        Parts can come from the teams of `near`, the entities of the island.
+        Parts can come from the teams of `near`, the entities of the island. A new Pokémon can come from those of `pool`, which has some for each game.
         """
         u, rng, out = self.games[game], self.rng, [*team]
         if kind == "begins" and len(out) > 1:
@@ -275,7 +287,12 @@ class Breeder:
         for _ in range(50):
             place = int(rng.integers(len(out)))
             if kind == "new Pokémon":
-                new = u.member(rng)
+                old = (pool or {}).get(game)
+                new = (
+                    dict(old[rng.integers(len(old))])
+                    if old and rng.random() < BORROW
+                    else u.member(rng)
+                )
                 if u.number(new) not in [u.number(m) for i, m in enumerate(out) if i != place]:
                     out[place], was = new, out[place]
                     return out, f"new {new['species']}", dict(kind="new Pokémon", place=place, was=was, now=new)  # fmt: skip
@@ -300,11 +317,12 @@ class Breeder:
     def plan(self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, now: dict, still: bool = False) -> dict:  # fmt: skip
         """The coins of a child, thrown before anything of it is made: who its parents are, and whether its player or its team changes.
 
-        With `still` it has the player of its first parent as it is, and only its team can change.
+        With `still` it has the player of its first parent as it is, and only its team can change. If then the pair stays together too, the team does change, or the child
+        would be a copy: once 6% were.
         """
         coins: list[dict] = []
         pair = self.happens("pair stays together", now["pair"], coins)
-        change = self.happens("change", now["change"], coins)
+        change = self.happens("change", 1.0 if pair and still else now["change"], coins)
         inside = change and not still and self.happens("change in the player", now["player"], coins)
         if pair:
             players = teamed = (whole, whole)
@@ -313,7 +331,7 @@ class Breeder:
         a, b, c, d = (everyone[i] for i in (*players, *teamed))
         return dict(coins=coins, pair=pair, inside=inside, outside=change and not inside, whole=whole, players=(a, b), teams=(c, d), ways=now)  # fmt: skip
 
-    def child(self, everyone: list[dict], plan: dict, generation: int, near: list[dict], forecast: Forecast | None = None, taken: set | None = None, programs: list | None = None) -> dict:  # fmt: skip
+    def child(self, everyone: list[dict], plan: dict, generation: int, near: list[dict], forecast: Forecast | None = None, taken: set | None = None, programs: list | None = None, pool: dict | None = None) -> dict:  # fmt: skip
         """What a new entity is made of. `birth` has all that happened, so that the child can be worked out again from its parents.
 
         `taken` has what those who are there already choose in the recorded positions. The child's choices are added. `programs` are the ones written for it, if players are code.
@@ -323,7 +341,7 @@ class Breeder:
         players, teamed = ([e["id"] for e in x] for x in (plan["players"], plan["teams"]))
         taken = set() if taken is None else taken
         x = self.player(a, b, inside, now, forecast, taken) if programs is None else self.written(a, programs, forecast, taken)  # fmt: skip
-        y = self.party(c, d, plan["outside"], near, forecast)
+        y = self.party(c, d, plan["outside"], near, forecast, pool)
         genes, mutation = x["genes"], x["mutation"]
         self.meant["pair stays together", "done"] += pair
         self.meant["change", "done"] += mutation["kind"] != "none" or any(
@@ -342,7 +360,7 @@ class Breeder:
         how = [f"player and team of #{whole}" if pair else f"player of #{a['id']} with {sum(g['fate'] == 'taken' for g in genes)} of {len(genes)} differences from #{b['id']}, team of #{y['first']} and #{y['second']}"]  # fmt: skip
         how += [f"{mutation['kind']} {mutation['old']} -> {mutation['new']}"] if inside else []
         if programs is not None:
-            how = [f"player and team of #{whole}" if pair else f"player written from #{a['id']} and #{b['id']}, team of #{y['first']} and #{y['second']}", *([f"new: {mutation['new']}"] if mutation["new"] else [])]  # fmt: skip
+            how = [f"player and team of #{whole}" if pair else f"player {'written from' if programs else 'of'} {' and '.join(f'#{i}' for i in dict.fromkeys(players))}, team of #{y['first']} and #{y['second']}", *([f"new: {mutation['new']}"] if mutation["new"] else [])]  # fmt: skip
         how += [y["how"]] if y["how"] else []
         return dict(tree=x["tree"], teams=y["teams"], generation=generation, parents=tuple(dict.fromkeys((*players, *teamed))), how="; ".join(how), player_parents=[*dict.fromkeys(players)], team_parents=[*dict.fromkeys(teamed)],
                     genes=genes, mutation=mutation, team_mutation=y["how"], dummies=dummies, ways=now, birth=birth)  # fmt: skip

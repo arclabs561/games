@@ -1024,3 +1024,36 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
         n = int(re.search(r"\d+", m["change"])[0])
         # A patch changes only its place, and mating brings a whole program.
         assert f"s.turn % {n + 9}" in e["tree"][1] or good.format(n=n) in e["tree"][1]
+
+
+def test_a_forecast_credits_single_moves_whoever_has_them():
+    """Teams of six species that differ in one move only: those with a good move win, and so is expected of a set that nobody has had."""
+    rng = np.random.default_rng(5)
+    team = lambda k, move: {"emerald": [dict(species=f"s{j}", moves=[move if j == 0 else "x", f"m{k}"], item=f"i{(k + j) % 7}") for j in range(6)]}  # noqa: E731  # fmt: skip
+    teams = {k: team(k, "good" if k % 2 else "bad") for k in range(20)}
+    rows = [(0, a, 1, b, 4 if a % 2 > b % 2 else 0 if a % 2 < b % 2 else 2, 4) for a, b in (rng.permutation(20)[:2].tolist() for _ in range(60))]  # fmt: skip
+    ahead = Forecast(rows, {0: [0], 1: [1]}, teams)
+    good, bad = ahead.parties([team(99, "good"), team(99, "bad")])[0]
+    assert good > bad + 0.5
+
+
+def test_even_where_all_are_much_alike_the_different_are_chosen():
+    good, near = np.array([1.0, 0.99, 0.98, 0.7]), np.full((4, 4), 0.95)
+    near[3, :3] = near[:3, 3] = 0.8
+    np.fill_diagonal(near, 1)
+    assert 3 in birth.varied(good, near, 2)
+    # One who is out of the choice stays out, however different it is.
+    near[:3, 3] = near[3, :3] = 0.1
+    assert {*birth.varied(np.array([1.0, 0.99, 0.98, -np.inf]), near, 3)} == {0, 1, 2}
+
+
+def test_no_child_is_a_copy_of_the_living_and_the_dead_lend_pokemon(tmp_path):
+    w = entities.World(tmp_path / "x", 1, 5, ("emerald",))
+    u = w.games["emerald"]
+    first = w.born(HIT, {"emerald": u.team(w.rng)}, 0)
+    now = birth.SETTINGS | {"pair": 1.0, "change": 0.0}
+    old = {"emerald": u.team(w.rng)}
+    kids = [w.breeder.child(w.all, w.breeder.plan(w.all, (0, 0), (0, 0), 0, now, True), 1, [first]) for _ in range(10)]  # fmt: skip
+    assert all(k["teams"] != first["teams"] for k in kids) and not w.breeder.alarms()
+    came = [w.breeder.vary("emerald", first["teams"]["emerald"], [], "new Pokémon", old)[2]["now"] for _ in range(60)]  # fmt: skip
+    assert 10 < sum(m in old["emerald"] for m in came) < 50

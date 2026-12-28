@@ -16,6 +16,8 @@ from pokemon.tournament_run import Worker
 
 STATS = ("hp", "atk", "def", "spa", "spd", "spe")
 PARTS = ("move", "item", "ability", "nature", "evs", "ivs")
+# Each gene changes as often as the next, and four of the nine are moves. When each kind of part came as often, some good moves came up in 2 of 2500 members.
+OFTEN = np.array([4, 1, 1, 1, 1, 1]) / 9
 # The share of changes that take over the part of another Pokémon. Otherwise a good item or nature could only spread together with its species.
 BORROW = 0.5
 
@@ -103,7 +105,7 @@ class Universe:
         """The member with one part changed, which part, and the place in `others` of the one that had it. The part comes from one of `others` or is new. New training and inborn values are a small step."""
         s = self.species[member["species"]]
         for _ in range(30):
-            part, new = str(rng.choice(PARTS)), dict(member)
+            part, new = str(rng.choice(PARTS, p=OFTEN)), dict(member)
             source = int(rng.integers(len(others))) if others and rng.random() < BORROW else None
             of = None if source is None else others[source]
             if of and part != "move":

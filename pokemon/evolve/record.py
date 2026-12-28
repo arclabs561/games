@@ -45,6 +45,7 @@ facts.json                        what differs in them, the most telling first: 
 
 import difflib
 import gzip
+import hashlib
 import json
 import subprocess
 import time
@@ -76,6 +77,10 @@ def latest(life: dict, before: int) -> float | None:
 def code() -> str:
     """The commit that runs, with a + if files differ from it."""
     git = lambda *a: subprocess.run(["git", "-C", HERE, *a], capture_output=True, text=True).stdout.strip()  # noqa: E731  # fmt: skip
+    if not git("rev-parse", "HEAD"):
+        # A copy outside of git is told by what is in it.
+        files = [f.read_bytes() for f in sorted(HERE.iterdir()) if f.suffix in (".py", ".js")]
+        return "files " + hashlib.sha256(b"".join(files)).hexdigest()[:12]
     return git("rev-parse", "--short", "HEAD") + ("+" if git("status", "--porcelain", "--", ".") else "")  # fmt: skip
 
 
@@ -431,7 +436,7 @@ class Record:
     def line(self, row: dict, live: list[dict], ratings: tuple[dict, dict], humans: dict[str, list[float]], **more) -> None:  # fmt: skip
         """The line of an island in `progress.jsonl`, and what came of the changes that were tried for the first time."""
         g, (player, team) = row["generation"], ratings
-        # Log-odds on the scale of the whole run, for the mean and the best of each kind.
+        # Log-odds for the mean and the best of each kind, from the battles up to now. To compare generations take `ratings.json`, where later battles have told more of the early ones.
         row |= {k: dict(mean=round(float(np.mean(x)), 2), best=round(max(x), 2)) for k, x in (("players", [player[e["id"]] for e in live]), ("teams", [team[e["id"]] for e in live]))}  # fmt: skip
         # Only to see how far the teams are. Nobody's life or birth depends on it.
         row["teams_beat_humans"] = {k: dict(mean=round(100 * float(np.mean(x)), 1), best=round(100 * max(x), 1)) for k, x in humans.items()}  # fmt: skip
