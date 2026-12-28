@@ -62,6 +62,10 @@ EPOCH, GUESTS = 3, 2
 ROLES, AGAIN = ("main", "challengers", "young"), ("challengers", "young")
 # Champions that the challengers face.
 RIVALS = 4
+# So many of the best teams are measured against human ones after each generation, only for the record.
+LOOKED = 5
+# One match in so many is replayed for the record if a model writes programs. All of them took 47 MB for each generation of 48.
+SHOWN = 3
 
 
 @dataclass
@@ -92,8 +96,8 @@ class World:
         self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
-        # A language model is shown lost battles, so then all are traced.
-        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say or code else arena.TRACED)  # fmt: skip
+        # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
+        self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else SHOWN if code else arena.TRACED)  # fmt: skip
         self.grower = grow.Grower(self.arena.look(), self.rng)
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
@@ -117,6 +121,8 @@ class World:
         # All battles so far, for one rating over the whole run.
         self.rows: list[tuple] = []
         self.ratings: tuple[dict, dict] = ({}, {})
+        # For each island who played last and what there is to tell about it, until the end of the generation.
+        self.told: dict[int, tuple[list[dict], dict]] = {}
 
     def born(self, tree: list, teams: dict, generation: int, parents: tuple = (), how: str = "random", island: int = 0, **made) -> dict:  # fmt: skip
         n = len(self.all)
@@ -223,7 +229,7 @@ class World:
             e["fit"][generation] = came.fit[e["id"]]
             self.record.save(e)
         different = len({tuple(self.does[e["id"]]) for e in live})
-        self.record.progress(generation, island.number, live, came.met, island.settings, self.breeder.alarms(), {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
+        self.told[island.number] = live, self.record.progress(generation, island.number, live, came.met, island.settings, {e["id"]: came.player[e["id"]] for e in guests}, different)  # fmt: skip
         order = sorted(live, key=lambda e: (-came.fit[e["id"]], self.rng.random()))
         # In the luck control not even the guests of later tournaments may depend on results.
         self.champions.append(self.grower.pick(live) if self.luck else order[0])
@@ -333,10 +339,20 @@ class World:
         """What can only be told from everyone together."""
         mains = sum(x.role == "main" for x in self.islands)
         self.record.genes(self.all)
-        self.record.mutations(self.all)
+        self.record.mutations(self.all, self.ratings[0])
         self.record.winner(generation, self.all, max(self.tops[-mains:], key=lambda e: e["fit"][generation]))  # fmt: skip
         self.record.ratings(self.all, *self.ratings)
-        print(generation, "furthest:", [(e["id"], round(e["fit"][generation], 2)) for e in self.champions[-len(self.islands) :]], flush=True)  # fmt: skip
+        # What a model wrote in this generation is for the children that play in the next.
+        wrote = dict(written_for_next=dict(self.author.work), dollars=round(self.author.dollars, 3)) if self.author else {}  # fmt: skip
+        if self.author:
+            self.author.work.clear()
+        for live, row in self.told.values():
+            best = sorted(live, key=lambda e: -self.ratings[1][e["id"]])[:LOOKED]
+            humans = self.arena.against_humans([e["teams"]["emerald"] for e in best], 40) if self.lent else []  # fmt: skip
+            self.record.line(row, live, self.ratings, humans, alarms=self.breeder.alarms(), **wrote)
+            marks = "; ".join(f"{k.replace('_', ' ')}: mean {x['mean']:g}, best {x['best']:g}" for k in ("players", "teams", "teams_beat_humans") if (x := row[k]))  # fmt: skip
+            cost = f", {row['dollars']} dollars" if wrote else ""
+            print(f"generation {generation}, island {row['island']}: #{row['furthest']} got furthest; {marks}; {row['seconds']} s{cost}", *(f"ALARM {x}" for x in row["alarms"]), sep="\n  ", flush=True)  # fmt: skip
 
 
 def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int | tuple = 1, critic=None, **more) -> World:  # fmt: skip

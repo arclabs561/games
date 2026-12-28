@@ -151,7 +151,7 @@ class Breeder:
         taken.add(does[k := places[n]])
         why = {x: v for x, v in some[k - 1].items() if x != "tree"} if k else {}
         mutation = dict(kind="written" if k else "none", old="", new=why.get("change", "")) | why
-        return dict(tree=trees[k], genes=[], mated=a["tree"], tidied=a["tree"], mutation=mutation, tried=tried, alike=len(some) - len(new), slow=0)  # fmt: skip
+        return dict(tree=trees[k], genes=[], mutation=mutation, tried=tried, alike=len(some) - len(new), slow=0)  # fmt: skip
 
     def player(self, a: dict, b: dict, change: bool, now: dict, forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
         """TRIES children of two trees, of which one is born. No two choose alike in all recorded positions, nor like anyone in `taken`, if that can be."""
@@ -298,7 +298,7 @@ class Breeder:
         )
         if inside:
             self.meant["change in the player", "done"] += mutation["kind"] != "none"
-        birth = dict(coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], mated=grow.show(x["mated"]), tidied=grow.show(x["tidied"]),
+        birth = dict(coins=coins, players_tried=x["tried"], players_alike=x["alike"], players_too_slow=x["slow"], **({k: grow.show(x[k]) for k in ("mated", "tidied")} if programs is None else {}),
                      teams_tried=y["tried"], team_first=y["first"], team_second=y["second"], teams_mated=y["mated"], team_changes=y["changes"])  # fmt: skip
         # Dummies are inherited like the genes beside them, and a new gene has a new dummy, so that both have had the same time to spread.
         dummies = {}

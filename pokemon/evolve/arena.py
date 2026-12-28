@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from pokemon.evolve import battles, coevolve, grow
-from pokemon.evolve.record import Record, dump
+from pokemon.evolve.record import Record, dump, dump_lines
 from pokemon.evolve.universe import STATS, Universe
 
 # Battles in a match: each seat, with own teams and with swapped ones. Health left settles a tie. With 12, strengths agree hardly better with separate battles
@@ -189,9 +189,10 @@ class Arena:
         for s in (s for battle in met for s in battle):
             del s["picked"]
         found = grow.Facts([s for battle in met for s in battle], told)
-        dump(self.positions, met[::16])
+        dump_lines(self.positions, met[::16])
         self.forced = np.array([bool(s["forced"]) for battle in met[::16] for s in battle])
-        dump(self.out / "facts.json", {f"{v}.{k}": x for (v, k), x in sorted(found.known.items())})
+        told = sorted(found.known.items(), key=lambda x: (-x[1].get("bits", 0), x[0]))
+        dump(self.out / "facts.json", {f"{v}.{k}": {n: round(y, 4) if isinstance(y, float) else y for n, y in x.items()} for (v, k), x in told})  # fmt: skip
         return found
 
     def fault(self, file: Path) -> str | None:
@@ -216,7 +217,11 @@ class Arena:
         files = [self.out / f"try{k}.js" for k in range(len(trees))]
         for file, x in zip(files, trees, strict=True):
             file.write_text(grow.program(x))
-        return self.choices(files, **how)
+        try:
+            return self.choices(files, **how)
+        finally:
+            for file in files:
+                file.unlink()
 
     def play(
         self, matches: list, limit: float = 120, turns: int = TURNS, shuffle: bool = True
@@ -291,7 +296,6 @@ class Arena:
         carried = Counter({e["id"]: 0 for e in live})
         level, met, habits = 0, [], {}
         while len(fields[0]) > until:
-            self.record.tell("", f"Round of {len(fields[0])}", "")
             pairs = [(f[k], f[k + 1]) for f in fields for k in range(0, len(f) - 1, 2)]
             matches = []
             for n, (a, b) in enumerate(pairs):
@@ -321,7 +325,7 @@ class Arena:
                 first, last = (a, b) if winners[-1] is a else (b, a)
                 share = mine[0] if first is a else 1 - mine[0]
                 left = mine[1] if first is a else -mine[1]
-                total = (mine + swapped)[0] / 2 if first is a else 1 - (mine + swapped)[0] / 2
+                swapped_ = swapped if first is a else 1 - swapped
                 met.append(dict(where=name.rstrip("-"), cup=cup, round=level, a=a["id"], b=b["id"], winner=first["id"], even=even, own=round(float(mine[0]), 3), health=round(float(mine[1]), 3), swapped=round(float(swapped[0]), 3),
                                 # Per block of battles: whose team each side had, and won and health left for the first side.
                                 blocks=[dict(first=p["id"], first_team=owner[cup][x["id"]]["id"], second=q["id"], second_team=owner[cup][y["id"]]["id"], battles=played[4 * n + k].round(3).tolist()) for k, (p, x, q, y) in enumerate(((a, a, b, b), (a, b, b, a), (b, b, a, a), (b, a, a, b)))],
@@ -331,7 +335,9 @@ class Arena:
                         f"battles/{name}cup{cup}-round{level}-{a['id']}v{b['id']}.json"
                     )
                     shown.append((met[-1], samples[4 * n]))
-                self.record.tell(f"- #{first['id']} {'and neither won against' if even else 'beat'} #{last['id']}: {100 * share:.0f}% with own teams, health {100 * left:+.0f}, {100 * total:.0f}% with teams swapped half the time")  # fmt: skip
+                # All others are in `matches.jsonl`.
+                if len(fields[0]) == 2 and not duels:
+                    self.record.tell(f"- Final of knockout {cup}: #{first['id']} {'and' if even else 'beat'} #{last['id']}{', a draw' if even else ''}. #{first['id']} won {100 * share:.0f}% of battles with own teams, with {abs(100 * left):.0f}% of health {'more' if left >= 0 else 'less'}, and {100 * swapped_[0]:.0f}% with the teams swapped.")  # fmt: skip
             self.replay(shown, when, habits)
             level += 1
             step = len(pairs) // count
@@ -377,6 +383,14 @@ class Arena:
         asked = [(*kind(e, k), rival, cut(foes, k), part) for e in some for kind in kinds.values() for k, part in enumerate(parts)]  # fmt: skip
         got = np.array([x[:, 0].mean() for x in self.play(asked, turns=300, shuffle=False)[0]]).reshape(len(some), len(kinds), -1).mean(2)  # fmt: skip
         return [dict(zip(kinds, (100 * row).round(1).tolist(), strict=True)) for row in got]
+
+    def against_humans(self, teams: list[list[dict]], count: int, game: str = "emerald") -> list[float]:  # fmt: skip
+        """The share of battles that each team wins against whole teams that people built and nobody here ever meets, one strong player on both sides."""
+        rng, race = np.random.default_rng(4343), battles.HERE / "general/race.js"
+        some, seeds = human_teams("exam", game), self.seeds(count, rng, game=game)
+        foes = {game: [some[k] for k in rng.choice(len(some), count, replace=False)]}
+        won, _ = self.play([(race, {game: [t] * count}, race, foes, seeds) for t in teams], turns=300, shuffle=False)  # fmt: skip
+        return [float(x[:, 0].mean()) for x in won]
 
     def exam_humans(
         self, some: list[dict], rival: str, count: int = 240, game: str = "emerald"

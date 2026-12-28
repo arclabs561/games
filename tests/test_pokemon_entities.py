@@ -440,7 +440,18 @@ def test_the_trace_names_everyone_and_repeats_nothing_wrong(run):
         saved = json.loads((out / "entities" / str(e["id"]) / "entity.json").read_text())
         assert saved == json.loads(json.dumps(e))
         assert set(saved["children"]) == {k["id"] for k in world.all if e["id"] in k["parents"]}
+    # The list of files is in the run, and nothing is there that it does not list.
+    listed = (out / "README.md").read_text()
+    assert all(f.name in listed for f in out.iterdir())
+    text = (out / "positions.json").read_text()
+    # One in a line, with an empty line between battles.
+    assert len([x for x in text.splitlines() if x]) == sum(map(len, json.loads(text)))
     rows = [json.loads(x) for x in (out / "progress.jsonl").open()]
+    for r in rows:
+        live = [e["id"] for e in world.all if r["generation"] in e["fit"] and e["island"] == r["island"]]  # fmt: skip
+        for k, marks in zip(("players", "teams"), world.ratings, strict=True):
+            assert r[k]["mean"] <= r[k]["best"] and len(live) == 5 and {*live} <= {*marks}
+        assert r["like_a_parent"] <= r["new_players"] and r["seconds"] > 0
     assert [(r["generation"], r["island"]) for r in rows] == [(g, i) for g in range(4) for i in range(2)]  # fmt: skip
     for r in rows:
         met = r["matches"]
@@ -871,6 +882,14 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     long = "```js\n" + "// more\n" * 11 + good.format(n=2) + "\n```"
     with pytest.raises(ValueError, match="14 lines, and 13 are the most"):
         w.author.read(long, "9/long", None, False, 13)
+    # The story has no whole programs, and says what came of each change. What the model did is counted.
+    story = (out / "story.md").read_text()
+    assert "module.exports" not in story and "## What came of the changes" in story
+    assert not [*out.glob("try*")]
+    rows = [json.loads(x) for x in (out / "progress.jsonl").open()]
+    asks = [r["written_for_next"] for r in rows]
+    assert all(x["usable"] <= x["asked"] and x["quotes_that_are_there"] * 2 == x["quotes"] for x in asks if x)  # fmt: skip
+    assert sum(x.get("asked", 0) for x in asks) == len([*out.glob("generations/[s0-3]*/written/island0-*-asked.md")])  # fmt: skip
     # What came of a change is told to those who come later.
     assert any("Another turn" in x and "Came out:" in x for x in asked)
     changed = [e for e in w.all if e.get("mutation", {}).get("kind") == "written"]
@@ -881,6 +900,10 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
             m["change"].startswith("Another turn") and m["expect"] == "It switches on other turns."
         )
         assert m["quotes"] == [1, 2]
+        # What changed can be read by itself, and takes the first parent to the child.
+        diff = (w.record.program(e).with_name("change.diff")).read_text().splitlines()
+        new = [x[1:] for x in diff[2:] if x.startswith("+")]
+        assert new and all(x in e["tree"][1].splitlines() for x in new)
         n = int(re.search(r"\d+", m["change"])[0])
         # A patch changes only its place, and mating brings a whole program.
         assert f"s.turn % {n + 9}" in e["tree"][1] or good.format(n=n) in e["tree"][1]

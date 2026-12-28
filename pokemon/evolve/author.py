@@ -7,7 +7,9 @@ as for all players. Every question and answer is in the trace.
 import json
 import math
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
 from pokemon.evolve import battles, check_general, fields, grow, talk
 from pokemon.evolve.arena import Arena
@@ -57,7 +59,8 @@ class Author:
     def __init__(self, model, arena: Arena, human: bool = False):
         """`model` starts a conversation: it returns a function that takes a text and returns the reply."""
         self.model, self.arena, self.record = model, arena, arena.record
-        self.dollars, self.human = 0.0, human
+        # `work` counts what was asked and what came of it. Many conversations add to it at the same time.
+        self.dollars, self.human, self.work, self.lock = 0.0, human, Counter(), Lock()
         # So that a program need not guess whether a chance is a share or a percentage.
         self.values = fields.table(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
 
@@ -90,7 +93,10 @@ class Author:
             except ValueError as e:
                 asked = f"That cannot be used: {e}\n\nSend the whole answer again, mended."
                 talked.append(asked)
-        self.dollars += getattr(say, "used", {}).get("dollars", 0)
+        with self.lock:
+            self.dollars += getattr(say, "used", {}).get("dollars", 0)
+            real, quoted = (made or {}).get("quotes", (0, 0))
+            self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, quotes=quoted, quotes_that_are_there=real)  # fmt: skip
         self.record.question(name, text, "\n\n---\n\n".join(talked))
         return made
 
@@ -118,9 +124,12 @@ class Author:
             return f"it has {n} lines, and {most} are the most."
         file = self.arena.out / f"try-{name.replace('/', '-')}.js"
         file.write_text(tree[1])
-        if named := check_general.names(file):
-            return f"it names a move, Pokémon, item or ability: {', '.join(named)}."
-        return self.arena.fault(file)
+        try:
+            if named := check_general.names(file):
+                return f"it names a move, Pokémon, item or ability: {', '.join(named)}."
+            return self.arena.fault(file)
+        finally:
+            file.unlink()
 
     def many(self, jobs: list[tuple]) -> list[dict | None]:
         """Conversations at the same time, each as `write` takes it."""
