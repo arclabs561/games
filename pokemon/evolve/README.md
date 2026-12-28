@@ -270,8 +270,9 @@ other species, and only twice did one of these take over. A new Pokémon has par
 has been improved for 50 generations, even if it could become better.
 
 So how good a run gets depends much on six species that it chose while all teams were still bad, and three runs say little about
-a method: to see a difference of 10 points with Kakuna takes about 15 starts for each. The written players do give some
-guide to which run is good. Over these six runs the player from outside agrees with Kakuna with a correlation of 0.69.
+a method: to see a difference of 10 points with Kakuna takes about 15 starts for each. The written players may give some
+guide to which run is good, but six runs only hint at it: the correlation of the player from outside with Kakuna is 0.69, and its
+95% interval reaches below 0.
 
 `founders=RUN,RUN` begins a run with the best who live at the end of others, so that what each has improved can mix. Whether
 that makes better teams is not known yet.
