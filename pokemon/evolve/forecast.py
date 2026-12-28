@@ -17,6 +17,27 @@ SPREAD, SCALE, SPECIES, REST = 1.5, 0.3, 0.75, 0.05
 NUMBERS = 0.5
 
 
+def fit(places: np.ndarray, won: np.ndarray, played: np.ndarray, prior: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+    """The strengths that explain some battles best, and how sharply those and the prior tell them (the precision).
+
+    Each row of `places` says where the player, its team, the rival and its team are in `prior`, the precision of the strengths before any battle.
+    """
+    signs, n = np.array([1, 1, -1, -1]), len(prior)
+    # Where each pair of the four of a row goes in the precision. A row has only four of thousands of strengths, so a whole matrix of rows would be mostly zeros.
+    cells = (places[:, :, None] * n + places[:, None, :]).ravel()
+    b = np.zeros(n)
+    for _ in range(20):
+        chance = 1 / (1 + np.exp(-(b[places] @ signs)))
+        weights = (played * chance * (1 - chance))[:, None, None] * np.outer(signs, signs)
+        bend = np.bincount(cells, weights.ravel(), n * n).reshape(n, n) + prior
+        pull = np.bincount(places.ravel(), ((won - played * chance)[:, None] * signs).ravel(), n)
+        step = np.linalg.solve(bend, pull - prior @ b)
+        b += step
+        if abs(step).max() < 1e-6:
+            break
+    return b, bend
+
+
 def members(teams: dict) -> tuple[set, set]:
     some = [(game, m) for game, team in teams.items() for m in team]
     return {(g, m["species"]) for g, m in some}, {(g, json.dumps(m | dict(moves=sorted(m.get("moves", []))), sort_keys=True)) for g, m in some}  # fmt: skip
@@ -42,13 +63,13 @@ class Forecast:
         nobody = [-1] * len(next(iter(choices.values())))
         self.choices, self.teams = np.array([choices.get(i, nobody) for i in ids]), [members(teams[i]) for i in ids]  # fmt: skip
         self.numbers = numbers or (lambda _: [0.0])
-        x = np.array([self.numbers(teams[i]) for i in ids])
+        some = [self.numbers(teams[i]) for i in ids]
+        # A team of which nothing is known is like the mean.
+        mean = np.mean([y for y in some if y is not None], 0)
+        x = np.array([mean if y is None else y for y in some])
         self.middle, self.width = x.mean(0), x.std(0) + 1e-9
-        self.count = self.scaled([teams[i] for i in ids])
-        signs = np.zeros((len(rows), 2 * n))
-        for row, (p, x, q, y, _, _) in zip(signs, rows, strict=True):
-            for k, sign in ((at[p], 1), (n + at[x], 1), (at[q], -1), (n + at[y], -1)):
-                row[k] += sign
+        self.count = self.scaled(x)
+        places = np.array([(at[p], n + at[x], at[q], n + at[y]) for p, x, q, y, _, _ in rows])
         won, played = np.array([r[4:] for r in rows], float).T
         prior = np.zeros((2 * n, 2 * n))
         # The share of the first question that is answered otherwise, and that of the second. Few positions ask the second, though it decides as many battles.
@@ -56,22 +77,16 @@ class Forecast:
         self.weights = sum(x / max(x.sum(), 1) for x in (asked, ~asked))
         near = chosen_alike(self.choices, self.choices, self.weights), shared(self.teams, self.teams)  # fmt: skip
         prior[:n, :n], prior[n:, n:] = near[0], near[1] + self.count @ self.count.T
-        # How alike each two players and each two teams are, from 0 to 1, by the places in `at`.
-        self.at, self.near = at, (near[0] / SPREAD, near[1] / SPREAD)
         self.prior = np.linalg.inv(prior + REST * np.eye(2 * n))
-        b = np.zeros(2 * n)
-        for _ in range(10):
-            chance = 1 / (1 + np.exp(-signs @ b))
-            bend = (signs.T * (played * chance * (1 - chance))) @ signs + self.prior
-            b += np.linalg.solve(bend, signs.T @ (won - played * chance) - self.prior @ b)
+        b, bend = fit(places, won, played, self.prior)
         self.pull = self.prior @ b
         # How much the battles say about each, for the doubt that is left.
         self.known = self.prior - self.prior @ np.linalg.solve(bend, self.prior)
 
-    def alike(self, ids: list[int]) -> tuple[np.ndarray, np.ndarray]:
-        """How alike these are, players and teams, from 0 to 1."""
-        some = np.ix_([self.at[i] for i in ids], [self.at[i] for i in ids])
-        return self.near[0][some], self.near[1][some]
+    def alike(self, choices: list[list[int]], teams: list[dict]) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+        """How alike each two of these are, players and teams, from 0 to 1."""
+        x, y = np.array(choices), [members(t) for t in teams]
+        return chosen_alike(x, x, self.weights) / SPREAD, shared(y, y) / SPREAD
 
     def players(self, choices: list[list[int]]) -> tuple[np.ndarray, np.ndarray]:
         """The strengths to expect, and their covariance."""
@@ -80,11 +95,11 @@ class Forecast:
 
     def parties(self, teams: list[dict]) -> tuple[np.ndarray, np.ndarray]:
         """The same for teams."""
-        x, count = [members(t) for t in teams], self.scaled(teams)
+        x, count = [members(t) for t in teams], self.scaled(np.array([self.numbers(t) for t in teams]))  # fmt: skip
         return self._expect(shared(x, self.teams) + count @ self.count.T, shared(x, x) + count @ count.T, slice(self.half, None))  # fmt: skip
 
-    def scaled(self, teams: list[dict]) -> np.ndarray:
-        x = (np.array([self.numbers(t) for t in teams]) - self.middle) / self.width
+    def scaled(self, x: np.ndarray) -> np.ndarray:
+        x = (x - self.middle) / self.width
         return x * (NUMBERS / x.shape[1]) ** 0.5
 
     def _expect(self, near: np.ndarray, own: np.ndarray, part: slice) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip

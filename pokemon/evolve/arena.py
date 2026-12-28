@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from pokemon.evolve import battles, coevolve, grow
+from pokemon.evolve.forecast import fit
 from pokemon.evolve.record import Record, dump, dump_lines
 from pokemon.evolve.universe import STATS, Universe
 
@@ -75,10 +76,7 @@ def strengths(rows: list[tuple], kin: tuple = ({}, {})) -> tuple[dict, dict]:
     """
     ids = sorted({x for r in rows for x in r[:4]})
     at, n = {x: k for k, x in enumerate(ids)}, len(ids)
-    signs = np.zeros((len(rows), 2 * n))
-    for row, (p, x, q, y, _, _) in zip(signs, rows, strict=True):
-        for k, sign in ((at[p], 1), (n + at[x], 1), (at[q], -1), (n + at[y], -1)):
-            row[k] += sign
+    places = np.array([(at[p], n + at[x], at[q], n + at[y]) for p, x, q, y, _, _ in rows])
     won, played = np.array([r[4:] for r in rows], float).T
     prior = np.zeros((2 * n, 2 * n))
     for k, of in enumerate(kin):
@@ -87,11 +85,7 @@ def strengths(rows: list[tuple], kin: tuple = ({}, {})) -> tuple[dict, dict]:
             old = [at[p] for p in of.get(x, ()) if p in at]
             off[at[x], old] -= 1 / max(1, len(old))
         prior[k * n : (k + 1) * n, k * n : (k + 1) * n] = off.T @ off
-    b = np.zeros(2 * n)
-    for _ in range(20):
-        chance = 1 / (1 + np.exp(-signs @ b))
-        bend = (signs.T * (played * chance * (1 - chance))) @ signs + prior
-        b += np.linalg.solve(bend, signs.T @ (won - played * chance) - prior @ b)
+    b, _ = fit(places, won, played, prior)
     return dict(zip(ids, b[:n].tolist(), strict=True)), dict(zip(ids, b[n:].tolist(), strict=True))
 
 
@@ -101,6 +95,7 @@ def apart(rows: list[tuple]) -> tuple[list[tuple], list[tuple]]:
     Then those say it of players, and the others of teams. In a check with 16 programs, what a run said of a player from battles with human teams agreed with its
     strength in the exam at 0.55, from those with evolved teams at -0.04, and from both together at 0.26.
     """
+    # The rows of `Arena.spar` have a team of the run first, so they are among the others.
     lent = [r for r in rows if r[1] < 0]
     return lent or rows, [r for r in rows if r[1] >= 0] or rows
 
@@ -349,6 +344,12 @@ class Arena:
         player, team = ({e["id"]: x[e["id"]] / n for e in live} for x, n in ((won, others or count), (carried, max(1, count - others))))  # fmt: skip
         skill, power = (strengths(some)[k] for k, some in enumerate(apart(rows)))
         return Cups(player, team, skill, power, habits, fields, met, rows)
+
+    def spar(self, live: list[dict], lent: tuple, count: int) -> list[tuple]:
+        """Rows for how good each team is: its own player leads it, and the same player a team that people built, `count` times."""
+        drawn = [self.rng.choice(len(lent), count, replace=len(lent) < count) for _ in live]
+        matches = [(self.file(e), {g: [t] * count for g, t in e["teams"].items()}, self.file(e), {g: [lent[k]["teams"][g] for k in some] for g in e["teams"]}, self.seeds(count)) for e, some in zip(live, drawn, strict=True)]  # fmt: skip
+        return [(e["id"], e["id"], e["id"], lent[k]["id"], float(won), 1) for e, some, x in zip(live, drawn, self.play(matches)[0], strict=True) for k, won in zip(some, x[:, 0], strict=True)]  # fmt: skip
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
         """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""

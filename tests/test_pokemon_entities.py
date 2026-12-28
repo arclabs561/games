@@ -720,6 +720,34 @@ def test_a_lost_battle_is_told_in_order_and_with_every_fact(tmp_path):
     assert not re.search("Mudkip|Zubat|Pichu|Explosion|Surf|Focus Punch", told)
 
 
+def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(tmp_path, monkeypatch):  # fmt: skip
+    monkeypatch.setattr(entities, "PACE", 2)
+    monkeypatch.setattr(entities, "TRIAL", 2)
+    monkeypatch.setattr(entities, "SPAR", 3)
+    seen = []
+    old = entities.Forecast.__init__
+    monkeypatch.setattr(entities.Forecast, "__init__", lambda x, rows, does, teams, *more: (seen.append(teams), old(x, rows, does, teams, *more))[1])  # fmt: skip
+    say = lambda: lambda text: f"SEEN: x\nCHANGE: y\nEXPECT: z\n```js\n// {len(text)}\nmodule.exports = {{act: s => (s.turn + {len(text)}) % s.actions.length}};\n```"  # noqa: E731  # fmt: skip
+    w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=4, code=say, human=True)
+    asked = {f.parent.parent.name for f in w.out.glob("generations/*/written/*asked.md")}
+    assert asked == {"start", "0", "2"}
+    # Children of the quick generations have the player of their first parent.
+    for e in w.all:
+        if e["born"] == 2:
+            assert w.same[e["id"]] == w.same[e["player_parents"][0]]
+    # In a sparring battle the same player leads both teams, and it only counts for teams.
+    spar = [r for r in w.rows if r[3] < 0 <= r[1]]
+    assert len(spar) == 4 * 4 * 3 and all(r[0] == r[1] == r[2] for r in spar)
+    # Random teams are worse than human ones, and those are at 0.
+    assert np.mean([*w.ratings[1].values()]) < 0
+    by_player, by_team = arena.apart(w.rows)
+    assert not {*spar} & {*by_player} and {*spar} <= {*by_team}
+    # The forecast knows how good human teams are, but not who is in them.
+    human = {m["species"] for t in arena.human_teams("training") for m in t}
+    lent = [t for teams in seen for i, t in teams.items() if i < 0]
+    assert lent and not any(m["species"] in human or "moves" in m for t in lent for m in t["emerald"])  # fmt: skip
+
+
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
@@ -821,7 +849,9 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
         assert len({skill[x["id"]] for x in same if x["id"] in skill}) <= 1
 
 
-def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
+def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatch):
+    # In every generation, so that a short run has all kinds of children.
+    monkeypatch.setattr(entities, "PACE", 1)
     """A stand-in for the language model: it is told what is wrong with an answer, and children come with their reasons."""
     heard = []
     good = "// {n}\nfunction act(s) {{ return s.turn % {n} ? 0 : s.actions.length - 1; }}\nmodule.exports = {{act}};"
@@ -830,7 +860,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     def model():
         def say(text):
             heard.append(text)
-            n = 2 + len(heard) % 7
+            n = 2 + len(heard) % 23
             if len(heard) == 1:
                 return "```js\nmodule.exports = {act: () => surf};\n```"
             if "SEARCH" not in text:
@@ -871,6 +901,8 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     # It may name no Pokémon and no move, so what it is told has no names.
     logs = [y for x in asked for y in re.findall(r"## A battle that it lost.*?(?=\n#|\Z)", x, re.S)]
     named = {n for f in out.glob("generations/*/battles/*") for t in json.loads(f.read_text())["turns"] for c in t["choices"] for n in [*c["names"], *(o.get("move") or o.get("switch") for o in c["options"])] if n}  # fmt: skip
+    # The move Psychic has the name of a type.
+    named -= {"Psychic"}
     assert logs and named
     assert not any(re.search(rf"\b{re.escape(n)}\b", x) for n in named for x in logs)
     # A child has little more room than its longer parent, or programs would only grow.

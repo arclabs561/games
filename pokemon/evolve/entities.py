@@ -52,6 +52,13 @@ WRITTEN = 2
 # Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
 # teams can have many more tries. With as many tries for both, teams stayed near random, and players got worse with human ones.
 WRITERS = 8
+# With `code`, programs are written after one generation in so many. After the others only teams change, and they play a quarter of the knockouts. A run with 390 different
+# teams had none that won more than 7% against human ones. In a trial of teams alone the best eight won 27% after 1000.
+PACE = 5
+# Battles of each team against human ones in each generation, to tell how good it is. Without them teams learned to beat each other: in the trial 25% fell to 8%.
+SPAR = 8
+# The forecast of teams looks at so many of the latest entities.
+RECENT = 700
 # Matches of four battles with human teams that each new program plays against programs that live, before parents are chosen. Knockouts alone gave it about 50 battles,
 # and then chance moves its result by as much as good and bad programs differ.
 TRIAL = 60
@@ -143,7 +150,10 @@ class World:
                 self.record.save(p)
         return e
 
-    def numbers(self, teams: dict) -> list[float]:
+    def numbers(self, teams: dict) -> list[float] | None:
+        """None for a human team, as `breed` hides what is in it."""
+        if any("moves" not in m for t in teams.values() for m in t):
+            return None
         return [x for g, u in self.games.items() for x in u.numbers(teams[g])]
 
     def dies(self, e: dict, generation: int) -> None:
@@ -157,11 +167,11 @@ class World:
             e["differs"] = {p: round(100 * float(np.mean(np.array(got) != self.does[p])), 1) for p in e["player_parents"]}  # fmt: skip
             self.record.save(e)
 
-    def cups(self, live: list[dict], count: int, generation: int | str, name: str = "", guests: tuple = (), **how) -> arena.Cups:  # fmt: skip
+    def cups(self, live: list[dict], count: int, generation: int | str, name: str = "", guests: tuple = (), lend: bool = True, **how) -> arena.Cups:  # fmt: skip
         """Knockouts that count: what they say goes into the life of everyone but the guests."""
         came = self.arena.cups(
-            [*live, *guests], count, generation, name, guests=guests, lent=self.lent, **how
-        )
+            [*live, *guests], count, generation, name, guests=guests, lent=self.lent if lend else (), **how
+        )  # fmt: skip
         self.rows += came.rows
         for e in live:
             i = e["id"]
@@ -222,8 +232,10 @@ class World:
         """What the knockouts of a generation came to, and everyone of the island by fitness."""
         live, guests = island.live, self.guests(island)
         self.record.tell("", f"# Generation {generation}, island {island.number}")
-        came = self.cups(live, self.count, generation, island.name, guests, duels=island.role == "challengers", game=island.game)  # fmt: skip
+        full = self.writes(generation - 1)
+        came = self.cups(live, self.count if full else max(2, self.count // 4), generation, island.name, guests, full, duels=island.role == "challengers", game=island.game)  # fmt: skip
         if self.lent:
+            self.rows += self.arena.spar(live, self.lent, SPAR)
             self.trial(island, generation)
         for e in live:
             e["fit"][generation] = came.fit[e["id"]]
@@ -235,6 +247,10 @@ class World:
         self.champions.append(self.grower.pick(live) if self.luck else order[0])
         self.tops += order[:1] if island.role == "main" else []
         return came, order
+
+    def writes(self, generation: int) -> bool:
+        """Whether new players are made after this generation, or only new teams."""
+        return generation < 0 or not self.author or generation % PACE == 0
 
     def trial(self, island: Island, generation: int) -> None:
         """Every player that has not had one plays TRIAL matches, each against any of the different players that live here."""
@@ -260,26 +276,30 @@ class World:
         if self.writer:
             self.breeder.ideas = self.writer.ask(self.all, order[0], generation, island.name)
         next_ = order[:STAY]
-        ahead = None
+        ahead, recent = None, len(self.all) - RECENT
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
-            teams = {i: (self.all[i] if i >= 0 else self.lent[-1 - i])["teams"] for i in met}
+            # Human teams are only there to play with, so the forecast must not learn from what is in them: each is a team like no other.
+            teams = {i: self.all[i]["teams"] if i >= 0 else {g: [dict(species=f"{i}.{k}") for k in range(u.size)] for g, u in self.games.items()} for i in met}  # fmt: skip
             # One for players and one for teams, or one for both.
-            of_players, of_teams = (Forecast(x, self.does, teams, self.arena.forced, self.numbers) for x in arena.apart(self.rows))  # fmt: skip
+            by_player, by_team = arena.apart(self.rows)
+            by_team = [r for r in by_team if all(i < 0 or i >= recent for i in r[:4])]
+            of_players, of_teams = (Forecast(x, self.does, teams, self.arena.forced, self.numbers) for x in (by_player, by_team))  # fmt: skip
             ahead = SimpleNamespace(players=of_players.players, parties=of_teams.parties, alike=of_teams.alike)  # fmt: skip
         some, near = island.live, None
         if ahead:
             # The dead can be parents too, by their rating from all battles so far, and kinds that many of the living are of have fewer children each.
-            some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0]]  # fmt: skip
+            # Of those long ago only the first with each player.
+            some = [e for e in self.all if e["island"] == island.number and e["born"] >= island.since and e["id"] in self.ratings[0] and (e["id"] >= recent or self.same[e["id"]] == e["id"])]  # fmt: skip
             player, team = self.ratings
-            near = ahead.alike([e["id"] for e in some])
+            near = ahead.alike([self.does[e["id"]] for e in some], [e["teams"] for e in some])
         mates = birth.Mates(self.rng, some, (player, team), now["pull"], near, self.same)
         self.record.choice(generation, island.number, order[:STAY], order, came, mates)
         # Twins of the two that live on, or of each other, would only be more of the same.
         taken = {tuple(self.does[e["id"]]) for e in next_}
         plans = []
         for k in range(self.size - len(next_)):
-            still = self.author is not None and k >= WRITERS
+            still = self.author is not None and (k >= WRITERS or not self.writes(generation))
             plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
         self.breeder.chosen(plans, (player, team), some)
         programs = self.author.children(plans, generation, island.name, WRITTEN, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
@@ -331,15 +351,19 @@ class World:
         rows = [(same[p], x, same[q], y, *r) for p, x, q, y, *r in self.rows]
         kin = ({i: [same[k] for k in self.all[i]["player_parents"]] for i in same.values()}, {e["id"]: e["team_parents"] for e in self.all})  # fmt: skip
         player, team = (arena.strengths(some, kin)[k] for k, some in enumerate(arena.apart(rows)))
+        # With human teams, 0 is the mean of them. Otherwise it is where the first generation began, and moves with all that is learned later.
+        zero = float(np.mean([x for i, x in team.items() if i < 0] or [0]))
         # Whoever lost its place at the beginning has not played with human teams.
         met = {i for r in self.rows for i in r[:4] if i in team and self.same.get(i) in player}
-        self.ratings = {i: player[same[i]] for i in met}, {i: team[i] for i in met}
+        self.ratings = {i: player[same[i]] for i in met}, {i: team[i] - zero for i in met}
 
     def review(self, generation: int) -> None:
         """What can only be told from everyone together."""
         mains = sum(x.role == "main" for x in self.islands)
-        self.record.genes(self.all)
-        self.record.mutations(self.all, self.ratings[0])
+        # These look at everyone who ever lived.
+        if self.writes(generation) or generation == self.record.settings["generations"]:
+            self.record.genes(self.all)
+            self.record.mutations(self.all, self.ratings[0])
         self.record.winner(generation, self.all, max(self.tops[-mains:], key=lambda e: e["fit"][generation]))  # fmt: skip
         self.record.ratings(self.all, *self.ratings)
         # What a model wrote in this generation is for the children that play in the next.

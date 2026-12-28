@@ -10,7 +10,7 @@ run.json                          settings, seed, code version, and at the end t
 
 About everyone together:
 
-ratings.json                      how good each player and team is, all on one scale, from all matches of the run: an exam in passing, as nobody changes after its birth
+ratings.json                      how good each player and team is, all on one scale (log-odds, for teams 0 is the mean human team if those take part), from all matches of the run: an exam in passing, as nobody changes after its birth
 mutations.json                    each change of a player, why it was made, in how many percent of the positions the child chooses otherwise, and how good it was beside its parents
 genes.json                        each branch, Pokémon, item, ability, nature and move that more than one had: who carried it in each generation, how far they got, and how many
                                   dummy genes spread as far
@@ -95,6 +95,8 @@ class Record:
         dump(self.out / "run.json", self.settings)
 
     def tell(self, *lines: str) -> None:
+        if not lines:
+            return
         with (self.out / "story.md").open("a") as f:
             f.write("\n".join(lines) + "\n")
 
