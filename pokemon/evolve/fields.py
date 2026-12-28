@@ -97,3 +97,34 @@ def table(states, of: str = "battles between a recent leader and an old player")
         out += ["", "Fields that held one value in all of these positions. Another value can still occur, but rarely:", ""]  # fmt: skip
         out += [f"- {value}: {', '.join(names)}" for value, names in same.items()]
     return "\n".join(out)
+
+
+def brief(states, of: str) -> str:
+    """The same with no more than a program needs to handle each field: its kind and range, or its words. How often a value occurs is left out, and fields alike in all are on one line."""
+    found, holders, count = gather(states)
+    rows: dict = defaultdict(list)
+    for name, some in found.items():
+        owner, _, field = name.rpartition(".")
+        if not some or field == "kind":
+            continue
+        if field == "*":
+            owner, _, field = owner.rpartition(".")
+            field += ".*"
+        # A Pokémon has the same fields on both sides, and so have the moves of both.
+        rows[owner, field] = rows[owner, field] + some
+    lines: dict = defaultdict(list)
+    for (owner, field), some in rows.items():
+        if all(isinstance(x, bool) for x in some):
+            text = "true or false"
+        elif all(isinstance(x, int | float) for x in some):
+            whole = all(float(x).is_integer() for x in some)
+            text = f"{number(min(some))} to {number(max(some))}{'' if whole else ' in parts'}" if len({*some}) > 1 else f"{number(some[0])} here"  # fmt: skip
+        else:
+            words = sorted({*map(json.dumps, some)})
+            text = ", ".join(words) if len(words) < 10 else f"words such as {', '.join(words[1:4])}"
+        lines[owner, text].append(f"`{field}`")
+    out = [f"The values in {count} positions of {of}. Others can occur. With \"in parts\" a number need not be whole.", ""]  # fmt: skip
+    for owner in dict.fromkeys(o for o, _ in lines):
+        some = "; ".join(f"{', '.join(x)}: {text}" for (o, text), x in lines.items() if o == owner)
+        out.append(f"- {f'`{owner}`' if owner else 'The position'} has {some}.")
+    return "\n".join(out)

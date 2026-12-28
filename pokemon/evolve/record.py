@@ -15,6 +15,7 @@ mutations.json                    each change of a player, why it was made, in h
 genes.json                        each branch, Pokémon, item, ability, nature and move that more than one had: who carried it in each generation, how far they got, and how many
                                   dummy genes spread as far
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
+tries.jsonl                       changes of programs that a language model tried before it handed one in, with what came of them. They count for nobody's life
 meetings.jsonl                    who won when the islands met, and who moved where
 exam.json                         wins against two fixed players at the end, with random teams and, under `_humans`, against teams that people built
 critiques/2.md                    what a better language model says about the prompts, replies and changes up to then, and critiques/2-asked.md what it was shown
@@ -34,6 +35,7 @@ generations/2/played.jsonl.gz     every battle of the generation: who had the pl
                                   the seed that plays it again. `python -m pokemon.evolve.arena replay RUN 2 LINE [BATTLE]` shows one turn by turn, counting from 0
 generations/2/battles/*.json      the first battle of every final, of some other matches and of some against human teams (`sparring-`): every option with its facts and rating, the pick, and what happened
 generations/2/written/            the questions for players that are code, and the answers
+generations/2/blame/*.json        for a battle that a program did not win: what other actions would have come to, which were clearly better, and how the program rated all of them
 generations/2/ideas/              the questions for branches, the answers, and what was read from them
 
 What the players can see:
@@ -245,7 +247,7 @@ class Record:
             print("no critique:", e, flush=True)
 
     def met(self, some: list[dict], same: dict[int, int], lent: bool = False) -> dict[int, dict]:
-        """Everybody that a player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it lost.
+        """Everybody that a player met so far: battles won and played, with its own team against theirs and in all, and the traces of those that it did not win.
 
         `some` are all entities that have it, and `same` gives the first entity with the same player for each.
         """
@@ -267,13 +269,17 @@ class Record:
                         # With dealt teams nobody has its own.
                         if block[f"{mine}_team"] == me and block[f"{theirs}_team"] == foe:
                             x["own"], x["owned"] = x["own"] + won, x["owned"] + len(block["battles"])  # fmt: skip
-                    if m["battle"] and (m["blocks"][0]["battles"][0][0] == 1) != (m["blocks"][0]["first"] == me):  # fmt: skip
+                    # The first battle is the one in the trace. A draw is no win either, whoever had the first seat.
+                    came = m["blocks"][0]["battles"][0][0]
+                    if m["battle"] and (came if m["blocks"][0]["first"] == me else 1 - came) < 1:
                         x["lost"].append((self.generation(g) / m["battle"], me))
         return dict(out)
 
     @staticmethod
-    def told(file: Path, me: int, most: int = 40) -> str:
-        """A battle turn by turn for the program that played it: what it could do, what it did, and what came of it. No names, as it may not use any."""
+    def told(file: Path, me: int, most: int = 40, only: dict[int, dict[int, str]] | None = None) -> str:  # fmt: skip
+        """A battle turn by turn for the program that played it: what it could do, what it did, and what came of it. No names, as it may not use any.
+
+        With `only`, just the choices with these numbers, each with notes to its actions by their place, and a line for the turns between."""
         b = json.loads(file.read_text())
         ours = "a" if b["a"] == me else "b"
         # Events have names, and a program knows places. Ours are in every choice, theirs whenever one is in front.
@@ -302,17 +308,46 @@ class Record:
                 return f"{name} cannot move ({STOPPED.get(x.get('why'), 'something stops it')})."
             return f"{name} {more[x['what']]}." if x["what"] in more else None
 
-        out = []
-        for t in b["turns"][:most]:
+        out, count, skipped = [], -1, []
+        # The health of each that has been in front, in percent. All others are well.
+        health: dict = {"ours": {}, "theirs": {}}
+        whole = lambda: {who: len(b["teams"][ours]) + sum(x - 100 for x in some.values()) / 100 for who, some in health.items()} if only is not None else {}  # noqa: E731  # fmt: skip
+
+        def passed() -> None:
+            """The turns that are left out, on one line."""
+            if skipped:
+                (first, was, *_), (last, _, now, _) = skipped[0], skipped[-1]
+                sums = ", ".join(f"{who} {was[who]:.1f} -> {now[who]:.1f}" for who in health)
+                fainted = " ".join(x for *_, some in skipped for x in some)
+                out.append(f"Turn{'' if first == last else 's'} {first}{'' if first == last else f' to {last}'}: health {sums}. {fainted}".strip())  # fmt: skip
+                skipped.clear()
+
+        for t in b["turns"][: None if only is not None else most]:
             words, done = [], 0
+            told = [count + 1 + k for k in range(sum(c["side"] == ours for c in t["choices"]))]
+            count, was = count + len(told), whole()
+            for x in t["events"]:
+                # Whoever makes itself faint takes no damage before.
+                if x["what"] == "faint" or x.get("health") is not None:
+                    health["ours" if x["side"] == ours else "theirs"][x["pokemon"]] = x.get("health", 0)  # fmt: skip
+            if only is not None and not only.keys() & {*told}:
+                if t["turn"]:
+                    skipped.append((t["turn"], was, whole(), [event(x) for x in t["events"] if x["what"] == "faint"]))  # fmt: skip
+                continue
+            passed()
             # Of two choices at the same time ours comes first, or it would look as if we knew theirs.
             for c in sorted(t["choices"], key=lambda c: (c["at"], c["side"] != ours)):
                 words += [event(x) for x in t["events"][done : c["at"]]]
                 done = c["at"]
                 (did,) = [k for k, o in enumerate(c["options"]) if o.get("picked")] or [None]
                 if c["side"] == ours:
+                    number = told.pop(0)
+                    if only is not None and number not in only:
+                        words += [f"You choose: {say(c['options'][did])}."] if did is not None else []  # fmt: skip
+                        continue
+                    notes = (only or {}).get(number, {})
                     front = "" if c["forced"] else f"Ours in front: {c['ours']['place']} {say(c['ours'])[5:]}. Theirs: {c['theirs']['place']} {say(c['theirs'])[5:]}.{' Also: ' + say(c['field'])[6:-1] + '.' if c['field'] else ''}\n"  # fmt: skip
-                    words.append(f"{front}{'You had to send one in' if c['forced'] else 'You could'}:\n" + "\n".join(f"  {k} {say(o)}{'  <- you chose this' if k == did else ''}" for k, o in enumerate(c["options"])) + "\n")  # fmt: skip
+                    words.append(f"{front}{'You had to send one in' if c['forced'] else 'You could'}:\n" + "\n".join(f"  {k} {say(o)}{'  <- you chose this' if k == did else ''}{notes.get(k, '')}" for k, o in enumerate(c["options"])) + "\n")  # fmt: skip
                 elif did is not None:
                     o = c["options"][did]
                     words.append("They switch." if "switch" in o else f"They choose: {say(o)}.")
@@ -320,6 +355,7 @@ class Record:
             if t["choices"]:
                 text = " ".join(x for x in words if x).replace("\n ", "\n")
                 out.append(f"{'Before turn 1' if not t['turn'] else 'Turn ' + str(t['turn'])}. {text}")  # fmt: skip
+        passed()
         return "\n".join(out)
 
     def lost(self, e: dict, g: int, most: int = 8) -> str:

@@ -48,14 +48,22 @@ improve. Selection never listens to a model, only to battles.
 
 ## How Haiku changes a program
 
-`author.py` asks and `author.md` is the question. Haiku sees:
+`author.py` asks. With `shows=moments` the question is `brief.md`, a quarter to a third as long as the usual one, and Haiku sees:
 
 - what every field of a position means, with its type and range (`state.md`, `fields.py`)
 - the program, and for mating the other parent's
 - its result against every opponent so far, hardest first
-- up to three lost battles turn by turn: who was in front, every fact about every choice it had, what it took, and what happened in which order
-- the best rated program of those that beat it
+- up to five choices that cost it most, out of five battles that it did not win: the position, all that it could do and how it rated that, what was better and by how much, and a line for the turns between
+- which kinds of choices lost or gained in all of those battles, and loops of switches
+- if it is changed and not mated, the best rated program of those that beat it
 - up to twelve earlier changes, what was expected of each, and what came out
+
+`blame.py` finds those choices. It plays a battle once more and tries every other action, in copies in which guesses stand for what the program could not know and both programs play
+on. A few guesses choose where to look, and 48 new ones give the number that is shown. In 15 battles this took 34 to 235 processor seconds each, 68 in the middle one. Whether players
+get better by it is not known yet.
+
+Until battles have decided, the usual question is the older one, with up to three whole battles turn by turn and the best program of those that won (`author.md`). With `shows=desk` Haiku may also ask before it answers: how the program rates its actions in
+some turn, what another action would have come to, what was tried before, and how a change of its own does in 200 battles beside the program as it is (`desk.py`). None of these count for who lives.
 
 It answers in four parts, all of which are in the trace:
 
@@ -260,7 +268,9 @@ played on to the end many times. After five rounds 16 programs won 1.7 ± 0.5 mo
 | `entities.py` | who lives where, and when |
 | `arena.py` | battles, ratings, exams |
 | `birth.py`, `forecast.py` | parents, mating, changes, and which child is born |
-| `author.py`, `author.md`, `fields.py` | players that a language model writes |
+| `author.py`, `brief.md`, `author.md`, `fields.py` | players that a language model writes |
+| `blame.py`, `blame.js`, `rated.js` | which choices lost a battle, and how a program rates its actions |
+| `desk.py` | what a language model may ask and try before it answers |
 | `grow.py` | the language of players that are trees |
 | `universe.py` | what a legal team is |
 | `ideas.py`, `idea.md` | branches of trees from a language model |

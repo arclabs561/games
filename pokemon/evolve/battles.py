@@ -30,7 +30,7 @@ def stop(live: list) -> None:
 class Workers:
     """A few worker processes that answer requests in any order."""
 
-    def __init__(self, programs: Path, count: int = 3):
+    def __init__(self, programs: Path, count: int = 3, script: str = "worker.js"):
         node = subprocess.run(
             ["which", "node"], capture_output=True, text=True, check=True
         ).stdout.strip()
@@ -47,7 +47,7 @@ class Workers:
             node,
             "--disallow-code-generation-from-strings",
             "--max-semi-space-size=64",
-            str(HERE / "worker.js"),
+            str(HERE / script),
             str(DEPS / "showdown/dist/sim"),
             str(HERE.parent),
         ]
@@ -56,10 +56,16 @@ class Workers:
         self.cpu = 0.0
         # Processes stay up between asks, so the simulator is loaded and compiled once.
         self.live: list = [None] * count
+        # Several threads ask, and two that wrote to one process would get each other's replies.
+        self.turn = threading.Lock()
         weakref.finalize(self, stop, self.live)
 
     def ask(self, requests: list, limit: float = 600) -> list:
         """Reply to every request. A worker that hangs is stopped and its request fails."""
+        with self.turn:
+            return self.asked(requests, limit)
+
+    def asked(self, requests: list, limit: float) -> list:
         out: list = [None] * len(requests)
         todo = list(range(len(requests)))[::-1]
         lock = threading.Lock()

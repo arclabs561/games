@@ -18,8 +18,7 @@ const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 // `margin` the gain in health left, in full teams, that a change of mind needs, and `sure` how many errors above zero. `library` makes the players the opponent
 // may be, at first the program itself. Each counts by how often it would have done what the opponent did, and `slip` is
 // the chance that the opponent acts unlike any of them.
-function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, sure = 1, library = [() => player(fresh)]}) {
-  const own = player(fresh);
+function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, sure = 1, library = [() => player(fresh)], own = player(fresh)}) {
   let s = seed >>> 0;
   const next = x => (Math.imul(1664525, x) + 1013904223) >>> 0;
   const draw = () => (s = next(s)) / 4294967296;
@@ -118,22 +117,17 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
       return left(me) - left(me.foe);
     } finally { c.destroy(); }
   }
-  const choose = side => {
-    const usual = own(side), b = side.battle;
-    if (usual === null || side.activeRequest.teamPreview) return usual;
-    const others = own.options().filter(x => x !== usual);
-    // An action the opponent has already chosen this turn is hidden, and so is what a transformed Pokémon really is.
-    const waits = b.queue.list.some(x => x.pokemon?.side === side.foe && ["move", "switch"].includes(x.choice));
-    if (!others.length || waits || side.active[0].transformed || side.foe.active[0].transformed) return usual;
-    const state = b.toJSON();
-    // The copies must not show exact HP in the log, as the game's own test format does.
-    Object.assign(state, {log: shown(b.log), inputLog: [], lastMoveLine: -1, debugMode: false, reportExactHP: false});
-    const worlds = Array.from({length: guesses}, () => ({guess: Math.floor(draw() * 2 ** 32), luck: [0, 0, 0, 0].map(() => Math.floor(draw() * 65536))}));
-    if (library.length > 1) weigh(side, state, worlds);
+  // The copies need the position and the public log. They must not show exact HP in it, as the game's own test format does.
+  const position = b => Object.assign(b.toJSON(), {log: shown(b.log), inputLog: [], lastMoveLine: -1, debugMode: false, reportExactHP: false});
+  const draws = count => Array.from({length: count}, () => ({guess: Math.floor(draw() * 2 ** 32), luck: [0, 0, 0, 0].map(() => Math.floor(draw() * 65536))}));
+  // An action the opponent has already chosen this turn is hidden, and so is what a transformed Pokémon really is.
+  const unclear = side => side.battle.queue.list.some(x => x.pokemon?.side === side.foe && ["move", "switch"].includes(x.choice)) || side.active[0].transformed || side.foe.active[0].transformed;
+  // What `usual` came to in each copy, and what each of `others` gains over it on the same guess and luck.
+  // With `sift`, only options that look better after half the guesses are tried further.
+  function compare(side, state, usual, others, worlds, sift) {
     const base = [], gain = new Map(others.map(x => [x, []]));
     worlds.forEach((w, i) => {
-      // After half the guesses, only options that look better so far are tried further.
-      if (i === guesses >> 1) for (const [x, d] of gain) if (mean(d) <= 0) gain.delete(x);
+      if (sift && i === worlds.length >> 1) for (const [x, d] of gain) if (mean(d) <= 0) gain.delete(x);
       if (!gain.size) return;
       const start = opened(state, side, w);
       try {
@@ -141,6 +135,16 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
         for (const [x, d] of gain) d.push(trial(side, x, start) - base[i]);
       } finally { start.battle.destroy(); }
     });
+    return {base, gain};
+  }
+  const choose = side => {
+    const usual = own(side), b = side.battle;
+    if (usual === null || side.activeRequest.teamPreview) return usual;
+    const others = own.options().filter(x => x !== usual);
+    if (!others.length || unclear(side)) return usual;
+    const state = position(b), worlds = draws(guesses);
+    if (library.length > 1) weigh(side, state, worlds);
+    const {gain} = compare(side, state, usual, others, worlds, true);
     let best = usual, top = margin;
     for (const [x, d] of gain) {
       const m = mean(d), error = Math.sqrt(d.reduce((sum, y) => sum + (y - m) ** 2, 0) / (d.length - 1) / d.length);
@@ -150,6 +154,7 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     choose.last = {usual, best, gain, weight: weight.slice()};
     return best;
   };
-  return choose;
+  // For `blame.js`: what other options would have come to after `own` chose `usual`. Null where that cannot be told.
+  return Object.assign(choose, {tell: (side, usual, others, count) => unclear(side) ? null : compare(side, position(side.battle), usual, others, draws(count), false)});
 }
 module.exports = {ahead};

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import arena, battles, birth, entities, forecast, grow, ideas
+from pokemon.evolve import arena, author, battles, birth, blame, entities, forecast, grow, ideas
 from pokemon.evolve.forecast import Forecast
 from pokemon.evolve.record import Record
 
@@ -37,6 +37,10 @@ HIT, IDLE = (
 def fewer_battles_at_the_start():
     with pytest.MonkeyPatch.context() as m:
         m.setattr(arena, "LOOK", 32)
+        # `test_pokemon_blame.py` looks at what these are for.
+        for k, v in dict(CLOSER=2, OF_EACH=1, MORE=2, LAST=1, AGAIN=2).items():
+            m.setattr(blame, k, v)
+        m.setattr(author, "LOOKED", 1)
         yield
 
 
@@ -1006,7 +1010,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
         return say
 
     out = tmp_path / "x"
-    w = entities.run(out, 1, 2, generations=3, size=5, cups=2, code=model)
+    w = entities.run(out, 1, 2, generations=3, size=5, cups=2, code=model, shows="battles")
     assert all(e["tree"][0] == grow.CODE for e in w.all) and len(w.all) == 5 + 3 * 3
     assert any("cannot be used" in x and "surf" in x for x in heard)
     asked = [f.read_text() for f in out.glob("generations/*/written/*child*-asked.md")]

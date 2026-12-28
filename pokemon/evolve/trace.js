@@ -2,7 +2,7 @@
 // What happened in a battle and why, as data: for every turn the options of both sides, how the programs rated them, what they picked, and the events.
 // `notes` marks the choices worth a look: several options rated best, or a likely knockout not taken.
 // It only watches, so a traced battle goes exactly like the same battle in a match.
-const {load, player, OLD} = require("./view");
+const {player, OLD} = require("./view"), {rated: listen} = require("./rated");
 const round = x => typeof x === "number" ? Math.round(x * 1000) / 1000 : x;
 // All that a position says of an action or a Pokémon, but not what is as usual: 0, false, "none", empty, an accuracy of 1, and that a move works.
 const CERTAIN = {accuracy: 1, statChance: 1, works: true}, FIELD = ["unseen", "myHazards", "foeHazards", "myScreens", "foeScreens"], LEFT_OUT = new Set(["kind", "against", "uses", "base", "fainted", "active", "canBoost", "canHeal", "actsAsleep"]);
@@ -29,7 +29,7 @@ function trace(q, g, play) {
     const pair = s => ({ours: front(s.mine, s.active), theirs: front(s.foes, s.foeActive), field: facts(Object.fromEntries(FIELD.map(k => [k, s[k]]))),
       trade: s.actions.map(a => a.kind === "switch" ? {to: a.to, hp: round(s.mine[a.to].hp), deals: round(s.give[a.to]?.[s.foeActive]), takes: round(s.take[a.to]?.[s.foeActive]), ...s.mine[a.to].status !== "none" && {status: s.mine[a.to].status}} : null)});
     let rated = {};
-    const fresh = load(file, (k, v) => { rated[k] = v; });
+    const fresh = listen(file, (k, v) => { rated[k] = v; });
     return player(() => {
       const {act} = fresh();
       return {act: (s, notes) => { rated = {}; seen[i] = null; const {actions, forced, front} = structuredClone({actions: s.actions, forced: s.forced, front: pair(s)}), pick = act(s, notes); seen[i] = {actions, forced, front, rated, pick}; return pick; }};
