@@ -52,7 +52,7 @@ def reasons(reply: str) -> dict:
 
 
 # How to read `Record.told`.
-LOG = """For each turn you see who was in front, everything that it could do with its number in `actions`, what it chose, and then what happened, in order. Both sides choose at the same time, before anything happens. The facts have the names of the position, and those that are 0, false, "none" or empty are left out, as are an `accuracy` or a `statChance` of 1 and `works` when it is true. For a switch, `deals` and `takes` are `give` and `take` of that Pokémon against the one in front, 0 when that one has fainted. Pokémon have the number of their place in `mine` or `foes`. Health goes in percent where things happen, and is a share everywhere else. "(no hit)" is health lost to anything but a move that hit: weather, status, hazards, an item, or its own recoil."""
+LOG = """Below are whole battles that it lost. For each turn you see who was in front, everything that it could do with its number in `actions`, what it chose, and then what happened, in order. Both sides choose at the same time, before anything happens. The facts have the names of the position, and those that are 0, false, "none" or empty are left out, as are an `accuracy` or a `statChance` of 1 and `works` when it is true. For a switch, `deals` and `takes` are `give` and `take` of that Pokémon against the one in front, 0 when that one has fainted. Pokémon have the number of their place in `mine` or `foes`. Health goes in percent where things happen, and is a share everywhere else. "(no hit)" is health lost to anything but a move that hit: weather, status, hazards, an item, or its own recoil."""
 
 
 class Author:
@@ -158,8 +158,9 @@ class Author:
         rows = [f"- #{i}: won {x['won']:g} of {x['played']}" + (f", {x['own']:g} of {x['owned']} when each had its own team" if x["owned"] else "") for i in worst for x in [met[i]]]  # fmt: skip
         out = ["\n# Battles of program A", "Against each opponent, the hardest first. Teams were swapped in half of them, so that a good team does not hide a bad program:", "\n".join(rows)]  # fmt: skip
         files = [(i, *x) for i in worst for x in met[i]["lost"][-1:]][:BATTLES]
+        out += [LOG] if files else []
         for i, file, me in files:
-            out += [f"## A battle that it lost to #{i}, turn by turn", LOG, self.record.told(file, me)]  # fmt: skip
+            out += [f"## A battle that it lost to #{i}, turn by turn", self.record.told(file, me)]
         # The hardest opponent by a few battles is mostly luck, so a rating by all battles must also say that it is better.
         better = [i for i in worst if met[i]["won"] < met[i]["played"] / 2 and ratings.get(i, 0) > ratings.get(a["id"], 0) and everyone[i]["tree"] != b["tree"]]  # fmt: skip
         if better:

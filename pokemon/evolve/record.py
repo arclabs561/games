@@ -289,7 +289,8 @@ class Record:
         out = []
         for t in b["turns"][:most]:
             words, done = [], 0
-            for c in t["choices"]:
+            # Of two choices at the same time ours comes first, or it would look as if we knew theirs.
+            for c in sorted(t["choices"], key=lambda c: (c["at"], c["side"] != ours)):
                 words += [event(x) for x in t["events"][done : c["at"]]]
                 done = c["at"]
                 (did,) = [k for k, o in enumerate(c["options"]) if o.get("picked")] or [None]

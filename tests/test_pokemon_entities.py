@@ -724,7 +724,8 @@ def test_a_lost_battle_is_told_in_order_and_with_every_fact(tmp_path):
     turns = [{"turn": 1, "choices": [foe, mine, sent], "events": events}]
     file.write_text(json.dumps({"a": 5, "b": 7, "won": 1, "turns": turns}))
     told = Record.told(file, 7)
-    steps = ["damage 0.9, spendsUser true, failsIfHit true, foeStats {defense: -1})  <- you chose this", "Theirs 3 misses", "Theirs 3 100 -> 10%", "Ours 0 faints", "You had to send one in", "Ours 4 comes in", "Theirs 3 cannot move (was hit first)"]  # fmt: skip
+    # The foe's choice was written down first here, but nobody saw it before choosing.
+    steps = ["Ours in front", "You could", "damage 0.9, spendsUser true, failsIfHit true, foeStats {defense: -1})  <- you chose this", "They choose", "Theirs 3 misses", "Theirs 3 100 -> 10%", "Ours 0 faints", "You had to send one in", "Ours 4 comes in", "Theirs 3 cannot move (was hit first)"]  # fmt: skip
     places = [told.find(x) for x in steps]
     assert -1 not in places and places == sorted(places)
     assert "status burn" in told and "unseen 2" in told and "They choose: move (damage 0.4)" in told
