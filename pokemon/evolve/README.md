@@ -236,6 +236,16 @@ most of their lead: with the player from outside on both sides they were 7.7 ± 
 1.1 ± 2.8 when it looked one turn ahead. That change of 6.5 ± 3.2 is likely and not certain. Perhaps weak players leave the
 weak points of a team unpunished, so that nothing is bred against them. This is not tested.
 
+Generations count for more than width. Three runs with 192 teams and 30 generations had as many births (4992 against 4848) and
+battles (138,000 against 134,000) as those with 48 teams and 120 generations:
+
+| Both sides led by | 192 teams, 30 generations | 48 teams, 120 generations |
+|---|---|---|
+| Kakuna | 14, 17, 25% | 39, 36, 34% |
+| the player from outside | 39, 39, 59% | 61, 54, 67% |
+
+The wide runs were still more different at the end, with 21 to 29 species alive instead of 9 or 10. Only these two sizes were tried.
+
 The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
 followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
 of that changed, runs of 14 generations were better by 7.8 ± 4.4% of the health, in 5 of 6 seeds, and won 15.5% of battles
