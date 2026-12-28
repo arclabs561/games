@@ -214,6 +214,18 @@ network that is much stronger, on both sides they won 32, 29 and 31% (one error 
 about 50. So they are good for the players that they evolved with, and worse than human teams in strong hands. These runs
 kept Emerald's rules, and one-hit knockouts gave part of what they won.
 
+Three more runs of that size played by the rules that human teams are built for (`rules=gen3ou`, 98 human teams of the exam):
+
+| Both sides led by | The three runs | The average human team |
+|---|---|---|
+| Kakuna | 39, 36, 34% | 49% |
+| the player from outside | 61, 54, 67% | 48% |
+| three others | 45 to 66% | 48 to 50% |
+
+One error is 3 to 4 points. Together they are 12.7 ± 3.4 points below human teams with Kakuna, so the other rules were not the main
+reason. Two are left that this cannot tell apart: teams fit the players that they evolved with, or Kakuna, which learned from battles of
+people, leads teams like theirs better.
+
 The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
 followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
 of that changed, runs of 14 generations were better by 7.8 ± 4.4% of the health, in 5 of 6 seeds, and won 15.5% of battles
