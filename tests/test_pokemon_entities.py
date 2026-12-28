@@ -9,6 +9,7 @@ import pytest
 
 from pokemon.evolve import arena, battles, birth, entities, forecast, grow, ideas
 from pokemon.evolve.forecast import Forecast
+from pokemon.evolve.record import Record
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -683,6 +684,31 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
 
 
 @needs_humans
+def test_a_lost_battle_is_told_in_order_and_with_every_fact(tmp_path):
+    boom = {"damage": 0.9, "spendsUser": True, "failsIfHit": True, "foeStats": {"defense": -1}}
+    front = {"place": 0, "types": ["Water"], "hp": 1}
+    mine = {"side": "b", "at": 0, "forced": False, "names": ["Mudkip", "Zubat"], "ours": front, "theirs": {**front, "place": 3, "status": "burn"}, "field": {"unseen": 2},
+            "options": [{"move": "Explosion", **boom, "picked": True}, {"switch": "Pichu", "to": 4, "hp": 0.5, "deals": 0.2, "takes": 0}]}  # fmt: skip
+    foe = {**mine, "side": "a", "names": ["Zubat", "Mudkip"], "options": [{"move": "Surf", "damage": 0.4, "picked": True}]}  # fmt: skip
+    sent = {**mine, "at": 3, "forced": True, "options": [{**mine["options"][1], "picked": True}]}
+    events = [
+        {"what": "miss", "side": "a", "pokemon": "Zubat"},
+        {"what": "damage", "side": "a", "pokemon": "Zubat", "was": 100, "health": 10},
+        {"what": "faint", "side": "b", "pokemon": "Mudkip"},
+        {"what": "switch", "side": "b", "pokemon": "Pichu", "health": 50},
+        {"what": "cant", "side": "a", "pokemon": "Zubat", "why": "Focus Punch"},
+    ]
+    file = tmp_path / "b.json"
+    turns = [{"turn": 1, "choices": [foe, mine, sent], "events": events}]
+    file.write_text(json.dumps({"a": 5, "b": 7, "won": 1, "turns": turns}))
+    told = Record.told(file, 7)
+    steps = ["damage 0.9, spendsUser true, failsIfHit true, foeStats {defense: -1})  <- you chose this", "Theirs 3 misses", "Theirs 3 100 -> 10%", "Ours 0 faints", "You had to send one in", "Ours 4 comes in", "Theirs 3 cannot move (was hit first)"]  # fmt: skip
+    places = [told.find(x) for x in steps]
+    assert -1 not in places and places == sorted(places)
+    assert "status burn" in told and "unseen 2" in told and "They choose: move (damage 0.4)" in told
+    assert not re.search("Mudkip|Zubat|Pichu|Explosion|Surf|Focus Punch", told)
+
+
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
@@ -828,8 +854,14 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path):
     # It need not guess whether a chance is a share or a percentage.
     assert all("`actions[k, move].accuracy` | number, 0" in x for x in asked)
     assert any(
-        "A battle that it lost to #" in x and "You took: " in x and "deals" in x for x in asked
+        "A battle that it lost to #" in x and "<- you chose this" in x and "deals" in x
+        for x in asked
     )
+    # It may name no Pokémon and no move, so what it is told has no names.
+    logs = [y for x in asked for y in re.findall(r"## A battle that it lost.*?(?=\n#|\Z)", x, re.S)]
+    named = {n for f in out.glob("generations/*/battles/*") for t in json.loads(f.read_text())["turns"] for c in t["choices"] for n in [*c["names"], *(o.get("move") or o.get("switch") for o in c["options"])] if n}  # fmt: skip
+    assert logs and named
+    assert not any(re.search(rf"\b{re.escape(n)}\b", x) for n in named for x in logs)
     # A child has little more room than its longer parent, or programs would only grow.
     a, b = w.all[0], w.all[1]
     w.author.children(

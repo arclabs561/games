@@ -4,6 +4,19 @@
 // It only watches, so a traced battle goes exactly like the same battle in a match.
 const {load, player, OLD} = require("./view");
 const round = x => typeof x === "number" ? Math.round(x * 1000) / 1000 : x;
+// All that a position says of an action or a Pokémon, but not what is as usual: 0, false, "none", empty, an accuracy of 1, and that a move works.
+const CERTAIN = {accuracy: 1, statChance: 1, works: true}, FIELD = ["unseen", "myHazards", "foeHazards", "myScreens", "foeScreens"], LEFT_OUT = new Set(["kind", "against", "uses", "base", "fainted", "active", "canBoost", "canHeal", "actsAsleep"]);
+function facts(o) {
+  const out = {};
+  for (const k in o) {
+    const x = o[k], some = x !== null && typeof x === "object" && !Array.isArray(x) ? facts(x) : round(x);
+    if (LEFT_OUT.has(k) || (k in CERTAIN ? some === CERTAIN[k] : !some || some === "none" || typeof some === "object" && !Object.keys(some).length)) continue;
+    out[k] = some;
+  }
+  return out;
+}
+// The one in front, with its place in the list, as actions and programs name it.
+const front = (list, i) => list[i] ? {place: i, ...facts({...list[i], hp: 0}), hp: round(list[i].hp)} : null;
 const STATUS = {brn: "burn", par: "paralysis", slp: "sleep", psn: "poison", tox: "bad poison", frz: "freeze"};
 
 // `play` is the worker's own. Turn 0 is the start. A choice between turns, after a faint, belongs to the turn before.
@@ -13,8 +26,8 @@ function trace(q, g, play) {
   const habits = [0, 1].map(() => ({choices: 0, attack: 0, other: 0, switch: 0, undecided: 0, hardest: 0, couldKnockout: 0, missedKnockout: 0}));
   const seats = [q.player, q.against].map((file, i) => {
     if (OLD[file]) return require(OLD[file]).choose;
-    // Health of the two in front, and what each switch would deal and take.
-    const pair = s => ({ours: round(s.mine[s.active]?.hp), theirs: round(s.foes[s.foeActive]?.hp), trade: s.actions.map(a => a.kind === "switch" ? {hp: round(s.mine[a.to].hp), deals: round(s.give[a.to]?.[s.foeActive]), takes: round(s.take[a.to]?.[s.foeActive])} : null)});
+    const pair = s => ({ours: front(s.mine, s.active), theirs: front(s.foes, s.foeActive), field: facts(Object.fromEntries(FIELD.map(k => [k, s[k]]))),
+      trade: s.actions.map(a => a.kind === "switch" ? {to: a.to, hp: round(s.mine[a.to].hp), deals: round(s.give[a.to]?.[s.foeActive]), takes: round(s.take[a.to]?.[s.foeActive]), ...s.mine[a.to].status !== "none" && {status: s.mine[a.to].status}} : null)});
     let rated = {};
     const fresh = load(file, (k, v) => { rated[k] = v; });
     return player(() => {
@@ -50,14 +63,14 @@ function trace(q, g, play) {
       h.choices++;
       h[chosen.kind === "switch" ? "switch" : chosen.damage > 0 ? "attack" : "other"]++;
       if (values.filter(v => v === best).length > 1) { h.undecided++; notes.push("tied"); }
-      const hit = a => (a.damage || 0) * (a.accuracy || 0), kill = a => (a.knockout || 0) * (a.accuracy || 0);
+      const hit = a => (a.damage || 0) * (a.accuracy || 0), kill = a => a.spendsUser || a.failsIfHit ? 0 : (a.knockout || 0) * (a.accuracy || 0);
       if (!forced && hit(chosen) > 0 && hit(chosen) >= Math.max(...actions.map(hit)) - 1e-9) h.hardest++;
       if (!forced && actions.some(a => kill(a) > 0.5)) { h.couldKnockout++; if (kill(chosen) <= 0.5) { h.missedKnockout++; notes.push("missed knockout"); } }
     }
-    turns.at(-1).choices.push({side: "ab"[i], forced: Boolean(forced), ours: front.ours, theirs: front.theirs, ...notes.length && {notes}, options: actions.map((a, k) => {
+    // `at` is how many events of the turn came before.
+    turns.at(-1).choices.push({side: "ab"[i], at: turns.at(-1).events.length, forced: Boolean(forced), names: [side.active[0]?.name, side.foe.active[0]?.name], ours: front.ours, theirs: front.theirs, field: front.field, ...notes.length && {notes}, options: actions.map((a, k) => {
       const [what, n] = String(options[k]).split(" "), name = what === "switch" ? side.pokemon[n - 1]?.species.name : slots[n - 1]?.move || options[k];
-      const facts = a.kind === "switch" ? front.trade[k] : {damage: round(a.damage), accuracy: round(a.accuracy), knockout: round(a.knockout), ...a.inflicts && a.inflicts !== "none" && {inflicts: a.inflicts}, ...a.heal && {heal: round(a.heal)}};
-      return {[what === "switch" ? "switch" : "move"]: name, ...facts, rated: round(rated[k]), ...k === pick && {picked: true}};
+      return {[what === "switch" ? "switch" : "move"]: name, ...a.kind === "switch" ? front.trade[k] : facts(a), rated: round(rated[k]), ...k === pick && {picked: true}};
     })});
   }
   try {

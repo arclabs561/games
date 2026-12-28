@@ -49,6 +49,10 @@ def reasons(reply: str) -> dict:
     return out
 
 
+# How to read `Record.told`.
+LOG = """For each turn you see who was in front, everything that it could do with its number in `actions`, what it chose, and then what happened, in order. Both sides choose at the same time, before anything happens. The facts have the names of the position, and those that are 0, false, "none" or empty are left out, as are an `accuracy` or a `statChance` of 1 and `works` when it is true. For a switch, `deals` and `takes` are `give` and `take` of that Pokémon against the one in front, 0 when that one has fainted. Pokémon have the number of their place in `mine` or `foes`. Health goes in percent where things happen, and is a share everywhere else. "(no hit)" is health lost to anything but a move that hit: weather, status, hazards, an item, or its own recoil."""
+
+
 class Author:
     def __init__(self, model, arena: Arena, human: bool = False):
         """`model` starts a conversation: it returns a function that takes a text and returns the reply."""
@@ -134,8 +138,8 @@ class Author:
             out += [x["tree"] for x in got if x]
         return out
 
-    def past(self, a: dict, b: dict, everyone: list[dict], same: dict) -> str:
-        """How program A did against everybody it met, whole battles that it lost to those it does worst against, and the program that beats it most."""
+    def past(self, a: dict, b: dict, everyone: list[dict], ratings: dict, same: dict) -> str:  # fmt: skip
+        """How program A did against everybody it met, whole battles that it lost to those it does worst against, and the best program of those that beat it."""
         met = self.record.met(
             [e for e in everyone if same[e["id"]] == same[a["id"]]], same, self.human
         )
@@ -146,10 +150,12 @@ class Author:
         out = ["\n# Battles of program A", "Against each opponent, the hardest first. Teams were swapped in half of them, so that a good team does not hide a bad program:", "\n".join(rows)]  # fmt: skip
         files = [(i, *x) for i in worst for x in met[i]["lost"][-1:]][:BATTLES]
         for i, file, me in files:
-            out += [f"## A battle that it lost to #{i}, turn by turn", "Health, damage and what a switch deals and takes are shares of full health, as in the position.", self.record.told(file, me)]  # fmt: skip
-        rival = everyone[worst[0]]
-        if met[worst[0]]["won"] < met[worst[0]]["played"] / 2 and rival["tree"] != b["tree"]:
-            out += [f"# The program that beats it most, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
+            out += [f"## A battle that it lost to #{i}, turn by turn", LOG, self.record.told(file, me)]  # fmt: skip
+        # The hardest opponent by a few battles is mostly luck, so a rating by all battles must also say that it is better.
+        better = [i for i in worst if met[i]["won"] < met[i]["played"] / 2 and ratings.get(i, 0) > ratings.get(a["id"], 0) and everyone[i]["tree"] != b["tree"]]  # fmt: skip
+        if better:
+            rival = everyone[max(better, key=ratings.get)]
+            out += [f"# The best program of those that beat it, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
         return "\n\n".join(out) + "\n"
 
     def before(self, everyone: list[dict], a: dict, ratings: dict) -> str:
@@ -179,7 +185,7 @@ class Author:
                 continue
             task = CHANGE if a is b else BOTH if x["inside"] else MATE
             parents = self.parent(a, "A", ratings) + (self.parent(b, "B", ratings) if a is not b else "")  # fmt: skip
-            parents += self.past(a, b, everyone, same)
+            parents += self.past(a, b, everyone, ratings, same)
             parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
             most = min(LONGEST, ROOM + max(grow.size(x["tree"]) for x in (a, b)))
             text = self.ask(task, parents, WHY.format(code=PATCH if a is b else WHOLE + "."), most)

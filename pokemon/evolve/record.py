@@ -49,6 +49,11 @@ def code() -> str:
     return git("rev-parse", "--short", "HEAD") + ("+" if git("status", "--porcelain", "--", ".") else "")  # fmt: skip
 
 
+# Stats and what stops a move, in the words that programs know.
+STAGES = {"atk": "attack", "def": "defense", "spa": "specialAttack", "spd": "specialDefense", "spe": "speed"}  # fmt: skip
+STOPPED = {"par": "paralysis", "slp": "sleep", "frz": "freeze", "flinch": "flinched", "recharge": "has to rest", "Focus Punch": "was hit first", "Attract": "in love", "nopp": "no uses left"}  # fmt: skip
+
+
 class Record:
     def __init__(self, out: Path, settings: dict):
         self.out = out
@@ -204,33 +209,49 @@ class Record:
         """A battle turn by turn for the program that played it: what it could do, what it did, and what came of it. No names, as it may not use any."""
         b = json.loads(file.read_text())
         ours = "a" if b["a"] == me else "b"
+        # Events have names, and a program knows places. Ours are in every choice, theirs whenever one is in front.
+        places: dict = {"ours": {}, "theirs": {}}
+        for c in (c for t in b["turns"] for c in t["choices"] if c["side"] == ours):
+            for who, name in zip(places, c["names"], strict=True):
+                if c[who]:
+                    places[who][name] = c[who]["place"]
+            places["ours"] |= {o["switch"]: o["to"] for o in c["options"] if "switch" in o}
 
         def say(o: dict) -> str:
-            if "switch" in o:
-                return f"switch (hp {o['hp']}, deals {o['deals']}, takes {o['takes']})"
-            facts = [f"{k} {v}" for k, v in o.items() if k not in ("move", "picked", "rated") and v not in (0, None)]  # fmt: skip
-            return f"move ({', '.join(facts)})"
+            hidden = ("move", "switch", "picked", "rated", "place", "repeats")
+            some = ", ".join(f"{k} {json.dumps(v).replace(chr(34), '') if isinstance(v, dict | list | bool) else v}" for k, v in o.items() if k not in hidden)  # fmt: skip
+            return f"{'switch' if 'switch' in o else 'move'} ({some})"
+
+        def event(x: dict) -> str | None:
+            who = "ours" if x.get("side") == ours else "theirs"
+            place = places[who].get(x.get("pokemon"))
+            name = who.capitalize() + ("" if place is None else f" {place}")
+            if x["what"] in ("damage", "heal") and x.get("was") is not None:
+                return f"{name} {x['was']} -> {x['health']}%{' (no hit)' if x['what'] == 'damage' and x.get('cause') else ''}."  # fmt: skip
+            if x["what"] in ("boost", "unboost"):
+                return f"{name} {STAGES.get(x['stat'], x['stat'])} {x['by']:+}."
+            more = {"switch": "comes in", "drag": "is forced in", "faint": "faints", "miss": "misses", "crit": "takes a critical hit", "status": f"gets {x.get('status')}", "curestatus": "loses its status", "fail": "is where a move fails"}  # fmt: skip
+            if x["what"] == "cant":
+                return f"{name} cannot move ({STOPPED.get(x.get('why'), 'something stops it')})."
+            return f"{name} {more[x['what']]}." if x["what"] in more else None
 
         out = []
         for t in b["turns"][:most]:
-            if not t["choices"]:
-                continue
-            words = []
+            words, done = [], 0
             for c in t["choices"]:
-                (did,) = [o for o in c["options"] if o.get("picked")] or [None]
+                words += [event(x) for x in t["events"][done : c["at"]]]
+                done = c["at"]
+                (did,) = [k for k, o in enumerate(c["options"]) if o.get("picked")] or [None]
                 if c["side"] == ours:
-                    rest = [say(o) for o in c["options"] if o is not did]
-                    words.append(f"{'Had to send one in' if c['forced'] else f'Ours has {c["ours"]} left, theirs {c["theirs"]}'}. You took: {say(did) if did else 'nothing'}." + (f" Instead of: {'; '.join(rest)}." if rest else ""))  # fmt: skip
-                elif did:
-                    words.append(f"They {'sent one in' if c['forced'] else 'switched' if 'switch' in did else f'took: {say(did)}'}.")  # fmt: skip
-            for x in t["events"]:
-                who = "Ours" if x.get("side") == ours else "Theirs"
-                if x["what"] in ("damage", "heal") and x.get("was") is not None:
-                    words.append(f"{who} {x['was']} -> {x['health']}%.")
-                elif x["what"] in ("faint", "miss", "crit", "status", "cant", "fail"):
-                    more = {"faint": "faints", "miss": "is missed", "crit": "takes a critical hit", "status": f"gets {x.get('status')}", "cant": f"cannot move ({x.get('why')})", "fail": "fails"}  # fmt: skip
-                    words.append(f"{who} {more[x['what']]}.")
-            out.append(f"{t['turn']}. " + " ".join(words))
+                    front = "" if c["forced"] else f"Ours in front: {c['ours']['place']} {say(c['ours'])[5:]}. Theirs: {c['theirs']['place']} {say(c['theirs'])[5:]}.{' Also: ' + say(c['field'])[6:-1] + '.' if c['field'] else ''}\n"  # fmt: skip
+                    words.append(f"{front}{'You had to send one in' if c['forced'] else 'You could'}:\n" + "\n".join(f"  {k} {say(o)}{'  <- you chose this' if k == did else ''}" for k, o in enumerate(c["options"])) + "\n")  # fmt: skip
+                elif did is not None:
+                    o = c["options"][did]
+                    words.append("They switch." if "switch" in o else f"They choose: {say(o)}.")
+            words += [event(x) for x in t["events"][done:]]
+            if t["choices"]:
+                text = " ".join(x for x in words if x).replace("\n ", "\n")
+                out.append(f"{'Before turn 1' if not t['turn'] else 'Turn ' + str(t['turn'])}. {text}")  # fmt: skip
         return "\n".join(out)
 
     def lost(self, e: dict, g: int, most: int = 8) -> str:
