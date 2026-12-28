@@ -3,7 +3,7 @@
 const path = require("node:path"), code = process.argv[3];
 const {battles, drive} = require("../match"), begin = battles(require(process.argv[2]));
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
-const {load, player, OLD} = require("./view");
+const {load, player, copy, OLD} = require("./view");
 const loaded = new Map();
 // One compile per file and request.
 function compiled(file) {
@@ -91,14 +91,6 @@ function forks(q) {
     return {forks: out};
   });
   return {games, errors};
-}
-// The state holds plain data only, each object in one place, so this gives what structuredClone gives, sooner.
-function copy(x) {
-  if (x === null || typeof x !== "object") return x;
-  if (Array.isArray(x)) return x.map(copy);
-  const out = {};
-  for (const k in x) out[k] = copy(x[k]);
-  return out;
 }
 // Copies of one player in one battle. The first one not yet settled plays, and the others are asked along.
 // A copy that agrees all the way through would have played the same battle, so it takes that result.

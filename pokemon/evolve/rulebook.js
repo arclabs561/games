@@ -165,10 +165,14 @@ function physical(move, gen) {
 }
 // The ability of each species that has just one.
 const only = new WeakMap();
-function abilityOf(p, own) {
+function abilityOf(b, p, own) {
   // Gen 2 has no abilities: its Gengar and Misdreavus are hit by Ground moves.
-  if (p.side.battle.gen < 3) return "";
+  if (b.gen < 3) return "";
   if (own) return p.ability;
+  // Kept on the Pokémon: it is asked of every hit, and `p` never outlives what has been told.
+  return p.shownAbility ??= publicAbility(p);
+}
+function publicAbility(p) {
   const told = memory.get(p.side.foe)?.abilities.get(p.side.id + "a: " + p.name);
   if (told) return told;
   if (!only.has(p.species)) {
@@ -177,6 +181,16 @@ function abilityOf(p, own) {
   }
   return only.get(p.species);
 }
+// A matchup with a species never changes, and every hit asks for one. Each game's data has species objects of its own.
+const immunities = new WeakMap(), matchups = new WeakMap();
+function kept(cache, ask, type, species) {
+  let known = cache.get(species);
+  if (!known) cache.set(species, known = new Map());
+  if (!known.has(type)) known.set(type, ask(type, species));
+  return known.get(type);
+}
+const immune = (b, type, species) => kept(immunities, b.dex.getImmunity, type, species);
+const effect = (b, type, species) => kept(matchups, b.dex.getEffectiveness, type, species);
 const BOOSTER = {silkscarf:"Normal", pinkbow:"Normal", polkadotbow:"Normal", charcoal:"Fire", mysticwater:"Water", magnet:"Electric",
   miracleseed:"Grass", nevermeltice:"Ice", blackbelt:"Fighting", poisonbarb:"Poison", softsand:"Ground", sharpbeak:"Flying",
   twistedspoon:"Psychic", silverpowder:"Bug", hardstone:"Rock", spelltag:"Ghost", dragonfang:"Dragon", dragonscale:"Dragon",
@@ -190,8 +204,8 @@ function damage(b, from, to, move, own, raw) {
   const type = hidden && own ? from.hpType || move.type : move.type;
   // The forced turn of rest after Hyper Beam is offered as a move that is not in the game's data.
   if (move.exists === false) return 0;
-  if (move.category === "Status" || (!struggle && !b.dex.getImmunity(type, to.species))) return 0;
-  const shield = abilityOf(to, !own);
+  if (move.category === "Status" || (!struggle && !immune(b, type, to.species))) return 0;
+  const shield = abilityOf(b, to, !own);
   if (!struggle && ((shield === "levitate" && type === "Ground") || (shield === "voltabsorb" && type === "Electric") ||
       (shield === "motordrive" && type === "Electric") ||
       (["waterabsorb", "dryskin"].includes(shield) && type === "Water") || (shield === "flashfire" && type === "Fire"))) return 0;
@@ -207,7 +221,7 @@ function damage(b, from, to, move, own, raw) {
   // These fail or cannot work outside their condition.
   if ((move.id === "dreameater" && to.status !== "slp") || (move.id === "snore" && from.status !== "slp") ||
       (own && move.id === "fakeout" && from.activeTurns > 1) || ["counter", "mirrorcoat", "bide", "endeavor"].includes(move.id)) return 0;
-  if (!struggle && abilityOf(to, !own) === "wonderguard" && b.dex.getEffectiveness(type, to.species) <= 0) return 0;
+  if (!struggle && abilityOf(b, to, !own) === "wonderguard" && effect(b, type, to.species) <= 0) return 0;
   if (move.id === "superfang") return (own ? guess(to, "hp", b.gen) * to.hp / to.maxhp : to.hp) / 2;
   if (move.id === "psywave") return from.level;
   // Variable-power moves list 0 (or a placeholder) as their power.
@@ -232,7 +246,7 @@ function damage(b, from, to, move, own, raw) {
   if (move.multihit) power *= Array.isArray(move.multihit) ? 3 : move.multihit;
   let x = ((2 * from.level / 5 + 2) * power * attack * stage(from.boosts[a] || 0) /
     (defense * stage(to.boosts[d] || 0)) / 50 + 2) * 0.925;
-  const power2 = abilityOf(from, own), match = struggle ? 0 : b.dex.getEffectiveness(type, to.species);
+  const power2 = abilityOf(b, from, own), match = struggle ? 0 : effect(b, type, to.species);
   if (!struggle && from.types.includes(type)) x *= power2 === "adaptability" ? 2 : 1.5;
   x *= 2 ** match;
   if (match > 0 && ["filter", "solidrock"].includes(shield)) x *= 0.75;
@@ -282,9 +296,9 @@ const BLOCKS = {psn:["immunity"], tox:["immunity"], slp:["insomnia","vitalspirit
 function canStatus(b, move, foe, own = true) {
   const s = move.status || "tox";
   if (foe.status || foe.volatiles.substitute || foe.side.sideConditions.safeguard) return false;
-  if (!b.dex.getImmunity(s === "tox" ? "psn" : s, foe.species)) return false;
-  if (move.id === "thunderwave" && !b.dex.getImmunity("Electric", foe.species)) return false;
-  if (BLOCKS[s]?.includes(abilityOf(foe, !own))) return false;
+  if (!immune(b, s === "tox" ? "psn" : s, foe.species)) return false;
+  if (move.id === "thunderwave" && !immune(b, "Electric", foe.species)) return false;
+  if (BLOCKS[s]?.includes(abilityOf(b, foe, !own))) return false;
   return true;
 }
 
@@ -329,7 +343,7 @@ function idle(b, move, from, to, own, m) {
   if ((HALF.has(move.id) || move.id === "rest") && from.hp >= from.maxhp) return true;
   if (move.boosts && !kind) {
     if (move.target === "self") return capped(from, move.boosts);
-    return capped(to, move.boosts) || HARD.has(abilityOf(to, !own)) || Boolean(theirs.sideConditions.mist || has(to, "mist"));
+    return capped(to, move.boosts) || HARD.has(abilityOf(b, to, !own)) || Boolean(theirs.sideConditions.mist || has(to, "mist"));
   }
   if (move.weather) return b.field.weather === id(move.weather) && (b.gen > 2 || id(move.weather) === "sandstorm");
   if (move.sideCondition) {
@@ -338,7 +352,7 @@ function idle(b, move, from, to, own, m) {
     return Boolean(up) && !move.stallingMove && up.layers >= most;
   }
   switch (move.id) {
-    case "rest": return from.status === "slp" || ["insomnia", "vitalspirit"].includes(abilityOf(from, own));
+    case "rest": return from.status === "slp" || ["insomnia", "vitalspirit"].includes(abilityOf(b, from, own));
     case "substitute": return has(from, "substitute") || from.hp * 4 <= from.maxhp;
     case "bellydrum": return from.hp * 2 <= from.maxhp || from.boosts.atk >= 6;
     case "curse": return from.types.includes("Ghost") ? has(to, "curse") : capped(from, {atk: 1, def: 1});
@@ -349,10 +363,10 @@ function idle(b, move, from, to, own, m) {
     case "sleeptalk": case "snore": return from.status !== "slp";
     case "wish": return b.turn - (m.wished.get(mine.id) ?? -9) < 2;
     case "batonpass": case "healingwish": case "lunardance": return mine.pokemonLeft <= 1;
-    case "whirlwind": case "roar": return b.gen < 2 || theirs.pokemonLeft <= 1 || has(to, "ingrain") || abilityOf(to, !own) === "suctioncups";
+    case "whirlwind": case "roar": return b.gen < 2 || theirs.pokemonLeft <= 1 || has(to, "ingrain") || abilityOf(b, to, !own) === "suctioncups";
     case "encore": case "disable": return !last || has(to, move.id);
     case "leechseed": return to.types.includes("Grass") || has(to, "leechseed");
-    case "attract": return has(to, "attract") || !from.gender || !to.gender || [from.gender, to.gender].includes("N") || from.gender === to.gender || abilityOf(to, !own) === "oblivious";
+    case "attract": return has(to, "attract") || !from.gender || !to.gender || [from.gender, to.gender].includes("N") || from.gender === to.gender || abilityOf(b, to, !own) === "oblivious";
   }
   if (kind && !move.stallingMove && !["destinybond", "charge"].includes(kind)) return has(move.target === "self" ? from : to, kind) && !move.boosts;
   return false;
@@ -360,7 +374,7 @@ function idle(b, move, from, to, own, m) {
 // The chance to hit, with accuracy and evasion stages, weather and abilities.
 function aim(b, move, from, to, own) {
   if (move.accuracy === true || move.accuracy === undefined) return 1;
-  const a = abilityOf(from, own), z = abilityOf(to, !own), w = b.field.effectiveWeather();
+  const a = abilityOf(b, from, own), z = abilityOf(b, to, !own), w = b.field.effectiveWeather();
   if (a === "noguard" || z === "noguard") return 1;
   if (move.ohko) return 0.3;
   let base = move.accuracy;
@@ -374,13 +388,15 @@ function aim(b, move, from, to, own) {
   if ((z === "sandveil" && w === "sandstorm") || (z === "snowcloak" && w === "hail")) base *= 0.8;
   return Math.min(1, base / 100);
 }
+// Whether a move takes a turn before it hits.
+const charges = (b, move) => Boolean(move.flags?.charge && !(move.id === "solarbeam" && b.field.effectiveWeather() === "sunnyday"));
 // One move's effects, in general terms. `own` says whose move it is; HP is always a share.
 function describe(b, move, from, to, own, m) {
   const foeMax = full(b, to, own), left = foeMax * to.hp / to.maxhp, mine = own ? from.maxhp : guess(from, "hp", b.gen);
-  const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(to, !own), doll = Boolean(to.volatiles?.substitute);
+  const spent = Boolean(move.selfdestruct), dealt = damage(b, from, to, move, own), shield = abilityOf(b, to, !own), doll = Boolean(to.volatiles?.substitute);
   const attack = move.category !== "Status", curse = move.id === "curse" && !from.types.includes("Ghost"), haunts = move.id === "curse" && !curse, returns = RETURNS[move.id] || "none";
   // A move that returns the damage it takes has no damage of its own to predict.
-  const hits = !attack || dealt > 0 || (returns !== "none" && b.dex.getImmunity(move.type, to.species));
+  const hits = !attack || dealt > 0 || (returns !== "none" && immune(b, move.type, to.species));
   const list = attack ? move.secondaries || (move.secondary ? [move.secondary] : []) : [];
   const ill = move.status || (move.id === "toxic" ? "tox" : "") || list.find(x => x.status)?.status || "";
   const confuses = move.volatileStatus === "confusion" || list.some(x => x.volatileStatus === "confusion");
@@ -388,7 +404,6 @@ function describe(b, move, from, to, own, m) {
   const extra = list.find(x => x.status || x.boosts || x.self || x.volatileStatus), sun = b.field.effectiveWeather();
   const self = move.target === "self" || curse, change = curse ? {atk: 1, def: 1, spe: -1} : move.boosts;
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
-  const twice = (move.flags?.charge && !(move.id === "solarbeam" && sun === "sunnyday")) || false;
   return {
     type: move.id === "hiddenpower" && own ? from.hpType || move.type : move.type, power: (move.basePower || 0) / 100, attack, damage: share(dealt, foeMax), knockout: doll ? 0 : knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
     physical: attack && physical(move, b.gen),
@@ -407,14 +422,14 @@ function describe(b, move, from, to, own, m) {
     stopsRepeats: move.id === "torment" && !to.volatiles?.torment, forcesRepeat: move.id === "encore" && !to.volatiles?.encore, stopsStatusMoves: move.volatileStatus === "taunt",
     returns, takesFoeAlong: move.id === "destinybond", onlyAsleep: ASLEEP.has(move.id), sharesHP: move.id === "painsplit",
     passesStats: move.id === "batonpass", curesSelf: move.id === "refresh", sleepsLater: move.id === "yawn", endsBoth: move.id === "perishsong", guardsTeam: move.sideCondition === "safeguard",
-    waits: twice, rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
+    waits: charges(b, move), rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
       (attack ? move.id !== "snore" || from.status === "slp" : !idle(b, move, from, to, own, m) && !((ill || confuses) && inflicts === "none" && !move.boosts)),
   };
 }
 // HP lost and regained at the end of each turn in front.
 function wears(b, p, m, key, own) {
   const old = b.gen < 2, w = b.field.effectiveWeather(), v = p.volatiles;
-  const able = abilityOf(p, own);
+  const able = abilityOf(b, p, own);
   if (able === "magicguard") return 0;
   let x = able === "poisonheal" && ["psn", "tox"].includes(p.status) ? -1 / 8 : p.status === "brn" || p.status === "psn" ? (old ? 1 / 16 : 1 / 8) : p.status === "tox" ? ((m.tox.get(key) || 0) + 1) / 16 : 0;
   if (v.leechseed) x += old ? 1 / 16 : 1 / 8;
@@ -435,7 +450,7 @@ function body(b, p, m, key, own) {
 function quickness(b, p, own) {
   // Our own number from the game has the stages in it, and the paralysis too in the first two generations.
   let x = own ? p.getStat("spe", false, true) : guess(p, "spe", b.gen) * stage(p.boosts.spe || 0);
-  const a = abilityOf(p, own), w = b.field.effectiveWeather();
+  const a = abilityOf(b, p, own), w = b.field.effectiveWeather();
   if (a === "slowstart" && (!own || slow(p))) x /= 2;
   if ((a === "swiftswim" && w === "raindance") || (a === "chlorophyll" && w === "sunnyday")) x *= 2;
   if (own && p.item === "choicescarf") x *= 1.5;
@@ -473,6 +488,15 @@ function habits(side, m) {
   }
   return {leaves: h.leaves, attacks: h.attacks, boosts: h.boosts, heals: h.heals, other: h.other, turnsIn: h.turnsIn, myTurnsIn: h.myTurnsIn};
 }
+// The battle stands still while it is looked at, so each value of a Pokémon is read through the guard once. A value
+// that may not be read is still refused when it is asked for.
+class Still {
+  constructor(real) { this.real = real; this.read = {}; this.plain = {}; this.boosted = {}; }
+  // Every caller asks for the stat without items and abilities, so only the stages tell two answers apart.
+  getStat(stat, unboosted, unmodified) { return (unboosted ? this.plain : this.boosted)[stat] ??= this.real.getStat(stat, unboosted, unmodified); }
+}
+for (const k of "species side name level types status hp maxhp boosts volatiles fainted isActive gender item ability happiness hpType hpPower activeTurns moveSlots trapped".split(" "))
+  Object.defineProperty(Still.prototype, k, {get() { const x = this.read[k]; return x === undefined ? this.read[k] = this.real[k] : x; }});
 function look(side) {
   // The battle stands still meanwhile, so what is asked of it for every move is asked once.
   const req = side.activeRequest, {gen, turn, dex, field} = side.battle, sky = field.effectiveWeather(), m = watch(side);
@@ -480,17 +504,21 @@ function look(side) {
   // Places stay the same all battle: ours in the order of the first turn, theirs as they appeared.
   const team = m.team ||= side.pokemon, foes = m.met ||= [];
   for (const p of side.foe.pokemon) if (!foes.includes(p)) foes.push(p);
-  const foeKey = p => p.side.id + "a: " + p.name, me = side.active[0], foe = side.foe.active[0], forced = Boolean(req.forceSwitch);
-  const menace = foes.map(p => p.fainted ? [] : threats(b, m, p, foeKey(p), p.isActive));
-  const kit = team.map(p => p.moveSlots.filter(s => s.pp > 0).map(s => b.dex.moves.get(s.id)));
-  const worth = x => x.damage * x.accuracy * (x.waits || x.rests ? 0.5 : 1);
+  const read = new Map(), still = p => p && (read.get(p) || read.set(p, new Still(p)).get(p));
+  const ours = team.map(still), theirs = foes.map(still), me = still(side.active[0]), foe = still(side.foe.active[0]);
+  const foeKey = p => p.side.id + "a: " + p.name, forced = Boolean(req.forceSwitch);
+  const menace = theirs.map(p => p.fainted ? [] : threats(b, m, p, foeKey(p), p.isActive));
+  const kit = ours.map(p => p.moveSlots.filter(s => s.pp > 0).map(s => b.dex.moves.get(s.id)));
+  // What a move is worth: damage times the chance to hit, half if it takes two turns. The rest of its description is not needed here.
+  const worth = (x, dealt, p, q, own) => dealt * aim(b, x, p, q, own) * (charges(b, x) || x.flags?.recharge ? 0.5 : 1);
+  const hit = (x, p, q, own) => share(damage(b, p, q, x, own), full(b, q, own));
   // Every one of ours against every opponent seen: the best hit each way, as a share of full HP.
   // What the one in front does to each of them is kept, as `against` asks for the same numbers again.
-  const front = foes.map(() => new Map());
-  const blow = (x, p, q, j) => { const d = describe(b, x, p, q, true, m); if (p === me) front[j].set(x, d.damage); return d; };
-  const give = team.map((p, i) => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => worth(blow(x, p, q, j))))));
-  const take = team.map(p => foes.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(describe(b, x.move, q, p, false, m))))));
-  const faster = team.map(p => foes.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
+  const front = theirs.map(() => new Map());
+  const blow = (x, p, q, j) => { const dealt = hit(x, p, q, true); if (p === me) front[j].set(x, dealt); return worth(x, dealt, p, q, true); };
+  const give = ours.map((p, i) => theirs.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...kit[i].filter(x => x.category !== "Status" && !x.selfdestruct).map(x => blow(x, p, q, j)))));
+  const take = ours.map(p => theirs.map((q, j) => p.fainted || q.fainted ? 0 : Math.max(0, ...menace[j].map(x => worth(x.move, hit(x.move, q, p, false), q, p, false)))));
+  const faster = ours.map(p => theirs.map(q => { const x = quickness(b, p, true), y = quickness(b, q, false); return x > y * 1.1 ? 1 : x < y * 0.9 ? 0 : 0.5; }));
   const actions = [], command = [], now = req.active?.[0], seen = habits(side, m), h = m.habits;
   // The first two generations show some failures, such as Roar, by no line at all.
   const failed = !h.did && (h.said || b.gen < 3);
@@ -498,20 +526,20 @@ function look(side) {
     if (x.disabled || x.pp === 0) return;
     const move = b.dex.moves.get(x.id);
     // The same move on each opponent seen, were it in front now, for the one that may come in.
-    const against = foes.map((q, j) => q.fainted ? 0 : front[j].get(move) ?? share(damage(b, me, q, move, true), full(b, q, true)));
+    const against = theirs.map((q, j) => q.fainted ? 0 : front[j].get(move) ?? share(damage(b, me, q, move, true), full(b, q, true)));
     actions.push({kind: "move", repeats: m.mine === move.id, lastUsed: h.used === move.id, lastFailed: h.used === move.id && failed, uses: x.pp ?? 1, ...describe(b, move, me, foe, true, m), against}); command.push([`move ${k + 1}`, move.id]);
   });
-  if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) team.forEach((p, i) => {
-    if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${side.pokemon.indexOf(p) + 1}`, ""]); }
+  if (forced || !(now.trapped || now.maybeTrapped || me.trapped)) ours.forEach((p, i) => {
+    if (!p.fainted && !p.isActive) { actions.push({kind: "switch", to: i}); command.push([`switch ${side.pokemon.indexOf(p.real) + 1}`, ""]); }
   });
   const hazards = s => ["spikes", "stealthrock", "toxicspikes"].reduce((n, x) => n + (s.sideConditions[x]?.layers || 0), 0);
   const screens = s => ({physical: Boolean(s.sideConditions.reflect), special: Boolean(s.sideConditions.lightscreen), status: Boolean(s.sideConditions.safeguard)});
   const state = {
-    turn: b.turn, forced, active: team.indexOf(me), foeActive: Math.max(0, foes.indexOf(foe)),
-    mine: team.map((p, i) => ({...body(b, p, m, side.id + "a: " + p.name, true), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
+    turn: b.turn, forced, active: ours.indexOf(me), foeActive: Math.max(0, theirs.indexOf(foe)),
+    mine: ours.map((p, i) => ({...body(b, p, m, side.id + "a: " + p.name, true), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
-    foes: foes.map(p => body(b, p, m, foeKey(p), false)), unseen: side.foe.pokemonLeft - foes.filter(p => !p.fainted).length, give, take, faster,
-    foeMoves: foe && !foe.fainted ? menace[foes.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
+    foes: theirs.map(p => body(b, p, m, foeKey(p), false)), unseen: side.foe.pokemonLeft - theirs.filter(p => !p.fainted).length, give, take, faster,
+    foeMoves: foe && !foe.fainted ? menace[theirs.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
     myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: seen, actions,
   };
   return {state, command, m};

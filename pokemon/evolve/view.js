@@ -75,6 +75,14 @@ function load(path, rate) {
     return m.exports;
   };
 }
+// A state or a request holds plain data only, each object in one place, so this gives what structuredClone gives, sooner.
+function copy(x) {
+  if (x === null || typeof x !== "object") return x;
+  if (Array.isArray(x)) return x.map(copy);
+  const out = {};
+  for (const k in x) out[k] = copy(x[k]);
+  return out;
+}
 // The game's data on a name. It never changes, but the simulator works out the name anew each time.
 const data = new WeakMap();
 function looked(table, name) {
@@ -120,15 +128,19 @@ function player(fresh, make) {
       if (k === "pokemon") return s.pokemon.filter(p => own || p.isActive || p.previouslySwitchedIn).map(p => mon(p, mine, own));
       if (k === "sideConditions") return Object.fromEntries(Object.entries(s.sideConditions).map(([x, v]) => [x, {layers: v.layers || 1}]));
       if (["id", "n", "name", "pokemonLeft"].includes(k)) return s[k];
-      if (own && k === "activeRequest") return structuredClone(s.activeRequest);
+      if (own && k === "activeRequest") return copy(s.activeRequest);
       return stop();
     });
   }
-  function battle(b) {
+  function lookup(b) {
     const dex = {gen: b.gen, getImmunity: (...a) => b.dex.getImmunity(...a), getEffectiveness: (...a) => b.dex.getEffectiveness(...a)};
     for (const k of ["moves", "species", "items", "abilities", "natures", "types"]) dex[k] = {get: x => looked(b.dex[k], x)};
+    return dex;
+  }
+  function battle(b) {
+    let dex;
     return wrap(b, "battle", (k, stop) => {
-      if (k === "dex") return dex;
+      if (k === "dex") return dex ||= lookup(b);
       if (k === "field") return {weather: b.field.weather, effectiveWeather: () => b.field.effectiveWeather()};
       if (k === "turn" || k === "gen") return b[k];
       if (k === "log") {
@@ -155,4 +167,4 @@ function player(fresh, make) {
 }
 // The hand-written players by name, as paths from this folder.
 const OLD = {plan: "../plan_player", estimate: "../generation_policy", gen3: "../tactical_retaliation"};
-module.exports = {load, player, looked, OLD};
+module.exports = {load, player, looked, copy, OLD};
