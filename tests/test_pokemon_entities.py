@@ -541,8 +541,8 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         good = "\n".join(f"BRANCH: {some[want](k)}" for k in range(1, 6))
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
-    # With a third of the seeds no child has the place of an idea, as only twenty are born.
-    w = entities.run(tmp_path / "x", 3, 2, generations=2, size=12, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
+    # With only twenty children, for a third of the seeds none has the place of an idea.
+    w = entities.run(tmp_path / "x", 3, 2, generations=2, size=30, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
     first = [x for x in asked if x.startswith("# Other branches")]
     assert len(first) == 2 and "Nothing yet." in first[0] and ideas
@@ -795,6 +795,23 @@ def test_equal_players_and_teams_get_equal_results(run):
     assert [x[:2] for x in met[a["id"]]] == [x[:2] for x in met[b["id"]]]
 
 
+def test_in_rounds_everyone_plays_each_time_with_another_random_team(run):
+    _, world = run
+    live = world.all[:9]
+    came = world.arena.cups(live, 4, "rounds", rounds=True)
+    ids = {e["id"] for e in live}
+    teams = {i: [] for i in ids}
+    for k in range(4):
+        met = [m for m in came.met if m["cup"] == k]
+        # With nine, one has a bye in each round. Nobody is out.
+        assert len(met) == 4 and len({i for m in met for i in (m["a"], m["b"])}) == 8
+        for m in met:
+            teams[m["a"]].append(m["blocks"][0]["first_team"])
+            teams[m["b"]].append(m["blocks"][0]["second_team"])
+    # Never its own team, and never one twice.
+    assert all(i not in x and len({*x}) == len(x) for i, x in teams.items())
+
+
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
@@ -894,7 +911,8 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
     for g in (1, 2):
         kids = [e for e in w.all if e["born"] == g]
         still = [e for e in kids if e["mutation"]["kind"] == "none"]
-        assert len(kids) == 5 and len(still) >= 3
+        # Two live on, and two of the others may get a new program.
+        assert len(kids) == 7 and len(still) >= 5
         assert all(e["tree"] == w.all[e["player_parents"][0]]["tree"] for e in still)
         assert sum(e["teams"] != w.all[e["team_parents"][0]]["teams"] for e in still) >= 1
     skill = w.ratings[0]

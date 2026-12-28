@@ -24,12 +24,13 @@ A program gets no names. It is told what a move would do, not what it is called.
 ## One generation
 
 ```text
-play      knockouts. In half everyone has its own team, in half the teams are dealt out.
-          Two champions of the past take part
+play      players that are trees play knockouts, half of them with teams that are dealt out at random. Programs play
+          rounds in which nobody is out, and get another random team in each. With `human`, half of these are
+          human teams, but in generations without new programs none. Two champions of the past take part
 fitness   rounds won. The player counts for what it won with any team,
           the team for what it won with any player
-select    the best two stay, all others die. If players are programs, half stay: each is chosen for how good
-          it is, less for each one like it that was chosen before
+select    the best two stay, all others die. If players are programs, one in six stays: each is chosen for how
+          good it is, less for each one like it that was chosen before
 mate      each child has two parents for its player and two others for its team, among all who ever
           lived. Only the best 24 of each kind can be parents, by all battles so far, and one spread
           better is four times as likely. Whoever has many like it among the living is drawn less
@@ -169,6 +170,31 @@ from outside and 17 to 20% with three others, and six species filled 91% of all 
 
 Three seeds are few: the first two are likely to help, the others show nothing. A new Pokémon that kept the item, nature and
 training of the one before it did no better either, and is not in the code.
+
+This loop was no better than the older one after 40 generations: with three seeds its best teams won 29, 13 and 24% with the
+player from outside and 13% on average with three others, where the older one had 32 and 19%. But only half as many teams
+were born, as half of all lived on. By the number of teams born both, and the trial, got better at about the same pace.
+
+To see what a birth is worth, children of a run's best team with one blind change played the same battles as it:
+
+| Change | Mean, in percent of the health | How much children truly differ |
+| --- | --- | --- |
+| one new part (move, item, nature, ...) | -1.5 to 0.5 | 1.6 |
+| 3 to 8 new parts at once | -7 to 1 | 2 to 6 |
+| a random new Pokémon | -8 to -15 | 4 |
+
+A team's 16 battles have an error of 5 to 7, so one new part cannot be seen, and most new Pokémon are a lost birth. Three
+changes came of this, each against the same six seeds, 14 generations each with as many battles as before:
+
+| Change | Better by, in percent of the health | Seeds |
+| --- | --- | --- |
+| random teams in several rounds, in place of a knockout | 7.0 ± 3.4 | 4 of 6 |
+| more changes at once, and few new Pokémon | 7.9 ± 3.6 | 4 of 6 |
+| one in six lives on, in place of half | 11.2 ± 5.7 | 5 of 6 |
+| all three | 5.0 ± 3.0 | 4 of 6 |
+| all three, with six new seeds | 3.5 ± 2.5 | 3 of 6 |
+
+The last line is the fair one, since the others share runs that happened to be poor. So the gain is small, and not certain.
 
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but

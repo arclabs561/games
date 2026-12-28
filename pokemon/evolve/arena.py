@@ -278,10 +278,11 @@ class Arena:
         return [m | dict(moves=rng.permutation(m["moves"]).tolist()) for m in team]
 
     def cups(
-        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (),
+        self, live: list[dict], count: int, when: int | str, name: str = "", until: int = 1, guests: tuple = (), duels: bool = False, game: str | None = None, lent: tuple = (), rounds: bool = False,
     ) -> Cups:  # fmt: skip
         """`count` knockouts that are played at the same time, until so many are left. With an odd number one has a bye, which is no win.
 
+        With `rounds`, everyone plays one match in each and nobody is out, and each time the teams are dealt out anew at random. In a knockout half of all play only once.
         With `duels`, each plays one of the `guests` instead, `count` times. With `game`, only that one is played. In half of the knockouts
         everyone plays with one of the teams that are `lent`, if there are any: they belong to nobody. Then these rounds count for players, and the others for teams. `when` and `name` are for the record.
         """
@@ -293,8 +294,8 @@ class Arena:
             hosts = [e for e in live if not any(e is x for x in guests)]
             fields = [[x for e in hosts for x in (e, guests[self.rng.integers(len(guests))])] for _ in range(count)]  # fmt: skip
         others = count // 2 if lent else 0
-        dealt = (count - others) // 2 if until == 1 else 0
-        until = len(fields[0]) // 2 if duels else until
+        dealt = count - others if rounds else (count - others) // 2 if until == 1 else 0
+        until = (len(fields[0]) + 1) // 2 if duels or rounds else until
         home = {e["id"]: e for e in live}
         # In duels guests keep their own teams, or a team lent to them would count once for each of their duels, and one lent by them not at all.
         owner = [home] * (count - others - dealt) + [home | x for x in deal(self.rng, hosts, dealt + 1)[1:]]  # fmt: skip

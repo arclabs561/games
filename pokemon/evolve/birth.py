@@ -25,12 +25,14 @@ LEAST, SHIFT = 0.1, 0.4
 LEAD = 0.4
 # Players and teams that are made for each child, of which one is born. Most changes of a player change nothing that it does, so more are made, at most MORE times as many.
 TRIES, MORE = 12, 5
-# A team costs no work to look at, so there are more of these, and the chance that a changed one gets one more change, and so on.
-PARTIES, ONWARD = 60, 0.5
+# A team costs no work to look at, so there are more of these, and the chance that a changed one gets one more change, and so on. One new part of a good team is worth 1.6%
+# of the health, up or down, which 16 battles with an error of 5 to 7% do not show. Several at once differ by two to three times as much and cost little on average.
+PARTIES, ONWARD = 60, 0.75
 # Genes that do nothing, in the player and in the team of each entity.
 DUMMIES = 20
 # How often each kind of change of a team comes: another one begins the battle, a new Pokémon, or one new part for a member.
-KINDS = {"begins": 0.1, "new Pokémon": 0.27, "new part": 0.63}
+# A random new Pokémon makes a good team worse by 8 to 15% of the health and hardly ever better, so it is rare.
+KINDS = {"begins": 0.05, "new Pokémon": 0.05, "new part": 0.9}
 
 
 def varied(good: np.ndarray, near: np.ndarray, most: int) -> np.ndarray:

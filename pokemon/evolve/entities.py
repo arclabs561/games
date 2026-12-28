@@ -9,10 +9,11 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
     beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full
     each generation, on each island
         a few knockouts, each with its own draw. In half of them everyone plays with its own team, in the others the teams are dealt out evenly (`deal`).
+            If players are programs, instead rounds in which nobody is out and everyone gets another team each time.
             champions of the past take part as guests, so that nobody gets by with beating only its relatives. With `human`, everyone plays with teams that people
             built in half of the knockouts. No such team is ever a parent, and the exams have other ones
         fitness   the mean of the rounds that the player won, with whatever team, and the rounds won with its team, by whatever player
-        the two that got furthest live on, the others die, and children take their places
+        the two that got furthest live on, or one in ELDERS if players are programs, the others die, and children take their places
             parents   two for the player and two for the team, among all who ever lived there, drawn by how good players and teams were in all battles so far.
                       Whoever has many like it among the living is drawn less by as much, so that no kind takes over by numbers
             child     a pair of player and team that stays together, or both halves mated. Then one change, in the player or in the team, never in both
@@ -45,8 +46,10 @@ from pokemon.evolve.universe import Universe
 # Pokémon in a team. With random sets of three, the best player that we have does not beat one that always takes the strongest move (50.2 +- 1.8%), so nothing
 # better could be selected. With six it wins 60.0 +- 1.9%.
 TEAM = 6
-# Entities that live on, if players are trees (half of them if they are code), and random entities drawn for each place at the beginning.
+# Entities that live on, and random entities drawn for each place at the beginning.
 STAY, DRAW = 2, 4
+# If players are code, one in so many lives on. With one in two, fewer teams were born and runs were worse with 5 of 6 seeds.
+ELDERS = 6
 # Children in each generation that get a new program. All others have a parent's and differ by their team: battles cost next to nothing beside a language model, so
 # teams can have many more tries. With as many tries for both, teams stayed near random, and players got worse with human ones.
 WRITERS = 16
@@ -233,7 +236,12 @@ class World:
         live, guests = island.live, self.guests(island)
         self.record.tell("", f"# Generation {generation}, island {island.number}")
         full = self.writes(generation - 1)
-        came = self.cups(live, self.count if full else 1 if self.lent else max(2, self.count // 4), generation, island.name, guests, full, duels=island.role == "challengers", game=island.game)  # fmt: skip
+        duels = island.role == "challengers"
+        count = self.count if full else 1 if self.lent else max(2, self.count // 4)
+        # Teams are what changes most if players are code, and they are told apart best if each has several players and all play equally often: two rounds, each with teams dealt
+        # anew, take as many battles as a knockout with own teams.
+        rounds = self.author is not None and not duels
+        came = self.cups(live, 2 * count if rounds else count, generation, island.name, guests, full, duels=duels, game=island.game, rounds=rounds)  # fmt: skip
         if self.lent:
             # The same players lead all teams in turn, so that a team has to be good for more than one. Before the first ratings they are any.
             known = {self.same[e["id"]]: e for e in live}
@@ -308,9 +316,9 @@ class World:
         )
         next_ = order[:STAY]
         if self.author and not self.luck:
-            # The best so far live on and play more battles. When nearly all died after one generation, those who had been lucky in their few battles were the parents: the best 24
-            # by sparring had won 41% there and won 30% afterwards.
-            next_ = [self.all[i] for i in mates.stay(self.size // 2)]
+            # Good and different ones live on and play more battles, so that not only those are parents who had been lucky in their few: the best 24 by sparring had won 41% there
+            # and won 30% afterwards.
+            next_ = [self.all[i] for i in mates.stay(max(STAY, self.size // ELDERS))]
             order = next_ + [e for e in order if not any(e is x for x in next_)]
         stay = len(next_)
         self.record.choice(generation, island.number, next_, order, came, mates)
@@ -379,8 +387,9 @@ class World:
     def review(self, generation: int) -> None:
         """What can only be told from everyone together."""
         mains = sum(x.role == "main" for x in self.islands)
-        # These look at everyone who ever lived.
-        if self.writes(generation) or generation == self.record.settings["generations"]:
+        # These look at everyone who ever lived, or play battles that teach the run nothing. In every generation, those took a fifth of its time.
+        whole = self.writes(generation) or generation == self.record.settings["generations"]
+        if whole:
             self.record.genes(self.all)
             self.record.mutations(self.all, self.ratings[0])
         self.record.winner(generation, self.all, max(self.tops[-mains:], key=lambda e: e["fit"][generation]))  # fmt: skip
@@ -393,7 +402,7 @@ class World:
             best = sorted(live, key=lambda e: -self.ratings[1][e["id"]])[:LOOKED]
             # With a player that nobody here knows, and with the best of this run.
             own = self.record.program(max(live, key=lambda e: self.ratings[0][e["id"]]))
-            humans = {name: self.arena.against_humans([e["teams"]["emerald"] for e in best], 40, file) for name, file in (("race.js", None), ("best player here", own))} if self.lent else {}  # fmt: skip
+            humans = {name: self.arena.against_humans([e["teams"]["emerald"] for e in best], 40, file) for name, file in (("race.js", None), ("best player here", own))} if self.lent and whole else {}  # fmt: skip
             self.record.line(row, live, self.ratings, humans, alarms=self.breeder.alarms(), **wrote)
             marks = "; ".join(f"{k.replace('_', ' ')}: mean {x['mean']:g}, best {x['best']:g}" for k in ("players", "teams") if (x := row[k]))  # fmt: skip
             marks += "".join(f"; teams led by {k} beat human ones: mean {x['mean']:g}%, best {x['best']:g}%" for k, x in row["teams_beat_humans"].items())  # fmt: skip
