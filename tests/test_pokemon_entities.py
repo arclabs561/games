@@ -1111,3 +1111,13 @@ def test_no_child_is_a_copy_of_the_living_and_the_dead_lend_pokemon(tmp_path):
     assert all(k["teams"] != first["teams"] for k in kids) and not w.breeder.alarms()
     came = [w.breeder.vary("emerald", first["teams"]["emerald"], [], "new Pokémon", old)[2]["now"] for _ in range(60)]  # fmt: skip
     assert 10 < sum(m in old["emerald"] for m in came) < 50
+
+
+def test_two_teams_are_as_alike_from_either_side_whatever_they_know():
+    rng = np.random.default_rng(3)
+    # Some species learn fewer than four moves.
+    some = [forecast.members({"emerald": [dict(species=f"s{(k + j) % 9}", moves=[f"m{x}" for x in rng.permutation(6)[: 1 + (k + j) % 4]], item=f"i{k % 3}") for j in range(6)]}) for k in range(12)]  # fmt: skip
+    near = forecast.shared(some, some)
+    assert np.allclose(near, near.T) and np.allclose(np.diag(near), forecast.SPREAD)
+    # Or no guess could be drawn from it.
+    assert np.linalg.eigvalsh(near).min() > -1e-9

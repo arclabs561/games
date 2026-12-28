@@ -44,7 +44,7 @@ def members(teams: dict) -> tuple[set, set]:
 
 
 def shared(some: list[tuple], others: list[tuple]) -> np.ndarray:
-    alike = lambda a, b: SPECIES * len(a[0] & b[0]) / len(a[0]) + (1 - SPECIES) * len(a[1] & b[1]) / len(a[1])  # noqa: E731  # fmt: skip
+    alike = lambda a, b: sum(w * len(x & y) / (len(x) * len(y)) ** 0.5 for w, x, y in zip((SPECIES, 1 - SPECIES), a, b, strict=True))  # noqa: E731  # fmt: skip
     return SPREAD * np.array([[alike(a, b) for b in others] for a in some])
 
 

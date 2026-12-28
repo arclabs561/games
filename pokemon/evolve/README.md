@@ -208,6 +208,18 @@ changes came of this, each against the same six seeds, 14 generations each with 
 
 The last line is the fair one, since the others share runs that happened to be poor. So the gain is small, and not certain.
 
+Three times as many generations made far more difference. After 120 of them, with 4848 teams born, the best eight teams of
+three runs won 68, 71 and 50% with the player from outside, and 38 to 70% with three others. But with Kakuna, a trained
+network that is much stronger, on both sides they won 32, 29 and 31% (one error is 4), where the average human team is at
+about 50. So they are good for the players that they evolved with, and worse than human teams in strong hands. These runs
+kept Emerald's rules, and one-hit knockouts gave part of what they won.
+
+The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
+followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
+of that changed, runs of 14 generations were better by 7.8 ± 4.4% of the health, in 5 of 6 seeds, and won 15.5% of battles
+instead of 9.4. Two seeds gave most of it. It was also meant to keep teams more different, and there it failed: two teams
+share 3.4 of 6 species instead of 3.0, as a better choice also agrees more on what is good.
+
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
 the species 1%.
