@@ -236,16 +236,17 @@ most of their lead: with the player from outside on both sides they were 7.7 ± 
 1.1 ± 2.8 when it looked one turn ahead. That change of 6.5 ± 3.2 is likely and not certain. Perhaps weak players leave the
 weak points of a team unpunished, so that nothing is bred against them. This is not tested.
 
-Generations count for more than width. Three runs with 192 teams and 30 generations had as many births (4992 against 4848) and
-battles (138,000 against 134,000) as those with 48 teams and 120 generations:
+Few generations are bad, however many teams there are. Runs of three shapes had about as many births (4824 to 4992), three of
+each:
 
-| Both sides led by | 192 teams, 30 generations | 48 teams, 120 generations |
-|---|---|---|
-| Kakuna | 14, 17, 25% | 39, 36, 34% |
-| the player from outside | 39, 39, 59% | 61, 54, 67% |
+| Both sides led by | 192 teams, 30 generations | 48 teams, 120 generations | 24 teams, 240 generations |
+|---|---|---|---|
+| Kakuna | 14, 17, 25% | 39, 36, 34% | 27, 34, 34% |
+| the player from outside | 39, 39, 59% | 61, 54, 67% | 57, 65, 67% |
 
-The gap with Kakuna is 17.8 points, with an error of 4.8 between starts. The wide runs were still more different at the end, with
-21 to 29 species alive instead of 9 or 10.
+With Kakuna the 192 teams are 17.8 points behind the 48, with an error of 4.8 between starts. The 24 teams are 5.0 behind, with
+an error of 3.9, so they are not shown to be worse, and there is no sign that they are better. The wide runs were still more
+different at the end, with 21 to 29 species alive instead of 9 or 10.
 
 The records of these runs showed where births were lost. The choice among the 60 teams that are made for each child hardly
 followed what the forecast expected, the forecast knew nothing of single moves, and 6% of the children were copies. With all
@@ -262,17 +263,18 @@ with Kakuna:
 | the player from outside | 61, 54, 67% | 76, 59, 70% | 8 ± 4 |
 | `fresh-61`, a program that did not lead the battles with human teams | 48, 45, 60% | 81, 60, 73% | 21 ± 6 |
 
-### A run is one draw
+### A run settles on six species
 
-The best eight teams of each of these six runs are variants of one team, with the same six species. Half of all teams first had
-one same six by generation 15 to 27 in four of them, and by 67 and 68 in the others. After that 2469 children were born with
-other species, and only twice did one of these take over. A new Pokémon has parts that nobody has worked on, so it loses to one that
-has been improved for 50 generations, even if it could become better.
+The best eight teams of each of the six runs with 48 teams are variants of one team, with the same six species. Half of all teams
+first had one same six by generation 15 to 27 in four of them, and by 67 and 68 in the others. After that 2469 children were born
+with other species, and only twice did one of these take over. Probably a new Pokémon loses because nobody has worked on its
+parts, while the old one has been improved for many generations, even if the new one could become better.
 
-So how good a run gets depends much on six species that it chose while all teams were still bad, and three runs say little about
-a method: to see a difference of 10 points with Kakuna takes about 15 starts for each. The written players may give some
-guide to which run is good, but six runs only hint at it: the correlation of the player from outside with Kakuna is 0.69, and its
-95% interval reaches below 0.
+Improving the six still pays. Two runs of 24 teams had the same six at generation 120 and 240, and won 12 and 16 points more
+with Kakuna at the end. But a run hardly leaves what it chose while its teams were bad. So three runs say little about a method:
+to see a difference of 10 points with Kakuna takes about 15 starts for each. The written players give some guide to which run
+is good. Over the nine runs of 48 or 24 teams the player from outside agrees with Kakuna with a correlation of 0.69, but the 95%
+interval is 0.04 to 0.93.
 
 `founders=RUN,RUN` begins a run with the best who live at the end of others, so that what each has improved can mix. Whether
 that makes better teams is not known yet.
