@@ -1,12 +1,13 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=moments or desk] [luck] [human]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=moments or desk] [founders=RUN,RUN] [luck] [human]
 
 An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
 Pokémon of the game with any legal moves, item, ability, nature, training and inborn values (`universe.py`). Nothing says how to play or what is strong.
 
-    beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full. If players are programs, just enough of them
+    beginning     DRAW times as many random entities as an island holds; whoever loses a match is out, until the island is full. If players are programs, just enough of them.
+                  With `founders` they are the best who live at the end of those runs, whose Pokémon can then mix
     each generation, on each island
         a few knockouts, each with its own draw. In half of them everyone plays with its own team, in the others the teams are dealt out evenly (`deal`).
             If players are programs, instead rounds in which nobody is out and everyone gets another team each time.
@@ -41,7 +42,7 @@ import numpy as np
 
 from pokemon.evolve import arena, author, battles, birth, desk, forecast, grow, ideas, talk
 from pokemon.evolve.forecast import Forecast
-from pokemon.evolve.record import Record, dump
+from pokemon.evolve.record import Record, dump, heirs
 from pokemon.evolve.universe import Universe
 
 # Pokémon in a team. With random sets of three, the best player that we have does not beat one that always takes the strongest move (50.2 +- 1.8%), so nothing
@@ -101,10 +102,10 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], founders: tuple = (), **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, founders=[str(x) for x in founders]) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team, rules) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
@@ -118,6 +119,8 @@ class World:
         if human and set(games) != {"emerald"}:
             raise ValueError("There are human teams for emerald only")
         self.lent = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(desk.split(rules)[0] if shows == "desk" else arena.human_teams("training", rules=rules))) if human else ()  # fmt: skip
+        # Those who live at the end of other runs, for the first generation.
+        self.founders = [heirs(Path(x), self.record.settings) for x in founders]
         self.all: list[dict] = []
         self.islands: list[Island] = []
         # The furthest of each generation on every island, and those of the main ones alone.
@@ -138,7 +141,7 @@ class World:
     def born(self, tree: list, teams: dict, generation: int, parents: tuple = (), how: str = "random", island: int = 0, **made) -> dict:  # fmt: skip
         n = len(self.all)
         if not parents:
-            made |= dict(player_parents=[], team_parents=[], dummies={part: [f"{n}.{k}" for k in range(birth.DUMMIES)] for part in ("player", "team")}, birth="random", ways=dict(birth.SETTINGS))  # fmt: skip
+            made |= dict(player_parents=[], team_parents=[], dummies={part: [f"{n}.{k}" for k in range(birth.DUMMIES)] for part in ("player", "team")}, birth=how, ways=dict(birth.SETTINGS))  # fmt: skip
         e = dict(id=n, born=generation, died=None, island=island, parents=list(parents), how=how, **made, tree=tree, teams=teams, fit={}, skill={}, power={}, habits={}, children=[])  # fmt: skip
         file = self.record.program(e)
         file.parent.mkdir(parents=True, exist_ok=True)
@@ -184,7 +187,12 @@ class World:
         return came.by_strength() if self.by == "strength" else came
 
     def settle(self, island: Island, generation: int) -> None:
-        """Random entities play for the places of an island."""
+        """Random entities play for the places of an island. The first generation can instead have the best of other runs, as many of each."""
+        if self.founders and not generation:
+            some = [run[k] for k in range(self.size) for run in self.founders if k < len(run)]
+            island.live = [self.born(e["tree"], e["teams"], 0, how=whence, island=island.number) for whence, e in some[: self.size]]  # fmt: skip
+            self.behave(island.live)
+            return
         # Written players are few and good, so all of them stay.
         if self.author:
             some = self.author.first(min(self.size, 2 * WRITERS), f"{generation}-start" if generation else "start", island.name)  # fmt: skip
@@ -464,7 +472,8 @@ if __name__ == "__main__":
     code_, rules_ = more.pop("code", None), more.pop("rules", None)
     say_, read_ = (talk.claude(x) if model and x != "none" else None for x in (model, critic_))
     islands_, shows_ = more.pop("islands", "1"), more.pop("shows", author.SHOWS[0])
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    founders_ = tuple(Path(x).resolve() for x in more.pop("founders", "").split(",") if x)
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, founders=founders_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

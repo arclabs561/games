@@ -1139,3 +1139,25 @@ def test_who_lives_on_past_the_latest_births_still_counts(tmp_path, monkeypatch)
         live = {e["id"] for e in told if not e.get("died")}
         # The second forecast of each generation is the one of teams.
         assert len(live) == 4 and live <= seen[2 * g + 1]
+
+
+def test_a_run_can_begin_with_the_best_of_finished_runs(run, tmp_path):
+    out, old = run
+    other = tmp_path / "other"
+    shutil.copytree(out, other)
+    mark = lambda e: -round(sum(round(x[e["id"]], 2) for x in old.ratings), 2)  # noqa: E731
+    # Other tests add entities to this run that never play.
+    alive = sorted((e for e in old.all if e["died"] is None and e["fit"]), key=lambda e: (mark(e), e["id"]))  # fmt: skip
+    w = entities.World(tmp_path / "x", 1, 5, size=5, founders=(out, other))
+    w.settle(entities.Island(0, "main", dict(birth.SETTINGS), []), 0)
+    # Three from the first and two from the second, the best of each with its own player and team.
+    assert [e["how"] for e in w.all] == [f"#{alive[k // 2]['id']} of {[out, other][k % 2].name}" for k in range(5)]  # fmt: skip
+    for k, e in enumerate(w.all):
+        assert (e["tree"], e["teams"]) == (alive[k // 2]["tree"], alive[k // 2]["teams"])
+    assert json.loads((w.out / "run.json").read_text())["founders"] == [str(out), str(other)]
+    # An island that begins anew later on gets random ones.
+    young = entities.Island(1, "young", dict(birth.SETTINGS), [])
+    w.settle(young, 3)
+    assert all(e["how"] == "random" for e in young.live)
+    with pytest.raises(ValueError, match="rules"):
+        entities.World(tmp_path / "y", 1, 5, size=5, rules="gen3ou", founders=(out,))

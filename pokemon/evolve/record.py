@@ -91,6 +91,17 @@ STAGES = {"atk": "attack", "def": "defense", "spa": "specialAttack", "spd": "spe
 STOPPED = {"par": "paralysis", "slp": "sleep", "frz": "freeze", "flinch": "flinched", "recharge": "has to rest", "Focus Punch": "was hit first", "Attract": "in love", "nopp": "no uses left"}  # fmt: skip
 
 
+def heirs(run: Path, settings: dict) -> list[tuple[str, dict]]:
+    """Everybody who lives at the end of a run that was played by the same rules, the best first, each with where it is from."""
+    old, now = json.loads((run / "run.json").read_text()), json.loads(json.dumps(settings))
+    if differ := [k for k in ("games", "team", "rules") if old[k] != now[k]]:
+        raise ValueError(f"{run} has other {', '.join(differ)}")
+    marks = json.loads((run / "ratings.json").read_text())["entities"]
+    some = [e for i in marks for e in [json.loads((run / f"entities/{i}/entity.json").read_text())] if e["died"] is None]  # fmt: skip
+    some.sort(key=lambda e: (-round(sum(marks[str(e["id"])].values()), 2), e["id"]))
+    return [(f"#{e['id']} of {run.name}", e) for e in some]
+
+
 class Record:
     def __init__(self, out: Path, settings: dict):
         self.out = out
