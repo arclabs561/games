@@ -315,6 +315,9 @@ generation 40 agrees with Kakuna at generation 120 at 0.14, with a 95% interval 
 beforehand. Twelve runs would miss an agreement of 0.5 about half of the time. At generation 120 the same share agrees with
 Kakuna at 0.77 (0.36 to 0.93), so it is a fair guide to which finished run is good.
 
+The run that this share named as the best of the twelve, before Kakuna played, won 36.5 ± 3.0% of 392 new battles. That is 10.1 ± 3.1
+points below the average human team, so the loop does not yet reach it. The run with Kakuna's own best result won 43.8 ± 3.3%.
+
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
 the species 1%.
