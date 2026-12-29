@@ -218,12 +218,12 @@ Three more runs of that size played by the rules that human teams are built for 
 
 | Both sides led by | The three runs | The average human team |
 |---|---|---|
-| Kakuna | 39, 36, 34% | 49% |
+| Kakuna | 39, 36, 34% | 47% |
 | the player from outside | 61, 54, 67% | 48% |
 | three others | 45 to 66% | 48 to 50% |
 
-One error is 3 to 4 points. Together they are 12.7 ± 3.4 points below human teams with Kakuna, so the other rules were not the main
-reason. The teams of earlier generations, best eight of each run, tell more:
+One error is 3 to 4 points for a run and 2.1 for human teams with Kakuna. Together the runs are 10 ± 3 points below human teams with
+Kakuna, so the other rules were not the main reason. The teams of earlier generations, best eight of each run, tell more:
 
 | Generation | 20 | 40 | 60 | 80 | 100 | 120 |
 |---|---|---|---|---|---|---|
@@ -276,8 +276,24 @@ to see a difference of 10 points with Kakuna takes about 15 starts for each. The
 is good. Over the nine runs of 48 or 24 teams the player from outside agrees with Kakuna with a correlation of 0.69, but the 95%
 interval is 0.04 to 0.93.
 
-`founders=RUN,RUN` begins a run with the best who live at the end of others, so that what each has improved can mix. Whether
-that makes better teams is not known yet.
+### A finished run has little left to gain
+
+Everything tried on finished runs gained little or nothing:
+
+| Tried | Result |
+|---|---|
+| 40 more generations, from the best of three runs (47%) | 42% with Kakuna, three repeats |
+| the best 16 teams of each of three runs, mixed (`founders=RUN,RUN`), 40 generations | 43% with Kakuna, three repeats |
+| 160 single changes to a team, the best 16 tested on other opponents | -0.7 to +0.7 points for six teams |
+| one new Pokémon, whose parts alone are then improved | +2.0 ± 1.1 points for 91,000 battles, two thirds of a run |
+| the best eight teams chosen by some 400 battles each, not by the rating of the run | +2.2 ± 1.5 points with Kakuna, not confirmed |
+
+The two results on changes are with the player from outside. The rating of a run hardly orders the teams that live at its end:
+it agrees with 400 battles at 0.06 where 1 is perfect, as most teams live for one generation and 16 battles with human teams.
+But the differences that it misses are small for Kakuna.
+
+What differs is the start. With Kakuna, runs that differ only in the seed ended at 22 to 52%, where the average human team is
+at 47 ± 2. Whether a good start can be told early is being measured.
 
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
