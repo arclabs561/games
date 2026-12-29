@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [founders=RUN,RUN] [luck] [human]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [dollars=3] [founders=RUN,RUN] [luck] [human]
 
 An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
@@ -102,10 +102,10 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], founders: tuple = (), **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, founders=[str(x) for x in founders]) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders]) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team, rules) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
@@ -114,7 +114,7 @@ class World:
         self.breeder = birth.Breeder(self.arena, self.grower, luck)
         self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
         # With `code` players are programs that a language model writes, and trees otherwise.
-        self.author = author.Author(code, self.arena, human, shows) if code else None
+        self.author = author.Author(code, self.arena, human, shows, dollars) if code else None
         # Teams that people built, only to play with: they are nobody's parents. Their numbers are below 0. Those that a model tries its changes with are played with nowhere else.
         if human and set(games) != {"emerald"}:
             raise ValueError("There are human teams for emerald only")
@@ -341,7 +341,9 @@ class World:
         taken = {tuple(self.does[e["id"]]) for e in next_}
         plans = []
         for k in range(self.size - len(next_)):
-            still = self.author is not None and (k >= WRITERS or not self.writes(generation))
+            still = self.author is not None and (
+                k >= WRITERS or not self.writes(generation) or self.author.spent
+            )
             plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
         self.breeder.chosen(plans, (player, team), some)
         programs = self.author.children(plans, generation, island.name, 1, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip

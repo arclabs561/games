@@ -1,6 +1,6 @@
 {task}
 
-The program plays six-against-six Pokémon singles in tournaments, in the games of the third generation at level 50. It meets many other programs, with its own team and with
+The program plays six-against-six Pokémon singles in tournaments, in the games of the third generation at level {level}. It meets many other programs, with its own team and with
 the teams of others, and only battles won count. Neither side sees the other team before the battle. Each time it has to choose, it gets the position and returns the
 place of the action that it takes.
 

@@ -9,7 +9,18 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from pokemon.evolve import arena, author, battles, birth, blame, entities, forecast, grow, ideas
+from pokemon.evolve import (
+    arena,
+    author,
+    battles,
+    birth,
+    blame,
+    entities,
+    forecast,
+    grow,
+    ideas,
+    talk,
+)
 from pokemon.evolve.forecast import Forecast
 from pokemon.evolve.record import Record
 
@@ -990,6 +1001,44 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
         same = [x for x in w.all if x["tree"] == e["tree"]]
         assert len({w.same[x["id"]] for x in same}) == 1
         assert len({skill[x["id"]] for x in same if x["id"] in skill}) <= 1
+
+
+def test_the_money_for_new_programs_has_a_limit_and_evolution_goes_on_without(tmp_path, monkeypatch):  # fmt: skip
+    monkeypatch.setattr(entities, "PACE", 1)
+    count, paid = iter(range(2, 99)), []
+
+    def model():
+        def say(_):
+            paid.append(0.02)
+            if len(paid) == 6:
+                raise talk.NoReplyError("no answer")
+            say.used = dict(dollars=0.02)
+            return f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+
+        say.used = {}
+        return say
+
+    # Four programs at the beginning cost 0.08, so with 0.03 held back few more can be paid for.
+    w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=2, code=model, dollars=0.135)
+    # The reply that never came counts as much as was held back for it.
+    assert w.author.dollars == pytest.approx(0.02 * (len(paid) - 1) + 0.03)
+    assert 4 < len(paid) and w.author.dollars <= 0.135 < w.author.dollars + 2 * author.HELD
+    late = [e for e in w.all if e["born"] == 3]
+    assert late and all(e["mutation"]["kind"] == "none" for e in late)
+    # Whoever has its parent's program has another team, or it would be a copy.
+    assert all(e["teams"] != w.all[e["team_parents"][0]]["teams"] or len(e["team_parents"]) > 1 for e in late)  # fmt: skip
+
+
+@needs_humans
+def test_questions_tell_the_level_of_the_rules_that_are_played(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(author.blame, "Blame", lambda out, count, sets, most: seen.extend(sets))
+    for rules, level in ((None, 50), ("gen3ou", 100)):
+        seen.clear()
+        w = entities.World(tmp_path / str(level), 1, 5, size=5, rules=rules, human=True, code=lambda: None)  # fmt: skip
+        assert f"generation at level {level}." in w.author.ask("", "", "")
+        w.author.children([], 0, "", 1, [], {}, {})
+        assert {m["level"] for m in seen} == {level}
 
 
 def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatch):

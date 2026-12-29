@@ -46,6 +46,8 @@ TOLD, BATTLES = 12, 3
 SHOWS = ("moments", "battles", "desk")
 # With moments: how many battles are looked into, how many choices are shown at most, and how many processor seconds this may take for all questions of one generation.
 LOOKED, MOMENTS, SECONDS = 5, 5, 3600
+# What a conversation may cost at most, in dollars. So much is held back for each that runs when the money of a run has a limit, and added for a reply that never came, as its price is not known.
+HELD = 0.03
 
 
 def reasons(reply: str) -> dict:
@@ -62,14 +64,15 @@ LOG = """Below are whole battles that it lost. For each turn you see who was in 
 
 
 class Author:
-    def __init__(self, model, arena: Arena, human: bool = False, shows: str = SHOWS[0]):
-        """`model` starts a conversation: it returns a function that takes a text and returns the reply."""
+    def __init__(self, model, arena: Arena, human: bool = False, shows: str = SHOWS[0], limit: float | None = None):  # fmt: skip
+        """`model` starts a conversation: it returns a function that takes a text and returns the reply. All of them together cost no more than `limit` dollars."""
         if shows not in SHOWS:
             raise ValueError(f"shows: {' or '.join(SHOWS)}, not {shows}")
         self.shows = shows
         self.model, self.arena, self.record = model, arena, arena.record
         # `work` counts what was asked and what came of it. Many conversations add to it at the same time.
         self.dollars, self.human, self.work, self.lock = 0.0, human, Counter(), Lock()
+        self.limit, self.running = limit, 0
         self.blame: blame.Blame | None = None
         # What was shown of the battles of each program, for its desk, and what conversations tried.
         self.found: dict[int, list] = {}
@@ -81,7 +84,8 @@ class Author:
         self.values = (fields.table if shows == "battles" else fields.brief)(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
 
     def ask(self, task: str, parents: str, answer: str, most: int = LONGEST) -> str:
-        parts = dict(task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
+        level = next(iter(self.arena.games.values())).level
+        parts = dict(level=str(level), task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / self.page).read_text())  # fmt: skip
 
@@ -90,11 +94,20 @@ class Author:
         how = f"It wins about {100 / (1 + math.exp(mean - ratings[e['id']])):.0f}% of its battles against the programs so far, with whatever team.\n\n" if e["id"] in ratings else ""  # fmt: skip
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
+    @property
+    def spent(self) -> bool:
+        """Whether one more conversation could go over the limit."""
+        return self.limit is not None and self.dollars + (self.running + 1) * HELD > self.limit
+
     def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST, at: desk.Desk | None = None) -> dict | None:  # fmt: skip
         """What one conversation made: a program and the reasons for it, or None if there is none that can be used. With `parent`, the answer changes that program.
 
         With a desk, the model can ask and try before it answers."""
-        say, asked, talked, made = self.model(), text, [], None
+        with self.lock:
+            if self.spent:
+                return None
+            self.running += 1
+        say, asked, talked, made, unknown = self.model(), text, [], None, 0.0
         if at:
             made, talked = desk.converse(at, say, text, name, parent, most)
         for _ in range(0 if at else 1 + AGAIN):
@@ -102,6 +115,8 @@ class Author:
                 reply = say(asked)
             except talk.NoReplyError as e:
                 talked.append(f"# No answer\n\n{e}")
+                # It may have cost something all the same.
+                unknown = HELD
                 break
             talked.append(reply)
             try:
@@ -116,7 +131,8 @@ class Author:
             quotes = re.findall(r'"([^"]{4,})"', made.get("seen", ""))
             made["quotes"] = [sum(q in heard for q in quotes), len(quotes)]
         with self.lock:
-            self.dollars += getattr(say, "used", {}).get("dollars", 0)
+            self.running -= 1
+            self.dollars += getattr(say, "used", {}).get("dollars", 0) + unknown
             real, quoted = (made or {}).get("quotes", (0, 0))
             self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
         self.record.question(name, text, "\n\n---\n\n".join(talked))
@@ -260,7 +276,7 @@ class Author:
         jobs, of = [], []
         if self.shows != "battles":
             # What an opponent may hold: the sets of the teams that are played with.
-            sets = [m for t in human_teams("training") for m in t] if self.human else [m for e in everyone for t in e["teams"].values() for m in t]  # fmt: skip
+            sets = [m for t in human_teams("training", rules=next(iter(self.arena.games.values())).book) for m in t] if self.human else [m for e in everyone for t in e["teams"].values() for m in t]  # fmt: skip
             self.blame = blame.Blame(self.arena.out, self.arena.workers.count, sets, SECONDS)
         for n, x in enumerate(plans):
             a, b = x["players"]
