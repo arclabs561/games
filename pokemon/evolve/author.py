@@ -278,6 +278,10 @@ class Author:
             # What an opponent may hold: the sets of the teams that are played with.
             sets = [m for t in human_teams("training", rules=next(iter(self.arena.games.values())).book) for m in t] if self.human else [m for e in everyone for t in e["teams"].values() for m in t]  # fmt: skip
             self.blame = blame.Blame(self.arena.out, self.arena.workers.count, sets, SECONDS)
+            # What takes long is looked up for all of them at the same time, and is there when the questions are put together.
+            first = {x["players"][0]["id"]: x["players"][0] for x in plans if x["inside"] or x["players"][0] is not x["players"][1]}  # fmt: skip
+            with ThreadPoolExecutor(self.arena.workers.count) as pool:
+                [*pool.map(lambda a: self.past(a, a, everyone, ratings, same), first.values())]
         for n, x in enumerate(plans):
             a, b = x["players"]
             if a is b and not x["inside"]:

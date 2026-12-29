@@ -9,7 +9,9 @@ guesses find the best of those, and only new guesses, which had no part in that,
 
 import json
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from queue import LifoQueue
 
 import numpy as np
 
@@ -100,15 +102,33 @@ def loops(b: dict, me: int) -> list[tuple[int, int, int]]:
 
 
 class Blame:
-    """Asks `blame.js`. `cpu` counts the processor seconds, and nothing new is asked once there are more than `most`."""
+    """Asks `blame.js`. `cpu` counts the processor seconds, and nothing new is asked once there are more than `most`.
+
+    Any number of threads may ask about battles at the same time. They share the workers, as one battle keeps only some of them busy."""
 
     def __init__(self, programs: Path, workers: int, sets: list[dict], most: float = float("inf")):
-        self.workers = battles.Workers(programs, workers, "blame.js")
+        # Each a process of its own. The one used last comes first, so that few battles start few processes.
+        self.lanes = [battles.Workers(programs, 1, "blame.js") for _ in range(workers)]
+        self.free: LifoQueue = LifoQueue()
+        for x in self.lanes:
+            self.free.put(x)
         self.programs, self.sets, self.most = programs, sets, most
 
     @property
+    def cpu(self) -> float:
+        return sum(x.cpu for x in self.lanes)
+
+    @property
     def spent(self) -> bool:
-        return self.workers.cpu > self.most
+        return self.cpu > self.most
+
+    def one(self, question: dict) -> dict:
+        """The reply of the next worker that is free."""
+        lane = self.free.get()
+        try:
+            return lane.ask([question])[0]
+        finally:
+            self.free.put(lane)
 
     def ask(self, file: Path, me: int, tests: list, luck: int, **more) -> dict:
         """The battle in `file` again, with these tests of choices of the entity `me`. They are shared out among the workers."""
@@ -116,12 +136,16 @@ class Blame:
         seat = "ab"[b["b"] == me]
         asked = dict(rules=b["rules"], seed=b["seed"], teams=[b["teams"][k] for k in "ab"], players=[str(self.programs / f"entities/{b[k]}/player.js") for k in "ab"],
                      me="ab".index(seat), turns=arena.TURNS, sets=self.sets, luck=luck) | more  # fmt: skip
-        got = self.workers.ask([asked | dict(tests=tests[k : k + PIECE]) for k in range(0, max(1, len(tests)), PIECE)])  # fmt: skip
+        pieces = [asked | dict(tests=tests[k : k + PIECE]) for k in range(0, max(1, len(tests)), PIECE)]  # fmt: skip
+        with ThreadPoolExecutor(len(pieces)) as pool:
+            got = [*pool.map(self.one, pieces)]
         if fault := next((r["error"] for r in got if "error" in r), None):
             raise RuntimeError(f"{file.name}: {fault}")
         if got[0]["ok"]["picks"] != [did(c) for c in choices(b, me)]:
             raise RuntimeError(f"{file.name}: it does not go as it was written down")
-        return got[0]["ok"] | dict(rows=[x for r in got for x in r["ok"]["rows"]])
+        return got[0]["ok"] | dict(
+            rows=[x for r in got for x in r["ok"]["rows"]], cpu=sum(r.get("cpu", 0) for r in got)
+        )
 
     def battle(self, file: Path, me: int) -> dict | None:
         """What `me` could have done better in a battle that it lost. Nobody changes after its birth, so it is worked out once and kept beside the battles of the run."""
@@ -130,7 +154,7 @@ class Blame:
             return json.loads(kept.read_text())
         if self.spent:
             return None
-        before, b = self.workers.cpu, recorded(file)
+        b = recorded(file)
         could, rounds = choices(b, me), loops(b, me)
         count = len(could)
         # The same action with the same two in front is the same choice again, above all in a loop.
@@ -138,16 +162,15 @@ class Blame:
         idle = {k: {n for n, o in enumerate(c["options"]) if o.get("works") is False} for k, c in enumerate(could)}  # fmt: skip
         first = self.ask(file, me, [[k, FIRST] for k in range(count)], 1, marks=True)
         near = [[k, MORE, some] for k, some in best(first["rows"], CLOSER, OF_EACH, alike, idle)]
-        more = joined(first["rows"], self.ask(file, me, near, 2)["rows"])
-        last = self.ask(file, me, [[k, AGAIN, some] for k, some in best(more, LAST, 1, alike)], 3)[
-            "rows"
-        ]
+        closer = self.ask(file, me, near, 2)
+        more = joined(first["rows"], closer["rows"])
+        last = self.ask(file, me, [[k, AGAIN, some] for k, some in best(more, LAST, 1, alike)], 3)
         checked = []
-        for r in last:
+        for r in last["rows"]:
             ((option, gain),) = r["gain"].items()
             mean, error = middle(gain)
             checked.append(dict(choice=r["choice"], option=int(option), gain=round(mean, 3), error=round(error, 3), won=shares(r["base"], gain), guesses=len(gain), mistake=is_mistake(gain)))  # fmt: skip
-        found = dict(battle=file.name, me=me, length=first["length"], choices=count, loops=rounds, checked=sorted(checked, key=lambda x: -x["gain"]), first=first["rows"], rated=first["told"], cpu=round(self.workers.cpu - before, 1))  # fmt: skip
+        found = dict(battle=file.name, me=me, length=first["length"], choices=count, loops=rounds, checked=sorted(checked, key=lambda x: -x["gain"]), first=first["rows"], rated=first["told"], cpu=round(sum(x["cpu"] for x in (first, closer, last)), 1))  # fmt: skip
         kept.parent.mkdir(exist_ok=True)
         dump(kept, found)
         return found

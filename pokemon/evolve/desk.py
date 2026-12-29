@@ -71,7 +71,7 @@ class Desk:
         if self.used >= SECONDS:
             return "There is no time left to work that out."
         with self.author.at_desk:
-            cpu = lambda: self.blame.workers.cpu + self.arena.workers.cpu  # noqa: E731
+            cpu = lambda: self.blame.cpu + self.arena.workers.cpu  # noqa: E731
             began = cpu()
             try:
                 return what(self, *asked)

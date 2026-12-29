@@ -76,7 +76,7 @@ def test_a_planted_mistake_is_found_and_told_with_the_rest_on_one_line(lost):
     assert not re.search("Electrode|Starmie|Dusclops|Snorlax|Explosion|Thunderbolt", told)
     # Nothing is worked out twice.
     again = blame.Blame(w.out, 1, [], 0)
-    again.workers.command = ["false"]
+    again.lanes[0].command = ["false"]
     assert again.battle(file, 0) == found
 
 
