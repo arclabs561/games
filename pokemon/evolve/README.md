@@ -263,6 +263,10 @@ with Kakuna:
 | the player from outside | 61, 54, 67% | 76, 59, 70% | 8 ± 4 |
 | `fresh-61`, a program that did not lead the battles with human teams | 48, 45, 60% | 81, 60, 73% | 21 ± 6 |
 
+Twelve more starts with the changes ended at 33 ± 2% with Kakuna. All fifteen are then 1.8 points behind the three from before,
+with an error of 2.9, so nothing shows that the changes help a strong player. The twelve ran a slightly later version, in which
+teams that live long stay in the list of parents. They were not played with the player from outside.
+
 ### A run settles on six species
 
 The best eight teams of each of the six runs with 48 teams are variants of one team, with the same six species. Half of all teams
@@ -292,8 +296,13 @@ The two results on changes are with the player from outside. The rating of a run
 it agrees with 400 battles at 0.06 where 1 is perfect, as most teams live for one generation and 16 battles with human teams.
 But the differences that it misses are small for Kakuna.
 
-What differs is the start. With Kakuna, runs that differ only in the seed ended at 22 to 52%, where the average human team is
-at 47 ± 2. Whether a good start can be told early is being measured.
+What differs is the start. With Kakuna the fifteen runs of the last kind ended at 22 to 52%, where the average human team is
+at 47 ± 2.
+
+It is not shown that a good start can be told early. In twelve runs the share of battles that the living teams won against human ones at
+generation 40 agrees with Kakuna at generation 120 at 0.14, with a 95% interval of -0.47 to 0.66. More than 0.50 was asked for
+beforehand. Twelve runs would miss an agreement of 0.5 about half of the time. At generation 120 the same share agrees with
+Kakuna at 0.77 (0.36 to 0.93), so it is a fair guide to which finished run is good.
 
 A team needs many tries because much has to be right at once. This is what is left of human teams when one part of every
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
