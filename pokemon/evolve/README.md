@@ -48,7 +48,7 @@ improve. Selection never listens to a model, only to battles.
 
 ## How Haiku changes a program
 
-`author.py` asks. With `shows=moments` the question is `brief.md`, a quarter to a third as long as the usual one, and Haiku sees:
+`author.py` asks. The question is `brief.md`, and Haiku sees:
 
 - what every field of a position means, with its type and range (`state.md`, `fields.py`)
 - the program, and for mating the other parent's
@@ -59,11 +59,22 @@ improve. Selection never listens to a model, only to battles.
 - up to twelve earlier changes, what was expected of each, and what came out
 
 `blame.py` finds those choices. It plays a battle once more and tries every other action, in copies in which guesses stand for what the program could not know and both programs play
-on. A few guesses choose where to look, and 48 new ones give the number that is shown. In 15 battles this took 34 to 235 processor seconds each, 68 in the middle one. Whether players
-get better by it is not known yet.
+on. A few guesses choose where to look, and 48 new ones give the number that is shown. In 15 battles this took 34 to 235 processor seconds each, 68 in the middle one.
 
-Until battles have decided, the usual question is the older one, with up to three whole battles turn by turn and the best program of those that won (`author.md`). With `shows=desk` Haiku may also ask before it answers: how the program rates its actions in
+With `shows=battles` it is the older question, about three times as long, with up to three whole battles turn by turn and the best program of those that won (`author.md`). With `shows=desk` Haiku may also ask before it answers: how the program rates its actions in
 some turn, what another action would have come to, what was tried before, and how a change of its own does in 200 battles beside the program as it is (`desk.py`). None of these count for who lives.
+
+The three were compared on 16 written programs. Haiku changed each several times, and every child played 800 battles that were paired with
+those of its parent, with Emerald's own rules:
+
+| Question | Answers that can be used | List price of one of these | Points gained by a child | By the best child, chosen in 800 other battles |
+|---|---|---|---|---|
+| battles | 48 of 69 | 1.8 cents | -0.1 ± 0.3 | +0.6 ± 0.3 |
+| moments | 128 of 128 | 0.4 cents | +0.1 ± 0.2 | +1.2 ± 0.4 |
+| desk | 64 of 64 | 0.5 cents | +0.2 ± 0.4 | +1.0 ± 0.4 |
+
+No question is shown to make better players, so the cheaper one is used. The best was chosen from 3, 8 and 4 children per parent. One
+change is worth about nothing on average, and what gains is to choose among several.
 
 It answers in four parts, all of which are in the trace:
 

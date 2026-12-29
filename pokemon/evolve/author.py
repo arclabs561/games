@@ -42,7 +42,8 @@ BLOCK = re.compile(r"```(?:js|javascript)?\s*\n(.*?)```", re.S)
 TOLD, BATTLES = 12, 3
 # What a question shows of the battles that a program did not win: "moments" are the choices that cost most, as `blame.py` measures them, and "battles" whole ones, turn by turn.
 # With "desk" the model is shown the same as with "moments", and can ask and try before it hands in, as `desk.py` answers.
-SHOWS = ("battles", "moments", "desk")
+# "moments" comes first, as the usual one: a change that can be used costs a quarter as much as with "battles", and children are not shown to be worse or better.
+SHOWS = ("moments", "battles", "desk")
 # With moments: how many battles are looked into, how many choices are shown at most, and how many processor seconds this may take for all questions of one generation.
 LOOKED, MOMENTS, SECONDS = 5, 5, 3600
 

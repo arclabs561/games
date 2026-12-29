@@ -974,6 +974,10 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
 
     w = entities.run(tmp_path / "x", 3, 2, generations=2, size=9, cups=2, code=model)
     assert len({e["tree"][1] for e in w.all if e["born"] == 0}) == 4
+    # Unless told otherwise, a question shows single choices and never whole battles, which cost four times as much.
+    asked = [f.read_text() for f in w.out.glob("generations/*/written/*child*-asked.md")]
+    assert any("# Choices that cost it battles" in x for x in asked)
+    assert not any("## A battle that it lost to #" in x for x in asked)
     for g in (1, 2):
         kids = [e for e in w.all if e["born"] == g]
         still = [e for e in kids if e["mutation"]["kind"] == "none"]
