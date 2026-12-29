@@ -327,8 +327,32 @@ is told who won and not what those teams consist of.
 
 ## Has evolving helped written players?
 
-It makes the average player better and the best one not. No run's best player was better than the best of 100 that Haiku
-wrote from nothing, against the same opponents with the human teams of the exam.
+In a long run, yes. In short ones it made the average player better and the best one not.
+
+The long run had 120 generations under Showdown's rules, the same eight strong first players as twelve runs before it, and
+Haiku changed or joined players after every fifth generation until 2.88 dollars were spent: 266 questions, 225 new
+programs. Against the seven other first players, with human teams of the exam, the run's best new player won 57.0 ± 0.7%
+and its best first player 50.9 ± 0.7%, so it gained 6.1 ± 0.9. The rule for this was fixed beforehand. It won more than
+half against each of the eight. In a later check it won 53 to 54 ± 1.5% against the best first player and against the best
+of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
+and 30 of these joined two programs.
+
+Its teams did not gain. With Kakuna the eight best won 33.7 ± 3.6%, the twelve runs before it 33.0 on average, and average
+human teams 46.6 ± 2.1%. A reason can be seen by letting one player lead both sides of the same battles, those of the 13
+runs' teams against human ones:
+
+| Who plays both sides | Evolved teams win | Agreement with Kakuna over the 13 runs |
+| --- | --- | --- |
+| `race.js` | 65.4% | 0.74 |
+| best first player | 67.0% | 0.83 |
+| best new player | 61.5% | 0.81 |
+| Kakuna | 33.0% | |
+
+All our players rate the runs in much the same order as Kakuna does, but find evolved teams better than human ones, where
+Kakuna finds them worse. The better player is nearer by 5.5 ± 0.9 points and still far away. So teams learn to win among
+players like ours. This is one run, and it could have shown a gain of teams only if that had been above 16 points.
+
+The short runs, against the best of 100 that Haiku wrote from nothing, with the same opponents:
 
 | Run | Flaw | Best evolved minus best of 100 |
 | --- | --- | --- |
@@ -336,7 +360,7 @@ wrote from nothing, against the same opponents with the human teams of the exam.
 | 8 generations, with `human` | programs were drawn as parents nearly by lot, 0.04 in log-odds better than all, the best tenth 0.30 | +1.9 ± 2.0 |
 | 8 generations, better programs preferred | none known | -0.3 ± 1.8, and 46.9 ± 2.0% head to head |
 
-In the last run, programs born from its parents won about 54% and those from nothing 49.2 ± 0.7%. That gain came in the
+In the last of these, programs born from its parents won about 54% and those from nothing 49.2 ± 0.7%. That gain came in the
 first generation. After it, not one of 49 new programs was clearly better than its better parent.
 A run now sounds an alarm when parents are hardly better than those who could have been.
 
