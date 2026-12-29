@@ -371,6 +371,24 @@ Several rounds help programs that are not good yet. Haiku saw a table of what ea
 played on to the end many times. After five rounds 16 programs won 1.7 ± 0.5 more. The eight strongest gained nothing:
 -0.9 ± 1.4 when the table chose which change to keep, and 0.3 ± 0.7 when 800 battles chose.
 
+Is going on better than asking as often at once? Eight programs were each changed 48 times in two ways: in six rounds of
+eight, where the best child goes on if it beats its parent, or all from the first program, where the best of the 48 is
+kept. 800 battles beside the parent chose, and 3,200 others with new teams and opponents gave these gains:
+
+| Way | Points gained | After rounds 1 to 6 |
+| --- | --- | --- |
+| Six rounds of eight | +2.5 ± 0.8 | +0.2, +1.0, +1.5, +1.7, +2.1, +2.5 |
+| 48 at once | +1.1 ± 0.4 | |
+| Rounds less at once | +1.4 ± 0.8 | |
+
+The errors are over the eight programs. So both ways help, the second barely beyond chance, but rounds are not shown to be
+better: that needed 2.4 errors, and this is 1.7. One program alone gained 6.6 points more by rounds, the other seven 0.7 on
+average. All 704 questions cost 1.14 dollars at list price. In each round the kept child had gained 1.4 points in the
+battles that chose it and 0.5 in the others.
+
+The program that came out best was then played against nine others in new battles. It beat its own first version (56.6 ±
+1.5%) and six more, but not clearly the two best earlier ones (52.1 ± 1.5% and 52.1 ± 1.6%).
+
 ## Files
 
 | File | What it does |
