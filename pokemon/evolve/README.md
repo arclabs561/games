@@ -4,7 +4,7 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=40 size=48 cups=12 code=haiku human  # Haiku writes the players
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=40 size=48 cups=12 code=haiku human dollars=3  # Haiku writes the players, for 3 dollars at most
 python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
