@@ -44,6 +44,16 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - The costly choices that a question shows are exceptions. In all positions like them, none of the 14 kinds of better action gained clearly. No condition on a single fact, of 1,681 tried, held on battles that it was not found in.
   Three in four edits quote such a choice, and these lose 0.39 ± 0.12 points.
 
+### Two ways to help Haiku join two programs, neither shown to help
+
+- For 16 pairs of parents from a long run, Haiku joined each pair two times with each of four questions. Each of the 128 children then played the same 1,200 battles as its parents, on validation teams.
+- Notes on what each part of a program does and why, passed on from parents to child: 0.40 ± 0.26 points more. That is 1.5 errors, and the rule from before asked for 2.5.
+  A child with notes is more of a mixture: it chooses unlike its nearer parent in 5% of positions, where it was 0.4%. An answer is also twice as long, which alone could be the cause.
+- A table of where the parents choose differently, and who was right: -0.06 ± 0.10 points. That form of it is dropped.
+- With today's question a child is mostly a copy of the first parent. It wins 0.2 ± 0.4 points more than the mean of its parents.
+- A plain rule without a model, which follows the second parent where recorded choices say that it does better, gains 0.7 ± 0.3 over the mean and 0.6 ± 0.4 over the parent that the records prefer. That was not enough for its rule either.
+- Next: notes that say how much each part was worth in battles.
+
 ### The question now explains the game
 
 - It has how a turn, damage, chance, statuses and items work, and a table of all moves with what they do, without names. Before, 38 moves that did something special were not told apart, nor were the items that lock a move.
