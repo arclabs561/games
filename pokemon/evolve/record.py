@@ -161,7 +161,7 @@ class Record:
         self.tell("", f"### #{e['id']} is born" + (f" of {name(e['parents'])}" if old else ""), "", e["how"], "")  # fmt: skip
         if written:
             made = e.get("mutation", {})
-            self.tell(*(f"- {k}: {made[k]}" for k in ("seen", "expect") if made.get(k)), *([f"- [its program](entities/{e['id']}/player.js)"] if made.get("change") or not old else []))  # fmt: skip
+            self.tell(*(f"- {k}: {made[k]}" for k in ("seen", "cause", "idea", "unless", "expect") if made.get(k)), *([f"- [its program](entities/{e['id']}/player.js)"] if made.get("change") or not old else []))  # fmt: skip
         else:
             self.tell("```", e["shown"], "```", "")
             if old:

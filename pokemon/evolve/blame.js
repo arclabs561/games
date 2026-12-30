@@ -10,13 +10,13 @@ const round = x => Math.round(x * 1000) / 1000;
 
 // `me` is the seat of the player in `players`. `tests` has [choice, guesses] or [choice, guesses, options], where choices count from 0 as in a trace, and options are places in
 // `actions`, without which all are tried. Every row has the choice, the place that was taken, the health left (ours minus theirs, in full teams) that it came to in each copy, and
-// what each other option gains over that in the same copy. With `marks`, the player also tells how it rates its actions. With `child`, another program is asked along,
-// and says what it would do each time.
-function blame({rules, seed, teams, players, me, turns, sets, luck, tests, marks, child}) {
+// what each other option gains over that in the same copy. With `marks`, the player also tells how it rates its actions. The programs in `children` are asked along,
+// and say what they would do each time.
+function blame({rules, seed, teams, players, me, turns, sets, luck, tests, marks, children = []}) {
   const b = begin({rules, seed, team: teams[0], rival: teams[1]}, false), picks = [], rows = [], start = process.cpuUsage();
   const rival = load(players[1 - me]), foe = player(rival);
   let marked = {};
-  const mine = load(players[me]), told = [], others = [], shadow = child && player(load(child));
+  const mine = load(players[me]), told = [], shadows = children.map(f => player(load(f))), others = children.map(() => []);
   // An action can be rated more than once, as by a search for the best move and then for the best of all. The last word counts.
   const own = player(marks ? rated(players[me], (k, v) => { marked[k] = v; }) : mine);
   try {
@@ -27,7 +27,7 @@ function blame({rules, seed, teams, players, me, turns, sets, luck, tests, marks
       const pick = own(side), options = own.options(), k = picks.length;
       picks.push(options.indexOf(pick));
       if (marks) told.push(options.map((_, n) => typeof marked[n] === "number" ? round(marked[n]) : null));
-      if (shadow) { const x = shadow(side); others.push(options.indexOf(x)); if (x !== pick) shadow.took(side, pick); }
+      shadows.forEach((shadow, n) => { const x = shadow(side); others[n].push(options.indexOf(x)); if (x !== pick) shadow.took(side, pick); });
       for (const [at, count, some] of tests) {
         const rest = (some ? some.map(n => options[n]) : options).filter(x => x !== pick);
         if (at !== k || !rest.length) continue;

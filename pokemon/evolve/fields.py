@@ -6,6 +6,7 @@ language model need not guess them.
 
 import json
 from collections import Counter, defaultdict
+from pathlib import Path
 
 import numpy as np
 
@@ -128,3 +129,32 @@ def brief(states, of: str) -> str:
         some = "; ".join(f"{', '.join(x)}: {text}" for (o, text), x in lines.items() if o == owner)
         out.append(f"- {f'`{owner}`' if owner else 'The position'} has {some}.")
     return "\n".join(out)
+
+
+# What a table of moves leaves out: what depends on the position, and what is so for nearly all.
+HERE_ONLY = {"kind", "damage", "knockout", "against", "repeats", "lastUsed", "lastFailed", "works", "attack", "uses"}  # fmt: skip
+USUAL = {"inflicts": "none", "screen": "none", "returns": "none", "special": "none", "statChance": 1, "accuracy": 1}  # fmt: skip
+
+
+def moves(workers, folder: Path, game, sets: list[dict]) -> str:
+    """Every move that these Pokémon have, as a program is told of it, and how many of them have it. No names, as a program may not use them.
+
+    The simulator is asked, with each move once in a battle, so that this cannot differ from what programs get."""
+    # A move can have its type from who uses it, so each kind of user counts apart. Many have the same, so each is asked once.
+    key = lambda m, x: (x, tuple(sorted(m["ivs"].items())) if x.startswith("Hidden Power") else ())  # noqa: E731
+    count = Counter(key(m, x) for m in sets for x in dict.fromkeys(m["moves"]))
+    user = {key(m, x): dict(m, moves=[x], item="") for m in sets for x in m["moves"]}
+    first = folder / "first.js"
+    first.write_text("module.exports = { act: () => 0 };\n")
+    # It can be hit by all types and have every status.
+    foe = [dict(sets[0], name="Mew", species="Mew", ability="Synchronize" if game.gen > 2 else "", item="", gender="N", moves=["Tackle"])]  # fmt: skip
+    asked = [dict(job="states", rules=f"gen{game.gen}customgame", turns=1, player=str(first), against=str(first), games=[dict(team=[x], rival=foe, seed=[1, 2, 3, 4])]) for x in user.values()]  # fmt: skip
+    rows: Counter = Counter()
+    for name, r in zip(user, workers.ask(asked, 60), strict=True):
+        a = r["ok"][0][0]["actions"][0]
+        told = {k: v for k, v in a.items() if k not in HERE_ONLY and v not in (0, False, {}, None) and v != USUAL.get(k)}  # fmt: skip
+        effects = [k if v is True else f"{k} {json.dumps(v).replace(chr(34), '')}" for k, v in told.items() if k not in ("type", "power", "accuracy", "physical")]  # fmt: skip
+        kind = ("physical" if a["physical"] else "special") if a["attack"] else "no damage"
+        rows[f"{a['type']}, {kind}" + (f", power {a['power']:g}" if a["power"] else "") + (f", accuracy {a['accuracy']:.2g}" if a["accuracy"] < 1 else "") + f", uses {a['uses']}" + "".join(f", {x}" for x in effects)] += count[name]  # fmt: skip
+    first.unlink()
+    return "\n".join(f"- {100 * n / len(sets):.1f}%: {x}" for x, n in rows.most_common())

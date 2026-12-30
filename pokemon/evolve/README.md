@@ -60,16 +60,20 @@ improve. Selection never listens to a model, only to battles.
 
 `author.py` asks. The question is `brief.md`, and Haiku sees:
 
+- how the game works: order in a turn, damage, chance, statuses, stat stages, items (`mechanics.md`). Tests hold every number in it to the simulator
 - what every field of a position means, with its type and range (`state.md`, `fields.py`)
+- a table of all moves that players meet, without names: type, power, accuracy, what each one does, and how many Pokémon have it
 - the program, and for mating the other parent's
 - its result against every opponent so far, hardest first
 - up to five choices that cost it most, out of five battles that it did not win: the position, all that it could do and how it rated that, what was better and by how much, and a line for the turns between
 - which kinds of choices lost or gained in all of those battles, and loops of switches
+- below each costly choice, what the better kind of action was worth in all measured positions of the run where it could be taken
 - if it is changed and not mated, the best rated program of those that beat it
-- up to twelve earlier changes, what was expected of each, and what came out
+- up to twelve earlier changes, a line for each: the change in short, how many choices it changed, and its share of battles won
 
 `blame.py` finds those choices. It plays a battle once more and tries every other action, in copies in which guesses stand for what the program could not know and both programs play
-on. A few guesses choose where to look, and 48 new ones give the number that is shown. In 15 battles this took 34 to 235 processor seconds each, 68 in the middle one.
+on. A few guesses choose where to look, and 48 new ones give the number that is shown. The choices that cost most are exceptions: of 14 kinds,
+none of the better actions gained clearly in all positions like them. That is why the third point from the end is there. In 15 battles this took 34 to 235 processor seconds each, 68 in the middle one.
 
 With `shows=battles` it is the older question, about three times as long, with up to three whole battles turn by turn and the best program of those that won (`author.md`). With `shows=desk` Haiku may also ask before it answers: how the program rates its actions in
 some turn, what another action would have come to, what was tried before, and how a change of its own does in 200 battles beside the program as it is (`desk.py`). None of these count for who lives.
@@ -86,11 +90,14 @@ those of its parent, with Emerald's own rules:
 No question is shown to make better players, so the cheaper one is used. The best was chosen from 3, 8 and 4 children per parent. One
 change is worth about nothing on average, and what gains is to choose among several.
 
-It answers in four parts, all of which are in the trace:
+It answers in parts, all of which are in the trace:
 
 ```text
 SEEN     what in the battles or the program leads to the change, quoted
-CHANGE   what to change and why
+CAUSE    why the program chose so
+IDEA     the general rule that it misses
+UNLESS   when that rule is wrong
+CHANGE   what to change
 EXPECT   in which positions it will now choose what instead
          and then the change itself, as text to search and replace
 ```
@@ -100,6 +107,10 @@ that is over ten lines longer than its longer parent, as programs, and with them
 And so does one that chooses in all recorded positions as a parent does, with what its ratings say: that the change never comes to bear, or
 is too weak. Such a child would be dropped without a battle. Of 48 edits by Haiku 24 were like that, and 25 of 48 when the question
 said beforehand that they are dropped, so saying it was not enough.
+
+The last check costs no battles. Saved battles tell what each action was worth in positions that were measured, so an edit is worth about what its choices were worth there.
+An edit that is probably worse by that goes back with the cases in which it loses most, and the best try is handed in. On 133 edits this
+number had a rank correlation of 0.40 with the points that they gained in battles, so it can keep out bad edits and does not replace battles.
 
 All of this is one conversation through the `claude` program (`talk.py`), without tools. The checks run here and their result is the next message, so
 the model sees each earlier try and what was wrong with it. Nothing before is ever rewritten, so the cache holds: in a measured conversation the

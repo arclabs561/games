@@ -189,8 +189,8 @@ function kept(cache, ask, type, species) {
   if (!known.has(type)) known.set(type, ask(type, species));
   return known.get(type);
 }
-const immune = (b, type, species) => kept(immunities, b.dex.getImmunity, type, species);
-const effect = (b, type, species) => kept(matchups, b.dex.getEffectiveness, type, species);
+const immune = (b, type, species) => kept(immunities, (x, on) => b.dex.getImmunity(x, on), type, species);
+const effect = (b, type, species) => kept(matchups, (x, on) => b.dex.getEffectiveness(x, on), type, species);
 const BOOSTER = {silkscarf:"Normal", pinkbow:"Normal", polkadotbow:"Normal", charcoal:"Fire", mysticwater:"Water", magnet:"Electric",
   miracleseed:"Grass", nevermeltice:"Ice", blackbelt:"Fighting", poisonbarb:"Poison", softsand:"Ground", sharpbeak:"Flying",
   twistedspoon:"Psychic", silverpowder:"Bug", hardstone:"Rock", spelltag:"Ghost", dragonfang:"Dragon", dragonscale:"Dragon",
@@ -309,6 +309,11 @@ const stats = o => { const out = {}; for (const k in STATS) if (o?.[k]) out[STAT
 const HALF = new Set("recover softboiled milkdrink slackoff roost healorder morningsun synthesis moonlight swallow".split(" "));
 const SUN = new Set(["morningsun", "synthesis", "moonlight"]);
 const OUT = new Set(["whirlwind", "roar"]), CURE = new Set(["healbell", "aromatherapy"]), HOLD = new Set(["meanlook", "block", "spiderweb"]);
+// Moves that do what no other field can say, in a word. `state.md` explains each.
+const ODDLY = Object.fromEntries(Object.entries({randomMove: "metronome assist", foesLastMove: "mirrormove", moveOfPlace: "naturepower", learnsFoesMove: "mimic sketch", becomesFoe: "transform", changesOwnType: "conversion conversion2 camouflage", undoesEvasion: "foresight odorsleuth", bansLastMove: "disable", bansSharedMoves: "imprison", drainsUses: "spite", emptiesKiller: "grudge", stores: "stockpile", usesStored: "spitup", doublesNextElectric: "charge", weakensElectric: "mudsport", weakensFire: "watersport", returnsStatusMoves: "magiccoat", stealsHelp: "snatch", guardsStats: "mist", itemBack: "recycle", copiesAbility: "roleplay", swapsAbilities: "skillswap", charms: "attract", growsWhenRepeated: "furycutter rollout iceball", growsWhenHit: "rage", keepsAwake: "uproar", hurtsIfItMisses: "jumpkick highjumpkick", leavesALittle: "falseswipe", evensHealth: "endeavor", givesBackDouble: "bide", nothing: "splash teleport followme helpinghand"}).flatMap(([word, some]) => some.split(" ").map(x => [x, word])));
+// What a berry does by itself, once: a stat goes up or health comes back at a quarter or half of the health, or a status goes.
+const BERRY = {salacberry: "speed", liechiberry: "attack", petayaberry: "specialAttack", ganlonberry: "defense", apicotberry: "specialDefense", sitrusberry: "heal", oranberry: "heal", lumberry: "cure", chestoberry: "cure", miracleberry: "cure", mintberry: "cure", goldberry: "heal"};
+const TAKES = new Set(["knockoff", "thief", "covet"]), LATER = new Set(["futuresight", "doomdesire"]), SURE = new Set(["lockon", "mindreader"]);
 const ASLEEP = new Set(["sleeptalk", "snore"]), RETURNS = {counter: "physical", mirrorcoat: "special"};
 
 // The threat a Pokémon poses: its seen moves, and a guess from its types for unseen ones.
@@ -404,9 +409,10 @@ function describe(b, move, from, to, own, m) {
   const extra = list.find(x => x.status || x.boosts || x.self || x.volatileStatus), sun = b.field.effectiveWeather();
   const self = move.target === "self" || curse, change = curse ? {atk: 1, def: 1, spe: -1} : move.boosts;
   const seeds = move.id === "leechseed" && !to.types.includes("Grass") && !to.volatiles?.leechseed && !doll;
-  return {
+  const told = {
     type: move.id === "hiddenpower" && own ? from.hpType || move.type : move.type, power: (move.basePower || 0) / 100, attack, damage: share(dealt, foeMax), knockout: doll ? 0 : knockout(b, move, dealt, left, shield), accuracy: aim(b, move, from, to, own), priority: move.priority || 0,
-    physical: attack && physical(move, b.gen),
+    // Up to the third generation the type decides, and this move has the type of its user.
+    physical: attack && physical(move.id === "hiddenpower" && own && from.hpType ? {type: from.hpType, category: move.category} : move, b.gen),
     heal: move.id === "rest" ? 1 : HALF.has(move.id) ? (SUN.has(move.id) && sun ? (sun === "sunnyday" ? 2 / 3 : 0.25) : 0.5) : move.heal ? move.heal[0] / move.heal[1] : move.id === "wish" ? 0.5 :
       move.drain ? Math.min(dealt, left) * move.drain[0] / move.drain[1] / mine : 0,
     healsLater: move.id === "wish", sleepsUser: move.id === "rest",
@@ -422,9 +428,15 @@ function describe(b, move, from, to, own, m) {
     stopsRepeats: move.id === "torment" && !to.volatiles?.torment, forcesRepeat: move.id === "encore" && !to.volatiles?.encore, stopsStatusMoves: move.volatileStatus === "taunt",
     returns, takesFoeAlong: move.id === "destinybond", onlyAsleep: ASLEEP.has(move.id), sharesHP: move.id === "painsplit",
     passesStats: move.id === "batonpass", curesSelf: move.id === "refresh", sleepsLater: move.id === "yawn", endsBoth: move.id === "perishsong", guardsTeam: move.sideCondition === "safeguard",
-    waits: charges(b, move), rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
+    waits: charges(b, move), rests: Boolean(move.flags?.recharge), failsIfHit: move.id === "focuspunch", works: hits && ODDLY[move.id] !== "nothing" && !(doll && !attack && !self && !["foeSide", "allySide", "allyTeam", "all"].includes(move.target) && !OUT.has(move.id)) &&
       (attack ? move.id !== "snore" || from.status === "slp" : !idle(b, move, from, to, own, m) && !((ill || confuses) && inflicts === "none" && !move.boosts)),
+    locks: Boolean(own && /^choice/.test(from.item)), goesOn: move.self?.volatileStatus === "lockedmove", endures: move.id === "endure", takesItem: TAKES.has(move.id), swapsItems: move.id === "trick",
+    hitsLater: LATER.has(move.id), catchesLeaver: move.id === "pursuit", breaksScreens: move.id === "brickbreak", copiesStats: move.id === "psychup", moreCrits: move.id === "focusenergy" || (move.critRatio || 1) > 1,
+    sureNext: SURE.has(move.id), regainsLater: move.id === "ingrain", special: ODDLY[move.id] || "none",
   };
+  // Better to say that nothing is known of a move than to let it look like one that does nothing.
+  if (told.special === "none" && !attack && !Object.entries(told).some(([k, v]) => !["special", "type", "power", "accuracy", "priority", "statChance", "works", "locks", "inflictChance"].includes(k) && (typeof v === "object" ? Object.keys(v).length : v && v !== "none")) && !ill && !confuses && !move.boosts) told.special = "unknown";
+  return told;
 }
 // HP lost and regained at the end of each turn in front.
 function wears(b, p, m, key, own) {
@@ -439,13 +451,18 @@ function wears(b, p, m, key, own) {
   if (w === "hail" && !p.types.includes("Ice")) x += 1 / 16;
   return x;
 }
-function body(b, p, m, key, own) {
+// Whether `q` could not leave while `p` is in front, by the ability of `p`.
+function holds(b, p, q, own) {
+  const able = q && !q.fainted ? abilityOf(b, p, own) : "";
+  return able === "shadowtag" || able === "magnetpull" && q.types.includes("Steel") || able === "arenatrap" && !q.types.includes("Flying") && abilityOf(b, q, !own) !== "levitate";
+}
+function body(b, p, m, key, own, facing) {
   const item = own ? p.item : m.items.get(key);
   // What everybody can look up about a Pokémon that they see. Its own numbers stay hidden.
   const base = p.species.baseStats, looked = {types: p.types.slice(), base: Object.fromEntries(Object.entries({hp: "hp", ...STATS}).filter(([k]) => k in base).map(([k, name]) => [name, base[k] / 100]))};
   return {...looked, wear: wears(b, p, m, key, own), regains: (item === "leftovers" ? 1 / 16 : 0) + (p.volatiles.ingrain ? 1 / 16 : 0), hp: p.hp / p.maxhp, fainted: p.fainted, active: p.isActive, status: STATUS[p.status] || "none", stats: stats(p.boosts), poisonTurns: m.tox.get(key) || 0, sleepTurns: p.status === "slp" ? m.slept.get(key)?.n || 0 : 0,
     selfSleep: Boolean(p.status === "slp" && m.slept.get(key)?.rest), decoy: Boolean(p.volatiles.substitute), seeded: Boolean(p.volatiles.leechseed), confused: Boolean(p.volatiles.confusion),
-    mustRest: Boolean(p.volatiles.mustrecharge), noRepeats: Boolean(p.volatiles.torment), repeating: Boolean(p.volatiles.encore), yawning: Boolean(p.volatiles.yawn)};
+    mustRest: Boolean(p.volatiles.mustrecharge), noRepeats: Boolean(p.volatiles.torment), repeating: Boolean(p.volatiles.encore), yawning: Boolean(p.volatiles.yawn), holds: holds(b, p, facing, own), curesOnLeaving: abilityOf(b, p, own) === "naturalcure", scares: abilityOf(b, p, own) === "intimidate"};
 }
 function quickness(b, p, own) {
   // Our own number from the game has the stages in it, and the paralysis too in the first two generations.
@@ -536,9 +553,9 @@ function look(side) {
   const screens = s => ({physical: Boolean(s.sideConditions.reflect), special: Boolean(s.sideConditions.lightscreen), status: Boolean(s.sideConditions.safeguard)});
   const state = {
     turn: b.turn, forced, active: ours.indexOf(me), foeActive: Math.max(0, theirs.indexOf(foe)),
-    mine: ours.map((p, i) => ({...body(b, p, m, side.id + "a: " + p.name, true), canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
+    mine: ours.map((p, i) => ({...body(b, p, m, side.id + "a: " + p.name, true, foe), eats: BERRY[p.item] || "none", canBoost: kit[i].some(x => x.category === "Status" && (x.boosts && x.target === "self" && (x.boosts.atk > 0 || x.boosts.spa > 0) || x.id === "curse" || x.id === "bellydrum")),
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
-    foes: theirs.map(p => body(b, p, m, foeKey(p), false)), unseen: side.foe.pokemonLeft - theirs.filter(p => !p.fainted).length, give, take, faster,
+    foes: theirs.map(p => body(b, p, m, foeKey(p), false, me)), unseen: side.foe.pokemonLeft - theirs.filter(p => !p.fainted).length, give, take, faster,
     foeMoves: foe && !foe.fainted ? menace[theirs.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
     myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: seen, actions,
   };

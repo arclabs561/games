@@ -1,14 +1,24 @@
 The task is about a JavaScript program that plays Pokémon singles in tournaments, with {games}. It meets many other
-programs, with its own team and with the teams of others, and only battles won count. Neither side sees the other team before the battle. Each time it has to choose, it gets
+programs, with its own team and with the teams of others, and only battles won count. A battle that is not over after {turns} turns counts as half a win for both, and between equals the health that is left decides. Neither side sees the other team before the battle. Each time it has to choose, it gets
 the position and returns the place of the action that it takes.
 
 # What it is given
 
 {state}
 
+# How the game works
+
+{mechanics}
+
 # What the fields hold
 
 {values}
+
+# The moves that are met
+
+Every move of the Pokémon that are played with, without its name, and how many of a hundred have it. What is 0, false, "none" or empty is left out, as is an `accuracy` of 1. `uses` is what it has at first.
+
+{moves}
 
 # Rules
 
@@ -31,12 +41,17 @@ anything but a move that hit. The turns between are on one line, with the health
 
 "better by 0.20 ± 0.05" is measured. The battle was played on from there many times, with the action that was taken and with this one, both programs choosing as they always do. What
 the program could not know, above all the rest of the other team, was each time replaced by a guess that fits what it had seen, so nothing looks better because of a secret. At the
-end the team had 0.20 more of its whole health left, less what the other had, than with the action taken, where 1 is a whole team. 0.05 is the error of that number.
+end the team had 0.20 more of its whole health left, less what the other had, than with the action taken, where 1 is a whole team. So it is a coarser measure than that of most ratings, which are in shares of one Pokémon. 0.05 is the error of that number.
 These numbers come from new guesses that had no part in finding the place. A battle can be lost without any single clear mistake.
+
+"Positions like turn 18" tells what that kind of action was worth wherever it could be taken in the battles of this run, the good and the bad cases together. If that is below zero, the
+mistake that is shown is an exception, and a rule made of it alone would lose battles.
 
 # The task
 
 {task} The program may have at most {most} lines.
+
+Where comments in a program or earlier changes speak of A, B or a parent, they mean older programs that are not shown. Write comments that make sense to somebody who sees your program alone.
 {parents}
 # How to answer
 

@@ -193,7 +193,7 @@ def asked(who, w, heard, replies):
     return made
 
 
-WHY = 'SEEN: "it fainted"\nCHANGE: No more of that.\nEXPECT: It attacks.\n'
+WHY = 'SEEN: "it fainted"\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: No more of that.\nEXPECT: It attacks.\n'
 MEND = "<<<<<<< SEARCH\ns.turn === 1 && a.spendsUser\n=======\nfalse\n>>>>>>> REPLACE\n"
 
 
@@ -300,3 +300,49 @@ def test_teams_that_a_model_tries_with_follow_the_rules_and_are_met_nowhere_else
         met, tried = desk.split(rules)
         assert met + tried == arena.human_teams("training", rules=rules)
         assert len(tried) == desk.APART
+
+
+def measured(folder, count=40):
+    """Battles whose choices are measured. A sacrifice is worth something below half health only, and all else is worth nothing."""
+    rng = np.random.default_rng(1)
+    for n in range(count):
+        turns, first = [], []
+        for k in range(12):
+            hp = float(rng.uniform(0.01, 1))
+            options = [dict(move="A", attack=True, damage=0.3, picked=True), dict(move="B", attack=True, damage=1.0, cost=hp, spendsUser=True), dict(switch="C", to=1, hp=1)] + [dict(move=x, attack=True, damage=0.2) for x in "DEFGHI"]  # fmt: skip
+            turns.append(dict(turn=k + 1, choices=[dict(side="a", at=0, forced=False, ours=dict(hp=hp), theirs=dict(hp=1), options=options)]))  # fmt: skip
+            noise = float(rng.normal(0, 0.05))
+            first.append(dict(choice=k, picked=0, base=[0, 0], gain={"1": [(0.1 if hp < 0.5 else -0.2) + noise] * 2, **{str(x): [noise] * 2 for x in range(2, 9)}}))  # fmt: skip
+        for name, x in (("battles", dict(a=7, b=8, turns=turns)), ("blame", dict(battle=f"{n:02}.json", me=7, first=first))):  # fmt: skip
+            (folder / name).mkdir(exist_ok=True, parents=True)
+            (folder / name / (f"{n:02}.json" if name == "battles" else f"{n:02}-7.json")).write_text(json.dumps(x))  # fmt: skip
+    return blame.Pool([*(folder / "blame").glob("*")])
+
+
+def test_one_mistake_is_told_with_all_positions_like_it(tmp_path):
+    """The rare facts of the better action say what is like it, and a number that tells when it is good has to hold in battles that did not find it."""
+    pool = measured(tmp_path)
+    c = blame.choices(blame.recorded(tmp_path / "battles/00.json"), 7)[0]
+    said = pool.like(c, 1)
+    assert "In 480 measured positions it used an attack though another attack with" in said and "`spendsUser`" in said  # fmt: skip
+    mean, after, before = (float(x) for x in re.findall(r"worth ([+-][\d.]+)|else ([+-][\d.]+)", said) for x in x if x)  # fmt: skip
+    assert -0.1 < mean < 0 and after == pytest.approx(-0.2, abs=0.05) and before == pytest.approx(0.1, abs=0.05)  # fmt: skip
+    # Where nothing is to be found, no condition is made up.
+    plain = pool.like(c, 2)
+    assert "though a switch was there" in plain and "With " not in plain
+    # Too few positions say nothing.
+    assert measured(tmp_path / "few", 3).like(c, 2) == ""
+
+
+def test_a_change_is_weighed_by_choices_that_were_measured(tmp_path):
+    """A program that always takes the sacrifice looks worse than its parent, and is told by what. One that chooses the same is worth nothing."""
+    pool = measured(tmp_path)
+    picks = {"same": 0, "takes": 1}
+    asker = SimpleNamespace(lanes=[0, 0], ask=lambda file, me, tests, luck, children: dict(others=[[picks[x]] * 12 for x in children]))  # fmt: skip
+    gain, error, said = pool.expect(asker, "takes", "same", "A")
+    assert (
+        gain == pytest.approx(12 * (0.5 * 0.1 - 0.5 * 0.2), abs=0.15)
+        and gain < -blame.WORSE * error
+    )
+    assert "attack with `cost`, `spendsUser` in place of another attack, 480 times" in said
+    assert pool.expect(asker, "same", "same", "A")[0] == 0

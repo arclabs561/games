@@ -8,7 +8,7 @@ guesses find the best of those, and only new guesses, which had no part in that,
 """
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from queue import LifoQueue
@@ -24,6 +24,11 @@ FIRST, CLOSER, OF_EACH, MORE, LAST, AGAIN = 2, 8, 2, 10, 3, 48
 SURE, WORTH = 2, 0.05
 # Choices in one question to a worker, and how many of a kind are needed to speak of it.
 PIECE, FEW = 6, 8
+# A fact of an action is rare if at most this share of the actions of its kind has it. Positions are alike by such facts, and at least so many are needed to say what they were worth.
+RARE, ENOUGH = 0.2, 60
+# Battles whose choices are measured in which a changed program is asked along, before it plays any of its own, and how many errors below its parent are too many. On 145 battles
+# the rank correlation with what 133 edits then won in 1,200 battles each was 0.40, and the 44 that looked worse lost 1.0 points, the 44 that looked better none.
+ASKED, WORSE = 100, 0.5
 # The most turns in a round of a loop, and the fewest rounds.
 LOOP, ROUNDS = 6, 3
 
@@ -258,3 +263,121 @@ def table(some: list[tuple]) -> str:
     if unclear:
         out.append(f"- Nothing clear {', '.join(unclear)}.")
     return "\n".join(out)
+
+
+def kind(o: dict) -> str:
+    return (
+        "switch" if "switch" in o else "attack" if o.get("attack") else "move that does no damage"
+    )
+
+
+def marks(o: dict) -> set[str]:
+    """The facts of an action that are there or not, without names and places."""
+    return {f"{k} {v}" if isinstance(v, str) else k for k, v in o.items() if v and k not in ("move", "switch", "to", "type", "rated", "picked")}  # fmt: skip
+
+
+def amounts(c: dict, o: dict) -> dict[str, float]:
+    """What there are numbers for: of the action, and of the two in front."""
+    out = {k: float(v) for k, v in o.items() if isinstance(v, (int, float)) and not isinstance(v, bool) and k not in ("to", "rated")}  # fmt: skip
+    return out | {"our `hp`": float(c["ours"].get("hp", 0)), "their `hp`": float((c.get("theirs") or {}).get("hp", 0))}  # fmt: skip
+
+
+def grouped(battle: np.ndarray, gain: np.ndarray) -> tuple[float, float]:
+    """The mean and its error. Choices of one battle are alike, so battles count and not choices."""
+    mean, (_, at) = float(gain.mean()), np.unique(battle, return_inverse=True)
+    sums = np.bincount(at, gain - mean)
+    if len(sums) < 2:
+        return mean, float("inf")
+    return mean, float((np.square(sums).sum() * len(sums) / (len(sums) - 1)) ** 0.5 / len(gain))
+
+
+class Pool:
+    """Every measured choice of a run: what each action that was not taken would have gained. One mistake says little about the next position that looks like it, and these do."""
+
+    def __init__(self, files: list[Path]):
+        self.rows, seen, has = [], Counter(), Counter()
+        # What each action was worth beside the one that was taken, by battle and choice.
+        self.worth: list[tuple[Path, int, dict]] = []
+        for n, file in enumerate(sorted(files)):
+            found = json.loads(file.read_text())
+            could = choices(
+                recorded(file.parent.with_name("battles") / found["battle"]), found["me"]
+            )
+            self.worth.append((file.parent.with_name("battles") / found["battle"], found["me"], {r["choice"]: {r["picked"]: 0.0} | {int(k): float(np.mean(x)) for k, x in r["gain"].items()} for r in found["first"]}))  # fmt: skip
+            for r in found["first"]:
+                c = could[r["choice"]]
+                was = "forced" if c["forced"] else kind(c["options"][r["picked"]])
+                for k, gain in r["gain"].items():
+                    o = c["options"][int(k)]
+                    if o.get("works") is False:
+                        continue
+                    seen[kind(o)] += 1
+                    has.update((kind(o), x) for x in marks(o))
+                    self.rows.append((n, was, kind(o), marks(o), amounts(c, o), float(np.mean(gain))))  # fmt: skip
+        self.share = {x: y / seen[x[0]] for x, y in has.items()}
+        self.battles = len(files)
+
+    def expect(self, asker: "Blame", child: Path, parent: Path, letter: str) -> tuple[float, float, str]:  # fmt: skip
+        """What a changed program is worth beside its parent, a battle, with the error and in words: both are asked along in battles whose choices are measured.
+
+        It counts single choices as if everything after them went on as before, so it knows nothing of plans. It only says what is likely worse."""
+        some = self.worth[:: max(1, len(self.worth) // ASKED)][:ASKED]
+
+        def one(x):
+            file, me, worth = x
+            now, was = asker.ask(file, me, [], 0, children=[str(child), str(parent)])["others"]
+            could = choices(recorded(file), me)
+            return [(worth[k][a] - worth[k][b], could[k], a, b) for k, (a, b) in enumerate(zip(now, was, strict=True)) if a != b and a in worth.get(k, {}) and b in worth[k]]  # fmt: skip
+
+        with ThreadPoolExecutor(len(asker.lanes)) as pool:
+            found = [*pool.map(one, some)]
+        gain, error = middle([sum(x[0] for x in rows) for rows in found])
+        parts = defaultdict(list)
+        for x, c, a, b in (x for rows in found for x in rows):
+            new, old = c["options"][a], c["options"][b]
+            rare = [m for m in sorted(marks(new)) if self.share.get((kind(new), m), 1) <= RARE]
+            parts[f"{kind(new)}{' with ' + ', '.join(f'`{m}`' for m in rare) if rare else ''} in place of {'another' if kind(new) == kind(old) else 'a'} {kind(old)}"].append(x)  # fmt: skip
+        worst = sorted(parts.items(), key=lambda x: sum(x[1]))[:3]
+        said = f"In {len(some)} battles whose choices were measured it chooses otherwise than program {letter} {sum(map(len, found))} times, which is worth {gain:+.3f} ± {error:.3f} of a team a battle."  # fmt: skip
+        if losses := [f"{what}, {len(x)} times, {np.mean(x):+.3f} each" for what, x in worst if sum(x) < 0]:  # fmt: skip
+            said += f" Most is lost by: {'; '.join(losses)}."
+        return gain, error, said
+
+    def like(self, c: dict, option: int) -> str:
+        """What it was worth to take an action like this one, wherever it was there and something of the same kind as here was done instead.
+
+        If one number tells when it was better, that is said too: it is looked for in one half of the battles and has to hold in the other."""
+        o = c["options"][option]
+        was, to = "forced" if c["forced"] else kind(c["options"][did(c) or 0]), kind(o)
+        # The rarest facts are what makes a position special. The most common of them goes first if too few positions have all.
+        rare = sorted((x for x in marks(o) if self.share.get((to, x), 1) <= RARE), key=lambda x: self.share[to, x])  # fmt: skip
+        some = [r for r in self.rows if r[1] == was and r[2] == to]
+        while rare and sum({*rare} <= r[3] for r in some) < ENOUGH:
+            rare.pop()
+        some = [r for r in some if {*rare} <= r[3]]
+        if len(some) < ENOUGH:
+            return ""
+        battle, gain = np.array([r[0] for r in some]), np.array([r[5] for r in some])
+        mean, error = grouped(battle, gain)
+        what = f"{'another' if to == was else 'an' if to == 'attack' else 'a'} {to}" + (f" with {', '.join(f'`{x}`' for x in rare)}" if rare else "")  # fmt: skip
+        done = dict(forced="another one was sent in", switch="it switched").get(was, f"it used {'an' if was == 'attack' else 'a'} {was}")  # fmt: skip
+        out = f"In {len(some)} measured positions {done} though {what} was there. Taking that was worth {mean:+.3f} ± {error:.3f} each time."  # fmt: skip
+        first, best = battle % 2 == 0, (0.0, "", 0.0)
+        for name in {k for r in some for k in r[4]}:
+            v = np.array([r[4].get(name, 0.0) for r in some])
+            for cut in np.unique(np.quantile(v[first], [0.25, 0.5, 0.75])) if first.any() else ():
+                over = v > cut
+                if min((over & x).sum() for x in (first, ~first)) < ENOUGH / 4 or min((~over & x).sum() for x in (first, ~first)) < ENOUGH / 4:  # fmt: skip
+                    continue
+                (a, x), (b, y) = (
+                    grouped(battle[m & first], gain[m & first]) for m in (over, ~over)
+                )
+                best = max(best, (abs(a - b) / float(np.hypot(x, y)), name, float(cut)))
+        if best[0] > SURE:
+            _, name, cut = best
+            over = np.array([r[4].get(name, 0.0) for r in some]) > cut
+            (a, x), (b, y) = (grouped(battle[m & ~first], gain[m & ~first]) for m in (over, ~over))
+            if abs(a - b) > SURE * float(np.hypot(x, y)) and (a > b) == (grouped(battle[over & first], gain[over & first])[0] > grouped(battle[~over & first], gain[~over & first])[0]):  # fmt: skip
+                name = name if "`" in name else f"its `{name}`"
+                out += f" With {name} over {number(cut)} it was worth {a:+.3f} ± {x:.3f}, else {b:+.3f} ± {y:.3f}."  # fmt: skip
+        return out

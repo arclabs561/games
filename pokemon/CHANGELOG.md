@@ -13,6 +13,24 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - **Open:** whether players and teams from outside the family of a run make its teams better for strong players, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 
+## 30 December 2026
+
+### What makes Haiku write better programs
+
+- One edit by Haiku loses 0.2 to 0.6 points on average, whatever the question says. That is from 16 programs, three edits each and 1,200 paired battles on validation teams per edit.
+  Only choosing among several gains.
+- Tried and not better: a stronger model, all checks written into the question, edits without effect sent back (0.25 ± 0.23 points worse), evidence added up over a whole run in place of single battles,
+  and a task that asks for one idea with 60 lines of room for it. That last one made much bigger edits, and 14 of 48 were clearly worse and none clearly better.
+- Tried and no worse: earlier changes told in one line each. They were a quarter of the question, so that stays.
+- The costly choices that a question shows are exceptions. In all positions like them, none of the 14 kinds of better action gained clearly. No condition on a single fact, of 1,681 tried, held on battles that it was not found in.
+  Three in four edits quote such a choice, and these lose 0.39 ± 0.12 points.
+
+### The question now explains the game
+
+- It has how a turn, damage, chance, statuses and items work, and a table of all moves with what they do, without names. Before, 38 moves that did something special were not told apart, nor were the items that lock a move.
+- A battle that is not over after 80 turns counts as half a win for both, which no program was told. A fifth of all battles in a run end so. Of 90 that were played on, 89 got a winner, half of them by turn 116.
+- Below each costly choice stands what that kind of action was worth in all positions like it, and an edit is weighed by saved battles before it is handed in. Whether edits are better for it is being tested.
+
 ## 29 December 2026
 
 ### More battles for each team make better teams

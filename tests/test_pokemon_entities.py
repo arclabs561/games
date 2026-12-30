@@ -1,5 +1,6 @@
 import gzip
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -771,7 +772,7 @@ def test_coaches_lead_teams_in_sparring_and_are_nobodys_parents(tmp_path, monkey
     monkeypatch.setattr(entities, "Forecast", lambda rows, *x: learned.append({r[0] for r in rows}) or real(rows, *x))  # fmt: skip
 
     def model():
-        return lambda _: f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+        return lambda _: f'SEEN: ""\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
 
     coach = battles.HERE / "general/race.js"
     w = entities.run(tmp_path / "x", 3, 3, generations=2, size=4, cups=2, code=model, human=True, coaches=(coach,))  # fmt: skip
@@ -903,7 +904,7 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
     seen = []
     old = entities.Forecast.__init__
     monkeypatch.setattr(entities.Forecast, "__init__", lambda x, rows, does, teams, *more: (seen.append(teams), old(x, rows, does, teams, *more))[1])  # fmt: skip
-    say = lambda: lambda text: f"SEEN: x\nCHANGE: y\nEXPECT: z\n```js\n// {len(text)}\nmodule.exports = {{act: s => (s.turn + {len(text)}) % s.actions.length}};\n```"  # noqa: E731  # fmt: skip
+    say = lambda: lambda text: f"SEEN: x\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: y\nEXPECT: z\n```js\n// {len(text)}\nmodule.exports = {{act: s => (s.turn + {len(text)}) % s.actions.length}};\n```"  # noqa: E731  # fmt: skip
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=4, code=say, human=True)
     asked = {f.parent.parent.name for f in w.out.glob("generations/*/written/*asked.md")}
     assert {"start", "0"} <= asked <= {"start", "0", "2"}
@@ -1065,7 +1066,7 @@ def test_only_a_few_children_get_a_new_program_and_copies_share_what_is_known(tm
     count = iter(range(2, 99))
 
     def model():
-        return lambda _: f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+        return lambda _: f'SEEN: ""\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
 
     w = entities.run(tmp_path / "x", 3, 2, generations=2, size=9, cups=2, code=model)
     assert len({e["tree"][1] for e in w.all if e["born"] == 0}) == 4
@@ -1097,7 +1098,7 @@ def test_the_money_for_new_programs_has_a_limit_and_evolution_goes_on_without(tm
             if len(paid) == 6:
                 raise talk.NoReplyError("no answer")
             say.used = dict(dollars=0.02)
-            return f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+            return f'SEEN: ""\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
 
         say.used = {}
         return say
@@ -1214,7 +1215,9 @@ def test_a_question_names_every_word_that_the_check_refuses(tmp_path):
     for shows in ("moments", "battles"):
         text = author.Author(None, w.arena, shows=shows).ask("", "", "")
         assert told["banned"] in text and "at most 10,000,000 steps" in text
-        assert not re.search(r"\{(games|state|values|banned|steps|task|most|parents|answer)\}", text)  # fmt: skip
+        # A fifth of the battles of a long run ended like this, and only one of its 220 programs knew of it.
+        assert f"not over after {arena.TURNS} turns counts as half a win" in text
+        assert not re.search(r"\{(games|turns|state|values|moves|mechanics|banned|steps|task|most|parents|answer)\}", text)  # fmt: skip
     code = "module.exports = {{act: s => ['{}'] && 0}}; // await\n"
     file = w.arena.out / "word.js"
     for word in ("harmless", *words):
@@ -1225,7 +1228,7 @@ def test_a_question_names_every_word_that_the_check_refuses(tmp_path):
 def test_a_change_that_changes_no_choice_goes_back_in_the_same_conversation(tmp_path):
     """Such a child would be dropped without a battle. The model is told so, and whether its change came to bear at all, and it is one conversation that only grows."""
     code = "function act(s) {\n  let best = -9, at = 0;\n  const add = 0;\n  s.actions.forEach((a, k) => { const v = (a.attack ? a.damage : 0) + add; if (v > best) { best = v; at = k; } });\n  return at;\n}\nmodule.exports = {act};\n"
-    why = "SEEN: nothing\nCHANGE: A change.\nEXPECT: Other choices.\n\n<<<<<<< SEARCH\n{}\n=======\n{}\n>>>>>>> REPLACE\n"
+    why = "SEEN: nothing\nCAUSE: A.\nIDEA: B.\nUNLESS: C.\nCHANGE: A change.\nEXPECT: Other choices.\n\n<<<<<<< SEARCH\n{}\n=======\n{}\n>>>>>>> REPLACE\n"
     replies = [("const add = 0;", "const add = s.turn > 9999 ? 1 : 0;"), ("const add = 0;", "const add = 1;"), ("const added = 0;", "const added = 1;"), ("a.damage : 0)", "-a.damage : 0)")]  # fmt: skip
     begun = []
 
@@ -1262,7 +1265,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
     """A stand-in for the language model: it is told what is wrong with an answer, and children come with their reasons."""
     heard = []
     good = "// {n}\nfunction act(s) {{ return s.turn % {n} ? 0 : s.actions.length - 1; }}\nmodule.exports = {{act}};"
-    why = 'SEEN: "It wins about" and "no such words"\nCHANGE: Another turn {n}.\nEXPECT: It switches\non other turns.\n\n'
+    why = 'SEEN: "It wins about" and "no such words"\nCAUSE: A.\nIDEA: B.\nUNLESS: C.\nCHANGE: Another turn {n}.\nEXPECT: It switches\non other turns.\n\n'
 
     def model():
         def say(text):
@@ -1402,7 +1405,7 @@ def test_who_lives_on_past_the_latest_births_still_counts(tmp_path, monkeypatch)
     seen = []
     old = entities.Forecast.__init__
     monkeypatch.setattr(entities.Forecast, "__init__", lambda x, rows, *more: (seen.append({i for r in rows for i in r[:4]}), old(x, rows, *more))[1])  # fmt: skip
-    say = lambda: lambda _: "SEEN: x\nCHANGE: y\nEXPECT: z\n```js\nmodule.exports = {act: s => s.turn % s.actions.length};\n```"  # noqa: E731  # fmt: skip
+    say = lambda: lambda _: "SEEN: x\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: y\nEXPECT: z\n```js\nmodule.exports = {act: s => s.turn % s.actions.length};\n```"  # noqa: E731  # fmt: skip
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=4, code=say, human=True)
     assert len({*w.same.values()}) < len(w.same)
     for g in range(2):
@@ -1432,3 +1435,40 @@ def test_a_run_can_begin_with_the_best_of_finished_runs(run, tmp_path):
     assert all(e["how"] == "random" for e in young.live)
     with pytest.raises(ValueError, match="rules"):
         entities.World(tmp_path / "y", 1, 5, size=5, rules="gen3ou", founders=(out,))
+
+
+def test_an_earlier_change_is_told_in_a_line_with_what_came_of_it():
+    """The ones that led to this program first, each without its reasons, or they would fill the question."""
+    long = "It leaves when " + "the foe hits hard and " * 20
+    everyone = [
+        {"id": 0, "player_parents": []},
+        {
+            "id": 1,
+            "player_parents": [0],
+            "differs": {"0": 12.4},
+            "mutation": {
+                "change": "It heals sooner. This is because of turn 9.",
+                "expect": "Fewer faints.",
+            },
+        },  # fmt: skip
+        {
+            "id": 2,
+            "player_parents": [0],
+            "differs": {"0": 3.0},
+            "mutation": {"change": long, "expect": "More wins."},
+        },  # fmt: skip
+        {
+            "id": 3,
+            "player_parents": [0],
+            "differs": {"0": 5.0},
+            "mutation": {"change": "Not played yet.", "expect": ""},
+        },  # fmt: skip
+    ]
+    it = author.Author.__new__(author.Author)
+    it.lock, it.tries = threading.Lock(), []
+    first, second = it.before(everyone, everyone[1], {0: 0.0, 1: 0.0, 2: math.log(3)}).split("\n")
+    assert first == "- In the line of program A: It heals sooner. | 12% | 50%"
+    said, other, share = second.split(" | ")
+    assert (
+        (other, share) == ("3%", "75%") and said.endswith(" ...") and len(said) <= author.GIST + 6
+    )

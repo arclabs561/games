@@ -12,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from threading import Condition, Lock
 
+import numpy as np
+
 from pokemon.evolve import battles, blame, check_general, desk, fields, grow, talk
 from pokemon.evolve.arena import TURNS, Arena, human_teams
 
@@ -26,12 +28,17 @@ MATE = "Two JavaScript programs that play Pokémon battles have a child. Write i
 BOTH = MATE + " Then make one change of your own that should win it more battles."
 WHOLE = "The whole program in one ```js block"
 # A child comes with its reasons, so that they can be read later and the next one can be told which expectations were wrong. They never count for who lives.
-WHY = """Four parts, in this order:
+# One mistake says little about the next position, so an edit has to go from what was seen over a cause and a principle to the code, and to where the principle would be wrong.
+WHY = """Six parts, in this order, each in one to three sentences, and each following from those before it:
 
-SEEN: what in the lost battle, in the program or in what was tried before leads you to this. Quote it word for word in double quotes. If nothing there does, write: nothing.
-CHANGE: what you change and why, in at most three sentences.
-EXPECT: in which positions it will now choose what instead, and how that wins battles. Results will be compared with this.
+SEEN: what leads you to this. Quote it word for word in double quotes, from the measurements, a battle, the program or what was tried before. If nothing there does, write: nothing.
+CAUSE: which part of the program makes it choose like that, by the name of its function or constant, or what it does not reckon with at all.
+IDEA: the principle, without any particular position: what makes an action good or bad in this game that the program has wrong or leaves out.
+UNLESS: in which common positions that principle would be wrong, and how the change keeps clear of them. One mistake that was shown is often an exception.
+CHANGE: what you change in the program.
+EXPECT: in which positions it will now choose what instead, how often they come up, and what result would show that the idea is wrong. Results will be compared with this.
 {code}"""
+PARTS = ("SEEN", "CAUSE", "IDEA", "UNLESS", "CHANGE", "EXPECT")
 PATCH = """Then the change itself, as one or more blocks like this. The text to search must be in the program exactly once, exactly as it stands there, and as short as that allows.
 
 <<<<<<< SEARCH
@@ -48,15 +55,17 @@ TOLD, BATTLES = 12, 3
 SHOWS = ("moments", "battles", "desk")
 # With moments: how many battles are looked into, how many choices are shown at most, and how many processor seconds this may take for all questions of one generation.
 LOOKED, MOMENTS, SECONDS = 5, 5, 3600
+# Random teams whose moves are told of when there are no human ones.
+DRAWN = 20
 # So many dollars at least are held back for each conversation that runs when the money of a run has a limit, and added for a reply that never came, as its price is not known.
 HELD = 0.03
 
 
 def reasons(reply: str) -> dict:
-    """What the answer saw, changes and expects, each on one line."""
+    """What the answer says in each of its parts, each on one line."""
     out = {}
-    for k in ("SEEN", "CHANGE", "EXPECT"):
-        found = re.search(rf"^\W*{k}\W*:[* \t]*(.*?)(?=^\W*(?:SEEN|CHANGE|EXPECT)\W*:|^<{{5,}}|^```|\Z)", reply, re.M | re.S)  # fmt: skip
+    for k in PARTS:
+        found = re.search(rf"^\W*{k}\W*:[* \t]*(.*?)(?=^\W*(?:{"|".join(PARTS)})\W*:|^<{{5,}}|^```|\Z)", reply, re.M | re.S)  # fmt: skip
         out[k.lower()] = " ".join(found[1].split()) if found else ""
     return out
 
@@ -66,6 +75,29 @@ def limits() -> dict[str, str]:
     code = (battles.HERE / "view.js").read_text()
     words, steps = re.search(r"BANNED = /\\b\(([\w|]+)\)", code), re.search(r"LIMIT = (\w+);", code)
     return dict(banned=", ".join(f"`{x}`" for x in words[1].split("|")), steps=f"{float(steps[1]):,.0f}")  # fmt: skip
+
+
+def mechanics(games) -> str:
+    """How the game works, for the generations that are played: `mechanics.md` marks the lines that hold for some only."""
+    gens, out = {str(u.gen) for u in games}, []
+    for line in (battles.HERE / "mechanics.md").read_text().strip().split("\n"):
+        only = re.match(r"\[(\d)\] - ", line)
+        if not only:
+            out.append(line)
+        elif only[1] in gens:
+            out.append(("- " if len(gens) == 1 else f"- In generation {only[1]}: ") + line[only.end() :])  # fmt: skip
+    return "\n".join(out)
+
+
+# Of each earlier change only the gist is told. With all reasons and expectations they were a quarter of a question, and edits were no worse without.
+TOLD_AS = "For each: the change in short | in how many of the recorded positions it chooses otherwise than each parent | how many battles it would win against them, by all battles so far. 50% means as good as before. A few battles tell little, so do not trust one line alone."  # fmt: skip
+GIST = 200
+
+
+def gist(text: str) -> str:
+    """The first sentence, cut at a word if it is long."""
+    first = re.split(r"(?<=[.!?]) (?=[A-Z`])", text, maxsplit=1)[0]
+    return first if len(first) <= GIST else first[:GIST].rsplit(" ", 1)[0] + " ..."
 
 
 # How to read `Record.told`.
@@ -130,19 +162,30 @@ class Author:
         # At a desk the last replies come after its own limit.
         self.purse = Purse(limit, 2 * desk.DOLLARS if shows == "desk" else HELD)
         self.blame: blame.Blame | None = None
+        # Every choice that was measured so far in this run.
+        self.pool: blame.Pool | None = None
         # What was shown of the battles of each program, for its desk, and what conversations tried.
         self.found: dict[int, list] = {}
         self.tries: list[dict] = []
         self.at_desk = Lock()
+        # Every move of the teams that are played with. Without human teams, of some random ones.
+        self.moves = "\n\n".join(fields.moves(arena.workers, arena.out, u, self.sets(u)) for u in arena.games.values()) if shows != "battles" else ""  # fmt: skip
         # So that a program need not guess whether a chance is a share or a percentage.
         # With moments, everything that is the same in all questions of a run comes first.
         self.page = "author.md" if shows == "battles" else "brief.md"
         self.values = (fields.table if shows == "battles" else fields.brief)(json.loads(arena.positions.read_text()), "battles between random teams that choose at random" + (", and between good ones" if human else ". Good teams use rare things more often"))  # fmt: skip
 
+    def sets(self, u) -> list[dict]:
+        """The Pokémon that are played with in a game, as far as they are known before the first generation."""
+        if self.human:
+            return [m for t in human_teams("training", u.game, u.book) for m in t]
+        rng = np.random.default_rng(0)
+        return [m for _ in range(DRAWN) for m in u.team(rng)]
+
     def ask(self, task: str, parents: str, answer: str, most: int = LONGEST) -> str:
         # Every game that is played, as the same program plays them all.
         games = " and ".join(f"teams of {u.size} by the rules of generation {u.gen} at level {u.level}" for u in self.arena.games.values())  # fmt: skip
-        parts = dict(games=games, task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip(), **limits())  # fmt: skip
+        parts = dict(games=games, turns=str(TURNS), task=task, parents=parents, answer=answer, most=str(most), values=self.values, moves=self.moves, mechanics=mechanics(self.arena.games.values()), state=(battles.HERE / "state.md").read_text().strip(), **limits())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / self.page).read_text())  # fmt: skip
 
@@ -163,10 +206,10 @@ class Author:
             return self.talk(say, name, text, parent, why, most, at, like) if say else None
 
     def talk(self, say, name: str, text: str, parent: str | None, why: bool, most: int, at: desk.Desk | None, like: tuple = ()) -> dict | None:  # fmt: skip
-        asked, talked, made, idle = text, [], None, 0
+        asked, talked, made, idle, tried = text, [], None, 0, []
         if at:
             made, talked = desk.converse(at, say, text, name, parent, most)
-        for _ in range(0 if at else 1 + AGAIN):
+        for left in range(0 if at else 1 + AGAIN, 0, -1):
             try:
                 reply = say(asked)
             except talk.NoReplyError as e:
@@ -178,11 +221,17 @@ class Author:
                 if fault := self.idle(some["tree"], name, like):
                     idle += 1
                     raise ValueError(fault)
-                made = some
+                gain, error, said = self.expected(some["tree"], name, like)
+                tried.append((gain, some | (dict(expected=[round(gain, 3), round(error, 3)]) if said else {})))  # fmt: skip
+                if gain < -blame.WORSE * error and left > 1:
+                    raise ValueError(f"it runs, but it is likely worse than before. {said} Keep the idea if you still think that it is right, and make the change keep clear of these cases.")  # fmt: skip
                 break
             except ValueError as e:
                 asked = f"That cannot be used: {e}\n\nSend the whole answer again, mended."
                 talked.append(asked)
+        if tried:
+            # Not the last one but the best, as mending one thing can break another.
+            made = max(tried, key=lambda x: x[0])[1]
         if made:
             # Whether what it quotes is really there. This only tells how much its reasons are worth.
             heard = text + "".join(talked[1::2])
@@ -230,6 +279,23 @@ class Author:
             return self.arena.fault(file)
         finally:
             file.unlink()
+
+    def expected(self, tree: list, name: str, like: tuple) -> tuple[float, float, str]:
+        """What a change is worth by the choices that were measured in this run, as `Pool.expect` says it, or nothing if there are none yet."""
+        if not (like and self.blame and self.pool and self.pool.battles >= blame.FEW):
+            return 0.0, 0.0, ""
+        files = [self.arena.out / f"try-{name.replace('/', '-')}-{k}.js" for k in ("now", "was")]
+        for file, x in zip(files, (tree, like[0][1]), strict=True):
+            file.write_text(x[1])
+        try:
+            return self.pool.expect(self.blame, *files, like[0][0])
+        except RuntimeError as e:
+            # Nothing is known then, which is no fault of the program.
+            print("no expectation:", e, flush=True)
+            return 0.0, 0.0, ""
+        finally:
+            for file in files:
+                file.unlink()
 
     def idle(self, tree: list, name: str, like: tuple) -> str | None:
         """Why a program would never play, if in all recorded positions it chooses as one in `like` does, given as (letter, tree). Its ratings tell a change that never comes to
@@ -321,10 +387,18 @@ class Author:
             mine, drawn = [x for k, x in dear if k == n], read[n]["won"] == 0.5
             circles = "".join(f" In turns {a} to {z} both sides did the same every {'turn' if p == 1 else f'{p} turns'}, and it switched each time around." for a, z, p in r["loops"])  # fmt: skip
             head = f"## {'A draw with' if drawn else 'Lost to'} #{i} in {min(r['length'], TURNS)} turns.{circles}"
-            out.append(head + ("\n\n" + self.record.told(file, me, only=blame.notes(r, mine)) if mine else " What was better there would have gained less than in the choices shown." if any(x["mistake"] for x in r["checked"]) else " No single other action was found to be clearly better."))  # fmt: skip
+            out.append(head + ("\n\n" + self.record.told(file, me, only=blame.notes(r, mine)) + self.beside(read[n], me, mine) if mine else " What was better there would have gained less than in the choices shown." if any(x["mistake"] for x in r["checked"]) else " No single other action was found to be clearly better."))  # fmt: skip
         if rows := blame.table(blame.habits([(blame.choices(b, me), r) for b, (*_, me, r) in zip(read, some, strict=True)])):  # fmt: skip
             out.append(f"# Its habits in these battles\n\nThe mean gain, in the same measure, of one fixed other action, whether the choice was good or bad:\n\n{rows}")  # fmt: skip
         return out
+
+    def beside(self, b: dict, me: int, mine: list[dict]) -> str:
+        """Below a battle, for each mistake that is shown: what the better action was worth in all positions like it."""
+        if not self.pool:
+            return ""
+        some = [(t["turn"], c) for t in b["turns"] for c in t["choices"] if b[c["side"]] == me]
+        out = [(some[x["choice"]][0], self.pool.like(some[x["choice"]][1], x["option"])) for x in sorted(mine, key=lambda x: x["choice"])]  # fmt: skip
+        return "".join(f"\n\nPositions like turn {turn}: {said}" for turn, said in out if said)
 
     def tried(self, row: dict) -> None:
         """Keep what came of a change that was tried at a desk, so that no other conversation has to find it out again."""
@@ -334,7 +408,7 @@ class Author:
                 f.write(json.dumps({k: v for k, v in row.items() if k != "tree"}) + "\n")
 
     def before(self, everyone: list[dict], a: dict, ratings: dict, most: int = TOLD) -> str:
-        """Earlier changes, what was expected of them, and what came of them: first those in the line of `a`, then the latest others."""
+        """Earlier changes and what came of them, a line for each: first those in the line of `a`, then the latest others."""
         line, todo = {}, [a]
         while todo:
             e = todo.pop()
@@ -346,9 +420,8 @@ class Author:
         out = []
         for e in tried[:most]:
             gap = ratings[e["id"]] - sum(ratings.get(i, 0) for i in e["player_parents"]) / len(e["player_parents"])  # fmt: skip
-            share, m = 100 / (1 + math.exp(-gap)), e["mutation"]
             other = " and ".join(f"{x:.0f}%" for x in e["differs"].values())
-            out.append(f"- {'In the line of program A. ' if e['id'] in line else ''}{m['change']}\n  Expected: {m['expect']}\n  Came out: it chooses otherwise than its parent{'s' if len(e['differs']) > 1 else ''} in {other} of recorded positions, and would win {share:.0f}% of battles against {'them' if len(e['differs']) > 1 else 'it'}, by all battles so far.")  # fmt: skip
+            out.append(f"- {'In the line of program A: ' if e['id'] in line else ''}{gist(e['mutation']['change'])} | {other} | {100 / (1 + math.exp(-gap)):.0f}%")  # fmt: skip
         # Those of a desk may never have been handed in, so what failed is only told here.
         with self.lock:
             some = sorted(self.tries[::-1], key=lambda x: x["of"] not in line)[:most]
@@ -367,6 +440,7 @@ class Author:
             first = {same[x["players"][0]["id"]]: x["players"][0] for x in plans if x["inside"] or x["players"][0] is not x["players"][1]}  # fmt: skip
             with ThreadPoolExecutor(self.arena.workers.count) as pool:
                 [*pool.map(lambda a: self.past(a, a, everyone, ratings, same), first.values())]
+            self.pool = blame.Pool([*self.arena.out.glob("generations/*/blame/*.json")])
         for n, x in enumerate(plans):
             a, b = x["players"]
             if a is b and not x["inside"]:
@@ -374,7 +448,7 @@ class Author:
             task = CHANGE if a is b else BOTH if x["inside"] else MATE
             parents = self.parent(a, "A", ratings) + (self.parent(b, "B", ratings) if a is not b else "")  # fmt: skip
             parents += self.past(a, b, everyone, ratings, same)
-            parents += f"\n# What was tried before\n\n50% means as good as before. A few battles tell little, so do not trust one line alone.\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
+            parents += f"\n# What was tried before\n\n{TOLD_AS}\n\n{self.before(everyone, a, ratings)}\n"  # fmt: skip
             most = min(LONGEST, ROOM + max(grow.size(x["tree"]) for x in (a, b)))
             how = WHY.format(code=PATCH if a is b else WHOLE + ".")
             text = self.ask(task, parents, f"{desk.OFFER}\n\n{how}" if self.shows == "desk" else how, most)  # fmt: skip
@@ -382,9 +456,6 @@ class Author:
                 at = desk.Desk(self, a, self.found.get(a["id"], []), everyone, ratings, self.blame) if self.blame and self.shows == "desk" else None  # fmt: skip
                 jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None, True, most, at, (("A", a["tree"]), ("B", b["tree"]))[: 1 + (a is not b)]))  # fmt: skip
                 of.append(n)
-        if self.shows != "desk":
-            # Its workers are not needed while the model writes.
-            self.blame = None
         out: list = [[] for _ in plans]
         for n, made in zip(of, self.many(jobs), strict=True):
             if made:

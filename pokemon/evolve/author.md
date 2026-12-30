@@ -1,7 +1,7 @@
 {task}
 
 The program plays Pokémon singles in tournaments, with {games}. It meets many other programs, with its own team and with
-the teams of others, and only battles won count. Neither side sees the other team before the battle. Each time it has to choose, it gets the position and returns the
+the teams of others, and only battles won count. A battle that is not over after {turns} turns counts as half a win for both, and between equals the health that is left decides. Neither side sees the other team before the battle. Each time it has to choose, it gets the position and returns the
 place of the action that it takes.
 
 # What it is given

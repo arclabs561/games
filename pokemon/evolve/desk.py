@@ -121,12 +121,12 @@ def changed(desk: Desk, file: Path) -> str:
     """Where in its battles a changed program would choose otherwise, and whether that is where other actions were better."""
     out, count, whole = [], 0, 0
     for n, (_, battle, me, found) in enumerate(desk.battles, 1):
-        got = desk.blame.ask(battle, me, [], 0, child=str(file))
+        got = desk.blame.ask(battle, me, [], 0, children=[str(file)])
         b = blame.recorded(battle)
         turns = [t["turn"] for t in b["turns"] for c in t["choices"] if b[c["side"]] == me]
         better = {x["choice"]: x["option"] for x in found["checked"] if x["mistake"]}
         whole += len(turns)
-        for k, (was, now) in enumerate(zip(got["picks"], got["others"], strict=True)):
+        for k, (was, now) in enumerate(zip(got["picks"], got["others"][0], strict=True)):
             if was != now:
                 count += 1
                 note = "" if k not in better else ", which was measured to be better" if better[k] == now else f", but {better[k]} was measured to be better"  # fmt: skip
