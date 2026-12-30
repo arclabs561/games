@@ -119,7 +119,7 @@ class Engine:
         c = self.columns
         self.obs = c["obs"].reshape(n, 2, OBS)
         self.mask = c["mask"].reshape(n, 2, ACTIONS)
-        self.need, self.turn = c["need"], c["turn"][:, 0]
+        self.need = c["need"]
 
     def error(self) -> str:
         return (self.lib.rust_env_last_error() or b"unknown").decode()
@@ -140,14 +140,15 @@ class Engine:
     def step(self, actions: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Play one action per waiting seat. Returns which battles ended and seat 1's results."""
         self.columns["action"][:] = actions
-        before = self.turn.copy()
         self.call(b"S")
         c = self.columns
         done = c["done"][:, 0] == 1
         result = c["reward"][:, 0].copy()
-        # A long battle, or one the engine declined to finish, has no winner.
-        long = (c["truncated"][:, 0] == 1) & (result == 0) & (before >= TURNS - 1)
-        result[done & (long | (c["refused"][:, 0] == 1) & (c["terminated"][:, 0] == 0))] = 0.5
+        # No winner: both sides fainted together, the turn limit came, or the engine gave up. The
+        # engine pays seat 1 nothing for the first two, as for a loss, but does not mark them
+        # terminated.
+        drawn = (c["truncated"][:, 0] == 1) & (result == 0)
+        result[done & (drawn | (c["refused"][:, 0] == 1) & (c["terminated"][:, 0] == 0))] = 0.5
         return done, result
 
     def close(self) -> None:

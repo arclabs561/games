@@ -105,3 +105,17 @@ def test_the_engine_repeats_itself_and_every_battle_has_one_winner():
     assert first == run()
     assert {r for _, r in first} <= {0.0, 0.5, 1.0}
     assert len({r for _, r in first}) > 1
+
+
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_battle_both_sides_lose_together_is_a_draw():
+    bomb = "Electrode||Leftovers|Static|explosion||252,,,,,|M||||"
+    frail = "Abra||Leftovers|Synchronize|splash|||M||||"
+    for teams in ([bomb, frail], [frail, bomb]):
+        e = engine.Engine(1, 1, teams)
+        e.stage(0, [0, 1], [1, 2, 3, 4])
+        e.reset()
+        e.stage(0, [0, 1], [1, 2, 3, 4])
+        done, result = e.step(np.array([[6, 6]], np.int32))
+        e.close()
+        assert (bool(done[0]), float(result[0])) == (True, 0.5)
