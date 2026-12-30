@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pypdf==6.21.4"]
+# dependencies = ["pypdf==7.4.2"]
 # ///
 """Independently check the saved editions against their original papers."""
 
