@@ -212,6 +212,8 @@ in the test teams are in a training team with the same moves, item and nature. S
 There is also only one judge much stronger than our players, Kakuna, for choices and for the last word alike. Nothing
 breeds by it.
 
+`python -m pokemon.evolve.outside_teams TEAMS.json OUT` plays finished teams with Kakuna against validation teams.
+
 ## Can teams get as good as human ones?
 
 Not yet. In a trial of teams alone they did, but only with the player that they had evolved with. That player leads both

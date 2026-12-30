@@ -128,6 +128,8 @@ def _play(code: Path, asked: Path, rows: Path, count: int, env: dict) -> None:
                                 job=j["job"],
                                 won={"p1": 1, "p2": 0}.get(r["winner"], 0.5),
                                 turns=r["turns"],
+                                capped=r["capped"],
+                                refused=r.get("fallbacks"),
                                 seconds=round(time.time() - start, 1),
                             )
                         )
