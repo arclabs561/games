@@ -36,6 +36,9 @@ TRACED = 5
 SOFT, TOSSES = 7, 2
 # Battles with arbitrary choices before the beginning, which show what there is to see and what it tells.
 LOOK = 240
+# Battles between good teams with a good player, whose positions are recorded too. In those of arbitrary play alone, 74 of 516 programs that a model had written seemed to choose like
+# a parent and were never tried, and 57 of these do choose otherwise here.
+GOOD = 24
 # Six Pokémon each that people played on the ladder with a high rating, from Metamon. Parts that a replay does not show are guessed. The source states no terms, so they are
 # read from where they are and never copied here. `pokemon.online` fetches them.
 HUMANS = Path.home() / "Data/Pokemon/Online/metamon-teams/hl_05_26/gen3ou.tar.gz"
@@ -230,8 +233,8 @@ class Arena:
         """The same with the moves in another order, for battles in which that must not differ between those who are compared."""
         return e | dict(teams={g: self.shuffled(t) for g, t in e["teams"].items()})
 
-    def look(self) -> grow.Facts:
-        """What there is to see, from battles of random teams between players that choose without looking."""
+    def look(self, teams: tuple = ()) -> grow.Facts:
+        """What there is to see, from battles of random teams between players that choose without looking. With `teams`, positions of good play with them are recorded as well."""
         walker = self.out / "walker.js"
         walker.write_text("module.exports = { act: (s, notes) => { notes.n = (notes.n || 0) + 7; return (s.turn * 5 + notes.n) % s.actions.length; } };\n")  # fmt: skip
         asked = []
@@ -243,11 +246,21 @@ class Arena:
         for s in (s for battle in met for s in battle):
             del s["picked"]
         found = grow.Facts([s for battle in met for s in battle], told)
-        dump_lines(self.positions, met[::16])
-        self.forced = np.array([bool(s["forced"]) for battle in met[::16] for s in battle])
+        kept = met[::16] + (self.good(teams) if teams else [])
+        dump_lines(self.positions, kept)
+        self.forced = np.array([bool(s["forced"]) for battle in kept for s in battle])
         told = sorted(found.known.items(), key=lambda x: (-x[1].get("bits", 0), x[0]))
         dump(self.out / "facts.json", {f"{v}.{k}": {n: round(y, 4) if isinstance(y, float) else y for n, y in x.items()} for (v, k), x in told})  # fmt: skip
         return found
+
+    def good(self, teams: tuple) -> list[list[dict]]:
+        """The positions of battles between these teams, with a good player on both sides."""
+        player, asked = str(battles.HERE / "general/race.js"), []
+        for game, seed in self.seeds(GOOD):
+            team, rival = (self.mixed(teams[k])["teams"][game] for k in self.rng.choice(len(teams), 2, replace=False))  # fmt: skip
+            asked.append(dict(job="states", rules=self.games[game].rules, turns=60, picks=True, player=player, against=player, games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
+        met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
+        return [[{k: v for k, v in s.items() if k != "picked"} for s in battle] for battle in met]
 
     def fault(self, file: Path) -> str | None:
         """What goes wrong when this program chooses in the recorded positions, if anything does."""

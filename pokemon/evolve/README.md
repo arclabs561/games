@@ -43,6 +43,11 @@ choose    this makes twelve trees, all of which play differently, or one program
 The **forecast** learns from all battles so far. It expects two players to be about as good if they choose alike in
 recorded positions, and two teams if they share Pokémon or have similar stats and attacks. It costs no battles.
 
+With `human`, the recorded positions are of random play and of good play. A new program that chooses in all of them as a
+parent does is dropped as a copy, before any battle. When there were positions of random play only, 74 of 516 programs that
+Haiku had written were dropped so, and 57 of these do choose otherwise in good play, in at most one position in 20.
+Whether any of them was better than its parent is not known.
+
 With `model=haiku`, Haiku writes some branches of trees, and `critic=sonnet` reads prompts and answers and says what to
 improve. Selection never listens to a model, only to battles.
 

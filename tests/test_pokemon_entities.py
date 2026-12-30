@@ -741,6 +741,19 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
 
 
 @needs_humans
+def test_a_change_that_shows_only_in_good_play_is_no_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(arena, "LOOK", 32)
+    w = entities.World(tmp_path / "x", 4, 5, size=5, rules="gen3ou", human=True)
+    # Those that play by chance are stopped at turn 30, and good teams often need longer.
+    plain = "function act(s) { return 0; }\nmodule.exports = { act };\n"
+    late = plain.replace("return 0", "return s.turn > 30 ? s.actions.length - 1 : 0")
+    does = w.arena.chosen([[grow.CODE, x] for x in (plain, late)])
+    by_chance = sum(len(b) for b in json.loads(w.arena.positions.read_text())[:2])
+    assert does[0][:by_chance] == does[1][:by_chance] and does[0] != does[1]
+    assert len(does[0]) == len(w.arena.forced) > 4 * by_chance
+
+
+@needs_humans
 def test_the_last_teams_are_like_none_that_choices_were_made_by_and_each_look_is_written_down(tmp_path, monkeypatch):  # fmt: skip
     monkeypatch.setattr(arena, "LOOKS", tmp_path / "looks.jsonl")
     with pytest.raises(ValueError, match="confirm"):

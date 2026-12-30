@@ -129,7 +129,7 @@ class Author:
         # So that a program need not guess whether a chance is a share or a percentage.
         # With moments, everything that is the same in all questions of a run comes first.
         self.page = "author.md" if shows == "battles" else "brief.md"
-        self.values = (fields.table if shows == "battles" else fields.brief)(json.loads(arena.positions.read_text()), "battles between random teams that choose at random. Good teams use rare things more often")  # fmt: skip
+        self.values = (fields.table if shows == "battles" else fields.brief)(json.loads(arena.positions.read_text()), "battles between random teams that choose at random" + (", and between good ones" if human else ". Good teams use rare things more often"))  # fmt: skip
 
     def ask(self, task: str, parents: str, answer: str, most: int = LONGEST) -> str:
         level = next(iter(self.arena.games.values())).level

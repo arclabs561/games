@@ -114,15 +114,15 @@ class World:
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
         self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else SHOWN if code else arena.TRACED)  # fmt: skip
-        self.grower = grow.Grower(self.arena.look(), self.rng)
-        self.breeder = birth.Breeder(self.arena, self.grower, luck)
-        self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
-        # With `code` players are programs that a language model writes, and trees otherwise.
-        self.author = author.Author(code, self.arena, human, shows, dollars) if code else None
         # Teams that people built, only to play with: they are nobody's parents. Their numbers are below 0. Those that a model tries its changes with are played with nowhere else.
         if human and set(games) != {"emerald"}:
             raise ValueError("There are human teams for emerald only")
         self.lent = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(desk.split(rules)[0] if shows == "desk" else arena.human_teams("training", rules=rules))) if human else ()  # fmt: skip
+        self.grower = grow.Grower(self.arena.look(self.lent), self.rng)
+        self.breeder = birth.Breeder(self.arena, self.grower, luck)
+        self.writer = ideas.Writer(say, self.arena, self.grower) if say else None
+        # With `code` players are programs that a language model writes, and trees otherwise.
+        self.author = author.Author(code, self.arena, human, shows, dollars) if code else None
         # Those who live at the end of other runs, for the first generation.
         self.founders = [heirs(Path(x), self.record.settings) for x in founders]
         self.all: list[dict] = []
