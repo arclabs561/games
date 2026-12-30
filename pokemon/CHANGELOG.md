@@ -48,7 +48,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - Before each choice the best player of a long run tried its options in eight copies of the battle, where all that is hidden is replaced by guesses. It won 11.4 ± 2.7 points more over 600 battles on validation teams.
   In a second test with new teams and three other opponents it was 9.7 ± 2.4 points. The rule for that one was written before.
-- In the copies the opponent plays like the player itself, and the gain grows with how true that is:
+- In the copies the opponent plays like the player itself. Against rivals that do so more often the gain was larger:
 
   | Opponent | Chooses as our player does in | Gain |
   | --- | --- | --- |
@@ -57,7 +57,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   | a first player | 71% | 14.2 ± 4.5 |
   | best player of the run before | 77% | 21.3 ± 4.2 |
 
-- Four more players as guesses about the opponent, weighed by how well they foretold it, did not help: -1.9 ± 2.1.
+- But a better guess about the opponent is not the way to more. With the very program of the opponent in the copies it won as much as before: -0.4 ± 1.6 points.
+  Four more players as guesses, weighed by how well they foretold it, gave -1.9 ± 2.1. So we do not evolve a guesser, and what makes the gain differ between rivals is not known.
 - It takes 70 to 80 ms for a choice, so it is not yet part of a run.
 
 ### Two ways to help Haiku join two programs, neither shown to help
@@ -69,6 +70,12 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - With today's question a child is mostly a copy of the first parent. It wins 0.2 ± 0.4 points more than the mean of its parents.
 - A plain rule without a model, which follows the second parent where recorded choices say that it does better, gains 0.7 ± 0.3 over the mean and 0.6 ± 0.4 over the parent that the records prefer. That was not enough for its rule either.
 - Next: notes that say how much each part was worth in battles.
+
+### Two in five parts of a program are clearly worth something
+
+- For 32 programs Haiku named the parts, 221 in all, and wrote the smallest edit that switches each one off. We played 164 of the programs that this gave, 800 battles each on training teams.
+- 65 parts are worth something by more than two errors, 96 cannot be told from nothing and 21 never change a choice. The typical part is worth 2.4 points, with an error of 2.1.
+- No part does harm. The one that seemed to was level on 300 new pairs of teams, so cutting parts wins nothing.
 
 ### Parents that make up for each other cannot be told from saved battles
 
