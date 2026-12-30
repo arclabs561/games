@@ -1336,7 +1336,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
     assert all(x["usable"] <= x["asked"] and x["quotes_that_are_there"] * 2 == x["quotes"] for x in asks if x)  # fmt: skip
     assert sum(x.get("asked", 0) for x in asks) == len([*out.glob("generations/[s0-3]*/written/island0-*-asked.md")])  # fmt: skip
     # What came of a change is told to those who come later.
-    assert any("Another turn" in x and "Came out:" in x for x in asked)
+    assert any(re.search(r"^- .*Another turn.* \| \d+%.* \| \d+%$", x, re.M) for x in asked)
     changed = [e for e in w.all if e.get("mutation", {}).get("kind") == "written"]
     assert changed
     for e in changed:
