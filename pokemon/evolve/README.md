@@ -50,8 +50,8 @@ Whether any of them was better than its parent is not known.
 
 With `human`, teams also spar with human teams under the four best players of the run. These judge teams much alike, so
 teams can come to fit one family of players. `coaches=A.js,B.js` adds players from outside, who lead teams there too and are
-nobody's parents. Whether this makes better teams is not tested yet. Kakuna must not choose the coaches, or it could not
-confirm what comes of them.
+nobody's parents. Whether this makes better teams is not tested: of four candidates three were weaker than the players of the
+run and one judged teams just like them. Kakuna must not choose the coaches, or it could not confirm what comes of them.
 
 With `model=haiku`, Haiku writes some branches of trees, and `critic=sonnet` reads prompts and answers and says what to
 improve. Selection never listens to a model, only to battles.
@@ -396,10 +396,10 @@ each number. The eight best teams of each then met 98 human teams of the exam:
 | Who plays both sides | Finished run | 20 more generations with 16 | With 128 | 128 less 16 |
 | --- | --- | --- | --- | --- |
 | our best new player | 61.5% | 61.8% | 70.1% | +8.4 ± 1.7 |
-| Kakuna | 32.9% | 32.5% | 39.5% | +7.0 ± 1.6 |
+| Kakuna, mended | | 30.1% | 40.8% | +10.7 ± 2.8 |
 
-The errors are over the six runs, and all six gained with both. With the luck of the foes, who were the same for all runs,
-the error with Kakuna is at most 2.4.
+The first error is over the six runs, the second also has the luck of the foes, who were the same for all runs. Until 30
+December Kakuna's two seats shared one memory, and the gain was given as 7.0.
 
 More battles could also only have made the choice of the eight best better, as ratings are surer with them. That is a small
 part: with our best new player all 48 living teams of a run gained 6.3 ± 1.5, and the eight 6.9 ± 1.9 in the same battles
@@ -414,13 +414,13 @@ with 128 costs about four times the processor time.
 
 | Who plays both sides, on validation teams | 79 generations with 16 | 20 with 128 | 128 less 16 |
 | --- | --- | --- | --- |
-| Kakuna, the eight | 41.0% | 40.3% | -0.7 ± 2.8 |
+| Kakuna, the eight, mended | 38.5% | 40.5% | +2.0 ± 3.8 |
 | our best new player, all 48 | 67.2% | 69.6% | +2.3 ± 2.3 |
 
 The rule from before was to go back to 16 unless 128 is ahead here. The truth may still be 5 points on either side. A run with
 16 battles therefore needs its generations: from 20 to 79 all 48 teams gained 4.0 ± 2.2 points with our best new player. All
 this is from runs in which nobody writes players. Programs are written after every fifth generation, so that more
-generations also ask more questions of a model. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
+generations also ask more questions of a model. Average human teams, at about 47% with Kakuna, are still better.
 
 **What did not help:** to expect children to be nearer to their parents, so that a rating leans more on relatives. A child
 may now differ from the mean of its parents by 1 in log-odds, give or take. With 0.05 to 0.5 instead, ratings from 16
@@ -482,7 +482,8 @@ first generation. After it, not one of 49 new programs was clearly better than i
 A run now sounds an alarm when parents are hardly better than those who could have been.
 
 Looking one turn ahead (`ahead.js`) did help: +9.8 ± 2.3 with 8 guesses of what is hidden and +6.8 ± 1.9 with 24, over the
-same 400 battles against `race.js`, where the player alone won 56.8%.
+same 400 battles against `race.js`, where the player alone won 56.8%. All of 12 other players gained too, 10.4 ± 1.4 on average,
+and the best ones stayed the best. So players evolve without it, and it is put around the winner of a run.
 
 It compares the positions it reaches by the health left on both sides. Haiku also wrote 16 functions that say who is likely
 to win from a position. They told winners apart about as well as health does (0.78 to 0.80, health 0.785, where 0.5 is a

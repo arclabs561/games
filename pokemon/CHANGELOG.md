@@ -10,7 +10,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
 - **Now:** teams that evolve reach about 40% with a strong player against teams that people built, where average human teams have 47%.
   Players that Haiku changes in a long run are probably a little better than the ones they came from.
-- **Open:** whether players and teams from outside the family of a run make its teams better for strong players, and how to find moves that are only good together.
+- **Open:** whether several line-ups kept alive in a run make better teams, how to get teams of strong players past those of people, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 
 ## 30 December 2026
@@ -18,14 +18,55 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ### A fault in how Kakuna judged teams
 
 - With Kakuna on both sides, the two seats shared one memory of the opponents seen so far. Metamon copies it for each side, and our server did not, since 24 December.
-- In doubt until played again: every comparison of teams with Kakuna, such as evolved against human teams, 128 against 16 battles, and inborn values.
+- The server is mended, and the main comparisons were played again on validation teams. About three in ten battles got another winner, partly by other luck, but means of groups moved by 3 points or less.
+  The errors here hold the luck of the runs and of the foes, so they are larger than before:
+
+  | Comparison | With the fault | Mended |
+  | --- | --- | --- |
+  | 128 less 16 practice battles, 20 generations each | +7.0 | +10.7 ± 2.8 |
+  | the same in equal time | -0.7 | +2.0 ± 3.8 |
+  | inborn values put right in finished teams | +5.1 | +3.0 ± 1.6 |
+
+- So more battles for each generation make better teams, and in equal time it is still open. For inborn values the sign is likely but not sure.
+- Still in doubt until played again: merged runs, and teams without support moves.
 - Not touched: Kakuna on one side only (its 62.9%), and everything that our own players measured.
+
+### Whole runs with inborn values given: probably better, not shown
+
+- Twelve runs in which teams have the best inborn values from the start ended 4.7 ± 3.4 points above twelve in which these evolve (39.3% against 34.5%, mended Kakuna, validation teams).
+  The rule asked for 2.07 errors and this is 1.4. Giving them stays the default, since under these rules they cost nothing.
+- Average human teams have 47.1% in the same battles, 7.9 ± 2.8 points more than the better of the two.
+
+### Haiku does mend a program that is broken
+
+- We switched off one important part in each of 8 good programs, worth 13 to 22 points, removed all traces of that, and asked Haiku the usual question. This tests the loop on gains that surely exist.
+- An edit won back 9.2 ± 0.8 points on validation teams, a bit over half of the loss, and the best of three 78%. Undamaged programs gain -0.09 ± 0.09 by an edit.
+  In 21 of 24 answers the text named the missing part, which was judged before the battles were looked at.
+- The forecast ordered the edits much as the battles did (rank correlation 0.68), so good repairs are let through.
+- So finding, mending and choosing work for large faults. In most of these the missing part could also be seen by reading the code. Faults of a few points are being tested.
+
+### Every player gains by looking ahead, so we need not evolve for it
+
+- 12 players each played 240 validation battles alone and 240 with a look one turn ahead. All gained, 10.4 ± 1.4 points on average, and the differences between them are what luck gives.
+- Those that are better alone are mostly better ahead too (rank correlation 0.74, and 0.7 was asked for before). So players evolve without it, at full speed, and it is put around whoever wins.
+
+### Longer thinking and measured notes do not help Haiku to join programs
+
+- High effort less low effort: -0.2 ± 0.3 points over 16 pairs of parents. Low writes a quarter of the words in a quarter of the time. The default stays, and low is the one to take when time or tokens are scarce.
+- Notes with the measured worth of each part, less the same notes without: -0.5 ± 0.3. Not taken over.
+- A small model on the laptop (Qwen3.5, 9 billion weights, 4 bits) could switch off 51 of 102 parts where Haiku managed 86. It is not good enough yet for writing players.
+
+### Players from outside as coaches: not run
+
+- Teams are led in practice by four players of one family, and coaches from outside should make them fit others too. By the rule from before a coach must be as strong as those four and judge teams otherwise.
+  Three of four candidates are weaker, and the fourth judges just alike. So this version is put aside, and the idea waits for a player that is both.
 
 ### Many battles or many generations: level in the same time
 
 - 20 generations with 128 practice battles a team take as long as 79 with 16. Kakuna won 0.7 ± 2.8 points less with the teams of the first, on validation teams, over six runs.
   So the number goes back to 16, as the rule from before says, and runs should be long. Neither is shown to be better: the truth may be about 5 points on either side.
-- After 20 generations each, 128 battles stay 7.0 ± 1.6 points ahead. Whoever has time for few generations only should still take them.
+- These are the numbers with the fault. Mended it is 2.0 ± 3.8 points more, still open.
+- After 20 generations each, 128 battles stay ahead, by 10.7 ± 2.8 points mended. Whoever has time for few generations only should still take them.
 - Not tried: 32 or 64 battles, and runs from the beginning.
 
 ### The teams of a run are chosen by new battles
@@ -69,7 +110,6 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - A table of where the parents choose differently, and who was right: -0.06 ± 0.10 points. That form of it is dropped.
 - With today's question a child is mostly a copy of the first parent. It wins 0.2 ± 0.4 points more than the mean of its parents.
 - A plain rule without a model, which follows the second parent where recorded choices say that it does better, gains 0.7 ± 0.3 over the mean and 0.6 ± 0.4 over the parent that the records prefer. That was not enough for its rule either.
-- Next: notes that say how much each part was worth in battles.
 
 ### Two in five parts of a program are clearly worth something
 
@@ -106,6 +146,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - 128 practice battles for each team and generation in place of 16. Six runs that went on for 20 generations gained 7.0 ± 1.6 points more with it when Kakuna played
   their teams, on validation teams. All living teams gained, not only the eight that a run picks. It takes about 3.6 times as long. In the same time 16 battles did as well (30 December).
 - Average human teams are still better: 46.6% with Kakuna, where these have 39.5%.
+- These numbers have the fault of 30 December. Mended the gain is 10.7 ± 2.8 points.
 
 ### A gain of players that did not hold
 
