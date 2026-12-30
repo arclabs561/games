@@ -18,7 +18,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ### A fault in how Kakuna judged teams
 
 - With Kakuna on both sides, the two seats shared one memory of the opponents seen so far. Metamon copies it for each side, and our server did not, since 24 December.
-- The server is mended, and the main comparisons were played again on validation teams. About three in ten battles got another winner, partly by other luck, but means of groups moved by 3 points or less.
+- The server is mended, and the main comparisons were played again on validation teams. About three in ten battles got another winner, partly by other luck, but means of groups moved by about 3 points at most.
   The errors here hold the luck of the runs and of the foes, so they are larger than before:
 
   | Comparison | With the fault | Mended |
