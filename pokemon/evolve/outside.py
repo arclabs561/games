@@ -8,8 +8,11 @@ can be compared battle by battle. It needs KAKUNA_HOME, see `outside_player.js`.
 import json
 import os
 import subprocess
+import tempfile
 import threading
 import time
+from collections.abc import Generator
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 from pathlib import Path
 
@@ -58,8 +61,34 @@ def jobs(
     return sorted(rows, key=lambda x: x["job"][2])
 
 
-def play(code: Path, asked: Path, rows: Path, count: int) -> None:
-    """Play the saved battles. Rows append as they finish and a rerun skips them."""
+@contextmanager
+def hub(code: Path) -> Generator[dict]:
+    """One network for all workers of a job. Gives the environment that they need to find it."""
+    place = Path(tempfile.mkdtemp(prefix="hub-"))
+    os.mkfifo(place / "door", 0o600)
+    home = os.environ["KAKUNA_HOME"]
+    with (place / "log").open("w") as log:
+        p = subprocess.Popen([f"{home}/metamon-env/bin/python", str(code / "kakuna_server.py"), home, str(place), os.environ.get("KAKUNA_DEVICE", "cpu")],
+                             stdin=subprocess.PIPE, stdout=log, stderr=log)  # fmt: skip
+    try:
+        yield os.environ | {"KAKUNA_HUB": str(place)}
+    finally:
+        # It stops when nobody holds its input any more, so also when this process dies.
+        assert p.stdin
+        p.stdin.close()
+        p.wait()
+
+
+def play(code: Path, asked: Path, rows: Path, count: int, shared: bool = False) -> None:
+    """Play the saved battles. Rows append as they finish and a rerun skips them.
+
+    With `shared` one network decides for all workers at once, instead of one network for each.
+    """
+    with hub(code) if shared else nullcontext(dict(os.environ)) as env:
+        _play(code, asked, rows, count, env)
+
+
+def _play(code: Path, asked: Path, rows: Path, count: int, env: dict) -> None:
     done = {tuple(json.loads(x)["job"]) for x in rows.open()} if rows.exists() else set()
     todo = [j for j in map(json.loads, asked.open()) if tuple(j["job"]) not in done][::-1]
     print(len(todo), "battles to play", flush=True)
@@ -76,6 +105,7 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
+            env=env,
         )
         assert p.stdin and p.stdout
         while True:
@@ -98,6 +128,8 @@ def play(code: Path, asked: Path, rows: Path, count: int) -> None:
                                 job=j["job"],
                                 won={"p1": 1, "p2": 0}.get(r["winner"], 0.5),
                                 turns=r["turns"],
+                                capped=r["capped"],
+                                refused=r.get("fallbacks"),
                                 seconds=round(time.time() - start, 1),
                             )
                         )
