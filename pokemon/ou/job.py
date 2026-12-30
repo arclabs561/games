@@ -8,7 +8,9 @@ Needs an image with Rust, git and uv, because the battle engine is built here. T
 command. Upload pokemon/ou and teams.json to DATASET under ou/INPUT first.
 
     environment: INPUT, RUN, MINUTES, HF_TOKEN (secret)
-    arguments:   settings for pokemon.ou.train, e.g. battles=2048
+    arguments:   settings for pokemon.ou.train, e.g. battles=2048 threads=12
+
+Always give threads: the machine reports the whole server's processors, not the ones rented.
 
 Everything the run writes goes to runs/ou/RUN every few minutes. A job started again with the same
 RUN continues from there.
@@ -54,13 +56,12 @@ def main() -> int:
     rust = engine / "src/rust_env"
     # The folder engine.py looks in, whatever the repository's own cargo settings say.
     sh("cargo", "build", "--release", "--locked", "-q", "--target-dir", "target", cwd=rust)
-    print(f"engine built in {time.time() - start:.0f} s, {os.cpu_count()} CPUs", flush=True)
+    print(f"engine built in {time.time() - start:.0f} s", flush=True)
     sh("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
 
     module = [sys.executable, "-u", "-m", "pokemon.ou.train"]
-    settings = [f"threads={os.cpu_count()}", *sys.argv[1:]]
     training = subprocess.Popen(
-        [*module, str(run), str(work / "teams.json"), os.environ["MINUTES"], *settings],
+        [*module, str(run), str(work / "teams.json"), os.environ["MINUTES"], *sys.argv[1:]],
         cwd=work,
         env=os.environ | dict(PYTHONPATH=str(work), GEN3AI_DIR=str(engine)),
     )

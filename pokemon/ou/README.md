@@ -38,5 +38,13 @@ uvx hf upload arclabs561/games-runs FOLDER ou/v1 --repo-type dataset
 uvx hf jobs run --detach --flavor a10g-large --timeout 25m --secrets HF_TOKEN \
   -e INPUT=v1 -e RUN=NAME -e MINUTES=5 -v hf://datasets/arclabs561/games-runs:/data \
   rust:1-bookworm bash -c 'apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null &&
-    pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096'
+    pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096 threads=12'
 ```
+
+Measured on 2026-12-30 with `battles=4096 minibatch=4096`, over 4 minutes of training each:
+
+| Machine | Threads | Dollars an hour | Decisions a second | Million decisions a dollar |
+|---|---|---|---|---|
+| rtx-pro-6000 | 23 | 2.75 | 24,059 | 31 |
+| a10g-large | 12 | 1.50 | 11,442 | 27 |
+| l40sx1 | 8 | 1.80 | 11,079 | 22 |
