@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [dollars=3] [founders=RUN,RUN] [luck] [human]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [dollars=3] [founders=RUN,RUN] [coaches=PLAYER.js,PLAYER.js] [luck] [human]
 
 An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
@@ -23,6 +23,8 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
 
 What a person has to set wrong, an island sets for itself: how likely each kind of change is, how strongly winners are preferred and how often pairs stay together.
 The rules of the game, the blocks, winning as the goal and the exam at the end are fixed, and the exam is never used for breeding.
+
+With `coaches`, players from elsewhere lead the teams in sparring too, beside the best of the run. Those are of one family, and teams can come to fit only them.
 
 With `dollars`, the model that writes players is asked nothing that could cost more than so much in all, and then only teams go on. It says nothing on `model` and `critic`.
 
@@ -78,6 +80,8 @@ EPOCH, GUESTS = 3, 2
 ROLES, AGAIN = ("main", "challengers", "young"), ("challengers", "young")
 # Champions that the challengers face.
 RIVALS = 4
+# The island of those who live on none.
+NOWHERE = -1
 # So many of the best teams are measured against human ones after each generation, only for the record.
 LOOKED = 5
 # One match in so many is replayed for the record if a model writes programs. All of them took 47 MB for each generation of 48.
@@ -106,10 +110,10 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), coaches: tuple = (), **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders]) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders], coaches=[str(x) for x in coaches]) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team, rules) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
@@ -132,6 +136,11 @@ class World:
         self.tops: list[dict] = []
         # What each player would choose in the recorded positions.
         self.does: dict[int, list[int]] = {}
+        # Players from outside who lead teams in sparring and do nothing else.
+        self.coaches: list[dict] = []
+        self.outside = [Path(x).read_text().strip() + "\n" for x in coaches]
+        if coaches and not (code and human):
+            raise ValueError("Coaches lead teams against human ones, beside players that are code")
         # The first entity with the same player, for each: what one of them does tells of all.
         self.same: dict[int, int] = {}
         self.known: dict[str, int] = {}
@@ -166,6 +175,13 @@ class World:
         if any("moves" not in m for t in teams.values() for m in t):
             return None
         return [x for g, u in self.games.items() for x in u.numbers(teams[g])]
+
+    def hire(self) -> None:
+        """The players from outside become entities that live nowhere, so that ratings can tell their share in a result. Nobody can have them as parents, and their own teams never play."""
+        self.coaches = [self.born([grow.CODE, x], {g: u.team(self.rng) for g, u in self.games.items()}, 0, how="coach", island=NOWHERE) for x in self.outside]  # fmt: skip
+        self.behave(self.coaches)
+        for e in self.coaches:
+            self.dies(e, 0)
 
     def dies(self, e: dict, generation: int) -> None:
         e["died"] = generation
@@ -259,7 +275,7 @@ class World:
             # The same players lead all teams in turn, so that a team has to be good for more than one. Before the first ratings they are any.
             known = {self.same[e["id"]]: e for e in live}
             leaders = sorted(known.values(), key=lambda e: -self.ratings[0].get(self.same[e["id"]], 0))[:LEADERS]  # fmt: skip
-            rows, met = self.arena.spar(live, leaders, self.lent, SPAR, generation)
+            rows, met = self.arena.spar(live, leaders + self.coaches, self.lent, SPAR, generation)
             self.rows += rows
             self.record.sparring(generation, met)
             self.trial(island, generation)
@@ -308,7 +324,7 @@ class World:
         if self.writer:
             self.breeder.ideas = self.writer.ask(self.all, order[0], generation, island.name)
         ahead = None
-        recent = {e["id"] for e in island.live + self.all[-RECENT:]}
+        recent = {e["id"] for e in island.live + self.all[-RECENT:] + self.coaches}
         if not self.luck:
             met = {i for r in self.rows for i in r[:4]}
             # Human teams are only there to play with, so the forecast must not learn from what is in them: each is a team like no other.
@@ -448,6 +464,7 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
     w.islands = [Island(i, role, dict(birth.SETTINGS), []) for i, role in enumerate(roles)]
     for x in w.islands:
         w.settle(x, 0)
+    w.hire()
     # The islands begin with different settings, or there would be nothing to choose from.
     for x in w.islands[1:]:
         x.settings = birth.settings(w.rng, x.settings)
@@ -478,8 +495,9 @@ if __name__ == "__main__":
     code_, rules_ = more.pop("code", None), more.pop("rules", None)
     say_, read_ = (talk.claude(x) if model and x != "none" else None for x in (model, critic_))
     islands_, shows_ = more.pop("islands", "1"), more.pop("shows", author.SHOWS[0])
+    coaches_ = tuple(Path(x).resolve() for x in more.pop("coaches", "").split(",") if x)
     founders_ = tuple(Path(x).resolve() for x in more.pop("founders", "").split(",") if x)
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, founders=founders_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, founders=founders_, coaches=coaches_, say=say_, code=(lambda: talk.claude(code_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

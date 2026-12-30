@@ -741,6 +741,35 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
 
 
 @needs_humans
+def test_coaches_lead_teams_in_sparring_and_are_nobodys_parents(tmp_path, monkeypatch):
+    for k, v in dict(PACE=1, SPAR=6, TRIAL=5, LEADERS=2, RECENT=1).items():
+        monkeypatch.setattr(entities, k, v)
+    monkeypatch.setattr(arena, "LOOK", 32)
+    count, learned = iter(range(2, 99)), []
+    real = entities.Forecast
+    monkeypatch.setattr(entities, "Forecast", lambda rows, *x: learned.append({r[0] for r in rows}) or real(rows, *x))  # fmt: skip
+
+    def model():
+        return lambda _: f'SEEN: ""\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
+
+    coach = battles.HERE / "general/race.js"
+    w = entities.run(tmp_path / "x", 3, 3, generations=2, size=4, cups=2, code=model, human=True, coaches=(coach,))  # fmt: skip
+    (one,) = w.coaches
+    assert one["tree"][1].strip() == coach.read_text().strip() and one["died"] == 0
+    for g in range(3):
+        led = Counter(row[0] for some in json.loads((w.out / f"generations/{g}/sparring.json").read_text()).values() for row in some)  # fmt: skip
+        # Two of the run and the coach, a third each.
+        assert len(led) == 3 and led[one["id"]] == sum(led.values()) / 3
+    # The forecast of teams learns from its battles even when many were born since.
+    assert all(one["id"] in who for who in learned[1::2])
+    # But it lives nowhere, has no children, and its own team never plays or counts.
+    assert not one["children"] and one["id"] not in w.ratings[0] and one["id"] not in w.ratings[1]
+    assert not any(one["id"] in e["player_parents"] + e["team_parents"] for e in w.all)
+    with pytest.raises(ValueError, match="Coaches"):
+        entities.World(tmp_path / "y", 1, 1, coaches=(coach,))
+
+
+@needs_humans
 def test_a_change_that_shows_only_in_good_play_is_no_copy(tmp_path, monkeypatch):
     monkeypatch.setattr(arena, "LOOK", 32)
     w = entities.World(tmp_path / "x", 4, 5, size=5, rules="gen3ou", human=True)

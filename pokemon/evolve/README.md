@@ -48,6 +48,11 @@ parent does is dropped as a copy, before any battle. When there were positions o
 Haiku had written were dropped so, and 57 of these do choose otherwise in good play, in at most one position in 20.
 Whether any of them was better than its parent is not known.
 
+With `human`, teams also spar with human teams under the four best players of the run. These judge teams much alike, so
+teams can come to fit one family of players. `coaches=A.js,B.js` adds players from outside, who lead teams there too and are
+nobody's parents. Whether this makes better teams is not tested yet. Kakuna must not choose the coaches, or it could not
+confirm what comes of them.
+
 With `model=haiku`, Haiku writes some branches of trees, and `critic=sonnet` reads prompts and answers and says what to
 improve. Selection never listens to a model, only to battles.
 
@@ -359,8 +364,8 @@ not what those teams consist of.
 The errors are over the six runs, and all six gained with both. With the luck of the foes, who were the same for all runs,
 the error with Kakuna is at most 2.4. The gain has two parts that are not told apart here: teams that evolve better, and a
 better choice of the eight best at the end, as their ratings are surer too. Late in a run only a quarter of the differences between
-teams in 16 battles were real, the rest was luck. It is not known whether as many battles in all, spent on more
-generations, would do as well. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
+teams in 16 battles were real, the rest was luck. This does not show that 128 is the best use of battles: the runs
+took about 3.6 times as long, and nobody has tried the same time with 16 battles and more generations. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
 
 ## Has evolving helped written players?
 
