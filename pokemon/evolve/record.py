@@ -50,6 +50,7 @@ import gzip
 import hashlib
 import json
 import subprocess
+import threading
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -63,7 +64,10 @@ HERE = Path(__file__).resolve().parent
 
 def dump(file: Path, data) -> None:
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    # Whoever reads it meanwhile gets the old one or the new one, and never half of one.
+    part = file.with_name(f".{file.name}.{threading.get_ident()}")
+    part.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    part.replace(file)
 
 
 def dump_lines(file: Path, rows: list[list]) -> None:

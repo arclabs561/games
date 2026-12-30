@@ -3,7 +3,10 @@ import json
 import re
 import shutil
 import subprocess
+import threading
+import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import numpy as np
@@ -22,7 +25,7 @@ from pokemon.evolve import (
     talk,
 )
 from pokemon.evolve.forecast import Forecast
-from pokemon.evolve.record import Record
+from pokemon.evolve.record import Record, dump
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("sandbox-exec"),
@@ -1019,15 +1022,95 @@ def test_the_money_for_new_programs_has_a_limit_and_evolution_goes_on_without(tm
         say.used = {}
         return say
 
-    # Four programs at the beginning cost 0.08, so with 0.03 held back few more can be paid for.
+    # Four programs at the beginning cost 0.08, so with 0.03 held back only a few more can be paid for.
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=2, code=model, dollars=0.135)
     # The reply that never came counts as much as was held back for it.
-    assert w.author.dollars == pytest.approx(0.02 * (len(paid) - 1) + 0.03)
-    assert 4 < len(paid) and w.author.dollars <= 0.135 < w.author.dollars + 2 * author.HELD
+    assert w.author.purse.dollars == pytest.approx(0.02 * (len(paid) - 1) + 0.03)
+    assert 4 < len(paid) and w.author.purse.dollars <= 0.135 < w.author.purse.dollars + author.HELD
     late = [e for e in w.all if e["born"] == 3]
     assert late and all(e["mutation"]["kind"] == "none" for e in late)
-    # Whoever has its parent's program has another team, or it would be a copy.
+    # Nobody is promised a new program that cannot be paid for, as it would be a copy of its parent then.
+    assert not any(c["what"] == "change in the player" for e in late for c in e["birth"]["coins"])
+    assert all(len(e["player_parents"]) == 1 for e in late)
     assert all(e["teams"] != w.all[e["team_parents"][0]]["teams"] or len(e["team_parents"]) > 1 for e in late)  # fmt: skip
+
+
+def talks(purse, prices, count=40):
+    """So many conversations at the same time, each a reply for the next of these prices. None is a reply that never comes."""
+    left, over = iter(prices), []
+
+    def one(_):
+        def say(_):
+            time.sleep(0.01)
+            price = next(left, prices[-1])
+            if price is None:
+                raise talk.NoReplyError("late")
+            say.used = dict(dollars=price)
+
+        with purse.pays(say) as ask:
+            over.append(ask is None)
+            if ask:
+                try:
+                    ask("")
+                except talk.NoReplyError:
+                    pass
+
+    with ThreadPoolExecutor(6) as pool:
+        [*pool.map(one, range(count))]
+    return over.count(False)
+
+
+@pytest.mark.parametrize("price, begun", [(0.02, 14), (0.099, 3), (0.5, 1)])
+def test_conversations_stay_below_the_limit_and_use_it_up(price, begun):
+    purse = author.Purse(0.30)
+    assert talks(purse, [price]) == begun
+    # Nobody can know the price of the first one before it is paid.
+    assert purse.dollars == pytest.approx(begun * price) and (begun == 1 or purse.dollars <= 0.30)
+    assert purse.spent and not purse.running
+    # Without a limit all of them take place.
+    assert talks(author.Purse(), [price]) == 40
+
+
+def test_what_breaks_off_is_counted_and_gives_back_its_place():
+    purse = author.Purse(1)
+    assert talks(purse, [None], 5) == 5
+    assert purse.dollars == pytest.approx(5 * author.HELD) and not purse.running
+    with pytest.raises(ZeroDivisionError), purse.pays(lambda _: 1 / 0) as ask:
+        ask("")
+    assert purse.dollars == pytest.approx(6 * author.HELD) and not purse.running
+
+
+def test_twins_are_looked_up_once_and_few_first_players_are_better_than_none(tmp_path, monkeypatch):  # fmt: skip
+    count, looked = iter(range(2, 99)), []
+
+    def model():
+        def say(_):
+            say.used = dict(dollars=0.02)
+            return f"```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```"
+
+        return say
+
+    w = entities.World(tmp_path / "x", 2, 5, size=4, code=model, dollars=0.1)
+    some = w.author.first(8, "start", "")
+    # The money was enough for these, and a run can begin with them.
+    assert 1 < len(some) < 8 and w.author.purse.spent
+    twins = [dict(id=k, tree=some[0], teams={}, player_parents=[]) for k in range(2)]
+    main = threading.current_thread()
+    monkeypatch.setattr(w.author, "past", lambda a, *_: looked.append((a["id"], threading.current_thread() is main)) or "")  # fmt: skip
+    w.author.children([dict(players=(e, e), inside=True) for e in twins], 0, "", 1, twins, {}, {0: 0, 1: 0})  # fmt: skip
+    # Both have a question, but what takes long was looked up for one of them.
+    assert sum(is_main for _, is_main in looked) == 2 and sum(not x for _, x in looked) == 1
+
+
+def test_whoever_reads_a_file_meanwhile_sees_all_of_it(tmp_path):
+    file, big, done = tmp_path / "x.json", [*range(20000)], []
+    dump(file, big)
+    with ThreadPoolExecutor(2) as pool:
+        for _ in range(2):
+            pool.submit(lambda: [dump(file, big) for _ in range(60)] and done.append(1))
+        while len(done) < 2:
+            assert json.loads(file.read_text()) == big
+    assert [f.name for f in tmp_path.iterdir()] == ["x.json"]
 
 
 @needs_humans

@@ -2,6 +2,7 @@ import json
 import re
 import shutil
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
@@ -78,6 +79,21 @@ def test_a_planted_mistake_is_found_and_told_with_the_rest_on_one_line(lost):
     again = blame.Blame(w.out, 1, [], 0)
     again.lanes[0].command = ["false"]
     assert again.battle(file, 0) == found
+
+
+def test_the_answer_does_not_depend_on_how_the_work_is_shared_out(lost, monkeypatch):
+    w, file = lost
+    some = [[k, 2] for k in range(4)]
+    whole = blame.Blame(w.out, 1, OURS + THEIRS).ask(file, 0, some, 1)
+    assert len(whole["rows"]) > 1
+    # Every choice is a piece of its own now, and four conversations ask for the same at the same time.
+    monkeypatch.setattr(blame, "PIECE", 1)
+    who = blame.Blame(w.out, 3, OURS + THEIRS)
+    with ThreadPoolExecutor(4) as pool:
+        found = [*pool.map(lambda _: who.ask(file, 0, some, 1), range(4))]
+    assert all(x["rows"] == whole["rows"] for x in found)
+    # What each of them cost adds up, and no worker is lost.
+    assert sum(x["cpu"] for x in found) == pytest.approx(who.cpu) and who.free.qsize() == 3
 
 
 def test_a_secret_is_replaced_by_guesses(lost):

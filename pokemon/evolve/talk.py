@@ -54,8 +54,11 @@ def claude(model: str):
             raise NoReplyError("no answer in 15 minutes") from e
         if done.returncode:
             raise NoReplyError((done.stderr or done.stdout)[-500:])
-        reply = json.loads(done.stdout)
-        session.append(reply["session_id"])
+        try:
+            reply = json.loads(done.stdout)
+            session.append(reply["session_id"])
+        except (ValueError, KeyError) as e:
+            raise NoReplyError(f"no reply that can be read: {done.stdout[-500:]}") from e
         say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})
         # The program reports the whole conversation so far.
         say.used["dollars"] = reply["total_cost_usd"]

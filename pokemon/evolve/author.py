@@ -9,7 +9,8 @@ import math
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from threading import Lock
+from contextlib import contextmanager
+from threading import Condition, Lock
 
 from pokemon.evolve import battles, blame, check_general, desk, fields, grow, talk
 from pokemon.evolve.arena import TURNS, Arena, human_teams
@@ -46,7 +47,7 @@ TOLD, BATTLES = 12, 3
 SHOWS = ("moments", "battles", "desk")
 # With moments: how many battles are looked into, how many choices are shown at most, and how many processor seconds this may take for all questions of one generation.
 LOOKED, MOMENTS, SECONDS = 5, 5, 3600
-# What a conversation may cost at most, in dollars. So much is held back for each that runs when the money of a run has a limit, and added for a reply that never came, as its price is not known.
+# So many dollars at least are held back for each conversation that runs when the money of a run has a limit, and added for a reply that never came, as its price is not known.
 HELD = 0.03
 
 
@@ -63,6 +64,52 @@ def reasons(reply: str) -> dict:
 LOG = """Below are whole battles that it lost. For each turn you see who was in front, everything that it could do with its number in `actions`, what it chose, and then what happened, in order. Both sides choose at the same time, before anything happens. The facts have the names of the position, and those that are 0, false, "none" or empty are left out, as are an `accuracy` or a `statChance` of 1 and `works` when it is true. For a switch, `deals` and `takes` are `give` and `take` of that Pokémon against the one in front, 0 when that one has fainted. Pokémon have the number of their place in `mine` or `foes`. Health goes in percent where things happen, and is a share everywhere else. "(no hit)" is health lost to anything but a move that hit: weather, status, hazards, an item, or its own recoil."""
 
 
+class Purse:
+    """The money for all conversations of a run. None begins that could go over `limit`, if it is no dearer than the dearest so far, or than `held` dollars."""
+
+    def __init__(self, limit: float | None = None, held: float = HELD):
+        self.limit, self.held = limit, held
+        self.dollars, self.running, self.ended = 0.0, 0, 0
+        self.turn = Condition()
+
+    @property
+    def spent(self) -> bool:
+        return self.limit is not None and self.dollars + (self.running + 1) * self.held > self.limit
+
+    @contextmanager
+    def pays(self, say):
+        """Gives `say` back once there is money for its conversation, or None if there is none left. What it came to is counted whatever happens in it."""
+        with self.turn:
+            # The first one goes alone, as nobody knows yet what one costs. Others wait for what those that run leave over.
+            self.turn.wait_for(lambda: self.limit is None or not self.running or (self.ended and not self.spent))  # fmt: skip
+            broke = self.spent
+            self.running += not broke
+        if broke:
+            yield None
+            return
+        lost = 0
+
+        def asked(text: str) -> str:
+            nonlocal lost
+            try:
+                return say(text)
+            except BaseException:
+                lost += 1
+                raise
+            finally:
+                asked.used = getattr(say, "used", {})
+
+        asked.used = {}
+        try:
+            yield asked
+        finally:
+            with self.turn:
+                cost = asked.used.get("dollars", 0) + lost * HELD
+                self.dollars, self.held = self.dollars + cost, max(self.held, cost)
+                self.running, self.ended = self.running - 1, self.ended + 1
+                self.turn.notify_all()
+
+
 class Author:
     def __init__(self, model, arena: Arena, human: bool = False, shows: str = SHOWS[0], limit: float | None = None):  # fmt: skip
         """`model` starts a conversation: it returns a function that takes a text and returns the reply. All of them together cost no more than `limit` dollars."""
@@ -71,8 +118,9 @@ class Author:
         self.shows = shows
         self.model, self.arena, self.record = model, arena, arena.record
         # `work` counts what was asked and what came of it. Many conversations add to it at the same time.
-        self.dollars, self.human, self.work, self.lock = 0.0, human, Counter(), Lock()
-        self.limit, self.running = limit, 0
+        self.human, self.work, self.lock = human, Counter(), Lock()
+        # At a desk the last replies come after its own limit.
+        self.purse = Purse(limit, 2 * desk.DOLLARS if shows == "desk" else HELD)
         self.blame: blame.Blame | None = None
         # What was shown of the battles of each program, for its desk, and what conversations tried.
         self.found: dict[int, list] = {}
@@ -94,20 +142,15 @@ class Author:
         how = f"It wins about {100 / (1 + math.exp(mean - ratings[e['id']])):.0f}% of its battles against the programs so far, with whatever team.\n\n" if e["id"] in ratings else ""  # fmt: skip
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
-    @property
-    def spent(self) -> bool:
-        """Whether one more conversation could go over the limit."""
-        return self.limit is not None and self.dollars + (self.running + 1) * HELD > self.limit
-
     def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST, at: desk.Desk | None = None) -> dict | None:  # fmt: skip
         """What one conversation made: a program and the reasons for it, or None if there is none that can be used. With `parent`, the answer changes that program.
 
         With a desk, the model can ask and try before it answers."""
-        with self.lock:
-            if self.spent:
-                return None
-            self.running += 1
-        say, asked, talked, made, unknown = self.model(), text, [], None, 0.0
+        with self.purse.pays(self.model()) as say:
+            return self.talk(say, name, text, parent, why, most, at) if say else None
+
+    def talk(self, say, name: str, text: str, parent: str | None, why: bool, most: int, at: desk.Desk | None) -> dict | None:  # fmt: skip
+        asked, talked, made = text, [], None
         if at:
             made, talked = desk.converse(at, say, text, name, parent, most)
         for _ in range(0 if at else 1 + AGAIN):
@@ -115,8 +158,6 @@ class Author:
                 reply = say(asked)
             except talk.NoReplyError as e:
                 talked.append(f"# No answer\n\n{e}")
-                # It may have cost something all the same.
-                unknown = HELD
                 break
             talked.append(reply)
             try:
@@ -131,8 +172,6 @@ class Author:
             quotes = re.findall(r'"([^"]{4,})"', made.get("seen", ""))
             made["quotes"] = [sum(q in heard for q in quotes), len(quotes)]
         with self.lock:
-            self.running -= 1
-            self.dollars += getattr(say, "used", {}).get("dollars", 0) + unknown
             real, quoted = (made or {}).get("quotes", (0, 0))
             self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
         self.record.question(name, text, "\n\n---\n\n".join(talked))
@@ -187,7 +226,9 @@ class Author:
             text = self.ask(NEW, "", WHOLE + " and nothing else.")
             got = self.many([(f"{when}/{name}new{len(out) + k}", text, None, False) for k in range(count - len(out))])  # fmt: skip
             if not any(got):
-                raise RuntimeError("The language model wrote no player that can be used")
+                if out and self.purse.spent:
+                    break
+                raise RuntimeError("The money ended before there was a player" if self.purse.spent else "The language model wrote no player that can be used")  # fmt: skip
             out += [x["tree"] for x in got if x]
         return out
 
@@ -279,7 +320,8 @@ class Author:
             sets = [m for t in human_teams("training", rules=next(iter(self.arena.games.values())).book) for m in t] if self.human else [m for e in everyone for t in e["teams"].values() for m in t]  # fmt: skip
             self.blame = blame.Blame(self.arena.out, self.arena.workers.count, sets, SECONDS)
             # What takes long is looked up for all of them at the same time, and is there when the questions are put together.
-            first = {x["players"][0]["id"]: x["players"][0] for x in plans if x["inside"] or x["players"][0] is not x["players"][1]}  # fmt: skip
+            # Those with the same program share their battles, so one of them is enough.
+            first = {same[x["players"][0]["id"]]: x["players"][0] for x in plans if x["inside"] or x["players"][0] is not x["players"][1]}  # fmt: skip
             with ThreadPoolExecutor(self.arena.workers.count) as pool:
                 [*pool.map(lambda a: self.past(a, a, everyone, ratings, same), first.values())]
         for n, x in enumerate(plans):

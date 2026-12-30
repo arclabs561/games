@@ -24,6 +24,8 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
 What a person has to set wrong, an island sets for itself: how likely each kind of change is, how strongly winners are preferred and how often pairs stay together.
 The rules of the game, the blocks, winning as the goal and the exam at the end are fixed, and the exam is never used for breeding.
 
+With `dollars`, the model that writes players is asked nothing that could cost more than so much in all, and then only teams go on. It says nothing on `model` and `critic`.
+
 A run also watches itself. Dummy genes do nothing and are inherited like the others, so a gene that spreads no faster than they do has only been lucky. If changes
 or matings do not happen as often as they should, `progress.jsonl` has an alarm. Every run leaves a trace of itself in OUT: `record.py` lists the files.
 
@@ -344,7 +346,7 @@ class World:
         plans = []
         for k in range(self.size - len(next_)):
             still = self.author is not None and (
-                k >= WRITERS or not self.writes(generation) or self.author.spent
+                k >= WRITERS or not self.writes(generation) or self.author.purse.spent
             )
             plans.append(self.breeder.plan(self.all, *mates.two(), mates.whole(), now, still))
         self.breeder.chosen(plans, (player, team), some)
@@ -414,7 +416,7 @@ class World:
         self.record.winner(generation, self.all, max(self.tops[-mains:], key=lambda e: e["fit"][generation]))  # fmt: skip
         self.record.ratings(self.all, *self.ratings)
         # What a model wrote in this generation is for the children that play in the next.
-        wrote = dict(written_for_next=dict(self.author.work), dollars=round(self.author.dollars, 3)) if self.author else {}  # fmt: skip
+        wrote = dict(written_for_next=dict(self.author.work), dollars=round(self.author.purse.dollars, 3)) if self.author else {}  # fmt: skip
         if self.author:
             self.author.work.clear()
         for live, row in self.told.values():
