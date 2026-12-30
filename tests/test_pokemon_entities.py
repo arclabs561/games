@@ -1225,11 +1225,11 @@ def test_a_question_names_every_word_that_the_check_refuses(tmp_path):
         assert w.arena.fault(file) == (None if word == "harmless" else f"Banned word: {word}")
 
 
-def test_a_change_that_changes_no_choice_goes_back_in_the_same_conversation(tmp_path):
-    """Such a child would be dropped without a battle. The model is told so, and whether its change came to bear at all, and it is one conversation that only grows."""
-    code = "function act(s) {\n  let best = -9, at = 0;\n  const add = 0;\n  s.actions.forEach((a, k) => { const v = (a.attack ? a.damage : 0) + add; if (v > best) { best = v; at = k; } });\n  return at;\n}\nmodule.exports = {act};\n"
+def test_only_an_edit_that_does_not_fit_goes_back_and_the_conversation_grows(tmp_path):
+    """The model hears what is wrong as the next message. An edit that changes no choice is taken as it is: sent back, the next tries were no better, and the copy costs no battle."""  # fmt: skip
+    code = "function act(s) {\n  const add = 0;\n  return s.actions.length > 99 ? add : 0;\n}\nmodule.exports = {act};\n"
     why = "SEEN: nothing\nCAUSE: A.\nIDEA: B.\nUNLESS: C.\nCHANGE: A change.\nEXPECT: Other choices.\n\n<<<<<<< SEARCH\n{}\n=======\n{}\n>>>>>>> REPLACE\n"
-    replies = [("const add = 0;", "const add = s.turn > 9999 ? 1 : 0;"), ("const add = 0;", "const add = 1;"), ("const added = 0;", "const added = 1;"), ("a.damage : 0)", "-a.damage : 0)")]  # fmt: skip
+    replies = [("const added = 0;", "const added = 1;"), ("const add = 0;", "const add = 1;")]
     begun = []
 
     def model():
@@ -1244,19 +1244,12 @@ def test_a_change_that_changes_no_choice_goes_back_in_the_same_conversation(tmp_
 
     w = entities.run(tmp_path / "x", 1, 2, generations=0, size=2, cups=1)
     a = author.Author(model, w.arena)
-    parent = [grow.CODE, code]
-    got = a.write("1/child", "The question.", code, True, 20, None, (("A", parent),))
+    got = a.write("1/child", "The question.", code, True, 20, None, (("A", [grow.CODE, code]),))
     (heard,) = begun
-    assert heard[0] == "The question." and len(heard) == 4
-    # Never met, then met but alike for all actions, then not to be found: each is told what is wrong with it.
-    assert "just what program A chooses" in heard[1] and "never comes to bear" in heard[1]
-    assert "just what program A chooses" in heard[2] and "rates some action differently" in heard[2]
-    assert "0 times" in heard[3]
-    assert "-a.damage" in got["tree"][1] and a.work["idle"] == 2 and a.work["usable"] == 1
+    assert heard[0] == "The question." and len(heard) == 2 and "0 times" in heard[1]
+    assert "add = 1" in got["tree"][1] and a.work["usable"] == 1
     said = (tmp_path / "x/generations/1/written/child-answer.md").read_text()
-    assert all(x in said for x in heard[1:]) and not [*(tmp_path / "x").glob("try*")]
-    # Without programs to compare with, as for the first players, nothing is held against it.
-    assert a.write("1/first", "The question.", code, True, 20)["tree"][1] != code
+    assert heard[1] in said and not [*(tmp_path / "x").glob("try*")]
 
 
 def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatch):

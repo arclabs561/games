@@ -29,7 +29,10 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - It has how a turn, damage, chance, statuses and items work, and a table of all moves with what they do, without names. Before, 38 moves that did something special were not told apart, nor were the items that lock a move.
 - A battle that is not over after 80 turns counts as half a win for both, which no program was told. A fifth of all battles in a run end so. Of 90 that were played on, 89 got a winner, half of them by turn 116.
-- Below each costly choice stands what that kind of action was worth in all positions like it, and an edit is weighed by saved battles before it is handed in. Whether edits are better for it is being tested.
+- Below each costly choice stands what that kind of action was worth in all positions like it, and an edit is weighed by saved battles before it is handed in.
+- With all of this an answer gains -0.09 ± 0.09 points, 0.07 ± 0.20 more than with the best question before. So it is no worse, and it is not shown to be better.
+  Edits that change no choice are no longer sent back, as with that it was -0.27 ± 0.15.
+- In eight versions of the question and with two models, the average edit never gained. More work on the question is not planned.
 
 ## 29 December 2026
 

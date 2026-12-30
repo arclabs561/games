@@ -104,13 +104,14 @@ EXPECT   in which positions it will now choose what instead
 
 A program that names a Pokémon or move, breaks a rule or needs too much work goes back with the fault, up to three times. So does one
 that is over ten lines longer than its longer parent, as programs, and with them the questions, otherwise doubled in five generations.
-And so does one that chooses in all recorded positions as a parent does, with what its ratings say: that the change never comes to bear, or
-is too weak. Such a child would be dropped without a battle. Of 48 edits by Haiku 24 were like that, and 25 of 48 when the question
-said beforehand that they are dropped, so saying it was not enough.
+About half of the edits choose in all recorded positions as a parent does, and are dropped without a battle. When they were sent back, all became
+different, and an answer then won 0.29 ± 0.17 points less than before.
 
-The last check costs no battles. Saved battles tell what each action was worth in positions that were measured, so an edit is worth about what its choices were worth there.
+An edit is also weighed by saved battles, which costs no new ones. They tell what each action was worth in positions that were measured, so an edit is worth about what its choices were worth there.
 An edit that is probably worse by that goes back with the cases in which it loses most, and the best try is handed in. On 133 edits this
-number had a rank correlation of 0.40 with the points that they gained in battles, so it can keep out bad edits and does not replace battles.
+number had a rank correlation of 0.40 with the points that they gained in battles, a few big losses among them. Among the 68 edits that this check let through it had
+none (0.01 for 47, -0.13 for 21). Those it stopped were not played, and the others differ by less than luck, so what it is worth is open. It has to be
+measured on programs of another run, with the stopped edits too, before a run relies on it.
 
 All of this is one conversation through the `claude` program (`talk.py`), without tools. The checks run here and their result is the next message, so
 the model sees each earlier try and what was wrong with it. Nothing before is ever rewritten, so the cache holds: in a measured conversation the

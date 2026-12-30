@@ -26,7 +26,7 @@ Plain JavaScript without randomness. None of these words may stand in its code, 
 likes in `notes`. It must not name any Pokémon, move, item or ability. `state.actions` is never empty. A choice may take at most {steps} steps.
 
 Before its first battle a program chooses in all the positions that the values above come from. If it breaks in one, or returns a place that `actions` does not have,
-it comes back with the error. In a battle that costs the battle. If it chooses in all of them just what a parent chooses, it comes back too, and is dropped if that stays so. A
+it comes back with the error. In a battle that costs the battle. If it chooses in all of them just what a parent chooses, it is dropped without a battle. A
 change has to make a difference in positions that do occur.
 
 # How to read a battle

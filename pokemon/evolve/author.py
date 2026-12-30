@@ -206,7 +206,7 @@ class Author:
             return self.talk(say, name, text, parent, why, most, at, like) if say else None
 
     def talk(self, say, name: str, text: str, parent: str | None, why: bool, most: int, at: desk.Desk | None, like: tuple = ()) -> dict | None:  # fmt: skip
-        asked, talked, made, idle, tried = text, [], None, 0, []
+        asked, talked, made, tried = text, [], None, []
         if at:
             made, talked = desk.converse(at, say, text, name, parent, most)
         for left in range(0 if at else 1 + AGAIN, 0, -1):
@@ -218,9 +218,6 @@ class Author:
             talked.append(reply)
             try:
                 some = self.read(reply, name, parent, why, most)
-                if fault := self.idle(some["tree"], name, like):
-                    idle += 1
-                    raise ValueError(fault)
                 gain, error, said = self.expected(some["tree"], name, like)
                 tried.append((gain, some | (dict(expected=[round(gain, 3), round(error, 3)]) if said else {})))  # fmt: skip
                 if gain < -blame.WORSE * error and left > 1:
@@ -239,7 +236,7 @@ class Author:
             made["quotes"] = [sum(q in heard for q in quotes), len(quotes)]
         with self.lock:
             real, quoted = (made or {}).get("quotes", (0, 0))
-            self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, idle=idle, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
+            self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
         self.record.question(name, text, "\n\n---\n\n".join(talked))
         return made
 
@@ -296,32 +293,6 @@ class Author:
         finally:
             for file in files:
                 file.unlink()
-
-    def idle(self, tree: list, name: str, like: tuple) -> str | None:
-        """Why a program would never play, if in all recorded positions it chooses as one in `like` does, given as (letter, tree). Its ratings tell a change that never comes to
-        bear from one that is too weak."""
-        files = [
-            self.arena.out / f"try-{name.replace('/', '-')}-{k}.js" for k in range(1 + len(like))
-        ]
-        for file, x in zip(files, [tree, *(x for _, x in like)], strict=True):
-            file.write_text(x[1])
-        try:
-            does, *others = self.arena.choices(files) if like else [None]
-            twin = next((k for k, x in enumerate(others) if x == does), None)
-            if does is None or twin is None:
-                return None
-            mine, its = self.arena.choices([files[0], files[1 + twin]], rated=True)
-        finally:
-            for file in files:
-                file.unlink()
-        moved = sum(a != b for a, b in zip(mine, its, strict=True))
-        if moved:
-            more = f" In {moved} of them it rates some action differently, but the same one stays the best, so the change is too weak there or bears on the wrong actions."
-        elif any(v is not None for x in mine for v in x):
-            more = " It also rates every action there the same, so what you changed never comes to bear: its conditions are never met, or something later undoes it."
-        else:
-            more = ""
-        return f"it chooses in all {len(does)} recorded positions just what program {like[twin][0]} chooses, so it would never play.{more} Find out why from the code, and make a change that decides otherwise in positions that are common."  # fmt: skip
 
     def many(self, jobs: list[tuple]) -> list[dict | None]:
         """Conversations at the same time, each as `write` takes it."""
