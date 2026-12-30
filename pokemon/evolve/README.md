@@ -4,7 +4,7 @@ Both begin at random and improve only by winning battles. `entities.py` is the l
 An earlier loop, `bank.py`, improves two programs that we wrote; it has [its own page](bank.md).
 
 ```bash
-python -m pokemon.evolve.entities OUT SEED WORKERS generations=40 size=48 cups=12 code=haiku human dollars=3  # Haiku writes the players, for 3 dollars at most
+python -m pokemon.evolve.entities OUT SEED WORKERS generations=120 size=48 cups=12 code=haiku human dollars=3  # Haiku writes the players, for 3 dollars at most
 python -m pokemon.evolve.entities OUT SEED WORKERS generations=8 size=45                      # players are trees, no model
 ```
 
@@ -376,8 +376,9 @@ the species 1%.
 So each team of a run plays against human teams of the sparring half in every generation. The forecast is told who won and
 not what those teams consist of.
 
-**How many such battles?** For long it was 16 for each team and generation, and now it is 128. Six finished runs went on for
-20 generations with each number. The eight best teams of each then met 98 human teams of the exam:
+**How many such battles?** 16 for each team and generation, in long runs. More of them make a generation better and also
+slower, and in the same time neither number is shown to be better. Six finished runs first went on for 20 generations with
+each number. The eight best teams of each then met 98 human teams of the exam:
 
 | Who plays both sides | Finished run | 20 more generations with 16 | With 128 | 128 less 16 |
 | --- | --- | --- | --- | --- |
@@ -392,9 +393,21 @@ part: with our best new player all 48 living teams of a run gained 6.3 ± 1.5, a
 against 49 of those human teams. The rating of a run hardly orders its living teams: it agrees with new battles at 0.01 on
 average with 16 battles and 0.31 with 128 (1 is perfect), and the eight best win less than one point more than all.
 
-Late in a run only a quarter of the differences between teams in 16 battles were real, the rest was luck. This does not
-show that 128 is the best use of battles: the runs took about 3.6 times as long, and nobody has tried the same time with 16
-battles and more generations. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
+Late in a run only a quarter of the differences between teams in 16 battles were real, the rest was luck. But a generation
+with 128 costs about four times the processor time.
+
+**In the same time they are level.** The six runs with 16 battles went on to 79 generations, which took as long as 20 with
+128. In both arms the eight teams were chosen anew, by battles of all 48 with 100 training teams:
+
+| Who plays both sides, on validation teams | 79 generations with 16 | 20 with 128 | 128 less 16 |
+| --- | --- | --- | --- |
+| Kakuna, the eight | 41.0% | 40.3% | -0.7 ± 2.8 |
+| our best new player, all 48 | 67.2% | 69.6% | +2.3 ± 2.3 |
+
+The rule from before was to go back to 16 unless 128 is ahead here. The truth may still be 5 points on either side. A run with
+16 battles therefore needs its generations: from 20 to 79 all 48 teams gained 4.0 ± 2.2 points with our best new player. All
+this is from runs in which nobody writes players. Programs are written after every fifth generation, so that more
+generations also ask more questions of a model. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
 
 **What did not help:** to expect children to be nearer to their parents, so that a rating leans more on relatives. A child
 may now differ from the mean of its parents by 1 in log-odds, give or take. With 0.05 to 0.5 instead, ratings from 16

@@ -15,6 +15,13 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 30 December 2026
 
+### Many battles or many generations: level in the same time
+
+- 20 generations with 128 practice battles a team take as long as 79 with 16. Kakuna won 0.7 ± 2.8 points less with the teams of the first, on validation teams, over six runs.
+  So the number goes back to 16, as the rule from before says, and runs should be long. Neither is shown to be better: the truth may be about 5 points on either side.
+- After 20 generations each, 128 battles stay 7.0 ± 1.6 points ahead. Whoever has time for few generations only should still take them.
+- Not tried: 32 or 64 battles, and runs from the beginning.
+
 ### What makes Haiku write better programs
 
 - One edit by Haiku loses 0.2 to 0.6 points on average, whatever the question says. That is from 16 programs, three edits each and 1,200 paired battles on validation teams per edit.
@@ -39,7 +46,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 ### More battles for each team make better teams
 
 - 128 practice battles for each team and generation in place of 16. Six runs that went on for 20 generations gained 7.0 ± 1.6 points more with it when Kakuna played
-  their teams, on validation teams. All living teams gained, not only the eight that a run picks. It takes about 3.6 times as long, and the same time spent on more generations is not tried yet.
+  their teams, on validation teams. All living teams gained, not only the eight that a run picks. It takes about 3.6 times as long. In the same time 16 battles did as well (30 December).
 - Average human teams are still better: 46.6% with Kakuna, where these have 39.5%.
 
 ### A gain of players that did not hold
