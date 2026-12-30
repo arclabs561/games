@@ -1200,9 +1200,26 @@ def test_questions_tell_the_level_of_the_rules_that_are_played(tmp_path, monkeyp
     for rules, level in ((None, 50), ("gen3ou", 100)):
         seen.clear()
         w = entities.World(tmp_path / str(level), 1, 5, size=5, rules=rules, human=True, code=lambda: None)  # fmt: skip
-        assert f"generation at level {level}." in w.author.ask("", "", "")
+        assert f"of generation 3 at level {level}." in w.author.ask("", "", "")
         w.author.children([], 0, "", 1, [], {}, {})
         assert {m["level"] for m in seen} == {level}
+
+
+def test_a_question_names_every_word_that_the_check_refuses(tmp_path):
+    """Or a program is refused for a word that nobody warned of. Both pages are filled in from the check itself."""
+    w = entities.run(tmp_path / "x", 1, 2, generations=0, size=2, cups=1)
+    told = author.limits()
+    words = re.findall(r"`(\w+)`", told["banned"])
+    assert {"process", "global", "import", "Date", "await"} <= {*words} and told["steps"] == "10,000,000"  # fmt: skip
+    for shows in ("moments", "battles"):
+        text = author.Author(None, w.arena, shows=shows).ask("", "", "")
+        assert told["banned"] in text and "at most 10,000,000 steps" in text
+        assert not re.search(r"\{(games|state|values|banned|steps|task|most|parents|answer)\}", text)  # fmt: skip
+    code = "module.exports = {{act: s => ['{}'] && 0}}; // await\n"
+    file = w.arena.out / "word.js"
+    for word in ("harmless", *words):
+        file.write_text(code.format(word))
+        assert w.arena.fault(file) == (None if word == "harmless" else f"Banned word: {word}")
 
 
 def test_a_change_that_changes_no_choice_goes_back_in_the_same_conversation(tmp_path):

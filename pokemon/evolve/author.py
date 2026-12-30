@@ -61,6 +61,13 @@ def reasons(reply: str) -> dict:
     return out
 
 
+def limits() -> dict[str, str]:
+    """What `view.js` holds every program to, read from there, so that a question cannot say anything else."""
+    code = (battles.HERE / "view.js").read_text()
+    words, steps = re.search(r"BANNED = /\\b\(([\w|]+)\)", code), re.search(r"LIMIT = (\w+);", code)
+    return dict(banned=", ".join(f"`{x}`" for x in words[1].split("|")), steps=f"{float(steps[1]):,.0f}")  # fmt: skip
+
+
 # How to read `Record.told`.
 LOG = """Below are whole battles that it lost. For each turn you see who was in front, everything that it could do with its number in `actions`, what it chose, and then what happened, in order. Both sides choose at the same time, before anything happens. The facts have the names of the position, and those that are 0, false, "none" or empty are left out, as are an `accuracy` or a `statChance` of 1 and `works` when it is true. For a switch, `deals` and `takes` are `give` and `take` of that Pokémon against the one in front, 0 when that one has fainted. Pokémon have the number of their place in `mine` or `foes`. Health goes in percent where things happen, and is a share everywhere else. "(no hit)" is health lost to anything but a move that hit: weather, status, hazards, an item, or its own recoil."""
 
@@ -133,8 +140,9 @@ class Author:
         self.values = (fields.table if shows == "battles" else fields.brief)(json.loads(arena.positions.read_text()), "battles between random teams that choose at random" + (", and between good ones" if human else ". Good teams use rare things more often"))  # fmt: skip
 
     def ask(self, task: str, parents: str, answer: str, most: int = LONGEST) -> str:
-        level = next(iter(self.arena.games.values())).level
-        parts = dict(level=str(level), task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip())  # fmt: skip
+        # Every game that is played, as the same program plays them all.
+        games = " and ".join(f"teams of {u.size} by the rules of generation {u.gen} at level {u.level}" for u in self.arena.games.values())  # fmt: skip
+        parts = dict(games=games, task=task, parents=parents, answer=answer, most=str(most), values=self.values, state=(battles.HERE / "state.md").read_text().strip(), **limits())  # fmt: skip
         # All at once, as a program can have such a word in brackets too.
         return re.sub(r"\{(\w+)\}", lambda m: parts[m[1]], (battles.HERE / self.page).read_text())  # fmt: skip
 

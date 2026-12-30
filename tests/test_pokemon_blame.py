@@ -3,6 +3,7 @@ import re
 import shutil
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -202,6 +203,15 @@ def test_a_question_begins_alike_for_all_and_shows_moments(lost, monkeypatch):
     made = asked(who, w, heard, [WHY + MEND])
     assert "false ? 9" in made["tree"][1]
     (text,) = heard
+    # What the games are comes from the games, and all of them are named.
+    (u,) = w.arena.games.values()
+    assert f"with teams of {u.size} by the rules of generation {u.gen} at level {u.level}. " in text
+    more = SimpleNamespace(size=3, gen=2, level=55)
+    monkeypatch.setitem(w.arena.games, "other", more)
+    assert "and teams of 3 by the rules of generation 2 at level 55. " in who.ask(
+        author.NEW, "", ""
+    )
+    monkeypatch.delitem(w.arena.games, "other")
     first = who.ask(author.NEW, "", author.WHOLE)
     # All that is the same comes before the first word that differs.
     assert text[: text.index("# The task")] == first[: first.index("# The task")]
