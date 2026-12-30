@@ -7,6 +7,7 @@ import math
 import subprocess
 import sys
 import tarfile
+import time
 from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -40,6 +41,8 @@ LOOK = 240
 HUMANS = Path.home() / "Data/Pokemon/Online/metamon-teams/hl_05_26/gen3ou.tar.gz"
 # Teams in each half, one for battles while players evolve and one for exams, and how many Pokémon a team of one half may share with any of the other.
 HALF, SHARE = 200, 3
+# Each look at the teams that no choice was made by, with its reason.
+LOOKS = Path.home() / "Data/Pokemon/runs/final-looks.jsonl"
 # Members of each human team that evolved teams meet in that exam, the rest random. Against whole ones those of the first runs with six won 0 to 3%, which
 # tells nothing apart, against random teams 98%, and with 3 kept 30 to 40%.
 KNOWN = 3
@@ -134,26 +137,40 @@ def deal(rng, live: list[dict], count: int) -> list[dict]:
 
 
 @functools.cache
+def people(game: str) -> tuple[Universe, list[list[dict]]]:
+    """All teams of the archive as the simulator reads them, always in the same order."""
+    if not HUMANS.is_file():
+        raise FileNotFoundError(f"This needs teams that people built, which are not in the repository: {HUMANS}")  # fmt: skip
+    with tarfile.open(HUMANS) as tar:
+        texts = sorted(tar.extractfile(m).read().decode() for m in tar if m.name.endswith("_team"))
+    node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim")]
+    found = json.loads(subprocess.run(node, input=json.dumps(texts), capture_output=True, text=True, check=True).stdout)  # fmt: skip
+    return Universe(game, 6), found
+
+
+def fitted(u: Universe, team: list[dict]) -> list[dict] | None:
+    """The team with all parts that a set has here, or None if it is not legal."""
+    team = [dict(name="", species=m["species"], moves=m["moves"], item=m.get("item") or "", ability=m.get("ability") or u.species[m["species"]]["abilities"][0],
+                 nature=m.get("nature") or "Serious", evs={s: (m.get("evs") or {}).get(s, 0) for s in STATS}, ivs={s: (m.get("ivs") or {}).get(s, 31) for s in STATS},
+                 gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.level, shiny=False) for m in team]  # fmt: skip
+    return team if len({u.number(m) for m in team}) == 6 and not any(u.faults(m) for m in team) else None  # fmt: skip
+
+
 def human_teams(half: str, game: str = "emerald", rules: str | None = None) -> list[list[dict]]:
     """The human teams for "training" or for the "exam". All are legal here: six different Pokémon, at this level and without the banned ones.
+
+    What evolves plays with the first. The second is for choices that people make about the loop, so what is chosen by it has to be confirmed with `final_teams`.
 
     With `rules`, as for `Universe`, those of the same half that these rules allow, so that no team changes over to the other half."""
     if rules:
         u = Universe(game, 6, rules)
         some = [[m | dict(level=u.level) for m in t] for t in human_teams(half, game)]
         return [t for t in some if not u.referee.ask(job="legal", rules=rules, team=t)]
-    if not HUMANS.is_file():
-        raise FileNotFoundError(f"This needs teams that people built, which are not in the repository: {HUMANS}")  # fmt: skip
-    u = Universe(game, 6)
-    with tarfile.open(HUMANS) as tar:
-        texts = sorted(tar.extractfile(m).read().decode() for m in tar if m.name.endswith("_team"))
-    node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim")]
-    found = json.loads(subprocess.run(node, input=json.dumps(texts), capture_output=True, text=True, check=True).stdout)  # fmt: skip
+    u, found = people(game)
     halves: dict = dict(training=[], exam=[])
     kinds: dict = {k: [] for k in halves}
     for n in np.random.default_rng(6).permutation(len(found)):
-        team = found[n]
-        kind = {m["species"] for m in team}
+        kind = {m["species"] for m in found[n]}
         if len(kind) != 6 or not kind <= u.species.keys() or any(kind == x for some in kinds.values() for x in some):  # fmt: skip
             continue
         to = min(halves, key=lambda k: len(halves[k]))
@@ -162,13 +179,34 @@ def human_teams(half: str, game: str = "emerald", rules: str | None = None) -> l
         other = kinds["exam" if to == "training" else "training"]
         if any(len(kind & x) > SHARE for x in other):
             continue
-        team = [dict(name="", species=m["species"], moves=m["moves"], item=m.get("item") or "", ability=m.get("ability") or u.species[m["species"]]["abilities"][0],
-                     nature=m.get("nature") or "Serious", evs={s: (m.get("evs") or {}).get(s, 0) for s in STATS}, ivs={s: (m.get("ivs") or {}).get(s, 31) for s in STATS},
-                     gender=m.get("gender") or u.species[m["species"]]["genders"][0], level=u.level, shiny=False) for m in team]  # fmt: skip
-        if len({u.number(m) for m in team}) == 6 and not any(u.faults(m) for m in team):
+        if team := fitted(u, found[n]):
             halves[to].append(team)
             kinds[to].append(kind)
     return halves[half]
+
+
+def final_teams(why: str) -> list[list[dict]]:
+    """Human teams that are in neither half and like none of them, under Showdown's rules. They tell how good something is once all choices about it are made.
+
+    Whoever looks twice and changes something in between has made them one more half to choose by. So each look is written to `LOOKS` with its reason, to be told beside the result."""
+    if len(why.split()) < 3:
+        raise ValueError("Say what these teams are to confirm, and by which rule")
+    u, found = people("emerald")
+    showdown = Universe("emerald", 6, "gen3ou")
+    used = [{m["species"] for m in t} for half in ("training", "exam") for t in human_teams(half)]
+    out, kinds = [], []
+    for n in np.random.default_rng(20261229).permutation(len(found)):
+        kind = {m["species"] for m in found[n]}
+        if len(kind) != 6 or not kind <= u.species.keys() or any(len(kind & x) > SHARE for x in used) or any(len(kind & x) > SHARE + 1 for x in kinds):  # fmt: skip
+            continue
+        team = [m | dict(level=showdown.level) for m in fitted(u, found[n]) or []]
+        if team and not showdown.referee.ask(job="legal", rules="gen3ou", team=team):
+            out.append(team)
+            kinds.append(kind)
+    LOOKS.parent.mkdir(parents=True, exist_ok=True)
+    with LOOKS.open("a") as f:
+        f.write(json.dumps(dict(when=time.strftime("%Y-%m-%d %H:%M"), why=why, teams=len(out))) + "\n")  # fmt: skip
+    return out
 
 
 class Arena:

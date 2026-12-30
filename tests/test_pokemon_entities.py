@@ -740,6 +740,23 @@ def test_every_human_team_is_legal_and_has_six_different_pokemon():
     assert max(len(a & b) for a in kinds[0] for b in kinds[1]) <= arena.SHARE
 
 
+@needs_humans
+def test_the_last_teams_are_like_none_that_choices_were_made_by_and_each_look_is_written_down(tmp_path, monkeypatch):  # fmt: skip
+    monkeypatch.setattr(arena, "LOOKS", tmp_path / "looks.jsonl")
+    with pytest.raises(ValueError, match="confirm"):
+        arena.final_teams("")
+    assert not arena.LOOKS.exists()
+    last = arena.final_teams("to test the split itself")
+    kind = lambda t: {m["species"] for m in t}  # noqa: E731
+    used = [kind(t) for half in ("training", "exam") for t in arena.human_teams(half)]
+    assert len(last) > 80 and max(len(kind(t) & x) for t in last for x in used) <= arena.SHARE
+    u = entities.Universe("emerald", 6, "gen3ou")
+    assert not any(u.referee.ask(job="legal", rules="gen3ou", team=t) for t in last)
+    # Asking again gives the same teams, and both looks are known.
+    assert arena.final_teams("to test the split again") == last
+    assert [json.loads(x)["why"] for x in arena.LOOKS.open()] == ["to test the split itself", "to test the split again"]  # fmt: skip
+
+
 def test_with_rules_of_showdown_teams_keep_its_bans_and_emerald_stays_as_it_is():
     free, strict = entities.Universe("emerald", 6), entities.Universe("emerald", 6, "gen3ou")
     assert (free.rules, free.level, strict.level) == ("gen3", 50, 100)

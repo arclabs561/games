@@ -156,6 +156,24 @@ battles, and then chance moves its result by as much as good and bad programs di
 A battle counts by the health left on both sides, not only by who won. With the same contests for all who are compared,
 one battle then tells 3.4 times as much about a player.
 
+### What may be used for what
+
+| Human teams | In the code | Who learns from them |
+| --- | --- | --- |
+| training, 200 | `human_teams("training")` | evolution, in every battle against human teams |
+| validation, 200 | `human_teams("exam")` | people, who choose by them how the loop should be |
+| test, 101 | `final_teams(why)` | nobody. They confirm what was chosen |
+
+No team shares more than three Pokémon with a team of another set. The first two are older than this table. Many choices
+were made by the second, such as 128 sparring battles, so a result with it is a little too good for whatever was chosen by
+it. Each look at the third is written to `final-looks.jsonl` in the runs' folder with its reason, as a set that is looked
+at again and again becomes one more validation set.
+
+This does not keep everything apart. People use the same standard sets: 40% of the Pokémon in the validation teams and 35%
+in the test teams are in a training team with the same moves, item and nature. So these are new teams and not new sets.
+There is also only one judge much stronger than our players, Kakuna, for choices and for the last word alike. Nothing
+breeds by it.
+
 ## Can teams get as good as human ones?
 
 Not yet. In a trial of teams alone they did, but only with the player that they had evolved with. That player leads both
