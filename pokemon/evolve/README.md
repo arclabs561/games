@@ -393,7 +393,12 @@ pairs of teams choose the best first player, the other half judge, and the gain 
 half against each of the eight, 52.6 to 59.4 ± 1.6%, and 54.9% against the best of them. So it is probably better than those
 it came from, but by less than the validation teams said.
 
-On validation teams it later won 53 to 54 ± 1.5% against the best first player and against the best
+**The run went on** for 120 more generations and 2.87 more dollars, with 128 sparring battles for each team and one player
+from another run among its first ones. On validation teams its best new player won 60.7% against the same eight first players
+and the best of the run before 55.6%: 5.0 ± 0.9 more, over the three errors that were asked for, and 54.7 ± 1.5% head to
+head. This is not confirmed on the test teams, where the gain before had shrunk.
+
+On validation teams the best player of the first run later won 53 to 54 ± 1.5% against the best first player and against the best
 of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
 and 30 of these joined two programs.
 
