@@ -322,8 +322,20 @@ A team needs many tries because much has to be right at once. This is what is le
 Pokémon is drawn at random: all moves 10%, inborn values 33%, items 35%, training 39%, one move 42%, nature 45%, all but
 the species 1%.
 
-So each team of a run now plays 16 battles in each generation against human teams of the sparring half. The forecast
-is told who won and not what those teams consist of.
+So each team of a run plays against human teams of the sparring half in every generation. The forecast is told who won and
+not what those teams consist of.
+
+**How many such battles?** For long it was 16 for each team and generation, and now it is 128. Six finished runs went on for
+20 generations with each number. The eight best teams of each then met 98 human teams of the exam:
+
+| Who plays both sides | Finished run | 20 more generations with 16 | With 128 | 128 less 16 |
+| --- | --- | --- | --- | --- |
+| our best new player | 61.5% | 61.8% | 70.1% | +8.4 ± 1.7 |
+| Kakuna | 32.9% | 32.5% | 39.5% | +7.0 ± 1.6 |
+
+The errors are over the six runs, and all six gained with both. Late in a run only a quarter of the differences between
+teams in 16 battles were real, the rest was luck. It is not known whether as many battles in all, spent on more
+generations, would do as well. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
 
 ## Has evolving helped written players?
 

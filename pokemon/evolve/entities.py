@@ -59,7 +59,9 @@ WRITERS = 16
 # teams had none that won more than 7% against human ones. In a trial of teams alone the best eight won 27% after 1000.
 PACE = 5
 # Battles of each team against human ones in each generation, to tell how good it is. Without them teams learned to beat each other: in the trial 25% fell to 8%.
-SPAR = 16
+# With 16 of them, three quarters of the differences late in a run were luck. Six finished runs that went on for 20 generations gained nothing with 16. With 128, Kakuna won 7.0 +- 1.6 points more
+# with their teams.
+SPAR = 128
 # So many different players, the best that live, lead all teams in these. Teams that evolved with one player only won 51% against human ones with it, and 30% with three others.
 LEADERS = 4
 # The forecast of teams looks at so many of the latest entities, and at all who live.

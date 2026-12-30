@@ -891,6 +891,7 @@ def test_in_rounds_everyone_plays_each_time_with_another_random_team(run):
 
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
+    monkeypatch.setattr(entities, "SPAR", 16)
     w = entities.run(tmp_path / "x", 2, 2, generations=2, size=6, cups=4, human=True)
     rows = [json.loads(x) for g in range(3) for x in (tmp_path / f"x/generations/{g}/matches.jsonl").open()]  # fmt: skip
     of = [{b[f"{s}_team"] < 0 for b in m["blocks"] for s in ("first", "second")} for m in rows]
