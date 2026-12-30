@@ -1,0 +1,28 @@
+# A Gen 3 OU player that learns by playing itself
+
+Can a network small enough for a laptop learn six-on-six Gen 3 OU from nothing but wins and losses? This folder holds the first attempt. It is exploratory: no result here is a tested claim yet.
+
+The network has 1.2 million weights. It reads the field, the twelve Pokémon, the four moves on offer and the last 16 events, then scores each legal action and its chance of winning. Both seats of every training battle are the current network. It learns from each choice once.
+
+## Set up
+
+The battles run in [gen3ai](https://github.com/JGoodlad/gen3ai)'s Rust port of Showdown (MIT), at the commit named in `engine.py`. The engine, the teams and the saved networks stay outside this repository. The teams are other people's, collected by gen3ai from public team lists. We have not established their license.
+
+```sh
+export GEN3AI_DIR=~/Data/Pokemon/runs/ou/gen3ai
+git clone https://github.com/JGoodlad/gen3ai "$GEN3AI_DIR"   # then check out COMMIT from engine.py
+(cd "$GEN3AI_DIR/src/rust_env" && CARGO_TARGET_DIR="$PWD/target" cargo build --release --locked)
+node pokemon/ou/teams.js SHOWDOWN_DIR "$GEN3AI_DIR/data/teams" teams.json
+```
+
+`SHOWDOWN_DIR` is a built checkout of Pokémon Showdown. `teams.js` drops teams that are not legal in Gen 3 OU and sets about one in eight aside for testing.
+
+## Train and test
+
+```sh
+alias torchpy='PYTHONPATH=. uv run --no-project --python 3.12 --with torch==2.9.1 --with numpy python'
+torchpy -m pokemon.ou.train RUN teams.json 180
+torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
+```
+
+Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.

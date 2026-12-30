@@ -1,0 +1,107 @@
+"""The self-play player for Gen 3 OU: its bookkeeping, and the engine where one is installed."""
+
+import importlib.util
+import json
+
+import numpy as np
+import pytest
+
+from pokemon.ou import engine
+
+HAS_TORCH = importlib.util.find_spec("torch") is not None
+needs_torch = pytest.mark.skipif(not HAS_TORCH, reason="PyTorch is not in this environment")
+
+
+def has_engine() -> bool:
+    try:
+        engine.library()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+@needs_torch
+def test_gains_match_a_battle_worked_by_hand():
+    from pokemon.ou.train import gains
+
+    # One seat chooses at steps 0 and 2, wins after step 2, then opens a new battle at step 3.
+    need = np.array([[True], [False], [True], [True]])
+    values = np.array([[0.5], [0], [0.6], [0.4]], np.float32)
+    done = np.array([[False], [False], [True], [False]])
+    results = np.array([[0], [0], [1], [0]], np.float32)
+    out = gains(need, values, done, results, np.array([0.7], np.float32), 0.5)
+    # Step 3: 0.7 - 0.4. Step 2: 1 - 0.6. Step 0: 0.6 - 0.5, plus half of step 2's.
+    assert out[:, 0] == pytest.approx([0.1 + 0.5 * 0.4, 0, 0.4, 0.3])
+
+
+@needs_torch
+def test_a_choice_with_nothing_after_it_is_neutral():
+    from pokemon.ou.train import gains
+
+    one = np.array([[True]])
+    none = np.array([np.nan], np.float32)
+    out = gains(one, np.array([[0.3]], np.float32), ~one, np.zeros((1, 1)), none, 0.95)
+    assert out[0, 0] == 0
+
+
+@needs_torch
+def test_battles_come_in_pairs_with_teams_exchanged():
+    from pokemon.ou.evaluate import interval, schedule
+
+    who, seeds = schedule(50, 7, 3)
+    assert (who[::2] == who[1::2, ::-1]).all()
+    assert (seeds[::2] == seeds[1::2]).all()
+    assert (who[:, 0] != who[:, 1]).all()
+    # Whoever holds the stronger team wins, so every pair is split and nothing is uncertain.
+    assert interval(np.tile([1.0, 0.0], 50)) == (0.5, 0.5, 0.5)
+
+
+@needs_torch
+def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order():
+    from pokemon.ou.net import COLUMNS, Net, torch
+
+    torch.manual_seed(0)
+    net = Net(32, 2, 2).eval()
+    rows = torch.rand(8, engine.OBS)
+    rows[:, 121::122] = 0  # nobody is active, so all six of ours are alike in kind
+    mask = torch.ones(8, engine.ACTIONS)
+    mask[:, 3] = 0
+    logp, value = net(rows[:, COLUMNS], mask)
+    assert (logp.exp()[:, 3] == 0).all()
+    order = torch.tensor([2, 0, 1, 3, 4, 5])
+    other = rows.clone()
+    other[:, :732] = rows[:, :732].view(8, 6, 122)[:, order].reshape(8, -1)
+    seen = engine.OBS - 84
+    other[:, seen : seen + 42] = rows[:, seen : seen + 42].view(8, 6, 7)[:, order].reshape(8, -1)
+    logp2, value2 = net(other[:, COLUMNS], mask)
+    assert torch.allclose(logp2[:, :6], logp[:, order], atol=1e-5)
+    assert torch.allclose(value2, value, atol=1e-5)
+
+
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_the_engine_repeats_itself_and_every_battle_has_one_winner():
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+
+    def run() -> list:
+        e = engine.Engine(8, 2, teams)
+        rng = np.random.default_rng(5)
+
+        def stage() -> None:
+            for i in range(8):
+                e.stage(i, rng.choice(len(teams), 2, replace=False), rng.integers(65536, size=4))
+
+        stage()
+        e.reset()
+        out = []
+        while len(out) < 20:
+            stage()
+            chance = rng.random((8, 2, engine.ACTIONS)) * e.mask
+            done, result = e.step(np.where(e.need == 1, chance.argmax(2), -1).astype(np.int32))
+            out += [(int(i), float(result[i])) for i in np.flatnonzero(done)]
+        e.close()
+        return out
+
+    first = run()
+    assert first == run()
+    assert {r for _, r in first} <= {0.0, 0.5, 1.0}
+    assert len({r for _, r in first}) > 1

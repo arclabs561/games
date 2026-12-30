@@ -1,0 +1,272 @@
+"""Teach the network Gen 3 OU by playing itself: PPO with win or loss as the only reward.
+
+PYTHONPATH=. nice -n 19 TORCH_PYTHON -m pokemon.ou.train RUN TEAMS.json MINUTES [setting=value ...]
+
+Both seats of every battle are the current network, and each choice is learned from once.
+Running the command again continues from RUN/latest.pt until MINUTES of training in all.
+"""
+
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from pokemon.ou.engine import ACTIONS, Engine
+from pokemon.ou.net import COLUMNS, SIZE, Net, torch
+
+SETTINGS: dict[str, Any] = dict(
+    battles=1024,
+    threads=8,
+    steps=64,  # engine steps in a round; a round holds about 1.6 choices per battle and step
+    minibatch=2048,
+    lr=3e-4,
+    lam=0.95,
+    clip=0.2,
+    value=0.5,
+    entropy=0.01,
+    grad=0.5,
+    average=0.999,  # decay of the averaged weights, which are the ones to play with
+    save=10.0,  # minutes between saved versions
+    width=128,
+    heads=4,
+    layers=4,
+    seed=1,
+)
+PAD = 256  # the GPU recompiles for every new batch size, so batches come in multiples of this
+
+
+def gains(need, values, done, results, after, lam: float) -> np.ndarray:
+    """GAE for both seats, undiscounted, with the result as the only reward.
+
+    `need`, `values` are [step, seat]; `done`, `results` are [step, seat] and say which battles
+    ended right after that step. `after` is the value of each seat's next choice, once the round
+    is over, or NaN for a seat that has none yet.
+    """
+    out = np.zeros_like(values)
+    later_value, later_gain = after.copy(), np.zeros_like(after)
+    for t in range(len(need) - 1, -1, -1):
+        later_value = np.where(done[t], results[t], later_value)
+        later_gain = np.where(done[t], 0, later_gain)
+        now = need[t]
+        # Without a next value there is nothing to compare with, so the choice counts as neutral.
+        delta = np.where(np.isnan(later_value), 0, later_value - values[t])
+        gain = delta + lam * later_gain
+        out[t] = np.where(now, gain, 0)
+        later_value = np.where(now, values[t], later_value)
+        later_gain = np.where(now, gain, later_gain)
+    return out
+
+
+def padded(rows: np.ndarray, size: int) -> np.ndarray:
+    if len(rows) == size:
+        return rows
+    return np.concatenate([rows, np.zeros((size - len(rows), *rows.shape[1:]), rows.dtype)])
+
+
+@torch.inference_mode()
+def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False):
+    """Actions, their log-probabilities and the chance of winning, for any number of rows."""
+    n, size = len(x), -(-len(x) // PAD) * PAD
+    mask = padded(mask, size)
+    mask[n:, 0] = 1  # padding rows need something legal
+    logp, value = net(
+        torch.from_numpy(padded(x, size)).to(device).float(), torch.from_numpy(mask).to(device)
+    )
+    if greedy:
+        act = logp.argmax(1, keepdim=True)
+    else:
+        noise = -torch.log(-torch.log(torch.rand_like(logp).clamp(1e-20, 1 - 1e-7)))
+        act = (logp + noise).masked_fill(logp < -1e8, -1e9).argmax(1, keepdim=True)
+    chosen = logp.gather(1, act)[:, 0]
+    out = torch.stack([act[:, 0].float(), chosen, torch.sigmoid(value.float())]).cpu().numpy()
+    return out[0, :n].astype(np.int32), out[1, :n], out[2, :n]
+
+
+class Actor:
+    def __init__(self, engine: Engine, net, teams: int, s: dict, device, seed: int):
+        self.engine, self.net, self.teams, self.s = engine, net, teams, s
+        self.device, self.rng = device, np.random.default_rng(seed)
+        self.clock = dict(engine=0.0, network=0.0)
+        self.stage(np.arange(engine.n))
+        engine.reset()
+        self.stage(np.arange(engine.n))
+        self.length = np.zeros(engine.n)
+
+    def stage(self, i: np.ndarray) -> None:
+        first = self.rng.integers(self.teams, size=len(i))
+        second = (first + self.rng.integers(1, self.teams, size=len(i))) % self.teams
+        seeds = self.rng.integers(65536, size=(len(i), 4))
+        self.engine.stage(i, np.stack([first, second], 1), seeds)
+
+    def look(self):
+        """The rows of every seat that must choose now."""
+        need = self.engine.need.reshape(-1) == 1
+        x = self.engine.obs.reshape(2 * self.engine.n, -1)[need][:, COLUMNS].astype(np.float16)
+        return need, x, self.engine.mask.reshape(-1, ACTIONS)[need]
+
+    def collect(self) -> tuple[dict, dict]:
+        seats, steps = 2 * self.engine.n, self.s["steps"]
+        need = np.zeros((steps, seats), bool)
+        values = np.zeros((steps, seats), np.float32)
+        done, results = np.zeros_like(need), np.zeros_like(values)
+        rows, masks, acts, logps = [], [], [], []
+        seen = dict(games=0, draws=0.0, first=0.0, steps=0.0)
+        for t in range(steps):
+            t0 = time.perf_counter()
+            need[t], x, mask = self.look()
+            act, logp, value = answer(self.net, x, mask.copy(), self.device)
+            values[t, need[t]] = value
+            actions = np.full(seats, -1, np.int32)
+            actions[need[t]] = act
+            rows.append(x), masks.append(mask), acts.append(act), logps.append(logp)
+            t1 = time.perf_counter()
+            over, result = self.engine.step(actions.reshape(-1, 2))
+            self.length += 1
+            done[t] = np.repeat(over, 2)
+            results[t] = np.stack([result, 1 - result], 1).reshape(-1)
+            i = np.flatnonzero(over)
+            if len(i):
+                self.stage(i)
+                seen["games"] += len(i)
+                seen["draws"] += (result[i] == 0.5).sum()
+                seen["first"] += result[i].sum()
+                seen["steps"] += self.length[i].sum()
+                self.length[i] = 0
+            self.clock["network"] += t1 - t0
+            self.clock["engine"] += time.perf_counter() - t1
+        after = np.full(seats, np.nan, np.float32)
+        waiting, x, mask = self.look()
+        after[waiting] = answer(self.net, x, mask.copy(), self.device)[2]
+        gain = gains(need, values, done, results, after, self.s["lam"])
+        data = dict(
+            x=np.concatenate(rows),
+            mask=np.concatenate(masks),
+            act=np.concatenate(acts).astype(np.int64),
+            logp=np.concatenate(logps),
+            value=values[need],
+            gain=gain[need],
+        )
+        return data, seen
+
+
+def learn(net, average, optimizer, data: dict, s: dict, device) -> dict:
+    """One pass of PPO over a round."""
+    size = s["minibatch"]
+    order = np.random.permutation(len(data["act"]))
+    batches = order[: len(order) // size * size].reshape(-1, size)
+    spread = float(data["gain"].std()) + 1e-8
+    middle = float(data["gain"].mean())
+    seen = []
+    for i in batches:
+        b = {k: torch.from_numpy(v[i]).to(device) for k, v in data.items()}
+        logp, odds = net(b["x"].float(), b["mask"])
+        step = logp.gather(1, b["act"][:, None])[:, 0] - b["logp"]
+        g = (b["gain"] - middle) / spread
+        ratio = step.exp()
+        policy = -torch.min(ratio * g, ratio.clamp(1 - s["clip"], 1 + s["clip"]) * g).mean()
+        target = (b["gain"] + b["value"]).clamp(0, 1)
+        wrong = torch.nn.functional.binary_cross_entropy_with_logits(odds.float(), target)
+        entropy = -(logp.exp() * logp.clamp(min=-50)).sum(1).mean()
+        loss = policy + s["value"] * wrong - s["entropy"] * entropy
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        norm = torch.nn.utils.clip_grad_norm_(net.parameters(), s["grad"])
+        optimizer.step()
+        with torch.no_grad():
+            for a, p in zip(average.parameters(), net.parameters(), strict=True):
+                a.lerp_(p, 1 - s["average"])
+            parts = [policy, wrong, entropy, (ratio - 1 - step).mean(), norm]
+            parts.append(((ratio - 1).abs() > s["clip"]).float().mean())
+            seen.append(torch.stack([p.detach().float() for p in parts]))
+    names = ("policy", "value", "entropy", "kl", "grad", "clipped")
+    out = dict(zip(names, torch.stack(seen).mean(0).tolist(), strict=True))
+    target = data["gain"] + data["value"]
+    out["explained"] = float(1 - data["gain"].var() / target.var())
+    return out
+
+
+def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
+    run.mkdir(parents=True, exist_ok=True)
+    kept = run / "settings.json"
+    s = SETTINGS | (json.loads(kept.read_text()) if kept.exists() else {})
+    for pair in given:
+        key, value = pair.split("=")
+        s[key] = type(SETTINGS[key])(value)
+    kept.write_text(json.dumps(s, indent=1) + "\n")
+    device = (
+        "cuda"
+        if torch.cuda.is_available()
+        else "mps"
+        if torch.backends.mps.is_available()
+        else "cpu"
+    )
+    at = run / "latest.pt"
+    saved = torch.load(at, weights_only=True, map_location=device) if at.exists() else None
+    done = saved["done"] if saved else dict(rounds=0, games=0, choices=0, minutes=0.0)
+    torch.manual_seed(s["seed"])
+    net = Net(s["width"], s["heads"], s["layers"]).to(device)
+    average = Net(s["width"], s["heads"], s["layers"]).to(device).requires_grad_(False)
+    average.load_state_dict(net.state_dict())
+    optimizer = torch.optim.Adam(net.parameters(), lr=s["lr"], eps=1e-5)
+    if saved:
+        net.load_state_dict(saved["net"])
+        average.load_state_dict(saved["average"])
+        optimizer.load_state_dict(saved["optimizer"])
+    seed = s["seed"] + 1000 * done["rounds"]
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    teams = json.loads(teams_file.read_text())["train"]
+    engine = Engine(s["battles"], s["threads"], teams)
+    actor = Actor(engine, net, len(teams), s, device, seed)
+    print(
+        f"{sum(p.numel() for p in net.parameters()):,} weights on {device}, {len(teams)} teams, {SIZE} inputs",
+        flush=True,
+    )
+
+    def save() -> None:
+        state = dict(average=average.state_dict(), settings=s, done=done)
+        torch.save(state, run / f"net-{round(done['minutes']):05}.pt")
+        full = state | dict(net=net.state_dict(), optimizer=optimizer.state_dict())
+        torch.save(full, run / "latest.tmp")
+        (run / "latest.tmp").replace(at)
+
+    if not saved:
+        save()
+    last, next_save = time.perf_counter(), done["minutes"] + s["save"]
+    while done["minutes"] < minutes:
+        before = dict(actor.clock)
+        data, seen = actor.collect()
+        t0 = time.perf_counter()
+        losses = learn(net, average, optimizer, data, s, device)
+        now = time.perf_counter()
+        games = max(seen["games"], 1)
+        done["rounds"] += 1
+        done["games"] += seen["games"]
+        done["choices"] += len(data["act"])
+        done["minutes"] += (now - last) / 60
+        row = done | dict(
+            seconds=now - last,
+            engine_s=actor.clock["engine"] - before["engine"],
+            network_s=actor.clock["network"] - before["network"],
+            learn_s=now - t0,
+            draws=seen["draws"] / games,
+            first=seen["first"] / games,
+            steps=seen["steps"] / games,
+        )
+        row |= losses
+        last = now
+        if not all(np.isfinite(list(losses.values()))):
+            sys.exit(f"stopped: a loss is not finite: {losses}")
+        with open(run / "log.jsonl", "a") as f:
+            f.write(json.dumps({k: round(float(v), 5) for k, v in row.items()}) + "\n")
+        if done["minutes"] >= next_save or done["minutes"] >= minutes:
+            save()
+            next_save += s["save"]
+    engine.close()
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]), float(sys.argv[3]), sys.argv[4:])

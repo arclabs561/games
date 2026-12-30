@@ -1,0 +1,165 @@
+"""A small transformer that scores the legal actions and the chance of winning.
+
+One token for the field, one for each of the twelve Pokemon, one for each move on offer and one for
+each recent event. A move's score is read from its token and a switch's from that Pokemon's token.
+The input is the engine's observation (gen3ai's designs/ARCHITECTURE.md, section 1).
+
+Runs in an environment with PyTorch.
+"""
+
+from importlib import import_module
+from typing import Any
+
+import numpy as np
+
+# This project's own environment has no PyTorch, so its checks cannot resolve a plain import.
+torch: Any = import_module("torch")
+nn: Any = import_module("torch.nn")
+functional: Any = import_module("torch.nn.functional")
+
+MON, MON_IDS = 122, (0, 7, 10, 11, 12, 13, 113)  # species, item, types, abilities, last move
+MOVES, MOVE = 23, 11  # four moves of 11 numbers in each Pokemon's row
+CONTEXT, FIELD, HISTORY, EVENTS, FACTS = 1464, 1584, 1621, 1801, 2761
+EVENT, KEPT = 30, 16  # numbers in an event, and how many of the last 32 events the network reads
+EVENT_MOVES, EVENT_SPECIES = (4, 26), (1, 3, 22)
+EVENT_KINDS = (0, 15, 19, 20, 21, 24, 25, 27)  # small codes: event type, status, reasons, stat
+
+# The network skips the pair history and the older events, so they are never stored.
+COLUMNS = np.r_[0:HISTORY, FACTS - KEPT * EVENT : 2845]
+SIZE = len(COLUMNS)
+
+
+class Block(nn.Module):
+    def __init__(self, width: int, heads: int):
+        super().__init__()
+        self.heads = heads
+        self.before, self.between = nn.LayerNorm(width), nn.LayerNorm(width)
+        self.ask, self.answer = nn.Linear(width, 3 * width), nn.Linear(width, width)
+        self.think = nn.Sequential(
+            nn.Linear(width, 4 * width), nn.GELU(), nn.Linear(4 * width, width)
+        )
+
+    def forward(self, x):
+        n, tokens, width = x.shape
+        parts = self.ask(self.before(x)).view(n, tokens, 3, self.heads, width // self.heads)
+        q, k, v = parts.permute(2, 0, 3, 1, 4)
+        x = x + self.answer(
+            functional.scaled_dot_product_attention(q, k, v)
+            .transpose(1, 2)
+            .reshape(n, tokens, width)
+        )
+        return x + self.think(self.between(x))
+
+
+def rest(size: int, ids) -> list[int]:
+    return [i for i in range(size) if i not in set(ids)]
+
+
+class Net(nn.Module):
+    def __init__(self, width: int = 128, heads: int = 4, layers: int = 4):
+        super().__init__()
+        self.species, self.items = nn.Embedding(400, width), nn.Embedding(600, width)
+        self.moves, self.abilities = nn.Embedding(400, width), nn.Embedding(100, width)
+        self.types = nn.Embedding(20, width)
+        self.kinds = nn.Embedding(16 * len(EVENT_KINDS), width)
+        for table in (
+            self.species,
+            self.items,
+            self.moves,
+            self.abilities,
+            self.types,
+            self.kinds,
+        ):
+            nn.init.normal_(table.weight, std=0.1)
+        ids = [*MON_IDS, *(MOVES + MOVE * k + j for k in range(4) for j in (0, 4))]
+        self.keep("mon_nums", rest(MON, ids))
+        self.keep("move_nums", rest(MOVE, (0, 4)))
+        self.keep("event_nums", rest(EVENT, (*EVENT_MOVES, *EVENT_SPECIES, *EVENT_KINDS)))
+        self.mon = nn.Linear(len(self.mon_nums), width)
+        self.known = nn.Linear(width, width)
+        self.recent = nn.Linear(width, width)
+        self.about = nn.Linear(len(self.move_nums), width)
+        self.stage = nn.Linear(60, width)  # boosts and conditions of the Pokemon in play
+        self.shown = nn.Linear(7, width)  # what the opponent has seen of ours
+        self.offer = nn.Linear(1, width)
+        self.field = nn.Linear(20 + 5 + 3 + 30 + 8, width)
+        self.lock = nn.Linear(width, width)  # the only move a locked opponent may be repeating
+        self.event = nn.Linear(len(self.event_nums), width)
+        self.who = nn.ModuleList(nn.Linear(width, width) for _ in EVENT_SPECIES)
+        self.role = nn.Parameter(torch.randn(4 + KEPT, width) * 0.1)
+        roles = [0] + [1] * 6 + [2] * 6 + [3] * 4 + list(range(4, 4 + KEPT))
+        self.keep("roles", roles)
+        self.blocks = nn.Sequential(*(Block(width, heads) for _ in range(layers)))
+        self.last = nn.LayerNorm(width)
+        self.act = nn.Linear(width, 3)  # switch to it, use it, or struggle
+        self.value = nn.Sequential(nn.Linear(width, width), nn.GELU(), nn.Linear(width, 1))
+        nn.init.normal_(self.act.weight, std=0.01)  # start near an even choice
+        nn.init.zeros_(self.act.bias)
+
+    def keep(self, name: str, values: list[int]) -> None:
+        self.register_buffer(name, torch.tensor(values), persistent=False)
+
+    def move(self, rows):
+        """Rows of 11 numbers, as in a Pokemon's move slots."""
+        ids = rows[..., (0, 4)].long()
+        about = self.about(rows.index_select(-1, self.move_nums))
+        return self.moves(ids[..., 0]) + self.types(ids[..., 1]) + about
+
+    def forward(self, x, mask):
+        """Log-probabilities of the 11 actions, and the log-odds of winning.
+
+        `x` holds the engine's rows cut down to COLUMNS.
+        """
+        n = len(x)
+        mon = x[:, : 12 * MON].view(n, 12, MON)
+        ids = mon[..., MON_IDS].long()
+        slots = mon[..., MOVES : MOVES + 4 * MOVE].reshape(n, 12, 4, MOVE)
+        facts = x[:, -84:]
+        body = (
+            self.species(ids[..., 0])
+            + self.items(ids[..., 1])
+            + self.types(ids[..., 2:4]).sum(2)
+            + self.abilities(ids[..., 4:6]).mean(2)
+            + self.recent(self.moves(ids[..., 6]))
+            + self.known(self.move(slots).sum(2))
+            + self.mon(mon.index_select(-1, self.mon_nums))
+        )
+        active = mon[..., -1:]
+        stage = self.stage(x[:, CONTEXT:FIELD].view(n, 2, 60)).repeat_interleave(6, 1)
+        shown = functional.pad(self.shown(facts[:, :42].view(n, 6, 7)), (0, 0, 0, 6))
+        body = body + active * stage + shown
+
+        board = x[:, FIELD:HISTORY]
+        wanted, legal = board[:, 25:29], board[:, 33:37]
+        # The offered moves come in another order than the active Pokemon's own row.
+        own, on = slots[:, :6], active[:, :6]
+        own = (own * on[..., None]).sum(1)
+        same = (wanted[:, :, None] == own[:, None, :, 0]) & (wanted[:, :, None] > 0)
+        about = same.to(x.dtype) @ own
+        about = torch.cat(
+            [wanted[..., None], about[..., 1:4], board[:, 29:33, None], about[..., 5:]], -1
+        )
+        offer = self.move(about) + self.offer(legal[..., None])
+
+        choice = facts[:, 42:46]
+        lock = self.lock(self.moves(choice[:, 2].long()))
+        numbers = [board[:, :25], choice[:, :2], choice[:, 3:], facts[:, 46:]]
+        field = self.field(torch.cat(numbers, -1)) + lock
+
+        e = x[:, HISTORY : HISTORY + KEPT * EVENT].view(n, KEPT, EVENT)
+        shift = torch.arange(len(EVENT_KINDS), device=x.device) * 16
+        event = (
+            self.kinds(e[..., EVENT_KINDS].long() + shift).sum(2)
+            + self.moves(e[..., EVENT_MOVES].long()).sum(2)
+            + sum(
+                f(self.species(e[..., k].long()))
+                for f, k in zip(self.who, EVENT_SPECIES, strict=True)
+            )
+            + self.event(e.index_select(-1, self.event_nums))
+        )
+        tokens = torch.cat([field[:, None], body, offer, event], 1) + self.role[self.roles]
+        out = self.last(self.blocks(tokens))
+        score = self.act(out)
+        logits = torch.cat([score[:, 1:7, 0], score[:, 13:17, 1], score[:, :1, 2]], 1)
+        logits = logits.masked_fill(mask == 0, -1e9)
+        return functional.log_softmax(logits.float(), -1), self.value(out[:, 0]).squeeze(-1)
