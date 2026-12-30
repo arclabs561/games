@@ -44,12 +44,21 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - The costly choices that a question shows are exceptions. In all positions like them, none of the 14 kinds of better action gained clearly. No condition on a single fact, of 1,681 tried, held on battles that it was not found in.
   Three in four edits quote such a choice, and these lose 0.39 ± 0.12 points.
 
-### Looking one turn ahead helps an evolved player, against players like itself
+### Looking one turn ahead makes an evolved player much stronger
 
-- Before each choice the best player of a long run tried its options in eight copies of the battle, where all that is hidden is replaced by guesses. It won 68.0% instead of 56.6% of 600 battles on validation teams: 11.4 ± 2.7 points more.
-- Nearly all of it is against one of two opponents: 21.3 ± 4.2 points against a player of the run before, and 1.5 ± 3.5 against `race.js`.
-- In the copies the opponent plays like the player itself. The first opponent chooses as it does in 77% of positions, `race.js` in 53%. So the gain probably needs a right guess about the opponent. A test with other opponents, and with several guesses about them, is under way.
-- It takes about 70 ms for a choice, so it is not yet part of a run.
+- Before each choice the best player of a long run tried its options in eight copies of the battle, where all that is hidden is replaced by guesses. It won 11.4 ± 2.7 points more over 600 battles on validation teams.
+  In a second test with new teams and three other opponents it was 9.7 ± 2.4 points. The rule for that one was written before.
+- In the copies the opponent plays like the player itself, and the gain grows with how true that is:
+
+  | Opponent | Chooses as our player does in | Gain |
+  | --- | --- | --- |
+  | `race.js` | 53% of positions | 4.6 ± 3.7 and 1.5 ± 3.5 |
+  | best player of an earlier run | 68% | 10.4 ± 4.5 |
+  | a first player | 71% | 14.2 ± 4.5 |
+  | best player of the run before | 77% | 21.3 ± 4.2 |
+
+- Four more players as guesses about the opponent, weighed by how well they foretold it, did not help: -1.9 ± 2.1.
+- It takes 70 to 80 ms for a choice, so it is not yet part of a run.
 
 ### Two ways to help Haiku join two programs, neither shown to help
 
