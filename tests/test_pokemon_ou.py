@@ -119,3 +119,18 @@ def test_a_battle_both_sides_lose_together_is_a_draw():
         done, result = e.step(np.array([[6, 6]], np.int32))
         e.close()
         assert (bool(done[0]), float(result[0])) == (True, 0.5)
+
+
+@needs_torch
+def test_repeated_looks_rarely_call_equal_players_different_and_find_a_real_gap():
+    from pokemon.ou.evaluate import PROOF, evidence
+
+    rng = np.random.default_rng(0)
+
+    def called(chance: float) -> float:
+        # Looks after every block of 100 pairs, up to 2,000.
+        runs = rng.binomial(2, chance, size=(400, 2000)) / 2
+        return float(np.mean([evidence(r)[99::100].max() >= PROOF for r in runs]))
+
+    assert called(0.5) <= 0.05
+    assert called(0.55) >= 0.95

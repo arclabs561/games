@@ -1,10 +1,13 @@
 """Play saved networks against the engine's rule-based players or against each other.
 
-PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.evaluate TEAMS.json PAIRS NET.pt RIVAL [RIVAL ...]
+PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.evaluate [--decide] TEAMS.json PAIRS NET.pt RIVAL [RIVAL ...]
 
 A rival is another NET.pt or one of BOTS. Each pair of battles uses the same two test teams and the
 same seed, with the teams exchanged, so a strong team helps both sides equally. Intervals resample
 pairs. The network samples its moves, as it does in training.
+
+With --decide, play stops as soon as one side is shown to be better, or after PAIRS. Looking at an
+ordinary interval again and again finds differences that are not there; this rule allows it.
 """
 
 import json
@@ -86,7 +89,39 @@ def interval(results: np.ndarray, seed: int = 0) -> tuple[float, float, float]:
     return float(pairs.mean()), float(low), float(high)
 
 
+PROOF = 20  # equal players reach this at most once in 20 tests, however often one looks
+
+
+def evidence(pairs: np.ndarray) -> np.ndarray:
+    """After each pair, how much a gambler betting against "the players are equal" has made of 1.
+
+    Half the money backs each side, spread over cautious and bold bets. A fair game makes no money on
+    average, so by Ville's inequality the chance of ever holding PROOF is at most 1 / PROOF.
+    """
+    bets = np.linspace(-0.9, 0.9, 18)
+    grown = np.cumsum(np.log1p(bets[None] * (2 * pairs[:, None] - 1)), 0)
+    return np.exp(grown).mean(1)
+
+
+def decide(net, rival, teams, limit: int, device, block: int = 100) -> tuple[np.ndarray, float]:
+    """Results in blocks of pairs until the evidence is enough, and that evidence.
+
+    It looks only at finished blocks, because short battles end first and may favor one side.
+    """
+    results = np.empty(0)
+    while len(results) < 2 * limit:
+        more = play(net, rival, teams, block, device, seed=20261231 + len(results))
+        results = np.concatenate([results, more])
+        proof = evidence(results.reshape(-1, 2).mean(1))[-1]
+        if proof >= PROOF:
+            break
+    return results, float(proof)
+
+
 if __name__ == "__main__":
+    stopping = "--decide" in sys.argv
+    if stopping:
+        sys.argv.remove("--decide")
     teams = json.loads(Path(sys.argv[1]).read_text())["test"]
     device = (
         "cuda"
@@ -98,12 +133,16 @@ if __name__ == "__main__":
     net = load(sys.argv[3], device)
     for name in sys.argv[4:]:
         torch.manual_seed(0)
-        results = play(
-            net, name if name in BOTS else load(name, device), teams, int(sys.argv[2]), device
-        )
+        rival, pairs = name if name in BOTS else load(name, device), int(sys.argv[2])
+        if stopping:
+            results, proof = decide(net, rival, teams, pairs, device)
+        else:
+            results = play(net, rival, teams, pairs, device)
         mean, low, high = interval(results)
         row: dict[str, Any] = dict(
             net=Path(sys.argv[3]).name, rival=Path(name).name, games=len(results)
         )
         row |= dict(score=round(mean, 4), low=round(low, 4), high=round(high, 4))
+        if stopping:
+            row |= dict(evidence=round(proof, 2), decided=proof >= PROOF)
         print(json.dumps(row | dict(draws=float((results == 0.5).mean().round(4)))), flush=True)
