@@ -21,4 +21,7 @@ const HARD = new Set(["Normal", "Fighting", "Flying", "Ground", "Rock", "Bug", "
 const attacks = Object.fromEntries(dex.moves.all().filter(m => real(m) && m.basePower > 0 && !m.selfdestruct).map(m => [m.id,
   {power: m.basePower * (m.accuracy === true ? 1 : m.accuracy / 100) / (m.flags.charge || m.flags.recharge ? 2 : 1), type: m.type, stat: (gen < 4 ? HARD.has(m.type) : m.category === "Physical") ? "atk" : "spa"}]));
 const natures = gen < 3 ? {Serious: {}} : Object.fromEntries(dex.natures.all().map(n => [n.name, {plus: n.plus, minus: n.minus}]));
-console.log(JSON.stringify({gen, species, items, attacks, natures: Object.keys(natures), bends: natures}));
+// The best inborn values that give Hidden Power each type. Before the third generation they are not used.
+const hidden = Object.fromEntries(gen < 3 ? [] : dex.types.all().filter(t => t.HPivs && real(t) && !["Normal", "Fairy", "Stellar"].includes(t.name))
+  .map(t => [t.name, {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31, ...t.HPivs}]));
+console.log(JSON.stringify({gen, hidden, species, items, attacks, natures: Object.keys(natures), bends: natures}));
