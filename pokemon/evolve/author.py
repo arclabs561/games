@@ -140,6 +140,9 @@ class Author:
     def parent(self, e: dict, letter: str, ratings: dict) -> str:
         mean = sum(ratings.values()) / max(1, len(ratings))
         how = f"It wins about {100 / (1 + math.exp(mean - ratings[e['id']])):.0f}% of its battles against the programs so far, with whatever team.\n\n" if e["id"] in ratings else ""  # fmt: skip
+        # These battles say what is wrong more plainly than any other.
+        broke = self.arena.broke.get(grow.program(e["tree"]).strip(), {})
+        how += "".join(f"In {n} of its battles it stopped with this error and lost: {x}\n\n" for x, n in broke.items())  # fmt: skip
         return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
 
     def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST, at: desk.Desk | None = None) -> dict | None:  # fmt: skip

@@ -218,6 +218,8 @@ class Arena:
         self.workers = battles.Workers(out, workers)
         # Some whole battles with arbitrary choices, in which players are asked what they would do.
         self.positions = out / "positions.json"
+        # The errors that programs broke with in battles, by their source, as many can have the same.
+        self.broke: dict[str, Counter] = {}
 
     def file(self, e: dict) -> Path:
         return self.record.program(e)
@@ -318,17 +320,13 @@ class Arena:
                 replies[k] = r
                 if str(r.get("error", "")).startswith("Worker stopped"):
                     raise RuntimeError(f"A match did not end within {4 * limit} seconds: {asked[k]['player']} against {asked[k]['against']}")  # fmt: skip
+        # The answer to a request with a battle that broke tells nothing of the others, so these are played again, each alone.
+        apart = {k: [q | dict(games=[g]) for g in q["games"]] for k, (q, r) in enumerate(zip(asked, replies, strict=True)) if "fault" in r and len(q["games"]) > 1}  # fmt: skip
+        again = iter(self.workers.ask([q for some in apart.values() for q in some], limit) if apart else ())  # fmt: skip
         out: list = [[] for _ in matches]
-        for n, q, r in zip(where, asked, replies, strict=True):
-            if "ok" in r:
-                out[n] += [(g[0], g[3]) for g in r["ok"]]
-            elif r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
-                raise RuntimeError(f"{q['against']} failed: {r['error']}")
-            elif "fault" not in r or r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
-                raise RuntimeError(f"No player is to blame, so this is no lost battle: {r['error']}")  # fmt: skip
-            else:
-                # Whoever breaks a rule loses these battles. A mutation can do so in rare positions only, which no check at birth sees.
-                out[n] += [(1, 1) if r.get("fault") == 1 else (0, -1)] * len(q["games"])
+        for k, (n, q, r) in enumerate(zip(where, asked, replies, strict=True)):
+            for one in [next(again) for _ in apart[k]] if k in apart else [r]:
+                out[n] += self.results(q, one)
         if when is not None:
             done, rows = [0] * len(matches), []
             for n, q in zip(where, asked, strict=True):
@@ -336,6 +334,19 @@ class Arena:
                 rows.append(dict(who=who[n], got=out[n][first : done[n]], asked=q))
             self.record.played(when, rows)
         return [np.array(x, float) for x in out], samples
+
+    def results(self, q: dict, r: dict) -> list[tuple]:
+        """What battles that were asked for in `q` came to. Whoever breaks a rule loses, which a mutation can do in rare positions only, that no check at birth sees."""
+        if "ok" in r:
+            return [(g[0], g[3]) for g in r["ok"]]
+        if r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
+            raise RuntimeError(f"{q['against']} failed: {r['error']}")
+        if "fault" not in r or r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
+            raise RuntimeError(f"No player is to blame, so this is no lost battle: {r['error']}")  # fmt: skip
+        file = q["against"] if r["fault"] == 1 else q["player"]
+        self.broke.setdefault(Path(file).read_text().strip(), Counter())[r["error"]] += 1
+        self.record.tell(f"A battle was lost as a program broke: {Path(file).parent.name}/{Path(file).name}, {r['error']}")  # fmt: skip
+        return [(1, 1) if r["fault"] == 1 else (0, -1)]
 
     def shuffled(self, team: list[dict], rng=None) -> list[dict]:
         """The order of moves means nothing in the game, but a program that rates two alike takes the first."""

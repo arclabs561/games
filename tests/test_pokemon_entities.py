@@ -627,6 +627,27 @@ def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):
     assert (rows[0][:, 0] == 1).all() and (rows[1][:, 0] == 0).all()
 
 
+def test_a_program_that_breaks_loses_that_battle_only_and_its_writer_hears_why(tmp_path):
+    w = entities.World(tmp_path / "x", 2, 6, ("emerald",), code=lambda: None)
+    teams, rivals = ([w.games["emerald"].team(w.rng) for _ in range(12)] for _ in range(2))
+    plain = "function act(s) { return 0; }\nmodule.exports = { act };\n"
+    # It plays as the plain one does, until a battle gets to a turn that some never see.
+    e, sound = (w.born([grow.CODE, x], {"emerald": teams[0]}, 0) for x in (plain.replace("return 0", "if (s.turn > 45) nosuch.thing; return 0"), plain))  # fmt: skip
+    bad, good = map(w.record.program, (e, sound))
+    seeds = w.arena.seeds(12)
+    play = lambda a, b: w.arena.play([(a, {"emerald": teams}, b, {"emerald": rivals}, seeds)], shuffle=False)[0][0]  # noqa: E731  # fmt: skip
+    first, second, whole = play(bad, good), play(good, bad), play(good, good)
+    assert not w.arena.broke.get(plain.strip())
+    count = w.arena.broke[grow.program(e["tree"]).strip()].total() / 2
+    lost = (first == [0, -1]).all(1)
+    assert 0 < count == lost.sum() < 12 and ((second == [1, 1]).all(1) == lost).all()
+    assert (first[~lost] == whole[~lost]).all() and (second[~lost] == whole[~lost]).all()
+    asked = w.author.parent(e, "A", {})
+    assert "nosuch is not defined" in asked and f"In {2 * count:.0f} of its battles" in asked
+    assert "stopped with this error" not in w.author.parent(sound, "A", {})
+    assert "nosuch is not defined" in (w.out / "story.md").read_text()
+
+
 def test_settings_change_a_little_and_never_run_away():
     rng, now = np.random.default_rng(0), dict(birth.SETTINGS)
     for _ in range(300):
