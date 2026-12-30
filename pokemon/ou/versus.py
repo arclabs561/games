@@ -1,12 +1,12 @@
 """Play a saved network against Kakuna in Pokemon Showdown's Gen 3 OU format.
 
-KAKUNA_HOME=... PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.versus TEAMS.json PAIRS NET.pt KAKUNA_CODE ROWS.jsonl [WORKERS]
+KAKUNA_HOME=... PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.versus [--likeliest] TEAMS.json PAIRS NET.pt KAKUNA_CODE ROWS.jsonl [WORKERS]
 
 KAKUNA_CODE holds an outside_player.js and kakuna_server.py that can share one Kakuna among workers.
 Teams, pairs and the rule for stopping are those of evaluate.py: each pair of test teams is played
 twice with the teams exchanged, and play ends after a block of 100 pairs once one side is shown to be
-better, or after PAIRS. Kakuna draws its moves from its probabilities, as its authors run it. The
-network takes its likeliest move. Finished battles are kept in ROWS and a rerun goes on from them.
+better, or after PAIRS. Kakuna draws its moves from its probabilities, as its authors run it, or
+takes its likeliest with --likeliest. The network takes its likeliest move. Finished battles are kept in ROWS and a rerun goes on from them.
 """
 
 import json
@@ -49,7 +49,7 @@ def hub(code: Path) -> Generator[dict]:
         p.wait()
 
 
-def requests(teams: list[str], pairs: int, block: int) -> list[dict]:
+def requests(teams: list[str], pairs: int, block: int, likeliest: bool = False) -> list[dict]:
     """The battles of one block. The network sits first in half the pairs and second in the others."""
     seed = 20261231 + 2 * BLOCK * block
     who, seeds = schedule(pairs, len(teams), seed)
@@ -59,7 +59,7 @@ def requests(teams: list[str], pairs: int, block: int) -> list[dict]:
         seat = i // 2 % 2
         sides = [teams[foe], teams[mine]] if seat else [teams[mine], teams[foe]]
         rows.append(dict(job=[block, i], teams=sides, seed=seeds[i].tolist(), seat=seat,
-                         luck=luck[i].tolist(), sample=False))  # fmt: skip
+                         luck=luck[i].tolist(), sample=False, rivalSample=not likeliest))  # fmt: skip
     return rows
 
 
@@ -99,6 +99,9 @@ def play(todo: list[dict], rows: Path, code: Path, env: dict, workers: int) -> N
 
 
 def main() -> None:
+    likeliest = "--likeliest" in sys.argv
+    if likeliest:
+        sys.argv.remove("--likeliest")
     teams = json.loads(Path(sys.argv[1]).read_text())["test"]
     limit, net, code, rows = int(sys.argv[2]), sys.argv[3], Path(sys.argv[4]), Path(sys.argv[5])
     workers = int(sys.argv[6]) if len(sys.argv) > 6 else 8
@@ -107,14 +110,14 @@ def main() -> None:
     with hub(code) as env:
         env |= dict(OU_NET=net, OU_PYTHON=sys.executable, OU_THREADS="1")
         for block in range(-(-limit // BLOCK)):
-            some = requests(teams, min(BLOCK, limit - block * BLOCK), block)
+            some = requests(teams, min(BLOCK, limit - block * BLOCK), block, likeliest)
             done = {tuple(json.loads(x)["job"]) for x in rows.open()}
             play([q for q in some if tuple(q["job"]) not in done], rows, code, env, workers)
             won = {tuple(r["job"]): r["won"] for r in map(json.loads, rows.open())}
             results = np.concatenate([results, [won[block, i] for i in range(len(some))]])
             proof = evidence(results.reshape(-1, 2).mean(1))[-1]
             mean, low, high = interval(results)
-            print(json.dumps(dict(net=Path(net).name, rival="kakuna", games=len(results),
+            print(json.dumps(dict(net=Path(net).name, rival="kakuna-top" if likeliest else "kakuna", games=len(results),
                                   score=round(mean, 4), low=round(low, 4), high=round(high, 4),
                                   evidence=round(float(proof), 2), decided=bool(proof >= PROOF))), flush=True)  # fmt: skip
             if proof >= PROOF:

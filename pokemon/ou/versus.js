@@ -10,10 +10,10 @@ const [showdown, code] = process.argv.slice(2).map(x => path.resolve(x));
 const {Battle} = require(path.join(showdown, "dist/sim"));
 const kakuna = require(path.join(code, "outside_player"));
 
-function play({teams, seed, seat, luck, sample}) {
+function play({teams, seed, seat, luck, sample, rivalSample}) {
   // The names do not say who is who.
   const b = new Battle({formatid: "gen3ou", seed, p1: {name: "p1", team: teams[0]}, p2: {name: "p2", team: teams[1]}});
-  const players = [ou.create({seed: luck[0], sample}), kakuna.player({seed: luck[1]})];
+  const players = [ou.create({seed: luck[0], sample}), kakuna.player({seed: luck[1], sample: rivalSample})];
   if (seat) players.reverse();
   const refused = [0, 0], defaults = [0, 0];
   try {
