@@ -26,3 +26,17 @@ torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
 ```
 
 Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.
+
+## Training on a rented GPU
+
+`job.py` runs the trainer on Hugging Face Jobs. It builds the engine there, and saves progress to a
+private dataset every ten minutes, so a job started again with the same `RUN` continues. Put
+`pokemon/__init__.py`, `pokemon/ou/*.py` and `teams.json` in a folder, then:
+
+```sh
+uvx hf upload arclabs561/games-runs FOLDER ou/v1 --repo-type dataset
+uvx hf jobs run --detach --flavor a10g-large --timeout 25m --secrets HF_TOKEN \
+  -e INPUT=v1 -e RUN=NAME -e MINUTES=5 -v hf://datasets/arclabs561/games-runs:/data \
+  rust:1-bookworm bash -c 'apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null &&
+    pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096'
+```

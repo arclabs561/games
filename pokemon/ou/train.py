@@ -38,6 +38,11 @@ SETTINGS: dict[str, Any] = dict(
 PAD = 256  # the GPU recompiles for every new batch size, so batches come in multiples of this
 
 
+def half(device):
+    """16-bit arithmetic on an NVIDIA card. It did not help on Apple's."""
+    return torch.autocast("cuda", torch.bfloat16, enabled=str(device).startswith("cuda"))
+
+
 def gains(need, values, done, results, after, lam: float) -> np.ndarray:
     """GAE for both seats, undiscounted, with the result as the only reward.
 
@@ -72,9 +77,10 @@ def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False):
     n, size = len(x), -(-len(x) // PAD) * PAD
     mask = padded(mask, size)
     mask[n:, 0] = 1  # padding rows need something legal
-    logp, value = net(
-        torch.from_numpy(padded(x, size)).to(device).float(), torch.from_numpy(mask).to(device)
-    )
+    with half(device):
+        logp, value = net(
+            torch.from_numpy(padded(x, size)).to(device).float(), torch.from_numpy(mask).to(device)
+        )
     if greedy:
         act = logp.argmax(1, keepdim=True)
     else:
@@ -162,7 +168,8 @@ def learn(net, average, optimizer, data: dict, s: dict, device) -> dict:
     seen = []
     for i in batches:
         b = {k: torch.from_numpy(v[i]).to(device) for k, v in data.items()}
-        logp, odds = net(b["x"].float(), b["mask"])
+        with half(device):
+            logp, odds = net(b["x"].float(), b["mask"])
         step = logp.gather(1, b["act"][:, None])[:, 0] - b["logp"]
         g = (b["gain"] - middle) / spread
         ratio = step.exp()

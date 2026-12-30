@@ -159,7 +159,9 @@ class Net(nn.Module):
         )
         tokens = torch.cat([field[:, None], body, offer, event], 1) + self.role[self.roles]
         out = self.last(self.blocks(tokens))
-        score = self.act(out)
+        # Training compares small changes in these numbers, so they never come from 16 bits.
+        with torch.autocast(x.device.type, enabled=False):
+            score, value = self.act(out.float()), self.value(out[:, 0].float()).squeeze(-1)
         logits = torch.cat([score[:, 1:7, 0], score[:, 13:17, 1], score[:, :1, 2]], 1)
         logits = logits.masked_fill(mask == 0, -1e9)
-        return functional.log_softmax(logits.float(), -1), self.value(out[:, 0]).squeeze(-1)
+        return functional.log_softmax(logits, -1), value
