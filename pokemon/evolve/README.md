@@ -333,7 +333,9 @@ not what those teams consist of.
 | our best new player | 61.5% | 61.8% | 70.1% | +8.4 ± 1.7 |
 | Kakuna | 32.9% | 32.5% | 39.5% | +7.0 ± 1.6 |
 
-The errors are over the six runs, and all six gained with both. Late in a run only a quarter of the differences between
+The errors are over the six runs, and all six gained with both. With the luck of the foes, who were the same for all runs,
+the error with Kakuna is at most 2.4. The gain has two parts that are not told apart here: teams that evolve better, and a
+better choice of the eight best at the end, as their ratings are surer too. Late in a run only a quarter of the differences between
 teams in 16 battles were real, the rest was luck. It is not known whether as many battles in all, spent on more
 generations, would do as well. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
 
@@ -344,8 +346,9 @@ In a long run, yes. In short ones it made the average player better and the best
 The long run had 120 generations under Showdown's rules, the same eight strong first players as twelve runs before it, and
 Haiku changed or joined players after every fifth generation until 2.88 dollars were spent: 266 questions, 225 new
 programs. Against the seven other first players, with human teams of the exam, the run's best new player won 57.0 ± 0.7%
-and its best first player 50.9 ± 0.7%, so it gained 6.1 ± 0.9. The rule for this was fixed beforehand. It won more than
-half against each of the eight. In a later check it won 53 to 54 ± 1.5% against the best first player and against the best
+and its best first player 50.9 ± 0.7%, so it gained 6.1 ± 0.9, or ± 1.0 if battles that share a team count as related. The rule for this was fixed beforehand.
+It won more than half against each of the eight. The best first player is the one that the run rated highest, which need
+not be the strongest: it won only 47 to 48% against three of the others. In a later check it won 53 to 54 ± 1.5% against the best first player and against the best
 of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
 and 30 of these joined two programs.
 
@@ -417,8 +420,9 @@ kept. 800 battles beside the parent chose, and 3,200 others with new teams and o
 | 48 at once | +1.1 ± 0.4 | |
 | Rounds less at once | +1.4 ± 0.8 | |
 
-The errors are over the eight programs. So both ways help, the second barely beyond chance, but rounds are not shown to be
-better: that needed 2.4 errors, and this is 1.7. One program alone gained 6.6 points more by rounds, the other seven 0.7 on
+The errors are over the eight programs. Rounds help, but are not shown to be better than asking at once: that needed 2.4
+errors, and this is 1.7. All programs met the same teams, and with the luck of these counted too the errors are 0.8, 0.5
+and 0.9. Then the gain of 48 at once is not shown either. One program alone gained 6.6 points more by rounds, the other seven 0.7 on
 average. All 704 questions cost 1.14 dollars at list price. In each round the kept child had gained 1.4 points in the
 battles that chose it and 0.5 in the others.
 
