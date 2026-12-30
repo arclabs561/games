@@ -379,7 +379,7 @@ recorded battles a generation agreed no better with the other 112 (at most +0.03
 
 ## Has evolving helped written players?
 
-Probably a little in a long run, by about 2 points of 100 battles. In short ones it made the average player better and the
+Yes, a little in each long run, by 2 to 3 points of 100 battles. In short ones it made the average player better and the
 best one not.
 
 The long run had 120 generations under Showdown's rules, the same eight strong first players as twelve runs before it, and
@@ -396,7 +396,9 @@ it came from, but by less than the validation teams said.
 **The run went on** for 120 more generations and 2.87 more dollars, with 128 sparring battles for each team and one player
 from another run among its first ones. On validation teams its best new player won 60.7% against the same eight first players
 and the best of the run before 55.6%: 5.0 ± 0.9 more, over the three errors that were asked for, and 54.7 ± 1.5% head to
-head. This is not confirmed on the test teams, where the gain before had shrunk.
+head. **On the test teams this held at about half the size:** 58.2% and 55.5%, 2.7 more over 1,200 pairs of teams, and more
+against each of the eight. The error by the rule from before is 0.6, so this is confirmed. The widest other way to count it,
+drawing the 101 teams anew, gives 0.9, or 2.9 errors in place of the three that were asked for.
 
 On validation teams the best player of the first run later won 53 to 54 ± 1.5% against the best first player and against the best
 of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
@@ -482,6 +484,11 @@ The program that came out best was then played against nine others in new battle
 **Does the model go in circles?** Hardly. In two long runs with 430 written children, 3 to 4% of their new lines had been in
 an older ancestor and were deleted since. A [study of 121 other runs](https://arxiv.org/abs/2605.20086) found about 30%. In 17 of
 the 430 only numbers changed.
+
+**How often is a change refused?** Haiku was asked 516 times in these runs. 55 replies could not be used, 41 of them as the program
+was too long, and 9 questions gave nothing after the second try. Would a linter find more? `oxlint` and a search for fields that
+no position has were tried on the 439 programs that played: no undefined name, no unreachable code and no wrong field. 18 had
+something unused and three the same key twice, which changes nothing. So there is no linter in the loop.
 
 ## Files
 
