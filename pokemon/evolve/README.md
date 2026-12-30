@@ -474,6 +474,10 @@ battles that chose it and 0.5 in the others.
 The program that came out best was then played against nine others in new battles. It beat its own first version (56.6 ±
 1.5%) and six more, but not clearly the two best earlier ones (52.1 ± 1.5% and 52.1 ± 1.6%).
 
+**Does the model go in circles?** Hardly. In two long runs with 430 written children, 3 to 4% of their new lines had been in
+an older ancestor and were deleted since. A [study of 121 other runs](https://arxiv.org/abs/2605.20086) found about 30%. In 17 of
+the 430 only numbers changed.
+
 ## Files
 
 | File | What it does |
