@@ -15,6 +15,12 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 ## 30 December 2026
 
+### A fault in how Kakuna judged teams
+
+- With Kakuna on both sides, the two seats shared one memory of the opponents seen so far. Metamon copies it for each side, and our server did not, since 24 December.
+- In doubt until played again: every comparison of teams with Kakuna, such as evolved against human teams, 128 against 16 battles, and inborn values.
+- Not touched: Kakuna on one side only (its 62.9%), and everything that our own players measured.
+
 ### Many battles or many generations: level in the same time
 
 - 20 generations with 128 practice battles a team take as long as 79 with 16. Kakuna won 0.7 ± 2.8 points less with the teams of the first, on validation teams, over six runs.

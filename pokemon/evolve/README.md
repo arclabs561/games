@@ -214,6 +214,12 @@ breeds by it.
 
 ## Can teams get as good as human ones?
 
+**Every number below in which Kakuna plays both sides is in doubt.** Found on 30 December 2026: `kakuna_server.py` gave both
+seats one memory of the opponents seen so far and of whether one of them slept or was frozen. So each side was told a mix of
+its own team and the other. Both arms of a comparison had the same fault, so differences may stand, but that is not shown.
+The main ones are being played again with one memory for each seat. Battles with Kakuna on one side only, and all numbers of
+our own players, are not touched.
+
 Not yet. In a trial of teams alone they did, but only with the player that they had evolved with. That player leads both
 sides here, and the human teams are 30 of the exam:
 
