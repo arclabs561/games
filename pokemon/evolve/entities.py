@@ -140,6 +140,8 @@ class World:
         self.tops: list[dict] = []
         # What each player would choose in the recorded positions.
         self.does: dict[int, list[int]] = {}
+        if self.author:
+            self.author.does = self.does
         # Players from outside who lead teams in sparring and do nothing else.
         self.coaches: list[dict] = []
         # Whether both parents of a team have the same line-up.

@@ -53,7 +53,10 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - So we gave a program and 8 good ones the same 1,070 recorded positions, and listed what it does more or less often than all 8. That needs no battles.
   The first lines point at the fault in 9 of 12 programs. A broken program gets 11.3 lines, its original 1.4. How many an original may get was not fixed before.
 - With this table in the question an edit gains 1.6 ± 0.55 points more than without it, over the 12 faults (2.9 errors, 2.2 asked for before). 36% of the loss comes back, and 11 of 24 answers name the missing part.
-- Seven of the 12 faults are of one kind, and they give nearly all of the gain. The table is not in the loop yet: first 10 programs that nothing was taken from are asked with it and without it.
+- Seven of the 12 faults are of one kind, and they give nearly all of the gain.
+- For 10 real programs of a long run, whose habits differ from those of the good ones, it is 0.26 ± 0.22 points with the table less without. That is not shown to help, and it does no visible harm.
+  By the rule from before it is therefore in the question now, for changes and not for matings (`apart.py`). For 21 of 32 such late programs the table has nothing to say.
+- Next: programs from early in a run, which should have more of such faults.
 
 ### Every player gains by looking ahead, so we need not evolve for it
 

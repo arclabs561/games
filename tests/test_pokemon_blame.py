@@ -344,3 +344,25 @@ def test_a_change_is_weighed_by_choices_that_were_measured(tmp_path):
     )
     assert "attack with `cost`, `spendsUser` in place of another attack, 480 times" in said
     assert pool.expect(asker, "same", "same", "A")[0] == 0
+
+
+def test_the_question_for_a_change_has_the_habits_beside_good_programs(lost, monkeypatch):
+    w, file = lost
+    who, heard = ready(w, file, monkeypatch)
+    (mine,) = w.arena.choices([w.record.program(w.all[0])])
+    # Eight that differ from it and from each other in one position each.
+    others = {k: [*mine[:k], mine[k] + 1, *mine[k + 1 :]] for k in range(20, 28)}
+    monkeypatch.setattr(who.habits, "shares", lambda x: {"a switch by its own will": 60 if x == mine else 30})  # fmt: skip
+    who.does = {w.all[0]["id"]: mine} | others
+    ratings = {0: -1.0, 1: 1.0} | dict.fromkeys(others, 0.0)
+    everyone, same = w.all, {0: 0, 1: 1}
+    a, b = w.all[:2]
+    assert "- a switch by its own will: 60% (30 to 30, " in who.past(a, a, everyone, ratings, same)
+    assert "Its habits beside" not in who.past(a, b, everyone, ratings, same)
+    # With too few to compare with, nothing is said.
+    assert "Its habits beside" not in who.past(a, a, everyone, {0: -1.0, 1: 1.0}, same)
+
+
+def test_a_world_shares_with_its_author_what_players_choose(tmp_path):
+    w = entities.World(tmp_path, 1, 0, size=2, cups=1, code=lambda: lambda _: "")
+    assert w.author.does is w.does

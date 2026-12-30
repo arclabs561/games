@@ -14,7 +14,7 @@ from threading import Condition, Lock
 
 import numpy as np
 
-from pokemon.evolve import battles, blame, check_general, desk, fields, grow, talk
+from pokemon.evolve import apart, battles, blame, check_general, desk, fields, grow, talk
 from pokemon.evolve.arena import TURNS, Arena, human_teams
 
 # Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault. It goes back in the same conversation,
@@ -168,6 +168,9 @@ class Author:
         self.found: dict[int, list] = {}
         self.tries: list[dict] = []
         self.at_desk = Lock()
+        # What each player would choose in the recorded positions, as the world finds it, and what that says beside others.
+        self.does: dict[int, list | None] = {}
+        self.habits = apart.Habits(arena.positions) if shows != "battles" else None
         # Every move of the teams that are played with. Without human teams, of some random ones.
         self.moves = "\n\n".join(fields.moves(arena.workers, arena.out, u, self.sets(u)) for u in arena.games.values()) if shows != "battles" else ""  # fmt: skip
         # So that a program need not guess whether a chance is a share or a percentage.
@@ -334,6 +337,9 @@ class Author:
         if better and (a is b or self.shows == "battles"):
             rival = everyone[max(better, key=ratings.get)]
             out += [f"# The best program of those that beat it, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
+        # Tried for changes only, and not for matings.
+        if self.habits and a is b and (others := apart.good(a["id"], self.does, ratings)):
+            out.append(self.habits.told(self.does[a["id"]], others))
         return "\n\n".join(out) + "\n"
 
     def moments(self, a: dict, lost: list[tuple]) -> list[str]:

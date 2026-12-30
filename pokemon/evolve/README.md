@@ -552,6 +552,7 @@ something unused and three the same key twice, which changes nothing. So there i
 | `birth.py`, `forecast.py` | parents, mating, changes, and which child is born |
 | `author.py`, `brief.md`, `author.md`, `fields.py` | players that a language model writes |
 | `blame.py`, `blame.js`, `rated.js` | which choices lost a battle, and how a program rates its actions |
+| `apart.py` | what a program does more or less often than good ones in the same positions |
 | `desk.py` | what a language model may ask and try before it answers |
 | `grow.py` | the language of players that are trees |
 | `universe.py` | what a legal team is |
