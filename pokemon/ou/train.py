@@ -222,6 +222,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         net.load_state_dict(saved["net"])
         average.load_state_dict(saved["average"])
         optimizer.load_state_dict(saved["optimizer"])
+        for group in optimizer.param_groups:
+            group["lr"] = s["lr"]  # the saved state holds the old one
     seed = s["seed"] + 1000 * done["rounds"]
     torch.manual_seed(seed)
     np.random.seed(seed)

@@ -134,3 +134,19 @@ def test_repeated_looks_rarely_call_equal_players_different_and_find_a_real_gap(
 
     assert called(0.5) <= 0.05
     assert called(0.55) >= 0.95
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_continued_run_uses_the_learning_rate_it_is_given(tmp_path):
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import main
+
+    teams = engine.library().parents[5] / "teams.json"
+    small = "battles=8 threads=1 steps=8 minibatch=16 width=16 heads=2 layers=1".split()
+    main(tmp_path, teams, 1e-6, small)
+    first = torch.load(tmp_path / "latest.pt", weights_only=True)["done"]["minutes"]
+    main(tmp_path, teams, first + 1e-6, ["lr=0.0001"])
+    saved = torch.load(tmp_path / "latest.pt", weights_only=True)
+    assert saved["done"]["rounds"] == 2
+    assert [g["lr"] for g in saved["optimizer"]["param_groups"]] == [0.0001]
