@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["typst==0.15.2", "pypdf==6.21.4", "reportlab==4.4.9"]
+# dependencies = ["typst==0.15.2", "pypdf==7.4.2", "reportlab==4.4.9"]
 # ///
 """Bind both editions. Reuse each published paper with its own resources and links."""
 
@@ -356,8 +356,8 @@ def bind(edition):
         + [(f"c{i + 1:02}", name) for i, name in enumerate(names)]
         + [("voices", "Further reading"), ("papers", "How to check a result")]
     ):
-        w.add_outline_item(title, starts[key])
-    parent = w.add_outline_item("Full papers", starts["p1"])
+        w.add_outline_item(title=title, page_number=starts[key])
+    parent = w.add_outline_item(title="Full papers", page_number=starts["p1"])
 
     def paper_outlines(reader, mapping, items, parent=None):
         last = parent
@@ -367,10 +367,14 @@ def bind(edition):
             else:
                 page = reader.get_destination_page_number(entry)
                 if page is not None:
-                    last = w.add_outline_item(entry.title, mapping[page], parent=parent)
+                    last = w.add_outline_item(
+                        title=entry.title, page_number=mapping[page], parent=parent
+                    )
 
     for number, key in enumerate(slugs, 1):
-        group = w.add_outline_item(names[slugs.index(key)], starts[f"p{number}"], parent=parent)
+        group = w.add_outline_item(
+            title=names[slugs.index(key)], page_number=starts[f"p{number}"], parent=parent
+        )
         paper_outlines(paper_readers[key], paper_maps[key], paper_readers[key].outline, group)
     w.add_metadata(
         {
