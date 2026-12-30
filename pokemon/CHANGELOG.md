@@ -56,7 +56,13 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - Seven of the 12 faults are of one kind, and they give nearly all of the gain.
 - For 10 real programs of a long run, whose habits differ from those of the good ones, it is 0.26 ± 0.22 points with the table less without. That is not shown to help, and it does no visible harm.
   By the rule from before it is therefore in the question now, for changes and not for matings (`apart.py`). For 21 of 32 such late programs the table has nothing to say.
-- Next: programs from early in a run, which should have more of such faults.
+- For 12 programs that Haiku had just written from nothing it is 0.04 ± 0.40, beside the best rated of 24 such programs. So the table is proved for planted faults only, and nothing is claimed for real programs.
+
+### Edits pay early in a run and hardly later
+
+- An edit of a program written from nothing gains 0.9 ± 0.3 points on average over its parent, from 48 edits of 12 programs. An edit of 10 programs from late in a run gains 0.0 ± 0.2, from 40 edits.
+  This was seen while testing something else, so a new test should confirm it.
+- Asking four times and keeping the edit with the best forecast gains no more than one edit does: -0.2 ± 0.3 points early and 0.0 ± 0.2 late. The forecast can stop a bad edit, but it cannot choose among those of one program. Only battles can.
 
 ### Every player gains by looking ahead, so we need not evolve for it
 
