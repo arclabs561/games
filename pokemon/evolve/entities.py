@@ -1,6 +1,6 @@
 """Players and teams that evolve together, from random beginnings.
 
-    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [dollars=3] [founders=RUN,RUN] [coaches=PLAYER.js,PLAYER.js] [luck] [human]
+    python -m pokemon.evolve.entities OUT SEED WORKERS [generations=6] [size=30] [cups=6] [islands=1 or main,challengers,young,gold] [team=6] [games=emerald,gold] [model=haiku] [critic=sonnet] [code=haiku] [by=strength] [rules=gen3ou] [shows=battles or desk] [dollars=3] [founders=RUN,RUN] [within=1] [coaches=PLAYER.js,PLAYER.js] [luck] [human]
 
 An entity is a player with its own team for each game. The player's genome is a JavaScript program that a language model writes (`code=haiku`, see `author.py`) or
 a tree of small blocks (`grow.py`), the team's genome is its members, each any
@@ -23,6 +23,8 @@ Pokémon of the game with any legal moves, item, ability, nature, training and i
 
 What a person has to set wrong, an island sets for itself: how likely each kind of change is, how strongly winners are preferred and how often pairs stay together.
 The rules of the game, the blocks, winning as the goal and the exam at the end are fixed, and the exam is never used for breeding.
+
+With `within=1`, both parents of a team have the same line-up, so that a new one is not mated away at once. Players still mate with anyone.
 
 With `coaches`, players from elsewhere lead the teams in sparring too, beside the best of the run. Those are of one family, and teams can come to fit only them.
 
@@ -112,10 +114,10 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), coaches: tuple = (), **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), coaches: tuple = (), within: int = 0, **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders], coaches=[str(x) for x in coaches]) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders], coaches=[str(x) for x in coaches], within=within) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team, rules) for g in games}
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
@@ -140,6 +142,8 @@ class World:
         self.does: dict[int, list[int]] = {}
         # Players from outside who lead teams in sparring and do nothing else.
         self.coaches: list[dict] = []
+        # Whether both parents of a team have the same line-up.
+        self.within = bool(within)
         self.outside = [Path(x).read_text().strip() + "\n" for x in coaches]
         if coaches and not (code and human):
             raise ValueError("Coaches lead teams against human ones, beside players that are code")
@@ -349,8 +353,9 @@ class World:
                     pool.setdefault(g, {}).update({self.games[g].number(m): m for m in x})
             pool = {g: [*x.values()] for g, x in pool.items()}
         mates = birth.Mates(
-            self.rng, some, (player, team), now["pull"], near, self.same, self.size // 2
-        )
+            self.rng, some, (player, team), now["pull"], near, self.same, self.size // 2,
+            {e["id"]: line_up(e) for e in some} if self.within else None,
+        )  # fmt: skip
         next_ = order[:STAY]
         if self.author and not self.luck:
             # Good and different ones live on and play more battles, so that not only those are parents who had been lucky in their few: the best 24 by sparring had won 41% there
@@ -454,6 +459,11 @@ class World:
         leader = max(live, key=lambda e: self.ratings[0][e["id"]])
         won = self.arena.finals(live, leader, self.lent, FINALS)
         self.record.best(leader, sorted(live, key=lambda e: (-won[e["id"]], e["id"])), won)
+
+
+def line_up(e: dict) -> tuple:
+    """The species of an entity's teams, in whatever order they stand."""
+    return tuple((g, tuple(sorted(m["species"] for m in t))) for g, t in sorted(e["teams"].items()))  # fmt: skip
 
 
 def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int | tuple = 1, critic=None, **more) -> World:  # fmt: skip

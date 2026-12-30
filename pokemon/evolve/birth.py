@@ -72,10 +72,12 @@ class Mates:
     1.7, so without that teams were chosen and programs drawn by lot. Only `most` of them, good and different, can be parents, by each genome and as a pair: among all 500 who had ever lived
     the best had a chance of 2%, the random ones of the beginning still had children, and teams got no better in 10 generations. `same` gives the first entity with the same player for each, as a program is one parent
     however many had it.
+
+    With `kinds`, the line-up of each, the second parent of a team has the line-up of the first. Rare ones had mated with others in 78% of their births, and 28% of their children kept the six.
     """
 
-    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None, most: int | None = None):  # fmt: skip
-        self.rng, self.ids = rng, [e["id"] for e in some]
+    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None, most: int | None = None, kinds: dict | None = None):  # fmt: skip
+        self.rng, self.ids, self.kinds = rng, [e["id"] for e in some], kinds
         near = np.zeros((2, len(some), len(some))) if near is None else np.array(near)
         living = np.array([e["died"] is None for e in some])
         # The place of the first entity with the same player, for each. A team has no copies.
@@ -93,6 +95,8 @@ class Mates:
             value = good * np.log(pull) / min(1.0, spread)
             self.value += value[of] / 2
             crowds += crowd[of] / 2
+            # Of all, as a mate of the same kind need not be among those who can be first.
+            self.any = value - crowd
             self.logs.append(
                 only(value - crowd, varied(np.where(one, value, -np.inf), close, most))
             )
@@ -118,7 +122,14 @@ class Mates:
                 else [int(np.argmax(logs))] * 2
             )
             out.append((self.ids[a], self.ids[b]))
+        if self.kinds:
+            out[1] = (out[1][0], self.mate(out[1][0]))
         return out
+
+    def mate(self, first: int) -> int:
+        """Another one with the line-up of this one for its team, or itself if there is none."""
+        k = [n for n, i in enumerate(self.ids) if i != first and self.kinds[i] == self.kinds[first]]
+        return self.ids[self.rng.choice(k, p=soft(self.any[k]))] if k else first
 
     def chances(self) -> dict[str, np.ndarray]:
         """How likely each is the first parent of a player, of a team, and of a pair."""
@@ -317,12 +328,13 @@ class Breeder:
     def plan(self, everyone: list[dict], players: tuple, teamed: tuple, whole: int, now: dict, still: bool = False) -> dict:  # fmt: skip
         """The coins of a child, thrown before anything of it is made: who its parents are, and whether its player or its team changes.
 
-        With `still` it has the player of its first parent as it is, and only its team can change. If then the pair stays together too, the team does change, or the child
+        With `still` it has the player of its first parent as it is, and only its team can change. If then the pair stays together too, or the team has one parent, the team does change, or the child
         would be a copy: once 6% were.
         """
         coins: list[dict] = []
         pair = self.happens("pair stays together", now["pair"], coins)
-        change = self.happens("change", 1.0 if pair and still else now["change"], coins)
+        alone = pair or teamed[0] == teamed[1]
+        change = self.happens("change", 1.0 if alone and still else now["change"], coins)
         inside = change and not still and self.happens("change in the player", now["player"], coins)
         if pair:
             players = teamed = (whole, whole)
