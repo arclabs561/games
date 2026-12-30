@@ -8,11 +8,28 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
 - **Two loops.** `entities.py` begins at random: an entity is a player with a team, and tournaments decide who breeds ([guide](evolve/README.md)).
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
-- **Now:** one of four runs of the first loop evolved a player from nothing that wins 82 to 87% against "use the strongest move" with teams it had never seen.
-  With teams that people built it is 62%, and our best hand-made player beats it.
-- **Teams** climb for as long as we let them. After 24 generations the best run wins 18% against whole teams that people built, and 70% if half of their members are random.
-- **Open:** teams shrink to about a dozen species within eight generations, players then learn only those, and good players of the beginning get lost.
+- **Now:** teams that evolve reach about 40% with a strong player against teams that people built, where average human teams have 47%.
+  Players that Haiku changes in a long run are probably a little better than the ones they came from.
+- **Open:** whether players and teams from outside the family of a run make its teams better for strong players, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
+
+## 29 December 2026
+
+### More battles for each team make better teams
+
+- 128 practice battles for each team and generation in place of 16. Six runs that went on for 20 generations gained 7.0 ± 1.6 points more with it when Kakuna played
+  their teams, on validation teams. All living teams gained, not only the eight that a run picks. It takes about 3.6 times as long, and the same time spent on more generations is not tried yet.
+- Average human teams are still better: 46.6% with Kakuna, where these have 39.5%.
+
+### A gain of players that did not hold
+
+- A run of 120 generations, with Haiku as the writer for 2.88 dollars, seemed to have made a player 6.1 ± 1.0 points better than its best first one. On 101 teams that nothing had been chosen by it was 2.3 ± 1.3,
+  and the rule from before, three errors, was not met. It won more than half against each of the eight first players.
+- So there are now three sets of human teams: one to practise with, one to choose by, and one that only confirms. Each look at the last is written down.
+
+### Good programs were thrown away unseen
+
+- New programs that chose like a parent in recorded positions of random play were dropped before any battle. Of 74 dropped ones, 57 choose otherwise in good play. Positions of good play now count too.
 
 ## 27 December 2026
 

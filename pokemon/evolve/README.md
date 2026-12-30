@@ -362,21 +362,38 @@ not what those teams consist of.
 | Kakuna | 32.9% | 32.5% | 39.5% | +7.0 ± 1.6 |
 
 The errors are over the six runs, and all six gained with both. With the luck of the foes, who were the same for all runs,
-the error with Kakuna is at most 2.4. The gain has two parts that are not told apart here: teams that evolve better, and a
-better choice of the eight best at the end, as their ratings are surer too. Late in a run only a quarter of the differences between
-teams in 16 battles were real, the rest was luck. This does not show that 128 is the best use of battles: the runs
-took about 3.6 times as long, and nobody has tried the same time with 16 battles and more generations. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
+the error with Kakuna is at most 2.4.
+
+More battles could also only have made the choice of the eight best better, as ratings are surer with them. That is a small
+part: with our best new player all 48 living teams of a run gained 6.3 ± 1.5, and the eight 6.9 ± 1.9 in the same battles
+against 49 of those human teams. The rating of a run hardly orders its living teams: it agrees with new battles at 0.01 on
+average with 16 battles and 0.31 with 128 (1 is perfect), and the eight best win less than one point more than all.
+
+Late in a run only a quarter of the differences between teams in 16 battles were real, the rest was luck. This does not
+show that 128 is the best use of battles: the runs took about 3.6 times as long, and nobody has tried the same time with 16
+battles and more generations. Average human teams, at 46.6 ± 2.1% with Kakuna, are still better.
+
+**What did not help:** to expect children to be nearer to their parents, so that a rating leans more on relatives. A child
+may now differ from the mean of its parents by 1 in log-odds, give or take. With 0.05 to 0.5 instead, ratings from 16
+recorded battles a generation agreed no better with the other 112 (at most +0.03 ± 0.03), and the eight best were no better.
 
 ## Has evolving helped written players?
 
-In a long run, yes. In short ones it made the average player better and the best one not.
+Probably a little in a long run, by about 2 points of 100 battles. In short ones it made the average player better and the
+best one not.
 
 The long run had 120 generations under Showdown's rules, the same eight strong first players as twelve runs before it, and
 Haiku changed or joined players after every fifth generation until 2.88 dollars were spent: 266 questions, 225 new
 programs. Against the seven other first players, with human teams of the exam, the run's best new player won 57.0 ± 0.7%
-and its best first player 50.9 ± 0.7%, so it gained 6.1 ± 0.9, or ± 1.0 if battles that share a team count as related. The rule for this was fixed beforehand.
-It won more than half against each of the eight. The best first player is the one that the run rated highest, which need
-not be the strongest: it won only 47 to 48% against three of the others. In a later check it won 53 to 54 ± 1.5% against the best first player and against the best
+and its best first player 50.9 ± 0.7%, so it gained 6.1 ± 0.9, or ± 1.0 if battles that share a team count as related.
+
+**The 101 test teams, which nothing had been chosen by, did not confirm this.** The rule was written beforehand: half of 400
+pairs of teams choose the best first player, the other half judge, and the gain has to be over three errors. It was 2.8 ±
+1.9 there and 2.3 ± 1.3 in all pairs. The same first player came out best as in the run. The new player did win more than
+half against each of the eight, 52.6 to 59.4 ± 1.6%, and 54.9% against the best of them. So it is probably better than those
+it came from, but by less than the validation teams said.
+
+On validation teams it later won 53 to 54 ± 1.5% against the best first player and against the best
 of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
 and 30 of these joined two programs.
 
