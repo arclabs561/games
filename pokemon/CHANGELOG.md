@@ -44,7 +44,16 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - An edit won back 9.2 ± 0.8 points on validation teams, a bit over half of the loss, and the best of three 78%. Undamaged programs gain -0.09 ± 0.09 by an edit.
   In 21 of 24 answers the text named the missing part, which was judged before the battles were looked at.
 - The forecast ordered the edits much as the battles did (rank correlation 0.68), so good repairs are let through.
-- So finding, mending and choosing work for large faults. In most of these the missing part could also be seen by reading the code. Faults of a few points are being tested.
+- So finding, mending and choosing work for large faults. In most of these the missing part could also be seen by reading the code.
+
+### Small faults were hidden by the question, and a table of habits shows them
+
+- Twelve parts that seemed worth 3 to 9 points were switched off in the same way. The programs lost 4.1 ± 1.3 points, and two edits each won back none of it: -0.15 ± 0.18. Only 4 of 24 answers named the missing part.
+- Most of these programs switched too often. The question told how often, but not that good players do so less. It measured one choice at a time, and a habit that costs a little each time does not show there.
+- So we gave a program and 8 good ones the same 1,070 recorded positions, and listed what it does more or less often than all 8. That needs no battles.
+  The first lines point at the fault in 9 of 12 programs. A broken program gets 11.3 lines, its original 1.4. How many an original may get was not fixed before.
+- With this table in the question an edit gains 1.6 ± 0.55 points more than without it, over the 12 faults (2.9 errors, 2.2 asked for before). 36% of the loss comes back, and 11 of 24 answers name the missing part.
+- Seven of the 12 faults are of one kind, and they give nearly all of the gain. The table is not in the loop yet: first 10 programs that nothing was taken from are asked with it and without it.
 
 ### Every player gains by looking ahead, so we need not evolve for it
 
