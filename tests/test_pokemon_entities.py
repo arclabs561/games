@@ -973,6 +973,22 @@ def test_in_rounds_everyone_plays_each_time_with_another_random_team(run):
     assert all(i not in x and len({*x}) == len(x) for i, x in teams.items())
 
 
+def test_the_best_teams_of_a_run_are_told_by_new_battles_that_are_the_same_for_all(tmp_path, monkeypatch):  # fmt: skip
+    monkeypatch.setattr(entities, "FINALS", 12)
+    w = entities.run(tmp_path / "x", 2, 2, generations=1, size=4, cups=2, human=True)
+    live = {e["id"]: e for e in w.islands[0].live}
+    told = json.loads((tmp_path / "x/best.json").read_text())
+    assert {x["entity"] for x in told["teams"]} == {*live} and told["led_by"] in live
+    assert all(x["teams"] == live[x["entity"]]["teams"] for x in told["teams"])
+    assert [x["won"] for x in told["teams"]] == sorted((x["won"] for x in told["teams"]), reverse=True)  # fmt: skip
+    # A team that people built is far better than the same one with a move that does nothing, whatever the ratings of the run say.
+    good = w.lent[0] | dict(id=1)
+    bad = dict(id=2, teams={"emerald": [m | dict(moves=["splash"]) for m in good["teams"]["emerald"]]})  # fmt: skip
+    leader, twin = w.islands[0].live[0], good | dict(id=3)
+    won = w.arena.finals([bad, good, twin], leader, w.lent, 12)
+    assert won[2] < 20 < won[1] == won[3]
+
+
 def test_human_teams_are_played_with_but_never_bred(tmp_path, monkeypatch):
     monkeypatch.setattr(entities, "TRIAL", 5)
     monkeypatch.setattr(entities, "SPAR", 16)

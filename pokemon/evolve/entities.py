@@ -68,6 +68,8 @@ PACE = 5
 SPAR = 16
 # So many different players, the best that live, lead all teams in these. Teams that evolved with one player only won 51% against human ones with it, and 30% with three others.
 LEADERS = 4
+# Human teams that every living team meets once more at the end, to tell which are the best of the run. By the ratings of the run the best eight won 1.3 +- 0.6 points less (24 runs).
+FINALS = 100
 # The forecast of teams looks at so many of the latest entities, and at all who live.
 RECENT = 700
 # Contests of four battles with human teams that each new program plays before parents are chosen, and how many of the best older ones play the same contests. Knockouts alone
@@ -446,6 +448,13 @@ class World:
             cost = f", {row['dollars']} dollars" if wrote else ""
             print(f"generation {generation}, island {row['island']}: #{row['furthest']} got furthest; {marks}; {row['seconds']} s{cost}", *(f"ALARM {x}" for x in row["alarms"]), sep="\n  ", flush=True)  # fmt: skip
 
+    def finals(self) -> None:
+        """Which teams are the best of the run: new battles with human teams tell more of that than its ratings."""
+        live = [e for x in self.islands for e in x.live]
+        leader = max(live, key=lambda e: self.ratings[0][e["id"]])
+        won = self.arena.finals(live, leader, self.lent, FINALS)
+        self.record.best(leader, sorted(live, key=lambda e: (-won[e["id"]], e["id"])), won)
+
 
 def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int | tuple = 1, critic=None, **more) -> World:  # fmt: skip
     """`more` goes to `World`. There `say` asks the language model that writes branches, and here `critic` a better one that reads all that work every EPOCH generations.
@@ -480,6 +489,8 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
             w.record.critique(g, critic)
         if meets:
             w.meet(g)
+    if w.lent:
+        w.finals()
     used = {k: dict(getattr(x, "used", {})) for k, x in (("used", more.get("say")), ("used_by_critic", critic))}  # fmt: skip
     w.record.finish(seconds=round(time.time() - start), **used, settings=[x.settings for x in w.islands])  # fmt: skip
     return w

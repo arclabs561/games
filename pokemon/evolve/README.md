@@ -160,6 +160,11 @@ A folder of structured files with every genome, parent, coin, candidate, battle 
 Begin with `story.md`, the run in words, and `progress.jsonl`, a line per generation with how good players and teams are,
 also against human teams, what the model did, time and cost.
 
+With `human`, the teams of a run are in `best.json`, the best first. All that live at the end meet the same 100 human teams of
+the training set from both sides, led by the best living player. The rating of a run is a worse guide: over 24 runs of 120
+generations the eight best by such battles won 1.3 ± 0.6 points more than the eight best by rating. That was on 49 validation
+teams with our best new player on both sides, and just over what was asked for beforehand (2.24 errors, 2.07 needed).
+
 ## Is it real?
 
 - **Luck control:** `luck` draws who lives and breeds by lot. What still happens is not evolution's merit.
@@ -352,7 +357,7 @@ Everything tried on finished runs gained little or nothing:
 | the best 16 teams of each of three runs, mixed (`founders=RUN,RUN`), 40 generations | 43% with Kakuna, three repeats |
 | 160 single changes to a team, the best 16 tested on other opponents | -0.7 to +0.7 points for six teams |
 | one new Pokémon, whose parts alone are then improved | +2.0 ± 1.1 points for 91,000 battles, two thirds of a run |
-| the best eight teams chosen by some 400 battles each, not by the rating of the run | +2.2 ± 1.5 points with Kakuna, not confirmed |
+| the best eight teams chosen by some 400 battles each, not by the rating of the run | +2.2 ± 1.5 points with Kakuna. Later +1.3 ± 0.6 with our best new player over 24 runs, and now the default |
 
 The two results on changes are with the player from outside. The rating of a run hardly orders the teams that live at its end:
 it agrees with 400 battles at 0.06 where 1 is perfect, as most teams live for one generation and 16 battles with human teams.

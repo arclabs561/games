@@ -485,6 +485,15 @@ class Arena:
         self.replay([(dict(a=e["id"], b=foes[some[0]]["id"], battle=f"battles/sparring-{e['id']}v{-foes[some[0]]['id']}-led-by-{p['id']}.json"), samples[n]) for n in shown for e, p, some in [jobs[n]]], when, {})  # fmt: skip
         return rows, met
 
+    def finals(self, live: list[dict], leader: dict, lent: tuple, count: int) -> dict[int, float]:
+        """In percent, how many of its battles each team wins against up to `count` of the teams that people built, from both sides and led by `leader` like them. A draw is half
+        a win. All meet the same teams with the same luck."""
+        foes = [self.mixed(lent[k])["teams"] for k in self.rng.permutation(len(lent))[:count]]
+        them, seeds, by = {g: [t[g] for t in foes] for g in self.games}, self.seeds(len(foes)), self.file(leader)  # fmt: skip
+        both = [(by, x, by, y, seeds) for e in live for x, y in ((e["teams"], them), (them, e["teams"]))]  # fmt: skip
+        won = [float(x[:, 0].mean()) for x in self.play(both, turns=300, shuffle=False)[0]]
+        return {e["id"]: round(50 * (won[2 * k] + 1 - won[2 * k + 1]), 1) for k, e in enumerate(live)}  # fmt: skip
+
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
         """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""
         for (m, q), r in zip(some, self.workers.ask([q for _, q in some]), strict=True):

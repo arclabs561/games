@@ -22,6 +22,12 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - After 20 generations each, 128 battles stay 7.0 ± 1.6 points ahead. Whoever has time for few generations only should still take them.
 - Not tried: 32 or 64 battles, and runs from the beginning.
 
+### The teams of a run are chosen by new battles
+
+- At the end of a run all living teams meet the same 100 human training teams, and `best.json` has them in that order. It takes a minute or two.
+- The eight best by this win 1.3 ± 0.6 points more than the eight best by the run's own rating, on validation teams with our best new player, over 24 runs.
+  That is just over the bar from before. In the 12 newer runs alone, which had no part in the idea, it is 1.2 ± 0.8.
+
 ### What makes Haiku write better programs
 
 - One edit by Haiku loses 0.2 to 0.6 points on average, whatever the question says. That is from 16 programs, three edits each and 1,200 paired battles on validation teams per edit.

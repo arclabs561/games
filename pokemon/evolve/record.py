@@ -15,6 +15,7 @@ mutations.json                    each change of a player, why it was made, in h
 genes.json                        each branch, Pokémon, item, ability, nature and move that more than one had: who carried it in each generation, how far they got, and how many
                                   dummy genes spread as far
 winner.json                       where each branch and Pokémon of the current winner comes from, and its line of first parents
+best.json                         with `human`, all teams that live at the end, the best first, by how many of their last battles with human teams they won. Take the teams of a run from here
 tries.jsonl                       changes of programs that a language model tried before it handed one in, with what came of them. They count for nobody's life
 meetings.jsonl                    who won when the islands met, and who moved where
 exam.json                         wins against two fixed players at the end, with random teams and, under `_humans`, against teams that people built
@@ -526,6 +527,10 @@ class Record:
                 rating=round(player[e["id"]], 2), parents_rating=[round(player[p["id"]], 2) if p["id"] in player else None for p in old],
                 carriers_now=now[e["mutation"]["new"]]))  # fmt: skip
         dump(self.out / "mutations.json", rows)
+
+    def best(self, leader: dict, order: list[dict], won: dict[int, float]) -> None:
+        """The living teams at the end, the best first."""
+        dump(self.out / "best.json", dict(led_by=leader["id"], teams=[dict(entity=e["id"], won=won[e["id"]], teams=e["teams"]) for e in order]))  # fmt: skip
 
     def winner(self, g: int, everyone: list[dict], e: dict) -> None:
         """Where `e`, the best of the main islands, has everything from: the largest branches that were there before, with the first who had them."""
