@@ -52,6 +52,19 @@ Outside what it trained on, it still plays, but how well is unmeasured:
 - In one of 60 battles with Ditto, Smeargle and Shedinja the engine and Showdown themselves went
   different ways, so such moves were not learned exactly as Showdown plays them.
 
+## Play against Kakuna
+
+[Kakuna](https://github.com/UT-Austin-RPL/metamon) is Metamon's strongest public player, with 142.8
+million weights. `versus.py` plays it in Showdown's `gen3ou` format on the test teams:
+
+```sh
+export KAKUNA_HOME=~/Data/Pokemon/Models KAKUNA_DEVICE=mps  # see ../kakuna_server.py
+torchpy -m pokemon.ou.versus teams.json 500 RUN/net-00360.pt KAKUNA_CODE rows.jsonl 8
+```
+
+`KAKUNA_CODE` is a folder with the `outside_player.js` and `kakuna_server.py` that let many battles
+share one Kakuna. The versions in this branch cannot yet.
+
 ## Training on a rented GPU
 
 `job.py` runs the trainer on Hugging Face Jobs. It builds the engine there, and saves progress to a

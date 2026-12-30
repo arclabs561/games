@@ -92,3 +92,19 @@ def test_showdown_shows_the_network_what_the_engine_showed_it(tmp_path, monkeypa
         assert out["decisions"] > 20
         if teams[0] == trap:
             assert out["refused"] > 0
+
+
+@pytest.mark.skipif(not importlib.util.find_spec("torch"), reason="needs torch")
+def test_a_pair_against_kakuna_exchanges_the_teams_and_nothing_else():
+    from pokemon.ou import versus
+
+    teams = [f"team {i}" for i in range(9)]
+    rows = versus.requests(teams, 6, 0)
+    mine = [q["teams"][q["seat"]] for q in rows]
+    foes = [q["teams"][1 - q["seat"]] for q in rows]
+    for a in range(0, 12, 2):
+        assert (mine[a], foes[a]) == (foes[a + 1], mine[a + 1]) and mine[a] != foes[a]
+        assert rows[a]["seed"] == rows[a + 1]["seed"] and rows[a]["seat"] == rows[a + 1]["seat"]
+    assert sum(q["seat"] for q in rows) == 6
+    again = versus.requests(teams, 6, 1)
+    assert [q["seed"] for q in again] != [q["seed"] for q in rows]
