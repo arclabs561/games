@@ -44,6 +44,13 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - The costly choices that a question shows are exceptions. In all positions like them, none of the 14 kinds of better action gained clearly. No condition on a single fact, of 1,681 tried, held on battles that it was not found in.
   Three in four edits quote such a choice, and these lose 0.39 ± 0.12 points.
 
+### Looking one turn ahead helps an evolved player, against players like itself
+
+- Before each choice the best player of a long run tried its options in eight copies of the battle, where all that is hidden is replaced by guesses. It won 68.0% instead of 56.6% of 600 battles on validation teams: 11.4 ± 2.7 points more.
+- Nearly all of it is against one of two opponents: 21.3 ± 4.2 points against a player of the run before, and 1.5 ± 3.5 against `race.js`.
+- In the copies the opponent plays like the player itself. The first opponent chooses as it does in 77% of positions, `race.js` in 53%. So the gain probably needs a right guess about the opponent. A test with other opponents, and with several guesses about them, is under way.
+- It takes about 70 ms for a choice, so it is not yet part of a run.
+
 ### Two ways to help Haiku join two programs, neither shown to help
 
 - For 16 pairs of parents from a long run, Haiku joined each pair two times with each of four questions. Each of the 128 children then played the same 1,200 battles as its parents, on validation teams.
