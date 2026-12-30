@@ -45,7 +45,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - Below each costly choice stands what that kind of action was worth in all positions like it, and an edit is weighed by saved battles before it is handed in.
 - With all of this an answer gains -0.09 ± 0.09 points, 0.07 ± 0.20 more than with the best question before. So it is no worse, and it is not shown to be better.
   Edits that change no choice are no longer sent back, as with that it was -0.27 ± 0.15.
-- In eight versions of the question and with two models, the average edit never gained. More work on the question is not planned.
+- In eight versions of the question and with two models, the average single edit was not shown to gain. That speaks of these versions only: one edit at a time, by Haiku or Sonnet,
+  to 16 programs from generation 40 or later of one run, when good edits had become rare. Programs from early in a run, several edits that belong together, and other ways to ask are not tried.
 
 ## 29 December 2026
 

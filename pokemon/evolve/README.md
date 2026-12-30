@@ -497,8 +497,8 @@ against the same two opponents with human teams, child minus mother, with childr
 | the same with the limit on length | 16 | -1.2 ± 1.9 | 1 | 3 |
 | Sonnet changes it, with battles | 15 | +2.1 ± 1.0 | 2 | 0 |
 
-So blind merging is for trees and teams, not for programs. Changes by Haiku do little, and its matings vary enough to
-choose from: compared with the middle of both parents they gain 1.3 ± 2.2.
+So blind merging is for trees and teams, not for programs. Single changes by Haiku have not been shown to gain in the ways
+tried so far. Its matings vary enough to choose from: compared with the middle of both parents they gain 1.3 ± 2.2.
 
 Several rounds help programs that are not good yet. Haiku saw a table of what each action in recorded positions was worth,
 played on to the end many times. After five rounds 16 programs won 1.7 ± 0.5 more. The eight strongest gained nothing:
