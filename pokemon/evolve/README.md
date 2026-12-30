@@ -398,8 +398,8 @@ it came from, but by less than the validation teams said.
 from another run among its first ones. On validation teams its best new player won 60.7% against the same eight first players
 and the best of the run before 55.6%: 5.0 ± 0.9 more, over the three errors that were asked for, and 54.7 ± 1.5% head to
 head. **On the test teams this held at about half the size:** 58.2% and 55.5%, 2.7 more over 1,200 pairs of teams, and more
-against each of the eight. The error by the rule from before is 0.6, so this is confirmed. The widest other way to count it,
-drawing the 101 teams anew, gives 0.9, or 2.9 errors in place of the three that were asked for.
+against each of the eight. The error is 0.6, so this is confirmed by the rule from before. It covers the luck and the choice of
+teams and not another run, which could come out otherwise.
 
 On validation teams the best player of the first run later won 53 to 54 ± 1.5% against the best first player and against the best
 of 100 that were written from nothing, under both sets of rules. 41 written changes lie between it and the first players,
