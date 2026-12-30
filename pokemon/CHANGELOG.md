@@ -27,7 +27,8 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   | the same in equal time | -0.7 | +2.0 ± 3.8 |
   | inborn values put right in finished teams | +5.1 | +3.0 ± 1.6 |
 
-- So more battles for each generation make better teams, and in equal time it is still open. For inborn values the sign is likely but not sure.
+- On 101 human teams that nothing was ever chosen by, the first gain is +9.4 ± 3.4 points (44.9% to 54.3%). That is 2.7 errors where 2.57 were asked for, so it is confirmed, but narrowly. Five of six runs gained, by 7 to 22 points, and one did not.
+- So more battles for each generation make better teams, at eight times the battles, and in equal time it is still open. For inborn values the sign is likely but not sure.
 - Still in doubt until played again: merged runs, and teams without support moves.
 - Not touched: Kakuna on one side only (its 62.9%), and everything that our own players measured.
 
