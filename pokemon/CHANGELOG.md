@@ -61,6 +61,11 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - A plain rule without a model, which follows the second parent where recorded choices say that it does better, gains 0.7 ± 0.3 over the mean and 0.6 ± 0.4 over the parent that the records prefer. That was not enough for its rule either.
 - Next: notes that say how much each part was worth in battles.
 
+### Parents that make up for each other cannot be told from saved battles
+
+- For all pairs of 24 good programs we worked out how much a child would gain that takes the better kind of choice from each parent, from 37,204 positions in which every action had been measured.
+- Two halves of the battles did not agree on which pairs are good: rank correlation -0.14 ± 0.16. So parents are still drawn by rating. Choices were only sorted into switch, attack and other.
+
 ### Numbers in a program, tuned by battles: no gain shown
 
 - Programs have about 100 numbers that Haiku picked by hand. For the best player of a long run we tried 128 random changes of all its 99 numbers, each with its mirror image, in 102,400 battles.
