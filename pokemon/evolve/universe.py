@@ -2,6 +2,9 @@
 
 A member is a species with four moves, an item, an ability, a nature, training (EVs), inborn values (IVs) and a gender. Each is drawn at random from all that the game
 has, and the simulator's validator says whether the whole is legal. Nothing here says what is good. The species that a tournament bans stay out.
+
+Under the rules of a format such as gen3ou, inborn values cost nothing, and people have them all. There they are no gene but follow from the moves: all 31, or the best that give
+Hidden Power its type. One random step in one stat is worth too little for the battles of a run to see, so as genes they stayed poor and used up a fifth of the changes.
 """
 
 import json
@@ -14,6 +17,9 @@ from pokemon import tournament
 from pokemon.evolve import battles
 from pokemon.tournament_run import Worker
 
+# The order in which the lowest bits of the inborn values make up the type of Hidden Power, and the types they stand for.
+BITS = ("hp", "atk", "def", "spe", "spa", "spd")
+KINDS = "Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Water Grass Electric Psychic Ice Dragon Dark".split()  # fmt: skip
 STATS = ("hp", "atk", "def", "spa", "spd", "spe")
 PARTS = ("move", "item", "ability", "nature", "evs", "ivs")
 # Each gene changes as often as the next, and four of the nine are moves. When each kind of part came as often, some good moves came up in 2 of 2500 members.
@@ -46,6 +52,9 @@ class Universe:
         }
         self.gen, self.items, self.natures = x["gen"], x["items"], x["natures"]
         self.attacks, self.bends = x["attacks"], x["bends"]
+        self.hidden = x["hidden"]
+        # Before Ruby they are a gene still.
+        self.free = bool(rules) and self.gen > 2
         self.species = {s["name"]: s for s in x["species"] if s["number"] not in banned}
         self.referee = Worker(battles.DEPS)
 
@@ -92,6 +101,21 @@ class Universe:
         hp = 8 * (a % 2) + 4 * (d % 2) + 2 * (s % 2) + c % 2
         return dict(zip(STATS, (2 * hp, 2 * a, 2 * d, 2 * c, 2 * c, 2 * s), strict=True))
 
+    def kind(self, ivs: dict) -> str:
+        """The type that Hidden Power has with these inborn values."""
+        return KINDS[sum((ivs[s] & 1) << i for i, s in enumerate(BITS)) * 15 // 63]
+
+    def settle(self, member: dict) -> dict:
+        """Where inborn values are free, the member with the best ones for its moves. Hidden Power keeps its type."""
+        if not self.free:
+            return member
+        if "hiddenpower" not in member["moves"]:
+            return member | dict(ivs=dict.fromkeys(STATS, 31))
+        # What people choose may differ by a point from the list, for speed say.
+        if min(member["ivs"].values()) >= 30:
+            return member
+        return member | dict(ivs=dict(self.hidden[self.kind(member["ivs"])]))
+
     def member(self, rng) -> dict:
         """A random legal member. Every species is equally likely."""
         name = str(rng.choice([*self.species]))
@@ -100,6 +124,7 @@ class Universe:
             moves = rng.choice(s["moves"], min(4, len(s["moves"])), replace=False).tolist()
             m = dict(name="", species=name, moves=moves, item=s["item"] or str(rng.choice(self.items)), ability=str(rng.choice(s["abilities"])), nature=str(rng.choice(self.natures)),
                      evs=self.evs(rng), ivs=self.ivs(rng), gender=str(rng.choice(s["genders"])) if self.gen > 2 else "", level=self.level, shiny=False)  # fmt: skip
+            m = self.settle(m)
             if not self.faults(m):
                 return m
             # Some species have no legal set at this level at all, so draw another one now and then.
@@ -115,6 +140,18 @@ class Universe:
             part, new = str(rng.choice(PARTS, p=OFTEN)), dict(member)
             source = int(rng.integers(len(others))) if others and rng.random() < BORROW else None
             of = None if source is None else others[source]
+            if self.free and part == "ivs":
+                # All there is to choose is the type of Hidden Power.
+                if not all("hiddenpower" in x["moves"] for x in (member, of or member)):
+                    continue
+                now = self.kind(member["ivs"])
+                to = self.kind(of["ivs"]) if of else str(rng.choice([k for k in self.hidden if k != now]))  # fmt: skip
+                if to == now:
+                    continue
+                new["ivs"] = dict(self.hidden[to])
+                if self.faults(new):
+                    continue
+                return new, part, source
             if of and part != "move":
                 if part == "ability" and of[part] not in s["abilities"]:
                     continue
@@ -124,7 +161,10 @@ class Universe:
                 if not left:
                     continue
                 new["moves"] = [*member["moves"]]
-                new["moves"][rng.integers(len(new["moves"]))] = str(rng.choice(left))
+                came = str(rng.choice(left))
+                new["moves"][rng.integers(len(new["moves"]))] = came
+                if self.free and came == "hiddenpower":
+                    new["ivs"] = of["ivs"] if of else self.ivs(rng)
             elif part == "evs" and self.gen > 2:
                 # Some points of one stat go to another.
                 a, b = rng.permutation(STATS)[:2]
@@ -139,6 +179,7 @@ class Universe:
                 new[part] = getattr(self, part)(rng)
             else:
                 new[part] = str(rng.choice({"item": self.items, "ability": s["abilities"], "nature": self.natures}[part]))  # fmt: skip
+            new = self.settle(new)
             if new != member and not self.faults(new):
                 return new, part, source
         return member, "", None
@@ -150,9 +191,13 @@ class Universe:
             new["moves"] = rng.choice(sorted({*a["moves"], *b["moves"]}), len(a["moves"]), replace=False).tolist()  # fmt: skip
             if self.gen > 2:
                 new["ivs"] = {s: (a, b)[rng.integers(2)]["ivs"][s] for s in STATS}
+            if self.free:
+                having = [x for x in (a, b) if "hiddenpower" in x["moves"]] or [a]
+                new["ivs"] = having[rng.integers(len(having))]["ivs"]
+                new = self.settle(new)
             if not self.faults(new):
                 return new
-        return a
+        return self.settle(a)
 
     def team(self, rng) -> list[dict]:
         out: list = []
