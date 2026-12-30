@@ -5,8 +5,19 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 const {spawn, execFileSync} = require("node:child_process");
 
 let link = null;
+// One server may decide for many workers at once, see kakuna_server.py.
+function join(hub) {
+  const to = path.join(hub, process.pid + ".to"), from = path.join(hub, process.pid + ".from");
+  execFileSync("mkfifo", ["-m", "600", to, from]);
+  const door = fs.openSync(path.join(hub, "door"), "w");
+  fs.writeSync(door, process.pid + "\n");
+  fs.closeSync(door);
+  // Each waits here for the server to open the other end.
+  link = {out: fs.openSync(to, "w"), in: fs.openSync(from, "r"), log: path.join(hub, "log"), rest: ""};
+}
 function connect() {
   const home = process.env.KAKUNA_HOME;
+  if (process.env.KAKUNA_HUB) return join(process.env.KAKUNA_HUB);
   if (!home) throw Error("Set KAKUNA_HOME to the folder that holds metamon-env and metamon-kakuna");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "outside-")), to = path.join(dir, "to"), from = path.join(dir, "from");
   execFileSync("mkfifo", ["-m", "600", to, from]);
