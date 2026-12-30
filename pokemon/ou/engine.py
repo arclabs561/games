@@ -58,14 +58,18 @@ COLUMNS = [
 ]
 
 
+def root() -> Path:
+    """The gen3ai checkout, from GEN3AI_DIR."""
+    return Path(os.environ.get("GEN3AI_DIR", "~/Data/Pokemon/runs/ou/gen3ai")).expanduser()
+
+
 def library() -> Path:
-    """The engine's shared library, from GEN3AI_DIR (a checkout built with cargo)."""
-    root = Path(os.environ.get("GEN3AI_DIR", "~/Data/Pokemon/runs/ou/gen3ai")).expanduser()
+    """The engine's shared library, from a checkout built with cargo."""
     for end in ("dylib", "so"):
-        path = root / f"src/rust_env/target/release/libpokesim_env.{end}"
+        path = root() / f"src/rust_env/target/release/libpokesim_env.{end}"
         if path.exists():
             return path
-    raise FileNotFoundError(f"no built engine under {root}; see pokemon/ou/README.md")
+    raise FileNotFoundError(f"no built engine under {root()}; see pokemon/ou/README.md")
 
 
 class Engine:
