@@ -7,6 +7,7 @@ Usage: python kakuna_server.py HOME FROM TO [mps]
 HOME holds metamon-kakuna/, cache/ and kakuna-run/.
 """
 
+import copy
 import json
 import os
 import sys
@@ -98,7 +99,8 @@ class Game:
     def __init__(self, model, policy, device, q):
         gen = q["gen"]
         self.model, self.policy, self.device = model, policy, device
-        self.see, self.reward = model.observation_space, model.reward_function
+        # It remembers which opponents this seat has seen and whether one slept, so the other seat needs its own.
+        self.see, self.reward = copy.deepcopy((model.observation_space, model.reward_function))
         self.battle = MetamonBackendBattle(
             f"battle-gen{gen}ou-1", q["me"], logging.getLogger("battle"), False, gen=gen
         )
