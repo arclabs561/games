@@ -379,7 +379,8 @@ recorded battles a generation agreed no better with the other 112 (at most +0.03
 
 ## Has evolving helped written players?
 
-Yes, a little in each long run, by 2 to 3 points of 100 battles. In short ones it made the average player better and the
+Yes, a little in long runs: the second gained 2.7 points of 100 battles on teams that nothing was chosen by, and the first
+probably 2.3, which is not confirmed. In short ones it made the average player better and the
 best one not.
 
 The long run had 120 generations under Showdown's rules, the same eight strong first players as twelve runs before it, and
