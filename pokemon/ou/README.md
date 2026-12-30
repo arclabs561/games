@@ -27,6 +27,31 @@ torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
 
 Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.
 
+## Play in Pokémon Showdown
+
+`player.js` is a `localPlayers` file for `tournament_worker.js`. It needs gen3ai's reader of one
+side's protocol, `live_reader`, which builds the same numbers the engine gave the network:
+
+```sh
+(cd "$GEN3AI_DIR/src/rust_sim" && cargo build --release --locked --bin live_reader)
+export OU_NET=RUN/latest.pt  # OU_PYTHON names a Python with PyTorch; without it uv makes one
+```
+
+The network is sent the lines its side would read on Pokémon Showdown, its own request and its own
+team. A refused choice is normal where the foe may be trapping: Showdown says so only then.
+
+`python -m pokemon.ou.parity teams.json 200 RUN/latest.pt` plays battles in the engine, plays each
+again in Showdown and compares every number at every choice. On 2026-12-30 all 28,331 choices of
+200 battles were the same bit for bit, as were 3,186 with one to five Pokémon at level 50.
+
+Outside what it trained on, it still plays, but how well is unmeasured:
+
+- It learned six against six at level 100 from 638 teams. Smaller teams, level 50 and unfamiliar
+  moves are all new to it, and its view still counts an opponent's team as six.
+- Its turn clock runs out at turn 250, as in training.
+- In one of 60 battles with Ditto, Smeargle and Shedinja the engine and Showdown themselves went
+  different ways, so such moves were not learned exactly as Showdown plays them.
+
 ## Training on a rented GPU
 
 `job.py` runs the trainer on Hugging Face Jobs. It builds the engine there, and saves progress to a
