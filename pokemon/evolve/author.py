@@ -15,8 +15,9 @@ from threading import Condition, Lock
 from pokemon.evolve import battles, blame, check_general, desk, fields, grow, talk
 from pokemon.evolve.arena import TURNS, Arena, human_teams
 
-# Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault.
-AT_ONCE, LONGEST, AGAIN = 6, 400, 1
+# Questions asked at the same time, the longest program in lines, and how often a program that cannot be used goes back with its fault. It goes back in the same conversation,
+# which only ever grows at its end, so the model sees all that failed before, and what it has read already costs a tenth.
+AT_ONCE, LONGEST, AGAIN = 6, 400, 3
 # Lines that a child may have more than the longer of its parents. Without such a limit programs, and with them the questions, doubled in five generations. It makes children neither better nor worse.
 ROOM = 10
 NEW = "Write a JavaScript program that plays Pokémon battles, as strong as you can make it."
@@ -143,17 +144,18 @@ class Author:
         # These battles say what is wrong more plainly than any other.
         broke = self.arena.broke.get(grow.program(e["tree"]).strip(), {})
         how += "".join(f"In {n} of its battles it stopped with this error and lost: {x}\n\n" for x, n in broke.items())  # fmt: skip
-        return f"\n# Program {letter}\n\n{how}```js\n{e['tree'][1].strip()}\n```\n"
+        return f"\n# Program {letter}\n\nIt has {grow.size(e['tree'])} lines, not counting empty ones. {how}```js\n{e['tree'][1].strip()}\n```\n"
 
-    def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST, at: desk.Desk | None = None) -> dict | None:  # fmt: skip
+    def write(self, name: str, text: str, parent: str | None = None, why: bool = True, most: int = LONGEST, at: desk.Desk | None = None, like: tuple = ()) -> dict | None:  # fmt: skip
         """What one conversation made: a program and the reasons for it, or None if there is none that can be used. With `parent`, the answer changes that program.
+        One that chooses as a program in `like` does goes back as well, as it would never play.
 
         With a desk, the model can ask and try before it answers."""
         with self.purse.pays(self.model()) as say:
-            return self.talk(say, name, text, parent, why, most, at) if say else None
+            return self.talk(say, name, text, parent, why, most, at, like) if say else None
 
-    def talk(self, say, name: str, text: str, parent: str | None, why: bool, most: int, at: desk.Desk | None) -> dict | None:  # fmt: skip
-        asked, talked, made = text, [], None
+    def talk(self, say, name: str, text: str, parent: str | None, why: bool, most: int, at: desk.Desk | None, like: tuple = ()) -> dict | None:  # fmt: skip
+        asked, talked, made, idle = text, [], None, 0
         if at:
             made, talked = desk.converse(at, say, text, name, parent, most)
         for _ in range(0 if at else 1 + AGAIN):
@@ -164,7 +166,11 @@ class Author:
                 break
             talked.append(reply)
             try:
-                made = self.read(reply, name, parent, why, most)
+                some = self.read(reply, name, parent, why, most)
+                if fault := self.idle(some["tree"], name, like):
+                    idle += 1
+                    raise ValueError(fault)
+                made = some
                 break
             except ValueError as e:
                 asked = f"That cannot be used: {e}\n\nSend the whole answer again, mended."
@@ -176,7 +182,7 @@ class Author:
             made["quotes"] = [sum(q in heard for q in quotes), len(quotes)]
         with self.lock:
             real, quoted = (made or {}).get("quotes", (0, 0))
-            self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
+            self.work.update(asked=1, usable=made is not None, asked_again=len(talked) > 2, idle=idle, quotes=quoted, quotes_that_are_there=real, **dict(tried=len(at.tries)) if at else {})  # fmt: skip
         self.record.question(name, text, "\n\n---\n\n".join(talked))
         return made
 
@@ -216,6 +222,32 @@ class Author:
             return self.arena.fault(file)
         finally:
             file.unlink()
+
+    def idle(self, tree: list, name: str, like: tuple) -> str | None:
+        """Why a program would never play, if in all recorded positions it chooses as one in `like` does, given as (letter, tree). Its ratings tell a change that never comes to
+        bear from one that is too weak."""
+        files = [
+            self.arena.out / f"try-{name.replace('/', '-')}-{k}.js" for k in range(1 + len(like))
+        ]
+        for file, x in zip(files, [tree, *(x for _, x in like)], strict=True):
+            file.write_text(x[1])
+        try:
+            does, *others = self.arena.choices(files) if like else [None]
+            twin = next((k for k, x in enumerate(others) if x == does), None)
+            if does is None or twin is None:
+                return None
+            mine, its = self.arena.choices([files[0], files[1 + twin]], rated=True)
+        finally:
+            for file in files:
+                file.unlink()
+        moved = sum(a != b for a, b in zip(mine, its, strict=True))
+        if moved:
+            more = f" In {moved} of them it rates some action differently, but the same one stays the best, so the change is too weak there or bears on the wrong actions."
+        elif any(v is not None for x in mine for v in x):
+            more = " It also rates every action there the same, so what you changed never comes to bear: its conditions are never met, or something later undoes it."
+        else:
+            more = ""
+        return f"it chooses in all {len(does)} recorded positions just what program {like[twin][0]} chooses, so it would never play.{more} Find out why from the code, and make a change that decides otherwise in positions that are common."  # fmt: skip
 
     def many(self, jobs: list[tuple]) -> list[dict | None]:
         """Conversations at the same time, each as `write` takes it."""
@@ -340,7 +372,7 @@ class Author:
             text = self.ask(task, parents, f"{desk.OFFER}\n\n{how}" if self.shows == "desk" else how, most)  # fmt: skip
             for k in range(each):
                 at = desk.Desk(self, a, self.found.get(a["id"], []), everyone, ratings, self.blame) if self.blame and self.shows == "desk" else None  # fmt: skip
-                jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None, True, most, at))  # fmt: skip
+                jobs.append((f"{generation}/{name}child{n}-{k}", text, a["tree"][1] if a is b else None, True, most, at, (("A", a["tree"]), ("B", b["tree"]))[: 1 + (a is not b)]))  # fmt: skip
                 of.append(n)
         if self.shows != "desk":
             # Its workers are not needed while the model writes.

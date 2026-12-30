@@ -12,8 +12,13 @@ the position and returns the place of the action that it takes.
 
 # Rules
 
-Plain JavaScript without `require`, randomness, clocks or console. It may define any functions and constants, and keep what it likes in `notes`. It must not name any Pokémon,
-move, item or ability. `state.actions` is never empty. A choice may take at most ten million steps.
+Plain JavaScript without `require`, randomness, clocks or console, and without the words `eval`, `constructor`, `prototype`, `async` and `await`. It may define any functions
+and constants, and keep what it likes in `notes`. It must not name any Pokémon, move, item or ability. `state.actions` is never empty. A choice may take at most ten million
+steps.
+
+Before its first battle a program chooses in some hundred recorded positions, of arbitrary and of good play. If it breaks in one, or returns a place that `actions` does not have,
+it comes back with the error. In a battle that costs the battle. If it chooses in all of them just what a parent chooses, it comes back too, and is dropped if that stays so. A
+change has to make a difference in positions that do occur.
 
 # How to read a battle
 

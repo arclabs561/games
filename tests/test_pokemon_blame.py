@@ -171,6 +171,8 @@ def ready(w, file, monkeypatch, shows="moments"):
     met = {1: dict(won=0, played=4, own=0, owned=0, lost=[(file, 0)])}
     monkeypatch.setattr(w.record, "met", lambda *_: met)
     heard: list = []
+    # The edits here matter in a position that the few recorded ones do not have. Whether such an edit goes back is tested with the entities.
+    monkeypatch.setattr(author.Author, "idle", lambda *_: None)
     return author.Author(None, w.arena, False, shows), heard
 
 

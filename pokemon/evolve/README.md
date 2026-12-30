@@ -95,8 +95,19 @@ EXPECT   in which positions it will now choose what instead
          and then the change itself, as text to search and replace
 ```
 
-A program that names a Pokémon or move, breaks a rule or needs too much work goes back once with the fault. So does one
+A program that names a Pokémon or move, breaks a rule or needs too much work goes back with the fault, up to three times. So does one
 that is over ten lines longer than its longer parent, as programs, and with them the questions, otherwise doubled in five generations.
+And so does one that chooses in all recorded positions as a parent does, with what its ratings say: that the change never comes to bear, or
+is too weak. Such a child would be dropped without a battle. Of 48 edits by Haiku 24 were like that, and 25 of 48 when the question
+said beforehand that they are dropped, so saying it was not enough.
+
+All of this is one conversation through the `claude` program (`talk.py`), without tools. The checks run here and their result is the next message, so
+the model sees each earlier try and what was wrong with it. Nothing before is ever rewritten, so the cache holds: in a measured conversation the
+second message read all 24,055 tokens of the first from it.
+
+A dearer model did not write better edits. Of 16 programs, three edits each, Sonnet's gained 0.09 ± 0.26 points more per answer than
+Haiku's in 1,200 paired battles each, at 25 times the list price. Those that played cost 0.55 points with Haiku and 0.24 with Sonnet on average. How
+many choices an edit changes says little of its worth (rank correlation -0.19, 60 edits).
 
 At most sixteen children per generation get a new program. The others have a parent's and differ by their team, because teams
 cost battles but no questions. Entities with the same program share one rating.

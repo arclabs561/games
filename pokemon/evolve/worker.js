@@ -3,7 +3,7 @@
 const path = require("node:path"), code = process.argv[3];
 const {battles, drive} = require("../match"), begin = battles(require(process.argv[2]));
 require(path.join(code, "fast_events")).install(require(process.argv[2]));
-const {load, player, copy, OLD} = require("./view");
+const {load, player, copy, OLD} = require("./view"), {rated: listen} = require("./rated");
 const loaded = new Map();
 // One compile per file and request.
 function compiled(file) {
@@ -49,7 +49,7 @@ function choices(q) {
   return q.players.map(file => {
     try {
       let rated = {};
-      const fresh = load(file, q.rated && ((k, v) => { rated[k] = v; }));
+      const fresh = q.rated ? listen(file, (k, v) => { rated[k] = v; }) : load(file);
       return met.flatMap(battle => {
         const act = fresh().act, notes = {};
         return battle.map(s => {

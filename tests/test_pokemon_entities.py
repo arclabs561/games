@@ -1205,6 +1205,40 @@ def test_questions_tell_the_level_of_the_rules_that_are_played(tmp_path, monkeyp
         assert {m["level"] for m in seen} == {level}
 
 
+def test_a_change_that_changes_no_choice_goes_back_in_the_same_conversation(tmp_path):
+    """Such a child would be dropped without a battle. The model is told so, and whether its change came to bear at all, and it is one conversation that only grows."""
+    code = "function act(s) {\n  let best = -9, at = 0;\n  const add = 0;\n  s.actions.forEach((a, k) => { const v = (a.attack ? a.damage : 0) + add; if (v > best) { best = v; at = k; } });\n  return at;\n}\nmodule.exports = {act};\n"
+    why = "SEEN: nothing\nCHANGE: A change.\nEXPECT: Other choices.\n\n<<<<<<< SEARCH\n{}\n=======\n{}\n>>>>>>> REPLACE\n"
+    replies = [("const add = 0;", "const add = s.turn > 9999 ? 1 : 0;"), ("const add = 0;", "const add = 1;"), ("const added = 0;", "const added = 1;"), ("a.damage : 0)", "-a.damage : 0)")]  # fmt: skip
+    begun = []
+
+    def model():
+        heard = []
+        begun.append(heard)
+
+        def say(text):
+            heard.append(text)
+            return why.format(*replies[len(heard) - 1])
+
+        return say
+
+    w = entities.run(tmp_path / "x", 1, 2, generations=0, size=2, cups=1)
+    a = author.Author(model, w.arena)
+    parent = [grow.CODE, code]
+    got = a.write("1/child", "The question.", code, True, 20, None, (("A", parent),))
+    (heard,) = begun
+    assert heard[0] == "The question." and len(heard) == 4
+    # Never met, then met but alike for all actions, then not to be found: each is told what is wrong with it.
+    assert "just what program A chooses" in heard[1] and "never comes to bear" in heard[1]
+    assert "just what program A chooses" in heard[2] and "rates some action differently" in heard[2]
+    assert "0 times" in heard[3]
+    assert "-a.damage" in got["tree"][1] and a.work["idle"] == 2 and a.work["usable"] == 1
+    said = (tmp_path / "x/generations/1/written/child-answer.md").read_text()
+    assert all(x in said for x in heard[1:]) and not [*(tmp_path / "x").glob("try*")]
+    # Without programs to compare with, as for the first players, nothing is held against it.
+    assert a.write("1/first", "The question.", code, True, 20)["tree"][1] != code
+
+
 def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatch):
     # In every generation, so that a short run has all kinds of children.
     monkeypatch.setattr(entities, "PACE", 1)
@@ -1267,6 +1301,9 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
         [dict(players=(a, b), inside=False)], 9, "room-", 1, w.all, w.ratings[0], w.same
     )
     assert "may have at most 13 lines" in heard[-1]
+    # It knows how long both are now, or it can only guess whether its own is too long.
+    sizes = [grow.size(x["tree"]) for x in (a, b)]
+    assert re.findall(r"It has (\d+) lines", heard[-1]) == [*map(str, sizes)] and max(sizes) == 3
     long = "```js\n" + "// more\n" * 11 + good.format(n=2) + "\n```"
     with pytest.raises(ValueError, match="14 lines, and 13 are the most"):
         w.author.read(long, "9/long", None, False, 13)
