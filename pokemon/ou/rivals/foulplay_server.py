@@ -1,9 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Foul Play as a rival. Its connection to Showdown is replaced by our pipe and two lookups are mended; the rest runs unchanged.
 
 python foulplay_server.py HOME TO FROM cpu   (as outside_player.js starts it, in Foul Play's own environment)
 python foulplay_server.py fetch              (gets its usage data, before many run at once)
 
 Foul Play (github.com/pmariglia/foul-play) is GPL-3.0 and is fetched by setup.sh. None of its code is in this repository.
+This file runs inside it, so this file alone is under the same license and not the MIT license of the rest.
 FP_WORLDS guesses of the hidden team are searched at once, each for FP_MS milliseconds on a core of its own.
 With FP_SEARCH=safest each search is poke-engine's other one, expectiminimax, and votes for the action whose
 worst case is best. That needs an operating system that forks, so Linux.

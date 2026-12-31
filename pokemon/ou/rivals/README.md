@@ -15,6 +15,8 @@ leaves results that `pokemon.ou.rate` turns into one scale.
 `rivals.json` names them all. The rule-based players of our own training engine are in `../evaluate.py`.
 Metamon also publishes networks for Gen 1 only. They are left out.
 
+Foul Play is under the GPL. `foulplay_server.py` runs inside it and is therefore under GPL-3.0 too, unlike the rest of this repository.
+
 Birch's authors published its source and one network without a license, so nobody else has the right to copy or pass them on.
 Nothing of theirs is here. `setup.sh birch` fetches both from their own pages, and only when you ask for it. Whether you
 may is between you and them. We use it for private matches and publish neither its files nor anything made from them.
