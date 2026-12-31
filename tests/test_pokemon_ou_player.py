@@ -213,3 +213,33 @@ def test_the_table_shows_an_overconfident_player_as_one():
     boast = np.where(chance > 0.5, 0.97, 0.03)
     low, high = calibrate.table(battle, boast, won.astype(float))
     assert low["low"] > 0.1 and high["high"] < 0.9
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_a_rehearsal_teaches_the_copy_from_its_own_seat_only():
+    from pokemon.ou import rehearse
+    from pokemon.ou.net import Net, torch
+
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:6]
+    s = rehearse.PRACTICE | dict(battles=8, threads=1, minibatch=64, steps=48)
+    net, old = Net(32, 2, 2), Net(32, 2, 2).requires_grad_(False)
+    before = [p.clone() for p in old.parameters()]
+    e = engine.Engine(8, 1, pool)
+    staged = []
+    keep = e.stage
+    e.stage = lambda i, who, *rest: (staged.append((i, who)), keep(i, who, *rest))
+    asked = {net: 0, old: 0}
+    for n in asked:
+        n.register_forward_hook(lambda m, x, y: asked.__setitem__(m, asked[m] + len(x[0])))
+    actor = rehearse.Rehearsal(e, net, old, 5, 5, s, "cpu", 1)
+    data, _ = actor.collect()
+    for i, who in staged:
+        assert (who[np.arange(len(i)), i % 2] == 5).all()  # the learner always has its team
+        assert (who[np.arange(len(i)), 1 - i % 2] < 5).all()
+    battle, seat = data["seat"] // 2, data["seat"] % 2
+    assert (seat == battle % 2).all() and set(battle) == set(range(8))
+    assert 0 < asked[old] and len(data["act"]) <= asked[net] < asked[old] + len(data["act"]) + 99
+    optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+    rehearse.learn(net, Net(32, 2, 2), optimizer, data, s, "cpu", old)
+    assert all(torch.equal(a, b) for a, b in zip(before, old.parameters(), strict=True))
+    e.close()

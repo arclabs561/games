@@ -28,6 +28,7 @@ SETTINGS: dict[str, Any] = dict(
     value=0.5,
     entropy=0.01,
     grad=0.5,
+    anchor=0.0,  # how strongly to stay near a given network's choices; rehearse.py uses it
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
     width=128,
@@ -120,6 +121,9 @@ class Actor:
         x = self.engine.obs.reshape(2 * self.engine.n, -1)[need][:, COLUMNS].astype(np.float16)
         return need, x, self.engine.mask.reshape(-1, ACTIONS)[need]
 
+    def ask(self, need, x, mask):
+        return answer(self.net, x, mask.copy(), self.device)
+
     def collect(self) -> tuple[dict, dict]:
         seats, steps = 2 * self.engine.n, self.s["steps"]
         need = np.zeros((steps, seats), bool)
@@ -130,7 +134,7 @@ class Actor:
         for t in range(steps):
             t0 = time.perf_counter()
             need[t], x, mask = self.look()
-            act, logp, value = answer(self.net, x, mask.copy(), self.device)
+            act, logp, value = self.ask(need[t], x, mask)
             values[t, need[t]] = value
             actions = np.full(seats, -1, np.int32)
             actions[need[t]] = act
@@ -152,7 +156,7 @@ class Actor:
             self.clock["engine"] += time.perf_counter() - t1
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
-        after[waiting] = answer(self.net, x, mask.copy(), self.device)[2]
+        after[waiting] = self.ask(waiting, x, mask)[2]
         gain = gains(need, values, done, results, after, self.s["lam"])
         data = dict(
             x=np.concatenate(rows),
@@ -161,11 +165,12 @@ class Actor:
             logp=np.concatenate(logps),
             value=values[need],
             gain=gain[need],
+            seat=np.nonzero(need)[1],
         )
         return data, seen
 
 
-def learn(net, average, optimizer, data: dict, s: dict, device) -> dict:
+def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> dict:
     """One pass of PPO over a round."""
     size = s["minibatch"]
     order = np.random.permutation(len(data["act"]))
@@ -174,7 +179,7 @@ def learn(net, average, optimizer, data: dict, s: dict, device) -> dict:
     middle = float(data["gain"].mean())
     seen = []
     for i in batches:
-        b = {k: torch.from_numpy(v[i]).to(device) for k, v in data.items()}
+        b = {k: torch.from_numpy(v[i]).to(device) for k, v in data.items() if k != "seat"}
         with half(device):
             logp, odds = net(b["x"].float(), b["mask"])
         step = logp.gather(1, b["act"][:, None])[:, 0] - b["logp"]
@@ -185,6 +190,11 @@ def learn(net, average, optimizer, data: dict, s: dict, device) -> dict:
         wrong = torch.nn.functional.binary_cross_entropy_with_logits(odds.float(), target)
         entropy = -(logp.exp() * logp.clamp(min=-50)).sum(1).mean()
         loss = policy + s["value"] * wrong - s["entropy"] * entropy
+        if anchor is not None:
+            with torch.no_grad(), half(device):
+                was = anchor(b["x"].float(), b["mask"])[0]
+            apart = logp.clamp(min=-50) - was.clamp(min=-50)
+            loss = loss + s["anchor"] * (logp.exp() * apart).sum(1).mean()
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), s["grad"])

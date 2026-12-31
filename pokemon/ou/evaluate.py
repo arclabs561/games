@@ -41,10 +41,22 @@ def schedule(pairs: int, teams: int, seed: int) -> tuple[np.ndarray, np.ndarray]
     return both, np.repeat(rng.integers(65536, size=(pairs, 4)), 2, axis=0)
 
 
-def play(net, rival, teams: list[str], pairs: int, device, seed: int = 20261230, threads: int = 4):
-    """Each battle's result for `net`, which sits first. A battle past the turn limit is 0.5."""
+def play(
+    net,
+    rival,
+    teams: list[str],
+    pairs: int,
+    device,
+    seed: int = 20261230,
+    threads: int = 4,
+    plan=None,
+):
+    """Each battle's result for `net`, which sits first. A battle past the turn limit is 0.5.
+
+    `plan` gives the teams and seeds of the battles in place of `schedule`.
+    """
     bot = isinstance(rival, str)
-    who, seeds = schedule(pairs, len(teams), seed)
+    who, seeds = plan or schedule(pairs, len(teams), seed)
     games, n = len(who), min(256, len(who))
     engine = Engine(n, threads, teams, (rival,) if bot else ())
     route = 1 if bot else 0
