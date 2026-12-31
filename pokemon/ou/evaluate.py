@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import COLUMNS, Net, torch
+from pokemon.ou.net import Net, cut, torch
 from pokemon.ou.train import answer
 
 BOTS = ("random", "heuristic", "heuristic2", "staller_v2", "aggressive_v2", "setup_sweep_v2")
@@ -79,7 +79,7 @@ def play(
         for seat, player in enumerate((net,) if bot else (net, rival)):
             need = engine.need[:, seat] == 1
             if need.any():
-                x = engine.obs[need, seat][:, COLUMNS].astype(np.float16)
+                x = cut(engine.obs[need, seat])
                 actions[need, seat] = answer(
                     player, x, engine.mask[need, seat].reshape(-1, ACTIONS), device
                 )[0]

@@ -29,6 +29,16 @@ COLUMNS = np.r_[0:HISTORY, FACTS - KEPT * EVENT : 2845]
 SIZE = len(COLUMNS)
 
 
+def cut(rows: np.ndarray) -> np.ndarray:
+    """Whole rows of the engine's numbers, cut down to COLUMNS at half precision.
+
+    The same as `rows[:, COLUMNS].astype(np.float16)`. Its two blocks are copied whole, because
+    picking 2,185 columns one at a time took most of the time spent preparing a step's rows.
+    """
+    first, last = rows[:, :HISTORY], rows[:, FACTS - KEPT * EVENT :]
+    return np.concatenate([first, last], axis=1, dtype=np.float16, casting="same_kind")
+
+
 class Block(nn.Module):
     def __init__(self, width: int, heads: int):
         super().__init__()

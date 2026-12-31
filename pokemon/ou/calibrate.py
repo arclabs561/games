@@ -16,7 +16,7 @@ import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
 from pokemon.ou.evaluate import load, schedule
-from pokemon.ou.net import COLUMNS, torch
+from pokemon.ou.net import cut, torch
 from pokemon.ou.train import answer
 
 BINS = 10
@@ -36,7 +36,7 @@ def watch(net, teams: list[str], who: np.ndarray, seeds: np.ndarray, device, thr
     while np.isnan(results).any():
         actions = np.full((n, 2), -1, np.int32)
         battle, seat = np.nonzero(engine.need == 1)
-        x = engine.obs[battle, seat][:, COLUMNS].astype(np.float16)
+        x = cut(engine.obs[battle, seat])
         mask = engine.mask[battle, seat].reshape(-1, ACTIONS)
         act, _, win = answer(net, x, mask, device, greedy=True)
         actions[battle, seat] = act

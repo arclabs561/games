@@ -78,6 +78,18 @@ def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order():
     assert torch.allclose(value2, value, atol=1e-5)
 
 
+@needs_torch
+def test_cutting_rows_in_blocks_keeps_exactly_the_columns_the_network_reads():
+    from pokemon.ou.net import COLUMNS, SIZE, cut
+
+    # Every column holds its own number, so a missing, doubled or moved one shows.
+    rows = np.tile(np.arange(engine.OBS, dtype=np.float32) / 16, (3, 1)) + [[0], [100], [-1500]]
+    got = cut(rows.astype(np.float32))
+    assert got.shape == (3, SIZE) and got.dtype == np.float16
+    assert (got == rows[:, COLUMNS].astype(np.float32).astype(np.float16)).all()
+    assert len(np.unique(got[0])) == SIZE
+
+
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
 def test_the_engine_repeats_itself_and_every_battle_has_one_winner():
     teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]

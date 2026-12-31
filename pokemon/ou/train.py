@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import COLUMNS, SIZE, Net, torch
+from pokemon.ou.net import SIZE, Net, cut, torch
 
 SETTINGS: dict[str, Any] = dict(
     battles=1024,
@@ -135,7 +135,7 @@ class Actor:
     def look(self):
         """The rows of every seat that must choose now."""
         need = self.engine.need.reshape(-1) == 1
-        x = self.engine.obs.reshape(2 * self.engine.n, -1)[need][:, COLUMNS].astype(np.float16)
+        x = cut(self.engine.obs.reshape(2 * self.engine.n, -1)[need])
         return need, x, self.engine.mask.reshape(-1, ACTIONS)[need]
 
     def ask(self, need, x, mask):
