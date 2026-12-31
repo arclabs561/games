@@ -249,8 +249,10 @@ class Coach(nn.Module):
         super().__init__()
         self.net, self.each = Net(width, heads, layers, sums), each
         if each:
-            # Each action looks at what the other side has.
+            # Each action looks at what the other side has. Both hands come out of the same network
+            # with the same roles, so the other side's parts get a mark.
             self.meet, self.last = Block(width, heads), nn.LayerNorm(width)
+            self.theirs = nn.Parameter(torch.randn(width) * 0.1)
             self.odds = nn.Linear(width, 3)
         else:
             self.better = nn.Sequential(nn.Linear(2 * width, width), nn.GELU(), nn.Linear(width, 1))
@@ -259,7 +261,7 @@ class Coach(nn.Module):
         both = self.net.read(torch.cat([own, other]))
         if self.each:
             a, b = both.chunk(2)
-            seen = self.last(self.meet(torch.cat([a, b[:, :17]], 1)))
+            seen = self.last(self.meet(torch.cat([a, b[:, :17] + self.theirs], 1)))
             with torch.autocast(own.device.type, enabled=False):
                 return by_action(self.odds(seen.float()))
         with torch.autocast(own.device.type, enabled=False):

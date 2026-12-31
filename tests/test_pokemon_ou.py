@@ -316,6 +316,24 @@ def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path, each):
 
 
 @needs_torch
+def test_a_coach_that_rates_each_action_knows_whose_parts_are_whose():
+    from pokemon.ou.net import Coach, torch
+
+    # Both hands come out of one network with the same roles. One part of each is exchanged.
+    torch.manual_seed(0)
+    coach = Coach(16, 2, 1, each=1)
+    hands = torch.randn(2, 17 + 4 + 16, 16)
+    turned = hands.clone()
+    turned[0, 8], turned[1, 8] = hands[1, 8], hands[0, 8]
+    odds = []
+    for both in (hands, turned):
+        coach.net.read = lambda _, both=both: both
+        odds.append(coach(hands[:1], hands[1:]))
+    # Untrained, it answers faintly. Without a mark only rounding is left, about 1e-7.
+    assert (odds[0] - odds[1]).abs().max() > 1e-5
+
+
+@needs_torch
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
 def test_a_coach_that_rates_each_action_learns_which_one_wins():
     """Battles where only the choice of the first legal action wins, whatever the rows say."""
