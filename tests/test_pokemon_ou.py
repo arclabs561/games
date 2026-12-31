@@ -82,11 +82,12 @@ def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order():
 def test_cutting_rows_in_blocks_keeps_exactly_the_columns_the_network_reads():
     from pokemon.ou.net import COLUMNS, SIZE, cut
 
-    # Every column holds its own number, so a missing, doubled or moved one shows.
-    rows = np.tile(np.arange(engine.OBS, dtype=np.float32) / 16, (3, 1)) + [[0], [100], [-1500]]
-    got = cut(rows.astype(np.float32))
+    # Every column holds its own number that half precision keeps, so a missing or moved one shows.
+    own = np.arange(1000, 1000 + engine.OBS, dtype=np.uint16).view(np.float16)
+    rows = np.stack([own, -own, own[::-1]]).astype(np.float32)
+    got = cut(rows)
     assert got.shape == (3, SIZE) and got.dtype == np.float16
-    assert (got == rows[:, COLUMNS].astype(np.float32).astype(np.float16)).all()
+    assert (got == rows[:, COLUMNS]).all()
     assert len(np.unique(got[0])) == SIZE
 
 
