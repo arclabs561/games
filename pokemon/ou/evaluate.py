@@ -18,19 +18,10 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import Net, cut, torch
+from pokemon.ou.net import cut, load, torch
 from pokemon.ou.train import answer
 
 BOTS = ("random", "heuristic", "heuristic2", "staller_v2", "aggressive_v2", "setup_sweep_v2")
-
-
-def load(path: str, device):
-    saved = torch.load(path, weights_only=True, map_location=device)
-    s = saved["settings"]
-    net = Net(s["width"], s["heads"], s["layers"], s.get("sums", 0))
-    net = net.to(device).requires_grad_(False)
-    net.load_state_dict(saved["average"])
-    return net
 
 
 def schedule(pairs: int, teams: int, seed: int) -> tuple[np.ndarray, np.ndarray]:

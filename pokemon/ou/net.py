@@ -269,3 +269,13 @@ class Coach(nn.Module):
             # Seen from the other side the odds are the opposite, so the two chances add up to one.
             odds = self.better(torch.cat([a, b], 1)) - self.better(torch.cat([b, a], 1))
         return odds[:, 0]
+
+
+def load(path: str, device) -> Net:
+    """A saved network to play with: its averaged weights."""
+    saved = torch.load(path, weights_only=True, map_location=device)
+    s = saved["settings"]
+    net = Net(s["width"], s["heads"], s["layers"], s.get("sums", 0))
+    net = net.to(device).requires_grad_(False)
+    net.load_state_dict(saved["average"])
+    return net

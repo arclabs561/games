@@ -306,7 +306,7 @@ def test_an_older_opponent_has_one_seat_in_its_share_and_is_not_learned_from():
     ]
     ended = []
     for a in actors:
-        a.engine.step = lambda acts, step=a.engine.step: ended.append(step(acts)) or ended[-1]
+        a.engine.step = lambda actions, step=a.engine.step: ended.append(step(actions)) or ended[-1]
     data, seen = collect(actors)
     battle, seat = np.divmod(data["seat"], 2)
     shared = battle < 4
@@ -356,6 +356,41 @@ def test_a_run_meets_its_own_older_saves(tmp_path):
     first, second = map(json.loads, (tmp_path / "log.jsonl").open())
     assert "beat" not in first and 0 <= second["beat"] <= 1
     assert second["choices"] - first["choices"] < 0.7 * first["choices"]  # one seat of two
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_run_can_learn_to_beat_a_network_that_stays_as_it_is(tmp_path):
+    from pokemon.ou import train
+    from pokemon.ou.net import load, torch
+
+    teams = engine.library().parents[5] / "teams.json"
+    small = ["battles=8", "threads=1", "steps=150", "minibatch=16", "heads=2", "layers=1"]
+    # The foe may be of another size, as an older recipe would be.
+    train.main(tmp_path / "foe", teams, 1e-6, [*small, "width=24"])
+    foe, seen = tmp_path / "foe/net-00000.pt", []
+    before, ask = foe.read_bytes(), train.answer
+
+    def answer(net, x, *rest, **more):
+        seen.append((sum(p.numel() for p in net.parameters()), len(x)))
+        return ask(net, x, *rest, **more)
+
+    train.answer = answer
+    try:
+        train.main(tmp_path / "run", teams, 1e-6, [*small, "width=16", "past=1", f"foe={foe}"])
+    finally:
+        train.answer = ask
+    row = json.loads((tmp_path / "run/log.jsonl").read_text())
+    asked = {n: sum(k for m, k in seen if m == n) for n, _ in seen}
+    theirs = sum(p.numel() for p in load(str(foe), "cpu").parameters())
+    # Each has one seat of every battle, and only ours is learned from.
+    assert len(asked) == 2 and 0.6 < asked.pop(theirs) / sum(asked.values()) < 1.6
+    assert 0 <= row["beat"] <= 1 and row["choices"] <= sum(asked.values())
+    assert foe.read_bytes() == before
+    saved = torch.load(tmp_path / "run/latest.pt", weights_only=True)
+    assert saved["settings"]["foe"] == str(foe)
+    with pytest.raises(SystemExit, match="share"):
+        train.main(tmp_path / "wrong", teams, 1e-6, [*small, f"foe={foe}"])
 
 
 @needs_torch

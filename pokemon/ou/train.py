@@ -2,8 +2,8 @@
 
 PYTHONPATH=. nice -n 19 TORCH_PYTHON -m pokemon.ou.train RUN TEAMS.json MINUTES [setting=value ...]
 
-Both seats of every battle are the current network, but for a share `past` in which an older save has
-one of them. Each choice of the current network is learned from once.
+Both seats of every battle are the current network, but for a share `past` in which an older save, or
+one of the networks `foe`, has one of them. Each choice of the current network is learned from once.
 Running the command again continues from RUN/latest.pt until MINUTES of training in all.
 """
 
@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import SIZE, Coach, Net, cut_into, torch
+from pokemon.ou.net import SIZE, Coach, Net, cut_into, load, torch
 
 SETTINGS: dict[str, Any] = dict(
     battles=1024,
@@ -41,6 +41,7 @@ SETTINGS: dict[str, Any] = dict(
     keep=1.0,  # share of a round's choices to learn from, those whose result surprised most
     past=0.0,  # share of battles in which one seat is played by an older save of this run
     age=20.0,  # and how many minutes of training ago that save was made, at least
+    foe="",  # saved networks to have that seat instead, A.pt,B.pt, one each round. With past=1 the run only learns to beat them
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
     width=128,
@@ -450,6 +451,9 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         sys.exit("a coach needs both sides' rows, so it does not work with past")
     if s["battles"] % s["pools"]:
         sys.exit(f"{s['battles']} battles do not split into {s['pools']} equal groups")
+    if s["foe"] and not s["past"]:
+        sys.exit("past has to say in what share of battles it meets a foe")
+    foes = [load(f, device) for f in s["foe"].split(",") if f]
     engines = [Engine(s["battles"] // s["pools"], s["threads"], teams) for _ in range(s["pools"])]
     # `seed` rises by 1000 a round, so the groups' own seeds stay apart.
     actors = [
@@ -475,7 +479,9 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     last, next_save = time.perf_counter(), done["minutes"] + s["save"]
     while done["minutes"] < minutes:
         before = [dict(a.clock) for a in actors]
-        if s["past"] and (saves := elders(run, done["minutes"], s["age"])):
+        for a in actors if foes else ():
+            a.old = foes[a.rng.integers(len(foes))]
+        if s["past"] and not foes and (saves := elders(run, done["minutes"], s["age"])):
             for a in actors:
                 a.old = a.old or copy.deepcopy(average)
                 pick = saves[a.rng.integers(len(saves))]
@@ -504,7 +510,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
             steps=seen["steps"] / games,
         )
         if seen["met"]:
-            row["beat"] = seen["beat"] / seen["met"]  # how often it wins against older saves
+            # How often it wins against older saves or a foe.
+            row["beat"] = seen["beat"] / seen["met"]
         row |= losses
         last = now
         if not all(np.isfinite(list(losses.values()))):
