@@ -10,10 +10,29 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
 - **Now:** teams that evolve reach about 40% with a strong player against teams that people built, where average human teams have 47%.
   Players that Haiku changes in a long run are probably a little better than the ones they came from.
-- **Open:** whether several line-ups kept alive in a run make better teams, how to get teams of strong players past those of people, and how to find moves that are only good together.
+- **Open:** how to keep several line-ups alive in a run and whether that makes better teams, whether more support moves would, how to get teams of strong players past those of people, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 
 ## 30 December 2026
+
+### Mating within a line-up does not keep several alive
+
+- A line-up is the six species of a team. Runs end with one of them in nearly all teams, and a rare one used to mate outside itself most of the time. So we let teams mate only within their line-up (`within=1`).
+- It made no difference to that: in all four runs without it and in the three finished runs with it, one line-up holds 43 to 47 of the 48 teams after 120 generations. By the rule from before this version is dropped, and strength was not measured.
+- A fourth run stopped early (next entry), and could not have changed the verdict.
+- Next to try is protecting which teams live on, and not who mates.
+
+### Evolved teams have hardly any support moves
+
+- The best teams of 12 runs have 1.6 ± 0.7 moves of 24 that do no damage. Human practice teams have 8.5 ± 0.2, and none of the 200 has fewer than 2.
+- Human teams that lose theirs win only 36% against the originals with Kakuna (next but one entry). So this may be one reason why evolved teams do badly with strong players. It is not shown, since our own players may use such moves too badly for them to pay.
+
+### A busy computer no longer ends a run
+
+- One of eight runs stopped after generation 113 of 120. A worker had not said within 60 seconds what new programs choose, while the computer was very busy.
+- A battle that is late got a second try with four times as long. Other questions did not, and a program whose check was late would even have been turned away as broken. We found no such case in the records of earlier runs.
+- Now every question to a worker gets that second try, and an error keeps its words.
+- Runs also left simulators behind: each look-up of the human teams started one that never stopped, so a run of 120 generations ended with about 175 of them and 7.7 GB of memory. They stop now once nothing uses them.
 
 ### A fault in how Kakuna judged teams
 
@@ -29,7 +48,10 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - On 101 human teams that nothing was ever chosen by, the first gain is +9.4 ± 3.4 points (44.9% to 54.3%). That is 2.7 errors where 2.57 were asked for, so it is confirmed, but narrowly. Five of six runs gained, by 7 to 22 points, and one did not.
 - So more battles for each generation make better teams, at eight times the battles, and in equal time it is still open. For inborn values the sign is likely but not sure.
-- Still in doubt until played again: merged runs, and teams without support moves.
+- The last three comparisons were played again as well (1,960 battles, validation teams):
+  - Merged runs less single ones are +1.9 ± 3.3, and teams picked by a playoff less those picked by rating +1.5 ± 2.6. Neither is shown, as before.
+  - Human teams with attacks in place of their support moves win 36.2 ± 3.6% against the originals. So support moves are worth something to Kakuna, which this finding had before too (30.1%).
+- No battle is missing: the rows of all four rounds match their lists of planned battles, 18,526 in total.
 - Not touched: Kakuna on one side only (its 62.9%), and everything that our own players measured.
 
 ### Whole runs with inborn values given: probably better, not shown
