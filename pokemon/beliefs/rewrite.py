@@ -3,7 +3,7 @@
 python -m pokemon.beliefs.rewrite DATA OUT_FOLDER ROUNDS MODEL RUN...
 
 The runs are split in two halves. Each is forecast with a memory of the other, so a program is
-rewarded for what holds from one run to the next. A change stays if the mean log loss falls. Starting
+rewarded for what holds from one run to the next. A change stays if the mean log loss falls by more than MARGIN. Starting
 it again goes on after the last finished round. Everything asked, answered and scored is kept.
 """
 
@@ -31,6 +31,9 @@ from pokemon.beliefs.model import (
     programs,
 )
 from pokemon.beliefs.score import agreement, cases
+
+# The same programs score up to about this much apart by the luck of the fit alone.
+MARGIN = 0.0005
 
 
 def answer(model: str, text: str) -> tuple[str, dict]:
@@ -139,7 +142,8 @@ def question(now: dict[str, str], best: dict, tried: list[dict]) -> str:
 def main(data: Path, out: Path, rounds: int, model: str, names: list[str]) -> None:
     bench = Bench(data, names)
     words = {x for k in ("species", "move", "item", "ability") for x in bench.world.names[k]}
-    words -= {"-", ""}
+    # Toxic and Protect are also the names of what they do, and those a program may ask for.
+    words = {w for w in words if plain(w) and plain(w) not in map(plain, bench.world.effects)}
     state = out / "state.json"
     kept: dict[str, Any]
     if state.exists():
@@ -174,7 +178,7 @@ def main(data: Path, out: Path, rounds: int, model: str, names: list[str]) -> No
         if got is None:
             result = f"did not run ({problem[:160]})"
         else:
-            better = got["loss"] < kept["best"]["loss"]
+            better = got["loss"] < kept["best"]["loss"] - MARGIN
             result = f"{1000 * (got['loss'] - kept['best']['loss']):+.1f} thousandths, points {got['points']}, {'kept' if better else 'dropped'}"  # fmt: skip
             (folder / "score.json").write_text(json.dumps(got, indent=1))
             for k, v in then.items():

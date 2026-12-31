@@ -61,6 +61,13 @@ class World:
         self.power = np.array([a["power"] if a else 0 for a in attack], np.float32)
         self.physical = np.array([bool(a) and a["stat"] == "atk" for a in attack])
         self.kind = np.array([self.types.index(a["type"]) if a else -1 for a in attack])
+        # What a move does beside damage, and how likely: rules of the game, for programs to weigh.
+        known = facts.get("effects", {})
+        self.effects = sorted({e for m in self.names["move"] for e in known.get(m, {})})
+        self.effect = np.array(
+            [[known.get(m, {}).get(e, 0.0) for e in self.effects] for m in self.names["move"]],
+            np.float32,
+        ).reshape(len(self.names["move"]), len(self.effects))
         self.chart = np.array([[facts["chart"][a][b] for b in self.types] for a in self.types])
         self.scale: tuple[Any, Any] = (0.0, 1.0)
         x = self.teams(teams).numbers
@@ -103,6 +110,7 @@ class World:
         t["power"], t["physical"], t["kind"] = (
             x[moves] for x in (self.power, self.physical, self.kind)
         )
+        t["effect"], t["effects"] = self.effect[moves], self.effects
         own = (t["kind"][..., None] == t["type"][:, :, None]).any(-1)
         attack = np.where(t["physical"], t["stats"][..., 1:2], t["stats"][..., 3:4])
         t["hit"] = (t["power"] * attack * np.where(own, 1.5, 1)).astype(np.float32)
@@ -232,8 +240,10 @@ class Fitter:
     def fit(self, still: dict, old: int, steps: int, moving: dict, who: Any, foe: Any, won: Any, real: Any) -> dict:  # fmt: skip
         t = SimpleNamespace(**still, **moving)
         full = partial(model, self.shards, self.memory, self.humans, old, t, who, foe)
-        guide = guides.AutoNormal(full, init_scale=0.3)
-        rate = lambda i: 0.05 * jnp.minimum(1.0, 2.5 * (1 - i / steps))  # noqa: E731
+        # Random starting values, NumPyro's default, now and then left a fit far from settled: one
+        # start in three scored 1 to 3 hundredths worse. From the middle of the priors all agree.
+        guide = guides.AutoNormal(full, init_scale=0.1, init_loc_fn=infer.init_to_median)
+        rate = lambda i: 0.02 * jnp.minimum(1.0, 2.5 * (1 - i / steps))  # noqa: E731
         svi = infer.SVI(full, guide, numpyro.optim.Adam(rate), infer.Trace_ELBO())
         key, other = jax.random.split(jax.random.PRNGKey(0))
         start = svi.init(key, won=won, real=real)

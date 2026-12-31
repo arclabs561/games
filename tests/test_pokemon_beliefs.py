@@ -93,6 +93,17 @@ def test_a_program_can_do_nothing_but_arithmetic(line):
         program(f"def strength(t, belief):\n    return 0\n{line}\n")
 
 
+def test_a_program_sees_what_a_move_does_and_how_likely():
+    from pokemon.beliefs.model import World
+
+    run = invented(1)
+    world = World([run], FACTS | dict(effects=dict(hit=dict(burn=0.3))))
+    t = world.teams(list(run["teams"].values())[:2])
+    assert t.effects == ["burn"]
+    assert t.effect.shape == (2, 6, 4, 1) and t.effect == pytest.approx(0.3)
+    assert World([run], FACTS).teams(list(run["teams"].values())[:2]).effect.shape == (2, 6, 4, 0)
+
+
 def test_an_answer_is_taken_apart_and_may_not_name_a_pokemon():
     from pokemon.beliefs.rewrite import change
 
