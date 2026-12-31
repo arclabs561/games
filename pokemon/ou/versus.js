@@ -10,10 +10,12 @@ const [showdown, code] = process.argv.slice(2).map(x => path.resolve(x));
 const {Battle} = require(path.join(showdown, "dist/sim"));
 const kakuna = require(path.join(code, "outside_player"));
 
-function play({teams, seed, seat, luck, sample, rivalSample}) {
+function play({teams, seed, seat, luck, sample, rivalSample, trace}) {
   // The names do not say who is who.
   const b = new Battle({formatid: "gen3ou", seed, p1: {name: "p1", team: teams[0]}, p2: {name: "p2", team: teams[1]}});
-  const players = [ou.create({seed: luck[0], sample}), kakuna.player({seed: luck[1], sample: rivalSample})];
+  // Each of our decisions, with how much of the battle's log came before it.
+  const seen = [], tell = trace && (r => seen.push({turn: b.turn, at: b.log.length, ...r}));
+  const players = [ou.create({seed: luck[0], sample, tell}), kakuna.player({seed: luck[1], sample: rivalSample})];
   if (seat) players.reverse();
   const refused = [0, 0], defaults = [0, 0];
   try {
@@ -33,7 +35,8 @@ function play({teams, seed, seat, luck, sample, rivalSample}) {
       b.commitChoices();
     }
     if (seat) { refused.reverse(); defaults.reverse(); }
-    return {won: b.winner ? +(b.winner === (seat ? "p2" : "p1")) : 0.5, turns: b.turn, refused, defaults};
+    return {won: b.winner ? +(b.winner === (seat ? "p2" : "p1")) : 0.5, turns: b.turn, refused, defaults,
+      ...(trace && {decisions: seen, log: b.log, input: b.inputLog})};
   } finally { b.destroy(); }
 }
 readline.createInterface({input: process.stdin}).on("line", line => {

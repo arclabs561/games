@@ -76,13 +76,16 @@ function seat({seed, sample = true}) {
   const look = watcher(seed);
   return (side, more) => ask({...look(side), sample, ...more});
 }
-function create({seed, sample = true}) {
+// `tell`, if given, is called with every reply, which then has the odds of each command too.
+function create({seed, sample = true, tell}) {
   const choose = seat({seed, sample});
   return side => {
     if (side.battle.gen !== 3) throw Error("This player only knows Generation 3");
     // It was trained without team preview, so where a format has one the order stands.
     if (side.activeRequest.teamPreview) return "default";
-    return choose(side).choice;
+    const reply = choose(side, tell && {odds: true});
+    if (tell) tell(reply);
+    return reply.choice;
   };
 }
 module.exports = {create, seat, watcher};

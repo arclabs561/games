@@ -13,6 +13,7 @@ A decision is a dictionary:
   writes  the messages our side was sent since its last decision, each a list of lines, the last
           ending in our request. Nothing else about the battle is known here.
   sample  draw the move from the network's probabilities instead of taking the likeliest
+  odds    also reply with `odds`, the probability of every command that could be chosen
 A reply has `choice`, the command for Showdown, `action`, and `win`, the network's own estimate of its
 chance of winning, or else `error`. A side that failed cannot go on. {battle, seat, over: true} frees
 what is kept for a side. Beyond KEPT sides, those not heard of for longest are dropped.
@@ -137,6 +138,11 @@ class Player:
             choice = frames[i].commands[action]
             self.seats[keys[i]].reader.choose(choice)
             replies[i] = dict(choice=choice, action=action, win=round(float(win[row]), 4))
+            if asks[i].get("odds"):
+                ways = self.odds(x[row : row + 1], legal[row : row + 1])
+                replies[i]["odds"] = {
+                    c: round(float(ways[a]), 4) for a, c in frames[i].commands.items() if legal[row, a]
+                }
             if asks[i].get("show"):
                 replies[i]["row"] = base64.b64encode(frames[i].row.tobytes()).decode()
                 replies[i]["mask"] = frames[i].mask.tolist()
@@ -145,6 +151,15 @@ class Player:
         each(live, note)
         each(live, receive)
         return replies
+
+    def odds(self, x: np.ndarray, legal: np.ndarray) -> np.ndarray:
+        """The probability of each action in one decision."""
+        from pokemon.ou.net import torch
+
+        with torch.inference_mode():
+            rows = torch.from_numpy(x).to(self.device).float()
+            logp, _ = self.net(rows, torch.from_numpy(legal).to(self.device))
+        return logp[0].float().exp().cpu().numpy()
 
     def close(self) -> None:
         for reader in self.idle + [s.reader for s in self.seats.values()]:
