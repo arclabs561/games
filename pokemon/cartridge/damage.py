@@ -120,8 +120,8 @@ for(const [k,t] of [["SPECIES",d.species],["ITEM",d.items],["MOVE",d.moves]])
 
 
 if __name__ == "__main__":
-    given = [int(x) for x in sys.argv[1:]]
-    rows = compare(*given, *[5000, 1][len(given) :])
+    count, seed = [*map(int, sys.argv[1:]), *[5000, 1][len(sys.argv) - 1 :]]
+    rows = compare(count, seed)
     wrong = [r for r in rows if r["game"] != r["showdown"]]
     print(f"{len(rows):,} attacks, {len(wrong):,} with different damage")
     gaps = Counter(int(r["showdown"]) - int(r["game"]) for r in wrong)

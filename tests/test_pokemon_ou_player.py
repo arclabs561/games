@@ -227,7 +227,12 @@ def test_a_rehearsal_teaches_the_copy_from_its_own_seat_only():
     e = engine.Engine(8, 1, pool)
     staged = []
     keep = e.stage
-    e.stage = lambda i, who, *rest: (staged.append((i, who)), keep(i, who, *rest))
+
+    def stage(i, teams, seeds, rival=0) -> None:
+        staged.append((i, teams))
+        keep(i, teams, seeds, rival)
+
+    e.stage = stage
     asked = {net: 0, old: 0}
     for n in asked:
         n.register_forward_hook(lambda m, x, y: asked.__setitem__(m, asked[m] + len(x[0])))
