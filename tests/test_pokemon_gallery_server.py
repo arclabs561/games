@@ -1,4 +1,6 @@
 import json
+import os
+from itertools import count
 
 import pytest
 
@@ -9,10 +11,13 @@ def test_verified_reload(tmp_path):
     base = tmp_path.resolve()
     out = base / "plot-review"
     out.mkdir()
+    times = count(1)
 
     def publish(data):
         source = out / "source.json"
         source.write_text(json.dumps({"outputs": {"plot-review/index.html": digest(data)}}))
+        # The gallery knows a new receipt by its time, and a coarse clock gives quick writes the same one.
+        os.utime(source, ns=(0, next(times) * 10**9))
 
     file = out / "index.html"
     file.write_bytes(b"<head></head>../coverage/coverage.png")
