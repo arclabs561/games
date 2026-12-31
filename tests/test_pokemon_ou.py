@@ -57,11 +57,12 @@ def test_battles_come_in_pairs_with_teams_exchanged():
 
 
 @needs_torch
-def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order():
+@pytest.mark.parametrize("sums", [0, 1])
+def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order(sums):
     from pokemon.ou.net import COLUMNS, Net, torch
 
     torch.manual_seed(0)
-    net = Net(32, 2, 2).eval()
+    net = Net(32, 2, 2, sums).eval()
     rows = torch.rand(8, engine.OBS)
     rows[:, 121::122] = 0  # nobody is active, so all six of ours are alike in kind
     mask = torch.ones(8, engine.ACTIONS)
@@ -76,6 +77,38 @@ def test_the_network_never_picks_an_illegal_action_and_ignores_bench_order():
     logp2, value2 = net(other[:, COLUMNS], mask)
     assert torch.allclose(logp2[:, :6], logp[:, order], atol=1e-5)
     assert torch.allclose(value2, value, atol=1e-5)
+
+
+@needs_torch
+def test_with_sums_the_order_of_moves_says_nothing_and_which_one_is_running_out_does():
+    from pokemon.ou.net import COLUMNS, Net, torch
+
+    torch.manual_seed(0)
+    net = Net(32, 2, 2, sums=1).eval()
+    rows = torch.rand(8, engine.OBS)
+    rows[:, 121:1464:122] = 0
+    seen = engine.OBS - 84
+    moves = rows[:, :1464].reshape(8, 12, 122)[..., 23:67].reshape(8, 12, 4, 11)
+    moves[..., 0] = torch.randint(1, 300, (8, 12, 4)).float()
+    order = torch.tensor([2, 0, 3, 1])
+
+    def play(moves, shown):
+        x = rows.clone()
+        mons = x[:, :1464].reshape(8, 12, 122)
+        mons[..., 23:67] = moves.reshape(8, 12, 44)
+        x[:, :1464] = mons.reshape(8, -1)
+        ours = x[:, seen : seen + 42].reshape(8, 6, 7)
+        ours[..., 1:5] = shown
+        x[:, seen : seen + 42] = ours.reshape(8, -1)
+        return net(x[:, COLUMNS], torch.ones(8, engine.ACTIONS))[1]
+
+    shown = torch.randint(2, (8, 6, 4)).float()
+    first = play(moves, shown)
+    assert torch.allclose(play(moves[:, :, order], shown[..., order]), first, atol=1e-5)
+    # Column 7 of a move is what is left of its PP. Give each move the PP of another.
+    swapped = moves.clone()
+    swapped[..., 7] = moves[..., order, 7]
+    assert not torch.allclose(play(swapped, shown), first, atol=1e-5)
 
 
 @needs_torch

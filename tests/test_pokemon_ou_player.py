@@ -1,5 +1,6 @@
 """The self-play player in Showdown battles: what it is told, and that it sees what the engine saw."""
 
+import base64
 import importlib.util
 import json
 import os
@@ -387,3 +388,101 @@ def test_a_hidden_power_without_a_type_gets_one_people_use(tmp_path):
     was, now = (json.loads(file.read_text()) for file in (before, after))
     assert was["chosen"] == now["chosen"]
     assert was["none"] == now["none"]
+
+
+LOOKS = """
+const {Battle} = require(process.argv[1] + "/dist/sim"), record = JSON.parse(require("fs").readFileSync(0));
+const script = record.script.split("\\n").filter(Boolean), start = JSON.parse(script[0].slice(6));
+const b = new Battle({formatid: start.formatid, seed: start.seed}), out = [[], []];
+b.setPlayer("p1", start.p1); b.setPlayer("p2", start.p2);
+function damage(me, foe, name, roll) {
+  const move = b.dex.getActiveMove(name), [randomizer, dice, lines] = [b.randomizer, b.prng.clone(), b.log.length];
+  move.willCrit = false; b.randomizer = x => Math.floor(x * roll / 100); b.setActiveMove(move, me, foe);
+  const open = foe.runImmunity(move.type) && b.singleEvent("TryHit", foe.getAbility(), foe.abilityState, foe, me, move);
+  const points = open === false || open === null ? 0 : b.actions.getDamage(me, foe, move, true);
+  b.clearActiveMove(); b.randomizer = randomizer; b.prng = dice; b.log.length = lines;
+  return points || 0;
+}
+function look(me, foe) {
+  if (!me || !foe || me.fainted || foe.fainted) return null;
+  const got = {turn: b.turn, names: [me.species.num, foe.species.num], speeds: [me.getActionSpeed(), foe.getActionSpeed()], moves: {}};
+  for (const {id} of me.moveSlots) {
+    const name = id === "hiddenpower" ? id + me.hpType.toLowerCase() : id;
+    got.moves[name] = [85, 100].map(roll => damage(me, foe, name, roll));
+  }
+  return got;
+}
+for (const command of script.slice(1)) {
+  const m = /^CHOOSE p([12]) (.*)/.exec(command);
+  if (!m) continue;
+  out[m[1] - 1].push(look(b.sides[m[1] - 1].active[0], b.sides[2 - m[1]].active[0]));
+  b.choose("p" + m[1], m[2]);
+}
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built gen3ai checkout")
+def test_damage_and_speed_are_what_showdown_works_out():
+    from pokemon.ou import parity
+    from pokemon.ou.net import cut, torch
+    from pokemon.ou.sums import stats, sums
+
+    # Two hits in one move; others' power, or the damage itself, comes from things a row lacks.
+    left_out = {"beatup", "endeavor", "counter", "mirrorcoat", "bide", "psywave", "present"}
+    left_out |= {
+        "lowkick",
+        "magnitude",
+        "spitup",
+        "fissure",
+        "horndrill",
+        "sheercold",
+        "guillotine",
+    }
+    data = json.loads((engine.root() / "data/pokemon/gen3_moves.json").read_text())
+    number = {name: move["num"] for name, move in data.items()}
+    twice = {"doublekick", "bonemerang"}
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:60]
+    checked, wrong = 0, []
+    for battle in parity.record(pool, 5):
+        run = subprocess.run(
+            ["node", "-e", LOOKS, str(engine.root() / "deps/pokemon-showdown")],
+            input=json.dumps(battle), capture_output=True, text=True, check=True,
+        )  # fmt: skip
+        looks = json.loads(run.stdout)
+        rows = [
+            np.stack([np.frombuffer(base64.b64decode(d["row"]), np.float32) for d in seat])
+            for seat in battle["seats"]
+        ]
+        for seat, seen in enumerate(looks):
+            for k, now in enumerate(seen):
+                if now is None:
+                    continue
+                row = rows[seat][k].copy()
+                ours, theirs = row[:732].reshape(6, 122), row[732:1464].reshape(6, 122)
+                me, foe = (int(side[:, 121].argmax()) for side in (ours, theirs))
+                assert [ours[me, 0], theirs[foe, 0]] == now["names"]
+                # What the opponent knows of its own Pokemon: training, item and ability.
+                told = [j for j, o in enumerate(looks[1 - seat]) if o and o["turn"] == now["turn"]]
+                own = [rows[1 - seat][j][:732].reshape(6, 122) for j in told]
+                own = [r[r[:, 0] == now["names"][1]] for r in own]
+                if not own or not len(own[-1]):
+                    continue
+                for block in (slice(7, 10), slice(12, 16), slice(71, 89)):
+                    theirs[foe, block] = own[-1][0, block]
+                x = torch.from_numpy(cut(row[None]))
+                give, _, speed = (part[0].numpy() for part in sums(x))
+                assert [speed[me], speed[6 + foe]] == now["speeds"]
+                kept = x[0, 732 + 122 * foe :][:122].float()  # health as the network reads it
+                left = max(1, round(float(stats(kept)[0] * kept[67])))
+                slots = ours[me, 23:67].reshape(4, 11)[:, 0]
+                for name, points in now["moves"].items():
+                    if name in left_out or number[name] not in slots:
+                        continue
+                    got = give[me, list(slots).index(number[name])] * left
+                    want = np.array(points) * (2 if name in twice else 1)
+                    checked += 1
+                    if abs(got - want).max() > 0.1:
+                        wrong.append((name, got.round(1).tolist(), points, now["names"]))
+    assert checked > 1000
+    assert not wrong, wrong[:20]

@@ -27,7 +27,8 @@ BOTS = ("random", "heuristic", "heuristic2", "staller_v2", "aggressive_v2", "set
 def load(path: str, device):
     saved = torch.load(path, weights_only=True, map_location=device)
     s = saved["settings"]
-    net = Net(s["width"], s["heads"], s["layers"]).to(device).requires_grad_(False)
+    net = Net(s["width"], s["heads"], s["layers"], s.get("sums", 0))
+    net = net.to(device).requires_grad_(False)
     net.load_state_dict(saved["average"])
     return net
 

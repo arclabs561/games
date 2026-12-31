@@ -27,6 +27,11 @@ torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
 
 Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.
 
+`sums=1` tells the network what each move would take from the opponent in play and who is faster
+(`sums.py`). It has to be chosen when a run starts. A network trained for nine hours without it
+could barely tell a hit that knocks out from one that just fails to, or which of two Pokémon of
+similar speed moves first. Whether knowing it makes a stronger player is not known yet.
+
 `node pokemon/ou/strange.js SHOWDOWN_DIR teams.json 8500 out.json` adds unusual legal teams to the
 training list, made by changing one to six members of the teams in it. Whether training on them helps
 is not known yet.

@@ -40,6 +40,7 @@ SETTINGS: dict[str, Any] = dict(
     width=128,
     heads=4,
     layers=4,
+    sums=0,  # 1 tells the network what each move would take and who is faster
     seed=1,
 )
 RARE = 0.01  # a move played less often than this counts as dismissed
@@ -331,13 +332,13 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     saved = torch.load(at, weights_only=True, map_location=device) if at.exists() else None
     done = saved["done"] if saved else dict(rounds=0, games=0, choices=0, minutes=0.0)
     torch.manual_seed(s["seed"])
-    net = Net(s["width"], s["heads"], s["layers"]).to(device)
-    average = Net(s["width"], s["heads"], s["layers"]).to(device).requires_grad_(False)
+    net = Net(s["width"], s["heads"], s["layers"], s["sums"]).to(device)
+    average = Net(s["width"], s["heads"], s["layers"], s["sums"]).to(device).requires_grad_(False)
     average.load_state_dict(net.state_dict())
     optimizer = torch.optim.Adam(net.parameters(), lr=s["lr"], eps=1e-5)
     coach = None
     if s["coach"]:
-        judging = Coach(s["coach"], s["heads"], s["layers"]).to(device)
+        judging = Coach(s["coach"], s["heads"], s["layers"], s["sums"]).to(device)
         coach = judging, torch.optim.Adam(judging.parameters(), lr=s["lr"], eps=1e-5)
         if saved:  # a run cannot take up a coach halfway
             for part, state in zip(coach, saved["coach"], strict=True):

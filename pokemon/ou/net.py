@@ -12,6 +12,8 @@ from typing import Any
 
 import numpy as np
 
+from pokemon.ou.sums import sums
+
 # This project's own environment has no PyTorch, so its checks cannot resolve a plain import.
 torch: Any = import_module("torch")
 nn: Any = import_module("torch.nn")
@@ -61,13 +63,30 @@ class Block(nn.Module):
         return x + self.think(self.between(x))
 
 
+def enough(shares):
+    """Shares of the health that is left, and whether each of them is all of it."""
+    return torch.cat([shares.clamp(max=2), (shares >= 1).to(shares.dtype)], -1)
+
+
+def pace(own, other):
+    """How much faster one is, and whether it is at all. Nothing if there is no opponent."""
+    ratio = torch.log2(own.clamp(min=1) / other.clamp(min=1)).clamp(-2, 2)
+    out = torch.stack([ratio, (own > other).float(), (own < other).float()], -1)
+    return out * (other > 0)[..., None]
+
+
 def rest(size: int, ids) -> list[int]:
     return [i for i in range(size) if i not in set(ids)]
 
 
 class Net(nn.Module):
-    def __init__(self, width: int = 128, heads: int = 4, layers: int = 4):
+    """With `sums` it is also told what each move would take and who is faster (sums.py), and it
+    knows which of a benched Pokemon's moves is running out or has been seen.
+    """
+
+    def __init__(self, width: int = 128, heads: int = 4, layers: int = 4, sums: int = 0):
         super().__init__()
+        self.sums = sums
         self.species, self.items = nn.Embedding(400, width), nn.Embedding(600, width)
         self.moves, self.abilities = nn.Embedding(400, width), nn.Embedding(100, width)
         self.types = nn.Embedding(20, width)
@@ -81,7 +100,8 @@ class Net(nn.Module):
             self.kinds,
         ):
             nn.init.normal_(table.weight, std=0.1)
-        ids = [*MON_IDS, *(MOVES + MOVE * k + j for k in range(4) for j in (0, 4))]
+        slots = range(4 * MOVE) if sums else (MOVE * k + j for k in range(4) for j in (0, 4))
+        ids = [*MON_IDS, *(MOVES + k for k in slots)]
         self.keep("mon_nums", rest(MON, ids))
         self.keep("move_nums", rest(MOVE, (0, 4)))
         self.keep("event_nums", rest(EVENT, (*EVENT_MOVES, *EVENT_SPECIES, *EVENT_KINDS)))
@@ -90,7 +110,9 @@ class Net(nn.Module):
         self.recent = nn.Linear(width, width)
         self.about = nn.Linear(len(self.move_nums), width)
         self.stage = nn.Linear(60, width)  # boosts and conditions of the Pokemon in play
-        self.shown = nn.Linear(7, width)  # what the opponent has seen of ours
+        # What the opponent has seen of ours: the Pokemon, its four moves, its item, its ability.
+        self.keep("shown_nums", [0, 5, 6] if sums else list(range(7)))
+        self.shown = nn.Linear(len(self.shown_nums), width)
         self.offer = nn.Linear(1, width)
         self.field = nn.Linear(20 + 5 + 3 + 30 + 8, width)
         self.lock = nn.Linear(width, width)  # the only move a locked opponent may be repeating
@@ -101,6 +123,12 @@ class Net(nn.Module):
         self.keep("roles", roles)
         self.blocks = nn.Sequential(*(Block(width, heads) for _ in range(layers)))
         self.last = nn.LayerNorm(width)
+        if sums:
+            self.harm = nn.Linear(4, width)  # least and most, and whether each of them is enough
+            self.told = nn.Linear(1, width)
+            self.each = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, width), nn.GELU())
+            self.risk = nn.Linear(4 + 3, width)
+            self.pace = nn.Linear(3, width)
         self.act = nn.Linear(width, 3)  # switch to it, use it, or struggle
         self.value = nn.Sequential(nn.Linear(width, width), nn.GELU(), nn.Linear(width, 1))
         nn.init.normal_(self.act.weight, std=0.01)  # start near an even choice
@@ -122,19 +150,32 @@ class Net(nn.Module):
         ids = mon[..., MON_IDS].long()
         slots = mon[..., MOVES : MOVES + 4 * MOVE].reshape(n, 12, 4, MOVE)
         facts = x[:, -84:]
+        known = self.move(slots)
+        if self.sums:
+            with torch.no_grad():
+                give, take, speed = sums(x)
+            seen = functional.pad(facts[:, :42].view(n, 6, 7)[..., 1:5], (0, 0, 0, 6))
+            known = self.each(known + self.harm(enough(give)) + self.told(seen[..., None]))
+            known = known * (slots[..., :1] > 0)
         body = (
             self.species(ids[..., 0])
             + self.items(ids[..., 1])
             + self.types(ids[..., 2:4]).sum(2)
             + self.abilities(ids[..., 4:6]).mean(2)
             + self.recent(self.moves(ids[..., 6]))
-            + self.known(self.move(slots).sum(2))
+            + self.known(known.sum(2))
             + self.mon(mon.index_select(-1, self.mon_nums))
         )
         active = mon[..., -1:]
         stage = self.stage(x[:, CONTEXT:FIELD].view(n, 2, 60)).repeat_interleave(6, 1)
-        shown = functional.pad(self.shown(facts[:, :42].view(n, 6, 7)), (0, 0, 0, 6))
+        shown = facts[:, :42].view(n, 6, 7).index_select(-1, self.shown_nums)
+        shown = functional.pad(self.shown(shown), (0, 0, 0, 6))
         body = body + active * stage + shown
+        if self.sums:
+            playing = active[..., 0].view(n, 2, 6)
+            two = (speed.view(n, 2, 6) * playing).sum(2)
+            against = pace(speed, two.flip(1).repeat_interleave(6, 1)) * (speed > 0)[..., None]
+            body = body + self.risk(torch.cat([enough(take), against], -1))
 
         board = x[:, FIELD:HISTORY]
         wanted, legal = board[:, 25:29], board[:, 33:37]
@@ -147,11 +188,16 @@ class Net(nn.Module):
             [wanted[..., None], about[..., 1:4], board[:, 29:33, None], about[..., 5:]], -1
         )
         offer = self.move(about) + self.offer(legal[..., None])
+        if self.sums:
+            harm = (give[:, :6] * on[..., None]).sum(1)
+            offer = offer + self.harm(enough(same.float() @ harm))
 
         choice = facts[:, 42:46]
         lock = self.lock(self.moves(choice[:, 2].long()))
         numbers = [board[:, :25], choice[:, :2], choice[:, 3:], facts[:, 46:]]
         field = self.field(torch.cat(numbers, -1)) + lock
+        if self.sums:
+            field = field + self.pace(pace(two[:, 0], two[:, 1]))
 
         e = x[:, HISTORY : HISTORY + KEPT * EVENT].view(n, KEPT, EVENT)
         shift = torch.arange(len(EVENT_KINDS), device=x.device) * 16
@@ -184,9 +230,9 @@ class Coach(nn.Module):
     Only training uses it, to say how good a choice was. The player never sees the other side's row.
     """
 
-    def __init__(self, width: int, heads: int, layers: int):
+    def __init__(self, width: int, heads: int, layers: int, sums: int = 0):
         super().__init__()
-        self.net = Net(width, heads, layers)
+        self.net = Net(width, heads, layers, sums)
         self.better = nn.Sequential(nn.Linear(2 * width, width), nn.GELU(), nn.Linear(width, 1))
 
     def forward(self, own, other):
