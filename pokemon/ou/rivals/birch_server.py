@@ -12,11 +12,12 @@ import re
 import sys
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 
 source, sink = open(sys.argv[2]), open(sys.argv[3], "w")
 sys.stdout = sys.stderr
 os.chdir(Path(sys.argv[1], "birch"))
-magpie = import_module("birch.arena.main")
+magpie: Any = import_module("birch.arena.main")
 # It reads the clock to decide how long to think. A player on Showdown has at most 150 seconds for a turn.
 CLOCK = "|inactive|Time left: 150 sec this turn | 150 sec total"
 questions = map(json.loads, source)
