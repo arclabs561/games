@@ -13,6 +13,33 @@ SIM = SHOWDOWN_ROOT
 
 
 @pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
+def test_absorb_player_uses_observed_absorption_without_reading_hidden_ability():
+    script = r"""
+const {Battle}=require(process.argv[1]);
+const assert=require('node:assert/strict');
+const player=require('./pokemon/tactical_retaliation');
+const historical=require('./pokemon/p100_player').create();
+const seen=require('./pokemon/absorb_player').create();
+const mon=(species,ability)=>({species,ability,level:50,moves:['Splash']});
+for (const ability of ['Damp','Water Absorb']) {
+  const b=new Battle({formatid:'gen3customgame',seed:[1,2,3,4],
+    p1:{team:[{species:'Tentacool',level:50,moves:['Waterfall','Poison Sting']}]},
+    p2:{team:[mon('Poliwhirl',ability),mon('Poliwag','Damp')]}});
+  try {
+    assert.equal(seen(b.p1),'move 1');
+    b.makeChoices('move 1','move 1');
+    assert.equal(historical(b.p1),'move 1');
+    assert.equal(player.choose(b.p1),'move 1');
+    assert.equal(seen(b.p1),ability==='Damp'?'move 1':'move 2');
+    b.makeChoices('move 1','switch 2');
+    assert.equal(seen(b.p1),'move 1');
+  } finally {b.destroy()}
+}
+"""
+    subprocess.run(["node", "-e", script, str(SIM)], cwd=ROOT, check=True, timeout=45)
+
+
+@pytest.mark.skipif(not SIM.exists(), reason="Requires pinned Showdown")
 def test_tower_player_can_bring_in_slot_three_before_slot_two():
     script = r"""
 const {Battle}=require(process.argv[1]);
