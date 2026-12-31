@@ -5,7 +5,8 @@
 """Train on a rented GPU with Hugging Face Jobs, saving progress to a private dataset.
 
 Needs an image with Rust, git and uv, because the battle engine is built here. The README has the
-command. Upload pokemon/ou and teams.json to DATASET under ou/INPUT first.
+command. Upload pokemon/ou and teams.json to DATASET under ou/INPUT first. An engine.tar.gz there is
+built in place of the public engine; it needs the same src/rust_env, data and column table.
 
     environment: INPUT, RUN, MINUTES, HF_TOKEN (secret)
     arguments:   settings for pokemon.ou.train, e.g. battles=2048 threads=12
@@ -49,9 +50,12 @@ def main() -> int:
         subprocess.run(command, cwd=cwd, check=True)
 
     engine.mkdir()
-    sh("git", "init", "-q")
-    sh("git", "fetch", "-q", "--depth", "1", SOURCE, commit)
-    sh("git", "checkout", "-q", "FETCH_HEAD")
+    if (own := work / "engine.tar.gz").exists():
+        sh("tar", "-xzf", str(own))
+    else:
+        sh("git", "init", "-q")
+        sh("git", "fetch", "-q", "--depth", "1", SOURCE, commit)
+        sh("git", "checkout", "-q", "FETCH_HEAD")
     start = time.time()
     rust = engine / "src/rust_env"
     # The folder engine.py looks in, whatever the repository's own cargo settings say.
