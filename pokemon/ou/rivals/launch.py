@@ -37,8 +37,8 @@ def hf(*x: str) -> str:
 
 def send(dataset: str) -> str:
     commit = git("rev-parse", "--short=10", "HEAD").decode().strip()
-    if git("status", "--porcelain", "--", *SENT):
-        sys.exit("Commit first: the jobs run committed files only")
+    if left := git("status", "--porcelain", "--", *SENT).decode():
+        print(f"Not committed, so not sent:\n{left}", end="")
     with tempfile.TemporaryDirectory() as d:
         tarfile.open(fileobj=BytesIO(git("archive", commit, *SENT))).extractall(d, filter="data")
         hf("upload", dataset, d, f"code/{commit}", "--repo-type", "dataset")
