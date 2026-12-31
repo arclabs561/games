@@ -27,6 +27,10 @@ torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
 
 Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.
 
+`node pokemon/ou/strange.js SHOWDOWN_DIR teams.json 8500 out.json` adds unusual legal teams to the
+training list, made by changing one to six members of the teams in it. Whether training on them helps
+is not known yet.
+
 ## Play in Pokémon Showdown
 
 `player.js` is a `localPlayers` file for `tournament_worker.js`. It needs gen3ai's reader of one
