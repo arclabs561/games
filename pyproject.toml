@@ -145,7 +145,7 @@ ignore = ["E501"]  # line length is left to the formatter
 extra-paths = ["erase"]  # the Erase scripts import each other by bare name
 
 [tool.ty.src]
-exclude = ["pokemon/eo_framework_probe.py"]  # its own environment needs Python 3.12
+exclude = ["pokemon/eo_framework_probe.py", "pokemon/ou/job.py"]  # their own environments need Python 3.12
 
 [[tool.ty.overrides]]
 include = ["pokemon/p80.py"]  # recorded results pin its checksum
