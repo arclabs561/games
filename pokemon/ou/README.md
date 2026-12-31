@@ -88,7 +88,9 @@ Outside what it trained on, it still plays, but how well is unmeasured:
 - In one of 60 battles with Ditto, Smeargle and Shedinja the engine and Showdown themselves went
   different ways, so such moves were not learned exactly as Showdown plays them.
 
-## Play against Kakuna
+## Play against Kakuna and others
+
+[`rivals/`](rivals/README.md) sets up 54 outside players and plays any of them from one list. For Kakuna alone:
 
 [Kakuna](https://github.com/UT-Austin-RPL/metamon) is Metamon's strongest public player, with 142.8
 million weights. `versus.py` plays it in Showdown's `gen3ou` format on the test teams:
@@ -98,8 +100,7 @@ export KAKUNA_HOME=~/Data/Pokemon/Models KAKUNA_DEVICE=mps  # see ../kakuna_serv
 torchpy -m pokemon.ou.versus teams.json 500 RUN/net-00360.pt KAKUNA_CODE rows.jsonl 8
 ```
 
-`KAKUNA_CODE` is a folder with the `outside_player.js` and `kakuna_server.py` that let many battles
-share one Kakuna. The versions in this branch cannot yet.
+`KAKUNA_CODE` is a folder with an `outside_player.js` and a `kakuna_server.py`, such as `pokemon`.
 
 ## Training on a rented GPU
 
@@ -114,6 +115,17 @@ uvx hf jobs run --detach --flavor a10g-large --timeout 25m --secrets HF_TOKEN \
   rust:1-bookworm bash -c 'apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null &&
     pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096 threads=12'
 ```
+
+`pod/` does the same on a machine rented from RunPod by the hour, for several runs that differ in one setting and their matches. `pod/run.py`
+describes the plan file:
+
+```sh
+export RUNPOD_KEY_REF=op://VAULT/ITEM/credential STATE=~/rented   # the key stays in 1Password
+pokemon/ou/pod/rent.sh NAME 150 1.45 FOLDER 15                    # stops by itself after 150 minutes
+pokemon/ou/pod/fetch.sh OUT                                       # results home every five minutes
+```
+
+There a round of the setting below took 7.4 to 8.4 seconds on an RTX 5090 at $1.39 an hour on 2026-12-31, against 9.7 on the rtx-pro-6000.
 
 Measured on 2026-12-30 with `battles=4096 minibatch=4096`, over 4 minutes of training each:
 

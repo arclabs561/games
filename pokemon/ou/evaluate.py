@@ -42,14 +42,15 @@ def play(
     seed: int = 20261230,
     threads: int = 4,
     plan=None,
+    slots: int = 256,
 ):
     """Each battle's result for `net`, which sits first. A battle past the turn limit is 0.5.
 
-    `plan` gives the teams and seeds of the battles in place of `schedule`.
+    `plan` gives the teams and seeds of the battles in place of `schedule`, and `slots` how many battles are played at once.
     """
     bot = isinstance(rival, str)
     who, seeds = plan or schedule(pairs, len(teams), seed)
-    games, n = len(who), min(256, len(who))
+    games, n = len(who), min(slots, len(who))
     engine = Engine(n, threads, teams, (rival,) if bot else ())
     route = 1 if bot else 0
     results, playing, following = np.full(games, np.nan), np.arange(n), n
