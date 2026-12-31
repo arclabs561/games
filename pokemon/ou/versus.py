@@ -50,7 +50,9 @@ def hub(code: Path) -> Generator[dict]:
         p.wait()
 
 
-def requests(teams: list[str], pairs: int, block: int, likeliest: bool = False, trace: bool = False) -> list[dict]:
+def requests(
+    teams: list[str], pairs: int, block: int, likeliest: bool = False, trace: bool = False
+) -> list[dict]:
     """The battles of one block. The network sits first in half the pairs and second in the others."""
     seed = 20261231 + 2 * BLOCK * block
     who, seeds = schedule(pairs, len(teams), seed)

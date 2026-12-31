@@ -179,6 +179,27 @@ def test_a_battle_is_played_the_same_alone_and_among_others(tmp_path):
 
 
 @pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_another_choice_can_be_played_and_the_odds_of_all_are_told(tmp_path):
+    from pokemon.ou import parity
+    from pokemon.ou.net import Net, torch
+
+    saved = tmp_path / "net.pt"
+    weights = dict(width=32, heads=2, layers=2)
+    torch.save(dict(settings=weights, average=Net(32, 2, 2).state_dict()), saved)
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:2]
+    first = lines_of(parity.record(pool, 1)[0], 0)[0] | dict(battle="b", odds=True)
+    player = serve.Player(str(saved))
+    (free,) = player.choose([first])
+    assert set(free["odds"]) >= {free["choice"]} and len(free["odds"]) > 1
+    assert abs(sum(free["odds"].values()) - 1) < 1e-3 * len(free["odds"])
+    other = next(c for c in free["odds"] if c != free["choice"])
+    (forced,) = player.choose([first | dict(battle="c", force=other)])
+    # What is played changes, and what the network thinks of the position does not.
+    assert forced["choice"] == other and forced["odds"] == free["odds"]
+    player.close()
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
 def test_a_side_that_fails_does_not_stop_the_others(tmp_path):
     from pokemon.ou import parity
     from pokemon.ou.net import Net, torch
