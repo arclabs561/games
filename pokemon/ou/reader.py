@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import select
+import socket
 import subprocess
 import weakref
 from pathlib import Path
@@ -58,7 +59,7 @@ def stop(process: subprocess.Popen) -> None:
     for pipe in (process.stdin, process.stdout):
         try:
             pipe.close()
-        except BrokenPipeError:  # something unsent was left in it
+        except (BrokenPipeError, ConnectionResetError):  # something unsent was left in it
             pass
     process.wait()
 
@@ -67,9 +68,16 @@ class Reader:
     """Sending and receiving are apart, so that many readers can work at the same time."""
 
     def __init__(self):
-        self.process = subprocess.Popen(
-            [binary()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"
-        )
+        # A socket and not two pipes. macOS has 16 MB for all the pipes of the computer, and a thousand
+        # of them, from a few batched players, left 512 bytes for each new pipe of any program.
+        ours, theirs = socket.socketpair()
+        with ours, theirs:
+            for end in (ours, theirs):
+                end.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 1 << 17)
+            self.process = subprocess.Popen([binary()], stdin=theirs, stdout=theirs, text=True)
+            # The files hold our end open after this block.
+            self.process.stdin = ours.makefile("w", encoding="utf-8")
+            self.process.stdout = ours.makefile("r", encoding="utf-8")
         # Python leaves a forgotten process running, so it is stopped however the reader is lost.
         self.close = weakref.finalize(self, stop, self.process)
         assert self.process.stdout

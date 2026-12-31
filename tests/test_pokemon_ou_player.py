@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -283,6 +284,21 @@ def test_a_rehearsal_teaches_the_copy_from_its_own_seat_only():
     rehearse.learn(net, Net(32, 2, 2), optimizer, data, s, "cpu", old)
     assert all(torch.equal(a, b) for a, b in zip(before, old.parameters(), strict=True))
     e.close()
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_a_reader_uses_none_of_the_computer_s_pipes_and_answers_long_lines():
+    """macOS shares 16 MB among all pipes, so hundreds of readers with pipes starve other programs."""
+    one = reader.Reader()
+    try:
+        for end in (one.process.stdin, one.process.stdout):
+            assert end and stat.S_ISSOCK(os.fstat(end.fileno()).st_mode)
+        one.send("FEED", json.dumps(["|" + "x" * 300_000]))  # more than the socket holds
+        with pytest.raises(RuntimeError, match="the reader refused"):  # no battle is open
+            one.receive()
+    finally:
+        one.close()
+    assert one.process.returncode is not None
 
 
 @pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
