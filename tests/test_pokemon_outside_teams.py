@@ -32,11 +32,12 @@ def test_all_groups_meet_the_same_foe_with_the_same_luck_from_the_same_seat():
         assert (a["team"][0]["species"][0] == "x") == (b["team"][0]["species"][0] == "y")
 
 
-def test_every_foe_is_met_from_both_seats_by_two_teams_and_every_team_plays_alike():
+def test_every_foe_is_met_by_two_teams_from_one_seat_and_every_team_plays_alike():
     rows = [r for r in asked() if r["job"][0] == "x"]
     for foe in {side(r, False)[0]["species"] for r in rows}:
         mine = [r for r in rows if side(r, False)[0]["species"] == foe]
         assert len({side(r, True)[0]["species"] for r in mine}) == len(mine) == 2
+        assert len({r["request"]["team"][0]["species"][0] == "x" for r in mine}) == 1
     first = [r for r in rows if r["request"]["team"][0]["species"][0] == "x"]
     assert len(first) == 16
     count = [sum(side(r, True)[0]["species"] == f"x{t}-0" for r in rows) for t in range(8)]
@@ -69,3 +70,17 @@ def test_pairing_removes_what_the_starts_have_in_common():
     alike, apart = (judge.gain(old | new, list(old), list(new), paired=p) for p in (True, False))
     assert alike["gain"] == apart["gain"] == 5 and alike["error"] == 0
     assert apart["error"] == pytest.approx((2 * 100 / 3) ** 0.5)
+
+
+def test_the_luck_of_single_battles_counts_once():
+    # Nothing but luck, 40 points a cell. The mean of 8 runs with 98 foes then errs by 40 / sqrt(8 * 98), and a difference of two such by sqrt(2) as much.
+    rng, true = np.random.default_rng(1), 40 / (8 * 98) ** 0.5
+    seen: dict = {True: [], False: []}
+    for _ in range(200):
+        share = {f"{a}{i}": rng.normal(0, 40, 98) for a in ("old", "new") for i in range(8)}
+        for paired, some in seen.items():
+            r = judge.gain(share, [f"old{i}" for i in range(8)], [f"new{i}" for i in range(8)], paired=paired)  # fmt: skip
+            some.append(r["error"] ** 2)
+    for some in seen.values():
+        # The larger of the two spreads is the least that is told, so luck alone still counts a little too much.
+        assert 1.0 < np.mean(some) ** 0.5 / (2**0.5 * true) < 1.2

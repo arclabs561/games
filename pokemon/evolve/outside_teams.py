@@ -23,9 +23,9 @@ RULES = "gen3ou"
 
 
 def jobs(groups: dict[str, list], foes: list, rules) -> list[dict]:
-    """Two battles of every group with every foe, one from each seat, led by different teams of the group.
+    """Two battles of every group with every foe, of different teams of the group.
 
-    The numbers of the generators are those of all earlier results, which these battles repeat exactly.
+    Both are from the same seat, and half of the foes are met from each. The numbers of the generators are those of all earlier results, which these battles repeat exactly.
     """
     assert all(len(teams) == 8 for teams in groups.values()), "Every group needs eight teams"
     rng, mix = np.random.default_rng(2028), np.random.default_rng(9)
@@ -52,7 +52,7 @@ def jobs(groups: dict[str, list], foes: list, rules) -> list[dict]:
 
 
 def wins(rows: list[dict]) -> dict[str, np.ndarray]:
-    """For each group the percentage it won against each foe, over both seats. Unfinished groups are an error."""
+    """For each group the percentage it won against each foe. Unfinished groups are an error."""
     found: dict = {}
     for x in rows:
         name, _, _, k = x["job"]
@@ -68,7 +68,8 @@ def gain(share: dict[str, np.ndarray], old: list[str], new: list[str], paired: b
     """What the new groups win more than the old ones, in points, with its error.
 
     A group is one run. `paired` says that old and new groups of the same place began alike. The error joins the spread over runs
-    with that over foes, because other runs and other foes would both have given another number.
+    with that over foes, because other runs and other foes would both have given another number. The luck of single battles is in both,
+    so one of the two is taken out again. Until 2026-12-31 it was not, and errors were too large by a fifth to a third.
     """
     a, b = np.array([share[x] for x in old]), np.array([share[x] for x in new])
     if paired:
@@ -76,7 +77,15 @@ def gain(share: dict[str, np.ndarray], old: list[str], new: list[str], paired: b
     else:
         runs = a.mean(1).var(ddof=1) / len(a) + b.mean(1).var(ddof=1) / len(b)
     foes = (b.mean(0) - a.mean(0)).var(ddof=1) / a.shape[1]
-    return dict(gain=float(b.mean() - a.mean()), runs=float(runs**0.5), foes=float(foes**0.5), error=float((runs + foes) ** 0.5))  # fmt: skip
+    luck = sum(alone(x) for x in ((b - a,) if paired else (a, b)))
+    return dict(gain=float(b.mean() - a.mean()), runs=float(runs**0.5), foes=float(foes**0.5), error=float(max(runs, foes, runs + foes - luck) ** 0.5))  # fmt: skip
+
+
+def alone(x: np.ndarray) -> float:
+    """What the luck of single battles adds to the squared error of the mean of `x`, runs by foes: the spread that neither run nor foe explains."""
+    n, m = x.shape
+    rest = x - x.mean(1, keepdims=True) - x.mean(0) + x.mean()
+    return float((rest**2).sum() / ((n - 1) * (m - 1)) / (n * m))
 
 
 def main() -> None:
