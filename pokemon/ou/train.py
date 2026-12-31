@@ -30,6 +30,7 @@ SETTINGS: dict[str, Any] = dict(
     grad=0.5,
     anchor=0.0,  # how strongly to stay near a given network's choices; rehearse.py uses it
     magnet=0.0,  # how strongly to stay near the averaged weights' choices (EMAgnet, arXiv 2606.23995)
+    tries=0.0,  # share of choices given to a legal move that the network plays less than RARE
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
     width=128,
@@ -37,6 +38,8 @@ SETTINGS: dict[str, Any] = dict(
     layers=4,
     seed=1,
 )
+RARE = 0.01  # a move played less often than this counts as dismissed
+FLOOR = 1e-5  # and below this, a bad result no longer pushes it down
 PAD = 256  # the GPU recompiles for every new batch size, so batches come in multiples of this
 
 
@@ -45,12 +48,13 @@ def half(device):
     return torch.autocast("cuda", torch.bfloat16, enabled=str(device).startswith("cuda"))
 
 
-def gains(need, values, done, results, after, lam: float) -> np.ndarray:
+def gains(need, values, done, results, after, lam: float, tried=None) -> np.ndarray:
     """GAE for both seats, undiscounted, with the result as the only reward.
 
     `need`, `values` are [step, seat]; `done`, `results` are [step, seat] and say which battles
     ended right after that step. `after` is the value of each seat's next choice, once the round
-    is over, or NaN for a seat that has none yet.
+    is over, or NaN for a seat that has none yet. `tried` marks experiments: what one of them wins
+    or loses is not credited to the choices before it.
     """
     out = np.zeros_like(values)
     later_value, later_gain = after.copy(), np.zeros_like(after)
@@ -63,7 +67,9 @@ def gains(need, values, done, results, after, lam: float) -> np.ndarray:
         gain = delta + lam * later_gain
         out[t] = np.where(now, gain, 0)
         later_value = np.where(now, values[t], later_value)
-        later_gain = np.where(now, gain, later_gain)
+        later_gain = np.where(
+            now, gain if tried is None else np.where(tried[t], 0, gain), later_gain
+        )
     return out
 
 
@@ -74,10 +80,15 @@ def padded(rows: np.ndarray, size: int) -> np.ndarray:
 
 
 @torch.inference_mode()
-def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False, noise=None):
+def answer(
+    net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False, noise=None, tries=0.0
+):
     """Actions, their log-probabilities and the chance of winning, for any number of rows.
 
     `noise` gives the uniform numbers to draw with, one per action, in place of torch's own.
+    In a share `tries` of the rows, a legal action under RARE is drawn evenly if there is one. Its
+    log-probability is still the network's own, so that `learn` takes it at full weight: corrected
+    for how it was drawn, it would count for almost nothing and stay dismissed.
     """
     n, size = len(x), len(x) if device == "cpu" else -(-len(x) // PAD) * PAD
     mask = padded(mask, size)
@@ -95,6 +106,11 @@ def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False, n
             luck = torch.from_numpy(padded(noise.astype(np.float32), size)).to(device)
         gumbel = -torch.log(-torch.log(luck.clamp(1e-20, 1 - 1e-7)))
         act = (logp + gumbel).masked_fill(logp < -1e8, -1e9).argmax(1, keepdim=True)
+        if tries:
+            rare = (logp > -1e8) & (logp < np.log(RARE))
+            other = torch.rand_like(logp).masked_fill(~rare, -1).argmax(1, keepdim=True)
+            now = (torch.rand_like(logp[:, :1]) < tries) & rare.any(1, keepdim=True)
+            act = torch.where(now, other, act)
     chosen = logp.gather(1, act)[:, 0]
     out = torch.stack([act[:, 0].float(), chosen, torch.sigmoid(value.float())]).cpu().numpy()
     return out[0, :n].astype(np.int32), out[1, :n], out[2, :n]
@@ -123,12 +139,13 @@ class Actor:
         return need, x, self.engine.mask.reshape(-1, ACTIONS)[need]
 
     def ask(self, need, x, mask):
-        return answer(self.net, x, mask.copy(), self.device)
+        return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"])
 
     def collect(self) -> tuple[dict, dict]:
         seats, steps = 2 * self.engine.n, self.s["steps"]
         need = np.zeros((steps, seats), bool)
         values = np.zeros((steps, seats), np.float32)
+        tried = np.zeros_like(need) if self.s["tries"] else None
         done, results = np.zeros_like(need), np.zeros_like(values)
         rows, masks, acts, logps = [], [], [], []
         seen = dict(games=0, draws=0.0, first=0.0, steps=0.0)
@@ -137,6 +154,8 @@ class Actor:
             need[t], x, mask = self.look()
             act, logp, value = self.ask(need[t], x, mask)
             values[t, need[t]] = value
+            if tried is not None:
+                tried[t, need[t]] = logp < np.log(RARE)
             actions = np.full(seats, -1, np.int32)
             actions[need[t]] = act
             rows.append(x), masks.append(mask), acts.append(act), logps.append(logp)
@@ -158,7 +177,7 @@ class Actor:
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
         after[waiting] = self.ask(waiting, x, mask)[2]
-        gain = gains(need, values, done, results, after, self.s["lam"])
+        gain = gains(need, values, done, results, after, self.s["lam"], tried)
         data = dict(
             x=np.concatenate(rows),
             mask=np.concatenate(masks),
@@ -186,7 +205,17 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> 
         step = logp.gather(1, b["act"][:, None])[:, 0] - b["logp"]
         g = (b["gain"] - middle) / spread
         ratio = step.exp()
-        policy = -torch.min(ratio * g, ratio.clamp(1 - s["clip"], 1 + s["clip"]) * g).mean()
+        policy = -torch.min(ratio * g, ratio.clamp(1 - s["clip"], 1 + s["clip"]) * g)
+        if s["tries"]:
+            # An experiment moves only its own action against the plain average of the legal ones, as in
+            # Neural Replicator Dynamics (arXiv 1906.00190). Through the softmax, each failed one would
+            # praise the usual choice, and a good dismissed move would never get past it.
+            legal = b["mask"] > 0
+            mean = logp.masked_fill(~legal, 0).sum(1) / legal.sum(1)
+            own = logp.gather(1, b["act"][:, None])[:, 0]
+            alone = -g * (own - mean) * ((g > 0) | (own.detach() > np.log(FLOOR)))
+            policy = torch.where(b["logp"] < np.log(RARE), alone, policy)
+        policy = policy.mean()
         target = (b["gain"] + b["value"]).clamp(0, 1)
         wrong = torch.nn.functional.binary_cross_entropy_with_logits(odds.float(), target)
         entropy = -(logp.exp() * logp.clamp(min=-50)).sum(1).mean()

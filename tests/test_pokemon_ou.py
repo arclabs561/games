@@ -189,3 +189,58 @@ def test_the_magnet_pulls_choices_toward_the_averaged_weights():
     assert after < before / 2
     before, after = moved(0.0)
     assert after == pytest.approx(before)
+
+
+@needs_torch
+def test_an_experiment_is_not_credited_to_the_choices_before_it():
+    from pokemon.ou.train import gains
+
+    every = np.array([[True], [True]])
+    values = np.array([[0.5], [0.6]], np.float32)
+    done, results = np.array([[False], [True]]), np.array([[0], [0]], np.float32)
+    none = np.array([np.nan], np.float32)
+    out = gains(every, values, done, results, none, 0.5, np.array([[False], [True]]))
+    # The experiment lost and is told so. The first choice only led from 0.5 to 0.6.
+    assert out[:, 0] == pytest.approx([0.1, -0.6])
+
+
+@needs_torch
+def test_a_dismissed_winning_move_comes_back_only_if_it_is_tried():
+    """Move 1 always wins and move 0 wins half the time, but the network plays 1 once in a million."""
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import RARE, SETTINGS, answer, learn
+
+    class Table(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.logits = torch.nn.Parameter(torch.tensor([14.0, 0.0, 0.0, 0.0]))
+
+        def forward(self, x, mask):
+            logits = self.logits.expand(len(x), 4).masked_fill(mask == 0, -1e9)
+            return torch.log_softmax(logits, -1), torch.zeros(len(x))
+
+    n = 512
+    x = np.zeros((n, 1), np.float32)
+    mask = np.tile(np.array([1, 1, 1, 0], np.uint8), (n, 1))
+
+    def played(tries: float) -> float:
+        torch.manual_seed(0)
+        net, average = Table(), Table().requires_grad_(False)
+        optimizer = torch.optim.Adam(net.parameters(), lr=0.05)
+        s = SETTINGS | dict(minibatch=n, value=0.0, entropy=0.0, tries=tries)
+        for _ in range(300):
+            with torch.no_grad():
+                act, logp, value = answer(net, x, mask.copy(), "cpu", tries=tries)
+                own = net(torch.from_numpy(x), torch.from_numpy(mask))[0][0].numpy()
+            assert (act != 3).all() and logp == pytest.approx(own[act])
+            if tries == 1.0:
+                assert (own[act] < np.log(RARE)).all()  # each has such a move at the start
+                return 0.0
+            gain = np.choose(act, [0.0, 0.5, -0.5]).astype(np.float32)
+            data = dict(x=x, mask=mask, act=act.astype(np.int64), logp=logp, value=value, gain=gain)
+            learn(net, average, optimizer, data, s, "cpu")
+        return float(torch.softmax(net.logits.detach(), 0)[1])
+
+    played(1.0)
+    assert played(0.0) < 0.01
+    assert played(0.05) > 0.9
