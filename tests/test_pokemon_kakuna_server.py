@@ -169,3 +169,21 @@ with torch.no_grad():
     memory.clear(one[0])
     assert not memory.values[:, one[0]].any() and memory.values[:, one[2]].any()
 """)
+
+
+@network
+def test_a_battle_that_cannot_be_read_does_not_stop_the_others():
+    inside("""
+class Seat:
+    def __init__(self, k):
+        self.k = k
+    def look(self, q):
+        if self.k in (0, 2):
+            raise ValueError(f"line {self.k}")
+        return self.k
+K.choose = lambda policy, memory, asked, seen: [{"choice": f"{g.k} {x}"} for (g, _), x in zip(asked, seen, strict=True)]
+replies = K.decide(None, None, [(Seat(k), {}) for k in range(4)])
+assert [r.get("choice") for r in replies] == [None, "1 1", None, "3 3"], replies
+assert "line 2" in replies[2]["error"] and "line 0" in replies[0]["error"]
+assert "line 0" in K.decide(None, None, [(Seat(0), {})])[0]["error"]
+""")

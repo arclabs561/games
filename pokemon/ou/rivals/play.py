@@ -71,13 +71,14 @@ def ready(rival: str):
 def match(rival, net, teams, blocks, pairs, workers) -> tuple[dict, list[dict]]:
     rows, lost, t = Path(tempfile.mkdtemp()) / "rows.jsonl", 0, time.time()
     rows.touch()
-    with ready(rival) as (code, env):
-        env |= dict(OU_NET=net, OU_PYTHON=sys.executable, OU_THREADS="1")
-        env["PYTHONPATH"] = os.pathsep.join(
-            x for x in (str(HERE.parents[2]), env.get("PYTHONPATH")) if x
-        )
-        left = [q for b in blocks for q in versus.requests(teams, pairs, b)]
-        while left:
+    left = [q for b in blocks for q in versus.requests(teams, pairs, b)]
+    while left:
+        # Started anew after an error, because its server may have stopped.
+        with ready(rival) as (code, env):
+            env |= dict(OU_NET=net, OU_PYTHON=sys.executable, OU_THREADS="1")
+            env["PYTHONPATH"] = os.pathsep.join(
+                x for x in (str(HERE.parents[2]), env.get("PYTHONPATH")) if x
+            )
             try:
                 versus.play(left, rows, code, env, workers)
                 break

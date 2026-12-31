@@ -40,7 +40,9 @@ function ask(q) {
   }
   const [line, ...rest] = link.rest.split("\n");
   link.rest = rest.join("\n");
-  return JSON.parse(line);
+  const reply = JSON.parse(line);
+  if (reply.error) throw Error(reply.error);
+  return reply;
 }
 // What this side reads: its own exact health, and the opponent's as a percentage.
 function heard(lines, me) {

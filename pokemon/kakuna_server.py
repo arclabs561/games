@@ -19,6 +19,7 @@ import json
 import os
 import select
 import sys
+import traceback
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -271,8 +272,22 @@ class Game:
 
 
 def decide(policy, memory, asked):
-    """The replies to some pairs of a game and its request, which the network reads in one go."""
-    seen = [game.look(q) for game, q in asked]
+    """The replies to some pairs of a game and its request, which the network reads in one go.
+
+    A battle that cannot be read gets the reason as its reply, and the others go on.
+    """
+    seen, wrong = [], {}
+    for i, (game, q) in enumerate(asked):
+        try:
+            seen.append(game.look(q))
+        except Exception:
+            wrong[i] = {"error": "Not read: " + traceback.format_exc()[-1500:]}
+    asked = [x for i, x in enumerate(asked) if i not in wrong]
+    replies = iter(choose(policy, memory, asked, seen) if asked else [])
+    return [wrong.get(i) or next(replies) for i in range(len(asked) + len(wrong))]
+
+
+def choose(policy, memory, asked, seen):
     device = memory.length.device
     # What fills up the batch is the first seat once more. It writes the same there, and nobody reads its chances.
     fill = [0] * (rounded(len(asked), 8, device) - len(asked))
