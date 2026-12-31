@@ -34,6 +34,11 @@ player-test:
     ran=("${PIPESTATUS[@]}")
     [ "${ran[0]}" = 0 ] && [ "${ran[2]}" = 1 ]
 
+# The belief programs that forecast how strong new teams are. NumPyro is not in the project's own environment.
+belief-test:
+    PYTHONPATH=. uv run -q --no-project --python 3.12 --with numpyro --with jax --with pytest \
+        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_beliefs.py
+
 # Replay the published counts from the original survey records. Require both inputs.
 evidence:
     FREECELL_SURVEY_REPO="${FREECELL_SURVEY_REPO:-.}" AH2AC2="${AH2AC2:-data/ah2ac2}" uv run pytest tests/test_freecell.py::test_recover_coverage_from_local_compute_commits tests/test_hanabi_deductions.py::test_all_recorded_turns
