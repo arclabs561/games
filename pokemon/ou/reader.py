@@ -74,7 +74,8 @@ class Reader:
         with ours, theirs:
             for end in (ours, theirs):
                 end.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 1 << 17)
-            self.process = subprocess.Popen([binary()], stdin=theirs, stdout=theirs, text=True)
+            end = theirs.fileno()
+            self.process = subprocess.Popen([binary()], stdin=end, stdout=end, text=True)
             # The files hold our end open after this block.
             self.process.stdin = ours.makefile("w", encoding="utf-8")
             self.process.stdout = ours.makefile("r", encoding="utf-8")
