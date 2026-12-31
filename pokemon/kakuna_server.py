@@ -1,4 +1,4 @@
-"""Kakuna (Metamon, Grigsby et al. 2025) as a player for our battles.
+"""Kakuna (Metamon, Grigsby et al. 2025), or another of Metamon's players, for our battles.
 
 Runs in Metamon's own environment, not this project's. It reads one JSON line per
 decision from a pipe: the battle's new public lines, our own request, nothing else.
@@ -8,6 +8,10 @@ Usage: python kakuna_server.py HOME FROM TO [mps]
 HOME holds metamon-kakuna/, cache/ and kakuna-run/. The first serves one caller. In the second, HUB is a folder
 where many callers may join, and all requests that wait are decided at once. That is much faster than many
 servers, which slow each other down. The hub ends when its standard input closes.
+
+METAMON_MODEL names another class of metamon.rl.pretrained, and METAMON_EPOCH one of its saves. The weights
+are HOME/metamon-FOLDER/policy_epoch_N.pt, with FOLDER as on Hugging Face. Each player reads the battle through
+the program it learned with: poke-env for the models of the paper, Metamon's own reader for the later ones.
 """
 
 import copy
@@ -86,25 +90,28 @@ transformer.FlashAttention.forward = attention
 
 ForwardException = import_module("metamon.backend.replay_parser.exceptions").ForwardException
 MetamonBackendBattle = import_module("metamon.env.metamon_battle").MetamonBackendBattle
+PokeEnvBattle = import_module("poke_env.environment").Battle
 UniversalAction = import_module("metamon.interface").UniversalAction
 UniversalState = import_module("metamon.interface").UniversalState
-Kakuna = import_module("metamon.rl.pretrained").Kakuna
+pretrained = import_module("metamon.rl.pretrained")
+ensemble = import_module("metamon.rl.experimental.ensemble.ensemble")
 
 
-class Local(Kakuna):
-    def get_path_to_checkpoint(self, checkpoint):
-        # Three folders below HOME/kakuna-run is where it writes; the file itself is ours.
-        return Path(
-            home,
-            "kakuna-run",
-            "a",
-            "b",
-            "..",
-            "..",
-            "..",
-            "metamon-kakuna",
-            f"policy_epoch_{checkpoint}.pt",
-        )
+def local_checkpoint(self, checkpoint):
+    # Three folders below HOME/kakuna-run is where it writes; the file itself is ours.
+    file = Path(f"metamon-{self.model_name}", f"policy_epoch_{checkpoint}.pt")
+    return Path(home, "kakuna-run", "a", "b", "..", "..", "..", file)
+
+
+# Set on the parent, because an ensemble builds its members by name.
+pretrained.PretrainedModel.get_path_to_checkpoint = local_checkpoint
+
+
+def remember(policy, seats, device):
+    """The kind of memory that this network needs."""
+    if isinstance(policy, ensemble.HeuristicRouterEnsemblePolicy):
+        return Together(policy, seats, device)
+    return (Recurrent if hasattr(policy.traj_encoder, "rnn") else Memory)(policy, seats, device)
 
 
 class Memory:
@@ -125,6 +132,17 @@ class Memory:
             raise RuntimeError("More seats than the memory holds")
         return self.free.pop()
 
+    def clear(self, row):
+        self.length[row] = 0
+
+    def give(self, rows, acting):
+        """The memory in the form in which the network takes it, for the rows that ask. The first `acting` count."""
+        self.rows, self.acting = rows, acting
+        return self
+
+    def keep(self, after):
+        """The transformer has already written what is new."""
+
     def __getitem__(self, layer):
         return self.keys[layer], self.values[layer], (self.rows, self.length[self.rows])
 
@@ -138,6 +156,51 @@ class Memory:
             self.length[row] -= 1
 
 
+class Recurrent(Memory):
+    """The same for a recurrent network, which remembers a fixed number of values."""
+
+    def __init__(self, policy, seats, device):
+        rnn = policy.traj_encoder.rnn
+        self.values = torch.zeros(rnn.num_layers, seats, rnn.hidden_size, device=device)
+        self.length = torch.zeros(seats, dtype=torch.int64, device=device)
+        self.free = list(range(seats))[::-1]
+
+    def clear(self, row):
+        self.values[:, row] = 0
+
+    def give(self, rows, acting):
+        self.rows, self.acting = rows, acting
+        return self.values[:, rows]
+
+    def keep(self, after):
+        self.values[:, self.rows[: self.acting]] = after[:, : self.acting]
+
+
+class Together(Memory):
+    """One memory for each member of an ensemble, and what the ensemble itself remembers of a seat."""
+
+    def __init__(self, policy, seats, device):
+        self.members = [remember(m.policy, seats, m.device) for m in policy.members]
+        self.trackers = [ensemble._StallTrackerState() for _ in range(seats)]
+        self.length = torch.zeros(seats, dtype=torch.int64, device=device)
+        self.free = list(range(seats))[::-1]
+
+    def clear(self, row):
+        self.trackers[row] = ensemble._StallTrackerState()
+        for m in self.members:
+            m.clear(row)
+
+    def give(self, rows, acting):
+        some = [self.trackers[r] for r in rows.tolist()]
+        # What only fills up the batch may not change what a seat remembers.
+        some[acting:] = copy.deepcopy(some[acting:])
+        return ensemble._EnsembleHiddenState([m.give(rows, acting) for m in self.members], some)
+
+    def keep(self, after):
+        for m, x in zip(self.members, after.member_hidden, strict=True):
+            m.keep(x)
+
+
 class Game:
     """One battle from one seat. The two seats of a match may share a model."""
 
@@ -147,10 +210,15 @@ class Game:
         # It remembers which opponents this seat has seen and whether one slept, so the other seat needs its own.
         self.see, self.reward = copy.deepcopy((model.observation_space, model.reward_function))
         self.see.reset()
-        self.battle = MetamonBackendBattle(
-            f"battle-gen{gen}ou-1", q["me"], logging.getLogger("battle"), False, gen=gen
+        self.old = model.battle_backend == "poke-env"
+        self.battle = (PokeEnvBattle if self.old else MetamonBackendBattle)(
+            battle_tag=f"battle-gen{gen}ou-1",
+            username=q["me"],
+            logger=logging.getLogger("battle"),
+            save_replays=False,
+            gen=gen,
         )
-        memory.length[row] = 0
+        memory.clear(row)
         self.size, self.step, self.before, self.last = q["foes"], 0, None, 0
         self.unread = []
         # Both seats of a caller draw from one stream, begun again by whichever seat starts last.
@@ -166,7 +234,7 @@ class Game:
                     self.battle.parse_message(parts)
                 except ForwardException as error:
                     self.unread.append(f"{line}: {error}")
-                if parts[1] == "turn":
+                if parts[1] == "turn" and not self.old:
                     self.battle._mm_battle.turnlist = self.battle._mm_battle.turnlist[-2:]
         self.battle.parse_request(q["request"])
         state = UniversalState.from_Battle(self.battle)
@@ -208,26 +276,32 @@ def decide(policy, memory, asked):
     # What fills up the batch is the first seat once more. It writes the same there, and nobody reads its chances.
     fill = [0] * (rounded(len(asked), 8, device) - len(asked))
     some = [*range(len(asked)), *fill]
-    memory.rows, memory.acting = (
-        torch.tensor([asked[i][0].row for i in some], device=device),
-        len(asked),
-    )
+    rows = torch.tensor([asked[i][0].row for i in some], device=device)
     obs = {k: torch.stack([seen[i][0][k] for i in some])[:, None].to(device) for k in seen[0][0]}
+    asks = dict(
+        obs=obs,
+        rl2s=torch.stack([seen[i][1] for i in some])[:, None].to(device),
+        time_idxs=torch.tensor([[[asked[i][0].step]] for i in some], device=device),
+        hidden_state=memory.give(rows, len(asked)),
+    )
+    chances: Any = None
+    picks: Any = None
     with torch.no_grad():
-        state, _ = policy.get_state_embedding(
-            obs=obs,
-            rl2s=torch.stack([seen[i][1] for i in some])[:, None].to(device),
-            time_idxs=torch.tensor([[[asked[i][0].step]] for i in some], device=device),
-            hidden_state=memory,
-        )
-        straight = {k: obs[k] for k in policy.pass_obs_keys_to_actor}
-        chances = policy.actor(state, straight_from_obs=straight).probs[:, 0].cpu()
+        if isinstance(memory, Together):
+            # Its authors never let an ensemble draw.
+            picks, after = policy.get_actions(**asks, sample=False)
+        else:
+            state, after = policy.get_state_embedding(**asks)
+            straight = {k: obs[k] for k in policy.pass_obs_keys_to_actor}
+            chances = policy.actor(state, straight_from_obs=straight).probs[:, 0].cpu()
+        memory.keep(after)
     replies = []
     for i, (game, q) in enumerate(asked):
-        reply = game.act(game.draw(chances[i], q["sample"]))
+        pick = game.draw(chances[i], q["sample"]) if picks is None else int(picks[i, 0, 0])
+        reply = game.act(pick)
         if q.get("show"):
             reply["obs"] = {k: v[None, None].cpu().tolist() for k, v in seen[i][0].items()}
-            reply["chances"] = chances[i, -1].tolist()
+            reply["chances"] = chances[i, -1].tolist() if picks is None else None
         replies.append(reply)
     return replies
 
@@ -262,9 +336,12 @@ class Caller:
 
 
 def main():
-    model = Local()
-    policy = model.initialize_agent().policy.eval()
-    memory = Memory(policy, 2 if pipes else SEATS, next(policy.parameters()).device)
+    model = pretrained.get_pretrained_model(os.environ.get("METAMON_MODEL", "Kakuna"))
+    epoch = os.environ.get("METAMON_EPOCH")
+    agent = model.initialize_agent(int(epoch) if epoch else None)
+    policy = agent.policy.eval()
+    one = policy.members[0].policy if hasattr(policy, "members") else policy
+    memory = remember(policy, 2 if pipes else SEATS, next(one.parameters()).device)
     callers, door, end = {}, None, None
     if pipes:
         callers[pipes[0]] = Caller(*pipes)

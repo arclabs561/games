@@ -6,6 +6,7 @@ const {spawn, execFileSync} = require("node:child_process");
 
 let link = null;
 // One server may decide for many workers at once, see kakuna_server.py.
+// RIVAL_SERVER and RIVAL_PYTHON start another program that speaks the same way, one for each worker.
 function join(hub) {
   const to = path.join(hub, process.pid + ".to"), from = path.join(hub, process.pid + ".from");
   execFileSync("mkfifo", ["-m", "600", to, from]);
@@ -22,7 +23,8 @@ function connect() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "outside-")), to = path.join(dir, "to"), from = path.join(dir, "from");
   execFileSync("mkfifo", ["-m", "600", to, from]);
   const log = fs.openSync(path.join(dir, "log"), "w");
-  const child = spawn(path.join(home, "metamon-env/bin/python"), [path.join(__dirname, "kakuna_server.py"), home, to, from, process.env.KAKUNA_DEVICE || "cpu"],
+  const python = process.env.RIVAL_PYTHON || path.join(home, "metamon-env/bin/python");
+  const child = spawn(python, [process.env.RIVAL_SERVER || path.join(__dirname, "kakuna_server.py"), home, to, from, process.env.KAKUNA_DEVICE || "cpu"],
     {stdio: ["ignore", log, log]});
   child.unref();
   link = {out: fs.openSync(to, "w"), in: fs.openSync(from, "r"), log: path.join(dir, "log"), rest: ""};

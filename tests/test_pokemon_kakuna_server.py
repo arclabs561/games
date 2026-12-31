@@ -81,8 +81,8 @@ torch = K.torch
 def test_a_seat_remembers_only_the_opponents_that_it_met_itself():
     inside("""
 from types import SimpleNamespace
-model = K.Local()
-memory, luck = SimpleNamespace(length=torch.zeros(2)), torch.Generator()
+model = K.pretrained.Kakuna()
+memory, luck = SimpleNamespace(clear=lambda row: None), torch.Generator()
 one, two = (K.Game(model, memory, k, luck, dict(gen=3, me=f"p{k + 1}", foes=6, seed=1)) for k in range(2))
 seen = lambda g: g.see.base_obs_space
 seen(one).revealed_opponents.add("snorlax")
@@ -95,7 +95,7 @@ assert one.reward is not two.reward
 @network
 def test_seats_at_different_turns_decide_in_one_batch_as_they_do_alone():
     inside("""
-model = K.Local()
+model = K.pretrained.Kakuna()
 policy = model.initialize_agent().policy.eval()
 n = model.action_space.gym_space.n
 torch.manual_seed(0)
@@ -143,4 +143,29 @@ for step in range(5):
 # The last two steps are kept, the next goes behind them, and the other row was never touched.
 assert memory.keys[0, 1, :2, 0, 0].tolist() == [4, 5] and memory.length.tolist() == [0, 2]
 assert memory.keys[0, 0].abs().sum() == 0
+""")
+
+
+@network
+def test_a_recurrent_player_remembers_each_seat_as_if_it_played_alone():
+    inside("""
+from types import SimpleNamespace
+torch.manual_seed(0)
+rnn = torch.nn.GRU(4, 5, 2, batch_first=True)
+memory = K.remember(SimpleNamespace(traj_encoder=SimpleNamespace(rnn=rnn)), 3, "cpu")
+steps = torch.rand(3, 4, 4)
+one = memory.take(), memory.take(), memory.take()
+last = {}
+with torch.no_grad():
+    # Seat 0 plays four turns, seat 2 two and seat 1 one, in changing company. The last row of a batch may only fill it.
+    for turn, seats in enumerate([[0], [2, 0], [0, 1], [2, 0]]):
+        now = torch.tensor([one[s] for s in seats] + [one[seats[0]]])
+        x = torch.stack([steps[s, turn] for s in seats] + [steps[seats[0], turn]])[:, None]
+        out, after = rnn(x, memory.give(now, len(seats)))
+        memory.keep(after)
+        last |= {s: out[i, 0] for i, s in enumerate(seats)}
+    for s, turns in {0: [0, 1, 2, 3], 1: [2], 2: [1, 3]}.items():
+        assert torch.allclose(rnn(steps[s, turns][None])[0][0, -1], last[s], atol=1e-6), s
+    memory.clear(one[0])
+    assert not memory.values[:, one[0]].any() and memory.values[:, one[2]].any()
 """)
