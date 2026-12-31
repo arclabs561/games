@@ -6,16 +6,16 @@ from pathlib import Path
 BOOK = json.loads(Path(__file__).with_name("rivals.json").read_text())
 
 
+PART = {"metamon": "metamon", "rules": "metamon", "foulplay": "foulplay", "birch": "birch", "hand": "engine"}  # fmt: skip
+
+
 def names() -> list[str]:
-    return [x for kind in ("metamon", "rules", "foulplay", "hand") for x in BOOK[kind]]
+    return [x for kind in PART for x in BOOK[kind]]
 
 
 def part(rival: str) -> str:
     """What setup.sh has to prepare for it."""
-    kind = next(k for k in ("metamon", "rules", "foulplay", "hand") if rival in BOOK[k])
-    return {"metamon": "metamon", "rules": "metamon", "foulplay": "foulplay", "hand": "engine"}[
-        kind
-    ]
+    return next(p for kind, p in PART.items() if rival in BOOK[kind])
 
 
 def saves(rival: str) -> list[tuple[str, int]]:

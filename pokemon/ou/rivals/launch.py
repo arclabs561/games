@@ -63,7 +63,7 @@ def main() -> None:
         code = f"/data/code/{commit}"
         said = hf(
             "jobs", "run", "--detach", "--flavor", FLAVOR, "--timeout", f"{HOURS}h", "--name", f"rivals-{g[0].lower().replace('_', '-').replace('.', '-')}",
-            "-v", f"hf://datasets/{dataset}:/data:ro", "rust:1-bookworm",
+            "-v", f"hf://datasets/{dataset}:/data:ro", "rust:1-trixie",
             "bash", f"{code}/pokemon/ou/rivals/job.sh", code, f"/data/{teams}", f"/data/{net}", *numbers, *g,
         )  # fmt: skip
         found = re.search(r"\bid=([0-9a-f]{20,})", said)

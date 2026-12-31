@@ -102,7 +102,7 @@ Outside what it trained on, it still plays, but how well is unmeasured:
 
 ## Play against Kakuna and others
 
-[`rivals/`](rivals/README.md) sets up 54 outside players and plays any of them from one list. For Kakuna alone:
+[`rivals/`](rivals/README.md) sets up 56 outside players and plays any of them from one list. For Kakuna alone:
 
 [Kakuna](https://github.com/UT-Austin-RPL/metamon) is Metamon's strongest public player, with 142.8
 million weights. `versus.py` plays it in Showdown's `gen3ou` format on the test teams:

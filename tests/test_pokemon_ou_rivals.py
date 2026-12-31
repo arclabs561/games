@@ -24,7 +24,7 @@ def play():
 def test_every_rival_has_one_name_and_a_way_to_prepare_it():
     names = rivals.names()
     assert len(set(names)) == len(names) > 45
-    assert {rivals.part(x) for x in names} == {"metamon", "foulplay", "engine"}
+    assert {rivals.part(x) for x in names} == {"metamon", "foulplay", "birch", "engine"}
     assert rivals.part("GymLeader") == "metamon" and rivals.part("hand-wall") == "engine"
     assert rivals.saves("Kadabra4") == [("kadabra4", 50)]
     assert rivals.saves("KakunaEnsemble")[1] == ("kakuna", 28)
@@ -127,3 +127,60 @@ def test_a_rival_is_told_its_own_team_and_only_that(tmp_path):
     assert first == dict(gen=3, me="p2", foes=2, seed=5, team=[milotic])
     # Only the first question of a battle tells it.
     assert second == "default"
+
+
+def test_magpie_reads_a_battle_as_showdown_sends_it(tmp_path):
+    # Stands in for Birch, which has no license and is not here: the parts of its program that the server replaces.
+    home = tmp_path / "birch/arena"
+    home.mkdir(parents=True)
+    (home / "main.py").write_text("""
+import json
+class Game:
+    def fail(self, where, error):
+        send("default")
+class Lines:
+    pass
+def send(text):
+    raise SystemExit("the choice went to the wrong place")
+def load(path):
+    return path
+def main(argv):
+    lines, read = Lines(), []
+    try:
+        while True:
+            read.append(lines.get(0.5))
+            if read[-1].startswith("|inactive|Time left: 150 sec this turn"):
+                if "|unknown" in read:
+                    Game().fail("feed", ValueError("a new line"))
+                send("/info {}")
+                send(json.dumps([argv[-1], read[:-1]]))
+                read = []
+    except EOFError:
+        return 0
+""")
+    ask = lambda seed, *lines: dict(  # noqa: E731
+        start=seed and dict(seed=seed), lines=lines, request=dict(side="p1")
+    )
+    recoil = "|-damage|p1a: Gyarados|63/337|[from] Recoil"
+    questions = [ask(7, "|start"), ask(None, recoil + "|[of] p2a: Salamence", "|turn|2"), ask(None)]
+    questions += [ask(8, "|unknown"), ask(9, "|start"), ask(None, "|turn|2")]
+    (tmp_path / "to").write_text("".join(json.dumps(q) + "\n" for q in questions))
+    server = Path(rivals.__file__).parent / "birch_server.py"
+    done = subprocess.run(
+        [sys.executable, server, tmp_path, tmp_path / "to", tmp_path / "from", "cpu"],
+        env=os.environ | dict(PYTHONPATH=str(tmp_path), BIRCH_ARGS="--threads 1"),
+        capture_output=True, text=True, timeout=60,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    replies = [json.loads(x) for x in (tmp_path / "from").read_text().splitlines()]
+    request = lambda n: "|request|" + json.dumps(dict(side="p1", rqid=n))  # noqa: E731
+    heard = [json.loads(r["choice"]) for r in replies if "choice" in r]
+    # The same number again after a refusal, so that it does not offer the refused choice once more.
+    assert heard[:3] == [
+        ["7", ["|start", request(1)]],
+        ["7", [recoil, "|turn|2", request(2)]],
+        ["7", ["|error|[Invalid choice]", request(2)]],
+    ]
+    # A battle it cannot follow is reported, not played blindly, and the next one starts afresh.
+    assert "a new line" in replies[3]["error"] and len(replies) == 6
+    assert heard[3:] == [["9", ["|start", request(1)]], ["9", ["|turn|2", request(2)]]]

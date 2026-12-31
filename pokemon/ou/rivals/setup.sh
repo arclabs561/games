@@ -3,7 +3,9 @@
 #   engine    gen3ai's Rust port of Showdown and Showdown itself, in GEN3AI_DIR
 #   metamon   Metamon, its libraries and a Python for them, in KAKUNA_HOME (weights come with the first match)
 #   foulplay  Foul Play and its search engine, in KAKUNA_HOME
-# Needs git, curl, uv, node 22 or newer and, for the first and last, cargo.
+#   birch     Birch, whose player is Magpie, its engine and its published network, in KAKUNA_HOME. Birch has no license: read README.md first
+# Needs git, curl, uv, node 22 or newer and, for engine and foulplay, cargo. For birch: a compiler with C++20 as new as
+# GCC 14, and Eigen on Linux (Debian: apt install g++ libeigen3-dev).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 home=${KAKUNA_HOME:?a folder for the rivals, outside the repository} gen3ai=${GEN3AI_DIR:?a folder for the engine}
@@ -32,7 +34,7 @@ for part; do
     at "$code/metamon" UT-Austin-RPL/metamon 0a00a759c9a4382a2877088d828302ec294a05a5
     at "$code/poke-env" UT-Austin-RPL/poke-env e1268d270c3f2bd32c7ff5713e01062302020579
     [ -e "$home/metamon-env/ready" ] || {
-      uv venv -q --python 3.11 "$home/metamon-env"
+      uv venv -q --allow-existing --python 3.11 "$home/metamon-env"
       [ "$(uname)" = Linux ] && from="--index https://download.pytorch.org/whl/cpu" || from=
       # shellcheck disable=SC2086
       uv pip install -q -p "$python" $from torch==2.9.1
@@ -43,10 +45,28 @@ for part; do
   foulplay)
     at "$home/foul-play" pmariglia/foul-play 8f541f80f91f960603673796559f796b10ccf0fb
     [ -e "$home/foulplay-env/ready" ] || {
-      uv venv -q --python 3.12 "$home/foulplay-env"
+      uv venv -q --allow-existing --python 3.12 "$home/foulplay-env"
       uv pip install -q -p "$home/foulplay-env/bin/python" requests==2.33.0 websockets==14.1 python-dateutil==2.8.0 \
         poke-engine==0.0.48 --config-settings "build-args=--features poke-engine/gen3 --no-default-features"
       touch "$home/foulplay-env/ready"
+    } ;;
+  birch)
+    code=$home/birch env=$home/birch-env
+    at "$home/hoenn" pokemon-labs/hoenn 2f61594557a49120149860e4ae25dfc32e42da70
+    at "$code" pokemon-labs/birch 823bf2c2bfa5e84f4855c9f841c3db8035046560
+    [ -e "$env/ready" ] || {
+      uv venv -q --allow-existing --python 3.12 "$env"
+      uv pip install -q -p "$env/bin/python" numpy==2.3.5 pybind11==3.0.1 setuptools==80.9.0 cmake==4.1.2
+      # Without these its network still runs, but far too slowly to search.
+      "$env/bin/cmake" -S "$code" -B "$code/build" -DHOENN_DIR="$home/hoenn" -DPython_EXECUTABLE="$env/bin/python" \
+        -DCMAKE_CXX_FLAGS=-march=native >"$home/birch.log"
+      [ "$(uname)" = Darwin ] || grep -q '^Eigen3_DIR:PATH=/' "$code/build/CMakeCache.txt" || { echo "Eigen is missing" >&2; exit 1; }
+      "$env/bin/cmake" --build "$code/build" -j 4 --target _core _env _client _nn _net >>"$home/birch.log" 2>&1 ||
+        { tail -n 40 "$home/birch.log" >&2; exit 1; }
+      uv pip install -q -p "$env/bin/python" --no-build-isolation --no-deps -e "$code"
+      curl -fsSL -o "$home/birch.npz" https://github.com/pokemon-labs/birch/releases/download/brew-weights/brew_ax2000_3950_ema.npz
+      "$env/bin/python" "$here/birch_weights.py" "$home/birch.npz" "$code/net.bin"
+      touch "$env/ready"
     } ;;
   *) echo "Unknown part: $part" >&2; exit 2 ;;
   esac

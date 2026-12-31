@@ -64,6 +64,17 @@ def ready(rival: str):
             [python, str(HERE / "foulplay_server.py"), "fetch"], env=env, cwd=code, check=True
         )
         yield HERE.parent.parent, env | {"RIVAL_SERVER": str(HERE / "foulplay_server.py")}
+    elif rival in BOOK["birch"]:
+        yield (
+            HERE.parent.parent,
+            env
+            | BOOK["birch"][rival]
+            | {
+                "RIVAL_SERVER": str(HERE / "birch_server.py"),
+                "RIVAL_PYTHON": str(home / "birch-env/bin/python"),
+                "RIVAL_TIMES": "1",
+            },
+        )
     else:
         yield HERE / "hand.js", env | BOOK["hand"][rival]
 

@@ -16,5 +16,7 @@
     "GymLeader", "KaizoPlus", "MaxBPBaseline", "MiniRNN", "PokeEnvHeuristic", "RandomBaseline", "SmogonSwitcher", "WinsOnlyRNN"],
   "foulplay": {"FoulPlay-0.2s": {"FP_WORLDS": "3", "FP_MS": "200"}, "FoulPlay-1s": {"FP_WORLDS": "3", "FP_MS": "1000"},
     "FoulPlay-safest": {"FP_WORLDS": "3", "FP_MS": "200", "FP_SEARCH": "safest"}},
+  "birch": {"Birch": {"BIRCH_ARGS": "--net net.bin --no-search --threads 1"},
+    "Magpie": {"BIRCH_ARGS": "--net net.bin --pool teams/selfplay/adv_ou_teams_showdown.txt --algo rd_mat --depth 4 --rounds 4 --budget 1024 --threads 1"}},
   "hand": {"hand-even": {"STYLE": "even"}, "hand-wall": {"STYLE": "wall"}, "hand-storm": {"STYLE": "storm"}, "hand-hunter": {"STYLE": "hunter"}, "hand-tuned": {"STYLE": "tuned"}}
 }

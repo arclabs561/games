@@ -8,7 +8,7 @@ chmod -R u+w /tmp/code
 shift
 cd /tmp/code
 curl -fsSL https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.gz | tar -xz -C /usr/local --strip-components=1
-apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null 2>&1
+apt-get -qq update && apt-get -qq install -y python3-pip libeigen3-dev >/dev/null 2>&1
 pip install -q --break-system-packages --root-user-action=ignore uv
 torch() { PYTHONPATH=. uv run -q --no-project --python 3.12 --index https://download.pytorch.org/whl/cpu --with torch==2.9.1 --with numpy python "$@"; }
 parts=$(torch -c "import sys; from pokemon.ou.rivals import part; print(*sorted({'engine', *map(part, sys.argv[1:])}))" "${@:6}")

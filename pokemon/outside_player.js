@@ -45,6 +45,8 @@ function ask(q) {
   return reply;
 }
 // What this side reads: its own exact health, and the opponent's as a percentage.
+// RIVAL_TIMES keeps the time that starts each update, for a player that splits a battle there.
+const UNHEARD = process.env.RIVAL_TIMES ? /^\|(debug|request|inactive|raw)/ : /^\|(debug|t:|request|inactive|raw)/;
 function heard(lines, me) {
   const out = [];
   for (let i = 0; i < lines.length; i++) {
@@ -53,7 +55,7 @@ function heard(lines, me) {
       line = line.slice(7) === me ? lines[i + 1] : lines[i + 2];
       i += 2;
     }
-    if (!line || /^\|(debug|t:|request|inactive|raw)/.test(line)) continue;
+    if (!line || UNHEARD.test(line)) continue;
     const parts = line.split("|");
     if (parts[2] && /^p[12][a-c]?: /.test(parts[2]) && !parts[2].startsWith(me)) for (let k = 3; k < parts.length; k++) {
       const m = /^(\d+)\/(\d+)( .*)?$/.exec(parts[k]);

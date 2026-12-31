@@ -9,10 +9,15 @@ leaves results that `pokemon.ou.rate` turns into one scale.
 | `metamon` | Trained networks that read the whole battle so far, some trained on human battles only | 30 | [Metamon](https://github.com/UT-Austin-RPL/metamon), MIT |
 | `rules` | Hand-written rules, and three small networks that copy people | 16 | Metamon's baselines, MIT |
 | `foulplay` | Searches with guesses of the hidden team | 2 thinking times, and its engine's other search | [Foul Play](https://github.com/pmariglia/foul-play), GPL-3.0 |
+| `birch` | Magpie, a small network trained by self-play that also searches, and the same network without its search | 2 | [Birch](https://github.com/pokemon-labs/birch), no license |
 | `hand` | `hand.js`: looks one turn ahead over both sides' actions, in five styles | 5 | this repository |
 
 `rivals.json` names them all. The rule-based players of our own training engine are in `../evaluate.py`.
 Metamon also publishes networks for Gen 1 only. They are left out.
+
+Birch's authors published its source and one network without a license, so nobody else has the right to copy or pass them on.
+Nothing of theirs is here. `setup.sh birch` fetches both from their own pages, and only when you ask for it. Whether you
+may is between you and them. We use it for private matches and publish neither its files nor anything made from them.
 
 ## What is here and what is fetched
 
@@ -20,8 +25,9 @@ The code, the versions of everything it needs and the commands are in git. These
 
 | Not in git | Comes from |
 |---|---|
-| Showdown, gen3ai's engine, Metamon, Foul Play | `setup.sh`, each at a fixed commit |
+| Showdown, gen3ai's engine, Metamon, Foul Play, Birch | `setup.sh`, each at a fixed commit |
 | Metamon's weights | Hugging Face at the revision in `rivals.json`, fetched before a rival's first match |
+| Birch's network | its release page, checked against the sum in `birch_weights.py` |
 | Foul Play's usage data | its own server, fetched by Foul Play. It changes every month, so its strength may too |
 | Teams | `../teams.js` and `../hidden.js` make `TEAMS.json` from gen3ai's lists |
 | Our networks | `../train.py` |
