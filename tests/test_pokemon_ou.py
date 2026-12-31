@@ -143,7 +143,7 @@ def test_a_continued_run_uses_the_learning_rate_it_is_given(tmp_path):
     from pokemon.ou.train import main
 
     teams = engine.library().parents[5] / "teams.json"
-    small = "battles=8 threads=1 steps=8 minibatch=16 width=16 heads=2 layers=1".split()
+    small = ["battles=8", "threads=1", "steps=8", "minibatch=16", "width=16", "heads=2", "layers=1"]
     main(tmp_path, teams, 1e-6, small)
     first = torch.load(tmp_path / "latest.pt", weights_only=True)["done"]["minutes"]
     main(tmp_path, teams, first + 1e-6, ["lr=0.0001"])

@@ -22,6 +22,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -31,7 +32,7 @@ from pokemon.ou.net import torch
 from pokemon.ou.train import SETTINGS, Actor, answer, learn
 
 # Smaller steps than in training, and a pull toward the old choices in place of the reward for variety.
-PRACTICE = SETTINGS | dict(
+PRACTICE: dict[str, Any] = SETTINGS | dict(
     battles=512, threads=4, minibatch=1024, lr=1e-4, entropy=0.0, anchor=0.05, average=0.99
 )
 GAMES = 1000

@@ -53,6 +53,7 @@ PATIENCE = 300  # seconds to wait for a reply. On a busy computer slow is not st
 
 
 def stop(process: subprocess.Popen) -> None:
+    assert process.stdin and process.stdout
     process.kill()
     for pipe in (process.stdin, process.stdout):
         try:
@@ -71,6 +72,7 @@ class Reader:
         )
         # Python leaves a forgotten process running, so it is stopped however the reader is lost.
         self.close = weakref.finalize(self, stop, self.process)
+        assert self.process.stdout
         self.waiting = select.poll()
         self.waiting.register(self.process.stdout, select.POLLIN)
 

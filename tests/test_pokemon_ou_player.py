@@ -72,6 +72,20 @@ def test_a_missing_python_fails_instead_of_waiting():
     assert run.returncode and "/no/such/python" in run.stderr
 
 
+@needs_node
+def test_a_server_that_dies_at_once_is_reported_and_no_other_pokemon_package_is_used(tmp_path):
+    (tmp_path / "pokemon").mkdir()
+    (tmp_path / "pokemon/__init__.py").write_text("raise SystemExit('the wrong package')")
+    ask = 'require(process.argv[1]).seat({seed: 1})({id: "p1", battle: {log: [], inputLog: [">player p1 {}"]}})'
+    env = os.environ | dict(OU_NET="no-such-net.pt", OU_PYTHON=sys.executable)
+    run = subprocess.run(
+        ["node", "-e", ask, str(PLAYER)], env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30
+    )  # fmt: skip
+    assert run.returncode
+    assert "The player stopped" in run.stderr
+    assert "the wrong package" not in run.stderr
+
+
 def test_an_action_without_a_command_is_never_chosen():
     mask = np.array([1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0])
     legal = serve.legal_actions(mask, {0: "switch Mew", 1: "switch Abra", 6: "move cut"})
@@ -227,7 +241,12 @@ def test_a_rehearsal_teaches_the_copy_from_its_own_seat_only():
     e = engine.Engine(8, 1, pool)
     staged = []
     keep = e.stage
-    e.stage = lambda i, who, *rest: (staged.append((i, who)), keep(i, who, *rest))
+
+    def stage(i, teams, seeds, rival=0) -> None:
+        staged.append((i, teams))
+        keep(i, teams, seeds, rival)
+
+    e.stage = stage
     asked = {net: 0, old: 0}
     for n in asked:
         n.register_forward_hook(lambda m, x, y: asked.__setitem__(m, asked[m] + len(x[0])))
