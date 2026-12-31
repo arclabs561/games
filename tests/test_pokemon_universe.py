@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from pokemon.evolve import battles
-from pokemon.evolve.universe import PARTS, Universe
+from pokemon.evolve.universe import PARTS, STATS, Universe
 
 pytestmark = pytest.mark.skipif(
     not (battles.DEPS / "showdown/dist/sim").is_dir() or not shutil.which("node"),
@@ -39,6 +39,56 @@ def test_random_members_are_legal_and_vary_in_everything(game):
     if u.gen > 2:
         assert len({m["nature"] for m in some}) > 15 and len({str(m["evs"]) for m in some}) > 50
         assert all(sum(m["evs"].values()) <= 510 and max(m["evs"].values()) <= 252 for m in some)
+
+
+USAGE = {
+    "pokemon": {
+        "swampert": {
+            "moves": {"earthquake": 0.9, "icebeam": 0.6, "hiddenpowergrass": 0.3, "surf": 0.3, "protect": 0.1, "notamove": 0.9},
+            "items": {"leftovers": 0.8, "salacberry": 0.2, "nothing": 0.5},
+            "abilities": {"torrent": 1.0},
+            "spreads": {"Relaxed:252/0/216/0/40/0": 0.3, "Adamant:40/252/0/0/0/216": 0.1},
+        }
+    }
+}  # fmt: skip
+
+
+def test_a_hint_draws_new_parts_as_often_as_people_use_them(tmp_path):
+    (tmp_path / "usage.json").write_text(json.dumps(USAGE))
+    u, rng = Universe("emerald", 6, "gen3ou"), np.random.default_rng(8)
+    u.learn(tmp_path / "usage.json")
+    u.hint = 1.0
+    have = dict(name="", species="Swampert", moves=["roar", "toxic", "rest", "sleeptalk"], item="Leftovers", ability="Torrent", nature="Hardy", evs=dict.fromkeys(STATS, 84), ivs=dict.fromkeys(STATS, 31), gender="M", level=100, shiny=False)  # fmt: skip
+    came: dict = {k: Counter() for k in PARTS}
+    for _ in range(600):
+        new, part, source = u.vary(rng, have)
+        assert source is None and not u.faults(new)
+        if part == "move":
+            ((x,),) = ({*new["moves"]} - {*have["moves"]},)
+            came[part][x] += 1
+            assert x != "hiddenpower" or u.kind(new["ivs"]) == "Grass"
+        else:
+            came[part][str(new[part])] += 1
+    assert {*came["move"]} == {"earthquake", "icebeam", "hiddenpower", "surf", "protect"}
+    assert came["move"]["earthquake"] > 2 * came["move"]["surf"] > 2 * came["move"]["protect"]
+    # What it has already is no change, so the other item and the only ability leave one choice and none.
+    assert {*came["item"]} == {"Salac Berry"} and not came["ability"]
+    assert came["nature"]["Relaxed"] > came["nature"]["Adamant"] > 0 == came["nature"]["Jolly"]
+    assert {*came["evs"]} == {str(dict(zip(STATS, x, strict=True))) for x in ((252, 0, 216, 0, 40, 0), (40, 252, 0, 0, 0, 216))}  # fmt: skip
+
+
+def test_without_a_hint_or_for_a_pokemon_nobody_uses_changes_come_evenly(tmp_path):
+    (tmp_path / "usage.json").write_text(json.dumps(USAGE))
+    plain, taught = Universe("emerald", 6, "gen3ou"), Universe("emerald", 6, "gen3ou")
+    taught.learn(tmp_path / "usage.json")
+    one, two = np.random.default_rng(9), np.random.default_rng(9)
+    some = [plain.member(one) for _ in range(30)]
+    assert some == [taught.member(two) for _ in range(30)]
+    # With the hint faded away, a run draws the same random numbers as one that never had it.
+    assert [plain.vary(one, m) for m in some] == [taught.vary(two, m) for m in some]
+    taught.hint = 1.0
+    others = [m for m in some if m["species"] != "Swampert"]
+    assert sum(taught.vary(two, m)[1] != "" for m in others) > 0.9 * len(others)
 
 
 def test_a_mutation_changes_one_part_and_every_part_can_change():

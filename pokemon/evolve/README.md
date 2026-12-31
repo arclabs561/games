@@ -58,6 +58,13 @@ players of the run lead the others (`coach.py`). It is nobody's parent and rates
 are played in step by one process (`crowd.js`), 128 in about 10 seconds. The code of the network is not in this branch yet:
 `POKEMON_OU` names its folder. Whether teams get better by it is not tested.
 
+`usage=FILE` hints at what people use. FILE has Smogon's monthly statistics of the format as compact JSON, which are not in
+this repository. A new move, item, nature, training or ability is then drawn as often as people have it on that Pokémon,
+always in the first generation, ever more seldom until half of the run (`FADE`), and never after that. New Pokémon, parts
+copied from other teams, and fitness know nothing of it. It is off by default. One part changed on each Pokémon of 96 finished
+teams won 37.3% with Kakuna if drawn by usage, 32.8% if drawn evenly (+4.5 ± 1.6), and 39.3% unchanged. Whether whole runs get
+better teams by it is not known yet.
+
 `EARLY=12` in `entities.py` has programs written after each of the first 12 generations and none later, in place of every
 fifth. `effort=low` asks the model to think less.
 

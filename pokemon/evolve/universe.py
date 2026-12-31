@@ -1,7 +1,8 @@
 """Every Pokémon and every legal set of a game, as the genes of teams.
 
 A member is a species with four moves, an item, an ability, a nature, training (EVs), inborn values (IVs) and a gender. Each is drawn at random from all that the game
-has, and the simulator's validator says whether the whole is legal. Nothing here says what is good. The species that a tournament bans stay out.
+has, and the simulator's validator says whether the whole is legal. Nothing here says what is good, unless
+a run is given statistics of what people use (`learn`). The species that a tournament bans stay out.
 
 Under the rules of a format such as gen3ou, inborn values cost nothing, and people have them all. There they are no gene but follow from the moves: all 31, or the best that give
 Hidden Power its type. One random step in one stat is worth too little for the battles of a run to see, so as genes they stayed poor and used up a fifth of the changes.
@@ -10,7 +11,9 @@ Hidden Power its type. One random step in one stat is worth too little for the b
 import json
 import subprocess
 import weakref
+from collections import Counter
 from functools import cache
+from pathlib import Path
 
 import numpy as np
 
@@ -27,6 +30,10 @@ PARTS = ("move", "item", "ability", "nature", "evs", "ivs")
 OFTEN = np.array([4, 1, 1, 1, 1, 1]) / 9
 # The share of changes that take over the part of another Pokémon. Otherwise a good item or nature could only spread together with its species.
 BORROW = 0.5
+
+
+def plain(name: str) -> str:
+    return "".join(c for c in name.lower() if c.isalnum())
 
 
 @cache
@@ -57,9 +64,56 @@ class Universe:
         # Before Ruby they are a gene still.
         self.free = bool(rules) and self.gen > 2
         self.species = {s["name"]: s for s in x["species"] if s["number"] not in banned}
+        # What people use on each Pokémon, if `learn` was told, and the share of new parts that are drawn from it.
+        self.habits: dict[str, dict[str, dict]] = {}
+        self.hint = 0.0
         self.referee = Worker(battles.DEPS)
         # Python keeps a forgotten process and its pipes, so it would wait for requests as long as the run lasts.
         weakref.finalize(self, self.referee.close)
+
+    def learn(self, file: Path) -> None:
+        """Reads how often people have each part on each Pokémon: Smogon's monthly statistics as compact JSON. Parts that this game does not have are left out."""
+        of, items = json.loads(file.read_text())["pokemon"], {plain(x): x for x in self.items}
+        natures, types = {plain(x): x for x in self.natures}, {plain(x): x for x in self.hidden}
+        known = {plain(k): v for k, v in of.items()}
+        for name, s in self.species.items():
+            if not (x := known.get(plain(name))):
+                continue
+            abilities = {plain(a): a for a in s["abilities"]}
+            kinds = {types[k[11:]]: n for k, n in x["moves"].items() if k.startswith("hiddenpower") and k[11:] in types}  # fmt: skip
+            moves = {k: n for k, n in x["moves"].items() if k in s["moves"] and k != "hiddenpower"}
+            if kinds and "hiddenpower" in s["moves"]:
+                moves["hiddenpower"] = sum(kinds.values())
+            nature, evs = Counter(), Counter()
+            for spread, n in x["spreads"].items():
+                kind, points = spread.split(":")
+                nature[natures[plain(kind)]] += n
+                evs[tuple(map(int, points.split("/")))] += n
+            self.habits[name] = dict(move=moves, ivs=kinds, nature=nature, evs=evs,
+                                     item={items[k]: n for k, n in x["items"].items() if k in items}, ability={abilities[k]: n for k, n in x["abilities"].items() if k in abilities})  # fmt: skip
+
+    def habit(self, rng, member: dict, part: str) -> dict | None:
+        """The member with this part as people have it, each as often as they do, or nothing if they have nothing else there."""
+        of, new = self.habits[member["species"]], dict(member)
+        has = {"move": member["moves"], "evs": [tuple(member["evs"].values())]}.get(part)
+        if has is None:
+            has = [self.kind(member["ivs"]) if part == "ivs" else member[part]]
+        some = {k: n for k, n in of[part].items() if k not in has}
+        if not some or (part == "ivs" and "hiddenpower" not in member["moves"]):
+            return None
+        odds = np.array([*some.values()], float)
+        came = [*some][rng.choice(len(some), p=odds / odds.sum())]
+        if part == "move":
+            new["moves"] = [*member["moves"]]
+            new["moves"][rng.integers(len(new["moves"]))] = came
+            if came == "hiddenpower":
+                odds = np.array([*of["ivs"].values()], float)
+                new["ivs"] = dict(self.hidden[[*of["ivs"]][rng.choice(len(odds), p=odds / odds.sum())]])  # fmt: skip
+        elif part == "ivs":
+            new["ivs"] = dict(self.hidden[came])
+        else:
+            new[part] = dict(zip(STATS, came, strict=True)) if part == "evs" else came
+        return new
 
     def number(self, member: dict) -> int:
         """All forms of a Pokémon have one number."""
@@ -143,6 +197,16 @@ class Universe:
             part, new = str(rng.choice(PARTS, p=OFTEN)), dict(member)
             source = int(rng.integers(len(others))) if others and rng.random() < BORROW else None
             of = None if source is None else others[source]
+            if (
+                of is None
+                and member["species"] in self.habits
+                and self.hint
+                and rng.random() < self.hint
+            ):
+                new = self.habit(rng, member, part)
+                if new and (new := self.settle(new)) != member and not self.faults(new):
+                    return new, part, source
+                continue
             if self.free and part == "ivs":
                 # All there is to choose is the type of Hidden Power.
                 if not all("hiddenpower" in x["moves"] for x in (member, of or member)):

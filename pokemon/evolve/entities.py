@@ -89,6 +89,9 @@ LED = 8
 LEADERS = 4
 # Human teams that every living team meets once more at the end, to tell which are the best of the run. By the ratings of the run the best eight won 1.3 +- 0.6 points less (24 runs).
 FINALS = 100
+# With `usage`, new parts of teams come at first as often as people have them, and ever more of them evenly. After this share of the run all do. So it is a
+# start and not a goal: what people never tried stays in reach. One part changed on each Pokémon of 96 finished teams won 4.5 +- 1.6 points more if drawn by usage than evenly.
+FADE = 0.5
 # The forecast of teams looks at so many of the latest entities, and at all who live.
 RECENT = 700
 # Contests of four battles with human teams that each new program plays before parents are chosen, and how many of the best older ones play the same contests. Knockouts alone
@@ -131,11 +134,15 @@ class Island:
 class World:
     """Everyone who ever lived, and the islands."""
 
-    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), coaches: tuple = (), trained=None, within: int = 0, **more):  # fmt: skip
+    def __init__(self, out: Path, workers: int, seed: int, games: tuple = ("emerald",), team: int = TEAM, size: int = 30, cups: int = 6, by: str = "rounds", luck: bool = False, say=None, code=None, human: bool = False, rules: str | None = None, shows: str = author.SHOWS[0], dollars: float | None = None, founders: tuple = (), coaches: tuple = (), trained=None, within: int = 0, usage: str | Path | None = None, **more):  # fmt: skip
         self.out, self.rng, self.size, self.count, self.by, self.luck = out, np.random.default_rng(seed), size, cups, by, luck  # fmt: skip
         numbers = {k: v for m in (arena, birth, forecast, ideas, sys.modules[__name__]) for k, v in vars(m).items() if k.isupper() and isinstance(v, int | float | dict | tuple)}  # fmt: skip
-        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders], coaches=[str(x) for x in coaches], trained=trained and trained.name, within=within) | more | numbers)  # fmt: skip
+        self.record = Record(out, dict(seed=seed, games=games, team=team, size=size, cups=cups, by=by, luck=luck, human=human, rules=rules, shows=shows, dollars=dollars, founders=[str(x) for x in founders], coaches=[str(x) for x in coaches], trained=trained and trained.name, within=within, usage=usage and Path(usage).name) | more | numbers)  # fmt: skip
         self.games = {g: Universe(g, team, rules) for g in games}
+        if usage and len(games) > 1:
+            raise ValueError("What people use is told for one game")
+        for u in self.games.values() if usage else ():
+            u.learn(Path(usage))
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
         self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else SHOWN if code else arena.TRACED)  # fmt: skip
@@ -519,6 +526,8 @@ def run(out: Path, seed: int, workers: int, generations: int = 6, islands: int |
         for x, got in zip(w.islands, came, strict=True):
             # Children of an island that is about to begin anew would never play.
             if g < generations and not (meets and x.role in AGAIN):
+                for u in w.games.values():
+                    u.hint = max(0.0, 1 - g / (FADE * generations)) if u.habits else 0.0
                 w.breed(x, g, *got)
         w.review(g)
         if critic and (g == generations or g % EPOCH == EPOCH - 1):
@@ -545,7 +554,8 @@ if __name__ == "__main__":
     coaches_ = tuple(Path(x).resolve() for x in more.pop("coaches", "").split(",") if x)
     trained_ = coach.Coach(Path(x), Path(os.environ.get("POKEMON_OU", battles.HERE.parent / "ou"))) if (x := more.pop("trained", "")) else None  # fmt: skip
     founders_ = tuple(Path(x).resolve() for x in more.pop("founders", "").split(",") if x)
-    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, founders=founders_, coaches=coaches_, trained=trained_, say=say_, code=(lambda: talk.claude(code_, effort_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
+    usage_ = more.pop("usage", None)
+    done = run(Path(sys.argv[1]).resolve(), int(sys.argv[2]), int(sys.argv[3]), games=games_, islands=int(islands_) if islands_.isdigit() else tuple(islands_.split(",")), luck="luck" in sys.argv, human="human" in sys.argv, by=by_, rules=rules_, shows=shows_, founders=founders_, usage=usage_, coaches=coaches_, trained=trained_, say=say_, code=(lambda: talk.claude(code_, effort_)) if code_ else None, critic=read_, **{k: int(v) for k, v in more.items()})  # fmt: skip
     old = [e for e in done.all if e["fit"]]
     # A plain hard hitter, and a stronger player that a language model improved over many rounds.
     exam = {n: dict(zip([e["id"] for e in old], done.arena.exam(old, r, 120), strict=True)) for n, r in (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))}  # fmt: skip

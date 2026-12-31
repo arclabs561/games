@@ -67,6 +67,33 @@ def run(tmp_path_factory):
     return out, world
 
 
+def test_what_people_use_is_a_hint_that_fades(tmp_path, monkeypatch):
+    of = dict(moves={"rest": 0.6, "protect": 0.5}, items={"leftovers": 1.0}, abilities={}, spreads={"Bold:252/0/252/0/0/0": 1.0})  # fmt: skip
+    names = [*entities.Universe("emerald", 6, "gen3ou").species]
+    (tmp_path / "usage.json").write_text(json.dumps(dict(pokemon=dict.fromkeys(names, of))))
+    # How large the hint is in each generation, and how often a change asks what people have.
+    size, asked, breed, habit = [], [], entities.World.breed, entities.Universe.habit
+
+    def spy(w, *x):
+        size.append(w.games["emerald"].hint)
+        asked.append(0)
+        return breed(w, *x)
+
+    def count(u, *x):
+        asked[-1] += 1
+        return habit(u, *x)
+
+    # Every child has a change, and always one of its team.
+    monkeypatch.setitem(entities.birth.SETTINGS, "change", 1.0)
+    monkeypatch.setitem(entities.birth.SETTINGS, "player", 0.0)
+    monkeypatch.setattr(entities.World, "breed", spy)
+    monkeypatch.setattr(entities.Universe, "habit", count)
+    w = entities.run(tmp_path / "x", 6, 2, generations=4, size=6, cups=2, rules="gen3ou", usage=tmp_path / "usage.json")  # fmt: skip
+    assert size == [1.0, 0.5, 0.0, 0.0]
+    assert min(asked[:2]) > 0 == asked[2] == asked[3]
+    assert w.record.settings["usage"] == "usage.json"
+
+
 def test_an_entity_is_born_once_and_dies_once(run):
     _, world = run
     for e in world.all:
