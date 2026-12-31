@@ -1,3 +1,5 @@
+from typing import Any
+
 import numpy as np
 import pytest
 
@@ -15,7 +17,7 @@ def test_the_numbers_give_back_the_players_that_made_the_matches():
     assert rate.expected(200) == pytest.approx(0.76, abs=0.001)
     true = {"a": 1700, "b": 1600, "c": 1500, "d": 1320}
     met = [("a", "b"), ("b", "c"), ("c", "d"), ("a", "c"), ("b", "d")]
-    matches = [[x, y, *won(true[x] - true[y])] for x, y in met]
+    matches: list[Any] = [[x, y, *won(true[x] - true[y])] for x, y in met]
     names, points, cov, extra = rate.rate(matches, "c")
     assert names == ["a", "b", "c", "d"] and extra == 0
     assert points == pytest.approx([1700, 1600, 1500, 1320], abs=0.5)
