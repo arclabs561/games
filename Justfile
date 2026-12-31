@@ -25,6 +25,15 @@ typecheck:
 test:
     uv run pytest
 
+# Test the Gen 3 OU player with torch and its built engine. A skipped test fails: it checked nothing.
+player-test:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    PYTHONPATH=. uv run -q --no-project --python 3.12 --with torch==2.9.1 --with numpy --with pytest \
+        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_ou_player.py | tee /dev/stderr | grep SKIPPED >/dev/null
+    ran=("${PIPESTATUS[@]}")
+    [ "${ran[0]}" = 0 ] && [ "${ran[2]}" = 1 ]
+
 # Replay the published counts from the original survey records. Require both inputs.
 evidence:
     FREECELL_SURVEY_REPO="${FREECELL_SURVEY_REPO:-.}" AH2AC2="${AH2AC2:-data/ah2ac2}" uv run pytest tests/test_freecell.py::test_recover_coverage_from_local_compute_commits tests/test_hanabi_deductions.py::test_all_recorded_turns
