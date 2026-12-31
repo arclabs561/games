@@ -21,6 +21,8 @@ torch, baselines = import_module("torch"), import_module("metamon.baselines")
 Battle = import_module("poke_env.environment").Battle
 Account = import_module("poke_env").AccountConfiguration
 torch.set_num_threads(1)
+# As poke-env's own player does. "bigerror" warns that a battle has gone on for long.
+IGNORED = ("t:", "expire", "uhtmlchange", "bigerror", "win", "tie")
 player = battle = None
 for text in source:
     q = json.loads(text)
@@ -37,7 +39,7 @@ for text in source:
     assert player and battle
     for line in q["lines"]:
         parts = line.split("|")
-        if len(parts) > 1 and parts[1] not in ("t:", "expire", "uhtmlchange", "win", "tie"):
+        if len(parts) > 1 and parts[1] not in IGNORED:
             battle.parse_message(parts)
     battle.parse_request(q["request"])
     order = player.choose_move(battle).message

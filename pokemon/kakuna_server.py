@@ -229,7 +229,8 @@ class Game:
         for line in q["lines"]:
             parts = line.split("|")
             # Metamon rejects teams that are not six. The size has no other use in its reader.
-            if len(parts) > 1 and parts[1] and parts[1] != "teamsize":
+            # "bigerror" warns that a battle has gone on for long. poke-env stops at it.
+            if len(parts) > 1 and parts[1] and parts[1] not in ("teamsize", "bigerror"):
                 try:
                     self.battle.parse_message(parts)
                 except ForwardException as error:

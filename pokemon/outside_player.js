@@ -71,7 +71,7 @@ function player({seed, sample = true}) {
     if (fresh) { battle = b; read = 0; }
     const lines = heard(b.log.slice(read), side.id);
     read = b.log.length;
-    const reply = ask({seat: side.id, start: fresh ? {gen: b.gen, me: side.id, foes: side.foe.pokemon.length, seed: seed >>> 0} : null,
+    const reply = ask({seat: side.id, start: fresh ? {gen: b.gen, me: side.id, foes: side.foe.pokemon.length, seed: seed >>> 0, team: side.pokemon.map(p => ({species: p.set.species || p.set.name, nature: p.set.nature, evs: p.set.evs || {}}))} : null,
       lines, request: side.activeRequest, sample});
     if (process.env.KAKUNA_TRACE) fs.appendFileSync(process.env.KAKUNA_TRACE, JSON.stringify({turn: b.turn, ...reply, lines}) + "\n");
     return reply.choice || "default";

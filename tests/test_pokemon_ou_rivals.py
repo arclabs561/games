@@ -2,7 +2,10 @@
 
 import json
 import os
+import shutil
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -87,7 +90,6 @@ def test_results_are_read_from_logs_that_hold_other_things(tmp_path):
 
 def test_the_safest_action_is_the_one_whose_worst_case_is_best():
     import ast
-    from pathlib import Path
 
     # The server needs Foul Play's own environment, so only this function of it is taken.
     tree = ast.parse((Path(rivals.__file__).parent / "foulplay_server.py").read_text())
@@ -97,3 +99,31 @@ def test_the_safest_action_is_the_one_whose_worst_case_is_best():
     # The second row's best value is highest, but its worst is lowest. The third was given up by the search.
     assert space["safest"](3, 2, [3.0, 2.0, 9.0, -5.0, 8.0, None]) == 0
     assert space["safest"](2, 2, [1.0, 1.0, 2.0, 4.0]) == 1
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_rival_is_told_its_own_team_and_only_that(tmp_path):
+    server = tmp_path / "server.py"
+    server.write_text(
+        "import json, sys\nsource, sink = open(sys.argv[2]), open(sys.argv[3], 'w')\n"
+        "for x in source:\n    print(json.dumps({'choice': json.loads(x)['start']}), file=sink, flush=True)\n"
+    )
+    code = """
+    const mon = name => ({set: {species: name, nature: "Bold", evs: {hp: 252}, moves: ["surf"]}});
+    const battle = {gen: 3, turn: 1, log: []}, foe = {pokemon: [mon("Snorlax"), mon("Gengar")]};
+    const side = {id: "p2", battle, foe, pokemon: [mon("Milotic")], activeRequest: {}};
+    const act = require(process.argv[1]).player({seed: 5});
+    console.log(JSON.stringify([act(side), act(side)]));
+    """
+    env = os.environ | dict(
+        RIVAL_SERVER=str(server), RIVAL_PYTHON=sys.executable, KAKUNA_HOME="/nowhere"
+    )
+    script = str(Path(rivals.__file__).parents[2] / "outside_player.js")
+    out = subprocess.run(
+        ["node", "-e", code, script], env=env, capture_output=True, text=True, timeout=60
+    )
+    first, second = json.loads(out.stdout)
+    milotic = dict(species="Milotic", nature="Bold", evs=dict(hp=252))
+    assert first == dict(gen=3, me="p2", foes=2, seed=5, team=[milotic])
+    # Only the first question of a battle tells it.
+    assert second == "default"
