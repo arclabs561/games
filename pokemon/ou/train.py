@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import SIZE, Coach, Net, cut, torch
+from pokemon.ou.net import SIZE, Coach, Net, cut_into, torch
 
 SETTINGS: dict[str, Any] = dict(
     battles=1024,
@@ -85,10 +85,10 @@ def padded(rows: np.ndarray, size: int) -> np.ndarray:
 
 
 @torch.inference_mode()
-def answer(
-    net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False, noise=None, tries=0.0
-):
+def answer(net, x, mask: np.ndarray, device, greedy: bool = False, noise=None, tries=0.0):
     """Actions, their log-probabilities and the chance of winning, for any number of rows.
+
+    `x` is an array, or a tensor that is on the device already.
 
     `noise` gives the uniform numbers to draw with, one per action, in place of torch's own.
     In a share `tries` of the rows, a legal action under RARE is drawn evenly if there is one. Its
@@ -98,10 +98,12 @@ def answer(
     n, size = len(x), len(x) if device == "cpu" else -(-len(x) // PAD) * PAD
     mask = padded(mask, size)
     mask[n:, 0] = 1  # padding rows need something legal
+    if isinstance(x, np.ndarray):
+        x = torch.from_numpy(x).to(device)
+    if size > n:
+        x = torch.nn.functional.pad(x, (0, 0, 0, size - n))
     with half(device):
-        logp, value = net(
-            torch.from_numpy(padded(x, size)).to(device).float(), torch.from_numpy(mask).to(device)
-        )
+        logp, value = net(x.float(), torch.from_numpy(mask).to(device))
     if greedy:
         act = logp.argmax(1, keepdim=True)
     else:
@@ -130,6 +132,10 @@ class Actor:
         engine.reset()
         self.stage(np.arange(engine.n))
         self.length = np.zeros(engine.n)
+        # Rows go to the graphics card once, from memory that it can read by itself, and stay there
+        # until they have been learned from. Copying them about took longer than the network.
+        fixed = str(device).startswith("cuda")
+        self.cut = torch.empty((2 * engine.n, SIZE), dtype=torch.float16, pin_memory=fixed)
         # The engine leaves Python free while it plays, so the network can answer another group.
         self.hand = ThreadPoolExecutor(1)
 
@@ -139,11 +145,15 @@ class Actor:
         seeds = self.rng.integers(65536, size=(len(i), 4))
         self.engine.stage(i, np.stack([first, second], 1), seeds)
 
+    def rows(self, seats: np.ndarray):
+        """What some seats see now, as the network reads it, on the device."""
+        cut_into(self.cut, torch.from_numpy(self.engine.obs.reshape(2 * self.engine.n, -1)))
+        return self.cut.to(self.device)[torch.from_numpy(seats).to(self.device)]
+
     def look(self):
         """The rows of every seat that must choose now."""
         need = self.engine.need.reshape(-1) == 1
-        x = cut(self.engine.obs.reshape(2 * self.engine.n, -1)[need])
-        return need, x, self.engine.mask.reshape(-1, ACTIONS)[need]
+        return need, self.rows(np.flatnonzero(need)), self.engine.mask.reshape(-1, ACTIONS)[need]
 
     def ask(self, need, x, mask):
         return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"])
@@ -163,7 +173,7 @@ class Actor:
         # waiting keeps the row of its last choice, which may be from before this round.
         more, others, latest, count = [], [], np.arange(seats), seats
         if self.coach:
-            more.append(cut(self.engine.obs.reshape(seats, -1)))
+            more.append(self.rows(np.arange(seats)))
         seen = dict(games=0, draws=0.0, first=0.0, steps=0.0)
         for t in range(steps):
             t0 = time.perf_counter()
@@ -201,7 +211,7 @@ class Actor:
         if self.coach:
             latest[waiting] = np.arange(count, count + len(x))
             others.append(latest[np.flatnonzero(waiting) ^ 1])
-            win = judge(self.coach, np.concatenate([*more, *rows, x]), seats, others, self.device)
+            win = judge(self.coach, torch.cat([*more, *rows, x]), seats, others, self.device)
             values[need], after[waiting] = win[: -len(x)], win[-len(x) :]
         else:
             after[waiting] = self.ask(waiting, x, mask)[2]
@@ -213,10 +223,9 @@ class Actor:
 
 
 @torch.inference_mode()
-def judge(coach, rows: np.ndarray, skip: int, others: list[np.ndarray], device) -> np.ndarray:
+def judge(coach, pool, skip: int, others: list[np.ndarray], device) -> np.ndarray:
     """The coach's chance of winning for each row after the first `skip`, given the other side's row."""
-    pool, other = torch.from_numpy(rows).to(device), torch.from_numpy(np.concatenate(others))
-    own = torch.arange(skip, len(rows))
+    own, other = torch.arange(skip, len(pool)), torch.from_numpy(np.concatenate(others))
     with half(device):
         out = [
             coach(pool[i.to(device)].float(), pool[j.to(device)].float())
@@ -225,12 +234,16 @@ def judge(coach, rows: np.ndarray, skip: int, others: list[np.ndarray], device) 
     return torch.sigmoid(torch.cat(out)).cpu().numpy()
 
 
+def joined(parts: list):
+    return torch.cat(parts) if isinstance(parts[0], torch.Tensor) else np.concatenate(parts)
+
+
 def collect(actors: Sequence[Actor]) -> tuple[dict, dict]:
     """A round from every group of battles, asked in turn so that one plays while another is answered."""
     turns, ends = [a.play() for a in actors], []
     while len(ends) < len(actors):
         ends += [end for turn in turns if (end := next(turn)) is not None]
-    data = {k: np.concatenate([part for d, _ in ends for part in d[k]]) for k in ends[0][0]}
+    data = {k: joined([part for d, _ in ends for part in d[k]]) for k in ends[0][0]}
     data["act"] = data["act"].astype(np.int64)
     if "other" in data:
         # From numbers within a group's `more` and `x` to numbers within all of `x` and then all of `more`.
@@ -251,8 +264,12 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None, coa
     spread = float(data["gain"].std()) + 1e-8
     middle = float(data["gain"].mean())
     seen = []
-    # Moved once, whole: a round is about 2 GB, and picking rows on the graphics card is fast.
-    there = {k: torch.from_numpy(v).to(device) for k, v in data.items() if k != "seat"}
+    # The rows are there already. A round of them is about 2 GB, and picking some there is fast.
+    there = {
+        k: v if isinstance(v, torch.Tensor) else torch.from_numpy(v).to(device)
+        for k, v in data.items()
+        if k != "seat"
+    }
     pool = torch.cat([there["x"], there.pop("more")]) if coach else there["x"]
     for i in torch.from_numpy(batches).to(device):
         b = {k: v[i] for k, v in there.items()}

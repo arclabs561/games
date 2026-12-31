@@ -41,6 +41,12 @@ def cut(rows: np.ndarray) -> np.ndarray:
     return np.concatenate([first, last], axis=1, dtype=np.float16, casting="same_kind")
 
 
+def cut_into(out, rows) -> None:
+    """The same as `cut` between two tensors, which PyTorch does on all its threads."""
+    out[:, :HISTORY] = rows[:, :HISTORY]
+    out[:, HISTORY:] = rows[:, FACTS - KEPT * EVENT :]
+
+
 class Block(nn.Module):
     def __init__(self, width: int, heads: int):
         super().__init__()

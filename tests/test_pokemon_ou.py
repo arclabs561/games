@@ -210,6 +210,7 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
         """Chooses by what it sees, so that nothing but the battle itself can change a choice."""
 
         def ask(self, need, x, mask):
+            x = x.numpy()
             luck = (x.astype(np.float64).sum(1)[:, None] * np.arange(1, engine.ACTIONS + 1)) % 1
             win = x[:, :50].mean(1).astype(np.float32) % 1
             return (luck * (mask > 0) + mask).argmax(1).astype(np.int32), win - 1, win
@@ -220,9 +221,9 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
         ]
 
     alone, together = [a.collect() for a in actors()], collect(actors())
-    assert alone[0][0]["x"].tobytes() != alone[1][0]["x"].tobytes()
+    assert not np.array_equal(alone[0][0]["x"], alone[1][0]["x"])
     for k, v in together[0].items():
-        assert (v == np.concatenate([d[k] for d, _ in alone])).all(), k
+        assert np.array_equal(v, np.concatenate([d[k] for d, _ in alone])), k
     assert together[1] == {k: sum(seen[k] for _, seen in alone) for k in together[1]}
     assert together[1]["games"] > 0
 
@@ -257,10 +258,11 @@ def test_the_coach_is_shown_the_row_the_other_side_has_at_that_moment():
             a.theirs = []
         data, _ = collect(actors)
         want = np.concatenate([row for a in actors for row in a.theirs])
-        pool = np.concatenate([data["x"], data["more"]])
+        x = data["x"].numpy()
+        pool = np.concatenate([x, data["more"].numpy()])
         assert (pool[data["other"]] == want).all()
-        waited += (data["other"] >= len(data["x"])).sum()
-        own, other = torch.from_numpy(data["x"]).float(), torch.from_numpy(want).float()
+        waited += (data["other"] >= len(x)).sum()
+        own, other = torch.from_numpy(x).float(), torch.from_numpy(want).float()
         with torch.no_grad():
             odds, back = coach(own, other), coach(other, own)
         assert torch.allclose(odds, -back, atol=1e-5)
