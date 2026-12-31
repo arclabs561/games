@@ -9,6 +9,7 @@ Hidden Power its type. One random step in one stat is worth too little for the b
 
 import json
 import subprocess
+import weakref
 from functools import cache
 
 import numpy as np
@@ -57,6 +58,8 @@ class Universe:
         self.free = bool(rules) and self.gen > 2
         self.species = {s["name"]: s for s in x["species"] if s["number"] not in banned}
         self.referee = Worker(battles.DEPS)
+        # Python keeps a forgotten process and its pipes, so it would wait for requests as long as the run lasts.
+        weakref.finalize(self, self.referee.close)
 
     def number(self, member: dict) -> int:
         """All forms of a Pokémon have one number."""

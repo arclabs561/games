@@ -235,6 +235,22 @@ class Arena:
         """The same with the moves in another order, for battles in which that must not differ between those who are compared."""
         return e | dict(teams={g: self.shuffled(t) for g, t in e["teams"].items()})
 
+    def ask(self, asked: list[dict], limit: float = 60) -> list[dict]:
+        """The replies of the workers. A program stops itself after too much work, so a worker that is late says something about this computer, and not about the
+        player. It gets one more try with four times as long."""
+        replies = self.workers.ask(asked, limit)
+        late = [k for k, r in enumerate(replies) if str(r.get("error", "")).startswith("Worker stopped")]  # fmt: skip
+        for k, r in zip(late, self.workers.ask([asked[k] for k in late], 4 * limit) if late else (), strict=True):  # fmt: skip
+            replies[k] = r
+        return replies
+
+    def told(self, asked: list[dict]) -> list:
+        """The same for questions that no player can break."""
+        replies = self.ask(asked)
+        if wrong := [r["error"] for r in replies if "ok" not in r]:
+            raise RuntimeError(f"{asked[0]['job']} failed: {wrong[0]}")
+        return [r["ok"] for r in replies]
+
     def look(self, teams: tuple = ()) -> grow.Facts:
         """What there is to see, from battles of random teams between players that choose without looking. With `teams`, positions of good play with them are recorded as well."""
         walker = self.out / "walker.js"
@@ -243,7 +259,7 @@ class Arena:
         for game, seed in self.seeds(LOOK):
             team, rival = (self.games[game].team(self.rng) for _ in range(2))
             asked.append(dict(job="states", rules=self.games[game].rules, turns=30, picks=True, player=str(walker), against=str(walker), games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
-        met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
+        met = [battle for some in self.told(asked) for battle in some]
         told = grow.told(met)
         for s in (s for battle in met for s in battle):
             del s["picked"]
@@ -261,12 +277,12 @@ class Arena:
         for game, seed in self.seeds(GOOD):
             team, rival = (self.mixed(teams[k])["teams"][game] for k in self.rng.choice(len(teams), 2, replace=False))  # fmt: skip
             asked.append(dict(job="states", rules=self.games[game].rules, turns=60, picks=True, player=player, against=player, games=[dict(team=team, rival=rival, seed=seed)]))  # fmt: skip
-        met = [battle for r in self.workers.ask(asked, 60) for battle in r["ok"]]
+        met = [battle for some in self.told(asked) for battle in some]
         return [[{k: v for k, v in s.items() if k != "picked"} for s in battle] for battle in met]
 
     def fault(self, file: Path) -> str | None:
         """What goes wrong when this program chooses in the recorded positions, if anything does."""
-        (reply,) = self.workers.ask([dict(job="choices", states=str(self.positions), players=[str(file)])], 60)  # fmt: skip
+        (reply,) = self.ask([dict(job="choices", states=str(self.positions), players=[str(file)])])  # fmt: skip
         if "ok" not in reply:
             return reply["error"]
         return reply["ok"][0] if isinstance(reply["ok"][0], str) else None
@@ -275,7 +291,7 @@ class Arena:
         """What each program would choose in the recorded positions, or with `rated=True` how it rates the actions. None for one that needs too much work."""
         parts = [files[k : k + 10] for k in range(0, len(files), 10)]
         asked = [dict(how, job="choices", states=str(self.positions), players=[*map(str, x)]) for x in parts]  # fmt: skip
-        found = [x for r in self.workers.ask(asked, 60) for x in r["ok"]]
+        found = [x for some in self.told(asked) for x in some]
         found = [None if x == "Too much work for one choice" else x for x in found]
         if faults := [f"{file}: {x}" for file, x in zip(files, found, strict=True) if isinstance(x, str)]:  # fmt: skip
             raise RuntimeError("; ".join(faults))
@@ -313,16 +329,10 @@ class Arena:
             n: dict(q, job="trace", games=q["games"][:1])
             for n, q in reversed([*zip(where, asked, strict=True)])
         }
-        replies = self.workers.ask(asked, limit)
-        # A program stops itself after too much work, so a worker that is late says something about this computer, and not about the player.
-        if late := [k for k, r in enumerate(replies) if str(r.get("error", "")).startswith("Worker stopped")]:  # fmt: skip
-            for k, r in zip(late, self.workers.ask([asked[k] for k in late], 4 * limit), strict=True):  # fmt: skip
-                replies[k] = r
-                if str(r.get("error", "")).startswith("Worker stopped"):
-                    raise RuntimeError(f"A match did not end within {4 * limit} seconds: {asked[k]['player']} against {asked[k]['against']}")  # fmt: skip
+        replies = self.ask(asked, limit)
         # The answer to a request with a battle that broke tells nothing of the others, so these are played again, each alone.
         apart = {k: [q | dict(games=[g]) for g in q["games"]] for k, (q, r) in enumerate(zip(asked, replies, strict=True)) if "fault" in r and len(q["games"]) > 1}  # fmt: skip
-        again = iter(self.workers.ask([q for some in apart.values() for q in some], limit) if apart else ())  # fmt: skip
+        again = iter(self.ask([q for some in apart.values() for q in some], limit) if apart else ())  # fmt: skip
         out: list = [[] for _ in matches]
         for k, (n, q, r) in enumerate(zip(where, asked, replies, strict=True)):
             for one in [next(again) for _ in apart[k]] if k in apart else [r]:
@@ -342,7 +352,7 @@ class Arena:
         if r.get("fault") == 1 and q["against"] in coevolve.ANCHORS:
             raise RuntimeError(f"{q['against']} failed: {r['error']}")
         if "fault" not in r or r["error"].startswith(("EPERM", "ENOENT", "EACCES")):
-            raise RuntimeError(f"No player is to blame, so this is no lost battle: {r['error']}")  # fmt: skip
+            raise RuntimeError(f"No player is to blame, so this is no lost battle: {r['error']} ({q['player']} against {q['against']})")  # fmt: skip
         file = q["against"] if r["fault"] == 1 else q["player"]
         self.broke.setdefault(Path(file).read_text().strip(), Counter())[r["error"]] += 1
         self.record.tell(f"A battle was lost as a program broke: {Path(file).parent.name}/{Path(file).name}, {r['error']}")  # fmt: skip
@@ -496,7 +506,7 @@ class Arena:
 
     def replay(self, some: list[tuple], when: int | str, habits: dict) -> None:
         """The first battle of each of these matches once more, this time writing down what each side could do, how it rated that, and what happened."""
-        for (m, q), r in zip(some, self.workers.ask([q for _, q in some]), strict=True):
+        for (m, q), r in zip(some, self.ask([q for _, q in some], 600), strict=True):
             got = r["ok"][0] if "ok" in r else dict(error=r["error"], turns=[], habits=[{}, {}])
             m["turns"] = got.get("length")
             turns, did = got.pop("turns"), got.pop("habits")

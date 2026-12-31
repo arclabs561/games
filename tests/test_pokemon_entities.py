@@ -1,6 +1,7 @@
 import gzip
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -628,6 +629,26 @@ def test_a_program_that_breaks_a_rule_loses_from_either_seat(tmp_path):
     assert (rows[0][:, 0] == 1).all() and (rows[1][:, 0] == 0).all()
 
 
+def test_a_busy_computer_is_no_fault_of_a_program_and_ends_no_run(tmp_path, monkeypatch):
+    w = entities.World(tmp_path / "x", 2, 6, ("emerald",))
+    teams = {"emerald": w.games["emerald"].team(w.rng)}
+    file, seeds = w.record.program(w.born(HIT, teams, 0)), w.arena.seeds(2)
+    everything = lambda: (w.arena.fault(file), w.arena.choices([file] * 11), w.arena.play([(file, teams, file, teams, seeds)], shuffle=False)[0][0].tolist())  # noqa: E731  # fmt: skip
+    calm, ask, limits = everything(), w.arena.workers.ask, []
+
+    # At first there is no time at all, so that the process is really stopped in the middle of its work.
+    def busy(asked, limit):
+        limits.append(limit)
+        return ask(asked, 0.001 if len(limits) % 2 else limit)
+
+    monkeypatch.setattr(w.arena.workers, "ask", busy)
+    assert everything() == calm and calm[0] is None
+    assert limits == [60, 240, 60, 240, 120, 480]
+    monkeypatch.setattr(w.arena.workers, "ask", lambda asked, limit: ask(asked, 0.001))
+    with pytest.raises(RuntimeError, match="choices failed: Worker stopped"):
+        w.arena.choices([file])
+
+
 def test_a_program_that_breaks_loses_that_battle_only_and_its_writer_hears_why(tmp_path):
     w = entities.World(tmp_path / "x", 2, 6, ("emerald",), code=lambda: None)
     teams, rivals = ([w.games["emerald"].team(w.rng) for _ in range(12)] for _ in range(2))
@@ -789,6 +810,15 @@ def test_coaches_lead_teams_in_sparring_and_are_nobodys_parents(tmp_path, monkey
     assert not any(one["id"] in e["player_parents"] + e["team_parents"] for e in w.all)
     with pytest.raises(ValueError, match="Coaches"):
         entities.World(tmp_path / "y", 1, 1, coaches=(coach,))
+
+
+@needs_humans
+def test_looking_up_human_teams_leaves_no_process_behind():
+    simulators = lambda: subprocess.run(["pgrep", "-P", str(os.getpid()), "-f", "tournament_worker"], capture_output=True, text=True).stdout.split()  # noqa: E731  # fmt: skip
+    arena.human_teams("training")
+    before = simulators()
+    assert before and arena.human_teams("training", rules="gen3ou")
+    assert simulators() == before
 
 
 @needs_humans
