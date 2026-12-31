@@ -2,12 +2,13 @@
 
 python -m pokemon.ou.rivals.launch --most DOLLARS OUT DATASET TEAMS NET BLOCKS PAIRS WORKERS RIVAL,RIVAL.. [RIVAL,RIVAL.. ...]
 
-One machine for each group of rivals. DATASET is a private Hugging Face dataset; TEAMS and NET are paths in it. Only committed files are sent,
+One machine for each group of rivals, and for each part of BLOCKS: 0,1/2,3 gives every group two machines. DATASET is a private Hugging Face dataset; TEAMS and NET are paths in it. Only committed files are sent,
 to DATASET/code/COMMIT, so every result names the code that made it. --most is what it may cost if every job runs until
-its time limit. Each finished job leaves OUT/GROUP.log. OUT/jobs.txt has the ids: `hf jobs cancel ID` stops one.
+its time limit. Each finished job leaves a log in OUT. OUT/jobs.txt has the ids: `hf jobs cancel ID` stops one.
 """
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -48,29 +49,30 @@ def send(dataset: str) -> str:
 def main() -> None:
     assert sys.argv[1] == "--most", __doc__
     most, out, dataset = float(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
-    teams, net, *numbers = sys.argv[5:10]
+    teams, net, blocks, *numbers = sys.argv[5:10]
     groups = [g.split(",") for g in sys.argv[10:]]
     if unknown := {r for g in groups for r in g} - set(names()):
         sys.exit(f"Not in rivals.json: {sorted(unknown)}")
-    cost = len(groups) * PRICE * HOURS
-    print(f"{len(groups)} machines, at most ${cost:.2f}")
+    jobs = [(g, b) for g in groups for b in blocks.split("/")]
+    cost = len(jobs) * PRICE * HOURS
+    print(f"{len(jobs)} machines, at most ${cost:.2f}", flush=True)
     if cost > most:
         sys.exit("More than --most")
     commit = send(dataset)
     out.mkdir(parents=True, exist_ok=True)
     left = {}
-    for g in groups:
+    for g, b in jobs:
         code = f"/data/code/{commit}"
         said = hf(
             "jobs", "run", "--detach", "--flavor", FLAVOR, "--timeout", f"{HOURS}h", "--name", f"rivals-{g[0].lower().replace('_', '-').replace('.', '-')}",
             "-v", f"hf://datasets/{dataset}:/data:ro", "rust:1-trixie",
-            "bash", f"{code}/pokemon/ou/rivals/job.sh", code, f"/data/{teams}", f"/data/{net}", *numbers, *g,
+            "bash", f"{code}/pokemon/ou/rivals/job.sh", code, f"/data/{teams}", f"/data/{net}", b, *numbers, *g,
         )  # fmt: skip
         found = re.search(r"\bid=([0-9a-f]{20,})", said)
         assert found, said
-        left[found[1]] = g[0]
+        left[found[1]] = f"{g[0]}-{b.replace(',', '-')}"
         with (out / "jobs.txt").open("a") as f:
-            f.write(f"{found[1]} {commit} {','.join(g)}\n")
+            f.write(f"{found[1]} {commit} {','.join(g)} {b}\n")
     while left:
         time.sleep(45)
         try:
@@ -89,13 +91,23 @@ def main() -> None:
 
 
 def results(folders: list[str]) -> list[list]:
-    """The finished matches in some OUT folders, as pokemon.ou.rate reads them."""
-    rows = []
+    """The finished matches in some OUT folders, as pokemon.ou.rate reads them. Parts of one match are added up."""
+    parts: dict[tuple, list[dict]] = {}
     for f in sorted(x for d in folders for x in Path(d).glob("*.log")):
         for line in f.read_text().splitlines():
             if line.startswith('{"net"'):
                 r = json.loads(line)
-                rows.append([r["net"], r["rival"], r["score"], r["low"], r["high"]])
+                parts.setdefault((r["net"], r["rival"]), []).append(r)
+    rows = []
+    for who, some in parts.items():
+        games = sum(r["games"] for r in some)
+        score = sum(r["games"] * r["score"] for r in some) / games
+        # The parts are different battles, so their errors add up as squares.
+        low, high = (
+            math.hypot(*(r["games"] * (r["score"] - r[end]) for r in some)) / games
+            for end in ("low", "high")
+        )
+        rows.append([*who, round(score, 4), round(score - low, 4), round(score + high, 4)])
     return rows
 
 

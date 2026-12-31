@@ -77,6 +77,11 @@ def test_nothing_is_rented_beyond_what_was_allowed(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["launch", "--most", "9", *words, "Kakuna,Nobody"])
     with pytest.raises(SystemExit, match="Nobody"):
         launch.main()
+    # Every part of the blocks is another machine: one group at three hours is $0.09, two parts of it are $0.18.
+    words[4] = "0/1"
+    monkeypatch.setattr(sys, "argv", ["launch", "--most", "0.1", *words, "Kakuna"])
+    with pytest.raises(SystemExit, match="More than"):
+        launch.main()
     assert not used and not os.path.exists(words[0])
 
 
@@ -86,6 +91,12 @@ def test_results_are_read_from_logs_that_hold_other_things(tmp_path):
         f'warning\n{{"against": "Abra", "won": 1}}\n{json.dumps(row)}\nfinished\n'
     )
     assert launch.results([str(tmp_path)]) == [["fresh2/net-00236.pt", "Abra", 0.7, 0.6, 0.8]]
+    # Three times as many battles in another log count three times as much, and make the range narrower than either.
+    more = row | dict(games=6, score=0.5, low=0.45, high=0.55)
+    (tmp_path / "Abra-1.log").write_text(json.dumps(more))
+    ((*_, score, low, high),) = launch.results([str(tmp_path)])
+    assert score == 0.55 and 0.55 - low == pytest.approx((0.2**2 + 0.3**2) ** 0.5 / 8, abs=1e-4)
+    assert high - 0.55 == pytest.approx(0.55 - low)
 
 
 def test_the_safest_action_is_the_one_whose_worst_case_is_best():
