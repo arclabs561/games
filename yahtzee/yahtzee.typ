@@ -116,7 +116,7 @@ The multinomial coefficient counts the ordered rolls represented by that multise
 
 = The best curve is not a player
 
-For a fixed strategy $pi$, write $H_pi(T)=Pr_pi(S>=T)$. Now define $H^*(T)$ as the largest such probability over strategies. This upper envelope answers a legitimate question at each target. It need not be the distribution of a single optimal player.
+For a fixed strategy $pi$, write $H_pi (T)=Pr_pi (S>=T)$. Now define $H^*(T)$ as the largest such probability over strategies. This upper envelope answers a legitimate question at each target. It need not be the distribution of a single optimal player.
 
 Consider a final Chance turn with five fours showing, one reroll left, and the Yahtzee box scored zero. Subtract the points already banked from each target. To get twenty more points from Chance, stop. Success is certain. Any action that rerolls at least one die has positive probability of rolling only ones and falling below twenty. Therefore every strategy guaranteeing twenty must stop.
 
@@ -149,7 +149,7 @@ $ S = sum_(T=1)^infinity bold(1)[S>=T]. $
 
 For a particular score, the sum contains exactly that many ones. Averaging this identity gives the tail-sum formula
 
-$ E_pi[S]=sum_(T=1)^infinity H_pi(T). $
+$ E_pi[S]=sum_(T=1)^infinity H_pi (T). $
 
 The finite score bound makes exchanging expectation and summation harmless here. Since each fixed strategy lies below the envelope,
 

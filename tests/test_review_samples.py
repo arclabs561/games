@@ -12,6 +12,7 @@ from pydantic_ai import BinaryContent, CachePoint
 from tools import review_model, review_pages
 from tools import review_samples as samples
 
+pytestmark = pytest.mark.pdf
 PDF = review_pages.ROOT / "boggle/boggle-phone.pdf"
 
 

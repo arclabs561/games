@@ -8,7 +8,7 @@ from math import atan2, cos, sin
 
 import chess
 
-from peggle.figures import INK, MUTED, Svg, num
+from tools.svg import INK, MUTED, Svg, num
 
 LIGHT, DARK = "#eeeae2", "#c9c1b1"
 SQUARE = 48

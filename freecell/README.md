@@ -2,7 +2,7 @@
 
 Deal 11982 buries both black aces. With the usual four free cells, neither ace can ever move. Give yourself a fifth cell and you can win in 111 moves.
 
-[Paper](freecell.pdf) · [Phone edition](freecell-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/freecell.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/freecell-phone.pdf)
 
 Would a deal be winnable if you could move every card at least once, perhaps in different games? On deal 27708 with one free cell, you can get the 4♣ home. You can also get the 6♠ home. [Try to do both](#where-the-black-cards-stop).
 
@@ -34,7 +34,7 @@ Try keeping either 3♦ or 4♥ on the tableau while sending the other nine card
 | Keep 3♦, send the other nine | won | Solver A's 171 single-card moves replay |
 | Keep 4♥, send the other nine | won | Solver B's 309 single-card moves replay |
 
-After all ten go home you get **one more decision**. Pick any of eight exposed cards for the free cell. Every move after that is forced. Put 3♣ there and you get three more moves, the most possible. Put Q♦ or 8♥ there and play stops immediately. The [paper](freecell.pdf) gives all eight lines. A second move generator checks every step, including the absence of a move at the end. Only 5♥ can join the ten cards already home.
+After all ten go home you get **one more decision**. Pick any of eight exposed cards for the free cell. Every move after that is forced. Put 3♣ there and you get three more moves, the most possible. Put Q♦ or 8♥ there and play stops immediately. The [paper](https://github.com/arclabs561/games/releases/latest/download/freecell.pdf) gives all eight lines. A second move generator checks every step, including the absence of a move at the end. Only 5♥ can join the ten cards already home.
 
 Run `uv run python -m freecell.home_choice` to reproduce the [record and winning lines](results/home-choice-5319.json). Their lengths are the lines found by these searches, with no claim that they are shortest. The tests replay them and independently check the losing set. Playing only *safe* home moves, as the solvers do, preserves solvability. Playing every available home move does not.
 

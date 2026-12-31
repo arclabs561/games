@@ -125,7 +125,7 @@ Here $bb(E)$ means an average under the specified random-board model, $bb(P)$ me
 
 = Why the anagram means agree
 
-*Theorem 2.* Under uniformly random placement of the sixteen dice, words with the same multiset of face units have equal expected route counts. The faces need not have equal frequencies, and dice may have repeated faces.
+*Proposition 2.* Under uniformly random placement of the sixteen dice, words with the same multiset of face units have equal expected route counts. The faces need not have equal frequencies, and dice may have repeated faces.
 
 *Proof.* Fix one directed route of the required number of distinct squares. Take any outcome of the die rolls and placements that spells the first word along it. Permute the dice occupying those squares to put the face units in the order of the second word. For repeated face units, fix a correspondence between their occurrences beforehand. Use the inverse permutation to undo the operation.
 
@@ -208,7 +208,7 @@ In fact #unseen.heldout.boards_with_new of the held-out boards contain at least 
 
 = Checks, sources and a question to try
 
-The paper’s dependency chain is short. The possibility theorem uses the matching argument and the explicit snake route. The anagram theorem uses uniform placement and a bijection. The score and singleton identities use finite sums. The numerical appearance probabilities and held-out findings come from retained computational records, not those hand proofs.
+The paper’s dependency chain is short. The possibility theorem uses the matching argument and the explicit snake route. The anagram result uses uniform placement and a bijection. The score and singleton identities use finite sums. The numerical appearance probabilities and held-out findings come from retained computational records, not those hand proofs.
 
 The #link("https://github.com/arclabs561/games/tree/main/boggle")[repository’s Boggle study] retains the cube definitions, word finder, matching checker and witness-board construction in its board module. Its word-probability module counts boards once even when several routes spell a word. The associated tests compare this method with exhaustive tiny boards and all outcomes of small dice sets. The anagram and unseen-word records retain seeds and denominators. This paper reads its principal tables and sample counts directly from those records and checks central arithmetic during compilation.
 

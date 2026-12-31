@@ -14,7 +14,7 @@ What if you keep playing until one of you is 95% sure? Between two evenly matche
 
 *Six wins in ten games, and what they say about the winner's chance p of winning a game. The shaded area is the chance that the winner is the better player.*
 
-[Paper](peggle.pdf) · [Phone edition](peggle-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/peggle.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/peggle-phone.pdf)
 
 ## What would a skill claim need?
 
@@ -110,7 +110,7 @@ uv run python -m peggle.figures                        # the figures in figures/
 
 ## Files
 
-- `peggle.pdf`, from `peggle.typ`, explains and proves this, with a reading guide, puzzles and a glossary. `peggle-phone.pdf` is the same text on a narrow page for reading on a phone. The HTML page that `--all` also writes is not committed.
+- `peggle.pdf`, from `peggle.typ`, explains and proves this, with a reading guide, puzzles and a glossary. `peggle-phone.pdf` is the same text on a narrow page for reading on a phone. Neither they nor the HTML page that `--all` writes are committed.
 - `peggle.py` checks the coin-flip identity against the Beta integral with exact fractions, computes the tables, and writes `better.csv` for the figure.
 - `stopping.py` computes the optional-stopping chances exactly.
 - `variations.py` computes the other priors, the match formats, the ratings, and the chances that change from game to game, and writes `priors.csv`, `walk.csv` and `formats.csv` for the figures.

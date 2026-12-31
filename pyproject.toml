@@ -115,7 +115,7 @@ tools = [
     "mdit-py-plugins>=0.5",
     "pydantic>=2.14,<3",
     "pydantic-ai-slim[openai,openrouter]==2.83.0",
-    "pypdf==6.21.4",
+    "pypdf==7.4.2",
     "typst==0.15.2",
 ]
 
@@ -154,3 +154,4 @@ rules = { missing-union-attribute = "ignore" }
 testpaths = ["tests"]
 pythonpath = ["erase"]  # the Erase scripts are not a package
 strict = true
+markers = ["pdf: reads the PDFs that `just book` builds"]

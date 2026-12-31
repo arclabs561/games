@@ -25,6 +25,20 @@ typecheck:
 test:
     uv run pytest
 
+# Test the Gen 3 OU player with torch and its built engine. A skipped test fails: it checked nothing.
+player-test:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    PYTHONPATH=. uv run -q --no-project --python 3.12 --with torch==2.9.1 --with numpy --with pytest \
+        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_ou_player.py tests/test_pokemon_ou.py | tee /dev/stderr | grep SKIPPED >/dev/null
+    ran=("${PIPESTATUS[@]}")
+    [ "${ran[0]}" = 0 ] && [ "${ran[2]}" = 1 ]
+
+# The belief programs that forecast how strong new teams are. NumPyro is not in the project's own environment.
+belief-test:
+    PYTHONPATH=. uv run -q --no-project --python 3.12 --with numpyro --with jax --with pytest \
+        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_beliefs.py
+
 # Replay the published counts from the original survey records. Require both inputs.
 evidence:
     FREECELL_SURVEY_REPO="${FREECELL_SURVEY_REPO:-.}" AH2AC2="${AH2AC2:-data/ah2ac2}" uv run pytest tests/test_freecell.py::test_recover_coverage_from_local_compute_commits tests/test_hanabi_deductions.py::test_all_recorded_turns
@@ -61,7 +75,7 @@ papers:
 paper-html slug:
     uv run --no-project -m book.paper_site --slug "$1"
 
-# Build the offline HTML library with links to the repository's standalone PDFs.
+# Build the offline HTML library with the standalone PDFs that `just papers` last built.
 paper-site:
     uv run --no-project -m book.paper_site
 
@@ -87,7 +101,7 @@ book-check:
     uv run --locked erase/smt/z3_lemmas.py
     uv run --locked book/verify.py --self-test
 
-# Everything CI runs, except the script lock and z3 checks and the PDF rebuild.
+# Everything CI runs, except the script lock and z3 checks and the PDF build.
 ci: check fmt-check typecheck test notebooks
 
 # Review every PDF page with independent math, typography and layout reviewers.

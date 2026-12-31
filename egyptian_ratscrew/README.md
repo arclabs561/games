@@ -4,7 +4,7 @@ Can a game of Egyptian Ratscrew go on forever even if someone keeps slapping the
 
 Who wins the slaps still matters. Give every slap to the player with fewer cards in hand and the next one comes 35 cards later. Give it to the player with more and the gap is 57. The players exchange roles each time, so **each wins half the slaps either way**. Their win shares alone cannot tell you the pace of this game.
 
-[Paper](egyptian_ratscrew.pdf) · [Phone edition](egyptian_ratscrew-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew-phone.pdf)
 
 ![Three piles of cards, bottom card on the left: 5 K 7 7 (a pair, slappable), 9 7 K 7 (a sandwich, slappable) and 9 7 K 8 (not slappable).](figures/slaps.svg)
 
@@ -77,7 +77,7 @@ A position **can finish** if some run of slap winners leads from it to the end. 
 
 The second part is the standard fact that a finite absorbing Markov chain is absorbed with probability 1 (Kemeny and Snell, *Finite Markov Chains*, 1960, chapter 3), with the constants written out. The bound ρ\* is crude. The geometric survival rate is ρ, the largest eigenvalue of the matrix Q of one-card chances among unfinished positions. The largest row sum of Q^t is the largest chance, over starting positions, of still playing after t cards, and its t-th root tends to ρ (Gelfand's formula for the spectral radius). By the Perron–Frobenius theory of nonnegative matrices (Seneta, *Non-negative Matrices and Markov Chains*, 1981, chapter 1), ρ is itself an eigenvalue, real and nonnegative. Other eigenvalues can have the same absolute value, making ordinary power iteration oscillate. The code iterates on (I + Q)/2, then converts its leading eigenvalue λ back to ρ = 2λ − 1.
 
-**Theorem 2.** Suppose that play from a position never makes the pile slappable and returns to a position it has been in. Then the position is trapped, whatever the shares.
+**Proposition 2.** Suppose that play from a position never makes the pile slappable and returns to a position it has been in. Then the position is trapped, whatever the shares.
 
 *Proof.* Without a slappable pile there is no chance, so play is fixed, and a fixed play that returns to a position repeats forever. ∎
 
@@ -106,7 +106,7 @@ With three players, 2 2 3 3 J J again has 16 trapped orders of 720 (84 trapped p
 
 The computations for the decks tabulated above also show the following. These findings are not proofs for decks in general.
 
-- The trapped positions are exactly those of Theorem 2: positions whose play never offers a slap and loops. This holds for every deck of up to eight cards, and fails for one deck of nine (see [Every small deck](#every-small-deck)).
+- The trapped positions are exactly those of Proposition 2: positions whose play never offers a slap and loops. This holds for every deck of up to eight cards, and fails for one deck of nine (see [Every small deck](#every-small-deck)).
 - From every position that can finish, some single player winning every slap finishes the game. A run of slaps won by one player is enough, and no mixing of winners is needed.
 - The crude bound ρ\* lies well above the exact ρ, because δ is the chance of the single worst position.
 
@@ -167,7 +167,7 @@ Run `uv run python -m egyptian_ratscrew.full_deck` to rebuild the record and dia
 | 9 | 1,349 | 31 | the same 31 | 30, all in 2 2 3 4 5 6 7 J J with two players |
 | 10 | 1,967 | 18 | 71 | 0 |
 
-Every trap of up to eight cards is of the kind in Theorem 2: play from a trapped position never offers a slap and loops. That is not true at nine cards. In the deck 2 2 3 4 5 6 7 J J with two players, 480 of the 61,920 trapped positions offer a slap, and 30 of its 150 closed classes hold one. In those classes a sandwich 2 - 2 comes round, someone slaps it, and whoever wins, play stays in the class.
+Every trap of up to eight cards is of the kind in Proposition 2: play from a trapped position never offers a slap and loops. That is not true at nine cards. In the deck 2 2 3 4 5 6 7 J J with two players, 480 of the 61,920 trapped positions offer a slap, and 30 of its 150 closed classes hold one. In those classes a sandwich 2 - 2 comes round, someone slaps it, and whoever wins, play stays in the class.
 
 On the fifteenth card of the opening deal, the pile shows 2 4 and you play a 2. If you win the slap, your hand is now `J 3 2 4 2` and theirs is `5 6 J 7`. If they win, you keep `J 3` and they take the pile behind their 7. The winner plays next. From either position the game stays inside the same set of 736 positions, none of which ends the game.
 
@@ -175,7 +175,7 @@ On the fifteenth card of the opening deal, the pile shows 2 4 and you play a 2. 
 - **The rules engine.** 1,000 games of `game.play_game` from this deal (seed 3, equal shares) all run 20,000 cards without ending. Following `moves` with random slap winners for 20,000 cards (seed 4) meets 445 slaps.
 - **The chain.** Its trapped start position reaches one closed class of 736 positions, 16 of them with a slap.
 
-So random slaps can fail in two ways: a loop that never offers a slap (Theorem 2), and a loop whose slaps lead back into it whoever wins them. Theorem 1 covers both, since it asks only whether a trapped position can be reached.
+So random slaps can fail in two ways: a loop that never offers a slap (Proposition 2), and a loop whose slaps lead back into it whoever wins them. Theorem 1 covers both, since it asks only whether a trapped position can be reached.
 
 The original [per-card census](traps.json) includes both player counts through eight cards and two players at nine. The [second census](census.json) covers both player counts at nine and ten cards. It counts starting patterns and tests reachability between collections. It reproduces the earlier list of 31 deck types at nine cards.
 
@@ -189,7 +189,7 @@ Choose each slap winner independently and uniformly. Given that player 1, 2 or 3
 
 Was that a freak deal? Shuffle those nine cards. Choose two places for the jacks and two of the remaining places for the twos. The five other ranks are all different, so permuting them cannot affect a slap or a challenge. Of the 756 equally likely patterns, 12 force a loop before any slap, 462 end with probability one and 282 allow both outcomes. The exact chance of playing forever is **54,219,031/2,154,275,676**, about **2.52%**. Every reachable pattern can get to a finish or a slap-free loop. The census rules out a trap with continuing slaps for three players through ten cards. The full deck remains open.
 
-The [paper](egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
+The [paper](https://github.com/arclabs561/games/releases/latest/download/egyptian_ratscrew.pdf) explains the proof. `python -m egyptian_ratscrew.bystander` regenerates the [traces and exact probabilities](bystander.json). Tests group all 90,720 rank orders, check the repeated full state and replay the seven finishes in the separate rules engine. The same files show why adding an empty third player to the original two-player trap permits an escape in 26 cards. That player may slap back in, adding a choice the two-player proof never covered.
 
 ### When does a third player change the answer?
 
@@ -220,13 +220,13 @@ Precisely, random slaps buy three things and cannot buy a fourth.
 1. The question becomes one of reachability: the game ends with probability 1 from every deal exactly when no trapped position can be reached from a deal (Theorem 1).
 2. When that holds, the tail has an explicit geometric upper bound, and the exact rate is the largest eigenvalue of the chain (Theorem 1 and the remark after it).
 3. On small decks, a run of slaps won by one player finishes every game that can finish (computed).
-4. Random slaps cannot rescue a position whose play never offers a slap (Theorem 2), nor, as nine cards show, every position whose slaps all lead back into the same loop. A full-deck loop with no slaps would have to avoid pairs and sandwiches of every rank. Long's loop avoids royal slaps, but the eleven-card obstruction forces an ordinary slap. Whether another loop can avoid both remains open. And offering a slap does not by itself ensure an ending, as the nine-card trap shows.
+4. Random slaps cannot rescue a position whose play never offers a slap (Proposition 2), nor, as nine cards show, every position whose slaps all lead back into the same loop. A full-deck loop with no slaps would have to avoid pairs and sandwiches of every rank. Long's loop avoids royal slaps, but the eleven-card obstruction forces an ordinary slap. Whether another loop can avoid both remains open. And offering a slap does not by itself ensure an ending, as the nine-card trap shows.
 
 ### How each claim is known
 
 | claim | how it is known |
 |---|---|
-| Theorems 1 and 2 | proved by hand above |
+| Theorem 1 and Proposition 2 | proved by hand above |
 | the six-card trap and its loop of six cards | hand trace above, and by `slap_free_cycle` |
 | no trap with five or fewer cards; which decks of six to nine cards have one | exact: every deck type, by `traps.py`; six cards also by `decks_with_traps` |
 | the nine-card deal that never ends though slaps happen | exact: every reachable position by `moves` alone (`never_ends`, tested in CI); the chain's closed classes; 1,000 seeded games of `play_game` |

@@ -34,7 +34,8 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
 6. Give each table or figure a numbered caption in smaller type. Use the first sentence
    for the finding and the rest to explain marks, units or the comparison. In a sequence,
    follow one object through every panel. Say whether a mark is an observation, an estimate
-   or a representative. Repeated swatches can hide most of a fixed set of books.
+   or a representative. If a figure draws only some
+   of the items, say how many it leaves out.
 7. Read the rendered desktop pages in order after a structural edit. Check the phone edition
    separately. Revisit every page affected by a changed break. Keep the motivating example
    with its figure and the defining sentence with its equation.
@@ -46,7 +47,9 @@ compatibility: Building the editions requires an arclabs561/games checkout, uv a
   - phone, a narrow page readable at a phone's size (`sys.inputs.edition == "phone"`);
   - HTML, where drawings become inline SVG through `html.frame`.
 - The `papers` job and `just papers` read the same list in `book/catalog.json`.
-  CI compares the rebuilt PDFs and page index with the committed files. HTML is a build output.
+  PDFs and HTML are build outputs and stay out of Git. CI builds the PDFs, checks their pages
+  and compares the book's page index with the committed file. A `papers-YYYY-MM-DD` tag
+  releases them, and every page links to the newest release.
 - For a new paper, start with `tools/study.typ` or the closest existing paper. Add a
   chapter, index entry and worked check to the catalog. Keep the assumption that can
   change the conclusion beside the claim. Give the check a real, runnable test.
@@ -65,9 +68,10 @@ When delivery is through the mobile app, link the PDF directly. Test HTML separa
 
 ## Text shared with the README
 
-Follow the actual calls to `shared` in each paper, including local wrappers. For example,
-Cannonballs uses `sh("open")` and `sh("checks")`. Its full results table belongs in the
-README. A fragment can serve just that page. Check the phone and print branches separately.
+To see which fragments a paper prints, search it for `shared` and for local wrappers such as
+`sh("open")` in Cannonballs. A fragment may serve the README alone, as the Cannonballs results
+table does. Check the phone and print branches separately.
+
 - Write each shared part once, as Markdown in `<game>/docs/<name>.md`. Numbers are
   placeholders into the results file the game's scripts write, `<game>/results.json`:
   `{{deals.stuck}}` (commas added), `{{x.share:.4f}}`, `{{lists.found:and}}`; the formats are
@@ -204,8 +208,8 @@ a picture still leaves the reader stranded if the example is on the previous pag
    Word boxes help detect overflow, but they do not establish that a drawing is understandable.
 5. Rebuild after fixes and inspect every page whose layout moved, including adjacent pages.
    For HTML, open the rendered page at phone and desktop widths and check math and SVGs.
-6. Rebuild from the source using the repo's pinned compiler, packages and fonts. Compare the
-   resulting PDF bytes with the deliverable, following the existing CI check.
+6. Rebuild from the source using the repo's pinned compiler, packages and fonts. A PDF records
+   no build date, so two builds of one source must have the same bytes.
 7. When collecting several PDFs, check destinations as well as appearances. The questions
    and notebooks both define `boggle` and `contents`. Resolve each local link in its own
    source before joining the books. Test the destination page after the merge. A perfect

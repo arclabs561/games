@@ -73,13 +73,13 @@ The recurrence keeps subsets instead of all orders. With nine team words and cou
 
 Suppose that the clue and the listener stay fixed, but the assassin cost $c$ changes. Write $B(n)$ for the probability of touching the assassin within $n$ guesses, and $A(n)$ for the expected value excluding that penalty. Then
 
-$ R_c(n) = A(n) - c B(n). $
+$ R_c (n) = A(n) - c B(n). $
 
 *Proposition.* On a fixed finite set of allowed counts, the largest maximizing count cannot increase when the assassin cost increases.
 
 *Proof.* For counts $v>u$, the probability difference $B(v)-B(u)$ is nonnegative. Allowing extra guesses cannot erase an assassin pick that would already have occurred. Thus
 
-$ R_c(v)-R_c(u) = A(v)-A(u)-c(B(v)-B(u)) $
+$ R_c (v)-R_c (u) = A(v)-A(u)-c(B(v)-B(u)) $
 
 is nonincreasing in $c$. Suppose that the largest optimum at a higher cost were $v$, larger than the largest optimum $u$ at a lower cost. At the higher cost, $v$ weakly beats $u$. The displayed difference says that $v$ also weakly beats $u$ at the lower cost. Since $u$ is already optimal there, $v$ must tie it, contradicting the choice of the largest optimum. This argument includes ties.
 

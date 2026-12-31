@@ -123,7 +123,7 @@ Count the starting position, eight ways to fill the cell and eleven further move
 
 = Why the table is a proof
 
-*Closed-set theorem.* Let $s$ be a position under fixed rules. Suppose a finite set $F$ contains $s$, contains no won position, and contains every legal successor of every position in $F$. Then no winning line starts at $s$.
+*Closed-set lemma.* Let $s$ be a position under fixed rules. Suppose a finite set $F$ contains $s$, contains no won position, and contains every legal successor of every position in $F$. Then no winning line starts at $s$.
 
 *Proof.* After zero moves the position is $s$, which belongs to $F$. Suppose the position after $k$ moves belongs to $F$. Closure says that the position after the next legal move also belongs to $F$. Induction puts every position along every finite legal line in $F$. Since no position in $F$ is won, no such line wins. A winning play must finish after finitely many moves, so there is no omitted infinite-play exception. ∎
 
@@ -141,7 +141,7 @@ Call a legal move *safe* if making it cannot turn a winnable position into a los
 
 The simplest useful rule asks which cards could ever sit directly on the card about to leave. A red seven can support only black sixes. A black four can support only red threes.
 
-*Safe-support theorem.* Suppose a card $x$ has a legal home move. If every card that could sit directly on $x$ is already home or is an ace, sending $x$ home is safe.
+*Safe-support rule.* Suppose a card $x$ has a legal home move. If every card that could sit directly on $x$ is already home or is an ace, sending $x$ home is safe.
 
 *Proof.* Take any winning line from the current position. Imagine playing it after sending $x$ home immediately. Omit the later moves of $x$. No non-ace card can be placed on $x$, because all such cards are already home and never return. If the old line puts an ace on $x$, send that ace home instead. This is legal whenever the ace is exposed, since an ace requires no predecessor. Omit that ace's later moves as well.
 

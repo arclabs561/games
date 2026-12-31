@@ -32,7 +32,7 @@ for unchanged inputs. The review never edits a chapter or votes to retain it.
 
 Can a new reader trace CUP on the first board? These commands sample the
 same four Boggle pages. Run them from the checkout. They need Python 3.12+,
-uv, just and Poppler.
+uv, just and Poppler. Run `just book` first to build the PDFs.
 
 ```sh
 just review-samples book/Games-Phone.pdf --pages 3-6 --samples 4 --jobs 3 \

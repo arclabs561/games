@@ -32,7 +32,9 @@ and figures together. The number of cells or findings does not establish the stu
 8. **Vary a consequential assumption.** Change the opponent, information, scoring or timing
    when it could reverse the conclusion. Keep an open question only if the analysis leads to it.
 
-Before choosing a sample size, estimate the exact search. Seven labeled hand cards have only 127 nonempty subsets. In Erase, combine the possible centers for each subset as a bit set and count their physical weights at the end.
+Before choosing a sample size, estimate the cost of counting every case. An Erase hand of seven
+cards has only 127 nonempty subsets. Record which center cards complete each one, and every deal
+can be counted exactly.
 
 ## Method
 
@@ -64,13 +66,6 @@ Before choosing a sample size, estimate the exact search. Seven labeled hand car
 - **State confidence.** Say which numbers are checked by simple arithmetic and which would need
   review or an independent implementation.
 
-## Additions for this kind of repository
-
-- Seed every random choice behind a reported number, and print the seed with the result.
-- Keep the code a notebook runs importable from a module, so tests can import it instead of
-  executing notebook cells.
-- Separate exact results from simulated ones, with sample size and interval for the latter.
-
 ## Notebook craft
 
 - **Explain why a more elaborate method was needed.** A brute-force search may be too large,
@@ -78,7 +73,7 @@ Before choosing a sample size, estimate the exact search. Seven labeled hand car
   permits a probability bound. State what the simpler method established before replacing it.
 - **Sanity-check the exact answer against a rough one.** Explain a large discrepancy before
   trusting either calculation.
-- **Simulate with uncertainty.** Use an interval appropriate to the sampled unit and its
+- **Simulate with uncertainty.** Label the result as simulated and give the sample size. Use an interval appropriate to the sampled unit and its
   dependencies. Multiple words from one board are correlated. A binomial standard error is
   unsuitable for rare events with zero observed successes. Prefer exact values when feasible.
 - **Work the algorithm on a tiny case.** Show the probability distribution after one, two
@@ -105,7 +100,8 @@ Before choosing a sample size, estimate the exact search. Seven labeled hand car
 
 - Before committing, restart and run all. CI reruns every notebook (nbval) and compares
   figures pixel by pixel, so a stale output fails the build.
-- Seeds are fixed in advance and printed. Pytudes sometimes picks "a representative seed";
+- Keep the code a notebook runs in a module, so tests can import it instead of executing cells.
+- Seeds are fixed in advance and printed with the result. Pytudes sometimes picks "a representative seed";
   this repository never chooses a seed by its result.
 - A selected extreme may illustrate a result when its selection rule is stated. Keep it out
   of estimates that assume a random sample.
@@ -115,8 +111,8 @@ Before choosing a sample size, estimate the exact search. Seven labeled hand car
   the code. If Boggle shows a list of coordinates, four rows of letters and the same board
   drawn again, keep the board. Link both notebooks to a shared appendix once.
   Check the rendered pages against the notebook.
-  Can you tell which Boggle word owns both ends of its confidence interval? If a row wraps,
-  typeset the columns and repeat the headings. Split wide tables into panels that repeat
+  Check that a reader can match each Boggle word to both ends of its confidence interval. If a
+  row wraps, typeset the columns and repeat the headings. Split wide tables into panels that repeat
   the row identifier. Never let a long line of code set the scale for an entire page.
 
 ## Inspect the figures

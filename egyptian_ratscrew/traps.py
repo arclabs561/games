@@ -12,7 +12,7 @@ decks with at most four different number ranks. This census covers every deck of
   reach the end of the game under any run of slap winners (`termination.can_end`).
 - **Kinds of trap.** For every trapped position, the census records whether play from it
   loops without ever offering a slap (`termination.slap_free_cycle`), the kind of trap that
-  Theorem 2 of the README describes, and whether a slap can happen there. It also finds the
+  Proposition 2 of the README describes, and whether a slap can happen there. It also finds the
   closed classes of trapped positions, which play can enter and never leave, and says
   whether any of them holds a slap: that would be a trap of another kind.
 

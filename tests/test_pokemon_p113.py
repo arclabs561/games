@@ -70,9 +70,29 @@ def test_cube_order_and_nonwins():
         p113.cube({"result": "0" * 255})
 
 
-def test_case_averaging_and_reproduction():
+def test_case_averaging_and_reproduction(monkeypatch):
     path = Path(p113.HERE / "results/p113.json")
     recorded = json.loads(path.read_text())
+    # At 312 of the 2,304 steps the best candidates tie, and the last bit of the linear
+    # algebra, which differs between machines, picks one. Follow the recorded pick, but
+    # only where it ties for best here.
+    choices = {}
+    for row in recorded["rows"]:
+        for fold in row["folds"]:
+            gp = fold["gp"]
+            for k, pool in enumerate(gp["pools"], start=4):
+                key = tuple(gp["acquired"][:k]), tuple(gp["practice"][:k]), tuple(pool)
+                assert choices.setdefault(key, gp["acquired"][k]) == gp["acquired"][k]
+    posterior = p113.posterior
+
+    def follow(observed, values, candidates):
+        means, sd = posterior(observed, values, candidates)
+        i = candidates.index(choices[tuple(observed), tuple(values), tuple(candidates)])
+        assert means[i] + sd[i] >= (means + sd).max() - 1e-12
+        means[i] += 1
+        return means, sd
+
+    monkeypatch.setattr(p113, "posterior", follow)
     rebuilt = p113.build()
     assert rebuilt == recorded
     assert len(recorded["rows"]) == recorded["primary"]["n"] == 96

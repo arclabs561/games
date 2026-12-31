@@ -11,7 +11,6 @@ from pathlib import Path
 
 import hand_constructions
 import make_certs
-import printed_check
 import printed_choices
 import printed_match
 import verify_certs
@@ -34,11 +33,27 @@ def search(hand, center):
     return min(following) if following else len(hand)
 
 
+def left(cards, center, policy, rng=None):
+    live = set(range(7))
+    own = [{i, j} for i, j in combinations(range(7), 2) if cards[i] + cards[j] == 10]
+    table = [{i} for i in range(7) for c in center if cards[i] + c == 10]
+    moves = table + own if policy == "center" else own + table
+    if policy == "random":
+        assert rng
+        rng.shuffle(moves)
+    # A shuffled list of all initial moves, skipping blocked moves, picks
+    # uniformly among still legal pairs since no new pair can become legal.
+    for m in moves:
+        if m <= live:
+            live -= m
+    return len(live)
+
+
 def test_classroom_deal_and_changed_arithmetic():
     hand = (1, 2, 3, 4, 7, 8, 9)
     center = (6, 7, 8, 9)
-    assert printed_check.left(hand, center, "hand") == search(hand, center) == 0
-    assert printed_check.left(hand, center, "center") == 3
+    assert left(hand, center, "hand") == search(hand, center) == 0
+    assert left(hand, center, "center") == 3
     assert search(hand[1:], center) == 1  # Spending the 1 strands the hand 9.
     assert search(hand, (5, 5, 5, 5)) == 1
     leaves = []
@@ -49,7 +64,7 @@ def test_classroom_deal_and_changed_arithmetic():
 def test_four_cards_face_down():
     hand = (0, 2, 3, 3, 3, 3, 8)
     center = (6, 6, 6, 6)
-    assert printed_check.left(hand, center, "hand") == search(hand, center) == 5
+    assert left(hand, center, "hand") == search(hand, center) == 5
     assert 10 in finals(hand)
 
 
@@ -213,7 +228,25 @@ def test_center_first_is_the_worst_order_and_no_center_leaves_no_choice():
 
 
 def test_physical_dealing_agrees_with_exact_match():
-    printed_check.check(games=10000)
+    games, rng = 10000, random.Random(7321)
+    deck = list(range(11)) * 4
+    targets = json.loads(Path(printed_match.__file__).with_name("printed_match.json").read_text())
+    wins, ties = Counter(), Counter()
+    for _ in range(games):
+        mine, theirs = 0, Counter()
+        for _ in range(5):
+            draw = rng.sample(deck, 18)
+            center = draw[14:]
+            mine += left(draw[:7], center, "hand")
+            for strategy in targets:
+                theirs[strategy] += left(draw[7:14], center, strategy, rng)
+        for strategy in targets:
+            wins[strategy] += mine < theirs[strategy]
+            ties[strategy] += mine == theirs[strategy]
+    for strategy, rows in targets.items():
+        for observed, key in ((wins[strategy], "win"), (ties[strategy], "tie")):
+            rate = rows[-1][key]
+            assert abs(observed - games * rate) < 5 * (games * rate * (1 - rate)) ** 0.5
 
 
 def test_both_base_constructions_pass_the_independent_checker(tmp_path, monkeypatch):
@@ -317,6 +350,7 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
     rng = random.Random(4611)
     games = 20000
     matters = stake = pair = fives = 0
+    showing = Counter()
     for _ in range(games):
         deal = rng.sample(deck, 11)
         hand, center = tuple(sorted(deal[:7])), tuple(sorted(set(deal[7:])))
@@ -332,6 +366,11 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
             seen = tuple(c for c in hand if c not in missed)
             extra = len(hand) - len(seen) + min(every_ending(seen, center)) - min(ends)
             assert extra >= 0
+            # The missed cards never leave the hand, so look for a ten among them at the end.
+            kept = [c for c in hand if c in missed]
+            showing[missed] += any(10 - c in center for c in kept) or any(
+                a + b == 10 for a, b in combinations(kept, 2)
+            )
             if missed == (5,):
                 fives += extra
             else:
@@ -344,6 +383,8 @@ def test_order_matters_exactly_when_the_center_shows_one_half_of_a_hand_pair():
         (stake, "worst_order_costs"),
         (pair, "forgotten_pair_costs"),
         (fives, "forgotten_fives_costs"),
+        (showing[3, 7], "forgotten_pair_shows"),
+        (showing[5,], "forgotten_fives_shows"),
     ):
         assert abs(total / games - exact[name]) < 0.04, name
 
@@ -383,6 +424,8 @@ def test_classroom_page_quotes_the_choice_results():
         f"Takes every center match first | {r['worst_order_costs']:.2f} |",
         f"Never spots 5 + 5 | {r['forgotten_fives_costs']:.2f} |",
         f"Picks any legal pair | {r['random_order_costs']:.2f} |",
+        f"leaves one showing in {r['forgotten_pair_shows']:.2%} of hands",
+        f"five rounds {r['forgotten_pair_shows_in_five']:.2%} of the time",
         f"improves {r['forgotten_pair_match']['improved']:.2%} of five-round matches",
     ):
         assert text in page, text

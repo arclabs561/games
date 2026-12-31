@@ -4,7 +4,7 @@ How would you sort a bookcase by color? Put powder blue at one end and sienna at
 Which goes next to powder blue, slate blue or slate gray? Keeping the blues together gives
 the smaller sum of color changes. It also creates the largest jump.
 
-[Paper](maps.pdf) · [Phone edition](maps-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/maps.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/maps-phone.pdf)
 
 ![Twelve books in four orders: by HSV hue, by Oklab hue, along a Hilbert curve through the RGB cube, and the shortest ordering. The number after each label is the total color jump.](figures/shelf.svg)
 

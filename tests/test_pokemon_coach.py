@@ -77,7 +77,9 @@ def test_a_program_takes_one_side_of_the_network_s_battles(stand_in, tmp_path):
     second = stand_in.play("gen3ou", [g | dict(players=[None, race]) for g in games], 300)[0]
     # The script chooses by lot, so a program that thinks beats it from either side, with teams that win some and lose some by lot.
     assert sum(won for won, *_ in first) >= 7 and sum(won for won, *_ in second) <= 1
-    assert 1 <= sum(won for won, *_ in alone) <= 7 and not any(slips for _, _, slips, _ in first + second)
+    assert 1 <= sum(won for won, *_ in alone) <= 7 and not any(
+        slips for _, _, slips, _ in first + second
+    )
     # The network is asked only for its own side. The last 16 battles were half of each.
     asked = [q for line in (stand_in.home / "asked.jsonl").open() for q in json.loads(line)]
     assert Counter(seat for _, seat, end in asked if end) == {"p1": 16, "p2": 16}

@@ -11,7 +11,7 @@ from pathlib import Path
 import chess
 
 from chess_ratings.board_svg import SQUARE, draw_arrow, draw_board
-from peggle.figures import BLUE, GRID, INK, MUTED, ORANGE, Svg, num
+from tools.svg import BLUE, GRID, INK, MUTED, ORANGE, Svg, num
 
 HERE = Path(__file__).parent
 OUT = HERE / "figures"

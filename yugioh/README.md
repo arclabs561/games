@@ -2,7 +2,7 @@
 
 Your 40-card deck has 12 starters and 9 extenders. A starter begins your main play by itself. An extender helps continue it. Should you turn one extender into a thirteenth starter?
 
-[Paper](yugioh.pdf) · [Phone edition](yugioh-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/yugioh.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/yugioh-phone.pdf)
 
 | Opening five | Before | After |
 |---|---:|---:|

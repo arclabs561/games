@@ -83,4 +83,8 @@ and units. Each P number has its own schedule unless noted.
 | Fresh populations and schedules | One paired comparison per study | [P103](../pokemon/results/p103.md), [P104](../pokemon/results/p104.md) and [P108](../pokemon/results/p108.md) |
 | P101 donor pairs | Enumeration without battles followed by fresh practice and test schedules | [P105](../pokemon/results/p105.md) and [P107](../pokemon/results/p107.md) |
 | P107 final schedules | Exploratory reuse after correcting duplicate positions in ties | [Unique-team replay](../pokemon/results/p107-unique.md) |
+| P106 outcome records | Two complementary splits by luck within each matchup, analyzed together as one exploratory replay | [P113](../pokemon/results/p113.md) |
+| P114 edit pools and proposal draws | Fresh paired schedules to compare sampling with ranking after inspecting P114. Exploratory, same underlying teams. | [P117](../pokemon/results/p117.md) |
+| P106 paired IV edits | Freeze 20 earlier matchups to guide edits in 76 other cases. Reuse recorded luck and average repeated starts within each case. | [P118](../pokemon/results/p118.md) |
+| Separate new schedules per study | Local edits, EV optimization, categorical proposals, battle rules and archive retention. P112 and P115 draw teams from P101. P114 trains on historical P101 practice records. | [P111](../pokemon/results/p111.md), [P112](../pokemon/results/p112.md), [P114](../pokemon/results/p114.md), [P115](../pokemon/results/p115.md), [P116](../pokemon/results/p116.md) |
 

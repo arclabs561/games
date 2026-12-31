@@ -56,9 +56,8 @@ jobs:
           uv run --locked erase/smt/z3_lemmas.py
 
   papers:
-    # Rebuild every Typst PDF and fail if any differs from the committed file. The build
-    # uses only Typst's own fonts and those committed beside a paper, and no PDF records
-    # its build date, so the same source gives the same bytes on any machine.
+    # Build every PDF from the Typst sources, check it and keep a copy with the run. The
+    # build uses only Typst's own fonts and those committed beside a paper.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,8 +71,42 @@ jobs:
           uv run --no-project book/catalog.py papers
           uv run --locked book/build.py
           uv run --locked book/verify.py --self-test
-      - name: The published files are current
-        run: git diff --exit-code --stat -- '*.pdf' hanabi/figures/last-draw.svg book/book-index.json
+      - name: The committed figure and page index are current
+        run: git diff --exit-code --stat -- hanabi/figures/last-draw.svg book/book-index.json
+      - name: Check the printed pages
+        env:
+          REQUIRE_PDFS: "1"
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy poppler-utils
+          uv run --locked --all-groups --no-group codenames-gpu --no-group hanabi-jax pytest -m pdf -rs
+      - name: Gather the PDFs
+        run: uv run --no-project book/catalog.py collect
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: papers
+          path: dist/release
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    # Push a tag such as papers-2026-12-25 to publish the PDFs that this run checked.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/papers-')
+    needs: [python, papers]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: papers
+          path: papers
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" papers/*.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "Papers and books, ${TAG#papers-}" --notes "Built from commit $GITHUB_SHA."
 
   frontier:
     runs-on: ubuntu-latest

@@ -51,7 +51,7 @@ phone and HTML editions. Check linked reader excerpts when changing a heading th
 
 ## Pictures and demonstrations
 
-Draw a board, route or hand when its arrangement explains the result. Put it beside the sentence that uses it and say what to look for. Two totals can stay in the sentence.
+Draw a board, route or hand when its arrangement explains the result. Put it beside the sentence that uses it and say what to look for. When two totals make the point, write them in a sentence.
 
 - Open the rendered README and inspect each changed picture at phone width. Follow the move
   or inference it depicts. Labels, legal transitions and the information a player can see

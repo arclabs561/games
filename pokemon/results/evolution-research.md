@@ -448,3 +448,98 @@ performance on fresh opponents, keep it optional. If we later
 [adapt operation frequencies](https://doi.org/10.1145/1389095.1389272),
 count the rejected proposals and time as well as accepted children.
 Reward performance on new practice lists and keep final evaluation separate.
+
+## What can the next simulation buy?
+
+If we can score four new teams, why spend one attempt on each? It
+depends on what we can change before the fifth battle. The comparisons
+in mating.html#methods use different populations and outcomes. Compare
+the two procedures within a row. The sizes of their effects cannot rank
+all six ideas against one another.
+
+### Refine one parent or sample a new spread?
+
+A [memetic algorithm](https://carloscotta.com/papers/neri11memetic.pdf)
+spends part of the budget improving individuals. [P111](p111.md) tries
+an adjacent lead order or a reachable training threshold. Replacing an
+offspring slot with a local test has a cost. The parent and candidate
+have to face the same trainers, and the comparison needs an ordinary
+offspring in the other arm. Otherwise extra practice alone could explain
+an improvement.
+
+[CMA-ES](https://arxiv.org/abs/1604.00772) adapts the center, scale and
+shape of a distribution of candidate solutions.
+[Natural evolution strategies](https://jmlr.org/papers/v15/wierstra14a.html)
+adjust the distribution using a natural gradient. In [P112](p112.md) the
+separable version has one scale per coordinate. The full covariance model
+can move allocations together. Both search over six real coordinates
+that decode to 127 groups of four EVs, at most 63 groups per stat. That
+decoder is many-to-one. Continuous movement can leave every stat
+unchanged. Three generations give very little time to learn correlations.
+
+### Which candidates deserve a real battle?
+
+[P113](p113.md) uses a [Gaussian process](https://arxiv.org/abs/0912.3995)
+to predict how a new IV combination might do. Adding uncertainty to the
+predicted score makes an untried part of the field attractive. We can
+replay that choice because we recorded every combination in P106. Only
+the practice rolls enter the acquisition step. The held-out rolls are
+against the same trainer, so the result cannot establish transfer to new
+opponents.
+
+[P114](p114.md) builds a menu of legal edits first. The model estimates
+the usefulness of each option from species, item and move indicators in
+each slot. [Gumbel-Softmax](https://arxiv.org/abs/1611.01144) makes a
+weighted choice smooth enough to differentiate. With fixed noise, let
+y be the soft choice probabilities, u the predicted utilities and T the
+temperature. For option i the gradient of the weighted utility with
+respect to its logit is yᵢ(uᵢ − y·u)/T. We check it by finite differences.
+A battle still uses a single concrete team. There is no gradient through
+Pokémon Showdown.
+
+The maximum of y·u over all probability vectors occurs at an option
+of maximum predicted utility. Every weighted average is bounded by
+the largest term. A gradient cannot improve that upper bound. Its possible
+benefit is to spread trials over alternatives when predictions are wrong.
+That argument motivates the direct-ranking control in [P117](p117.md).
+The follow-up uses fresh trainers but the same edit pools as P114.
+
+### Improve the player or keep a choice of teams?
+
+In [genetic programming](https://digitalcommons.morris.umn.edu/cs_facpubs/1/)
+the changing thing is a program. [P115](p115.md) splices and edits bounded
+lists of condition/action pairs. The empty list plays the original
+policy. To find out how often a new rule mattered, compare the first
+differing action before the two game states diverge. Later differences
+can simply follow from the first one.
+
+[MAP-Elites](https://arxiv.org/abs/1504.04909) keeps a strong representative
+for each kind of solution. In [P116](p116.md) the bins depend on whether
+a trio carries recovery and boosting moves. Their presence cannot tell
+us how often a player uses them. For each run the four-category score is
+the fraction of bins filled times mean held-out streak among filled bins.
+That product may rise even as the quality of the represented teams falls.
+If the player needs one roster, evaluate the practice-selected finalist
+separately. Choosing the best test result afterward would favor methods
+with more entries.
+
+## Should the next edit borrow evidence from other teams?
+
+Suppose a higher Speed IV won a battle that the slower version lost.
+That is evidence for a Speed edit in that matchup. A different opponent
+might outspeed even the faster version. Sharing evidence helps only if
+the first matchup tells us something useful about the second.
+
+[Meta-Thompson sampling](https://proceedings.mlr.press/v139/kveton21a.html)
+learns a prior across tasks. [Hierarchical Bayesian bandits](https://proceedings.mlr.press/v151/hong22c.html)
+model task similarities. [P118](p118.md) tests a simpler idea. Give each
+stat the same starting evidence across new teams. Then add each new
+comparison to that team's own counts. Sample the chance of helping and
+the chance of hurting together, so that a stat can be uncertain even
+when its estimated average effect is small.
+
+The important distinction is between changing the chosen edit and
+changing the battle. We record both. For the next test, a better unit
+of sharing might be whether an edit changes which Pokémon moves first,
+using only information the player could observe. A new test would need
+fresh trainers and an equal allowance for collecting the shared history.

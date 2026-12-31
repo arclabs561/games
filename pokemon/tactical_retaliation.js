@@ -4,6 +4,24 @@
 const base = require("./emerald_player");
 const options = {remember:true, dynamicMoves:true, buildAware:true};
 const reply = new Map([["counter", "Physical"], ["mirrorcoat", "Special"]]);
+const absorption = new Map([["Water Absorb","Water"], ["Volt Absorb","Electric"], ["Flash Fire","Fire"]]);
+
+// Trust public activation messages only for the current stay on the field.
+function revealedAbsorption(side) {
+  const log = side.battle.log, prefix = side.foe.id + "a:";
+  for (let i = log.length - 1; i >= 0; i--) {
+    if (!log[i].includes(prefix)) continue;
+    const [, event, target, ...args] = log[i].split("|");
+    if (!target?.startsWith(prefix)) continue;
+    if (["switch", "drag", "replace", "-ability", "-endability", "-transform"].includes(event)) break;
+    if (!["-immune", "-heal", "-activate"].includes(event)) continue;
+    for (const field of args) {
+      const name = field.match(/^(?:\[from\] )?ability: (.+)$/)?.[1];
+      if (absorption.has(name)) return absorption.get(name);
+    }
+  }
+  return null;
+}
 
 function damage(battle, attacker, defender, move, own = true, weather = battle.field.weather, flags = options) {
   if (!reply.has(move.id) || !flags.dynamicMoves)
@@ -27,25 +45,49 @@ function unhurried(battle, what) {
   try { return what(); } finally { delete battle.runEvent; }
 }
 
-function choose(side) {
-  const usual = side.pokemon.some(p => p.ability === "slowstart") ? unhurried(side.battle, () => base.choose(side, options))
+function first(side) {
+  return side.pokemon.some(p => p.ability === "slowstart") ? unhurried(side.battle, () => base.choose(side, options))
     : base.choose(side, options);
+}
+
+// This player's choices must not change: older results were played with it.
+function choose(side) {
+  return reconsider(side, first(side), {absorption: false});
+}
+// The same player, but it stops using a type the foe has been seen to absorb.
+function chooseSeen(side) {
+  return reconsider(side, first(side));
+}
+
+function reconsider(side, usual, {absorption = true, absorptionOnly = false} = {}) {
   if (!usual?.startsWith("move ")) return usual;
   const me = side.active[0], foe = side.foe.active[0], b = side.battle;
   const moves = side.activeRequest.active[0].moves;
   const selected = Number(usual.slice(5)) - 1;
   const chosen = b.dex.moves.get(moves[selected].id);
   // Preserve setup, switching, status and healing decisions from the base policy.
-  if (chosen.category === "Status" || !moves.some(m => reply.has(m.id) && !m.disabled && m.pp !== 0))
-    return usual;
-  let best = usual, score = damage(b, me, foe, chosen);
+  if (chosen.category === "Status") return usual;
+  const absorbed = absorption ? revealedAbsorption(side) : null;
+  const blocked = move => {
+    if (!absorbed || (absorbed === "Fire" && foe.status === "frz")) return false;
+    if (move.id === "hiddenpower") return me.hpType === absorbed;
+    if (move.id === "weatherball") {
+      const type = {raindance:"Water", sunnyday:"Fire"}[b.field.weather];
+      return type === absorbed && !["cloudnine", "airlock"].includes(me.ability);
+    }
+    return move.type === absorbed;
+  };
+  const avoid = blocked(chosen);
+  if (absorptionOnly && !avoid) return usual;
+  if (!avoid && !moves.some(m => reply.has(m.id) && !m.disabled && m.pp !== 0)) return usual;
+  let best = usual, score = avoid ? 0 : damage(b, me, foe, chosen);
   for (const [i, slot] of moves.entries()) {
     if (i === selected || slot.disabled || slot.pp === 0) continue;
     const move = b.dex.moves.get(slot.id);
-    if (!reply.has(chosen.id) && !reply.has(move.id)) continue;
+    if (blocked(move) || (!avoid && !reply.has(chosen.id) && !reply.has(move.id))) continue;
     const value = damage(b, me, foe, move);
     if (value > score) { score = value; best = "move " + (i + 1); }
   }
   return best;
 }
-module.exports = {choose, damage};
+module.exports = {choose, chooseSeen, damage, reconsider};

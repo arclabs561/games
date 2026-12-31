@@ -99,6 +99,8 @@ These compare search methods. The teams they find carry the player limits above.
 - P114 · [Can a learned score guide discrete edits?](p114.md)
 - P115 · [Can evolved rules improve the same player?](p115.md)
 - P116 · [Does keeping specialists help?](p116.md)
+- P117 · [Is sampling better than taking the model’s top four edits?](p117.md)
+- P118 · [Can past teams guide the next IV edit?](p118.md)
 - P76 · [Did mating help?](p76.md)
 - P77 · [Should teams inherit how often and how far to mutate?](p77.md)
 - P78 · [Did mating still help on 200 fresh opponent lists?](p78.md)

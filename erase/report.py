@@ -6,9 +6,8 @@
 
 Sections and their cost on one core: deals and no_zero (about 35 s and 5 s, count.py),
 wild, certificates, ten_free and pairs (a few seconds), addition (about 4 min) and alone (about 10 s),
-twenty_four (about 10 s), countdown (about 3 min), simulated (about 4 min, simulate.py with
-its fixed seeds), plus_minus (instant, from simulated) and targets (about an hour for
-targets 1 to 30 and up to 11 cards). The tests recompute the cheap sections in full and the
+twenty_four (about 10 s), countdown (about 3 min), plus_minus (instant) and targets
+(about an hour for targets 1 to 30 and up to 11 cards). The tests recompute the cheap sections in full and the
 others in part. exact_play and variants exhaust the rule variants. whole_deck uses
 a C++20 compiler and cross-checks the published base rows before extending to 40 cards.
 """
@@ -16,7 +15,7 @@ a C++20 compiler and cross-checks the published base rows before extending to 40
 import argparse
 import json
 from collections import Counter
-from math import comb, exp, lgamma, log, prod
+from math import comb, prod
 from pathlib import Path
 
 import count
@@ -28,7 +27,6 @@ import hand_constructions
 import printed_choices
 import printed_match
 import printed_scores
-import simulate
 import targets
 import twenty_four
 
@@ -131,51 +129,15 @@ def parity_blocked(zero: bool = True) -> tuple[int, int]:
     return blocked, comb(odd + even, 7) * comb(odd + even - 7, 4)
 
 
-def binomial_tail(k: int, n: int, p: float) -> float:
-    """P(X <= k) for X ~ Binomial(n, p), summed in logs."""
-    terms = [
-        lgamma(n + 1) - lgamma(i + 1) - lgamma(n - i + 1) + i * log(p) + (n - i) * log(1 - p)
-        for i in range(k + 1)
-    ]
-    top = max(terms)
-    return exp(top) * sum(exp(t - top) for t in terms)
-
-
-def clopper_pearson(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
-    """The exact (Clopper-Pearson) interval for a binomial share k of n, by bisection."""
-
-    def solve(f, want):  # f increases in p
-        lo, hi = 0.0, 1.0
-        for _ in range(200):
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if f(mid) < want else (lo, mid)
-        return (lo + hi) / 2
-
-    a = (1 - level) / 2
-    low = 0.0 if k == 0 else solve(lambda p: 1 - binomial_tail(k - 1, n, p), a)
-    high = 1.0 if k == n else solve(lambda p: 1 - binomial_tail(k, n, p), 1 - a)
-    return low, high
-
-
-def plus_minus(sim: dict) -> dict:
-    """Deals stuck with + and - only: the parity share is exact, and only the deals that
-    parity does not block are estimated, from the simulated deals without the obstruction."""
+def plus_minus() -> dict:
+    """The share of deals that parity blocks when only + and - are allowed."""
     out = {}
     for name, zero in (("zero", True), ("no_zero", False)):
-        x = sim[name]
         blocked, total = parity_blocked(zero)
-        p = blocked / total
-        sampled, other = x["deals"] - x["parity"], x["plus_minus"] - x["parity"]
-        low, high = clopper_pearson(other, sampled)
         out[name] = {
             "parity": blocked,
             "total": total,
-            "parity_percent": round(100 * p, 3),
-            "sampled": sampled,
-            "other": other,
-            "percent": round(100 * (p + (1 - p) * other / sampled), 2),
-            "low": round(100 * (p + (1 - p) * low), 2),
-            "high": round(100 * (p + (1 - p) * high), 2),
+            "parity_percent": round(100 * blocked / total, 3),
         }
     return out
 
@@ -209,10 +171,6 @@ def countdown_counts() -> dict:
         "reach_every_target": len(r["hits_all"]),
         "reach_none": [list(s) for s in r["hits_none"]],
     }
-
-
-def simulated() -> dict:
-    return {"seeds": [1, 2, 3, 4, 5], **simulate.run()}
 
 
 def targets_summary(by: dict) -> dict:
@@ -284,8 +242,7 @@ SECTIONS = {
     "alone": lambda data: alone(),
     "twenty_four": lambda data: twenty_four_counts(),
     "countdown": lambda data: countdown_counts(),
-    "simulated": lambda data: simulated(),
-    "plus_minus": lambda data: plus_minus(data["simulated"]),
+    "plus_minus": lambda data: plus_minus(),
     "targets": targets_section,
     "exact_play": lambda data: exact_play.survey(),
     "variants": lambda data: exact_variants.survey(),
