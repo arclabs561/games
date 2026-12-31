@@ -253,6 +253,39 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
 
 
 @needs_torch
+def test_only_the_most_surprising_results_are_learned_from_and_better_or_worse_count_alike():
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import SETTINGS, learn
+
+    class Seen(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight, self.rows = torch.nn.Parameter(torch.zeros(2)), []
+
+        def forward(self, x, mask):
+            self.rows += x[:, 0].int().tolist()
+            return torch.log_softmax(self.weight.expand(len(x), 2), -1), self.weight[:1] * x[:, 0]
+
+    n = 64
+    gain = np.random.default_rng(0).permutation(np.linspace(-0.3, 0.5, n)).astype(np.float32)
+    data = dict(
+        x=np.arange(n, dtype=np.float32)[:, None],
+        mask=np.ones((n, 2), np.uint8),
+        act=np.zeros(n, np.int64),
+        logp=np.full(n, np.log(0.5), np.float32),
+        value=np.full(n, 0.4, np.float32),
+        gain=gain,
+    )
+    for keep, left in ((1.0, 64), (0.5, 32), (0.25, 16)):
+        net = Seen()
+        optimizer = torch.optim.Adam(net.parameters())
+        learn(net, Seen(), optimizer, data, SETTINGS | dict(minibatch=8, keep=keep), "cpu")
+        # The middle is 0.1, so results from 0.5 and from -0.3 are equally far from it.
+        far = np.argsort(-np.abs(gain - 0.1))[:left]
+        assert sorted(net.rows) == sorted(far.tolist())
+
+
+@needs_torch
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
 def test_an_older_opponent_has_one_seat_in_its_share_and_is_not_learned_from():
     from pokemon.ou.net import Net, torch

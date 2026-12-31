@@ -38,6 +38,7 @@ SETTINGS: dict[str, Any] = dict(
     coach=0,  # width of a second network that sees both sides and judges choices in training; 0 for none
     each=0,  # 1 lets that network rate every action there was instead of the position (VRPO)
     tries=0.0,  # share of choices given to a legal move that the network plays less than RARE
+    keep=1.0,  # share of a round's choices to learn from, those whose result surprised most
     past=0.0,  # share of battles in which one seat is played by an older save of this run
     age=20.0,  # and how many minutes of training ago that save was made, at least
     average=0.999,  # decay of the averaged weights, which are the ones to play with
@@ -326,10 +327,14 @@ def collect(actors: Sequence[Actor]) -> tuple[dict, dict]:
 def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None, coach=None) -> dict:
     """One pass of PPO over a round. `coach` is a network that sees both sides, and its optimizer."""
     size = s["minibatch"]
-    order = np.random.permutation(len(data["act"]))
-    batches = order[: len(order) // size * size].reshape(-1, size)
     spread = float(data["gain"].std()) + 1e-8
     middle = float(data["gain"].mean())
+    order = np.random.permutation(len(data["act"]))
+    if s["keep"] < 1:
+        # Most choices of a decided battle change nothing (Generals.io, arXiv 2606.23348, section V-E).
+        surprise = np.abs(data["gain"] - middle)[order]
+        order = order[surprise >= np.quantile(surprise, 1 - s["keep"])]
+    batches = order[: len(order) // size * size].reshape(-1, size)
     seen = []
     # The rows are there already. A round of them is about 2 GB, and picking some there is fast.
     there = {
