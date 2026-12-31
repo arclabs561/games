@@ -344,3 +344,46 @@ def test_only_a_gain_with_the_own_team_counts_as_practice():
     scores = 0.5 + stronger + easier  # better copies and easier teams, but no practice effect
     assert np.allclose(rehearse.own_gains(scores), 0)
     assert np.allclose(rehearse.own_gains(scores + 0.04 * np.eye(8)), 0.04)
+
+
+TEAMS = """
+const { Teams } = require(process.argv[1] + "/dist/sim"), fs = require("fs");
+const set = (moves, evs, more) => ({species: "Zapdos", name: "Zapdos", ability: "Pressure", nature: "Modest", item: "Leftovers",
+  level: 100, gender: "N", moves: ["Thunderbolt", "Rest", "Sleep Talk", ...moves], evs: {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...evs}, ...more});
+const cases = {
+  untyped: set(["Hidden Power"], {spa: 252}), stamped: set(["Hidden Power"], {spa: 252}, {hpType: "Dark"}),
+  attacker: set(["Hidden Power"], {atk: 252}), chosen: set(["Hidden Power Grass"], {spa: 252}, {ivs: {hp: 31, atk: 30, def: 31, spa: 30, spd: 31, spe: 31}}),
+  none: set(["Drill Peck"], {spa: 252}),
+};
+if (process.argv[2] === "write") {
+  fs.writeFileSync(process.argv[3], JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, s]) => [k, [Teams.pack([s])]]))));
+} else {
+  const read = JSON.parse(fs.readFileSync(process.argv[3]));
+  console.log(JSON.stringify(Object.fromEntries(Object.entries(read).map(([k, [t]]) => [k, Teams.unpack(t)[0]]))));
+}
+"""
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs the engine, its reader, Showdown and torch")
+def test_a_hidden_power_without_a_type_gets_one_people_use(tmp_path):
+    showdown = str(engine.root() / "deps/pokemon-showdown")
+    before, usage, after = (tmp_path / name for name in ("teams.json", "usage.json", "out.json"))
+    subprocess.run(["node", "-e", TEAMS, showdown, "write", str(before)], check=True)
+    # Grass is the special type in these statistics and Fighting the physical one; nobody uses Dark.
+    moves = {"hiddenpowergrass": 0.5, "hiddenpowerfighting": 0.1, "thunderbolt": 0.9}
+    usage.write_text(json.dumps({"pokemon": {"Zapdos": {"usage": 0.2, "moves": moves}}}))
+    script = str(PLAYER.with_name("hidden.js"))
+    subprocess.run(["node", script, showdown, str(before), str(usage), str(after)], check=True)
+    read = ["node", "-e", TEAMS, showdown, "read", str(after)]
+    got = json.loads(subprocess.run(read, capture_output=True, check=True).stdout)
+
+    def type_by_the_games_formula(ivs: dict) -> int:
+        order = ("hp", "atk", "def", "spe", "spa", "spd")
+        return sum((ivs[stat] & 1) << place for place, stat in enumerate(order)) * 15 // 63
+
+    fighting, grass = 0, 10
+    for name, kind in {"untyped": grass, "stamped": grass, "attacker": fighting}.items():
+        assert type_by_the_games_formula(got[name]["ivs"]) == kind, name
+    was, now = (json.loads(file.read_text()) for file in (before, after))
+    assert was["chosen"] == now["chosen"]
+    assert was["none"] == now["none"]

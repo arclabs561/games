@@ -31,6 +31,10 @@ Training writes one line a round to `RUN/log.jsonl` and saves a network every te
 training list, made by changing one to six members of the teams in it. Whether training on them helps
 is not known yet.
 
+Teams guessed from replays often have Hidden Power without a type. Left alone, Showdown and the engine
+play it as Dark. `node pokemon/ou/hidden.js SHOWDOWN_DIR teams.json usage.json out.json` gives each one a
+type drawn from how often people use it on that species.
+
 ## Play in Pokémon Showdown
 
 `player.js` is a `localPlayers` file for `tournament_worker.js`. It needs gen3ai's reader of one
