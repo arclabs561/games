@@ -115,11 +115,8 @@ class Net(nn.Module):
         about = self.about(rows.index_select(-1, self.move_nums))
         return self.moves(ids[..., 0]) + self.types(ids[..., 1]) + about
 
-    def forward(self, x, mask):
-        """Log-probabilities of the 11 actions, and the log-odds of winning.
-
-        `x` holds the engine's rows cut down to COLUMNS.
-        """
+    def read(self, x):
+        """What the network makes of rows cut down to COLUMNS: a summary, then a part for each token."""
         n = len(x)
         mon = x[:, : 12 * MON].view(n, 12, MON)
         ids = mon[..., MON_IDS].long()
@@ -168,10 +165,34 @@ class Net(nn.Module):
             + self.event(e.index_select(-1, self.event_nums))
         )
         tokens = torch.cat([field[:, None], body, offer, event], 1) + self.role[self.roles]
-        out = self.last(self.blocks(tokens))
+        return self.last(self.blocks(tokens))
+
+    def forward(self, x, mask):
+        """Log-probabilities of the 11 actions, and the log-odds of winning."""
+        out = self.read(x)
         # Training compares small changes in these numbers, so they never come from 16 bits.
         with torch.autocast(x.device.type, enabled=False):
             score, value = self.act(out.float()), self.value(out[:, 0].float()).squeeze(-1)
         logits = torch.cat([score[:, 1:7, 0], score[:, 13:17, 1], score[:, :1, 2]], 1)
         logits = logits.masked_fill(mask == 0, -1e9)
         return functional.log_softmax(logits, -1), value
+
+
+class Coach(nn.Module):
+    """The log-odds that a side wins, from what both sides see.
+
+    Only training uses it, to say how good a choice was. The player never sees the other side's row.
+    """
+
+    def __init__(self, width: int, heads: int, layers: int):
+        super().__init__()
+        self.net = Net(width, heads, layers)
+        self.better = nn.Sequential(nn.Linear(2 * width, width), nn.GELU(), nn.Linear(width, 1))
+
+    def forward(self, own, other):
+        both = self.net.read(torch.cat([own, other]))[:, 0]
+        with torch.autocast(own.device.type, enabled=False):
+            a, b = both.float().chunk(2)
+            # Seen from the other side the odds are the opposite, so the two chances add up to one.
+            odds = self.better(torch.cat([a, b], 1)) - self.better(torch.cat([b, a], 1))
+        return odds[:, 0]

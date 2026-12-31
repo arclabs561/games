@@ -9,7 +9,7 @@ Running the command again continues from RUN/latest.pt until MINUTES of training
 import json
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 
 from pokemon.ou.engine import ACTIONS, Engine
-from pokemon.ou.net import SIZE, Net, cut, torch
+from pokemon.ou.net import SIZE, Coach, Net, cut, torch
 
 SETTINGS: dict[str, Any] = dict(
     battles=1024,
@@ -33,6 +33,7 @@ SETTINGS: dict[str, Any] = dict(
     grad=0.5,
     anchor=0.0,  # how strongly to stay near a given network's choices; rehearse.py uses it
     magnet=0.0,  # how strongly to stay near the averaged weights' choices (EMAgnet, arXiv 2606.23995)
+    coach=0,  # width of a second network that sees both sides and judges choices in training; 0 for none
     tries=0.0,  # share of choices given to a legal move that the network plays less than RARE
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
@@ -120,8 +121,8 @@ def answer(
 
 
 class Actor:
-    def __init__(self, engine: Engine, net, teams: int, s: dict, device, seed: int):
-        self.engine, self.net, self.teams, self.s = engine, net, teams, s
+    def __init__(self, engine: Engine, net, teams: int, s: dict, device, seed: int, coach=None):
+        self.engine, self.net, self.teams, self.s, self.coach = engine, net, teams, s, coach
         self.device, self.rng = device, np.random.default_rng(seed)
         self.clock = dict(engine=0.0, network=0.0)
         self.stage(np.arange(engine.n))
@@ -157,10 +158,19 @@ class Actor:
         tried = np.zeros_like(need) if self.s["tries"] else None
         done, results = np.zeros_like(need), np.zeros_like(values)
         rows, masks, acts, logps = [], [], [], []
+        # The number of the last row of each seat, counted over `more` and then `rows`. A side that is
+        # waiting keeps the row of its last choice, which may be from before this round.
+        more, others, latest, count = [], [], np.arange(seats), seats
+        if self.coach:
+            more.append(cut(self.engine.obs.reshape(seats, -1)))
         seen = dict(games=0, draws=0.0, first=0.0, steps=0.0)
         for t in range(steps):
             t0 = time.perf_counter()
             need[t], x, mask = self.look()
+            if self.coach:
+                latest[need[t]] = np.arange(count, count + len(x))
+                count += len(x)
+                others.append(latest[np.flatnonzero(need[t]) ^ 1])
             act, logp, value = self.ask(need[t], x, mask)
             values[t, need[t]] = value
             if tried is not None:
@@ -187,24 +197,53 @@ class Actor:
             self.clock["engine"] += time.perf_counter() - t1
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
-        after[waiting] = self.ask(waiting, x, mask)[2]
+        if self.coach:
+            latest[waiting] = np.arange(count, count + len(x))
+            others.append(latest[np.flatnonzero(waiting) ^ 1])
+            win = judge(self.coach, np.concatenate([*more, *rows, x]), seats, others, self.device)
+            values[need], after[waiting] = win[: -len(x)], win[-len(x) :]
+        else:
+            after[waiting] = self.ask(waiting, x, mask)[2]
         gain = gains(need, values, done, results, after, self.s["lam"], tried)
         data = dict(x=rows, mask=masks, act=acts, logp=logps)
+        if self.coach:
+            data |= dict(more=more, other=others[:-1])
         yield data | dict(value=[values[need]], gain=[gain[need]], seat=[np.nonzero(need)[1]]), seen
 
 
-def collect(actors: list[Actor]) -> tuple[dict, dict]:
+@torch.inference_mode()
+def judge(coach, rows: np.ndarray, skip: int, others: list[np.ndarray], device) -> np.ndarray:
+    """The coach's chance of winning for each row after the first `skip`, given the other side's row."""
+    pool, other = torch.from_numpy(rows).to(device), torch.from_numpy(np.concatenate(others))
+    own = torch.arange(skip, len(rows))
+    with half(device):
+        out = [
+            coach(pool[i.to(device)].float(), pool[j.to(device)].float())
+            for i, j in zip(own.split(8192), other.split(8192), strict=True)
+        ]
+    return torch.sigmoid(torch.cat(out)).cpu().numpy()
+
+
+def collect(actors: Sequence[Actor]) -> tuple[dict, dict]:
     """A round from every group of battles, asked in turn so that one plays while another is answered."""
     turns, ends = [a.play() for a in actors], []
     while len(ends) < len(actors):
         ends += [end for turn in turns if (end := next(turn)) is not None]
     data = {k: np.concatenate([part for d, _ in ends for part in d[k]]) for k in ends[0][0]}
     data["act"] = data["act"].astype(np.int64)
+    if "other" in data:
+        # From numbers within a group's `more` and `x` to numbers within all of `x` and then all of `more`.
+        at, choices, spare = 0, 0, 0
+        for d, _ in ends:
+            k, own = len(d["more"][0]), sum(map(len, d["x"]))
+            i = data["other"][at : at + own]
+            i[:] = np.where(i < k, len(data["x"]) + spare + i, choices + i - k)
+            at, choices, spare = at + own, choices + own, spare + k
     return data, {k: sum(seen[k] for _, seen in ends) for k in ends[0][1]}
 
 
-def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> dict:
-    """One pass of PPO over a round."""
+def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None, coach=None) -> dict:
+    """One pass of PPO over a round. `coach` is a network that sees both sides, and its optimizer."""
     size = s["minibatch"]
     order = np.random.permutation(len(data["act"]))
     batches = order[: len(order) // size * size].reshape(-1, size)
@@ -213,6 +252,7 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> 
     seen = []
     # Moved once, whole: a round is about 2 GB, and picking rows on the graphics card is fast.
     there = {k: torch.from_numpy(v).to(device) for k, v in data.items() if k != "seat"}
+    pool = torch.cat([there["x"], there.pop("more")]) if coach else there["x"]
     for i in torch.from_numpy(batches).to(device):
         b = {k: v[i] for k, v in there.items()}
         with half(device):
@@ -249,13 +289,23 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> 
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), s["grad"])
         optimizer.step()
+        if coach:
+            with half(device):
+                odds = coach[0](b["x"].float(), pool[b["other"]].float())
+            missed = torch.nn.functional.binary_cross_entropy_with_logits(odds, target)
+            coach[1].zero_grad(set_to_none=True)
+            missed.backward()
+            torch.nn.utils.clip_grad_norm_(coach[0].parameters(), s["grad"])
+            coach[1].step()
         with torch.no_grad():
             for a, p in zip(average.parameters(), net.parameters(), strict=True):
                 a.lerp_(p, 1 - s["average"])
             parts = [policy, wrong, entropy, (ratio - 1 - step).mean(), norm]
             parts.append(((ratio - 1).abs() > s["clip"]).float().mean())
+            if coach:
+                parts.append(missed)
             seen.append(torch.stack([p.detach().float() for p in parts]))
-    names = ("policy", "value", "entropy", "kl", "grad", "clipped")
+    names = ("policy", "value", "entropy", "kl", "grad", "clipped", *(("coach",) if coach else ()))
     out = dict(zip(names, torch.stack(seen).mean(0).tolist(), strict=True))
     target = data["gain"] + data["value"]
     out["explained"] = float(1 - data["gain"].var() / target.var())
@@ -285,6 +335,15 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     average = Net(s["width"], s["heads"], s["layers"]).to(device).requires_grad_(False)
     average.load_state_dict(net.state_dict())
     optimizer = torch.optim.Adam(net.parameters(), lr=s["lr"], eps=1e-5)
+    coach = None
+    if s["coach"]:
+        judging = Coach(s["coach"], s["heads"], s["layers"]).to(device)
+        coach = judging, torch.optim.Adam(judging.parameters(), lr=s["lr"], eps=1e-5)
+        if saved:  # a run cannot take up a coach halfway
+            for part, state in zip(coach, saved["coach"], strict=True):
+                part.load_state_dict(state)
+            for group in coach[1].param_groups:
+                group["lr"] = s["lr"]
     if saved:
         net.load_state_dict(saved["net"])
         average.load_state_dict(saved["average"])
@@ -299,7 +358,10 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         sys.exit(f"{s['battles']} battles do not split into {s['pools']} equal groups")
     engines = [Engine(s["battles"] // s["pools"], s["threads"], teams) for _ in range(s["pools"])]
     # `seed` rises by 1000 a round, so the groups' own seeds stay apart.
-    actors = [Actor(e, net, len(teams), s, device, seed + k) for k, e in enumerate(engines)]
+    actors = [
+        Actor(e, net, len(teams), s, device, seed + k, coach and coach[0])
+        for k, e in enumerate(engines)
+    ]
     print(
         f"{sum(p.numel() for p in net.parameters()):,} weights on {device}, {len(teams)} teams, {SIZE} inputs",
         flush=True,
@@ -309,6 +371,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         state = dict(average=average.state_dict(), settings=s, done=done)
         torch.save(state, run / f"net-{round(done['minutes']):05}.pt")
         full = state | dict(net=net.state_dict(), optimizer=optimizer.state_dict())
+        if coach:
+            full["coach"] = [part.state_dict() for part in coach]
         torch.save(full, run / "latest.tmp")
         (run / "latest.tmp").replace(at)
 
@@ -319,7 +383,7 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         before = [dict(a.clock) for a in actors]
         data, seen = collect(actors)
         t0 = time.perf_counter()
-        losses = learn(net, average, optimizer, data, s, device)
+        losses = learn(net, average, optimizer, data, s, device, coach=coach)
         now = time.perf_counter()
         games = max(seen["games"], 1)
         done["rounds"] += 1

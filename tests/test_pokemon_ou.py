@@ -195,6 +195,67 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
 
 
 @needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_the_coach_is_shown_the_row_the_other_side_has_at_that_moment():
+    from pokemon.ou.net import Coach, cut, torch
+    from pokemon.ou.train import SETTINGS, Actor, collect
+
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+    s = SETTINGS | dict(steps=40)
+    torch.manual_seed(0)
+    coach = Coach(16, 2, 1)
+
+    class Watched(Actor):
+        theirs: list[np.ndarray]
+
+        def ask(self, need, x, mask):
+            rows = cut(self.engine.obs.reshape(2 * self.engine.n, -1))
+            self.theirs.append(rows[np.flatnonzero(need) ^ 1])
+            pick = (np.random.default_rng(len(self.theirs)).random(mask.shape) * mask).argmax(1)
+            return pick.astype(np.int32), np.full(len(x), -1.0, np.float32), np.zeros(len(x))
+
+    actors = [
+        Watched(engine.Engine(6, 2, teams), None, len(teams), s, "cpu", seed, coach)
+        for seed in (3, 4)
+    ]
+    waited = 0
+    for _ in range(8):  # later rounds start in the middle of battles, some with one side waiting
+        for a in actors:
+            a.theirs = []
+        data, _ = collect(actors)
+        want = np.concatenate([row for a in actors for row in a.theirs])
+        pool = np.concatenate([data["x"], data["more"]])
+        assert (pool[data["other"]] == want).all()
+        waited += (data["other"] >= len(data["x"])).sum()
+        own, other = torch.from_numpy(data["x"]).float(), torch.from_numpy(want).float()
+        with torch.no_grad():
+            odds, back = coach(own, other), coach(other, own)
+        assert torch.allclose(odds, -back, atol=1e-5)
+        assert data["value"] == pytest.approx(torch.sigmoid(odds).numpy(), abs=1e-4)
+    assert waited  # rows from before a round were needed
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path):
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import main
+
+    teams = engine.library().parents[5] / "teams.json"
+    small = ["battles=8", "pools=2", "threads=1", "steps=16", "minibatch=16", "width=16", "heads=2",
+             "layers=1", "coach=16"]  # fmt: skip
+    main(tmp_path, teams, 1e-6, small)
+    first = torch.load(tmp_path / "latest.pt", weights_only=True)
+    main(tmp_path, teams, first["done"]["minutes"] + 1e-6, ["lr=0.0"])
+    second = torch.load(tmp_path / "latest.pt", weights_only=True)
+    assert second["done"]["rounds"] == 2
+    for a, b in zip(first["coach"][0].values(), second["coach"][0].values(), strict=True):
+        assert torch.equal(a, b)
+    log = [json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()]
+    assert all(0 < row["coach"] < 1.5 for row in log)
+
+
+@needs_torch
 def test_the_magnet_pulls_choices_toward_the_averaged_weights():
     """With nothing to gain from any choice, only the magnet can move the network."""
     from pokemon.ou.net import COLUMNS, Net, torch
