@@ -41,7 +41,7 @@ class Coach:
         weakref.finalize(self, stop, self.process)
 
     def play(self, rules: str, games: list[dict], turns: int, keep: int = 0) -> tuple[list, list]:
-        """Both sides of each battle, given as {team, rival, seed, luck}. What each came to, as `worker.js` tells it, and the logs of the first `keep`."""
+        """Both sides of each battle, given as {team, rival, seed, luck}, but for a side where its `players` names a program. What each came to, as `worker.js` tells it, and the logs of the first `keep`."""
         assert self.process.stdin and self.process.stdout
         done, logs = [], []
         for k in range(0, len(games), CROWD):

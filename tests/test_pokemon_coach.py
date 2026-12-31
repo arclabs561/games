@@ -68,6 +68,24 @@ def test_battles_in_step_end_like_the_same_ones_alone(stand_in):
     assert stand_in.play("gen3ou", games[:1], 3)[0][0][1] == 4
 
 
+def test_a_program_takes_one_side_of_the_network_s_battles(stand_in, tmp_path):
+    teams = arena.human_teams("training", rules="gen3ou")
+    race = str(battles.HERE / "general/race.js")
+    games = [dict(team=teams[k], rival=teams[k + 20], seed=[k, 2, 3, 4], luck=[k, 50 + k]) for k in range(8)]  # fmt: skip
+    alone = stand_in.play("gen3ou", games, 300)[0]
+    first = stand_in.play("gen3ou", [g | dict(players=[race, None]) for g in games], 300)[0]
+    second = stand_in.play("gen3ou", [g | dict(players=[None, race]) for g in games], 300)[0]
+    # The script chooses by lot, so a program that thinks beats it from either side, with teams that win some and lose some by lot.
+    assert sum(won for won, *_ in first) >= 7 and sum(won for won, *_ in second) <= 1
+    assert 1 <= sum(won for won, *_ in alone) <= 7 and not any(slips for _, _, slips, _ in first + second)
+    # The network is asked only for its own side. The last 16 battles were half of each.
+    asked = [q for line in (stand_in.home / "asked.jsonl").open() for q in json.loads(line)]
+    assert Counter(seat for _, seat, end in asked if end) == {"p1": 16, "p2": 16}
+    (tmp_path / "broken.js").write_text("module.exports = {act() { throw Error('no'); }};")
+    won, _, slips, _ = stand_in.play("gen3ou", [games[0] | dict(players=[race, str(tmp_path / "broken.js")])], 300)[0][0]  # fmt: skip
+    assert won == 1 and slips > 0
+
+
 def test_a_network_that_never_answers_is_an_error(stand_in, monkeypatch):
     teams = arena.human_teams("training", rules="gen3ou")
     games = [dict(team=teams[0], rival=teams[1], seed=[1, 2, 3, 4], luck=[1, 2])]
