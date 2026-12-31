@@ -492,6 +492,9 @@ A run now sounds an alarm when parents are hardly better than those who could ha
 Looking one turn ahead (`ahead.js`) did help: +9.8 ± 2.3 with 8 guesses of what is hidden and +6.8 ± 1.9 with 24, over the
 same 400 battles against `race.js`, where the player alone won 56.8%. All of 12 other players gained too, 10.4 ± 1.4 on average,
 and the best ones stayed the best. So players evolve without it, and it is put around the winner of a run.
+Against Kakuna, a strong neural player from outside, it matters whom it expects. With four of our programs as possible opponents
+and the mean over them (`library` of four, `cover: 0`), the player won 19.1% instead of 15.8%: +3.4 ± 0.8 over 4,000 battles each, by a rule
+written before. With itself as the only expected opponent the gain was +2.0 ± 1.0, and weighing the worst case (`cover: 0.5`) added nothing.
 
 It compares the positions it reaches by the health left on both sides. Haiku also wrote 16 functions that say who is likely
 to win from a position. They told winners apart about as well as health does (0.78 to 0.80, health 0.785, where 0.5 is a
