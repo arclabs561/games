@@ -37,7 +37,7 @@ def main() -> int:
     # Taken out of the environment so the engine's build and the training never see it.
     token = os.environ.pop("HF_TOKEN")
     where, kept = f"ou/{os.environ['INPUT']}", f"runs/ou/{os.environ['RUN']}"
-    files = [f"{where}/**", f"{kept}/latest.pt", f"{kept}/*.json*"]
+    files = [f"{where}/**", f"{kept}/*.pt", f"{kept}/*.json*"]  # with past, old saves are opponents
     got = Path(snapshot_download(DATASET, repo_type="dataset", token=token, allow_patterns=files))
     work, run, engine = Path("/tmp/games"), Path("/tmp/run"), Path("/tmp/gen3ai")
     shutil.copytree(got / where, work)

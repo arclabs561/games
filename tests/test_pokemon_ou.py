@@ -254,6 +254,79 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
 
 @needs_torch
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_an_older_opponent_has_one_seat_in_its_share_and_is_not_learned_from():
+    from pokemon.ou.net import Net, torch
+    from pokemon.ou.train import SETTINGS, Actor, collect
+
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+    s = SETTINGS | dict(steps=150)
+    torch.manual_seed(0)
+    net, olds = Net(16, 2, 1), [Net(16, 2, 1), Net(16, 2, 1)]
+    for old in olds:  # always the last action allowed, which `net` does not
+        old.forward = lambda x, mask: (
+            torch.arange(engine.ACTIONS) * 50.0 + torch.where(mask > 0, 0.0, -1e9),
+            torch.zeros(len(x)),
+        )
+    actors = [
+        Actor(engine.Engine(8, 2, teams), net, len(teams), s, "cpu", 3 + k, old=old, share=0.5)
+        for k, old in enumerate(olds)
+    ]
+    ended = []
+    for a in actors:
+        a.engine.step = lambda acts, step=a.engine.step: ended.append(step(acts)) or ended[-1]
+    data, seen = collect(actors)
+    battle, seat = np.divmod(data["seat"], 2)
+    shared = battle < 4
+    assert (seat[shared] == battle[shared] % 2).all() and set(battle[shared]) == set(range(4))
+    assert {(b, k) for b, k in zip(battle, seat, strict=True) if b >= 4} == {
+        (b, k) for b in range(4, 8) for k in (0, 1)
+    }
+    # Every part belongs to the same rows, and all of them are choices of the current network.
+    assert len({len(v) for v in data.values()}) == 1
+    x, mask = data["x"].float(), torch.from_numpy(data["mask"])
+    with torch.no_grad():
+        logp, win = net(x, mask)
+    taken = logp.gather(1, torch.from_numpy(data["act"])[:, None])[:, 0]
+    assert torch.allclose(taken, torch.from_numpy(data["logp"]), atol=1e-4)
+    assert torch.allclose(torch.sigmoid(win), torch.from_numpy(data["value"]), atol=1e-4)
+    # Seat 0 is the current network's in battles 0 and 2, seat 1 in battles 1 and 3.
+    met = [(b, result[b]) for over, result in ended for b in range(4) if over[b]]
+    assert 0 < len(met) < seen["games"] and seen["met"] == len(met)
+    assert seen["beat"] == sum(1 - r if b in (1, 3) else r for b, r in met) != len(met) / 2
+
+
+@needs_torch
+def test_opponents_are_old_enough_and_from_the_later_half_of_the_run(tmp_path):
+    from pokemon.ou.train import elders
+
+    for m in (0, 10, 20, 30, 40):
+        (tmp_path / f"net-{m:05}.pt").touch()
+    (tmp_path / "latest.pt").touch()
+    told = {t: [int(p.stem[4:]) for p in elders(tmp_path, t, 10)] for t in (5, 10, 20, 31, 45)}
+    assert told == {5: [], 10: [], 20: [10], 31: [20], 45: [30]}
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_run_meets_its_own_older_saves(tmp_path):
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import main
+
+    teams = engine.library().parents[5] / "teams.json"
+    small = ["battles=8", "threads=1", "steps=150", "minibatch=16", "width=16", "heads=2"]
+    main(tmp_path, teams, 1e-6, [*small, "layers=1", "past=1"])
+    saved = torch.load(tmp_path / "latest.pt", weights_only=True)
+    saved["done"]["minutes"] = 50.0  # as if it had trained for long
+    torch.save(saved, tmp_path / "latest.pt")
+    (tmp_path / "net-00000.pt").rename(tmp_path / "net-00026.pt")
+    main(tmp_path, teams, 50 + 1e-6, [])
+    first, second = map(json.loads, (tmp_path / "log.jsonl").open())
+    assert "beat" not in first and 0 <= second["beat"] <= 1
+    assert second["choices"] - first["choices"] < 0.7 * first["choices"]  # one seat of two
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
 def test_the_coach_is_shown_the_row_the_other_side_has_at_that_moment():
     from pokemon.ou.net import Coach, cut, torch
     from pokemon.ou.train import SETTINGS, Actor, collect
