@@ -35,16 +35,16 @@ class NoReplyError(Exception):
     """The language model gave no answer."""
 
 
-def claude(model: str):
+def claude(model: str, effort: str | None = None):
     """A chat with one of Anthropic's models through the `claude` program, without tools or settings.
 
-    `say.used` counts the tokens and what they would cost in dollars at list price.
+    `say.used` counts the tokens and what they would cost in dollars at list price. With `effort` low, Haiku wrote a quarter of the words, and its matings were no worse.
     """
     session: list[str] = []
 
     def say(text: str) -> str:
         command = ["claude", "-p", "--model", model, "--tools", "", "--output-format", "json", "--strict-mcp-config",
-                   "--setting-sources", "", "--system-prompt", "You improve small programs by careful experiments."]  # fmt: skip
+                   "--setting-sources", "", "--system-prompt", "You improve small programs by careful experiments.", *(["--effort", effort] if effort else [])]  # fmt: skip
         try:
             done = subprocess.run(
                 command + (["--resume", session[-1]] if session else []),

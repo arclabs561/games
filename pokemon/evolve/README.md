@@ -53,6 +53,14 @@ teams can come to fit one family of players. `coaches=A.js,B.js` adds players fr
 nobody's parents. Whether this makes better teams is not tested: of four candidates three were weaker than the players of the
 run and one judged teams just like them. Kakuna must not choose the coaches, or it could not confirm what comes of them.
 
+`trained=NET.pt` lets a trained network of `pokemon/ou` lead both teams in 8 of the 16 sparring battles (`LED`), and the best
+players of the run lead the others (`coach.py`). It is nobody's parent and rates no player. All its battles of a generation
+are played in step by one process (`crowd.js`), 128 in about 10 seconds. The code of the network is not in this branch yet:
+`POKEMON_OU` names its folder. Whether teams get better by it is not tested.
+
+`EARLY=12` in `entities.py` has programs written after each of the first 12 generations and none later, in place of every
+fifth. `effort=low` asks the model to think less.
+
 With `model=haiku`, Haiku writes some branches of trees, and `critic=sonnet` reads prompts and answers and says what to
 improve. Selection never listens to a model, only to battles.
 

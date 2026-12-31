@@ -28,6 +28,10 @@ EVEN = 0.02
 # A tournament battle stops after so many turns, and the health left decides. Random players often never attack: a third of their battles
 # went on to turn 300, at 30 times the cost of a normal one, which takes about 10 turns.
 TURNS = 80
+# The number of the trained network that leads teams in sparring. It is far below those of human teams, and it is no entity: it has no program that could be shown a position.
+OUTSIDE = -(10**6)
+# So many of its battles are kept in full for the record of each generation.
+LOGGED = 3
 # One match in so many is replayed for the trace, and every final. Replays of all took a fifth of the time of a run and most of its files.
 TRACED = 5
 # The health left, from -1 to 1, as a win that can be a part of one, and how many tosses of a coin that is worth: it varies half as much as wins do,
@@ -471,16 +475,17 @@ class Arena:
         self.record.matches(when, met)
         return [(x["first"], x["first_team"], x["second"], x["second_team"], *tosses(x["battles"])) for m in met for x in m["blocks"]]  # fmt: skip
 
-    def spar(self, live: list[dict], leaders: list[dict], lent: tuple, count: int, when: int | str) -> tuple[list[tuple], dict[int, list]]:  # fmt: skip
+    def spar(self, live: list[dict], leaders: list[dict], lent: tuple, count: int, when: int | str, coach=None, led: int = 0) -> tuple[list[tuple], dict[int, list]]:  # fmt: skip
         """How good each team is: one of `leaders` in turn leads it, and the same player a team that people built, `count` times. Rows as for `strengths`, and per entity who led it,
-        whom it met, won and health left.
+        whom it met, won and health left. With `coach`, a trained network leads both teams in the last `led` of these battles.
 
         All meet the same teams with the same luck, so that no one has it easier, and count by the health left. That told as much of a team with 8 battles as wins against
         teams of its own did with 16."""
+        led = led if coach else 0
         foes = [self.mixed(lent[k]) for k in self.rng.choice(len(lent), count, replace=len(lent) < count)]  # fmt: skip
         seeds, parts = (
             self.seeds(count),
-            [range(n, count, len(leaders)) for n in range(len(leaders))],
+            [range(n, count - led, len(leaders)) for n in range(len(leaders))],
         )
         jobs = [(e, p, some) for e in map(self.mixed, live) for p, some in zip(leaders, parts, strict=True) if some]  # fmt: skip
         who = [(p["id"], e["id"], p["id"], [foes[k]["id"] for k in some]) for e, p, some in jobs]
@@ -493,7 +498,28 @@ class Arena:
         # One more than a multiple of the leaders, so that each of them is seen.
         shown = range(0, len(jobs), TRACED * len(leaders) + 1)
         self.replay([(dict(a=e["id"], b=foes[some[0]]["id"], battle=f"battles/sparring-{e['id']}v{-foes[some[0]]['id']}-led-by-{p['id']}.json"), samples[n]) for n in shown for e, p, some in [jobs[n]]], when, {})  # fmt: skip
+        if led:
+            rows += self.coached(live, foes[-led:], seeds[-led:], coach, when, met)
         return rows, met
+
+    def coached(self, live: list[dict], foes: list[dict], seeds: list, coach, when: int | str, met: dict) -> list[tuple]:  # fmt: skip
+        """The battles of `spar` that a trained network leads on both sides. They are added to `met`."""
+        ((game, u),) = self.games.items()
+        luck = self.rng.integers(2**32, size=(len(foes), 2)).tolist()
+        jobs = [(e, k) for k in range(len(foes)) for e in map(self.mixed, live)]
+        games = [dict(team=e["teams"][game], rival=foes[k]["teams"][game], seed=seeds[k][1], luck=luck[k]) for e, k in jobs]  # fmt: skip
+        ends, logs = coach.play(u.rules, games, TURNS, LOGGED)
+        rows, kept = [], []
+        for (e, k), g, (won, _, slips, left) in zip(jobs, games, ends, strict=True):
+            foe = foes[k]["id"]
+            rows.append((OUTSIDE, e["id"], OUTSIDE, foe, *tosses([(won, left)])))
+            met[e["id"]].append((OUTSIDE, foe, won, round(left, 3)))
+            kept.append(dict(who=(OUTSIDE, e["id"], OUTSIDE, foe), got=[(won, left)], refused=slips, asked=dict(job="crowd", rules=u.rules, turns=TURNS, player=coach.name, against=coach.name, games=[g])))  # fmt: skip
+        self.record.played(when, kept)
+        for (e, k), log in zip(jobs, logs, strict=False):
+            foe = -foes[k]["id"]
+            self.record.battle(when, f"battles/sparring-{e['id']}v{foe}-led-by-coach.json", dict(a=e["id"], b=-foe, led=coach.name), log)  # fmt: skip
+        return rows
 
     def finals(self, live: list[dict], leader: dict, lent: tuple, count: int) -> dict[int, float]:
         """In percent, how many of its battles each team wins against up to `count` of the teams that people built, from both sides and led by `leader` like them. A draw is half
