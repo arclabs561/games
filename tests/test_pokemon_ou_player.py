@@ -426,7 +426,7 @@ console.log(JSON.stringify(out));
 def test_damage_and_speed_are_what_showdown_works_out():
     from pokemon.ou import parity
     from pokemon.ou.net import cut, torch
-    from pokemon.ou.sums import stats, sums
+    from pokemon.ou.sums import SECRETS, stats, sums
 
     # Two hits in one move; others' power, or the damage itself, comes from things a row lacks.
     left_out = {"beatup", "endeavor", "counter", "mirrorcoat", "bide", "psywave", "present"}
@@ -443,7 +443,8 @@ def test_damage_and_speed_are_what_showdown_works_out():
     number = {name: move["num"] for name, move in data.items()}
     twice = {"doublekick", "bonemerang"}
     pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:60]
-    checked, wrong = 0, []
+    typed = {f"hiddenpower{name}": k for k, name in enumerate(SECRETS.split())}
+    checked, wrong, met = 0, [], {"hidden power": 0, "other": 0}
     for battle in parity.record(pool, 5):
         run = subprocess.run(
             ["node", "-e", LOOKS, str(engine.root() / "deps/pokemon-showdown")],
@@ -470,8 +471,12 @@ def test_damage_and_speed_are_what_showdown_works_out():
                     continue
                 for block in (slice(7, 10), slice(12, 16), slice(71, 89)):
                     theirs[foe, block] = own[-1][0, block]
+                back = looks[1 - seat][told[-1]]["moves"]
+                hidden = [typed[name] for name in back if name in typed]
+                # The engine never tells the type. Here its guess is made certain and right.
+                theirs[foe, 90:106] = np.isin(np.arange(16), hidden)
                 x = torch.from_numpy(cut(row[None]))
-                give, _, speed = (part[0].numpy() for part in sums(x))
+                give, take, speed = (part[0].numpy() for part in sums(x))
                 assert [speed[me], speed[6 + foe]] == now["speeds"]
                 kept = x[0, 732 + 122 * foe :][:122].float()  # health as the network reads it
                 left = max(1, round(float(stats(kept)[0] * kept[67])))
@@ -484,5 +489,22 @@ def test_damage_and_speed_are_what_showdown_works_out():
                     checked += 1
                     if abs(got - want).max() > 0.1:
                         wrong.append((name, got.round(1).tolist(), points, now["names"]))
-    assert checked > 1000
+                # What the opponent's strongest known move takes, if both chose once in this turn.
+                once = [o["turn"] for o in seen if o].count(now["turn"]) == 1 == len(told)
+                shown = set(theirs[foe, 23:67].reshape(4, 11)[:, 0]) - {0}
+                known = {
+                    n: p for n, p in back.items() if (237 if n in typed else number[n]) in shown
+                }
+                if not once or not known or left_out & set(known):
+                    continue
+                kept = x[0, 122 * me :][:122].float()
+                left = max(1, round(float(stats(kept)[0] * kept[67])))
+                want = np.max([np.array(p) * (2 if n in twice else 1) for n, p in known.items()], 0)
+                strongest = max(known, key=lambda n: known[n][1])
+                met["hidden power" if strongest in typed else "other"] += 1
+                if abs(take[me] * left - want).max() > 0.1:
+                    wrong.append(
+                        (strongest, (take[me] * left).round(1).tolist(), want, now["names"])
+                    )
+    assert checked > 1000 and met["hidden power"] > 5 and met["other"] > 100, met
     assert not wrong, wrong[:20]

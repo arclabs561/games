@@ -5,7 +5,8 @@ The engine's rows give base stats, training, items and types, and leave the sums
 rounding. `tests/test_pokemon_ou_player.py` compares it with Showdown's own numbers.
 
 An opponent's training is hidden, so its Pokemon count as evenly trained: 85 effort points in each
-stat, inborn values of 31 and a neutral nature. Its unrevealed ability is the commonest one.
+stat, inborn values of 31 and a neutral nature. Its unrevealed ability is the commonest one. The
+type of its Hidden Power is not shown either: the damage is averaged over the likeliest three.
 Left out, and counted as no damage where they decide the power: weight, luck, damage taken earlier.
 Left out altogether: critical hits, Substitute, Flash Fire's bonus, Endeavor and Beat Up.
 """
@@ -18,7 +19,7 @@ torch: Any = import_module("torch")
 
 MON, MOVES, MOVE = 122, 23, 11
 CONTEXT, FIELD = 1464, 1584
-ITEM, TYPES, ABILITY, STATUS, HP, SPREAD, ACTIVE = 7, 10, 12, 16, 67, 71, 121
+ITEM, TYPES, ABILITY, STATUS, HP, SPREAD, SECRET, ACTIVE = 7, 10, 12, 16, 67, 71, 90, 121
 REFLECT, LIGHT_SCREEN = 12, 14  # in the field: one number for our side, then one for theirs
 
 NAMES = "normal fire water grass electric ice fighting poison ground flying psychic bug rock ghost dragon steel dark"
@@ -46,7 +47,10 @@ FULL_POWER = (216, 218)  # Return and Frustration, as strong as they get
 DESPERATE, FRESH = (175, 179), (284, 323)  # Flail, Reversal; Eruption, Water Spout
 EXPLODE, TWICE, FACADE, SOLAR_BEAM = (120, 153), (24, 155), 263, 76
 SURE = {69: 100, 101: 100, 82: 40, 49: 20}  # Seismic Toss, Night Shade, Dragon Rage, Sonic Boom
-SUPER_FANG = 162
+SUPER_FANG, HIDDEN_POWER = 162, 237
+# How likely each type is for an opponent's Hidden Power stands at SECRET, in this order.
+SECRETS = "bug dark dragon electric fighting fire flying ghost grass ground ice poison psychic rock steel water"
+SPECIAL = "fire water grass electric ice psychic dragon dark"
 
 
 def isin(x, values):
@@ -79,6 +83,14 @@ def tables(device):
     """The tables that `hit` looks things up in, kept on the device that asks."""
     found = (*chart(), table(BOOST, 600), table(IMMUNE, 100), table(PINCH, 100))
     return [t.to(device) for t in found]
+
+
+@cache
+def secrets(device):
+    """The type and the category (1 physical, 2 special) of each place at SECRET."""
+    names = SECRETS.split()
+    kinds = [[KIND[n], 1 + (n in SPECIAL.split())] for n in names]
+    return torch.tensor(kinds, dtype=torch.float32, device=device).unbind(1)
 
 
 def rounded(x, times: float):
@@ -223,6 +235,19 @@ def sums(x):
     used = {k: (v * playing[..., None]).sum(2)[..., None] for k, v in moves.items()}
     bench = {k: v.flip(1)[:, :, None] for k, v in who.items()}
     low, high = hit(wide(one, True, False), used, bench, sky, walls)  # [row, side, 4, 6]
+    # An opponent's Hidden Power has no type in its row, and would count as a typeless physical move.
+    chance = (mon[..., SECRET : SECRET + 16] * playing[..., None]).sum(2)
+    chance, place = chance.topk(3)  # [row, side, 3]
+    kind, category = (t[place][..., None] for t in secrets(x.device))
+    guess = dict(id=torch.full_like(kind, HIDDEN_POWER), power=torch.full_like(kind, 70))
+    guess |= dict(type=kind, category=category)
+    share = (chance / chance.sum(-1, keepdim=True).clamp(min=1e-6))[..., None]
+    untold = (used["id"] == HIDDEN_POWER) & (used["type"] == 0) & (chance[..., None, :1] > 0)
+    mean = [
+        (h * share).sum(2, keepdim=True)
+        for h in hit(wide(one, True, False), guess, bench, sky, walls)
+    ]
+    low, high = (torch.where(untold, m, h) for m, h in zip(mean, (low, high), strict=True))
     take = torch.stack([low.amax(2), high.amax(2)], -1).flip(1)
     left = who["left"][..., None]
     take = take / left.clamp(min=1) * (left > 0)
