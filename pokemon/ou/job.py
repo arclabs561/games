@@ -1,5 +1,5 @@
 # /// script
-# requires-python = "==3.12.*"
+# requires-python = ">=3.12,<3.13"
 # dependencies = ["huggingface_hub>=1.0", "numpy", "torch==2.9.1"]
 # ///
 """Train on a rented GPU with Hugging Face Jobs, saving progress to a private dataset.
