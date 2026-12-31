@@ -375,6 +375,14 @@ def test_a_hidden_power_without_a_type_gets_one_people_use(tmp_path):
     usage.write_text(json.dumps({"pokemon": {"Zapdos": {"usage": 0.2, "moves": moves}}}))
     script = str(PLAYER.with_name("hidden.js"))
     subprocess.run(["node", script, showdown, str(before), str(usage), str(after)], check=True)
+    # Smogon's own file has weights. 40 sets of Zapdos make the same shares.
+    weights = dict(
+        usage=0.2, Moves={k: 40 * v for k, v in moves.items()}, Abilities=dict(pressure=40)
+    )
+    usage.write_text(json.dumps({"info": {}, "data": {"Zapdos": weights}}))
+    again = tmp_path / "again.json"
+    subprocess.run(["node", script, showdown, str(before), str(usage), str(again)], check=True)
+    assert again.read_text() == after.read_text()
     read = ["node", "-e", TEAMS, showdown, "read", str(after)]
     got = json.loads(subprocess.run(read, capture_output=True, check=True).stdout)
 

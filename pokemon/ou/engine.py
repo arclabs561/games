@@ -61,7 +61,9 @@ COLUMNS = [
 
 def root() -> Path:
     """The gen3ai checkout, from GEN3AI_DIR."""
-    return Path(os.environ.get("GEN3AI_DIR", "~/Data/Pokemon/runs/ou/gen3ai")).expanduser()
+    if not (named := os.environ.get("GEN3AI_DIR")):
+        raise FileNotFoundError("set GEN3AI_DIR to the folder that rivals/setup.sh engine filled")
+    return Path(named).expanduser()
 
 
 def library() -> Path:

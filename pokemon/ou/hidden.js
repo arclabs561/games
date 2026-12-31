@@ -4,8 +4,9 @@
 //
 // Teams guessed from replays say "Hidden Power" without its type or the inborn values (IVs) that decide
 // it. Showdown then takes 31 for every IV, which makes the move Dark, a type hardly anyone picks.
-// USAGE.json has `pokemon`: for each species `moves`, the share of its sets with each move, in the
-// shape of Smogon's usage statistics. A set that trained only one attacking stat gets a type of that kind.
+// USAGE.json is a month of Smogon's usage statistics, https://www.smogon.com/stats/MONTH/chaos/gen3ou-1500.json,
+// or a file with `pokemon`: for each species its `usage` and `moves`, the share of its sets with each move.
+// A set that trained only one attacking stat gets a type of that kind.
 // A set's type depends on its team and place alone, so running this again gives the same teams.
 'use strict';
 const crypto = require('crypto');
@@ -19,8 +20,14 @@ const id = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 // Before Generation 4 the type of a move decided which attacking stat it used.
 const PHYSICAL = new Set(['fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel']);
 
-const odds = {}, all = {};
-for (const [species, { moves, usage: share }] of Object.entries(JSON.parse(fs.readFileSync(usage)).pokemon)) {
+const odds = {}, all = {}, given = JSON.parse(fs.readFileSync(usage));
+// Smogon gives weights. Every set has one ability, so those add up to the weight of all sets.
+const parts = ({ usage, Moves, Abilities }) => {
+  const sets = Object.values(Abilities).reduce((a, b) => a + b, 0);
+  return { usage, moves: Object.fromEntries(Object.entries(Moves).map(([move, w]) => [move, w / sets])) };
+};
+const known = given.pokemon || Object.fromEntries(Object.entries(given.data).map(([k, v]) => [k, parts(v)]));
+for (const [species, { moves, usage: share }] of Object.entries(known)) {
   for (const [move, part] of Object.entries(moves)) {
     const type = /^hiddenpower([a-z]+)$/.exec(move)?.[1];
     if (!type) continue;

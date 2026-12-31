@@ -6,16 +6,27 @@ The network has 1.2 million weights. It reads the field, the twelve Pokémon, th
 
 ## Set up
 
-The battles run in [gen3ai](https://github.com/JGoodlad/gen3ai)'s Rust port of Showdown (MIT), at the commit named in `engine.py`. The engine, the teams and the saved networks stay outside this repository. The teams are other people's, collected by gen3ai from public team lists. We have not established their license.
+One command goes from a fresh copy of this repository to a network you trained yourself and its first matches. It needs git, curl,
+uv, node 22, cargo and a C compiler, and no account:
 
 ```sh
-export GEN3AI_DIR=~/Data/Pokemon/runs/ou/gen3ai
-git clone https://github.com/JGoodlad/gen3ai "$GEN3AI_DIR"   # then check out COMMIT from engine.py
-(cd "$GEN3AI_DIR/src/rust_env" && CARGO_TARGET_DIR="$PWD/target" cargo build --release --locked)
-node pokemon/ou/teams.js SHOWDOWN_DIR "$GEN3AI_DIR/data/teams" teams.json
+pokemon/ou/quickstart.sh ~/ou        # everything it fetches or makes goes there
 ```
 
-`SHOWDOWN_DIR` is a built checkout of Pokémon Showdown. `teams.js` drops teams that are not legal in Gen 3 OU and sets about one in eight aside for testing.
+On an empty rented machine with 8 processors it took 4 minutes 23 seconds on 2026-12-31, two of them training. The tests that need the engine
+then pass too: `GEN3AI_DIR=~/ou/gen3ai just player-test`.
+
+It does what follows, one step at a time. The battles run in [gen3ai](https://github.com/JGoodlad/gen3ai)'s Rust port of Showdown (MIT), at the commit named in `engine.py`.
+
+```sh
+export GEN3AI_DIR=~/ou/gen3ai KAKUNA_HOME=~/ou/rivals
+pokemon/ou/rivals/setup.sh engine        # gen3ai and Showdown, fetched at fixed versions and built
+node pokemon/ou/teams.js SHOWDOWN_DIR "$GEN3AI_DIR/data/teams" ~/ou/teams.json
+```
+
+`SHOWDOWN_DIR` is `$GEN3AI_DIR/deps/pokemon-showdown` here and below. `teams.js` drops teams that are not legal in Gen 3 OU and sets about one in eight aside for testing.
+
+Code, versions and commands are in git. Engines, teams, trained networks and results are not, and nor are keys. The teams are other people's, collected by gen3ai from public team lists. We have not established their license. Our strongest network is not published, so results that name it can be repeated only by training one.
 
 ## Train and test
 
@@ -43,7 +54,8 @@ is not known yet.
 
 Teams guessed from replays often have Hidden Power without a type. Left alone, Showdown and the engine
 play it as Dark. `node pokemon/ou/hidden.js SHOWDOWN_DIR teams.json usage.json out.json` gives each one a
-type drawn from how often people use it on that species.
+type drawn from how often people use it on that species. `usage.json` is a month of
+[Smogon's statistics](https://www.smogon.com/stats/), such as `2026-11/chaos/gen3ou-1500.json`.
 
 ## Play in Pokémon Showdown
 
@@ -96,7 +108,8 @@ Outside what it trained on, it still plays, but how well is unmeasured:
 million weights. `versus.py` plays it in Showdown's `gen3ou` format on the test teams:
 
 ```sh
-export KAKUNA_HOME=~/Data/Pokemon/Models KAKUNA_DEVICE=mps  # see ../kakuna_server.py
+pokemon/ou/rivals/setup.sh metamon   # into KAKUNA_HOME
+export KAKUNA_DEVICE=mps             # on a Mac, see ../kakuna_server.py
 torchpy -m pokemon.ou.versus teams.json 500 RUN/net-00360.pt KAKUNA_CODE rows.jsonl 8
 ```
 
@@ -109,9 +122,9 @@ private dataset every ten minutes, so a job started again with the same `RUN` co
 `pokemon/__init__.py`, `pokemon/ou/*.py` and `teams.json` in a folder, then:
 
 ```sh
-uvx hf upload arclabs561/games-runs FOLDER ou/v1 --repo-type dataset
+uvx hf upload YOU/DATASET FOLDER ou/v1 --repo-type dataset --private
 uvx hf jobs run --detach --flavor a10g-large --timeout 25m --secrets HF_TOKEN \
-  -e INPUT=v1 -e RUN=NAME -e NEW=1 -e MINUTES=5 -v hf://datasets/arclabs561/games-runs:/data \
+  -e DATASET=YOU/DATASET -e INPUT=v1 -e RUN=NAME -e NEW=1 -e MINUTES=5 -v hf://datasets/YOU/DATASET:/data \
   rust:1-bookworm bash -c 'apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null &&
     pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096 threads=12'
 ```

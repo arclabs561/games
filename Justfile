@@ -30,7 +30,7 @@ player-test:
     #!/usr/bin/env bash
     set -uo pipefail
     PYTHONPATH=. uv run -q --no-project --python 3.12 --with torch==2.9.1 --with numpy --with pytest \
-        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_ou_player.py tests/test_pokemon_ou.py tests/test_pokemon_ou_rivals.py | tee /dev/stderr | grep SKIPPED >/dev/null
+        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_ou_player.py tests/test_pokemon_ou.py tests/test_pokemon_ou_rivals.py tests/test_pokemon_ou_setup.py | tee /dev/stderr | grep SKIPPED >/dev/null
     ran=("${PIPESTATUS[@]}")
     [ "${ran[0]}" = 0 ] && [ "${ran[2]}" = 1 ]
 
