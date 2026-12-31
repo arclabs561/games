@@ -88,4 +88,4 @@ function create({seed, sample = true, tell}) {
     return reply.choice;
   };
 }
-module.exports = {create, seat, watcher};
+module.exports = {ask, create, seat, watcher};

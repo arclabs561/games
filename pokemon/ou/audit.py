@@ -20,7 +20,9 @@ from pathlib import Path
 
 import numpy as np
 
-SKIP = re.compile(r"^\|(t:|gametype|gen|tier|rule|player|teamsize|clearpoke|start|upkeep|debug|)(\||$)")
+SKIP = re.compile(
+    r"^\|(t:|gametype|gen|tier|rule|player|teamsize|clearpoke|start|upkeep|debug|)(\||$)"
+)
 
 
 def shown(log: list[str]) -> list[str]:
@@ -110,7 +112,9 @@ def main() -> None:
     steps = [(drop, luck(between(r, k), side(r))) for r in rows for drop, k in falls(r)]
     steps.sort(key=lambda s: -s[0])
     top = steps[: len(steps) // 20]
-    print(f"{len(rows)} battles, {len(steps)} decisions, score {np.mean([r['won'] for r in rows]):.3f}")
+    print(
+        f"{len(rows)} battles, {len(steps)} decisions, score {np.mean([r['won'] for r in rows]):.3f}"
+    )
     print(f"The largest twentieth of falls: {100 * top[-1][0]:.0f} points or more")
     for name, some in (("those falls", top), ("all decisions", steps)):
         kinds = sorted({x for _, s in steps for x in s})

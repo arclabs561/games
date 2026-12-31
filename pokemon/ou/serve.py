@@ -13,6 +13,7 @@ A decision is a dictionary:
   writes  the messages our side was sent since its last decision, each a list of lines, the last
           ending in our request. Nothing else about the battle is known here.
   sample  draw the move from the network's probabilities instead of taking the likeliest
+  force   make this choice, an action or a command, whatever the network thinks
   odds    also reply with `odds`, the probability of every command that could be chosen
 A reply has `choice`, the command for Showdown, `action`, and `win`, the network's own estimate of its
 chance of winning, or else `error`. A side that failed cannot go on. {battle, seat, over: true} frees
@@ -135,13 +136,23 @@ class Player:
             row = live.index(i)
             action = asks[i].get("force")  # a test replaying another battle's choices
             action = int(actions[row]) if action is None else action
+            if isinstance(action, str):
+                # Showdown's own record of a battle leaves out the type of Hidden Power.
+                same = [
+                    a
+                    for a, c in frames[i].commands.items()
+                    if c == action or (action == "move hiddenpower" and c.startswith(action))
+                ]
+                (action,) = same
             choice = frames[i].commands[action]
             self.seats[keys[i]].reader.choose(choice)
             replies[i] = dict(choice=choice, action=action, win=round(float(win[row]), 4))
             if asks[i].get("odds"):
                 ways = self.odds(x[row : row + 1], legal[row : row + 1])
                 replies[i]["odds"] = {
-                    c: round(float(ways[a]), 4) for a, c in frames[i].commands.items() if legal[row, a]
+                    c: round(float(ways[a]), 4)
+                    for a, c in frames[i].commands.items()
+                    if legal[row, a]
                 }
             if asks[i].get("show"):
                 replies[i]["row"] = base64.b64encode(frames[i].row.tobytes()).decode()
