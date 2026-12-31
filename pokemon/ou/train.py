@@ -9,6 +9,8 @@ Running the command again continues from RUN/latest.pt until MINUTES of training
 import json
 import sys
 import time
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,7 @@ from pokemon.ou.net import SIZE, Net, cut, torch
 SETTINGS: dict[str, Any] = dict(
     battles=1024,
     threads=8,
+    pools=1,  # groups the battles are split into; with 2, one plays while the network answers the other
     steps=64,  # engine steps in a round; a round holds about 1.6 choices per battle and step
     minibatch=2048,
     lr=3e-4,
@@ -125,6 +128,8 @@ class Actor:
         engine.reset()
         self.stage(np.arange(engine.n))
         self.length = np.zeros(engine.n)
+        # The engine leaves Python free while it plays, so the network can answer another group.
+        self.hand = ThreadPoolExecutor(1)
 
     def stage(self, i: np.ndarray) -> None:
         first = self.rng.integers(self.teams, size=len(i))
@@ -142,6 +147,10 @@ class Actor:
         return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"])
 
     def collect(self) -> tuple[dict, dict]:
+        return collect([self])
+
+    def play(self) -> Iterator[tuple[dict, dict] | None]:
+        """One round. Stops while the engine plays each step, and gives the round's lists at the end."""
         seats, steps = 2 * self.engine.n, self.s["steps"]
         need = np.zeros((steps, seats), bool)
         values = np.zeros((steps, seats), np.float32)
@@ -159,8 +168,11 @@ class Actor:
             actions = np.full(seats, -1, np.int32)
             actions[need[t]] = act
             rows.append(x), masks.append(mask), acts.append(act), logps.append(logp)
+            self.clock["network"] += time.perf_counter() - t0
+            playing = self.hand.submit(self.engine.step, actions.reshape(-1, 2))
+            yield None
             t1 = time.perf_counter()
-            over, result = self.engine.step(actions.reshape(-1, 2))
+            over, result = playing.result()
             self.length += 1
             done[t] = np.repeat(over, 2)
             results[t] = np.stack([result, 1 - result], 1).reshape(-1)
@@ -172,22 +184,23 @@ class Actor:
                 seen["first"] += result[i].sum()
                 seen["steps"] += self.length[i].sum()
                 self.length[i] = 0
-            self.clock["network"] += t1 - t0
             self.clock["engine"] += time.perf_counter() - t1
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
         after[waiting] = self.ask(waiting, x, mask)[2]
         gain = gains(need, values, done, results, after, self.s["lam"], tried)
-        data = dict(
-            x=np.concatenate(rows),
-            mask=np.concatenate(masks),
-            act=np.concatenate(acts).astype(np.int64),
-            logp=np.concatenate(logps),
-            value=values[need],
-            gain=gain[need],
-            seat=np.nonzero(need)[1],
-        )
-        return data, seen
+        data = dict(x=rows, mask=masks, act=acts, logp=logps)
+        yield data | dict(value=[values[need]], gain=[gain[need]], seat=[np.nonzero(need)[1]]), seen
+
+
+def collect(actors: list[Actor]) -> tuple[dict, dict]:
+    """A round from every group of battles, asked in turn so that one plays while another is answered."""
+    turns, ends = [a.play() for a in actors], []
+    while len(ends) < len(actors):
+        ends += [end for turn in turns if (end := next(turn)) is not None]
+    data = {k: np.concatenate([part for d, _ in ends for part in d[k]]) for k in ends[0][0]}
+    data["act"] = data["act"].astype(np.int64)
+    return data, {k: sum(seen[k] for _, seen in ends) for k in ends[0][1]}
 
 
 def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> dict:
@@ -280,8 +293,11 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     torch.manual_seed(seed)
     np.random.seed(seed)
     teams = json.loads(teams_file.read_text())["train"]
-    engine = Engine(s["battles"], s["threads"], teams)
-    actor = Actor(engine, net, len(teams), s, device, seed)
+    if s["battles"] % s["pools"]:
+        sys.exit(f"{s['battles']} battles do not split into {s['pools']} equal groups")
+    engines = [Engine(s["battles"] // s["pools"], s["threads"], teams) for _ in range(s["pools"])]
+    # `seed` rises by 1000 a round, so the groups' own seeds stay apart.
+    actors = [Actor(e, net, len(teams), s, device, seed + k) for k, e in enumerate(engines)]
     print(
         f"{sum(p.numel() for p in net.parameters()):,} weights on {device}, {len(teams)} teams, {SIZE} inputs",
         flush=True,
@@ -298,8 +314,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         save()
     last, next_save = time.perf_counter(), done["minutes"] + s["save"]
     while done["minutes"] < minutes:
-        before = dict(actor.clock)
-        data, seen = actor.collect()
+        before = [dict(a.clock) for a in actors]
+        data, seen = collect(actors)
         t0 = time.perf_counter()
         losses = learn(net, average, optimizer, data, s, device)
         now = time.perf_counter()
@@ -310,8 +326,12 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         done["minutes"] += (now - last) / 60
         row = done | dict(
             seconds=now - last,
-            engine_s=actor.clock["engine"] - before["engine"],
-            network_s=actor.clock["network"] - before["network"],
+            engine_s=sum(
+                a.clock["engine"] - b["engine"] for a, b in zip(actors, before, strict=True)
+            ),
+            network_s=sum(
+                a.clock["network"] - b["network"] for a, b in zip(actors, before, strict=True)
+            ),
             learn_s=now - t0,
             draws=seen["draws"] / games,
             first=seen["first"] / games,
@@ -326,7 +346,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
         if done["minutes"] >= next_save or done["minutes"] >= minutes:
             save()
             next_save += s["save"]
-    engine.close()
+    for e in engines:
+        e.close()
 
 
 if __name__ == "__main__":

@@ -166,6 +166,35 @@ def test_a_continued_run_uses_the_learning_rate_it_is_given(tmp_path):
 
 
 @needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
+    from pokemon.ou.train import SETTINGS, Actor, collect
+
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+    s = SETTINGS | dict(steps=40)
+
+    class Fixed(Actor):
+        """Chooses by what it sees, so that nothing but the battle itself can change a choice."""
+
+        def ask(self, need, x, mask):
+            luck = (x.astype(np.float64).sum(1)[:, None] * np.arange(1, engine.ACTIONS + 1)) % 1
+            win = x[:, :50].mean(1).astype(np.float32) % 1
+            return (luck * (mask > 0) + mask).argmax(1).astype(np.int32), win - 1, win
+
+    def actors() -> list[Actor]:
+        return [
+            Fixed(engine.Engine(6, 2, teams), None, len(teams), s, "cpu", seed) for seed in (3, 4)
+        ]
+
+    alone, together = [a.collect() for a in actors()], collect(actors())
+    assert alone[0][0]["x"].tobytes() != alone[1][0]["x"].tobytes()
+    for k, v in together[0].items():
+        assert (v == np.concatenate([d[k] for d, _ in alone])).all(), k
+    assert together[1] == {k: sum(seen[k] for _, seen in alone) for k in together[1]}
+    assert together[1]["games"] > 0
+
+
+@needs_torch
 def test_the_magnet_pulls_choices_toward_the_averaged_weights():
     """With nothing to gain from any choice, only the magnet can move the network."""
     from pokemon.ou.net import COLUMNS, Net, torch
