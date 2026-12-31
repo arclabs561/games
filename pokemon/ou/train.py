@@ -211,8 +211,10 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> 
     spread = float(data["gain"].std()) + 1e-8
     middle = float(data["gain"].mean())
     seen = []
-    for i in batches:
-        b = {k: torch.from_numpy(v[i]).to(device) for k, v in data.items() if k != "seat"}
+    # Moved once, whole: a round is about 2 GB, and picking rows on the graphics card is fast.
+    there = {k: torch.from_numpy(v).to(device) for k, v in data.items() if k != "seat"}
+    for i in torch.from_numpy(batches).to(device):
+        b = {k: v[i] for k, v in there.items()}
         with half(device):
             logp, odds = net(b["x"].float(), b["mask"])
         step = logp.gather(1, b["act"][:, None])[:, 0] - b["logp"]
