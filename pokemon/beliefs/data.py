@@ -1,6 +1,6 @@
 """Practice battles of finished evolution runs, cut into forecasts to make.
 
-python -m pokemon.beliefs.data FACTS.json OUT_FOLDER RUN...
+python -m pokemon.beliefs.data FACTS.json OUT_FOLDER [after=8,20,40,80] RUN...
 
 In a practice battle one player leads both an evolved team and a human one, so it says which team is
 better. A forecast stands after some generation: it may learn from the battles up to then and has to
@@ -22,7 +22,7 @@ def member(m: dict) -> dict:
     return {k: m[k] for k in keep} | dict(moves=(m["moves"] + ["-"] * 4)[:4])
 
 
-def read(run: Path) -> dict:
+def read(run: Path, after: tuple[int, ...] = AFTER) -> dict:
     """The teams and battles of one run that its forecasts need."""
     needed: dict[int, dict] = {}
     cuts = []
@@ -33,9 +33,9 @@ def read(run: Path) -> dict:
 
     first = min(int(p.parent.name) for p in run.glob("generations/*/sparring.json"))
     seen: dict[int, list] = {}  # battles of each team so far
-    for g in range(first, max(AFTER) + 2):
+    for g in range(first, max(after) + 2):
         now = spar(g)
-        if g - 1 in AFTER:
+        if g - 1 in after:
             new = [i for i in now if i not in seen]
             old = sorted(seen)[-RECENT:]
             rows = [[i, -h - 1, won] for i in old for h, won in seen[i]]
@@ -53,9 +53,13 @@ def read(run: Path) -> dict:
 
 if __name__ == "__main__":
     out = Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
     (out / "facts.json").write_text(Path(sys.argv[1]).read_text())
-    for name in sys.argv[3:]:
-        got = read(Path(name))
+    names, after = sys.argv[3:], AFTER
+    if names[0].startswith("after="):
+        after = tuple(int(x) for x in names.pop(0)[6:].split(","))
+    for name in names:
+        got = read(Path(name), after)
         (out / f"{got['run'].replace('/', '-')}.json").write_text(json.dumps(got))
         sizes = [(c["after"], len(c["learn"]), len(c["ask"])) for c in got["cuts"]]
         print(got["run"], len(got["teams"]), "teams; after, learn from, asked:", sizes, flush=True)

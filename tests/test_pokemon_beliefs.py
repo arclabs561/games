@@ -104,3 +104,19 @@ def test_an_answer_is_taken_apart_and_may_not_name_a_pokemon():
     told = re.sub("'species', t", "'mr mime', t", reply)
     with pytest.raises(ValueError, match=r"Mr\. Mime"):
         change(told, now, {"Mr. Mime"})
+
+
+def test_trust_goes_to_the_programs_that_were_right_and_never_looks_ahead():
+    from pokemon.beliefs.mix import joined
+
+    came = [np.array([1.0, 1.0, 1.0, 0.0] * 10)] * 3
+    right, wrong = [np.full(40, 0.75)] * 3, [np.full(40, 0.2)] * 3
+    ways = joined(np.array([wrong, right]), came)
+    alone = -(0.75 * np.log(0.75) + 0.25 * np.log(0.25))
+    # At the first point nothing is known of either, so both count the same.
+    assert ways["record"][0] == pytest.approx(ways["equal"][0])
+    assert ways["record"][2] == pytest.approx(alone, abs=1e-3)
+    assert ways["best"][1] == pytest.approx(alone)
+    # Another result at the last point changes nothing before it.
+    later = joined(np.array([wrong, right]), [*came[:2], 1 - came[2]])
+    assert later["record"][:2] == ways["record"][:2]
