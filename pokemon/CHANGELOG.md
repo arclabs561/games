@@ -10,8 +10,35 @@ The newest entry comes first. Each one says what changed, what we learned and wh
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
 - **Now:** teams that evolve reach about 40% with a strong player against teams that people built, where average human teams have 47%.
   Players that Haiku changes in a long run are probably a little better than the ones they came from.
-- **Open:** how to keep several line-ups alive in a run and whether that makes better teams, whether more support moves would, how to get teams of strong players past those of people, and how to find moves that are only good together.
+- **Open:** how to keep several line-ups alive in a run and whether that makes better teams, whether teams get better when a trained network leads them in practice, how to get teams of strong players past those of people, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
+
+## 31 December 2026
+
+### Support moves help a strong player's evolved teams a little, if at all
+
+- We gave each Pokémon of 96 evolved teams that had no support move one in place of an attack, by a fixed rule. As a control, another set got a random attack there. Kakuna played each set against 98 validation teams, for the 12 runs the teams come from.
+- With support moves the teams win 43.1%, as they were 39.3%: +3.8 ± 2.0 points. That is 1.9 errors, and 2.2 were asked for before, so it is not shown. A third of it comes from one of the 12 runs.
+- A support move is better there than a random attack, by 7.0 ± 2.1 points. That is shown.
+- A second strong network (`pokemon/ou`) saw less in them: +0.9 ± 1.6 points.
+- Next: teams whose leader in practice uses such moves (next entry), so that evolution finds the ones that fit.
+
+### A trained network can lead teams in practice
+
+- With `trained=NET.pt` it leads both teams in 8 of the 16 practice battles of each team, and the best players of the run lead the others. It is nobody's parent and must not judge the teams afterwards.
+- These are 384 battles in a generation of 48 teams. Played 128 at a time they take about 0.08 seconds each on a laptop. In 12 of 12 tries a battle ended the same way alone as among others.
+- Whether teams get better by it is being tested: eight runs with it against eight of the same code without it, judged by Kakuna.
+
+### Why the tests of Haiku's question showed nothing
+
+- All eight used programs from generation 40 or later. There was nothing to find: of 305 edits, the tenth that did best in one half of the battles loses 0.3 points in the other half. Of 48 edits of early programs, the same tenth gains 2.5.
+- So those versions of the question are not tested for gain, only for harm to programs that are already good. This corrects what the entries of 30 December suggest.
+- Before a new test of this kind: check on battles that did not choose them whether the best edits gain anything there at all.
+
+### Agreeing with a strong player does not order our better programs
+
+- For 60 programs we counted how often they choose what the trained network finds likeliest. Among the weaker half, those that agree more win more (rank correlation +0.69). Among the stronger half they do not (-0.53, and +0.5 was asked for before), so this version is dropped.
+- The stronger half is so close together that our battles can hardly rank it, so the test was weak there. The minus says nothing against agreeing.
 
 ## 30 December 2026
 
