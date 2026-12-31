@@ -29,7 +29,7 @@ import numpy as np
 from pokemon.ou.engine import Engine
 from pokemon.ou.evaluate import load, play
 from pokemon.ou.net import torch
-from pokemon.ou.train import SETTINGS, Actor, answer, learn
+from pokemon.ou.train import SETTINGS, Actor, learn
 
 # Smaller steps than in training, and a pull toward the old choices in place of the reward for variety.
 PRACTICE: dict[str, Any] = SETTINGS | dict(
@@ -42,31 +42,14 @@ class Rehearsal(Actor):
     """The learner sits first in every other battle and second in the rest, and `old` opposite it."""
 
     def __init__(self, engine, net, old, team: int | None, teams: int, s: dict, device, seed: int):
-        self.old, self.team = old, team
-        self.mine = (np.arange(2 * engine.n) // 2 % 2) == (np.arange(2 * engine.n) % 2)
-        super().__init__(engine, net, teams, s, device, seed)
+        self.team = team
+        super().__init__(engine, net, teams, s, device, seed, old=old)
 
     def stage(self, i: np.ndarray) -> None:
         who = self.rng.integers(self.teams, size=(len(i), 2))
         if self.team is not None:
             who[np.arange(len(i)), i % 2] = self.team
         self.engine.stage(i, who, self.rng.integers(65536, size=(len(i), 4)))
-
-    def ask(self, need, x, mask):
-        mine = self.mine[need]
-        out = [np.zeros(len(x), t) for t in (np.int32, np.float32, np.float32)]
-        for net, some in ((self.net, mine), (self.old, ~mine)):
-            if some.any():
-                for to, part in zip(
-                    out, answer(net, x[some], mask[some], self.device), strict=True
-                ):
-                    to[some] = part
-        return out
-
-    def collect(self) -> tuple[dict, dict]:
-        data, seen = super().collect()
-        mine = self.mine[data["seat"]]
-        return {k: v[mine] for k, v in data.items()}, seen
 
 
 def practise(old, team: str | None, pool: list[str], rounds: int, device, seed: int, log):

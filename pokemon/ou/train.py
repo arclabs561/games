@@ -2,10 +2,12 @@
 
 PYTHONPATH=. nice -n 19 TORCH_PYTHON -m pokemon.ou.train RUN TEAMS.json MINUTES [setting=value ...]
 
-Both seats of every battle are the current network, and each choice is learned from once.
+Both seats of every battle are the current network, but for a share `past` in which an older save has
+one of them. Each choice of the current network is learned from once.
 Running the command again continues from RUN/latest.pt until MINUTES of training in all.
 """
 
+import copy
 import json
 import sys
 import time
@@ -36,6 +38,9 @@ SETTINGS: dict[str, Any] = dict(
     coach=0,  # width of a second network that sees both sides and judges choices in training; 0 for none
     each=0,  # 1 lets that network rate every action there was instead of the position (VRPO)
     tries=0.0,  # share of choices given to a legal move that the network plays less than RARE
+    keep=1.0,  # share of a round's choices to learn from, those whose result surprised most
+    past=0.0,  # share of battles in which one seat is played by an older save of this run
+    age=20.0,  # and how many minutes of training ago that save was made, at least
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
     width=128,
@@ -130,9 +135,34 @@ def answer(
     return (*told, logp[:n].float().exp().cpu().numpy()) if whole else told
 
 
+def elders(run: Path, minutes: float, age: float) -> list[Path]:
+    """The saves to play against: `age` minutes old or more, from the later half of the run so far.
+
+    Anything earlier is beaten nearly always and teaches little.
+    """
+    made = {int(p.stem[4:]): p for p in run.glob("net-*.pt")}
+    return [made[m] for m in sorted(made) if minutes / 2 <= m <= minutes - age]
+
+
 class Actor:
-    def __init__(self, engine: Engine, net, teams: int, s: dict, device, seed: int, coach=None):
+    """Plays a group of battles. In a `share` of them, `old`, if there is one, has one of the seats:
+    the second in every other battle and the first in the rest. Its choices are not learned from."""
+
+    def __init__(
+        self,
+        engine: Engine,
+        net,
+        teams: int,
+        s: dict,
+        device,
+        seed: int,
+        coach=None,
+        old=None,
+        share: float = 1.0,
+    ):
         self.engine, self.net, self.teams, self.s, self.coach = engine, net, teams, s, coach
+        battle, seat = np.divmod(np.arange(2 * engine.n), 2)
+        self.old, self.mine = old, (battle % 2 == seat) | (battle >= round(share * engine.n))
         self.device, self.rng = device, np.random.default_rng(seed)
         self.clock = dict(engine=0.0, network=0.0)
         self.stage(np.arange(engine.n))
@@ -164,7 +194,16 @@ class Actor:
 
     def ask(self, need, x, mask):
         each = bool(self.coach and self.coach.each)
-        return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"], whole=each)
+        if self.old is None:
+            return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"], whole=each)
+        mine = self.mine[need]
+        out = [np.zeros(len(x), t) for t in (np.int32, np.float32, np.float32)]
+        for net, some, tries in ((self.net, mine, self.s["tries"]), (self.old, ~mine, 0.0)):
+            if some.any():
+                told = answer(net, x[some], mask[some], self.device, tries=tries)
+                for to, part in zip(out, told, strict=True):
+                    to[some] = part
+        return out
 
     def collect(self) -> tuple[dict, dict]:
         return collect([self])
@@ -182,7 +221,7 @@ class Actor:
         more, others, latest, count = [], [], np.arange(seats), seats
         if self.coach:
             more.append(self.rows(np.arange(seats)))
-        seen = dict(games=0, draws=0.0, first=0.0, steps=0.0)
+        seen = dict(games=0, draws=0.0, first=0.0, steps=0.0, met=0, beat=0.0)
         for t in range(steps):
             t0 = time.perf_counter()
             need[t], x, mask = self.look()
@@ -214,6 +253,10 @@ class Actor:
                 seen["first"] += result[i].sum()
                 seen["steps"] += self.length[i].sum()
                 self.length[i] = 0
+                if self.old is not None:
+                    i = i[~self.mine.reshape(-1, 2)[i].all(1)]
+                    seen["met"] += len(i)
+                    seen["beat"] += np.where(i % 2 == 0, result[i], 1 - result[i]).sum()
             self.clock["engine"] += time.perf_counter() - t1
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
@@ -233,7 +276,15 @@ class Actor:
         data = dict(x=rows, mask=masks, act=acts, logp=logps)
         if self.coach:
             data |= dict(more=more, other=others[:-1])
-        yield data | dict(value=[values[need]], gain=[gain[need]], seat=[np.nonzero(need)[1]]), seen
+        data |= dict(value=[values[need]], gain=[gain[need]], seat=[np.nonzero(need)[1]])
+        if self.old is not None:
+            whole = [self.mine[np.nonzero(need)[1]]]
+            each = [self.mine[n] for n in need]
+            for k, v in data.items():
+                data[k] = [
+                    part[m] for part, m in zip(v, whole if len(v) == 1 else each, strict=True)
+                ]
+        yield data, seen
 
 
 @torch.inference_mode()
@@ -276,10 +327,14 @@ def collect(actors: Sequence[Actor]) -> tuple[dict, dict]:
 def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None, coach=None) -> dict:
     """One pass of PPO over a round. `coach` is a network that sees both sides, and its optimizer."""
     size = s["minibatch"]
-    order = np.random.permutation(len(data["act"]))
-    batches = order[: len(order) // size * size].reshape(-1, size)
     spread = float(data["gain"].std()) + 1e-8
     middle = float(data["gain"].mean())
+    order = np.random.permutation(len(data["act"]))
+    if s["keep"] < 1:
+        # Most choices of a decided battle change nothing (Generals.io, arXiv 2606.23348, section V-E).
+        surprise = np.abs(data["gain"] - middle)[order]
+        order = order[surprise >= np.quantile(surprise, 1 - s["keep"])]
+    batches = order[: len(order) // size * size].reshape(-1, size)
     seen = []
     # The rows are there already. A round of them is about 2 GB, and picking some there is fast.
     there = {
@@ -391,12 +446,14 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     torch.manual_seed(seed)
     np.random.seed(seed)
     teams = json.loads(teams_file.read_text())["train"]
+    if s["past"] and s["coach"]:
+        sys.exit("a coach needs both sides' rows, so it does not work with past")
     if s["battles"] % s["pools"]:
         sys.exit(f"{s['battles']} battles do not split into {s['pools']} equal groups")
     engines = [Engine(s["battles"] // s["pools"], s["threads"], teams) for _ in range(s["pools"])]
     # `seed` rises by 1000 a round, so the groups' own seeds stay apart.
     actors = [
-        Actor(e, net, len(teams), s, device, seed + k, coach and coach[0])
+        Actor(e, net, len(teams), s, device, seed + k, coach and coach[0], share=s["past"])
         for k, e in enumerate(engines)
     ]
     print(
@@ -418,6 +475,12 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     last, next_save = time.perf_counter(), done["minutes"] + s["save"]
     while done["minutes"] < minutes:
         before = [dict(a.clock) for a in actors]
+        if s["past"] and (saves := elders(run, done["minutes"], s["age"])):
+            for a in actors:
+                a.old = a.old or copy.deepcopy(average)
+                pick = saves[a.rng.integers(len(saves))]
+                kept = torch.load(pick, weights_only=True, map_location=device)
+                a.old.load_state_dict(kept["average"])
         data, seen = collect(actors)
         t0 = time.perf_counter()
         losses = learn(net, average, optimizer, data, s, device, coach=coach)
@@ -440,6 +503,8 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
             first=seen["first"] / games,
             steps=seen["steps"] / games,
         )
+        if seen["met"]:
+            row["beat"] = seen["beat"] / seen["met"]  # how often it wins against older saves
         row |= losses
         last = now
         if not all(np.isfinite(list(losses.values()))):

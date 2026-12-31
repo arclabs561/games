@@ -253,6 +253,112 @@ def test_groups_of_battles_played_in_turn_give_what_each_gives_alone():
 
 
 @needs_torch
+def test_only_the_most_surprising_results_are_learned_from_and_better_or_worse_count_alike():
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import SETTINGS, learn
+
+    class Seen(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.weight, self.rows = torch.nn.Parameter(torch.zeros(2)), []
+
+        def forward(self, x, mask):
+            self.rows += x[:, 0].int().tolist()
+            return torch.log_softmax(self.weight.expand(len(x), 2), -1), self.weight[:1] * x[:, 0]
+
+    n = 64
+    gain = np.random.default_rng(0).permutation(np.linspace(-0.3, 0.5, n)).astype(np.float32)
+    data = dict(
+        x=np.arange(n, dtype=np.float32)[:, None],
+        mask=np.ones((n, 2), np.uint8),
+        act=np.zeros(n, np.int64),
+        logp=np.full(n, np.log(0.5), np.float32),
+        value=np.full(n, 0.4, np.float32),
+        gain=gain,
+    )
+    for keep, left in ((1.0, 64), (0.5, 32), (0.25, 16)):
+        net = Seen()
+        optimizer = torch.optim.Adam(net.parameters())
+        learn(net, Seen(), optimizer, data, SETTINGS | dict(minibatch=8, keep=keep), "cpu")
+        # The middle is 0.1, so results from 0.5 and from -0.3 are equally far from it.
+        far = np.argsort(-np.abs(gain - 0.1))[:left]
+        assert sorted(net.rows) == sorted(far.tolist())
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_an_older_opponent_has_one_seat_in_its_share_and_is_not_learned_from():
+    from pokemon.ou.net import Net, torch
+    from pokemon.ou.train import SETTINGS, Actor, collect
+
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+    s = SETTINGS | dict(steps=150)
+    torch.manual_seed(0)
+    net, olds = Net(16, 2, 1), [Net(16, 2, 1), Net(16, 2, 1)]
+    for old in olds:  # always the last action allowed, which `net` does not
+        old.forward = lambda x, mask: (
+            torch.arange(engine.ACTIONS) * 50.0 + torch.where(mask > 0, 0.0, -1e9),
+            torch.zeros(len(x)),
+        )
+    actors = [
+        Actor(engine.Engine(8, 2, teams), net, len(teams), s, "cpu", 3 + k, old=old, share=0.5)
+        for k, old in enumerate(olds)
+    ]
+    ended = []
+    for a in actors:
+        a.engine.step = lambda acts, step=a.engine.step: ended.append(step(acts)) or ended[-1]
+    data, seen = collect(actors)
+    battle, seat = np.divmod(data["seat"], 2)
+    shared = battle < 4
+    assert (seat[shared] == battle[shared] % 2).all() and set(battle[shared]) == set(range(4))
+    assert {(b, k) for b, k in zip(battle, seat, strict=True) if b >= 4} == {
+        (b, k) for b in range(4, 8) for k in (0, 1)
+    }
+    # Every part belongs to the same rows, and all of them are choices of the current network.
+    assert len({len(v) for v in data.values()}) == 1
+    x, mask = data["x"].float(), torch.from_numpy(data["mask"])
+    with torch.no_grad():
+        logp, win = net(x, mask)
+    taken = logp.gather(1, torch.from_numpy(data["act"])[:, None])[:, 0]
+    assert torch.allclose(taken, torch.from_numpy(data["logp"]), atol=1e-4)
+    assert torch.allclose(torch.sigmoid(win), torch.from_numpy(data["value"]), atol=1e-4)
+    # Seat 0 is the current network's in battles 0 and 2, seat 1 in battles 1 and 3.
+    met = [(b, result[b]) for over, result in ended for b in range(4) if over[b]]
+    assert 0 < len(met) < seen["games"] and seen["met"] == len(met)
+    assert seen["beat"] == sum(1 - r if b in (1, 3) else r for b, r in met) != len(met) / 2
+
+
+@needs_torch
+def test_opponents_are_old_enough_and_from_the_later_half_of_the_run(tmp_path):
+    from pokemon.ou.train import elders
+
+    for m in (0, 10, 20, 30, 40):
+        (tmp_path / f"net-{m:05}.pt").touch()
+    (tmp_path / "latest.pt").touch()
+    told = {t: [int(p.stem[4:]) for p in elders(tmp_path, t, 10)] for t in (5, 10, 20, 31, 45)}
+    assert told == {5: [], 10: [], 20: [10], 31: [20], 45: [30]}
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_run_meets_its_own_older_saves(tmp_path):
+    from pokemon.ou.net import torch
+    from pokemon.ou.train import main
+
+    teams = engine.library().parents[5] / "teams.json"
+    small = ["battles=8", "threads=1", "steps=150", "minibatch=16", "width=16", "heads=2"]
+    main(tmp_path, teams, 1e-6, [*small, "layers=1", "past=1"])
+    saved = torch.load(tmp_path / "latest.pt", weights_only=True)
+    saved["done"]["minutes"] = 50.0  # as if it had trained for long
+    torch.save(saved, tmp_path / "latest.pt")
+    (tmp_path / "net-00000.pt").rename(tmp_path / "net-00026.pt")
+    main(tmp_path, teams, 50 + 1e-6, [])
+    first, second = map(json.loads, (tmp_path / "log.jsonl").open())
+    assert "beat" not in first and 0 <= second["beat"] <= 1
+    assert second["choices"] - first["choices"] < 0.7 * first["choices"]  # one seat of two
+
+
+@needs_torch
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
 def test_the_coach_is_shown_the_row_the_other_side_has_at_that_moment():
     from pokemon.ou.net import Coach, cut, torch
@@ -313,6 +419,24 @@ def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path, each):
         assert torch.equal(a, b)
     log = [json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()]
     assert all(0 < row["coach"] < 1.5 for row in log)
+
+
+@needs_torch
+def test_a_coach_that_rates_each_action_knows_whose_parts_are_whose():
+    from pokemon.ou.net import Coach, torch
+
+    # Both hands come out of one network with the same roles. One part of each is exchanged.
+    torch.manual_seed(0)
+    coach = Coach(16, 2, 1, each=1)
+    hands = torch.randn(2, 17 + 4 + 16, 16)
+    turned = hands.clone()
+    turned[0, 8], turned[1, 8] = hands[1, 8], hands[0, 8]
+    odds = []
+    for both in (hands, turned):
+        coach.net.read = lambda _, both=both: both
+        odds.append(coach(hands[:1], hands[1:]))
+    # Untrained, it answers faintly. Without a mark only rounding is left, about 1e-7.
+    assert (odds[0] - odds[1]).abs().max() > 1e-5
 
 
 @needs_torch
