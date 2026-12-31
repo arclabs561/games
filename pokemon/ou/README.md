@@ -27,6 +27,11 @@ torchpy -m pokemon.ou.evaluate teams.json 500 RUN/net-00180.pt random heuristic2
 
 Training writes one line a round to `RUN/log.jsonl` and saves a network every ten minutes. Run the same command with more minutes to continue. Testing plays every pair of test teams twice with the teams exchanged.
 
+`python -m pokemon.ou.rate MATCHES.json` turns many matches into one number per player. It fits them all
+together on Elo's scale, so their order does not matter, and gives each number a 95% interval. It also
+reports how far the matches stray from what single numbers can say, as they would if three players beat
+each other in a circle.
+
 `sums=1` tells the network what each move would take from the opponent in play and who is faster
 (`sums.py`). It has to be chosen when a run starts. A network trained for nine hours without it
 could barely tell a hit that knocks out from one that just fails to, or which of two Pokémon of
