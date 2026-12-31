@@ -42,6 +42,8 @@ class Worker:
         self.process = subprocess.Popen(
             [
                 node,
+                # Trials make much short-lived garbage. More room for it means less collecting.
+                "--max-semi-space-size=64",
                 str(HERE / "tournament_worker.js"),
                 str(deps / "showdown/dist/sim"),
                 str(deps / "pokeemerald"),

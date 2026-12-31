@@ -35,13 +35,28 @@ function damage(battle, attacker, defender, move, own = true, weather = battle.f
   return 2 * amount;
 }
 
+// Up to Generation 7, Slow Start halves an attack after a look at the move. The base policy asks for the stat without one,
+// so say which category the stat is for.
+function unhurried(battle, what) {
+  const run = battle.runEvent, moves = {ModifyAtk: "tackle", ModifySpA: "watergun"};
+  battle.runEvent = function (event, target, source, effect, ...more) {
+    return run.call(this, event, target, source, effect || (moves[event] && this.dex.moves.get(moves[event])), ...more);
+  };
+  try { return what(); } finally { delete battle.runEvent; }
+}
+
+function first(side) {
+  return side.pokemon.some(p => p.ability === "slowstart") ? unhurried(side.battle, () => base.choose(side, options))
+    : base.choose(side, options);
+}
+
 // This player's choices must not change: older results were played with it.
 function choose(side) {
-  return reconsider(side, base.choose(side, options), {absorption: false});
+  return reconsider(side, first(side), {absorption: false});
 }
 // The same player, but it stops using a type the foe has been seen to absorb.
 function chooseSeen(side) {
-  return reconsider(side, base.choose(side, options));
+  return reconsider(side, first(side));
 }
 
 function reconsider(side, usual, {absorption = true, absorptionOnly = false} = {}) {

@@ -47,6 +47,8 @@ function relabel(p, rng) {
   }
   if (p.volatiles.confusion?.time) p.volatiles.confusion.time = 1 + Math.floor(rng() * 4);
 }
+// A set names the type of its Hidden Power, which the battle never announces.
+const named = (x, k) => id(x) === k || k === "hiddenpower" && id(x).startsWith(k);
 function guessTeam(b, m, sets, rng, enemy) {
   const pick = list => list[Math.floor(rng() * list.length)];
   const foes = enemy.pokemon, seenNames = new Set();
@@ -60,11 +62,11 @@ function guessTeam(b, m, sets, rng, enemy) {
     if (seen) {
       const same = sets.filter(s => b.dex.species.get(s.species).baseSpecies === p.baseSpecies.baseSpecies);
       const known = [...uses.keys()].filter(k => k !== "struggle");
-      const moves = same.filter(s => known.every(k => s.moves.some(x => id(x) === k)));
+      const moves = same.filter(s => known.every(k => s.moves.some(x => named(x, k))));
       const exact = moves.filter(s => (!item || id(s.item) === item) && (!ability || id(s.ability) === ability));
       const fits = exact.length ? exact : moves;
       set = structuredClone(pick(fits.length ? fits : same.length ? same : [null]) || {...pick(sets), species: p.baseSpecies.name, moves: [], ability: Object.values(p.baseSpecies.abilities)[0]});
-      if (!fits.length) set.moves = [...known, ...set.moves.filter(x => !known.includes(id(x)))].slice(0, 4);
+      if (!fits.length) set.moves = [...known, ...set.moves.filter(x => !known.some(k => named(x, k)))].slice(0, 4);
       if (!set.moves.length) set.moves = ["return"];
       set.gender = p.gender;
     } else {
@@ -83,7 +85,9 @@ function value(b, name, seat) {
   return Math.min(0.95, Math.max(0.05, 0.5 + 0.5 * (part(b.sides[seat]) - part(b.sides[seat].foe))));
 }
 // `depth` is how many turns each trial plays; `judge` then gives this side's chance from there.
-function player(Battle, {pool, seed, samples, depth = 40, judge}) {
+// `tough` is the share of trials against the plan player rather than the simple one, and
+// `margin` is the gain a command needs before it replaces the plan's.
+function player(Battle, {pool, seed, samples, depth = 40, judge, tough = 0.5, margin = 0.04}) {
   let s = seed >>> 0;
   const rng = () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
   const appeared = new Set();
@@ -102,7 +106,7 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
     state.log = []; state.inputLog = []; state.lastMoveLine = -1;
     const m = {...plan.watch(side), appeared};
     const worlds = Array.from({length: samples}, () => ({
-      luck: [0, 0, 0, 0].map(() => Math.floor(rng() * 65536)), guess: Math.floor(rng() * 2 ** 32), tough: rng() < 0.5}));
+      luck: [0, 0, 0, 0].map(() => Math.floor(rng() * 65536)), guess: Math.floor(rng() * 2 ** 32), tough: rng() < tough}));
     const trial = (choice, w) => {
       const c = Battle.fromJSON(structuredClone(state));
       let g = w.guess;
@@ -128,17 +132,27 @@ function player(Battle, {pool, seed, samples, depth = 40, judge}) {
       } finally { c.destroy(); }
     };
     const base = worlds.map(w => trial(usual, w));
-    if (base.every(x => x === 1)) return usual;
+    // No trial can score above 1, so room[i] is the most an option can gain in world i.
+    const room = base.map(x => 1 - x), order = worlds.map((_, i) => i).sort((x, y) => room[y] - room[x]);
+    const total = room.reduce((a, x) => a + x, 0);
     let best = usual, top = 0;
     for (const o of options) {
       if (o === usual) continue;
-      const d = worlds.map((w, i) => trial(o, w) - base[i]);
+      // Stop as soon as winning every remaining world would still not be enough.
+      const d = [], enough = Math.max(margin, top) * samples - 1e-9;
+      let most = total;
+      for (const i of order) {
+        if (most < enough) break;
+        d[i] = trial(o, worlds[i]) - base[i];
+        most += d[i] - room[i];
+      }
+      if (most < enough) continue;
       const mean = d.reduce((a, x) => a + x, 0) / d.length;
       const spread = Math.sqrt(d.reduce((a, x) => a + (x - mean) ** 2, 0) / (d.length - 1) / d.length);
       // Ask for more than a lucky lead before leaving the plan.
-      if (mean > 0.04 && mean > spread && mean > top) { best = o; top = mean; }
+      if (mean > margin && mean > spread && mean > top) { best = o; top = mean; }
     }
     return best;
   };
 }
-module.exports = {player, commands, value};
+module.exports = {player, commands, value, guessTeam, relabel};

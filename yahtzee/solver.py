@@ -34,9 +34,10 @@ per filled box. That leaves 536,448 states, the number Verhoeff reports.
 
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import combinations
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
 import numpy as np
 
@@ -157,23 +158,25 @@ class Turn:
     keep_values: list[np.ndarray]  # per reroll, (B, K): the value of each keep
 
 
-def final_rolls(t: Tables, values: np.ndarray, states: np.ndarray, allow=None, every=False):
-    """For each state and final roll: the best box, its points and the value of choosing it.
+class Move(NamedTuple):
+    """Filling one box after a final roll. Each is an array (B, R) over states and rolls, but `open` is (B,)."""
 
-    With `allow`, a (B, R, boxes) array of booleans, only the boxes it marks are considered.
-    With `every`, the value of each box is returned too, as (B, R, boxes), -inf where closed.
-    """
+    open: np.ndarray
+    allowed: np.ndarray
+    points: np.ndarray
+    bonus: np.ndarray
+    joker: np.ndarray
+    next: np.ndarray  # The state after it, also where the box is not allowed.
+
+
+def box_moves(t: Tables, states: np.ndarray) -> Iterator[Move]:
+    """The rules of the boxes, one box at a time, with the Yahtzee bonus and the Joker."""
     rules = t.rules
     cats = rules.categories
     flag = states % 2
     total = (states // 2) % t.width
     mask = states // (2 * t.width)
     nb, nr = len(states), len(t.rolls)
-    best = np.full((nb, nr), -np.inf)
-    out = {
-        k: np.zeros((nb, nr), dtype=np.int64) for k in ("box", "points", "bonus", "next", "joker")
-    }
-    each = []
     y = t.bit.get("yahtzee", 0)
     y_filled = (mask & y) > 0 if y else np.zeros(nb, dtype=bool)
     yahtzee = t.yahtzee[None, :] & y_filled[:, None]  # a Yahtzee roll after the box is filled
@@ -193,8 +196,6 @@ def final_rolls(t: Tables, values: np.ndarray, states: np.ndarray, allow=None, e
         if c in JOKER_SCORES:
             points = np.where(is_joker, JOKER_SCORES[c], points)
         allowed = np.broadcast_to(open_[:, None], (nb, nr))
-        if allow is not None:
-            allowed = allowed & allow[:, :, i]
         if rules.joker == "forced":
             if c in UPPER:
                 rule = np.where(upper_open, face_bit[None, :] == bit, ~lower_open[:, None])
@@ -204,15 +205,35 @@ def final_rolls(t: Tables, values: np.ndarray, states: np.ndarray, allow=None, e
         up = points if c in UPPER else 0
         new_total = np.minimum(total[:, None] + up, t.cap)
         new_flag = flag[:, None] | ((c == "yahtzee") & (points == 50) & (rules.yahtzee_bonus > 0))
-        raw = t.index((mask | bit)[:, None], new_total, new_flag)
-        nxt = np.where(allowed, raw, 0)
+        nxt = t.index((mask | bit)[:, None], new_total, new_flag)
+        yield Move(open_, allowed, points, bonus, is_joker, nxt)
+
+
+def final_rolls(t: Tables, values: np.ndarray, states: np.ndarray, allow=None, every=False):
+    """For each state and final roll: the best box, its points and the value of choosing it.
+
+    With `allow`, a (B, R, boxes) array of booleans, only the boxes it marks are considered.
+    With `every`, the value of each box is returned too, as (B, R, boxes), -inf where closed.
+    """
+    cats = t.rules.categories
+    nb, nr = len(states), len(t.rolls)
+    best = np.full((nb, nr), -np.inf)
+    out = {
+        k: np.zeros((nb, nr), dtype=np.int64) for k in ("box", "points", "bonus", "next", "joker")
+    }
+    each = []
+    for i, move in enumerate(box_moves(t, states)):
+        allowed, points, bonus = move.allowed, move.points, move.bonus
+        if allow is not None:
+            allowed = allowed & allow[:, :, i]
+        nxt = np.where(allowed, move.next, 0)
         value = np.where(allowed, points + bonus + values[nxt], -np.inf)
-        assert not np.isnan(value).any(), f"unsolved state reached by filling {c}"
+        assert not np.isnan(value).any(), f"unsolved state reached by filling {cats[i]}"
         if every:
             each.append(
                 np.where(
-                    open_[:, None],
-                    points + bonus + values[np.where(open_[:, None], raw, 0)],
+                    move.open[:, None],
+                    points + bonus + values[np.where(move.open[:, None], move.next, 0)],
                     -np.inf,
                 )
             )
@@ -223,7 +244,7 @@ def final_rolls(t: Tables, values: np.ndarray, states: np.ndarray, allow=None, e
             ("points", points),
             ("next", nxt),
             ("bonus", bonus),
-            ("joker", is_joker),
+            ("joker", move.joker),
         ):
             out[k] = np.where(better, v, out[k])
     out["joker"] = out["joker"] & np.isin(

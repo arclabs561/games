@@ -2,7 +2,7 @@
 
 Dark, Electric, Fighting, Flying, Ground, Ice and Poison. With a move of each type, you can hit all 18 single types for super-effective damage. Drop any one and you lose coverage. There are ten sets of seven that work, and no set of six does. Fighting and Ground appear in all ten. What else hits Normal or Electric for double damage?
 
-[Paper](https://github.com/arclabs561/games/releases/latest/download/pokemon.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/pokemon-phone.pdf)
+[Paper](https://github.com/arclabs561/games/releases/latest/download/pokemon.pdf) · [Phone edition](https://github.com/arclabs561/games/releases/latest/download/pokemon-phone.pdf) · [What changed in the player and team search](CHANGELOG.md)
 
 Now face a Water/Ground Pokémon with those seven attacks. Electric cannot hurt it. Ice hits Ground for twice the damage, but Water halves it again. None of the seven is super-effective. Covering each type separately does not cover every combination.
 
@@ -388,7 +388,9 @@ Emerald team by 8.8 wins when a player that only hits hard used them. With
 [a player that looks ahead](results/p94.md) they trailed that team by 2.0,
 though that gap could be luck. In Gold the found team trailed by 4.0. Looking
 ahead won about 3 more battles per climb in Emerald and Platinum. We could not
-confirm a gain in Blue or Gold. [Asking a trained critic](results/p96.md) who is
+confirm a gain in Blue or Gold. When that player [chose the teams itself](results/p97.md),
+it found better ones than before, but none we could show beat the hand-written
+teams. [Asking a trained critic](results/p96.md) who is
 winning showed no gain. These climbs follow one
 [tournament definition](results/tournaments.md) that works for any game.
 
@@ -632,12 +634,35 @@ Emerald Kaizo is a ROM hack of Pokémon Emerald. Its question: how many wild Pok
 
 [data.md](results/data.md) quotes each license and says what was verified.
 
+### How people really play
+
+`online.py` downloads public records of human battles, and `online_extract.py`
+turns the logs into tables of battles, actions and complete four-move sets.
+Neither the downloads nor the tables are in this repository, because most of the
+collections state no licence.
+
+```bash
+uv run python -m pokemon.online list
+uv run python -m pokemon.online fetch replays teams usage parsed pick3
+uv run python -m pokemon.online_extract
+```
+
+The first command shows each collection and its size. Everything goes to
+`~/Data/Pokemon/Online` unless `--out` says otherwise. The tables keep only what a
+battle showed. An action is missing when its Pokémon fainted or slept before it
+could act, so the recorded actions are not a fair sample of every choice.
+
 ## Related work
 
 - Schmitz, ["The Objectively Best Pokemon Type, According to Game Theory"](https://quantimschmitzcom.wordpress.com/2021/07/30/the-objectively-best-pokemon-type-according-to-game-theory/) (2021) and ["The best Pokemon type combinations according to game theory"](https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/) (2023): the duel over single types is reproduced exactly; the duel over typings is not, and the cause is open.
 - Jiang, Lim, Yao and Ye, ["Statistical ranking and combinatorial Hodge theory"](https://doi.org/10.1007/s10107-010-0419-x), *Mathematical Programming* 127 (2011) 203–244, give the ranking split used by `hodge.py`; Candogan, Menache, Ozdaglar and Parrilo, ["Flows and decompositions of games: harmonic and potential games"](https://doi.org/10.1287/moor.1110.0500), *Mathematics of Operations Research* 36 (2011) 474–503, give a related split of whole games.
 - H. B. McMahan, G. J. Gordon and A. Blum, "Planning in the presence of cost functions controlled by an adversary", ICML 2003: the double oracle method used by `teams.py`.
 - Pokémon Showdown (smogon/pokemon-showdown) is the simulator of level 5; its damage agrees with level 4's formula on every hit checked.
+
+## Can players and teams evolve together?
+
+Yes, from a random start, though not yet in every run. Each entity is a small program with a team, and whoever gets far in tournaments breeds.
+[How players and teams evolve](evolve/README.md) explains the loop, and the [changelog](CHANGELOG.md) says what worked, what failed and what is open.
 
 ## Questions left open
 
@@ -689,5 +714,6 @@ The one-on-one battles (39,000) took 132 seconds on one core, and the 39,060 ful
 | `teams_usage.py`, `teams_data.py`, `teams_model.py` | per-Pokémon use, the moves and abilities, sets and matchups at levels 1 to 4 |
 | `teams.py` | the team game, double oracle, the cross-level tournament; writes `results/teams.json` and `results/teams.md` |
 | `teams_showdown.py`, `teams_showdown.js`, `teams_figures.py` | level 5 in Pokémon Showdown; the team pictures |
+| `evolve/` | players and teams that evolve together; `entities.py` is the loop, and `bank.py` an earlier one |
 | `emerald_kaizo/` | IV and catch odds for Emerald Kaizo |
 | `results/` | results files, and notes with the detail behind each section ([index](results/README.md)) |
