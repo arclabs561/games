@@ -17,19 +17,23 @@ function connect() {
   const log = fs.openSync(path.join(dir, "log"), "w"), root = path.join(__dirname, "../..");
   const python = process.env.OU_PYTHON ? [process.env.OU_PYTHON]
     : ["uv", "run", "--no-project", "--python", "3.12", "--with", "torch==2.9.1", "--with", "numpy", "python"];
-  execFileSync(python[0], ["--version"], {stdio: "ignore"});  // or opening the pipes would wait forever for it
-  const child = spawn(python[0], [...python.slice(1), "-m", "pokemon.ou.serve", path.resolve(net), to, from],
+  execFileSync(python[0], ["--version"], {stdio: "ignore"});  // or the reason would only be in the log
+  // The shell opens the pipes, and they close when the server ends. If the server opened them itself and
+  // died before that, we would wait forever. -P keeps out a `pokemon` package in the current folder.
+  const start = 'exec 3<"$1" 4>"$2"; shift 2; exec "$@"';
+  const child = spawn("/bin/sh", ["-c", start, "sh", to, from, ...python, "-P", "-m", "pokemon.ou.serve", path.resolve(net), "/dev/fd/3", "/dev/fd/4"],
     {stdio: ["ignore", log, log], env: {...process.env, PYTHONPATH: root}});
   child.unref();
   link = {out: fs.openSync(to, "w"), in: fs.openSync(from, "r"), log: path.join(dir, "log"), rest: ""};
 }
+function stopped() { return Error("The player stopped:\n" + fs.readFileSync(link.log, "utf8").slice(-3000)); }
 function ask(q) {
   if (!link) connect();
-  fs.writeSync(link.out, JSON.stringify(q) + "\n");
+  try { fs.writeSync(link.out, JSON.stringify(q) + "\n"); } catch (e) { throw e.code === "EPIPE" ? stopped() : e; }
   const buffer = Buffer.alloc(65536);
   while (!link.rest.includes("\n")) {
     const n = fs.readSync(link.in, buffer);
-    if (!n) throw Error("The player stopped:\n" + fs.readFileSync(link.log, "utf8").slice(-3000));
+    if (!n) throw stopped();
     link.rest += buffer.toString("utf8", 0, n);
   }
   const [line, ...rest] = link.rest.split("\n");
