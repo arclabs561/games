@@ -8,7 +8,9 @@ one side of one battle at a time. Its commands are described at the top of its s
 import base64
 import json
 import os
+import select
 import subprocess
+import weakref
 from pathlib import Path
 from typing import NamedTuple
 
@@ -47,6 +49,19 @@ def frame(text: str) -> Frame:
     return Frame(row, np.array(got["mask"], np.int8), commands)
 
 
+PATIENCE = 300  # seconds to wait for a reply. On a busy computer slow is not stuck.
+
+
+def stop(process: subprocess.Popen) -> None:
+    process.kill()
+    for pipe in (process.stdin, process.stdout):
+        try:
+            pipe.close()
+        except BrokenPipeError:  # something unsent was left in it
+            pass
+    process.wait()
+
+
 class Reader:
     """Sending and receiving are apart, so that many readers can work at the same time."""
 
@@ -54,6 +69,10 @@ class Reader:
         self.process = subprocess.Popen(
             [binary()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"
         )
+        # Python leaves a forgotten process running, so it is stopped however the reader is lost.
+        self.close = weakref.finalize(self, stop, self.process)
+        self.waiting = select.poll()
+        self.waiting.register(self.process.stdout, select.POLLIN)
 
     def send(self, command: str, body: str) -> None:
         assert self.process.stdin
@@ -63,6 +82,9 @@ class Reader:
     def receive(self) -> Frame | None:
         """The reply to one command: the decision its lines ended at, if any."""
         assert self.process.stdout
+        # A reply is written whole, so once some of it is here the rest is too.
+        if not self.waiting.poll(1000 * PATIENCE):
+            raise TimeoutError(f"the reader was silent for {PATIENCE} s")
         seen = None
         while line := self.process.stdout.readline():
             kind, _, rest = line.rstrip("\n").partition(" ")
@@ -83,9 +105,3 @@ class Reader:
 
     def choose(self, command: str) -> None:
         self.send("CHOOSE", command)
-
-    def close(self) -> None:
-        assert self.process.stdin and self.process.stdout
-        self.process.stdin.close()  # it stops when its input closes
-        self.process.stdout.close()
-        self.process.wait()

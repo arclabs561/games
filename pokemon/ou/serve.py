@@ -15,7 +15,7 @@ A decision is a dictionary:
   sample  draw the move from the network's probabilities instead of taking the likeliest
 A reply has `choice`, the command for Showdown, `action`, and `win`, the network's own estimate of its
 chance of winning, or else `error`. A side that failed cannot go on. {battle, seat, over: true} frees
-what is kept for a side.
+what is kept for a side. Beyond KEPT sides, those not heard of for longest are dropped.
 """
 
 import base64
@@ -37,6 +37,9 @@ def legal_actions(mask: np.ndarray, tokens: dict[int, str]) -> np.ndarray:
     if not legal.any():
         raise RuntimeError(f"no action to choose: mask {mask.tolist()}, commands {tokens}")
     return legal
+
+
+KEPT = 512  # each side has a process of its own
 
 
 class Seat:
@@ -78,7 +81,6 @@ class Player:
                     except Exception as error:
                         replies[i] = dict(error=f"{type(error).__name__}: {error}")
                         if seat := self.seats.pop(keys[i], None):
-                            seat.reader.process.kill()
                             seat.reader.close()
 
         def start(i: int) -> None:
@@ -108,6 +110,11 @@ class Player:
             now = [i for i in live if k < len(asks[i]["writes"])]
             each(now, lambda i, k=k: self.seats[keys[i]].reader.feed(asks[i]["writes"][k]))
             each(now, receive)
+        for i in live:
+            if keys[i] in self.seats:
+                self.seats[keys[i]] = self.seats.pop(keys[i])  # the latest go last
+        for key in list(self.seats)[: max(len(self.seats) - max(KEPT, len(live)), 0)]:
+            self.seats.pop(key).reader.close()
         each(live, check)
         live = [i for i in live if "error" not in replies[i]]
         if not live:

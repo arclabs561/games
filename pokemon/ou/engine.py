@@ -6,6 +6,7 @@ https://github.com/JGoodlad/gen3ai (MIT) at COMMIT. `library` names its built sh
 import ctypes
 import json
 import os
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -114,6 +115,8 @@ class Engine:
         self.handle = self.lib.rust_env_new(json.dumps(spec).encode())
         if not self.handle:
             raise RuntimeError(self.error())
+        # Freed however the engine is lost, and only once.
+        self.close = weakref.finalize(self, self.lib.rust_env_free, self.handle)
         self.columns = {
             name: np.zeros((n, size) if size else 11, dtype) for name, dtype, size in COLUMNS
         }
@@ -154,8 +157,3 @@ class Engine:
         drawn = (c["truncated"][:, 0] == 1) & (result == 0)
         result[done & (drawn | (c["refused"][:, 0] == 1) & (c["terminated"][:, 0] == 0))] = 0.5
         return done, result
-
-    def close(self) -> None:
-        if self.handle:
-            self.lib.rust_env_free(self.handle)
-            self.handle = None
