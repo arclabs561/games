@@ -8,12 +8,36 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 - **Goal:** players and teams that evolve against each other, and good teams for any player in any game.
 - **Two loops.** `entities.py` begins at random: an entity is a player with a team, and tournaments decide who breeds ([guide](evolve/README.md)).
   `bank.py` improves two programs that we wrote ([guide](evolve/bank.md)). New work goes into the first.
-- **Now:** teams that evolve reach about 40% with a strong player against teams that people built, where average human teams have 47%.
+- **Now:** teams that evolve with a trained network as a coach reach 49.1 ± 2.5% with a strong player against teams that people built, where average human teams have 47%. Without the coach they reach 36 to 40%.
   Players that Haiku changes in a long run are probably a little better than the ones they came from.
-- **Open:** how to keep several line-ups alive in a run and whether that makes better teams, whether teams get better when a trained network leads them in practice, how to get teams of strong players past those of people, and how to find moves that are only good together.
+- **Open:** how to keep several line-ups alive in a run and whether that makes better teams, how to get teams of strong players past those of people, and how to find moves that are only good together.
 - **Strongest player we can run:** Kakuna, a trained network. It won 62.9% where our hand-written planner won 52.9%.
 
 ## 31 December 2026
+
+### A trained network as coach makes better teams
+
+- Eight runs with the coach and eight of the same code and seeds without it. Kakuna, which neither coached nor chose anything, then played the 8 best teams of each run against 98 validation teams that people built, 3,136 battles.
+- With the coach the teams win 49.1%, without it 36.5%: **+12.6 ± 4.1 points**, 3.06 errors where 2.4 were asked for before. Leaving out any one run gives +10.8 to +14.3. Shuffling the runs between the two groups gives as much in 0.5% of the cases.
+- It is the first change by which evolved teams reach the level of average human teams (47%). That they are better is not shown.
+- The true gain may be smaller: a test of this size mostly passes when luck helps. Runs with the coach differ much, from 40 to 59%.
+- The teams do not have more support moves (1.5 a team, 3.1 without the coach), so that is not how it helps.
+- Next: the coach goes into every run that seeks teams for a strong player, together with the hint below if whole runs confirm it.
+
+### What people use is a good hint for changes of teams
+
+- On 96 finished teams we changed one part of each Pokémon, once drawn evenly from all that is legal, once as often as people use it (Smogon's statistics). With Kakuna, 4,704 battles: unchanged 39.3%, by usage 37.3%, evenly 32.8%. Usage less even is +4.5 ± 1.2 points.
+- So a change still costs a finished team a little, but a third as much. `usage=FILE` puts the hint into a run, where it fades to nothing by half time.
+- Eight whole runs with it are under way.
+
+### Looking ahead with four expected opponents helps a finished player
+
+- The best evolved program looks one turn ahead and takes what is best on average over four programs that may sit opposite. Against Kakuna it wins 19.1% where it won 15.8% alone (+3.4 ± 0.8, 8,000 battles). It is 100 times slower, so it goes around the finished player and not into the run.
+
+### A gain at home is a quarter as large against a strong stranger
+
+- The best program of a run beats its first one by 14 points against programs of our own kind, and by 1.9 ± 0.8 points against Kakuna. In log-odds, 0.27 of the gain carries over (0.08 to 0.48).
+- The practice battles do rank players in the right order. They overstate how much better one is.
 
 ### Support moves help a strong player's evolved teams a little, if at all
 
@@ -27,7 +51,7 @@ The newest entry comes first. Each one says what changed, what we learned and wh
 
 - With `trained=NET.pt` it leads both teams in 8 of the 16 practice battles of each team, and the best players of the run lead the others. It is nobody's parent and must not judge the teams afterwards.
 - These are 384 battles in a generation of 48 teams. Played 128 at a time they take about 0.08 seconds each on a laptop. In 12 of 12 tries a battle ended the same way alone as among others.
-- Whether teams get better by it is being tested: eight runs with it against eight of the same code without it, judged by Kakuna.
+- Whether teams get better by it was tested next, at the top of this day.
 
 ### Why the tests of Haiku's question showed nothing
 
