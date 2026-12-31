@@ -96,7 +96,7 @@ private dataset every ten minutes, so a job started again with the same `RUN` co
 ```sh
 uvx hf upload arclabs561/games-runs FOLDER ou/v1 --repo-type dataset
 uvx hf jobs run --detach --flavor a10g-large --timeout 25m --secrets HF_TOKEN \
-  -e INPUT=v1 -e RUN=NAME -e MINUTES=5 -v hf://datasets/arclabs561/games-runs:/data \
+  -e INPUT=v1 -e RUN=NAME -e NEW=1 -e MINUTES=5 -v hf://datasets/arclabs561/games-runs:/data \
   rust:1-bookworm bash -c 'apt-get -qq update && apt-get -qq install -y python3-pip >/dev/null &&
     pip install -q --break-system-packages uv && uv run -q /data/ou/v1/pokemon/ou/job.py battles=4096 threads=12'
 ```

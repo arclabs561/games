@@ -14,7 +14,8 @@ built in place of the public engine; it needs the same src/rust_env, data and co
 Always give threads: the machine reports the whole server's processors, not the ones rented.
 
 Everything the run writes goes to runs/ou/RUN every few minutes. A job started again with the same
-RUN continues from there.
+RUN continues from there. A RUN with nothing to continue from is refused unless NEW is set, so that a
+mistyped name does not pay for training from nothing.
 """
 
 import importlib
@@ -42,6 +43,8 @@ def main() -> int:
     shutil.copytree(got / where, work)
     if (got / kept).exists():
         shutil.copytree(got / kept, run)
+    if not (run / "latest.pt").exists() and "NEW" not in os.environ:
+        sys.exit(f"nothing to continue in {kept}; set NEW=1 to train from nothing")
     run.mkdir(exist_ok=True)
     sys.path.insert(0, str(work))
     commit = importlib.import_module("pokemon.ou.engine").COMMIT
@@ -92,7 +95,15 @@ def main() -> int:
             except Exception as error:  # a failed upload must not end a paid run
                 print("upload failed:", error, flush=True)
             last = time.time()
-    upload()
+    for wait in (15, 60, 180, 300, 0):  # the last save is what the run was paid for
+        try:
+            upload()
+            break
+        except Exception as error:
+            print("last upload failed:", error, flush=True)
+            if not wait:
+                raise
+            time.sleep(wait)
     return training.returncode
 
 
