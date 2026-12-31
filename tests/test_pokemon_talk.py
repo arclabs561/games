@@ -340,7 +340,7 @@ def test_an_edit_plays_until_its_error_is_small_and_a_clear_loser_stops_early():
             return gaps, np.full(len(files), 0.5), errors, facts
 
     names = ["rare", "wide", "bad", "breaks"]
-    got = dict(zip(names, talk.measure(World(), None, names, list(range(6000))), strict=True))
+    got = dict(zip(names, talk.measure(World(), None, names, list(range(6000))), strict=True))  # ty: ignore[invalid-argument-type]
     assert [got[n]["n"] for n in ("rare", "bad", "breaks")] == [300, 300, 300]
     # An error of 0.2 with a spread of 8 takes 1,600 contests, so the third doubling is enough.
     assert (
@@ -356,7 +356,7 @@ def test_an_edit_plays_until_its_error_is_small_and_a_clear_loser_stops_early():
     ]
     assert [x["contest"] for x in got["wide"]["facts"]] == [0, 300, 600, 1200]
     # A small set of contests ends the trial even if the error is still large.
-    assert talk.measure(World(), None, ["wide"], list(range(50)))[0]["n"] == 50
+    assert talk.measure(World(), None, ["wide"], list(range(50)))[0]["n"] == 50  # ty: ignore[invalid-argument-type]
 
 
 def test_a_swap_seen_once_is_no_typical_position():
@@ -411,7 +411,7 @@ def test_a_run_tells_who_wrote_each_piece_of_its_leader(tmp_path):
 
 def test_the_table_of_human_play_can_be_left_out(monkeypatch):
     monkeypatch.setattr(talk.bank, "PEOPLE", 0)
-    assert talk.beside_people(None, None, None) == ""
+    assert talk.beside_people(None, None, None) == ""  # ty: ignore[invalid-argument-type]
 
 
 def test_a_conversation_costs_what_its_last_reply_reports(monkeypatch):

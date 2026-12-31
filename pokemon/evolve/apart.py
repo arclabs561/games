@@ -32,7 +32,7 @@ def good(me: int, does: dict[int, list | None], ratings: dict[int, float]) -> li
     mine = does.get(me)
     for i in sorted(ratings, key=lambda i: -ratings[i]):
         if does.get(i) is not None and does[i] != mine and does[i] not in found:
-            found.append(does[i])
+            found.append(does[i])  # ty: ignore[invalid-argument-type]
         if len(found) == GOOD:
             return found
     return None

@@ -59,12 +59,12 @@ def claude(model: str, effort: str | None = None):
             session.append(reply["session_id"])
         except (ValueError, KeyError) as e:
             raise NoReplyError(f"no reply that can be read: {done.stdout[-500:]}") from e
-        say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})
+        say.used.update({k: v for k, v in reply["usage"].items() if k.endswith("tokens")})  # ty: ignore[missing-attribute]
         # The program reports the whole conversation so far.
-        say.used["dollars"] = reply["total_cost_usd"]
+        say.used["dollars"] = reply["total_cost_usd"]  # ty: ignore[missing-attribute]
         return reply["result"]
 
-    say.used = Counter()
+    say.used = Counter()  # ty: ignore[missing-attribute]
     return say
 
 
@@ -78,7 +78,7 @@ def saved(folder: Path):
             raise NoReplyError(f"no saved reply {file}")
         return file.read_text()
 
-    say.used = Counter()
+    say.used = Counter()  # ty: ignore[missing-attribute]
     return say
 
 
@@ -212,7 +212,7 @@ def measure(world, player: Path, files: list[Path], slots: list[dict]) -> list[d
 
     A copy stops when its error is small, when it is clearly worse, or when it fails. Until then its contests double.
     """
-    out = [dict(gaps=np.zeros(0), changed=0.0, facts=[], error=None) for _ in files]
+    out: list[dict] = [dict(gaps=np.zeros(0), changed=0.0, facts=[], error=None) for _ in files]
     live, start, end = list(range(len(files))), 0, min(FIRST, len(slots))
     while live and start < end:
         gaps, share, errors, facts = world.watched(player, [files[k] for k in live], slots[start:end], keep=True)  # fmt: skip

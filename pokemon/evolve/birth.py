@@ -76,7 +76,7 @@ class Mates:
     With `kinds`, the line-up of each, the second parent of a team has the line-up of the first. Rare ones had mated with others in 78% of their births, and 28% of their children kept the six.
     """
 
-    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | None = None, same: dict | None = None, most: int | None = None, kinds: dict | None = None):  # fmt: skip
+    def __init__(self, rng, some: list[dict], worth: tuple[dict, dict], pull: float, near: tuple | np.ndarray | None = None, same: dict | None = None, most: int | None = None, kinds: dict | None = None):  # fmt: skip
         self.rng, self.ids, self.kinds = rng, [e["id"] for e in some], kinds
         near = np.zeros((2, len(some), len(some))) if near is None else np.array(near)
         living = np.array([e["died"] is None for e in some])
@@ -98,7 +98,7 @@ class Mates:
             # Of all, as a mate of the same kind need not be among those who can be first.
             self.any = value - crowd
             self.logs.append(
-                only(value - crowd, varied(np.where(one, value, -np.inf), close, most))
+                only(value - crowd, varied(np.where(one, value, -np.inf), close, most))  # ty: ignore[invalid-argument-type]
             )
         # A pair has to be good as a whole, so its two halves need not both be among the best.
         self.pairs = soft(only(self.value - crowds, varied(self.value, self.near, most)))
@@ -128,6 +128,7 @@ class Mates:
 
     def mate(self, first: int) -> int:
         """Another one with the line-up of this one for its team, or itself if there is none."""
+        assert self.kinds is not None
         k = [n for n, i in enumerate(self.ids) if i != first and self.kinds[i] == self.kinds[first]]
         return self.ids[self.rng.choice(k, p=soft(self.any[k]))] if k else first
 
@@ -161,7 +162,7 @@ class Breeder:
         # Branches from a language model that wait for a child, each with the one that it is to replace.
         self.ideas: list[tuple] = []
         # What was meant to happen and what did, for the alarms.
-        self.meant: Counter = Counter()
+        self.meant: dict = Counter()
         # How much better parents were than all who could have been, in spreads, for each parent.
         self.lead: dict[str, list[float]] = dict(players=[], teams=[])
 
@@ -197,10 +198,10 @@ class Breeder:
     def written(self, a: dict, some: list[dict], forecast: Forecast | None, taken: set) -> dict:  # fmt: skip
         """`player` for a player that is code: one of the programs that `author.py` has for this child, or the first parent's again if there is none."""
         trees = [a["tree"], *(x["tree"] for x in some)]
-        does = [tuple(d) for d in self.arena.chosen(trees)]
+        does = [tuple(d) for d in self.arena.chosen(trees)]  # ty: ignore[invalid-argument-type]
         new = [k for k, d in enumerate(does) if k and d not in taken]
         places = new or [0]
-        n, marks = self.pick(forecast and forecast.players([does[k] for k in places]), len(places))
+        n, marks = self.pick(forecast and forecast.players([does[k] for k in places]), len(places))  # ty: ignore[invalid-argument-type]
         tried = [dict(program=places[k], **mark, took=k == n) for k, mark in enumerate(marks)]
         taken.add(does[k := places[n]])
         why = {x: v for x, v in some[k - 1].items() if x != "tree"} if k else {}
@@ -237,7 +238,7 @@ class Breeder:
             if len(some) >= TRIES:
                 break
         some = (some or every)[:TRIES]
-        n, marks = self.pick(forecast and forecast.players([x["does"] for x in some]), len(some))
+        n, marks = self.pick(forecast and forecast.players([x["does"] for x in some]), len(some))  # ty: ignore[invalid-argument-type]
         tried = [dict(taken=[g["fate"] == "taken" for g in x["genes"]], **{k: x["mutation"][k] for k in ("kind", "old", "new")}, **mark, took=k == n) for k, (x, mark) in enumerate(zip(some, marks, strict=True))]  # fmt: skip
         if some[n]["idea"]:
             self.ideas.remove(some[n]["idea"])
@@ -246,7 +247,7 @@ class Breeder:
 
     def party(self, a: dict, b: dict, change: bool, near: list[dict], forecast: Forecast | None, pool: dict | None = None) -> dict:  # fmt: skip
         """The same for teams. Either parent can give most members, and from one to half of them come from the other. None is a copy of one in `near`, if that can be."""
-        some = []
+        some: list[dict] = []
         kind = str(self.rng.choice([*KINDS], p=[*KINDS.values()]))
         for _ in range(PARTIES):
             first, second = (a, b) if self.rng.random() < 0.5 else (b, a)
@@ -262,7 +263,7 @@ class Breeder:
             some.append(dict(teams=teams, first=first["id"], second=second["id"], mated=mated, how=", ".join(how), changes=steps))  # fmt: skip
         there = [e["teams"] for e in near]
         some = [x for x in some if x["teams"] not in there] or some
-        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), len(some))  # fmt: skip
+        n, marks = self.pick(forecast and forecast.parties([x["teams"] for x in some]), len(some))  # ty: ignore[invalid-argument-type]  # fmt: skip
         tried = [dict(first=x["first"], how=x["how"], members={g: [m["species"] for m in team] for g, team in x["teams"].items()}, **mark, took=k == n) for k, (x, mark) in enumerate(zip(some, marks, strict=True))]  # fmt: skip
         return some[n] | dict(tried=tried)
 

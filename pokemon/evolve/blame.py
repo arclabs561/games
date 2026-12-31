@@ -170,7 +170,7 @@ class Blame:
         closer = self.ask(file, me, near, 2)
         more = joined(first["rows"], closer["rows"])
         last = self.ask(file, me, [[k, AGAIN, some] for k, some in best(more, LAST, 1, alike)], 3)
-        checked = []
+        checked: list[dict] = []
         for r in last["rows"]:
             ((option, gain),) = r["gain"].items()
             mean, error = middle(gain)

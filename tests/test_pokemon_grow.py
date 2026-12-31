@@ -241,7 +241,7 @@ def test_a_fact_is_drawn_more_if_it_tells_what_comes_of_an_action():
     for _ in range(300):
         foe, battle = 1.0, []
         for _ in range(4):
-            some = [
+            some: list[dict] = [
                 dict(damage=x, noise=float(rng.random()), sort=str(rng.integers(3)))
                 for x in rng.choice([0, 0.1, 0.2, 0.3], 3).tolist()
             ]

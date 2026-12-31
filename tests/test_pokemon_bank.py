@@ -115,7 +115,7 @@ def test_a_small_run_goes_through_and_continues(tmp_path, monkeypatch):
         asked.append(text)
         return f"### Edit 1\nIDEA: value sleep less\nEXPECT: more attacks\n<<<<<<< SEARCH\nsleep: 0.8\n=======\nsleep: 0.{40 + len(asked)}\n>>>>>>> REPLACE\n"  # fmt: skip
 
-    say.used = dict(output_tokens=5)
+    say.used = dict(output_tokens=5)  # ty: ignore[missing-attribute]
     monkeypatch.setattr(talk, "claude", lambda model: say)
     source = tmp_path / "race.js"
     source.write_text(RACE)
@@ -210,7 +210,7 @@ def cycled(tmp_path, monkeypatch, worth, picked, end="", cuts=()):
         bank, "judge", lambda *_: (list(picked), np.array([k for k in range(n) if k not in picked]), np.ones(n), np.full(n, 0.2))
     )  # fmt: skip
     leaders = dict(line=0)
-    left = bank.cycle(world, None, {}, leaders, "line", [], 0)
+    left = bank.cycle(world, None, {}, leaders, "line", [], 0)  # ty: ignore[invalid-argument-type]
     (row,) = map(json.loads, (tmp_path / "log.jsonl").open())
     return world, row, [x["edit"][0][2] for x in left], leaders
 
@@ -271,7 +271,7 @@ def generations(tmp_path, monkeypatch, seed):
     monkeypatch.setattr(bank, "supply", supply)
     leaders = dict(line=0)
     for number in range(6):
-        bank.cycle(world, None, {}, leaders, "line", [], number)
+        bank.cycle(world, None, {}, leaders, "line", [], number)  # ty: ignore[invalid-argument-type]
     return world.value(Path(world.path(leaders["line"])))
 
 
@@ -287,7 +287,7 @@ def test_a_change_is_tried_again_after_the_leader_was_trimmed(tmp_path, monkeypa
     world.programs = ["old rule x dead y", "new rule x dead y", "new rule x y"]
     monkeypatch.setattr(Stub, "players", [dict(parents=[], line="line"), dict(parents=[0]), dict(parents=[1], line="line")])  # fmt: skip
     monkeypatch.setattr(bank, "parts", lambda base, edit: [[x] for x in edit])
-    got = {bank.apply(world.programs[2], x["edit"]) for x in bank.pieces(world, "line", 2, [])}
+    got = {bank.apply(world.programs[2], x["edit"]) for x in bank.pieces(world, "line", 2, [])}  # ty: ignore[invalid-argument-type]
     assert "old rule x y" in got
 
 
@@ -351,9 +351,9 @@ def test_a_cycle_that_was_cut_short_loses_no_edit_and_logs_nothing_twice(tmp_pat
     monkeypatch.setattr(bank, "tuned", lambda *_: [])
     monkeypatch.setattr(battles, "Workers", lambda *_: SimpleNamespace(cpu=0))
     with pytest.raises(KeyboardInterrupt):
-        bank.run(tmp_path, None, 2, 1)
+        bank.run(tmp_path, None, 2, 1)  # ty: ignore[invalid-argument-type]
     assert (tmp_path / "inbox/a-1-0.json").exists()
-    bank.run(tmp_path, None, 2, 1)
+    bank.run(tmp_path, None, 2, 1)  # ty: ignore[invalid-argument-type]
     assert (tmp_path / "adopted/a-1-0.json").exists() and not list((tmp_path / "inbox").iterdir())
     assert [json.loads(x)["cycle"] for x in (tmp_path / "log.jsonl").open()] == [0, 1]
 
@@ -366,21 +366,21 @@ def test_a_changed_number_can_be_changed_again():
 
 def test_edits_already_judged_against_this_leader_are_known(tmp_path):
     world = SimpleNamespace(out=tmp_path)
-    assert bank.judged(world, "a", 5) == set()
+    assert bank.judged(world, "a", 5) == set()  # ty: ignore[invalid-argument-type]
     log = [dict(cycle=0, line="a", leader=4), dict(cycle=1, line="a", leader=5), dict(cycle=1, line="b", leader=5)]  # fmt: skip
     tried = [dict(cycle=c, line=n, edit=[[c, c + 1, n]]) for c, n in ((0, "a"), (1, "a"), (1, "b"))]
     (tmp_path / "log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in log))
     (tmp_path / "edits.jsonl").write_text("".join(json.dumps(x) + "\n" for x in tried))
     # An edit that failed beside an older leader may still help this one.
-    assert bank.judged(world, "a", 5) == {bank.key([(1, 2, "a")])}
+    assert bank.judged(world, "a", 5) == {bank.key([(1, 2, "a")])}  # ty: ignore[invalid-argument-type]
 
 
 def test_half_the_contests_are_against_the_starting_players():
     players = [dict(how=h) for h in ("anchor", "start", "tree", "tree", "tree")]
-    p = bank.rivals(SimpleNamespace(players=players), dict(a=3, b=4))
+    p = bank.rivals(SimpleNamespace(players=players), dict(a=3, b=4))  # ty: ignore[invalid-argument-type]
     assert p.tolist() == [0.25, 0.25, 0.25, 0.125, 0.125]
     # Before any program has led and lost, today's leaders stand in for past ones.
-    p = bank.rivals(SimpleNamespace(players=players[:2]), dict(a=1))
+    p = bank.rivals(SimpleNamespace(players=players[:2]), dict(a=1))  # ty: ignore[invalid-argument-type]
     assert p.tolist() == [0.25, 0.75]
 
 
@@ -514,7 +514,7 @@ def test_tuning_moves_the_numbers_that_matter_the_right_way(tmp_path, monkeypatc
     numbers = lambda text: np.log([float(text[a:b]) for a, b in tune.genes(text)])  # noqa: E731
     world.value = lambda file: float(numbers(file.read_text()) @ [8, -8, 0, 0])
     monkeypatch.setattr(bank, "rivals", lambda *_: None)
-    edits = bank.tuned(world, np.random.default_rng(2), {}, dict(line=0), "line")
+    edits = bank.tuned(world, np.random.default_rng(2), {}, dict(line=0), "line")  # ty: ignore[invalid-argument-type]
     assert [x["did"][0]["edit"] for x in edits] == ["tuned"] * len(bank.STEPS)
     for step, x in zip(bank.STEPS, edits, strict=True):
         up, down, *rest = numbers(bank.apply(world.source(0), x["edit"])) - np.log(0.5)
@@ -620,7 +620,7 @@ def test_a_run_takes_in_new_games_and_leaves_the_teams_it_has(tmp_path, monkeypa
     monkeypatch.setattr(bank, "GAMES", ["gold", "blue"])
     assert bank.playing(s) == dict(gold="old gold", blue="new blue") and made == ["blue"]
     # A game that is left out for a while keeps its teams.
-    assert set(s["teams"]) == {"emerald", "gold", "blue"}
+    assert set(s["teams"]) == {"emerald", "gold", "blue"}  # ty: ignore[invalid-argument-type]
     bank.playing(s)
     assert made == ["blue"]
 
@@ -816,7 +816,7 @@ def test_a_rare_failure_of_a_player_in_the_run_costs_a_contest_and_not_the_run(t
         out = ask(rows, *a)
         return [dict(error="boom", fault=1) if q["games"][0]["seed"] == slots[4]["seed"] else r for q, r in zip(rows, out, strict=True)]  # fmt: skip
 
-    world.workers.ask = failing
+    world.workers.ask = failing  # ty: ignore[invalid-assignment]
     gaps, _, errors, _ = world.watched(file, [copy], slots)
     whole[0, 4] = 0
     assert errors == [None] and (gaps == whole).all()

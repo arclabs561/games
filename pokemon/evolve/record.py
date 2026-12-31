@@ -109,6 +109,7 @@ def heirs(run: Path, settings: dict) -> list[tuple[str, dict]]:
 
 class Record:
     def __init__(self, out: Path, settings: dict):
+        self.settings: dict
         self.out = out
         if (out / "run.json").exists():
             raise FileExistsError(f"{out} has a run already")
@@ -130,7 +131,7 @@ class Record:
     def program(self, e: dict) -> Path:
         return self.out / "entities" / str(e["id"]) / "player.js"
 
-    def generation(self, g: int) -> Path:
+    def generation(self, g: int | str) -> Path:
         return self.out / "generations" / str(g)
 
     def save(self, e: dict) -> None:
@@ -146,7 +147,7 @@ class Record:
         elif old and e.get("mutation", {}).get("kind") == "written":
             was = next(p for p in old if p["id"] == e["player_parents"][0])
             lines = [x[1].splitlines(keepends=True) for x in (was["tree"], e["tree"])]
-            self.program(e).with_name("change.diff").write_text("".join(difflib.unified_diff(*lines, f"#{was['id']}", f"#{e['id']}")))  # fmt: skip
+            self.program(e).with_name("change.diff").write_text("".join(difflib.unified_diff(*lines, f"#{was['id']}", f"#{e['id']}")))  # ty: ignore[invalid-argument-type]  # fmt: skip
         e["members"] = {}
         for g, team in e["teams"].items():
             e["members"][g] = []
@@ -178,7 +179,7 @@ class Record:
             if kept:
                 self.tell(f"- {g}: as in {name(sorted({i for m in kept for i in m['from']}))}: {', '.join(m['species'] for m in kept)}")  # fmt: skip
 
-    def matches(self, g: int, met: list[dict]) -> None:
+    def matches(self, g: int | str, met: list[dict]) -> None:
         file = self.generation(g) / "matches.jsonl"
         file.parent.mkdir(parents=True, exist_ok=True)
         with file.open("a") as f:
@@ -202,7 +203,7 @@ class Record:
                 }
                 f.write(json.dumps(x | dict(asked=x["asked"] | near)) + "\n")
 
-    def battle(self, g: int, name: str, facts: dict, turns: list) -> None:
+    def battle(self, g: int | str, name: str, facts: dict, turns: list) -> None:
         file = self.generation(g) / name
         file.parent.mkdir(parents=True, exist_ok=True)
         # One line per turn, so that a battle can be read and searched as text too.
@@ -216,8 +217,8 @@ class Record:
         """
         chance = {k: dict(zip(mates.ids, (100 * x).round(1).tolist(), strict=True)) for k, x in mates.chances().items()}  # fmt: skip
         live = {e["id"] for e in order}
-        dead = [dict(id=i, died=True, chance=x) for i in mates.ids if i not in live and max((x := {k: v[i] for k, v in chance.items()}).values()) >= 1]  # fmt: skip
-        rows = [dict(id=e["id"], rounds=round(came.fit[e["id"]], 3), as_player=round(came.player[e["id"]], 3), as_team=round(came.team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
+        dead: list[dict] = [dict(id=i, died=True, chance=x) for i in mates.ids if i not in live and max((x := {k: v[i] for k, v in chance.items()}).values()) >= 1]  # fmt: skip
+        rows: list[dict] = [dict(id=e["id"], rounds=round(came.fit[e["id"]], 3), as_player=round(came.player[e["id"]], 3), as_team=round(came.team[e["id"]], 3), skill=e["skill"][g], power=e["power"][g],
                      chance={k: x[e["id"]] for k, x in chance.items()}, lives=n < len(stay)) for n, e in enumerate(order)]  # fmt: skip
         dump(self.generation(g) / f"choice-island{island}.json", rows + dead)
         self.tell("", "## Choice", "", "Player and team: how many percent of battles either would win against the average one here, the rest being equal.", "", "| entity | rounds won | player | team | chance as first parent of a player, a team, a pair, % | what becomes of it |", "|---|---|---|---|---|---|")  # fmt: skip

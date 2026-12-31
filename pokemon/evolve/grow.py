@@ -132,7 +132,7 @@ class Facts:
                 continue
             if not often + forced or k == "to" or v == "s" and k in ("active", "foeActive"):
                 continue
-            fact = dict(often=often, often_forced=forced)
+            fact: dict = dict(often=often, often_forced=forced)
             if kinds <= {int, float}:
                 size = float(np.quantile(np.abs([x for x in values if x] or [1]), 0.9))
                 fact |= dict(kind=NUM, size=round(max(size, 1), 1) if size > 1.5 else 1)
@@ -167,7 +167,7 @@ class Facts:
             elif not isinstance(v, list):
                 yield name + k, v
 
-    def draw(self, rng, kind: str, scope: tuple) -> list | None:
+    def draw(self, rng, kind: str, scope: tuple) -> list:
         """A fact of a kind about something in scope: a number, or a yes or no, which may be about a word."""
         some, often, which = [], [], "often_forced" if FORCED in scope else "often"
         for v in ("s", "me", "foe", *scope, *(("to",) if "a" in scope else ())):
@@ -197,7 +197,7 @@ def kind(x: list) -> str:
         return NUM
     if x[0] in ("fact", "is"):
         return YES
-    return ACT if x[0] == "best" else (PLAIN.get(x[0]) or OVER.get(x[0]))[0]
+    return ACT if x[0] == "best" else (PLAIN.get(x[0]) or OVER.get(x[0]))[0]  # ty: ignore[not-subscriptable]
 
 
 def parts(x: list) -> list[tuple[int, tuple]]:

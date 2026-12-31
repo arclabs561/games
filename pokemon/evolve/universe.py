@@ -196,7 +196,7 @@ class Universe:
         for _ in range(30):
             part, new = str(rng.choice(PARTS, p=OFTEN)), dict(member)
             source = int(rng.integers(len(others))) if others and rng.random() < BORROW else None
-            of = None if source is None else others[source]
+            of = None if source is None else others[source]  # ty: ignore[not-subscriptable]
             if (
                 of is None
                 and member["species"] in self.habits

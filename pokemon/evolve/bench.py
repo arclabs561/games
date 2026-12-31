@@ -90,6 +90,7 @@ def make(
         turn = k // len(games)
         kind = others[turn // 2 % len(others)] if others and turn % 2 else "random"
         if kind != "random":
+            assert found is not None
             good = found[kind][game]
             x, y = (good[i] for i in rng.choice(len(good), 2, replace=False))
         else:

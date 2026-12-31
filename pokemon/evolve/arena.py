@@ -149,7 +149,7 @@ def people(game: str) -> tuple[Universe, list[list[dict]]]:
     if not HUMANS.is_file():
         raise FileNotFoundError(f"This needs teams that people built, which are not in the repository: {HUMANS}")  # fmt: skip
     with tarfile.open(HUMANS) as tar:
-        texts = sorted(tar.extractfile(m).read().decode() for m in tar if m.name.endswith("_team"))
+        texts = sorted(tar.extractfile(m).read().decode() for m in tar if m.name.endswith("_team"))  # ty: ignore[missing-union-attribute]
     node = ["node", "-e", READ, str(battles.DEPS / "showdown/dist/sim")]
     found = json.loads(subprocess.run(node, input=json.dumps(texts), capture_output=True, text=True, check=True).stdout)  # fmt: skip
     return Universe(game, 6), found
@@ -342,6 +342,7 @@ class Arena:
             for one in [next(again) for _ in apart[k]] if k in apart else [r]:
                 out[n] += self.results(q, one)
         if when is not None:
+            assert who is not None
             done, rows = [0] * len(matches), []
             for n, q in zip(where, asked, strict=True):
                 first, done[n] = done[n], done[n] + len(q["games"])
@@ -411,9 +412,9 @@ class Arena:
             winners = []
             for n, (a, b) in enumerate(pairs):
                 # Share won and health left: A against B with own teams, with swapped teams, then from the other seat.
-                own, lent, own2, lent2 = rows[4 * n : 4 * n + 4]
+                own, lent_, own2, lent2 = rows[4 * n : 4 * n + 4]
                 flip = np.array([1, 0])
-                mine, swapped = (own + flip - own2) / 2, (lent + flip - lent2) / 2
+                mine, swapped = (own + flip - own2) / 2, (lent_ + flip - lent2) / 2
                 # When neither gets anywhere, a coin decides who goes on, and nobody has won a round.
                 even = bool(mine[0] == 0.5 and abs(mine[1]) < EVEN)
                 winners.append(
@@ -627,7 +628,7 @@ def examine(run: Path, ids: list[int], count: int = 240, workers: int = 4) -> di
     some = [json.loads((run / f"entities/{i}/entity.json").read_text()) for i in ids]
     record = SimpleNamespace(program=lambda e: run / f"entities/{e['id']}/player.js")
     rules = json.loads((run / "run.json").read_text()).get("rules")
-    arena = Arena(run, workers, None, {"emerald": Universe("emerald", 6, rules)}, record)
+    arena = Arena(run, workers, None, {"emerald": Universe("emerald", 6, rules)}, record)  # ty: ignore[invalid-argument-type]
     rivals = (("plain", "estimate"), ("strong", str(battles.HERE / "general/race.js")))
     return {n: dict(zip(ids, arena.exam_humans(some, r, count), strict=True)) for n, r in rivals}
 

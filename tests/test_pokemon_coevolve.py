@@ -33,14 +33,14 @@ def test_a_crash_costs_its_own_battle_and_not_the_others_asked_with_it(tmp_path)
 
     world = coevolve.World(tmp_path)
     world.players = [{}]
-    world.workers = Fake(reply)
+    world.workers = Fake(reply)  # ty: ignore[invalid-assignment]
     assert world.battle([(0, 0, "r", [0], [1], [k]) for k in range(6)]) == [1, 1, 1, None, 1, 1]
 
 
 def test_teams_do_not_evolve_on_battles_that_nobody_played(tmp_path):
     world = coevolve.World(tmp_path)
     world.players = [{}]
-    world.workers = Fake(lambda q: dict(error="no simulator"))
+    world.workers = Fake(lambda q: dict(error="no simulator"))  # ty: ignore[invalid-assignment]
     rng = np.random.default_rng(1)
     teams = coevolve.Teams("gold", rng)
     with pytest.raises(RuntimeError, match="no simulator"):

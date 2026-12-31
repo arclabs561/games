@@ -55,7 +55,7 @@ def lost(tmp_path_factory):
     bad = PROGRAM.format(name="bad", worth=f"(a, s) => s.turn === 1 && a.spendsUser ? 9 : ({HIT})(a)")  # fmt: skip
     a, b = (w.born([grow.CODE, x], {"emerald": t}, 0) for x, t in ((bad, OURS), (PROGRAM.format(name="good", worth=HIT), THEIRS)))  # fmt: skip
     q = dict(job="trace", rules="gen3", turns=arena.TURNS, player=str(w.record.program(a)), against=str(w.record.program(b)), games=[dict(team=OURS, rival=THEIRS, seed=[1, 2, 3, 4])])  # fmt: skip
-    m = dict(a=0, b=1, battle="battles/one.json")
+    m: dict = dict(a=0, b=1, battle="battles/one.json")
     w.arena.replay([(m, q)], 0, {})
     return w, w.record.generation(0) / m["battle"]
 
@@ -64,6 +64,7 @@ def test_a_planted_mistake_is_found_and_told_with_the_rest_on_one_line(lost):
     w, file = lost
     assert blame.recorded(file)["won"] == 0
     found = blame.Blame(w.out, 2, OURS + THEIRS).battle(file, 0)
+    assert found
     x = found["checked"][0]
     # At choice 0 the program made itself faint for nothing. Its other action was to attack or to switch.
     assert x["choice"] == 0 and x["option"] != 0 and x["mistake"]
@@ -112,7 +113,7 @@ def test_luck_is_not_taken_for_a_mistake():
     noise = lambda n: {str(k): rng.normal(0, 0.4, n).tolist() for k in range(8)}  # noqa: E731
     shown = found = 0
     for _ in range(200):
-        rows = [dict(choice=c, gain=noise(4), base=[0] * 4) for c in range(30)]
+        rows: list[dict] = [dict(choice=c, gain=noise(4), base=[0] * 4) for c in range(30)]
         ((_, (option,)),) = blame.best(rows, 1, 1, {})
         found += max(np.mean(r["gain"][str(option)]) for r in rows) > blame.WORTH
         shown += blame.is_mistake(rng.normal(0, 0.4, blame.AGAIN).tolist())
@@ -288,7 +289,7 @@ def test_a_mistake_is_found_and_tried_apart_under_the_rules_of_showdown(tmp_path
     a, b = (w.born([grow.CODE, x], {"emerald": t}, 0) for x, t in ((bad, OURS), (PROGRAM.format(name="good", worth=HIT), THEIRS)))  # fmt: skip
     q = dict(job="trace", rules="gen3ou", turns=arena.TURNS, player=str(w.record.program(a)), against=str(w.record.program(b)), games=[dict(team=OURS, rival=THEIRS, seed=[1, 2, 3, 4])])  # fmt: skip
     w.arena.replay([(dict(a=0, b=1, battle="battles/one.json"), q)], 0, {})
-    x = blame.Blame(w.out, 2, OURS + THEIRS).battle(w.record.generation(0) / "battles/one.json", 0)["checked"][0]  # fmt: skip
+    x = blame.Blame(w.out, 2, OURS + THEIRS).battle(w.record.generation(0) / "battles/one.json", 0)["checked"][0]  # ty: ignore[not-subscriptable]  # fmt: skip
     assert x["choice"] == 0 and x["mistake"]
 
 
@@ -365,4 +366,5 @@ def test_the_question_for_a_change_has_the_habits_beside_good_programs(lost, mon
 
 def test_a_world_shares_with_its_author_what_players_choose(tmp_path):
     w = entities.World(tmp_path, 1, 0, size=2, cups=1, code=lambda: lambda _: "")
+    assert w.author
     assert w.author.does is w.does

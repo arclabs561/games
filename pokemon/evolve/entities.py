@@ -142,7 +142,7 @@ class World:
         if usage and len(games) > 1:
             raise ValueError("What people use is told for one game")
         for u in self.games.values() if usage else ():
-            u.learn(Path(usage))
+            u.learn(Path(usage))  # ty: ignore[invalid-argument-type]
         # Battles have random numbers of their own, or results would change which numbers births get.
         # A language model is shown battles that were lost. For branches they are those of one generation, so then all are traced, and for programs those of the whole run.
         self.arena = arena.Arena(out, workers, self.rng.spawn(1)[0], self.games, self.record, 1 if say else SHOWN if code else arena.TRACED)  # fmt: skip
@@ -165,7 +165,7 @@ class World:
         # What each player would choose in the recorded positions.
         self.does: dict[int, list[int]] = {}
         if self.author:
-            self.author.does = self.does
+            self.author.does = self.does  # ty: ignore[invalid-assignment]
         # Players from outside who lead teams in sparring and do nothing else.
         self.coaches: list[dict] = []
         # A network that leads teams in a part of the sparring, or none.
@@ -226,7 +226,7 @@ class World:
     def behave(self, some: list[dict]) -> None:
         """What each would choose in the same recorded positions, and in how many percent of them that differs from each parent of its player."""
         for e, got in zip(some, self.arena.choices([self.record.program(e) for e in some]), strict=True):  # fmt: skip
-            self.does[e["id"]] = got
+            self.does[e["id"]] = got  # ty: ignore[invalid-assignment]
             e["differs"] = {p: round(100 * float(np.mean(np.array(got) != self.does[p])), 1) for p in e["player_parents"]}  # fmt: skip
             self.record.save(e)
 
@@ -407,7 +407,7 @@ class World:
         self.breeder.chosen(plans, (player, team), some)
         programs = self.author.children(plans, generation, island.name, 1, self.all, self.ratings[0], self.same) if self.author else [None] * len(plans)  # fmt: skip
         for plan, some_ in zip(plans, programs, strict=True):
-            child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_, pool)  # fmt: skip
+            child = self.breeder.child(self.all, plan, generation + 1, island.live, ahead, taken, some_, pool)  # ty: ignore[invalid-argument-type]  # fmt: skip
             next_.append(self.born(**child, island=island.number))
         for e in order[stay:]:
             self.dies(e, generation)

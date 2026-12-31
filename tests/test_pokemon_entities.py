@@ -192,7 +192,7 @@ def test_strength_as_fitness_has_the_spread_of_rounds_and_finds_the_good_player(
     live = [w.born(HIT if k == 0 else IDLE, {"emerald": w.games["emerald"].team(w.rng)}, 0) for k in range(4)]  # fmt: skip
     came = w.cups(live, 4, 0)
     play, team = came.player, came.team
-    assert max(play, key=play.get) == 0
+    assert max(play, key=play.get) == 0  # ty: ignore[no-matching-overload]
     assert came.fit == {i: (play[i] + team[i]) / 2 for i in play}
     # As with rounds, one is won in each match that is not even.
     assert sum(play.values()) == pytest.approx(sum(not m["even"] for m in came.met) / 4)
@@ -209,7 +209,7 @@ def test_a_gene_that_is_known_to_help_spreads_from_one_entity(tmp_path):
         order = sorted(live, key=lambda e: -play[e["id"]] - team[e["id"]])
         mates = birth.Mates(w.rng, live, (play, team), 4.0)
         drawn = [mates.whole() for _ in range(6)]
-        live = order[:2] + [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, *mates.two(), i, now), g + 1, live)) for i in drawn]  # fmt: skip
+        live = order[:2] + [w.born(**w.breeder.child(w.all, w.breeder.plan(w.all, *mates.two(), i, now), g + 1, live)) for i in drawn]  # ty: ignore[invalid-argument-type]  # fmt: skip
     assert sum(e["tree"] == HIT for e in live) >= 6
     assert w.breeder.alarms() == []
 
@@ -335,7 +335,7 @@ def test_only_the_best_are_parents_however_many_have_lived():
     some = [dict(id=i, died=None if i > 990 else 0) for i in range(1000)]
     good = {i: float(x) for i, x in enumerate(rng.permutation(1000) / 200)}
     mates = birth.Mates(rng, some, (good, good), 4, most=20)
-    best = sorted(good, key=good.get)[-20:]
+    best = sorted(good, key=good.get)[-20:]  # ty: ignore[no-matching-overload]
     assert all({i for i, x in enumerate(c) if x > 0} == {*best} for c in mates.chances().values())
     assert all({*pair} <= {*best} for _ in range(50) for pair in mates.two())
     assert mates.whole() in best
@@ -364,7 +364,7 @@ def test_a_player_is_one_parent_however_many_have_it():
     assert chances["player"][:2].tolist() == [0.5, 0.5] and chances["team"][7] == pytest.approx(1 / 8)  # fmt: skip
     assert all({*mates.two()[0]} == {0, 1} for _ in range(20))
     # With nobody else it is its own mate.
-    alone = birth.Mates(np.random.default_rng(0), lot(3), ({0: 1.0, 1: 1.0, 2: 1.0},) * 2, 4.0, None, dict.fromkeys(range(3), 0))  # fmt: skip
+    alone = birth.Mates(np.random.default_rng(0), lot(3), ({0: 1.0, 1: 1.0, 2: 1.0},) * 2, 4.0, None, dict.fromkeys(range(3), 0))  # ty: ignore[invalid-argument-type]  # fmt: skip
     assert alone.two()[0] == (0, 0)
 
 
@@ -478,7 +478,7 @@ def test_a_forecast_knows_players_that_choose_alike_and_teams_that_share(tmp_pat
     low, middle, high = Forecast(rows, choices, health, numbers=lambda t: [t["emerald"][0]["hp"]]).parties(new)[0]  # fmt: skip
     assert middle - low > 0.5 and high - middle > 1
     drawn = [forecast.draw(rng, np.array([good, bad]), doubt).argmax() for _ in range(200)]
-    assert drawn.count(0) > 150
+    assert drawn.count(0) > 150  # ty: ignore[invalid-argument-type]
 
 
 def test_the_forecast_picks_the_better_of_the_children_that_were_made(tmp_path):
@@ -629,8 +629,8 @@ def test_a_place_for_a_model_matters_and_an_equal_branch_is_refused(tmp_path):
         "BRANCH: (best (* a.damage 2))\nBRANCH: (best a.uses)\nBRANCH: (best (* 3 a.uses))",
         "",
     ]
-    writer.place = lambda _: ((3, 2), e["tree"][3][2], (), moved)
-    w.record.lost = lambda *_: ""
+    writer.place = lambda _: ((3, 2), e["tree"][3][2], (), moved)  # ty: ignore[invalid-assignment]
+    w.record.lost = lambda *_: ""  # ty: ignore[invalid-assignment]
     kept = writer.ask(w.all, e, 0)
     assert [grow.show(x) for _, x in kept] == ["(best a.uses)"]
     assert "the branch that is there now" in asked[1] and "another of your branches" in asked[1]
@@ -691,6 +691,7 @@ def test_a_program_that_breaks_loses_that_battle_only_and_its_writer_hears_why(t
     lost = (first == [0, -1]).all(1)
     assert 0 < count == lost.sum() < 12 and ((second == [1, 1]).all(1) == lost).all()
     assert (first[~lost] == whole[~lost]).all() and (second[~lost] == whole[~lost]).all()
+    assert w.author
     asked = w.author.parent(e, "A", {})
     assert "nosuch is not defined" in asked and f"In {2 * count:.0f} of its battles" in asked
     assert "stopped with this error" not in w.author.parent(sound, "A", {})
@@ -771,6 +772,8 @@ def test_duels_treat_everyone_alike(tmp_path, monkeypatch):
     class Coin(arena.Arena):
         """Battles are coins, and it is kept which player had which game."""
 
+        seen: list
+
         def play(self, matches, *_args, **_kwargs):
             self.seen += [(e, game) for a, _, b, _, some in matches for e in (a, b) for game, _ in some]  # fmt: skip
             return [np.array([[self.rng.random() < 0.5, self.rng.normal()]]) for _ in matches], {n: {} for n in range(len(matches))}  # fmt: skip
@@ -781,7 +784,7 @@ def test_duels_treat_everyone_alike(tmp_path, monkeypatch):
     everyone = [dict(id=i, teams={}) for i in range(18)]
     team = []
     for hosts in (13, 14):
-        x = Coin(tmp_path, 1, np.random.default_rng(0), {"emerald": None, "gold": None}, record)
+        x = Coin(tmp_path, 1, np.random.default_rng(0), {"emerald": None, "gold": None}, record)  # ty: ignore[invalid-argument-type]
         x.seen = []
         live, guests = everyone[:hosts], tuple(everyone[14:])
         for _ in range(10):
@@ -857,6 +860,7 @@ def test_a_change_that_shows_only_in_good_play_is_no_copy(tmp_path, monkeypatch)
     late = plain.replace("return 0", "return s.turn > 30 ? s.actions.length - 1 : 0")
     does = w.arena.chosen([[grow.CODE, x] for x in (plain, late)])
     by_chance = sum(len(b) for b in json.loads(w.arena.positions.read_text())[:2])
+    assert does[0] is not None and does[1] is not None
     assert does[0][:by_chance] == does[1][:by_chance] and does[0] != does[1]
     assert len(does[0]) == len(w.arena.forced) > 4 * by_chance
 
@@ -998,7 +1002,7 @@ def test_teams_spar_with_human_ones_and_programs_are_written_only_now_and_then(t
 def test_equal_players_and_teams_get_equal_results(run):
     """Whoever is compared has the same opponents and the same luck, so that only what it does makes a difference."""
     _, world = run
-    lent = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(arena.human_teams("training")[:9]))  # fmt: skip
+    lent: tuple[dict, ...] = tuple(dict(id=-1 - k, teams={"emerald": t}) for k, t in enumerate(arena.human_teams("training")[:9]))  # fmt: skip
     (a, b, c), it = world.all[:3], world.arena
     twin = world.born(a["tree"], a["teams"], 0)
     size = len(a["teams"]["emerald"])
@@ -1039,7 +1043,7 @@ def test_the_best_teams_of_a_run_are_told_by_new_battles_that_are_the_same_for_a
     assert all(x["teams"] == live[x["entity"]]["teams"] for x in told["teams"])
     assert [x["won"] for x in told["teams"]] == sorted((x["won"] for x in told["teams"]), reverse=True)  # fmt: skip
     # A team that people built is far better than the same one with a move that does nothing, whatever the ratings of the run say.
-    good = w.lent[0] | dict(id=1)
+    good: dict = w.lent[0] | dict(id=1)
     bad = dict(id=2, teams={"emerald": [m | dict(moves=["splash"]) for m in good["teams"]["emerald"]]})  # fmt: skip
     leader, twin = w.islands[0].live[0], good | dict(id=3)
     won = w.arena.finals([bad, good, twin], leader, w.lent, 12)
@@ -1170,15 +1174,16 @@ def test_the_money_for_new_programs_has_a_limit_and_evolution_goes_on_without(tm
             paid.append(0.02)
             if len(paid) == 6:
                 raise talk.NoReplyError("no answer")
-            say.used = dict(dollars=0.02)
+            say.used = dict(dollars=0.02)  # ty: ignore[missing-attribute]
             return f'SEEN: ""\nCAUSE: a\nIDEA: b\nUNLESS: c\nCHANGE: x\nEXPECT: y\n```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```'  # fmt: skip
 
-        say.used = {}
+        say.used = {}  # ty: ignore[missing-attribute]
         return say
 
     # Four programs at the beginning cost 0.08, so with 0.03 held back only a few more can be paid for.
     w = entities.run(tmp_path / "x", 3, 2, generations=3, size=4, cups=2, code=model, dollars=0.135)
     # The reply that never came counts as much as was held back for it.
+    assert w.author
     assert w.author.purse.dollars == pytest.approx(0.02 * (len(paid) - 1) + 0.03)
     assert 4 < len(paid) and w.author.purse.dollars <= 0.135 < w.author.purse.dollars + author.HELD
     late = [e for e in w.all if e["born"] == 3]
@@ -1199,7 +1204,7 @@ def talks(purse, prices, count=40):
             price = next(left, prices[-1])
             if price is None:
                 raise talk.NoReplyError("late")
-            say.used = dict(dollars=price)
+            say.used = dict(dollars=price)  # ty: ignore[missing-attribute]
 
         with purse.pays(say) as ask:
             over.append(ask is None)
@@ -1239,12 +1244,13 @@ def test_twins_are_looked_up_once_and_few_first_players_are_better_than_none(tmp
 
     def model():
         def say(_):
-            say.used = dict(dollars=0.02)
+            say.used = dict(dollars=0.02)  # ty: ignore[missing-attribute]
             return f"```js\nfunction act(s) {{ return s.turn % {next(count)} % s.actions.length; }}\nmodule.exports = {{act}};\n```"
 
         return say
 
     w = entities.World(tmp_path / "x", 2, 5, size=4, code=model, dollars=0.1)
+    assert w.author
     some = w.author.first(8, "start", "")
     # The money was enough for these, and a run can begin with them.
     assert 1 < len(some) < 8 and w.author.purse.spent
@@ -1274,6 +1280,7 @@ def test_questions_tell_the_level_of_the_rules_that_are_played(tmp_path, monkeyp
     for rules, level in ((None, 50), ("gen3ou", 100)):
         seen.clear()
         w = entities.World(tmp_path / str(level), 1, 5, size=5, rules=rules, human=True, code=lambda: None)  # fmt: skip
+        assert w.author
         assert f"of generation 3 at level {level}." in w.author.ask("", "", "")
         w.author.children([], 0, "", 1, [], {}, {})
         assert {m["level"] for m in seen} == {level}
@@ -1320,6 +1327,7 @@ def test_only_an_edit_that_does_not_fit_goes_back_and_the_conversation_grows(tmp
     got = a.write("1/child", "The question.", code, True, 20, None, (("A", [grow.CODE, code]),))
     (heard,) = begun
     assert heard[0] == "The question." and len(heard) == 2 and "0 times" in heard[1]
+    assert got
     assert "add = 1" in got["tree"][1] and a.work["usable"] == 1
     said = (tmp_path / "x/generations/1/written/child-answer.md").read_text()
     assert heard[1] in said and not [*(tmp_path / "x").glob("try*")]
@@ -1341,7 +1349,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
                 return "```js\nmodule.exports = {act: () => surf};\n```"
             if "SEARCH" not in text:
                 return ("" if "CHANGE" not in text else why.format(n=n)) + f"```js\n{good.format(n=n)}\n```"  # fmt: skip
-            old = re.search(r"s\.turn % \d+", text)[0]
+            old = re.search(r"s\.turn % \d+", text)[0]  # ty: ignore[not-subscriptable]
             return why.format(n=n) + f"<<<<<<< SEARCH\n{old}\n=======\ns.turn % {n + 9}\n>>>>>>> REPLACE\n"  # fmt: skip
 
         return say
@@ -1383,6 +1391,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
     assert not any(re.search(rf"\b{re.escape(n)}\b", x) for n in named for x in logs)
     # A child has little more room than its longer parent, or programs would only grow.
     a, b = w.all[0], w.all[1]
+    assert w.author
     w.author.children(
         [dict(players=(a, b), inside=False)], 9, "room-", 1, w.all, w.ratings[0], w.same
     )
@@ -1415,7 +1424,7 @@ def test_players_that_are_code_are_written_mated_and_mended(tmp_path, monkeypatc
         diff = (w.record.program(e).with_name("change.diff")).read_text().splitlines()
         new = [x[1:] for x in diff[2:] if x.startswith("+")]
         assert new and all(x in e["tree"][1].splitlines() for x in new)
-        n = int(re.search(r"\d+", m["change"])[0])
+        n = int(re.search(r"\d+", m["change"])[0])  # ty: ignore[not-subscriptable]
         # A patch changes only its place, and mating brings a whole program.
         assert f"s.turn % {n + 9}" in e["tree"][1] or good.format(n=n) in e["tree"][1]
 

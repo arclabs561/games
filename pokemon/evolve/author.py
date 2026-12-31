@@ -74,6 +74,7 @@ def limits() -> dict[str, str]:
     """What `view.js` holds every program to, read from there, so that a question cannot say anything else."""
     code = (battles.HERE / "view.js").read_text()
     words, steps = re.search(r"BANNED = /\\b\(([\w|]+)\)", code), re.search(r"LIMIT = (\w+);", code)
+    assert words is not None and steps is not None
     return dict(banned=", ".join(f"`{x}`" for x in words[1].split("|")), steps=f"{float(steps[1]):,.0f}")  # fmt: skip
 
 
@@ -137,14 +138,14 @@ class Purse:
                 lost += 1
                 raise
             finally:
-                asked.used = getattr(say, "used", {})
+                asked.used = getattr(say, "used", {})  # ty: ignore[missing-attribute]
 
-        asked.used = {}
+        asked.used = {}  # ty: ignore[missing-attribute]
         try:
             yield asked
         finally:
             with self.turn:
-                cost = asked.used.get("dollars", 0) + lost * HELD
+                cost = asked.used.get("dollars", 0) + lost * HELD  # ty: ignore[missing-attribute]
                 self.dollars, self.held = self.dollars + cost, max(self.held, cost)
                 self.running, self.ended = self.running - 1, self.ended + 1
                 self.turn.notify_all()
@@ -335,17 +336,18 @@ class Author:
         better = [i for i in worst if met[i]["won"] < met[i]["played"] / 2 and ratings.get(i, 0) > ratings.get(a["id"], 0) and everyone[i]["tree"] != b["tree"]]  # fmt: skip
         # A mating already has a second program to learn from.
         if better and (a is b or self.shows == "battles"):
-            rival = everyone[max(better, key=ratings.get)]
+            rival = everyone[max(better, key=ratings.get)]  # ty: ignore[no-matching-overload]
             out += [f"# The best program of those that beat it, #{rival['id']}", "You may learn from it, but the child should also beat others.", f"```js\n{rival['tree'][1].strip()}\n```"]  # fmt: skip
         # Tried for changes only, and not for matings.
         if self.habits and a is b and (others := apart.good(a["id"], self.does, ratings)):
-            out.append(self.habits.told(self.does[a["id"]], others))
+            out.append(self.habits.told(self.does[a["id"]], others))  # ty: ignore[invalid-argument-type]
         return "\n\n".join(out) + "\n"
 
     def moments(self, a: dict, lost: list[tuple]) -> list[str]:
         """The choices that cost it most in some of the battles that it did not win, given as (opponent, file, its number there), and what all its choices there say of its habits."""
         some = []
         for i, file, me in lost[:LOOKED]:
+            assert self.blame is not None
             try:
                 r = self.blame.battle(file, me)
             except RuntimeError as e:

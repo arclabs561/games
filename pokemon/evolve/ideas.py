@@ -42,6 +42,7 @@ class Writer:
         number = grow.kind(old) == grow.NUM
         more = grow.put(tree, at, ["+", old, ["number", 1.0]] if number else old)
         now, then = self.arena.chosen([tree, more], rated=True)
+        assert now is not None
         then = then or now
         size = lambda k, v: round(v / self.grower.facts.known.get(tuple(k.split(".", 1)), {}).get("size", 1), 2) if isinstance(v, int | float) and not isinstance(v, bool) else v  # noqa: E731  # fmt: skip
         out = []
@@ -74,6 +75,7 @@ class Writer:
         tree = grow.simplify(best["tree"])
         at, old, scope, moved = self.place(tree)
         (now,) = self.arena.chosen([tree])
+        assert now is not None
         tried = []
         for e in everyone:
             if e.get("mutation", {}).get("kind") == "idea" and e["fit"]:

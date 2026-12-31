@@ -66,6 +66,7 @@ SPREAD, NOISE = 1.2, 200
 # Generations of teams per cycle. One generation is only 62 contests per game, against 100,000 for the programs.
 BREEDS = 80
 # The language model that writes edits, "" for none, or "replay:RUN" for the replies saved in another run, and the contests that it may try each edit on.
+MODEL: str
 MODEL, TALK = "haiku", 6000
 # Pairs of copies that show which way to move the numbers, and the contests each copy plays.
 PAIRS, TUNING = 48, 125
@@ -196,12 +197,12 @@ def judge(clashes: np.ndarray, cost: np.ndarray, measure, runs, known=0) -> tupl
     return taken, live, m, s
 
 
-def fight(workers, rows: list[tuple], limit: float = 600) -> np.ndarray:
+def fight(workers, rows: list[tuple], limit: float = 600) -> list:
     """Each program's win rate in percent on each of its slots. A program that breaks a rule gets NaN.
 
     So does one whose opponent fails, but if that happens often, the run stops.
     """
-    asked = [
+    asked: list[dict] = [
         dict(
             job="match", rules=slots[0]["rules"], turns=300, player=str(player), against=against,
             games=[
@@ -277,6 +278,8 @@ class Arena(World):
         With `keep`, a row also holds the whole position.
         A contest in which the player itself or its opponent fails shows no gap. If that happens often, the run stops.
         """
+
+        assert self.workers is not None
 
         def games(x: dict) -> list[dict]:
             return [
@@ -382,6 +385,7 @@ def rivals(world: World, leaders: dict) -> np.ndarray:
 
 def acts(world: World, states: Path, files: list[Path]) -> list:
     """What each program chooses in the same positions, or its error."""
+    assert world.workers is not None
     parts = [files[i : i + 8] for i in range(0, len(files), 8)]
     asked = [dict(job="choices", states=str(states), players=list(map(str, p))) for p in parts]
     return [
@@ -485,7 +489,7 @@ def pieces(world: World, name: str, leader: int, old: list) -> list[dict]:
     return out
 
 
-def shorter(world: World, slots: list[dict], name: str, text: str, cuts: list[dict]) -> tuple:
+def shorter(world: Arena, slots: list[dict], name: str, text: str, cuts: list[dict]) -> tuple:
     """The program `text` with those `cuts` that change none of the battles of `slots`, and the list of them.
 
     No change in 2,000 battles means, with 95% confidence, a change in fewer than 0.15% of all.
@@ -611,9 +615,11 @@ def spending(world: Arena, number: int, part: str, line: str | None = None):
     def cpu():
         # Other programs count once they have ended: Kakuna's battles, the tree tool and the language model's client.
         ended = os.times()
+        assert world.workers is not None
         return world.workers.cpu + ended.children_user + ended.children_system
 
-    row, start, before = dict(cycle=number, part=part, line=line), time.time(), cpu()
+    row: dict = dict(cycle=number, part=part, line=line)
+    start, before = time.time(), cpu()
     yield row
     row |= dict(seconds=round(time.time() - start, 1), cpu=round(cpu() - before, 1))
     with (world.out / "costs.jsonl").open("a") as f:
@@ -866,6 +872,6 @@ def run(out: Path, start: Path, until: int, count: int, label: int = 130) -> Non
 if __name__ == "__main__":
     os.nice(19)
     # The saved state must name this module, not `__main__`, so that other programs can open it.
-    from pokemon.evolve.bank import run
+    from pokemon.evolve.bank import run  # ty: ignore[missing-module-member]
 
     run(Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), int((sys.argv[4:] or [3])[0]))
