@@ -1,0 +1,20 @@
+{
+  "weights": {"repo": "jakegrigsby/metamon", "revision": "ac8e88e7da8dc2a2b85176d88f81fd8854b1445b"},
+  "metamon": {
+    "Kakuna": ["kakuna", 34], "Superkazam": ["superkazam", 50], "Alakazam": ["alakazam", 8], "Kadabra4": ["kadabra4", 50],
+    "Kadabra3": ["kadabra3", 20], "Kadabra2": ["kadabra2", 44], "Kadabra": ["kadabra", 46], "Abra": ["abra", 40],
+    "Minikazam": ["minikazam", 40], "SmallRLGen9Beta": ["small-rl-gen9beta", 24], "V2AMixedGens": ["v2_small_rl_baseline_all_gens", 26],
+    "SyntheticRLV2": ["synthetic-rl-v2", 48], "SyntheticRLV1_PlusPlus": ["synthetic-rl-v1++", 38],
+    "SyntheticRLV1_SelfPlay": ["synthetic-rl-v1+sp", 48], "SyntheticRLV1": ["synthetic-rl-v1", 40], "SyntheticRLV0": ["synthetic-rl-v0", 40],
+    "LargeRL": ["large-rl", 40], "LargeIL": ["large-il", 40], "MediumRL": ["medium-rl", 40], "MediumRL_Aug": ["medium-rl-aug", 40],
+    "MediumRL_MaxQ": ["medium-rl-maxq", 40], "MediumIL": ["medium-il", 40], "SmallRL": ["small-rl", 40], "SmallRL_Aug": ["small-rl-aug", 40],
+    "SmallRL_MaxQ": ["small-rl-maxq", 40], "SmallRL_BinaryFilter": ["small-rl-binary", 40],
+    "SmallRL_ExtremeFilter": ["small-rl-exp-extreme", 38], "SmallIL": ["small-il", 40], "SmallILFA": ["small-il-filled-actions", 40],
+    "KakunaEnsemble": [["kakuna", 34], ["kakuna", 28], ["kakuna", 30], ["alakazam", 8]]
+  },
+  "rules": ["BaseRNN", "BasicSwitcher", "BugCatcher", "EmeraldKaizo", "Gen1BossAI", "Gen1Trainer", "Gen1TrainerGoodSwitching", "Grunt",
+    "GymLeader", "KaizoPlus", "MaxBPBaseline", "MiniRNN", "PokeEnvHeuristic", "RandomBaseline", "SmogonSwitcher", "WinsOnlyRNN"],
+  "foulplay": {"FoulPlay-0.2s": {"FP_WORLDS": "3", "FP_MS": "200"}, "FoulPlay-1s": {"FP_WORLDS": "3", "FP_MS": "1000"},
+    "FoulPlay-safest": {"FP_WORLDS": "3", "FP_MS": "200", "FP_SEARCH": "safest"}},
+  "hand": {"hand-even": {"STYLE": "even"}, "hand-wall": {"STYLE": "wall"}, "hand-storm": {"STYLE": "storm"}, "hand-hunter": {"STYLE": "hunter"}, "hand-tuned": {"STYLE": "tuned"}}
+}

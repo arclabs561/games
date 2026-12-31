@@ -2,13 +2,13 @@
 // Plays the OU player against Kakuna in Pokemon Showdown's own Gen 3 OU format, one battle for each
 // line of JSON it is sent. See versus.py, which also starts the Kakuna server that KAKUNA_HUB names.
 //
-//   node pokemon/ou/versus.js SHOWDOWN_DIR KAKUNA_CODE
+//   node pokemon/ou/versus.js SHOWDOWN_DIR KAKUNA_CODE   (its folder, or a file like rivals/hand.js)
 const path = require("node:path"), readline = require("node:readline");
 const ou = require("./player");
 
 const [showdown, code] = process.argv.slice(2).map(x => path.resolve(x));
 const {Battle} = require(path.join(showdown, "dist/sim"));
-const kakuna = require(path.join(code, "outside_player"));
+const kakuna = require(code.endsWith(".js") ? code : path.join(code, "outside_player"));
 
 function play({teams, seed, seat, luck, sample, rivalSample, trace}) {
   // The names do not say who is who.

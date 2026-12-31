@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
@@ -42,6 +43,17 @@ def hub(code: Path) -> Generator[dict]:
             stdout=log,
             stderr=log,
         )
+    # Workers wait at the door. If nobody will ever open it, say why instead.
+    while True:
+        try:
+            os.close(os.open(place / "door", os.O_WRONLY | os.O_NONBLOCK))
+            break
+        except OSError:
+            if p.poll() is not None:
+                raise RuntimeError(
+                    "It did not start:\n" + (place / "log").read_text()[-3000:]
+                ) from None
+            time.sleep(0.5)
     try:
         yield os.environ | {"KAKUNA_HUB": str(place)}
     finally:
