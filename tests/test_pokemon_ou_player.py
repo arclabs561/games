@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pokemon.ou import engine, serve
+from pokemon.ou import engine, reader, serve
 
 PLAYER = Path(__file__).parents[1] / "pokemon/ou/player.js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -21,7 +21,7 @@ def can_replay() -> bool:
     """Everything a comparison with the engine needs, none of which this repository holds."""
     try:
         engine.library()
-        serve.binary()
+        reader.binary()
     except FileNotFoundError:
         return False
     built = (engine.root() / "deps/pokemon-showdown/dist/sim").exists()
@@ -92,6 +92,86 @@ def test_showdown_shows_the_network_what_the_engine_showed_it(tmp_path, monkeypa
         assert out["decisions"] > 20
         if teams[0] == trap:
             assert out["refused"] > 0
+
+
+def lines_of(battle: dict, seat: int) -> list[dict]:
+    """What serve.py is asked in one side of a battle the engine recorded, with Showdown's help."""
+    run = subprocess.run(
+        ["node", "-e", ASKS, str(PLAYER), str(engine.root() / "deps/pokemon-showdown"), str(seat)],
+        input=json.dumps(battle), capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return json.loads(run.stdout)
+
+
+ASKS = """
+const {watcher} = require(process.argv[1]), {Battle} = require(process.argv[2] + "/dist/sim");
+const record = JSON.parse(require("fs").readFileSync(0)), mine = "p" + (+process.argv[3] + 1);
+const script = record.script.split("\\n").filter(Boolean), start = JSON.parse(script[0].slice(6));
+const b = new Battle({formatid: start.formatid, seed: start.seed});
+b.setPlayer("p1", start.p1); b.setPlayer("p2", start.p2);
+const look = watcher(5), out = [];
+let n = 0;
+for (const command of script.slice(1)) {
+  const m = /^CHOOSE (p[12]) (.*)/.exec(command);
+  if (!m) continue;
+  if (m[1] === mine) out.push({...look(b[mine]), force: record.seats[+process.argv[3]][n++].action, show: true});
+  b.choose(m[1], m[2]);
+}
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_a_battle_is_played_the_same_alone_and_among_others(tmp_path):
+    from pokemon.ou import parity
+    from pokemon.ou.net import Net, torch
+
+    saved = tmp_path / "net.pt"
+    weights = dict(width=32, heads=2, layers=2)
+    torch.save(dict(settings=weights, average=Net(32, 2, 2).state_dict()), saved)
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:6]
+    battles = parity.record(pool, 4)
+    asks = {(str(b), s): lines_of(r, s) for b, r in enumerate(battles) for s in (0, 1)}
+
+    def play(names: list) -> dict:
+        player, out = serve.Player(str(saved)), {k: [] for k in names}
+        for turn in range(max(len(asks[k]) for k in names)):
+            now = [k for k in names if turn < len(asks[k])]
+            got = player.choose([asks[k][turn] | dict(battle=k[0]) for k in now])
+            for k, reply in zip(now, got, strict=True):
+                assert "error" not in reply, reply
+                out[k].append(reply)
+        assert len(player.seats) == len(names)
+        player.close()
+        return out
+
+    together = play(list(asks))
+    for key, replies in together.items():
+        alone = play([key])[key]
+        recorded = battles[int(key[0])]["seats"][key[1]]
+        assert [r["row"] for r in replies] == [r["row"] for r in recorded]
+        assert [r["choice"] for r in replies] == [r["choice"] for r in alone]
+        assert np.allclose([r["win"] for r in replies], [r["win"] for r in alone], atol=2e-4)
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_a_side_that_fails_does_not_stop_the_others(tmp_path):
+    from pokemon.ou import parity
+    from pokemon.ou.net import Net, torch
+
+    saved = tmp_path / "net.pt"
+    weights = dict(width=32, heads=2, layers=2)
+    torch.save(dict(settings=weights, average=Net(32, 2, 2).state_dict()), saved)
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:6]
+    first = lines_of(parity.record(pool, 1)[0], 0)[0]
+    player = serve.Player(str(saved))
+    broken = first | dict(battle="broken", writes=[["|nonsense|x"]])
+    good, bad = player.choose([first | dict(battle="good"), broken])
+    assert "choice" in good and "error" in bad
+    assert list(player.seats) == [("good", first["seat"])]
+    player.choose([dict(battle="good", seat=first["seat"], over=True)])
+    assert not player.seats and len(player.idle) == 1
+    player.close()
 
 
 @pytest.mark.skipif(not importlib.util.find_spec("torch"), reason="needs torch")

@@ -72,9 +72,12 @@ def padded(rows: np.ndarray, size: int) -> np.ndarray:
 
 
 @torch.inference_mode()
-def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False):
-    """Actions, their log-probabilities and the chance of winning, for any number of rows."""
-    n, size = len(x), -(-len(x) // PAD) * PAD
+def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False, noise=None):
+    """Actions, their log-probabilities and the chance of winning, for any number of rows.
+
+    `noise` gives the uniform numbers to draw with, one per action, in place of torch's own.
+    """
+    n, size = len(x), len(x) if device == "cpu" else -(-len(x) // PAD) * PAD
     mask = padded(mask, size)
     mask[n:, 0] = 1  # padding rows need something legal
     with half(device):
@@ -84,8 +87,12 @@ def answer(net, x: np.ndarray, mask: np.ndarray, device, greedy: bool = False):
     if greedy:
         act = logp.argmax(1, keepdim=True)
     else:
-        noise = -torch.log(-torch.log(torch.rand_like(logp).clamp(1e-20, 1 - 1e-7)))
-        act = (logp + noise).masked_fill(logp < -1e8, -1e9).argmax(1, keepdim=True)
+        if noise is None:
+            luck = torch.rand_like(logp)
+        else:
+            luck = torch.from_numpy(padded(noise.astype(np.float32), size)).to(device)
+        gumbel = -torch.log(-torch.log(luck.clamp(1e-20, 1 - 1e-7)))
+        act = (logp + gumbel).masked_fill(logp < -1e8, -1e9).argmax(1, keepdim=True)
     chosen = logp.gather(1, act)[:, 0]
     out = torch.stack([act[:, 0].float(), chosen, torch.sigmoid(value.float())]).cpu().numpy()
     return out[0, :n].astype(np.int32), out[1, :n], out[2, :n]

@@ -44,6 +44,18 @@ team. A refused choice is normal where the foe may be trapping: Showdown says so
 again in Showdown and compares every number at every choice. On 2026-12-30 all 28,331 choices of
 200 battles were the same bit for bit, as were 3,186 with one to five Pokémon at level 50.
 
+To ask for many moves at once, send `serve.py` a list of decisions, or use it from Python:
+
+```python
+player = serve.Player("RUN/net-00530.pt")
+replies = player.choose([dict(battle="a", seat="p1", start=..., writes=...), ...])
+```
+
+Each reply has the move and the network's own estimate of its chance of winning, which has not been
+checked against results. The fields are described at the top of `serve.py`. On 2026-12-30, on two CPU
+threads of a busy laptop, it answered 236 decisions a second one at a time and 1,493 in batches of 64.
+Batches of 256 were no faster.
+
 Outside what it trained on, it still plays, but how well is unmeasured:
 
 - It learned six against six at level 100 from 638 teams. Smaller teams, level 50 and unfamiliar

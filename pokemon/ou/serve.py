@@ -1,40 +1,33 @@
-"""A saved network as a player in Pokemon Showdown battles, asked through pipes by player.js.
+"""A saved network as a player in Pokemon Showdown battles, one at a time or many at once.
 
 Usage: python -m pokemon.ou.serve NET.pt FROM TO
 
-The network reads the engine's own observation. gen3ai builds it from one side's protocol lines with
-`live_reader`, the reader its training rows come from, so nothing here computes a number of it. Each
-request is one line of JSON: the writes our side was sent, ending in our request, and nothing else.
+`Player.choose` takes any number of waiting decisions and asks the network once for all of them. As a
+program it reads lines of JSON from the pipe FROM and answers each on TO: one decision for one reply,
+or a list of decisions for a list of replies in the same order. player.js asks one at a time.
+
+A decision is a dictionary:
+  seat    "p1" or "p2"
+  battle  any name that tells battles in progress apart (default "")
+  start   at a side's first decision its {name, team, seed}, else null
+  writes  the messages our side was sent since its last decision, each a list of lines, the last
+          ending in our request. Nothing else about the battle is known here.
+  sample  draw the move from the network's probabilities instead of taking the likeliest
+A reply has `choice`, the command for Showdown, `action`, and `win`, the network's own estimate of its
+chance of winning, or else `error`. A side that failed cannot go on. {battle, seat, over: true} frees
+what is kept for a side.
 """
 
 import base64
 import json
 import os
 import sys
-from functools import cache
-from importlib import import_module
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from pokemon.ou import engine
-
-
-@cache
-def reader_module() -> Any:
-    """gen3ai's client for its `live_reader` binary (main/live/reader.py), used as it is."""
-    sys.dont_write_bytecode = True  # leave the checkout as it was
-    sys.path.append(str(engine.root() / "src"))
-    return import_module("main.live.reader")
-
-
-def binary() -> str:
-    default = engine.root() / "src/rust_sim/target/release/live_reader"
-    path = Path(os.environ.get("GEN3AI_READER", default))
-    if not path.exists():
-        raise FileNotFoundError(f"no {path}; see pokemon/ou/README.md")
-    return str(path)
+from pokemon.ou.reader import Reader
 
 
 def legal_actions(mask: np.ndarray, tokens: dict[int, str]) -> np.ndarray:
@@ -47,24 +40,109 @@ def legal_actions(mask: np.ndarray, tokens: dict[int, str]) -> np.ndarray:
 
 
 class Seat:
-    """One side of one battle: the reader's history of it, and the seed of its random choices."""
+    """One side of one battle: the reader following it, and the seed of its random choices."""
 
-    def __init__(self, reader, seat: str, start: dict):
-        self.reader, self.seed, self.decisions = reader, start["seed"], 0
-        reader.open(seat, start["name"], start["team"])
+    def __init__(self, reader: Reader, seed: int):
+        self.reader, self.seed, self.decisions = reader, seed, 0
 
-    def look(self, writes: list[list[str]]):
-        """Read what was sent since the last choice. The last write must end at our request."""
-        frame = None
-        for write in writes:
-            frame = self.reader.feed(
-                [line for line in write if not reader_module().is_room_line(line)]
-            )
-        if frame is None:
-            raise RuntimeError("the reader saw no decision in: " + json.dumps(writes)[-600:])
-        if len(frame.row) != engine.OBS:
-            raise RuntimeError(f"the reader writes {len(frame.row)} numbers, not {engine.OBS}")
-        return frame
+    def luck(self) -> np.ndarray:
+        """Its own numbers for each choice, so no other battle in the batch can change them."""
+        self.decisions += 1
+        return np.random.default_rng([self.seed, self.decisions]).random(engine.ACTIONS)
+
+
+class Player:
+    def __init__(self, path: str, device: str = "cpu"):
+        from pokemon.ou.evaluate import load
+
+        self.net, self.device = load(path, device).eval(), device
+        self.seats: dict[tuple[str, str], Seat] = {}
+        self.idle: list[Reader] = []
+
+    def choose(self, asks: list[dict]) -> list[dict]:
+        from pokemon.ou.net import COLUMNS
+        from pokemon.ou.train import answer
+
+        keys = [(q.get("battle", ""), q["seat"]) for q in asks]
+        if len(set(keys)) < len(keys):
+            raise ValueError("a side can have only one decision in a batch")
+        replies: list[dict[str, Any]] = [{} for _ in asks]
+        frames: list = [None] * len(asks)
+
+        def each(which, act) -> None:
+            for i in which:
+                if "error" not in replies[i]:
+                    try:
+                        act(i)
+                    # The caller must see it; a silent default would hide it.
+                    except Exception as error:
+                        replies[i] = dict(error=f"{type(error).__name__}: {error}")
+                        if seat := self.seats.pop(keys[i], None):
+                            seat.reader.process.kill()
+                            seat.reader.close()
+
+        def start(i: int) -> None:
+            s = asks[i]["start"]
+            old = self.seats.pop(keys[i], None)
+            reader = old.reader if old else self.idle.pop() if self.idle else Reader()
+            self.seats[keys[i]] = Seat(reader, s["seed"])
+            reader.open(asks[i]["seat"], s["name"], s["team"])
+
+        def receive(i: int) -> None:
+            frames[i] = self.seats[keys[i]].reader.receive() or frames[i]
+
+        def check(i: int) -> None:
+            if frames[i] is None:
+                raise RuntimeError(f"no decision in: {json.dumps(asks[i]['writes'])[-600:]}")
+            replies[i]["legal"] = legal_actions(frames[i].mask, frames[i].commands)
+
+        for i, q in enumerate(asks):
+            if q.get("over") and (seat := self.seats.pop(keys[i], None)):
+                self.idle.append(seat.reader)
+        live = [i for i, q in enumerate(asks) if not q.get("over")]
+        # Send to every reader before waiting for any, so that they work at the same time.
+        fresh = [i for i in live if asks[i].get("start")]
+        each(fresh, start)
+        each(fresh, receive)
+        for k in range(max((len(asks[i]["writes"]) for i in live), default=0)):
+            now = [i for i in live if k < len(asks[i]["writes"])]
+            each(now, lambda i, k=k: self.seats[keys[i]].reader.feed(asks[i]["writes"][k]))
+            each(now, receive)
+        each(live, check)
+        live = [i for i in live if "error" not in replies[i]]
+        if not live:
+            return replies
+
+        x = np.stack([frames[i].row[COLUMNS] for i in live]).astype(np.float16)  # as in training
+        legal = np.stack([replies[i].pop("legal") for i in live])
+        # The likeliest move is the draw with no luck: the same number for every action.
+        luck = np.full(legal.shape, 0.5)
+        for row, i in enumerate(live):
+            own = self.seats[keys[i]].luck()
+            if asks[i].get("sample"):
+                luck[row] = own
+        actions, _, win = answer(self.net, x, legal.copy(), self.device, noise=luck)
+
+        def note(i: int) -> None:
+            row = live.index(i)
+            action = asks[i].get("force")  # a test replaying another battle's choices
+            action = int(actions[row]) if action is None else action
+            choice = frames[i].commands[action]
+            self.seats[keys[i]].reader.choose(choice)
+            replies[i] = dict(choice=choice, action=action, win=round(float(win[row]), 4))
+            if asks[i].get("show"):
+                replies[i]["row"] = base64.b64encode(frames[i].row.tobytes()).decode()
+                replies[i]["mask"] = frames[i].mask.tolist()
+                replies[i]["legal"] = legal[row].tolist()
+
+        each(live, note)
+        each(live, receive)
+        return replies
+
+    def close(self) -> None:
+        for reader in self.idle + [s.reader for s in self.seats.values()]:
+            reader.close()
+        self.idle, self.seats = [], {}
 
 
 def main() -> None:
@@ -73,41 +151,13 @@ def main() -> None:
     requests, replies = open(source), open(sink, "w")
     sys.stdout = sys.stderr
 
-    from pokemon.ou.evaluate import load
-    from pokemon.ou.net import COLUMNS, torch
-    from pokemon.ou.train import answer
+    from pokemon.ou.net import torch
 
     torch.set_num_threads(int(os.environ.get("OU_THREADS", "2")))
-    net = load(path, "cpu").eval()
-    reader = reader_module()
-    program, readers, seats = [binary()], {}, {}
+    player = Player(path, os.environ.get("OU_DEVICE", "cpu"))
     for line in requests:
         q = json.loads(line)
-        try:
-            name = q["seat"]
-            if q["start"]:
-                readers.setdefault(name, reader.LiveReader(program))
-                seats[name] = Seat(readers[name], name, q["start"])
-            seat = seats[name]
-            frame = seat.look(q["writes"])
-            legal = legal_actions(frame.mask, frame.tokens)
-            # Seeded per choice, so the other seat's battle cannot change this one's draws.
-            torch.manual_seed(seat.seed * 1_000_003 + seat.decisions)
-            seat.decisions += 1
-            if q.get("force") is None:
-                x = frame.row[None, COLUMNS].astype(np.float16)  # as in training
-                action = int(answer(net, x, legal[None], "cpu", greedy=not q["sample"])[0][0])
-            else:
-                action = q["force"]  # a test replaying another battle's choices
-            token = frame.tokens[action]
-            seat.reader.choose(token)
-            reply: dict[str, Any] = dict(choice=token, action=action)
-            if q.get("show"):
-                reply["row"] = base64.b64encode(frame.row.tobytes()).decode()
-                reply["mask"] = frame.mask.tolist()
-                reply["legal"] = legal.tolist()
-        except Exception as error:  # the caller must see it; a silent default would hide it
-            reply = dict(error=f"{type(error).__name__}: {error}")
+        reply = player.choose(q) if isinstance(q, list) else player.choose([q])[0]
         replies.write(json.dumps(reply) + "\n")
         replies.flush()
 
