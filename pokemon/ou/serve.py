@@ -143,6 +143,11 @@ class Player:
                     for a, c in frames[i].commands.items()
                     if c == action or (action == "move hiddenpower" and c.startswith(action))
                 ]
+                # A Pokemon that must recharge or go on has one choice, which that record gives by another name.
+                if not same and len(frames[i].commands) == 1:
+                    same = list(frames[i].commands)
+                if len(same) != 1:
+                    raise ValueError(f"cannot force {action!r} among {frames[i].commands}")
                 (action,) = same
             choice = frames[i].commands[action]
             self.seats[keys[i]].reader.choose(choice)

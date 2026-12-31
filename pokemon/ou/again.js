@@ -23,13 +23,15 @@ function begin(row, decision, option, i) {
   const b = new Battle({...line(">start "), p1: line(">player p1 "), p2: line(">player p2 ")});
   const past = ids.map(id => row.input.filter(x => x.startsWith(`>${id} `)).map(x => x.slice(4)));
   const me = Math.floor(row.job[1] / 2) % 2;  // as versus.py seats the network
-  return {b, past, me, decision, option, i, name: String(made++), looks: ids.map((_, s) => watcher(2 * i + s)), mine: 0, free: false};
+  return {b, past, me, decision, option, i, name: String(made++), looks: ids.map((_, s) => watcher(2 * i + s)), at: row.decisions[decision].at, free: false};
 }
 // What each side that must choose now is asked, with the recorded choice while the past lasts.
 function questions(g) {
   const {b} = g, asked = b.sides.map(s => s.activeRequest && !s.activeRequest.wait);
   // The moment itself: our choice is the option, and theirs is made anew.
-  const now = !g.free && asked[g.me] && g.mine === g.decision;
+  // It is found by the length of the log: a refused choice was recorded too, so counting our choices goes wrong.
+  const now = !g.free && asked[g.me] && b.log.length === g.at;
+  if (!g.free && b.log.length > g.at) throw Error(`battle ${g.name} went past the recorded moment`);
   if (now) b.resetRNG([1, 2, 3, 4].map(k => (g.i * 7919 + k * 104729) % 65536).join(","));
   const out = [];
   b.sides.forEach((s, k) => {
@@ -43,7 +45,6 @@ function questions(g) {
     }
     out.push({side: k, q: {...g.looks[k](s), battle: g.name, sample: k !== g.me, ...(force && {force})}});
   });
-  if (asked[g.me]) g.mine++;
   if (now) g.free = true;
   return out;
 }
