@@ -10,6 +10,11 @@ teams: once against NET and once against JUDGE, a network that no copy practised
 
 The rule, fixed on 2026-12-30 before the first run: practice helps if, against JUDGE, the practised
 copies beat the control by at least 3 points on average over the teams, with a 95% interval above 0.
+
+That comparison leans on one control copy, whose luck in practice moves every difference together. So,
+decided the same evening and also before any result, `--cross` afterwards plays every practised copy
+with every team against JUDGE. A copy's gain is its score with its own team, above what is usual for
+that team and for that copy. The same rule holds for the average gain, and it is the one to trust.
 """
 
 import copy
@@ -95,7 +100,47 @@ def judged(net, rival, team: str, foes: list[str], device, seed: int) -> float:
     return float(play(net, rival, [team, *foes], 0, device, plan=plan).mean())
 
 
+def own_gains(scores: np.ndarray) -> np.ndarray:
+    """For scores[copy, team], each copy's gain with its own team over the other copies and teams."""
+    n = len(scores)
+    own = np.diag(scores)
+    others = (scores.sum(0) - own) / (n - 1)  # the other copies with this team
+    away = (scores.sum(1) - own) / (n - 1)  # this copy with the other teams
+    # Other copies with other teams, less those with a team of their own.
+    rest = scores.sum() - scores.sum(0) - scores.sum(1) + own - (own.sum() - own)
+    rest /= (n - 1) * (n - 2)
+    return own - others - away + rest
+
+
+def cross(first: str, judge: str, pool: str, chosen: str, out: str) -> None:
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"  # fmt: skip
+    other, net = load(judge, device), load(first, device)
+    foes, teams = json.loads(Path(pool).read_text())["test"], json.loads(Path(chosen).read_text())
+    kept = Path(out, "cross.jsonl")
+    kept.touch()
+    done = {(r["copy"], r["team"]): r["score"] for r in map(json.loads, kept.open())}
+    for name, _ in teams:
+        net.load_state_dict(
+            torch.load(Path(out, f"{name}.pt"), weights_only=True, map_location=device)
+        )
+        for k, (against, team) in enumerate(teams):
+            if (name, against) not in done:
+                score = judged(net, other, team, foes, device, 100 + k)
+                done[name, against] = score
+                with kept.open("a") as f:
+                    f.write(json.dumps(dict(copy=name, team=against, score=score)) + "\n")
+    names = [n for n, _ in teams]
+    scores = np.array([[done[a, b] for b in names] for a in names])
+    gain = own_gains(scores)
+    print(json.dumps(dict(zip(names, (100 * gain).round(1).tolist(), strict=True))))
+    error = 2.36 * gain.std(ddof=1) / len(gain) ** 0.5  # Student's t for eight teams
+    print(f"own team: {100 * gain.mean():+.1f} points, +- {100 * error:.1f}")
+
+
 def main() -> None:
+    if "--cross" in sys.argv:
+        sys.argv.remove("--cross")
+        return cross(*sys.argv[1:6])
     first, judge, pool, chosen, out = sys.argv[1:6]
     rounds, out = int(sys.argv[6]) if len(sys.argv) > 6 else 20, Path(out)
     out.mkdir(parents=True, exist_ok=True)

@@ -243,3 +243,48 @@ def test_a_rehearsal_teaches_the_copy_from_its_own_seat_only():
     rehearse.learn(net, Net(32, 2, 2), optimizer, data, s, "cpu", old)
     assert all(torch.equal(a, b) for a, b in zip(before, old.parameters(), strict=True))
     e.close()
+
+
+@pytest.mark.skipif(not can_replay(), reason="needs torch, node and the built engine")
+def test_forgotten_and_silent_readers_are_stopped(tmp_path, monkeypatch):
+    from pokemon.ou import parity
+    from pokemon.ou.net import Net, torch
+
+    lost = reader.Reader()
+    process = lost.process
+    del lost
+    assert process.returncode is not None
+
+    silent = reader.Reader()
+    monkeypatch.setattr(reader, "PATIENCE", 0.2)
+    with pytest.raises(TimeoutError):
+        silent.receive()
+    silent.close()
+    monkeypatch.undo()
+
+    saved = tmp_path / "net.pt"
+    weights = dict(width=32, heads=2, layers=2)
+    torch.save(dict(settings=weights, average=Net(32, 2, 2).state_dict()), saved)
+    pool = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:6]
+    first = lines_of(parity.record(pool, 1)[0], 0)[0]
+    monkeypatch.setattr(serve, "KEPT", 2)
+    player = serve.Player(str(saved))
+    dropped = []
+    for name in "abc":
+        assert "choice" in player.choose([first | dict(battle=name)])[0]
+        dropped.append(player.seats[name, first["seat"]].reader.process)
+    assert [b for b, _ in player.seats] == ["b", "c"] and dropped[0].returncode is not None
+    assert all("choice" in r for r in player.choose([first | dict(battle=n) for n in "xyz"]))
+    assert [b for b, _ in player.seats] == ["x", "y", "z"]  # a batch is never cut short
+    player.close()
+
+
+@pytest.mark.skipif(not importlib.util.find_spec("torch"), reason="needs torch")
+def test_only_a_gain_with_the_own_team_counts_as_practice():
+    from pokemon.ou import rehearse
+
+    rng = np.random.default_rng(4)
+    stronger, easier = rng.normal(0, 0.1, (8, 1)), rng.normal(0, 0.1, (1, 8))
+    scores = 0.5 + stronger + easier  # better copies and easier teams, but no practice effect
+    assert np.allclose(rehearse.own_gains(scores), 0)
+    assert np.allclose(rehearse.own_gains(scores + 0.04 * np.eye(8)), 0.04)
