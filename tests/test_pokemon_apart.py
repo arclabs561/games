@@ -64,5 +64,6 @@ def test_the_good_ones_are_the_best_rated_that_differ(habits):
     # 13 has no choices, 12 chooses as 11 does, and 9 is asked about.
     assert apart.good(9, does, ratings) == [does[k] for k in (12, 10, 8, 7, 6, 5, 4, 3)]
     # A copy of the program itself is nobody else.
-    assert does[9] not in apart.good(9, does | {13: does[9]}, ratings)
+    others = apart.good(9, does | {13: does[9]}, ratings)
+    assert others and does[9] not in others
     assert apart.good(3, {k: does[k] for k in range(8)}, ratings) is None

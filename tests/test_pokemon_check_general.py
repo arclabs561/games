@@ -23,7 +23,7 @@ def test_formatting_keeps_every_number_and_names_a_syntax_error(tmp_path):
     assert "\n\n\n" not in text
     assert [text[i:j] for i, j in tune.genes(text)] == [RACE[i:j] for i, j in tune.genes(RACE)]
     file.write_text(RACE.replace("return value", "return value ("))
-    assert "SyntaxError" in check_general.tidy(file)
+    assert "SyntaxError" in (check_general.tidy(file) or "")
 
 
 @pytest.mark.parametrize(

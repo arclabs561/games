@@ -94,7 +94,7 @@ def test_a_program_that_insists_on_an_illegal_command_is_at_fault(tmp_path):
 def test_a_program_that_fails_while_loading_is_at_fault_on_either_side(tmp_path):
     bad = tmp_path / "bad.js"
     bad.write_text("module.exports = {choose: nothing.here};")
-    ask = dict(job="match", rules="gen3", turns=300)
+    ask: dict = dict(job="match", rules="gen3", turns=300)
     ask["games"] = [dict(team=TEAM, rival=TEAM, seed=[1, 2, 3, 4])]
     found = battles.Workers(tmp_path, 1).ask(
         [dict(ask, player=str(bad), against="plan"), dict(ask, player="plan", against=str(bad))]

@@ -58,7 +58,7 @@ def test_a_hint_draws_new_parts_as_often_as_people_use_them(tmp_path):
     u, rng = Universe("emerald", 6, "gen3ou"), np.random.default_rng(8)
     u.learn(tmp_path / "usage.json")
     u.hint = 1.0
-    have = dict(name="", species="Swampert", moves=["roar", "toxic", "rest", "sleeptalk"], item="Leftovers", ability="Torrent", nature="Hardy", evs=dict.fromkeys(STATS, 84), ivs=dict.fromkeys(STATS, 31), gender="M", level=100, shiny=False)  # fmt: skip
+    have: dict = dict(name="", species="Swampert", moves=["roar", "toxic", "rest", "sleeptalk"], item="Leftovers", ability="Torrent", nature="Hardy", evs=dict.fromkeys(STATS, 84), ivs=dict.fromkeys(STATS, 31), gender="M", level=100, shiny=False)  # fmt: skip
     came: dict = {k: Counter() for k in PARTS}
     for _ in range(600):
         new, part, source = u.vary(rng, have)
