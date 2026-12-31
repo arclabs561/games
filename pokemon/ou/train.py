@@ -29,6 +29,7 @@ SETTINGS: dict[str, Any] = dict(
     entropy=0.01,
     grad=0.5,
     anchor=0.0,  # how strongly to stay near a given network's choices; rehearse.py uses it
+    magnet=0.0,  # how strongly to stay near the averaged weights' choices (EMAgnet, arXiv 2606.23995)
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
     width=128,
@@ -195,6 +196,11 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None) -> 
                 was = anchor(b["x"].float(), b["mask"])[0]
             apart = logp.clamp(min=-50) - was.clamp(min=-50)
             loss = loss + s["anchor"] * (logp.exp() * apart).sum(1).mean()
+        if s["magnet"]:
+            with torch.no_grad(), half(device):
+                was = average(b["x"].float(), b["mask"])[0]
+            apart = was.clamp(min=-50) - logp.clamp(min=-50)
+            loss = loss + s["magnet"] * (was.exp() * apart).sum(1).mean()
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         norm = torch.nn.utils.clip_grad_norm_(net.parameters(), s["grad"])

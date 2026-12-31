@@ -150,3 +150,42 @@ def test_a_continued_run_uses_the_learning_rate_it_is_given(tmp_path):
     saved = torch.load(tmp_path / "latest.pt", weights_only=True)
     assert saved["done"]["rounds"] == 2
     assert [g["lr"] for g in saved["optimizer"]["param_groups"]] == [0.0001]
+
+
+@needs_torch
+def test_the_magnet_pulls_choices_toward_the_averaged_weights():
+    """With nothing to gain from any choice, only the magnet can move the network."""
+    from pokemon.ou.net import COLUMNS, Net, torch
+    from pokemon.ou.train import SETTINGS, learn
+
+    rng = np.random.default_rng(0)
+    n = 64
+    mask = (rng.random((n, engine.ACTIONS)) < 0.6).astype(np.uint8)
+    mask[:, 0] = 1
+    data = dict(x=np.zeros((n, len(COLUMNS)), np.float16), mask=mask, act=np.zeros(n, np.int64),
+                logp=np.zeros(n, np.float32), value=rng.random(n, np.float32),
+                gain=np.zeros(n, np.float32))  # fmt: skip
+
+    def moved(magnet: float) -> tuple[float, float]:
+        torch.manual_seed(0)
+        net, average = Net(16, 2, 1), Net(16, 2, 1).requires_grad_(False)
+        with torch.no_grad():
+            average.act.weight.normal_()  # firm preferences, far from the new network's even ones
+        x, legal = torch.zeros(n, len(COLUMNS)), torch.from_numpy(mask)
+
+        def apart() -> float:
+            with torch.no_grad():
+                was, now = (m(x, legal)[0].clamp(min=-50) for m in (average, net))
+            return float((was.exp() * (was - now)).sum(1).mean())
+
+        before = apart()
+        optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+        s = SETTINGS | dict(minibatch=n, magnet=magnet, value=0.0, entropy=0.0, average=1.0)
+        for _ in range(100):
+            learn(net, average, optimizer, data, s, "cpu")
+        return before, apart()
+
+    before, after = moved(1.0)
+    assert after < before / 2
+    before, after = moved(0.0)
+    assert after == pytest.approx(before)
