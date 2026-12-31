@@ -8,14 +8,17 @@ const ou = require("./player");
 
 const [showdown, code] = process.argv.slice(2).map(x => path.resolve(x));
 const {Battle} = require(path.join(showdown, "dist/sim"));
-const kakuna = require(code.endsWith(".js") ? code : path.join(code, "outside_player"));
+const rival = (code, env) => code.endsWith(".js") ? x => require(code).player({...x, env}) : require(path.join(code, "outside_player")).open(env).player;
+const second = rival(code, process.env);
+// FIRST puts another outside player in place of the network: {code, env}.
+const given = process.env.FIRST && JSON.parse(process.env.FIRST), other = given && rival(path.resolve(given.code), given.env);
 
 function play({teams, seed, seat, luck, sample, rivalSample, trace}) {
   // The names do not say who is who.
   const b = new Battle({formatid: "gen3ou", seed, p1: {name: "p1", team: teams[0]}, p2: {name: "p2", team: teams[1]}});
   // Each of our decisions, with how much of the battle's log came before it.
   const seen = [], tell = trace && (r => seen.push({turn: b.turn, at: b.log.length, ...r}));
-  const players = [ou.create({seed: luck[0], sample, tell}), kakuna.player({seed: luck[1], sample: rivalSample})];
+  const players = [other ? other({seed: luck[0], sample: rivalSample}) : ou.create({seed: luck[0], sample, tell}), second({seed: luck[1], sample: rivalSample})];
   if (seat) players.reverse();
   const refused = [0, 0], defaults = [0, 0];
   try {

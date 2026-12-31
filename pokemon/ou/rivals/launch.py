@@ -2,8 +2,9 @@
 
 python -m pokemon.ou.rivals.launch --most DOLLARS OUT DATASET TEAMS NET BLOCKS PAIRS WORKERS RIVAL,RIVAL.. [RIVAL,RIVAL.. ...]
 
-One machine for each group of rivals, and for each part of BLOCKS: 0,1/2,3 gives every group two machines. DATASET is a private Hugging Face dataset; TEAMS and NET are paths in it. Only committed files are sent,
-to DATASET/code/COMMIT, so every result names the code that made it. --most is what it may cost if every job runs until
+One machine for each group of rivals, and for each part of BLOCKS: 0,1/2,3 gives every group two machines. DATASET is a private
+Hugging Face dataset. TEAMS and NET are paths in it, but NET may also be a rival, so that two of them meet. Only committed files are
+sent, to DATASET/code/COMMIT, so every result names the code that made it. --most is what it may cost if every job runs until
 its time limit. Each finished job leaves a log in OUT. OUT/jobs.txt has the ids: `hf jobs cancel ID` stops one.
 """
 
@@ -58,6 +59,7 @@ def main() -> None:
     print(f"{len(jobs)} machines, at most ${cost:.2f}", flush=True)
     if cost > most:
         sys.exit("More than --most")
+    one = net if net in names() else f"/data/{net}"
     commit = send(dataset)
     out.mkdir(parents=True, exist_ok=True)
     left = {}
@@ -66,11 +68,11 @@ def main() -> None:
         said = hf(
             "jobs", "run", "--detach", "--flavor", FLAVOR, "--timeout", f"{HOURS}h", "--name", f"rivals-{g[0].lower().replace('_', '-').replace('.', '-')}",
             "-v", f"hf://datasets/{dataset}:/data:ro", "rust:1-trixie",
-            "bash", f"{code}/pokemon/ou/rivals/job.sh", code, f"/data/{teams}", f"/data/{net}", b, *numbers, *g,
+            "bash", f"{code}/pokemon/ou/rivals/job.sh", code, f"/data/{teams}", one, b, *numbers, *g,
         )  # fmt: skip
         found = re.search(r"\bid=([0-9a-f]{20,})", said)
         assert found, said
-        left[found[1]] = f"{g[0]}-{b.replace(',', '-')}"
+        left[found[1]] = f"{net + '-' if net in names() else ''}{g[0]}-{b.replace(',', '-')}"
         with (out / "jobs.txt").open("a") as f:
             f.write(f"{found[1]} {commit} {','.join(g)} {b}\n")
     while left:

@@ -4,6 +4,8 @@
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const {spawn, execFileSync} = require("node:child_process");
 
+// One player and the program behind it. Two of them, each with an environment of its own, can meet in one battle.
+function open(env) {
 let link = null;
 // One server may decide for many workers at once, see kakuna_server.py.
 // RIVAL_SERVER and RIVAL_PYTHON start another program that speaks the same way, one for each worker.
@@ -17,15 +19,15 @@ function join(hub) {
   link = {out: fs.openSync(to, "w"), in: fs.openSync(from, "r"), log: path.join(hub, "log"), rest: ""};
 }
 function connect() {
-  const home = process.env.KAKUNA_HOME;
-  if (process.env.KAKUNA_HUB) return join(process.env.KAKUNA_HUB);
+  const home = env.KAKUNA_HOME;
+  if (env.KAKUNA_HUB) return join(env.KAKUNA_HUB);
   if (!home) throw Error("Set KAKUNA_HOME to the folder that holds metamon-env and metamon-kakuna");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "outside-")), to = path.join(dir, "to"), from = path.join(dir, "from");
   execFileSync("mkfifo", ["-m", "600", to, from]);
   const log = fs.openSync(path.join(dir, "log"), "w");
-  const python = process.env.RIVAL_PYTHON || path.join(home, "metamon-env/bin/python");
-  const child = spawn(python, [process.env.RIVAL_SERVER || path.join(__dirname, "kakuna_server.py"), home, to, from, process.env.KAKUNA_DEVICE || "cpu"],
-    {stdio: ["ignore", log, log]});
+  const python = env.RIVAL_PYTHON || path.join(home, "metamon-env/bin/python");
+  const child = spawn(python, [env.RIVAL_SERVER || path.join(__dirname, "kakuna_server.py"), home, to, from, env.KAKUNA_DEVICE || "cpu"],
+    {stdio: ["ignore", log, log], env});
   child.unref();
   link = {out: fs.openSync(to, "w"), in: fs.openSync(from, "r"), log: path.join(dir, "log"), rest: ""};
 }
@@ -44,10 +46,25 @@ function ask(q) {
   if (reply.error) throw Error(reply.error);
   return reply;
 }
+function player({seed, sample = true}) {
+  let battle = null, read = 0;
+  return side => {
+    const b = side.battle, fresh = b !== battle;
+    if (fresh) { battle = b; read = 0; }
+    const lines = heard(b.log.slice(read), side.id, env.RIVAL_TIMES);
+    read = b.log.length;
+    const reply = ask({seat: side.id, start: fresh ? {gen: b.gen, me: side.id, foes: side.foe.pokemon.length, seed: seed >>> 0, team: side.pokemon.map(p => ({species: p.set.species || p.set.name, nature: p.set.nature, evs: p.set.evs || {}}))} : null,
+      lines, request: side.activeRequest, sample});
+    if (env.KAKUNA_TRACE) fs.appendFileSync(env.KAKUNA_TRACE, JSON.stringify({turn: b.turn, ...reply, lines}) + "\n");
+    return reply.choice || "default";
+  };
+}
+return {player, ask};
+}
 // What this side reads: its own exact health, and the opponent's as a percentage.
-// RIVAL_TIMES keeps the time that starts each update, for a player that splits a battle there.
-const UNHEARD = process.env.RIVAL_TIMES ? /^\|(debug|request|inactive|raw)/ : /^\|(debug|t:|request|inactive|raw)/;
-function heard(lines, me) {
+// `times` keeps the time that starts each update, for a player that splits a battle there.
+function heard(lines, me, times) {
+  const unheard = times ? /^\|(debug|request|inactive|raw)/ : /^\|(debug|t:|request|inactive|raw)/;
   const out = [];
   for (let i = 0; i < lines.length; i++) {
     let line = lines[i];
@@ -55,7 +72,7 @@ function heard(lines, me) {
       line = line.slice(7) === me ? lines[i + 1] : lines[i + 2];
       i += 2;
     }
-    if (!line || UNHEARD.test(line)) continue;
+    if (!line || unheard.test(line)) continue;
     const parts = line.split("|");
     if (parts[2] && /^p[12][a-c]?: /.test(parts[2]) && !parts[2].startsWith(me)) for (let k = 3; k < parts.length; k++) {
       const m = /^(\d+)\/(\d+)( .*)?$/.exec(parts[k]);
@@ -68,17 +85,4 @@ function heard(lines, me) {
   }
   return out;
 }
-function player({seed, sample = true}) {
-  let battle = null, read = 0;
-  return side => {
-    const b = side.battle, fresh = b !== battle;
-    if (fresh) { battle = b; read = 0; }
-    const lines = heard(b.log.slice(read), side.id);
-    read = b.log.length;
-    const reply = ask({seat: side.id, start: fresh ? {gen: b.gen, me: side.id, foes: side.foe.pokemon.length, seed: seed >>> 0, team: side.pokemon.map(p => ({species: p.set.species || p.set.name, nature: p.set.nature, evs: p.set.evs || {}}))} : null,
-      lines, request: side.activeRequest, sample});
-    if (process.env.KAKUNA_TRACE) fs.appendFileSync(process.env.KAKUNA_TRACE, JSON.stringify({turn: b.turn, ...reply, lines}) + "\n");
-    return reply.choice || "default";
-  };
-}
-module.exports = {player, heard, ask};
+module.exports = {...open(process.env), open, heard};

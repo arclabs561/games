@@ -195,3 +195,49 @@ def main(argv):
     # A battle it cannot follow is reported, not played blindly, and the next one starts afresh.
     assert "a new line" in replies[3]["error"] and len(replies) == 6
     assert heard[3:] == [["9", ["|start", request(1)]], ["9", ["|turn|2", request(2)]]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_two_rivals_each_have_a_program_of_their_own(tmp_path):
+    server = tmp_path / "server.py"
+    server.write_text(
+        "import json, os, sys\nsource, sink = open(sys.argv[2]), open(sys.argv[3], 'w')\n"
+        "for x in source:\n    print(json.dumps({'choice': [os.environ['WHO'], json.loads(x)['lines']]}), file=sink, flush=True)\n"
+    )
+    code = """
+    const battle = {gen: 3, turn: 1, log: ["|t:|1", "|turn|1"]}, one = {pokemon: [], battle, activeRequest: {}};
+    const p1 = {...one, id: "p1", foe: one}, p2 = {...one, id: "p2", foe: one};
+    const {open} = require(process.argv[1]), env = {...process.env, WHO: "first", RIVAL_TIMES: "1"};
+    const first = open(env).player({seed: 1}), second = open({...process.env, WHO: "second"}).player({seed: 2});
+    console.log(JSON.stringify([first(p1), second(p2)]));
+    """
+    env = os.environ | dict(
+        RIVAL_SERVER=str(server), RIVAL_PYTHON=sys.executable, KAKUNA_HOME="/nowhere"
+    )
+    script = str(Path(rivals.__file__).parents[2] / "outside_player.js")
+    out = subprocess.run(
+        ["node", "-e", code, script], env=env, capture_output=True, text=True, timeout=60
+    )
+    # The settings of one, here whether it wants to hear the time, do not reach the other.
+    assert json.loads(out.stdout) == [["first", ["|t:|1", "|turn|1"]], ["second", ["|turn|1"]]]
+
+
+def test_a_rival_can_take_the_place_of_our_network(play, monkeypatch):
+    seen = {}
+
+    def note(todo, rows, code, env, workers):
+        seen.update(env, code=code)
+        with rows.open("a") as f:
+            for q in todo:
+                row = dict(job=q["job"], won=1, turns=9, refused=[0, 0], defaults=[0, 0])
+                f.write(json.dumps(row) + "\n")
+
+    monkeypatch.setattr(play.versus, "play", note)
+    monkeypatch.setenv("KAKUNA_HOME", "/nowhere")
+    summary, _ = play.match("hand-wall", "GymLeader", ["a", "b"], [0], 2, 1)
+    first = json.loads(seen["FIRST"])
+    assert (summary["net"], summary["rival"]) == ("GymLeader", "hand-wall")
+    assert first["env"]["RULES_NAME"] == "GymLeader" and "STYLE" not in first["env"]
+    assert seen["STYLE"] == "wall" and "RULES_NAME" not in seen
+    play.match("hand-wall", "run/net.pt", ["a", "b"], [0], 2, 1)
+    assert seen["OU_NET"] == "run/net.pt"

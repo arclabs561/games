@@ -45,6 +45,9 @@ torchpy -m pokemon.ou.rivals.play TEAMS.json NET.pt 0,1 100 8 GymLeader Kadabra4
 `torchpy` is defined in `../README.md`. A block is always the same teams, dice and seats, so the same block against two rivals, or
 by two networks, can be compared battle by battle. Teams are exchanged within a pair.
 
+In place of `NET.pt` the name of a rival makes two of them meet. That is the way to learn how strong they are apart from us: a player that has met nobody
+but our network has a rating that only repeats that one result.
+
 On rented machines, one for each group of names, with committed code only (`0/1` in place of `0,1` gives each block a machine of its own):
 
 ```sh

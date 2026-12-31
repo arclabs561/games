@@ -1,6 +1,6 @@
-"""Our network against any rival of rivals.json, in Pokemon Showdown's own Gen 3 OU.
+"""A network of ours, or a rival, against any rival of rivals.json, in Pokemon Showdown's own Gen 3 OU.
 
-GEN3AI_DIR=... KAKUNA_HOME=... PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.rivals.play TEAMS.json NET.pt BLOCKS PAIRS WORKERS RIVAL...
+GEN3AI_DIR=... KAKUNA_HOME=... PYTHONPATH=. TORCH_PYTHON -m pokemon.ou.rivals.play TEAMS.json NET.pt|RIVAL BLOCKS PAIRS WORKERS RIVAL...
 
 setup.sh has to run first. BLOCKS is 0,1,2: the same block means the same teams, dice and seats for every rival and every
 network, so parts played on different machines add up. Prints each battle, and one line of the result for each rival.
@@ -22,7 +22,7 @@ import numpy as np
 
 from pokemon.ou import versus
 from pokemon.ou.evaluate import interval
-from pokemon.ou.rivals import BOOK, saves
+from pokemon.ou.rivals import BOOK, names, saves
 
 HERE = Path(__file__).parent
 
@@ -85,11 +85,14 @@ def match(rival, net, teams, blocks, pairs, workers) -> tuple[dict, list[dict]]:
     left = [q for b in blocks for q in versus.requests(teams, pairs, b)]
     while left:
         # Started anew after an error, because its server may have stopped.
-        with ready(rival) as (code, env):
+        # `net` may be another rival. It gets all of its own environment, so that it cannot find the other's program.
+        with (ready(net) if net in names() else contextlib.nullcontext()) as first, ready(rival) as (code, env):  # fmt: skip
             env |= dict(OU_NET=net, OU_PYTHON=sys.executable, OU_THREADS="1")
             env["PYTHONPATH"] = os.pathsep.join(
                 x for x in (str(HERE.parents[2]), env.get("PYTHONPATH")) if x
             )
+            if first:
+                env["FIRST"] = json.dumps(dict(code=str(first[0]), env=dict(first[1])))
             try:
                 versus.play(left, rows, code, env, workers)
                 break

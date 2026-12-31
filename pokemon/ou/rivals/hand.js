@@ -236,11 +236,11 @@ function make(style = {}, effect = () => 1) {
     return best;
   };
 }
-// As versus.js wants a rival: STYLE names its weights, and WEIGHTS changes some of them.
-function player({seed}) {
+// As versus.js wants a rival: STYLE in `env` names its weights, and WEIGHTS changes some of them.
+function player({seed, env = process.env}) {
   const {Dex} = require(require("node:path").resolve(process.argv[2], "dist/sim")), gen3 = Dex.mod("gen3");
   const effect = (type, types) => gen3.getImmunity(type, types) ? 2 ** gen3.getEffectiveness(type, types) : 0;
-  const act = make({...STYLES[process.env.STYLE || "even"], ...JSON.parse(process.env.WEIGHTS || "{}")}, effect);
+  const act = make({...STYLES[env.STYLE || "even"], ...JSON.parse(env.WEIGHTS || "{}")}, effect);
   const {general} = require("../../evolve/rulebook");
   let x = (seed >>> 0) || 1, choose = null, battle = null;
   const draw = () => {
