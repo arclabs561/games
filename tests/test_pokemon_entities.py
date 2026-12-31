@@ -564,7 +564,7 @@ def test_branches_of_a_model_enter_children_and_the_next_question_tells_how_they
         return f"{good}\nBRANCH: (best (best 1))\nBRANCH: (fly me.hp)"
 
     # With only twenty children, for a third of the seeds none has the place of an idea.
-    w = entities.run(tmp_path / "x", 3, 2, generations=2, size=30, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
+    w = entities.run(tmp_path / "x", 4, 2, generations=2, size=30, cups=1, islands=1, say=say, critic=lambda text: read.append(text) or "It is short.")  # fmt: skip
     ideas = [e for e in w.all if e.get("mutation", {}).get("kind") == "idea"]
     first = [x for x in asked if x.startswith("# Other branches")]
     assert len(first) == 2 and "Nothing yet." in first[0] and ideas

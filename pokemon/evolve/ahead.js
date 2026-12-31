@@ -57,6 +57,8 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
       for (const k of TIMED) if (p.volatiles[k]?.duration) p.volatiles[k].duration = 1 + Math.floor(luck() * 3);
     }
     c.resetRNG(world.luck.join(","));
+    // What a program draws follows from this seed. With that of the real battle we would foresee what the opponent draws.
+    c.prngSeed = world.luck.join(",");
     // The opponent's request lists its real moves, so it is made again from the guess.
     c.makeRequest(c.requestState);
     return c;

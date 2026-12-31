@@ -22,7 +22,7 @@ Every move of the Pokémon that are played with, without its name, and how many 
 
 # Rules
 
-Plain JavaScript without randomness. None of these words may stand in its code, neither as a name nor in a text: {banned}. It may define any functions and constants, and keep what it
+Plain JavaScript. The only chance in it is `state.luck`. None of these words may stand in its code, neither as a name nor in a text: {banned}. It may define any functions and constants, and keep what it
 likes in `notes`. It must not name any Pokémon, move, item or ability. `state.actions` is never empty. A choice may take at most {steps} steps.
 
 Before its first battle a program chooses in all the positions that the values above come from. If it breaks in one, or returns a place that `actions` does not have,

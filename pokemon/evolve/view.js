@@ -91,6 +91,15 @@ function looked(table, name) {
   if (!known.has(name)) known.set(name, table.get(name));
   return known.get(name);
 }
+// One number from 0 to 1 for each choice of a side, by which a program can choose by lot. It follows from the seed of the battle, so a battle can be played again,
+// and a program that is compared with another gets the same. The opponent cannot ask for it. A copy of a battle for looking ahead needs a seed of its own (`ahead.js`).
+function luck(side) {
+  const b = side.battle, fallen = b.sides.map(s => s.pokemonLeft).join();
+  let h = 2166136261;
+  for (const c of [b.prngSeed, side.id, b.turn, b.requestState, fallen].join("|")) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (const [shift, by] of [[16, 0x85ebca6b], [13, 0xc2b2ae35]]) h = Math.imul(h ^ h >>> shift, by);
+  return Math.floor(((h ^ h >>> 16) >>> 0) / 4294967296 * 1000) / 1000;
+}
 function player(fresh, make) {
   const mod = fresh(), views = new WeakMap(), logs = new WeakMap(), foul = [];
   const no = what => { foul.push(what); throw Error("Not visible: " + what); };
@@ -129,6 +138,7 @@ function player(fresh, make) {
       if (k === "sideConditions") return Object.fromEntries(Object.entries(s.sideConditions).map(([x, v]) => [x, {layers: v.layers || 1}]));
       if (["id", "n", "name", "pokemonLeft"].includes(k)) return s[k];
       if (own && k === "activeRequest") return copy(s.activeRequest);
+      if (own && k === "luck") return luck(s);
       return stop();
     });
   }

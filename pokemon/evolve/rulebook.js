@@ -557,7 +557,7 @@ function look(side) {
       canHeal: kit[i].some(x => HALF.has(x.id) || x.id === "rest"), actsAsleep: kit[i].some(x => ASLEEP.has(x.id))})),
     foes: theirs.map(p => body(b, p, m, foeKey(p), false, me)), unseen: side.foe.pokemonLeft - theirs.filter(p => !p.fainted).length, give, take, faster,
     foeMoves: foe && !foe.fainted ? menace[theirs.indexOf(foe)].map(x => ({kind: "move", known: x.known, repeats: m.last === x.move.id, ...describe(b, x.move, foe, me, false, m)})) : [],
-    myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: seen, actions,
+    myHazards: hazards(side), foeHazards: hazards(side.foe), myScreens: screens(side), foeScreens: screens(side.foe), habits: seen, luck: side.luck, actions,
   };
   return {state, command, m};
 }

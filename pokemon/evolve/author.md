@@ -14,7 +14,7 @@ place of the action that it takes.
 
 # Rules
 
-Plain JavaScript without randomness. None of these words may stand in its code, neither as a name nor in a text: {banned}. It may define any functions and constants, and keep what it likes in `notes`. It must not name any Pokémon,
+Plain JavaScript. The only chance in it is `state.luck`. None of these words may stand in its code, neither as a name nor in a text: {banned}. It may define any functions and constants, and keep what it likes in `notes`. It must not name any Pokémon,
 move, item or ability. `state.actions` is never empty. A choice may take at most {steps} steps. The program may have at most {most} lines.
 {parents}
 # How to answer

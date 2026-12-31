@@ -17,6 +17,7 @@ that lasts for the battle. Every amount of HP or damage is a share of the full H
 | `myHazards`, `foeHazards` | layers that hurt or poison Pokémon coming in on that side |
 | `myScreens`, `foeScreens` | what protects that side now: `physical`, `special`, `status`, each true or false |
 | `habits` | counts of what this opponent chose: `leaves`, `attacks`, `boosts`, `heals`, `other`. Also `turnsIn` and `myTurnsIn`, turns since each side last came in |
+| `luck` | a number from 0 up to 1, drawn anew for each of your choices. The opponent does not know it. It is the only thing here that can make you choose differently in the same position |
 
 An action is `{kind: "switch", to: i}` or `{kind: "move", ...}` with:
 `type` (a word such as "Fire"), `power` (divided by 100), `attack` (true if it is meant to do damage), `damage` (of a middling hit; one does 91 to 108% of it, a critical one twice that), `knockout` (the chance that a hit faints the foe, critical ones included; about a half where `damage` is just what the foe has left), `accuracy` (neither of the two counts it), `priority`, `physical`, `works` (false if it would do nothing as things stand), `heal`,
