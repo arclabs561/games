@@ -6,6 +6,10 @@ import pytest
 from pokemon.evolve import battles
 from tests import pokemon_trios
 
+pytestmark = pytest.mark.skipif(
+    not (battles.DEPS / "showdown/dist/sim").is_dir(), reason="Requires frontier-setup"
+)
+
 SPY = """
 const known = JSON.parse(NAMES);
 const seen = [];

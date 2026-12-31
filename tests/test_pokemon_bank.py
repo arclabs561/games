@@ -719,6 +719,7 @@ def test_a_leader_looks_ahead_with_the_known_players_as_its_library(tmp_path):
     assert done.returncode == 0 and int(done.stdout) > 3, done.stderr[-800:]
 
 
+@needs
 def test_results_against_the_outside_player_are_not_reused_for_other_settings(tmp_path):
     from pokemon.evolve.coevolve import Teams
 
@@ -778,6 +779,7 @@ def test_the_picture_shows_wins_against_the_outside_player_per_cycle(tmp_path):
     assert (tmp_path / "p.png").stat().st_size > 10000
 
 
+@needs
 def test_a_player_is_compared_with_another_contest_by_contest(tmp_path, monkeypatch):
     from pokemon.evolve.coevolve import Teams
 
@@ -855,6 +857,7 @@ def test_lost_battles_are_counted_and_their_error_is_shown(tmp_path, capsys):
     assert "2 of 2 battles lost: boom in act" in capsys.readouterr().out
 
 
+@needs
 def test_an_edit_can_turn_a_sum_into_a_difference_and_drop_a_minus():
     from pokemon.evolve.coevolve import trees
 
@@ -868,6 +871,7 @@ def test_an_edit_can_turn_a_sum_into_a_difference_and_drop_a_minus():
     assert not any('w -= "b"' in c for c in children)
 
 
+@needs
 def test_removing_dead_code_leaves_the_other_lines_as_they_were():
     from pokemon.evolve.coevolve import trees
 

@@ -37,6 +37,7 @@ def test_a_crash_costs_its_own_battle_and_not_the_others_asked_with_it(tmp_path)
     assert world.battle([(0, 0, "r", [0], [1], [k]) for k in range(6)]) == [1, 1, 1, None, 1, 1]
 
 
+@needs
 def test_teams_do_not_evolve_on_battles_that_nobody_played(tmp_path):
     world = coevolve.World(tmp_path)
     world.players = [{}]

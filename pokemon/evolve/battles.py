@@ -1,13 +1,14 @@
 """The sandboxed workers that play the battles of generated players."""
 
 import json
+import os
 import subprocess
 import threading
 import weakref
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-DEPS = Path.home() / "Data/Pokemon/Simulator"
+DEPS = Path(os.environ.get("POKEMON_DEPS", Path.home() / "Data/Pokemon/Simulator"))
 # The two games of the earlier studies. A run plays all of `tournament.GAMES`.
 TWO_GAMES = ("emerald", "gold")
 # Generated code may read the simulator and players, and nothing else of the user's.

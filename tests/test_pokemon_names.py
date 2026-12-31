@@ -1,7 +1,13 @@
 import json
 import subprocess
 
+import pytest
+
 from pokemon.evolve import battles
+
+pytestmark = pytest.mark.skipif(
+    not (battles.DEPS / "showdown/dist/sim").is_dir(), reason="Requires frontier-setup"
+)
 
 
 def found(tmp_path, code: str) -> dict:

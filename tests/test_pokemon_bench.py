@@ -8,6 +8,10 @@ import pytest
 
 from pokemon.evolve import battles, bench
 
+needs = pytest.mark.skipif(
+    not (battles.DEPS / "showdown/dist/sim").is_dir(), reason="Requires frontier-setup"
+)
+
 RACE = (battles.HERE / "general/race.js").read_text()
 # Always the first action. Random edits mend a wrong sign or number by themselves, but not a missing choice.
 RIGHT, WRONG = "return value.indexOf(Math.max(...value));", "return 0;"
@@ -17,6 +21,7 @@ TINY = dict(
 )  # fmt: skip
 
 
+@needs
 def test_a_loop_that_mends_the_fault_scores_high_and_one_that_cannot_scores_nothing(tmp_path):
     case = bench.make(
         tmp_path / "cases/idle", RACE.replace(RIGHT, WRONG), RACE, TINY, until=1, contests=150, seed=5,
@@ -42,6 +47,7 @@ def test_a_loop_that_mends_the_fault_scores_high_and_one_that_cannot_scores_noth
     )
 
 
+@needs
 def test_the_same_seed_gives_the_same_held_out_battles(tmp_path):
     a, b, c = (
         bench.make(tmp_path / n, RACE, None, {}, until=1, contests=6, seed=s, line="race", games=["gold", "blue"])
@@ -51,6 +57,7 @@ def test_the_same_seed_gives_the_same_held_out_battles(tmp_path):
     assert slots[0] == slots[1] != slots[2] and len({x["rules"] for x in slots[0]}) == 2
 
 
+@needs
 def test_other_kinds_of_teams_take_turns_with_random_ones(tmp_path):
     from pokemon.evolve.coevolve import Pool
 
