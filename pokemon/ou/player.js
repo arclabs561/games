@@ -17,6 +17,7 @@ function connect() {
   const log = fs.openSync(path.join(dir, "log"), "w"), root = path.join(__dirname, "../..");
   const python = process.env.OU_PYTHON ? [process.env.OU_PYTHON]
     : ["uv", "run", "--no-project", "--python", "3.12", "--with", "torch==2.9.1", "--with", "numpy", "python"];
+  execFileSync(python[0], ["--version"], {stdio: "ignore"});  // or opening the pipes would wait forever for it
   const child = spawn(python[0], [...python.slice(1), "-m", "pokemon.ou.serve", path.resolve(net), to, from],
     {stdio: ["ignore", log, log], env: {...process.env, PYTHONPATH: root}});
   child.unref();

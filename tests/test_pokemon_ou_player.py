@@ -62,6 +62,16 @@ def test_the_player_is_told_only_what_its_side_was_sent():
     assert got["sent"] == ["sideupdate"] * 3  # the battle's own listener still hears everything
 
 
+@needs_node
+def test_a_missing_python_fails_instead_of_waiting():
+    ask = 'require(process.argv[1]).seat({seed: 1})({id: "p1", battle: {log: [], inputLog: [">player p1 {}"]}})'
+    env = os.environ | dict(OU_NET="net.pt", OU_PYTHON="/no/such/python")
+    run = subprocess.run(
+        ["node", "-e", ask, str(PLAYER)], env=env, capture_output=True, text=True, timeout=30
+    )
+    assert run.returncode and "/no/such/python" in run.stderr
+
+
 def test_an_action_without_a_command_is_never_chosen():
     mask = np.array([1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0])
     legal = serve.legal_actions(mask, {0: "switch Mew", 1: "switch Abra", 6: "move cut"})

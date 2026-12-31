@@ -62,7 +62,7 @@ def compare(teams: list[str], battles: int, net: str, showdown: str | None = Non
         path.write_text("".join(json.dumps(b) + "\n" for b in record(teams, battles)))
         run = subprocess.run(
             ["node", str(HERE / "parity.js"), showdown, str(path)],
-            env=dict(os.environ, OU_NET=net),
+            env={"OU_PYTHON": sys.executable} | os.environ | {"OU_NET": net},
             capture_output=True,
             text=True,
             check=True,
