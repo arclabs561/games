@@ -14,11 +14,20 @@ const left = s => s.pokemon.reduce((sum, p) => sum + p.hp / p.maxhp, 0) / s.poke
 const id = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 
+// What an option gains over another in each copy, from their results `rows[player][copy]`: (1 - cover) times the mean over the players that
+// may answer, and cover times each option's own worst player. Their mean is the difference of the two scores.
+function guarded(rows, base, cover) {
+  const worst = r => r.reduce((k, x, j) => mean(x) < mean(r[k]) ? j : k, 0), a = worst(rows), b = worst(base);
+  return base[0].map((_, i) => (1 - cover) * mean(rows.map((x, j) => x[i] - base[j][i])) + cover * (rows[a][i] - base[b][i]));
+}
+
 // `sets` are the sets the opponent may have, `guesses` the copies per option, `turns` the most a copy plays, and
 // `margin` the gain in health left, in full teams, that a change of mind needs, and `sure` how many errors above zero. `library` makes the players the opponent
 // may be, at first the program itself. Each counts by how often it would have done what the opponent did, and `slip` is
 // the chance that the opponent acts unlike any of them.
-function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, sure = 1, library = [() => player(fresh)], own = player(fresh)}) {
+// With `cover`, all of `library` answer in every copy, and an option counts by its mean over them and, for that share, by the answer that
+// is worst for it. A move that is fine against one expected answer and bad against another likely one is then left alone.
+function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.05, slip = 0.2, sure = 1, cover = null, library = [() => player(fresh)], own = player(fresh)}) {
   let s = seed >>> 0;
   const next = x => (Math.imul(1664525, x) + 1013904223) >>> 0;
   const draw = () => (s = next(s)) / 4294967296;
@@ -125,6 +134,7 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
   // What `usual` came to in each copy, and what each of `others` gains over it on the same guess and luck.
   // With `sift`, only options that look better after half the guesses are tried further.
   function compare(side, state, usual, others, worlds, sift) {
+    if (cover !== null) return covered(side, state, usual, others, worlds, sift);
     const base = [], gain = new Map(others.map(x => [x, []]));
     worlds.forEach((w, i) => {
       if (sift && i === worlds.length >> 1) for (const [x, d] of gain) if (mean(d) <= 0) gain.delete(x);
@@ -137,13 +147,34 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
     });
     return {base, gain};
   }
+  // The same against every player of the library: `came` keeps, per option and player, what each copy came to.
+  function covered(side, state, usual, others, worlds, sift) {
+    const came = new Map([usual, ...others].map(x => [x, library.map(() => [])]));
+    const drop = () => { for (const x of others) if (came.has(x) && mean(guarded(came.get(x), came.get(usual), cover)) <= 0) came.delete(x); };
+    worlds.forEach((w, i) => {
+      if (sift && i === worlds.length >> 1) drop();
+      if (came.size < 2) return;
+      // Players that answer alike share one trial.
+      const same = new Map();
+      library.forEach((_, j) => {
+        const start = opened(state, side, {...w, foe: j});
+        try {
+          const seen = same.get(start.reply) || new Map([...came.keys()].map(x => [x, trial(side, x, start)]));
+          same.set(start.reply, seen);
+          for (const [x, rows] of came) rows[j].push(seen.get(x));
+        } finally { start.battle.destroy(); }
+      });
+    });
+    const base = came.get(usual); came.delete(usual);
+    return {base, gain: new Map([...came].map(([x, rows]) => [x, guarded(rows, base, cover)]))};
+  }
   const choose = side => {
     const usual = own(side), b = side.battle;
     if (usual === null || side.activeRequest.teamPreview) return usual;
     const others = own.options().filter(x => x !== usual);
     if (!others.length || unclear(side)) return usual;
     const state = position(b), worlds = draws(guesses);
-    if (library.length > 1) weigh(side, state, worlds);
+    if (library.length > 1 && cover === null) weigh(side, state, worlds);
     const {gain} = compare(side, state, usual, others, worlds, true);
     let best = usual, top = margin;
     for (const [x, d] of gain) {
@@ -157,4 +188,4 @@ function ahead(Battle, fresh, {sets, seed, guesses = 8, turns = 300, margin = 0.
   // For `blame.js`: what other options would have come to after `own` chose `usual`. Null where that cannot be told.
   return Object.assign(choose, {tell: (side, usual, others, count) => unclear(side) ? null : compare(side, position(side.battle), usual, others, draws(count), false)});
 }
-module.exports = {ahead};
+module.exports = {ahead, guarded};

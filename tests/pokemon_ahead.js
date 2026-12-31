@@ -1,6 +1,6 @@
 "use strict";
-// Prints how often look-ahead changed its mind when only hidden facts changed. Arguments: simulator, program, input.
-const [, , sim, file, input] = process.argv, fs = require("node:fs"), code = "../pokemon/";
+// Prints how often look-ahead changed its mind when only hidden facts changed. Arguments: simulator, program, input, and `cover` if all players answer.
+const [, , sim, file, input, cover] = process.argv, fs = require("node:fs"), code = "../pokemon/";
 const {Battle, Dex} = require(sim);
 require(code + "fast_events").install(require(sim));
 const {load, player} = require(code + "evolve/view"), {ahead} = require(code + "evolve/ahead");
@@ -28,7 +28,7 @@ function other(b, sets, seed) {
   return c;
 }
 for (const {g, rules, sets} of JSON.parse(fs.readFileSync(input))) {
-  const make = more => ahead(Battle, fresh, {sets, seed: 5, guesses: 4, turns: 20, library, ...more});
+  const make = more => ahead(Battle, fresh, {sets, seed: 5, guesses: 4, turns: cover ? 1 : 20, cover: cover ? +cover : null, library, ...more});
   // Turn one: the opponent leads the same Pokémon with another set and another bench.
   const spare = sets.filter(s => !g.rival.some(r => r.species === s.species));
   const masked = [{...g.rival[0], moves: ["splash"], item: ""}, spare[3], spare[7]];
