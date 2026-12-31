@@ -81,6 +81,11 @@ def pace(own, other):
     return out * (other > 0)[..., None]
 
 
+def by_action(score):
+    """The 11 actions' numbers from three for each token: switch to it, use it, or struggle."""
+    return torch.cat([score[:, 1:7, 0], score[:, 13:17, 1], score[:, :1, 2]], 1)
+
+
 def rest(size: int, ids) -> list[int]:
     return [i for i in range(size) if i not in set(ids)]
 
@@ -225,8 +230,7 @@ class Net(nn.Module):
         # Training compares small changes in these numbers, so they never come from 16 bits.
         with torch.autocast(x.device.type, enabled=False):
             score, value = self.act(out.float()), self.value(out[:, 0].float()).squeeze(-1)
-        logits = torch.cat([score[:, 1:7, 0], score[:, 13:17, 1], score[:, :1, 2]], 1)
-        logits = logits.masked_fill(mask == 0, -1e9)
+        logits = by_action(score).masked_fill(mask == 0, -1e9)
         return functional.log_softmax(logits, -1), value
 
 
@@ -234,17 +238,32 @@ class Coach(nn.Module):
     """The log-odds that a side wins, from what both sides see.
 
     Only training uses it, to say how good a choice was. The player never sees the other side's row.
+
+    With `each` it gives the log-odds after each of the 11 actions instead, while the other side's
+    choice is still open. Weighed by how likely the player is to take them, these give the odds before
+    the choice, so what a choice is worth no longer depends on which later ones happened to be drawn
+    (VRPO, arXiv 2605.19235).
     """
 
-    def __init__(self, width: int, heads: int, layers: int, sums: int = 0):
+    def __init__(self, width: int, heads: int, layers: int, sums: int = 0, each: int = 0):
         super().__init__()
-        self.net = Net(width, heads, layers, sums)
-        self.better = nn.Sequential(nn.Linear(2 * width, width), nn.GELU(), nn.Linear(width, 1))
+        self.net, self.each = Net(width, heads, layers, sums), each
+        if each:
+            # Each action looks at what the other side has.
+            self.meet, self.last = Block(width, heads), nn.LayerNorm(width)
+            self.odds = nn.Linear(width, 3)
+        else:
+            self.better = nn.Sequential(nn.Linear(2 * width, width), nn.GELU(), nn.Linear(width, 1))
 
     def forward(self, own, other):
-        both = self.net.read(torch.cat([own, other]))[:, 0]
+        both = self.net.read(torch.cat([own, other]))
+        if self.each:
+            a, b = both.chunk(2)
+            seen = self.last(self.meet(torch.cat([a, b[:, :17]], 1)))
+            with torch.autocast(own.device.type, enabled=False):
+                return by_action(self.odds(seen.float()))
         with torch.autocast(own.device.type, enabled=False):
-            a, b = both.float().chunk(2)
+            a, b = both[:, 0].float().chunk(2)
             # Seen from the other side the odds are the opposite, so the two chances add up to one.
             odds = self.better(torch.cat([a, b], 1)) - self.better(torch.cat([b, a], 1))
         return odds[:, 0]

@@ -34,6 +34,7 @@ SETTINGS: dict[str, Any] = dict(
     anchor=0.0,  # how strongly to stay near a given network's choices; rehearse.py uses it
     magnet=0.0,  # how strongly to stay near the averaged weights' choices (EMAgnet, arXiv 2606.23995)
     coach=0,  # width of a second network that sees both sides and judges choices in training; 0 for none
+    each=0,  # 1 lets that network rate every action there was instead of the position (VRPO)
     tries=0.0,  # share of choices given to a legal move that the network plays less than RARE
     average=0.999,  # decay of the averaged weights, which are the ones to play with
     save=10.0,  # minutes between saved versions
@@ -53,24 +54,26 @@ def half(device):
     return torch.autocast("cuda", torch.bfloat16, enabled=str(device).startswith("cuda"))
 
 
-def gains(need, values, done, results, after, lam: float, tried=None) -> np.ndarray:
+def gains(need, values, done, results, after, lam: float, tried=None, took=None) -> np.ndarray:
     """GAE for both seats, undiscounted, with the result as the only reward.
 
     `need`, `values` are [step, seat]; `done`, `results` are [step, seat] and say which battles
     ended right after that step. `after` is the value of each seat's next choice, once the round
     is over, or NaN for a seat that has none yet. `tried` marks experiments: what one of them wins
-    or loses is not credited to the choices before it.
+    or loses is not credited to the choices before it. `took` is the value after the action that was
+    chosen, from a coach that rates each one. Without it that is the value before the choice.
     """
     out = np.zeros_like(values)
+    took = values if took is None else took
     later_value, later_gain = after.copy(), np.zeros_like(after)
     for t in range(len(need) - 1, -1, -1):
         later_value = np.where(done[t], results[t], later_value)
         later_gain = np.where(done[t], 0, later_gain)
         now = need[t]
         # Without a next value there is nothing to compare with, so the choice counts as neutral.
-        delta = np.where(np.isnan(later_value), 0, later_value - values[t])
+        delta = np.where(np.isnan(later_value), 0, later_value - took[t])
         gain = delta + lam * later_gain
-        out[t] = np.where(now, gain, 0)
+        out[t] = np.where(now, took[t] - values[t] + gain, 0)
         later_value = np.where(now, values[t], later_value)
         later_gain = np.where(
             now, gain if tried is None else np.where(tried[t], 0, gain), later_gain
@@ -85,7 +88,9 @@ def padded(rows: np.ndarray, size: int) -> np.ndarray:
 
 
 @torch.inference_mode()
-def answer(net, x, mask: np.ndarray, device, greedy: bool = False, noise=None, tries=0.0):
+def answer(
+    net, x, mask: np.ndarray, device, greedy: bool = False, noise=None, tries=0.0, whole=False
+):
     """Actions, their log-probabilities and the chance of winning, for any number of rows.
 
     `x` is an array, or a tensor that is on the device already.
@@ -93,7 +98,8 @@ def answer(net, x, mask: np.ndarray, device, greedy: bool = False, noise=None, t
     `noise` gives the uniform numbers to draw with, one per action, in place of torch's own.
     In a share `tries` of the rows, a legal action under RARE is drawn evenly if there is one. Its
     log-probability is still the network's own, so that `learn` takes it at full weight: corrected
-    for how it was drawn, it would count for almost nothing and stay dismissed.
+    for how it was drawn, it would count for almost nothing and stay dismissed. With `whole`, the
+    chances of all actions come last.
     """
     n, size = len(x), len(x) if device == "cpu" else -(-len(x) // PAD) * PAD
     mask = padded(mask, size)
@@ -120,7 +126,8 @@ def answer(net, x, mask: np.ndarray, device, greedy: bool = False, noise=None, t
             act = torch.where(now, other, act)
     chosen = logp.gather(1, act)[:, 0]
     out = torch.stack([act[:, 0].float(), chosen, torch.sigmoid(value.float())]).cpu().numpy()
-    return out[0, :n].astype(np.int32), out[1, :n], out[2, :n]
+    told = out[0, :n].astype(np.int32), out[1, :n], out[2, :n]
+    return (*told, logp[:n].float().exp().cpu().numpy()) if whole else told
 
 
 class Actor:
@@ -156,7 +163,8 @@ class Actor:
         return need, self.rows(np.flatnonzero(need)), self.engine.mask.reshape(-1, ACTIONS)[need]
 
     def ask(self, need, x, mask):
-        return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"])
+        each = bool(self.coach and self.coach.each)
+        return answer(self.net, x, mask.copy(), self.device, tries=self.s["tries"], whole=each)
 
     def collect(self) -> tuple[dict, dict]:
         return collect([self])
@@ -168,7 +176,7 @@ class Actor:
         values = np.zeros((steps, seats), np.float32)
         tried = np.zeros_like(need) if self.s["tries"] else None
         done, results = np.zeros_like(need), np.zeros_like(values)
-        rows, masks, acts, logps = [], [], [], []
+        rows, masks, acts, logps, chances = [], [], [], [], []
         # The number of the last row of each seat, counted over `more` and then `rows`. A side that is
         # waiting keeps the row of its last choice, which may be from before this round.
         more, others, latest, count = [], [], np.arange(seats), seats
@@ -182,7 +190,8 @@ class Actor:
                 latest[need[t]] = np.arange(count, count + len(x))
                 count += len(x)
                 others.append(latest[np.flatnonzero(need[t]) ^ 1])
-            act, logp, value = self.ask(need[t], x, mask)
+            act, logp, value, *chance = self.ask(need[t], x, mask)
+            chances += chance
             values[t, need[t]] = value
             if tried is not None:
                 tried[t, need[t]] = logp < np.log(RARE)
@@ -208,14 +217,19 @@ class Actor:
             self.clock["engine"] += time.perf_counter() - t1
         after = np.full(seats, np.nan, np.float32)
         waiting, x, mask = self.look()
+        took = None
         if self.coach:
             latest[waiting] = np.arange(count, count + len(x))
             others.append(latest[np.flatnonzero(waiting) ^ 1])
             win = judge(self.coach, torch.cat([*more, *rows, x]), seats, others, self.device)
+            if self.coach.each:
+                took, picked = np.zeros_like(values), np.concatenate(acts)
+                took[need] = win[np.arange(len(picked)), picked]
+                win = (win * np.concatenate([*chances, self.ask(waiting, x, mask)[3]])).sum(1)
             values[need], after[waiting] = win[: -len(x)], win[-len(x) :]
         else:
             after[waiting] = self.ask(waiting, x, mask)[2]
-        gain = gains(need, values, done, results, after, self.s["lam"], tried)
+        gain = gains(need, values, done, results, after, self.s["lam"], tried, took)
         data = dict(x=rows, mask=masks, act=acts, logp=logps)
         if self.coach:
             data |= dict(more=more, other=others[:-1])
@@ -224,7 +238,10 @@ class Actor:
 
 @torch.inference_mode()
 def judge(coach, pool, skip: int, others: list[np.ndarray], device) -> np.ndarray:
-    """The coach's chance of winning for each row after the first `skip`, given the other side's row."""
+    """The coach's chance of winning for each row after the first `skip`, given the other side's row.
+
+    One that rates each action gives a chance for each of them.
+    """
     own, other = torch.arange(skip, len(pool)), torch.from_numpy(np.concatenate(others))
     with half(device):
         out = [
@@ -310,6 +327,8 @@ def learn(net, average, optimizer, data: dict, s: dict, device, anchor=None, coa
         if coach:
             with half(device):
                 odds = coach[0](b["x"].float(), pool[b["other"]].float())
+            if coach[0].each:
+                odds = odds.gather(1, b["act"][:, None])[:, 0]
             missed = torch.nn.functional.binary_cross_entropy_with_logits(odds, target)
             coach[1].zero_grad(set_to_none=True)
             missed.backward()
@@ -355,7 +374,7 @@ def main(run: Path, teams_file: Path, minutes: float, given: list[str]) -> None:
     optimizer = torch.optim.Adam(net.parameters(), lr=s["lr"], eps=1e-5)
     coach = None
     if s["coach"]:
-        judging = Coach(s["coach"], s["heads"], s["layers"], s["sums"]).to(device)
+        judging = Coach(s["coach"], s["heads"], s["layers"], s["sums"], s["each"]).to(device)
         coach = judging, torch.optim.Adam(judging.parameters(), lr=s["lr"], eps=1e-5)
         if saved:  # a run cannot take up a coach halfway
             for part, state in zip(coach, saved["coach"], strict=True):

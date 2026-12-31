@@ -35,6 +35,30 @@ def test_gains_match_a_battle_worked_by_hand():
 
 
 @needs_torch
+def test_rating_each_action_takes_the_luck_of_later_draws_out_of_the_credit():
+    """One choice that does nothing, then a coin toss between a sure win and a sure loss."""
+    from pokemon.ou.train import gains
+
+    battles = 1000
+    won = np.arange(battles) % 2 == 0
+    need = np.ones((2, battles), bool)
+    done, results = np.zeros((2, battles), bool), np.zeros((2, battles), np.float32)
+    done[1], results[1] = True, won
+    # Before each choice the chance is even. After the second one it is settled.
+    values = np.full((2, battles), 0.5, np.float32)
+    took = np.stack([np.full(battles, 0.5), won]).astype(np.float32)
+    after = np.full(battles, np.nan, np.float32)
+    plain = gains(need, values, done, results, after, 0.8)
+    rated = gains(need, values, done, results, after, 0.8, took=took)
+    # The second choice earns what it won either way. Only the plain rule blames the first for it.
+    assert np.allclose(plain[1], won - 0.5) and np.allclose(rated[1], won - 0.5)
+    assert np.allclose(np.abs(plain[0]), 0.4) and np.allclose(rated[0], 0)
+    # Raters that are wrong still leave the right credit on average when nothing is cut short.
+    took[0] += 0.2
+    assert gains(need, values, done, results, after, 1.0, took=took)[0].mean() == pytest.approx(0)
+
+
+@needs_torch
 def test_a_choice_with_nothing_after_it_is_neutral():
     from pokemon.ou.train import gains
 
@@ -272,13 +296,14 @@ def test_the_coach_is_shown_the_row_the_other_side_has_at_that_moment():
 
 @needs_torch
 @pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
-def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path):
+@pytest.mark.parametrize("each", [0, 1])
+def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path, each):
     from pokemon.ou.net import torch
     from pokemon.ou.train import main
 
     teams = engine.library().parents[5] / "teams.json"
     small = ["battles=8", "pools=2", "threads=1", "steps=16", "minibatch=16", "width=16", "heads=2",
-             "layers=1", "coach=16"]  # fmt: skip
+             "layers=1", "coach=16", f"each={each}"]  # fmt: skip
     main(tmp_path, teams, 1e-6, small)
     first = torch.load(tmp_path / "latest.pt", weights_only=True)
     main(tmp_path, teams, first["done"]["minutes"] + 1e-6, ["lr=0.0"])
@@ -288,6 +313,39 @@ def test_a_run_with_a_coach_continues_with_the_same_coach(tmp_path):
         assert torch.equal(a, b)
     log = [json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()]
     assert all(0 < row["coach"] < 1.5 for row in log)
+
+
+@needs_torch
+@pytest.mark.skipif(not has_engine(), reason="the battle engine is not built here")
+def test_a_coach_that_rates_each_action_learns_which_one_wins():
+    """Battles where only the choice of the first legal action wins, whatever the rows say."""
+    from pokemon.ou.net import Coach, Net, torch
+    from pokemon.ou.train import SETTINGS, Actor, collect, learn
+
+    teams = json.loads((engine.library().parents[5] / "teams.json").read_text())["test"][:8]
+    torch.manual_seed(0)
+    np.random.seed(0)
+    s = SETTINGS | dict(steps=6, minibatch=32, width=16, heads=2, layers=1, lr=1e-2)
+    net, average, coach = Net(16, 2, 1), Net(16, 2, 1), Coach(16, 2, 1, each=1)
+    actor = Actor(engine.Engine(12, 1, teams), net, len(teams), s, "cpu", 5, coach)
+    data, _ = collect([actor])
+    with torch.no_grad():
+        odds = coach(data["x"].float(), torch.cat([data["x"], data["more"]])[data["other"]].float())
+    chance = net(data["x"].float(), torch.from_numpy(data["mask"]))[0].exp()
+    assert data["value"] == pytest.approx((torch.sigmoid(odds) * chance).sum(1).detach(), abs=1e-4)
+    first = data["act"] == data["mask"].argmax(1)
+    data["value"], data["gain"] = (
+        np.full(len(first), 0.5, np.float32),
+        first.astype(np.float32) - 0.5,
+    )
+    parts = [torch.optim.Adam(n.parameters(), lr=s["lr"]) for n in (net, coach)]
+    for _ in range(30):
+        learn(net, average, parts[0], data, s, "cpu", coach=(coach, parts[1]))
+    with torch.no_grad():
+        odds = coach(data["x"].float(), torch.cat([data["x"], data["more"]])[data["other"]].float())
+    best = odds.masked_fill(torch.from_numpy(data["mask"]) == 0, -1e9).argmax(1).numpy()
+    several = data["mask"].sum(1) > 1
+    assert (best == data["mask"].argmax(1))[several].mean() > 0.7
 
 
 @needs_torch
