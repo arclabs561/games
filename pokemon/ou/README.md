@@ -51,10 +51,16 @@ player = serve.Player("RUN/net-00530.pt")
 replies = player.choose([dict(battle="a", seat="p1", start=..., writes=...), ...])
 ```
 
-Each reply has the move and the network's own estimate of its chance of winning, which has not been
-checked against results. The fields are described at the top of `serve.py`. On 2026-12-30, on two CPU
+Each reply has the move and the network's own estimate of its chance of winning. The fields are described at the top of `serve.py`. On 2026-12-30, on two CPU
 threads of a busy laptop, it answered 236 decisions a second one at a time and 1,493 in batches of 64.
 Batches of 256 were no faster.
+
+`python -m pokemon.ou.calibrate teams.json 1000 NET.pt` checks that estimate in battles the network
+plays against itself. On 2026-12-30, for the network of 530 minutes on 600 teams it had not trained on,
+it was within 4 points of the actual result in every tenth of the scale. On 96 teams evolved by
+another program it was too hopeful: at its first choice it expected to win 45% of 960 battles against
+those human teams and won 34%. It was closer later in the battle. Against an opponent stronger or
+weaker than itself the estimate would be off.
 
 Outside what it trained on, it still plays, but how well is unmeasured:
 

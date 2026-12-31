@@ -198,3 +198,18 @@ def test_a_pair_against_kakuna_exchanges_the_teams_and_nothing_else():
     assert sum(q["seat"] for q in rows) == 6
     again = versus.requests(teams, 6, 1)
     assert [q["seed"] for q in again] != [q["seed"] for q in rows]
+
+
+@pytest.mark.skipif(not importlib.util.find_spec("torch"), reason="needs torch")
+def test_the_table_shows_an_overconfident_player_as_one():
+    from pokemon.ou import calibrate
+
+    rng = np.random.default_rng(3)
+    battle = np.repeat(np.arange(4000), 5)
+    chance = np.repeat(rng.uniform(0.05, 0.95, 4000), 5)
+    won = np.repeat(rng.random(4000), 5) < chance  # one result a battle
+    honest = calibrate.table(battle, chance, won.astype(float))
+    assert all(r["low"] - 0.02 < r["said"] < r["high"] + 0.02 for r in honest)
+    boast = np.where(chance > 0.5, 0.97, 0.03)
+    low, high = calibrate.table(battle, boast, won.astype(float))
+    assert low["low"] > 0.1 and high["high"] < 0.9
