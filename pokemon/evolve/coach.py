@@ -9,6 +9,7 @@ It plays many battles in step, as a network that decides for 128 battles at once
 import json
 import os
 import subprocess
+import threading
 import weakref
 from hashlib import sha256
 from pathlib import Path
@@ -17,6 +18,8 @@ from pokemon.evolve import battles
 
 # So many battles are played in step. With 128, whole battles took 0.08 seconds each on a busy laptop, and one at a time 0.35.
 CROWD = 128
+# Seconds for such a group. A network that cannot start is waited for without end otherwise. On a very busy laptop 196 battles took 70.
+PATIENCE = 1200
 
 
 def stop(process: subprocess.Popen) -> None:
@@ -32,7 +35,8 @@ class Coach:
         # What the record says of it, as the file could be replaced.
         self.name = f"{net.stem}-{sha256(self.net.read_bytes()).hexdigest()[:12]}"
         command = ["node", str(battles.HERE / "crowd.js"), str(battles.DEPS / "showdown/dist/sim"), str(self.home)]  # fmt: skip
-        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=os.environ | {"OU_NET": str(self.net)})  # fmt: skip
+        # Python looks for modules where it starts first, and would find the package of this code there instead of that of the network.
+        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=self.home.parent.parent, env=os.environ | {"OU_NET": str(self.net)})  # fmt: skip
         # Python keeps a forgotten process. The network stops when this one does.
         weakref.finalize(self, stop, self.process)
 
@@ -45,8 +49,11 @@ class Coach:
             ask = dict(rules=rules, turns=turns, games=some, keep=max(0, min(len(some), keep - k)))
             self.process.stdin.write(json.dumps(ask) + "\n")
             self.process.stdin.flush()
+            timer = threading.Timer(PATIENCE, self.process.kill)
+            timer.start()
             line = self.process.stdout.readline()
-            reply = json.loads(line) if line else {"error": "it stopped"}
+            timer.cancel()
+            reply = json.loads(line) if line else {"error": f"it stopped, or gave no answer in {PATIENCE} seconds"}  # fmt: skip
             if "error" in reply:
                 raise RuntimeError(f"The coach {self.name}: {reply['error']}")
             done += reply["ok"]

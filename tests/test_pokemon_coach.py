@@ -6,10 +6,11 @@ import os
 import shutil
 import subprocess
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
-from pokemon.evolve import arena, author, battles, blame, entities
+from pokemon.evolve import arena, author, battles, blame, coach, entities
 from pokemon.evolve.coach import Coach
 
 pytestmark = pytest.mark.skipif(
@@ -20,11 +21,13 @@ pytestmark = pytest.mark.skipif(
 # It draws its choices from its own luck, first tries to send in who is in already, and writes down what it was asked.
 SCRIPT = """
 const fs = require("fs"), last = {};
+fs.writeFileSync(__dirname + "/started", process.cwd());
 function watcher(luck) {
   let n = 0;
   return side => ({seat: side.id, luck: luck + 7919 * n++, request: side.activeRequest});
 }
 function ask(all) {
+  if (fs.existsSync(__dirname + "/deaf")) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
   fs.appendFileSync(__dirname + "/asked.jsonl", JSON.stringify(all.map(q => [q.battle, q.seat, q.over || false])) + "\\n");
   return all.map(q => {
     if (q.over) { delete last[q.battle + q.seat]; return {}; }
@@ -63,6 +66,18 @@ def test_battles_in_step_end_like_the_same_ones_alone(stand_in):
     # Alone, each of the 12 is battle 0.
     assert over == {(str(k), s): 1 + 12 * (k == 0) for k in range(12) for s in ("p1", "p2")}
     assert stand_in.play("gen3ou", games[:1], 3)[0][0][1] == 4
+
+
+def test_a_network_that_never_answers_is_an_error(stand_in, monkeypatch):
+    teams = arena.human_teams("training", rules="gen3ou")
+    games = [dict(team=teams[0], rival=teams[1], seed=[1, 2, 3, 4], luck=[1, 2])]
+    stand_in.play("gen3ou", games, 2)
+    # It starts in the folder that has its own package, whatever is where the run started.
+    assert Path((stand_in.home / "started").read_text()).samefile(stand_in.home.parent.parent)
+    (stand_in.home / "deaf").touch()
+    monkeypatch.setattr(coach, "PATIENCE", 1)
+    with pytest.raises(RuntimeError, match="no answer in 1 seconds"):
+        stand_in.play("gen3ou", games, 2)
 
 
 def test_the_network_stops_with_whoever_has_it(stand_in, tmp_path):
