@@ -66,11 +66,15 @@ def main() -> int:
     print(f"engine built in {time.time() - start:.0f} s", flush=True)
     sh("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
 
+    # With this memory allocator the engine took 2.2 s of a round in place of 3.4 (RTX 5090, 26 threads).
+    fast = sorted(Path("/usr/lib").glob("*/libmimalloc.so.2"))
+    print("allocator:", *(fast or ["the system's; install libmimalloc2.0 for faster rounds"]))
     module = [sys.executable, "-u", "-m", "pokemon.ou.train"]
     training = subprocess.Popen(
         [*module, str(run), str(work / "teams.json"), os.environ["MINUTES"], *sys.argv[1:]],
         cwd=work,
-        env=os.environ | dict(PYTHONPATH=str(work), GEN3AI_DIR=str(engine)),
+        env=os.environ
+        | dict(PYTHONPATH=str(work), GEN3AI_DIR=str(engine), LD_PRELOAD=" ".join(map(str, fast))),
     )
 
     def upload() -> None:
