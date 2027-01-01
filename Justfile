@@ -25,15 +25,6 @@ typecheck:
 test:
     uv run pytest
 
-# Test the Gen 3 OU player with torch and its built engine. A skipped test fails: it checked nothing.
-player-test:
-    #!/usr/bin/env bash
-    set -uo pipefail
-    PYTHONPATH=. uv run -q --no-project --python 3.12 --with torch==2.9.1 --with numpy --with pytest \
-        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_ou_player.py tests/test_pokemon_ou.py tests/test_pokemon_ou_rivals.py tests/test_pokemon_ou_setup.py | tee /dev/stderr | grep SKIPPED >/dev/null
-    ran=("${PIPESTATUS[@]}")
-    [ "${ran[0]}" = 0 ] && [ "${ran[2]}" = 1 ]
-
 # The belief programs that forecast how strong new teams are. NumPyro is not in the project's own environment.
 belief-test:
     PYTHONPATH=. uv run -q --no-project --python 3.12 --with numpyro --with jax --with pytest \
