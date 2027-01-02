@@ -5,7 +5,7 @@
 # ///
 """Check selected book claims: uv run --locked tools/prove_book.py.
 
-Trusted premises are the checked-in Boggle cubes, Gen 6 type chart, and nuts in
+Trusted premises are the checked-in Boggle cubes and nuts in
 drive_ya_nuts/twenty.json.
 Z3 checks independent encodings of the rules.
 Every SAT witness is replayed with ordinary Python and exact rational arithmetic.
@@ -14,15 +14,12 @@ UNSAT relies on Z3. The checks cover only the named claims.
 
 import json
 import sys
-from fractions import Fraction
-from itertools import combinations
 from pathlib import Path
 
 import z3
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from boggle.board import CLASSIC_CUBES, CUBES  # ty: ignore[import-not-found]  # noqa: E402
-from pokemon.pokemon_types import gen6  # ty: ignore[import-not-found]  # noqa: E402
 
 
 def require(condition, message):
@@ -70,126 +67,6 @@ def boggle():
             print(
                 "  witness rows:", " / ".join(" ".join(board[i : i + 4]) for i in range(0, 16, 4))
             )
-
-
-def pokemon():
-    """Super-effective means multiplier > 1; omit moves, abilities and species."""
-    types = tuple(sorted(gen6))
-    require(len(types) == 18, "expected Gen 6's 18 types")
-    for row in gen6.values():
-        require(set(row) <= set(types), "unknown defender")
-        require(set(row.values()) <= {0, 0.5, 1, 2}, "unexpected multiplier")
-    attacks = {a: z3.Bool(a) for a in types}
-    s = solver()
-    for defender in types:
-        s.add(z3.Or([attacks[a] for a in types if gen6[a].get(defender, 1) > 1]))
-    s.push()
-    s.add(z3.PbLe([(v, 1) for v in attacks.values()], 6))
-    expect(s, z3.unsat, "Pokemon single types: at most six attacks")
-    s.pop()
-    s.add(z3.PbEq([(v, 1) for v in attacks.values()], 7))
-    covers = []
-    while True:
-        result = s.check()
-        if result == z3.unsat:
-            break
-        require(result == z3.sat, f"cover enumeration: {result}")
-        model = s.model()
-        cover = tuple(a for a in types if z3.is_true(model.eval(attacks[a])))
-        require(len(cover) == 7, "incorrect cover size")
-        require(
-            all(any(Fraction(gen6[a].get(d, 1)) > 1 for a in cover) for d in types), "invalid cover"
-        )
-        covers.append(cover)
-        require(len(covers) <= 10, "more than ten covers")
-        s.add(z3.Or([v != model.eval(v) for v in attacks.values()]))
-    require(len(covers) == 10, "expected ten covers")
-    require(
-        set.intersection(*(set(c) for c in covers)) == {"fighting", "ground"},
-        "forced types changed",
-    )
-    printed = tuple("dark electric fighting flying ground ice poison".split())
-    require(printed in covers, "printed seven-type witness missing")
-    require(
-        all(
-            Fraction(gen6[a].get("water", 1)) * Fraction(gen6[a].get("ground", 1)) <= 1
-            for a in printed
-        ),
-        "Water/Ground counterexample changed",
-    )
-    print("Pokemon: exactly ten seven-type covers; intersection Fighting/Ground")
-    print("Pokemon: printed cover verified; Water/Ground is not covered")
-
-
-def dual_types(include_single=False):
-    """All 153 unordered distinct pairs, regardless of whether a species has them."""
-    types = tuple(sorted(gen6))
-    defenders: list[tuple[str, ...]] = list(combinations(types, 2))
-    require(len(defenders) == 153, "dual typing domain changed")
-    if include_single:
-        defenders += [(t,) for t in types]
-    attacks = {a: z3.Bool(a) for a in types}
-    s = solver()
-    weaknesses = {
-        pair: tuple(
-            a
-            for a in types
-            if Fraction(gen6[a].get(pair[0], 1))
-            * (Fraction(gen6[a].get(pair[1], 1)) if len(pair) == 2 else 1)
-            > 1
-        )
-        for pair in defenders
-    }
-    require(all(weaknesses.values()), "a dual typing has no weakness")
-    for options in weaknesses.values():
-        s.add(z3.Or([attacks[a] for a in options]))
-    bound = 10 if include_single else 9
-    s.push()
-    s.add(z3.PbLe([(v, 1) for v in attacks.values()], bound - 1))
-    expect(s, z3.unsat, f"Pokemon all {len(defenders)} typings: at most {bound - 1} attacks")
-    s.pop()
-    s.add(z3.PbEq([(v, 1) for v in attacks.values()], bound))
-    expect(s, z3.sat, f"Pokemon all {len(defenders)} typings: {bound} attacks")
-    model = s.model()
-    cover = tuple(a for a in types if z3.is_true(model.eval(attacks[a])))
-    require(len(cover) == bound, "dual bound witness")
-    for defender in defenders:
-        best = Fraction(0)
-        for attacker in cover:
-            damage = Fraction(1)
-            for kind in defender:
-                damage *= Fraction(gen6[attacker].get(kind, 1))
-            best = max(best, damage)
-        require(best > 1, f"dual replay failed against {defender}")
-    print("  witness:", ", ".join(cover))
-    # The paper gives a particular witness, which may differ from the model's.
-    example = json.loads(
-        (Path(__file__).resolve().parents[1] / "pokemon/dual-cover.json").read_text()
-    )
-    printed = [attack.lower() for attack in example["attacks"]]
-    require(len(set(printed)) == 9 and set(printed) <= set(types), "wrong witness attacks")
-    if include_single:
-        printed.append("fighting")
-    require(len(printed) == bound, "wrong printed cover size")
-    require(
-        all(set(printed).intersection(options) for options in weaknesses.values()),
-        "printed dual cover",
-    )
-    if not include_single:
-        # Independently verify the disjoint-list argument given to readers.
-        lists = []
-        for a, b in example["witnesses"]:
-            pair = tuple(sorted((a.lower(), b.lower())))
-            require(pair in weaknesses, "unknown witness typing")
-            lists.append(set(weaknesses[pair]))
-        require(
-            len(lists) == 9 and all(a.isdisjoint(b) for a, b in combinations(lists, 2)),
-            "overlapping witness weaknesses",
-        )
-        require(
-            {t for t in types if all(gen6[a].get(t, 1) <= 1 for a in printed)} == {"normal"},
-            "missed single typing",
-        )
 
 
 def drive_ya_nuts():
@@ -273,9 +150,6 @@ def cannonballs():
 
 def main():
     boggle()
-    pokemon()
-    dual_types()
-    dual_types(include_single=True)
     drive_ya_nuts()
     cannonballs()
     print("All selected claims passed.")

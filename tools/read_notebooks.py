@@ -64,21 +64,6 @@ STUDIES = (
         ),
     ),
     Study(
-        "pokemon/pokemon.ipynb",
-        "Pokémon",
-        "How much more common must Ground attacks get to change the best defense?",
-        "how-little-ground-changes-the-winner",
-        (
-            "The type chart, with attacks along the rows and defenders in columns.",
-            "Seven attacking types hit all eighteen single types for extra damage.",
-            "Steel/Fairy and Steel/Flying tie when Ground carries an extra eighth of its original weight.",
-            "Damage multipliers for Steel/Fairy.",
-            "Attack and defense scores for individual typings.",
-            "Stat percentile against cover percentile for individual Pokémon.",
-            "Attack and defense scores of random teams.",
-        ),
-    ),
-    Study(
         "maps/shelf.ipynb",
         "Books by color",
         "How small can you make the biggest jump in color?",
@@ -157,13 +142,6 @@ NOTES = {
         "# Which book belongs next to black?",
         None,
     ),
-    ("pokemon", "pokemon-usage"): (
-        "results/weighted-chart.md",
-        "Pokémon",
-        "pokemon/results/weighted-chart.md",
-        "# Usage tells us who is on the team",
-        None,
-    ),
     ("boggle", "boggle"): (
         "../hanabi/README.md#what-can-you-deduce-without-a-hint",
         "Hanabi",
@@ -178,20 +156,6 @@ NOTES = {
         "# Can a perfect slap",
         None,
     ),
-    ("pokemon", "pokemon-starters"): (
-        "results/score-sensitivity.md",
-        "Pokémon",
-        "pokemon/results/score-sensitivity.md",
-        "# The best starter changes",
-        None,
-    ),
-    ("pokemon", "pokemon"): (
-        "../ev_nova/README.md",
-        "Escape Velocity Nova",
-        "ev_nova/README.md",
-        "# Escape Velocity Nova",
-        "## What happens",
-    ),
     ("jl", "jl"): (
         "README.md#random-projections-and-the-guessers-pick",
         "Codenames",
@@ -202,7 +166,7 @@ NOTES = {
 }
 
 # Cross-game passages belong after the notebooks, away from each chapter's conclusions.
-RELATED_NOTES = {("boggle", "boggle"), ("pokemon", "pokemon")}
+RELATED_NOTES = {("boggle", "boggle")}
 
 
 def equation(content, options):
@@ -310,8 +274,6 @@ def companion(chapter: str, slug: str) -> str:
     text = src[src.index(start) : src.index(end) if end else None]
     title, body = text.split("\n", 1)
     title = title.lstrip("# ")
-    if slug == "pokemon":
-        body += "\n" + src[src.index("## Data") : src.index("## Sources")]
     content = excerpt(body, path, slug)
     back = f'<a class="return" href="#{slug}-reference">↑ Return to the passage</a>'
     if slug == "sne-ties":
@@ -369,7 +331,7 @@ def chapter(study: Study, number: int) -> str:
         f'<article id="{slug}"><nav><a href="#contents">↑ Contents</a>'
         f'<a href="#{slug}">{number:02d} &nbsp; {study.name} ↑</a></nav>'
         f'<details class="index"><summary>Sections in this notebook</summary>{links}</details>'
-        f'{body}<a class="return" href="#contents">↑ All seven notebooks</a></article>'
+        f'{body}<a class="return" href="#contents">↑ All six notebooks</a></article>'
     )
 
 
@@ -396,7 +358,7 @@ def build() -> str:
     body = f"""<div class="notebooks"><header id="contents">
 <div class="mast"><strong>Games</strong><span>Notebook reference</span></div>
 <div class="intro"><div><h1>Inside the calculations</h1>
-<p>Seven notebooks with their complete code, saved results and figures.</p>
+<p>Six notebooks with their complete code, saved results and figures.</p>
 <p class="screen-only">Choose a chapter or jump to an example. Open a code cell to inspect the calculation.</p>
 <p class="print-only">This reference follows the original cell order. Code and saved output appear together. Linked source passages follow the relevant notebook or appear in Related studies.</p></div>
 <a href="#boggle" aria-label="Read Boggle"><img src="{board}" alt="A path spells traveler on a Boggle board."></a></div>
@@ -405,10 +367,10 @@ def build() -> str:
 External references need a connection. Code is for reading only.</p></header>
 {articles}
 <section class="related-notes" id="related-studies"><h1>Related studies</h1>
-<p>Two comparisons linked from the notebooks.</p>{related}</section>
+<p>One comparison linked from the notebooks.</p>{related}</section>
 </div>
 """
-    return document("Games · Seven notebooks", body)
+    return document("Games · Six notebooks", body)
 
 
 def main():

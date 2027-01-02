@@ -76,7 +76,7 @@ def test_maps_desktop_keeps_the_measurement_beside_the_figure():
 
 def test_every_study_has_two_standalone_editions_and_a_chapter():
     rows = catalog()
-    assert len(rows) == 18
+    assert len(rows) == 17
     for row in rows:
         readme = (ROOT / row.slug / "README.md").read_text()
         for ending in [".pdf", "-phone.pdf"]:

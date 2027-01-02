@@ -61,24 +61,24 @@ Each link opens a page with the rules, the answer and how we know it.
 
 **[Peggle](peggle/)** · You and an equally good friend compare scores after every duel. How soon will one of you look better?
 
-**[Pokémon](pokemon/)** · Can one team of six hold its own against all 3,838,380 teams in the study?
-
 ### Sorting
 
 **[Maps](maps/)** · How would you arrange 139 book spines by color?
 
 More to try: [worked examples from other games](QUESTIONS.md#worked-examples), and the [open questions](OPEN.md) nobody here has answered yet.
 
+The Pokémon studies moved to another repository.
+
 ## Read without running code
 
-**Notebooks** show the reasoning, pictures and code together, right on GitHub. Start with [Boggle](boggle/boggle.ipynb), [Egyptian Ratscrew](egyptian_ratscrew/egyptian_ratscrew.ipynb) or [Pokémon](pokemon/pokemon.ipynb). Six of the problems are collected in *One word, two ways* ([phone](https://github.com/arclabs561/games/releases/latest/download/notebooks-phone.pdf), [print](https://github.com/arclabs561/games/releases/latest/download/notebooks.pdf)).
+**Notebooks** show the reasoning, pictures and code together, right on GitHub. Start with [Boggle](boggle/boggle.ipynb) or [Egyptian Ratscrew](egyptian_ratscrew/egyptian_ratscrew.ipynb). Five of the problems are collected in *One word, two ways* ([phone](https://github.com/arclabs561/games/releases/latest/download/notebooks-phone.pdf), [print](https://github.com/arclabs561/games/releases/latest/download/notebooks.pdf)).
 
 In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames guess after a [random projection](maps/jl.ipynb). Compare the same Pokémon on two kinds of maps in [SNE and t-SNE](maps/sne.ipynb) and [Self-organizing maps](maps/som.ipynb).
 
 **Papers** give the full argument for each game.
 
 <details>
-<summary>All 18 papers, in book order</summary>
+<summary>All 17 papers, in book order</summary>
 
 | Chapter | Study | Phone | Print | Source |
 |---|---|---|---|---|
@@ -98,8 +98,7 @@ In Maps, try sorting [books by color](maps/shelf.ipynb) or making a Codenames gu
 | 14 | [Tenzi](tenzi/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/tenzi-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/tenzi.pdf) | [Typst](tenzi/tenzi.typ) |
 | 15 | [Yahtzee](yahtzee/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/yahtzee-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/yahtzee.pdf) | [Typst](yahtzee/yahtzee.typ) |
 | 16 | [Escape Velocity Nova](ev_nova/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/ev_nova-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/ev_nova.pdf) | [Typst](ev_nova/ev_nova.typ) |
-| 17 | [Pokémon](pokemon/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/pokemon-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/pokemon.pdf) | [Typst](pokemon/pokemon.typ) |
-| 18 | [Maps](maps/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/maps-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/maps.pdf) | [Typst](maps/maps.typ) |
+| 17 | [Maps](maps/) | [Phone](https://github.com/arclabs561/games/releases/latest/download/maps-phone.pdf) | [Print](https://github.com/arclabs561/games/releases/latest/download/maps.pdf) | [Typst](maps/maps.typ) |
 
 </details>
 

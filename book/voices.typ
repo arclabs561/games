@@ -75,9 +75,6 @@
 #note("Escape Velocity Nova","Decoy Badger","https://lparchive.org/Escape-Velocity-Nova/Update%2026/")[
   The pilot has tried the triangle and the New Ireland run. Why go back to Earth and Europa? No hyperspace delay means fewer wages spent on escorts. See also #link("https://mackys.livejournal.com/768899.html")[mackys’s first million].
 ]
-#note("Pokémon","Tim Schmitz","https://quantimschmitzcom.wordpress.com/2023/08/12/the-best-pokemon-type-combinations-according-to-game-theory/")[
-  Schmitz’s ranking puts Water/Flying on top even with its fourfold Electric weakness. He limits attacks to the user’s own types. What happens if a Pokémon can learn a move outside that list? A Fighting type with Knock Off can hit a Psychic type for double damage.
-]
 #note("Maps","Alan Zucconi","https://www.alanzucconi.com/2015/09/30/colour-sorting/")[
   Zucconi reverses the light-to-dark direction in alternate bands of hue. One band ends dark and the next starts dark. Compare the joins with those on a shelf where every band begins at the light end.
 ]

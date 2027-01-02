@@ -73,7 +73,7 @@ To build just the notebook collection without Jupyter, run `uv run --group tools
 uv run --group boggle --with jupyter jupyter lab boggle/boggle.ipynb
 ```
 
-Run `just notebooks` to replay the saved text and figures. CI uses [nbval](https://github.com/computationalmodelling/nbval) with a [pixel comparison](../tests/nbval_figures.py) for plots. To refresh one notebook, run `uv run jupyter execute --inplace` on its file. Use `just execute` for all seven.
+Run `just notebooks` to replay the saved text and figures. CI uses [nbval](https://github.com/computationalmodelling/nbval) with a [pixel comparison](../tests/nbval_figures.py) for plots. To refresh one notebook, run `uv run jupyter execute --inplace` on its file. Use `just execute` for all six.
 
 The [six study skills](../AGENTS.md#skills) cover proofs, experiments, notebooks and writing. Run `just plugin` to package them from the current commit.
 

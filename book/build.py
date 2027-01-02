@@ -98,7 +98,7 @@ def bind(edition):
         seq.extend((key, n, p) for n, p in enumerate(r.pages))
     starts["chapters"] = 0 if desktop else 1
     if not args.chapter:
-        for k in range(len(rows) // 3):
+        for k in range((len(rows) + 2) // 3):
             starts[f"v{k}"] = starts["voices"] + k // (2 if desktop else 1)
             starts[f"n{k}"] = starts["papers"] + k // (2 if desktop else 1)
 
@@ -379,7 +379,7 @@ def bind(edition):
     w.add_metadata(
         {
             "/Title": f"Games — {edition} edition",
-            "/Subject": "Eighteen chapters and eighteen mathematical papers",
+            "/Subject": "Seventeen chapters and seventeen mathematical papers",
         }
     )
     path = ROOT / f"Games-{edition}.pdf"

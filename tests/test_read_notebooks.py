@@ -75,16 +75,11 @@ def test_offline_reading_and_return_links(edition):
     assert "<math " in edition and "$" not in edition
     assert "192,247" in edition and "7811" in edition
     assert "35, 57, 35, 57" in edition
-    starters = edition.split('<aside id="pokemon-starters-note">')[1].split("</aside>")[0]
-    assert "Strict reversals among 210 pairs" in starters
-    assert "<td>infernape</td>" in starters and ">35</td>" in starters
-    assert 'href="#pokemon-starters-reference"' in starters
     for note, example in (
         ("boggle-unseen", "PRIMAGES"),
         ("three-players", "1/7,560"),
         ("shelf-distance", "data:image/svg+xml;base64,"),
         ("sne-ties", "the tenth and eleventh neighbors"),
-        ("pokemon-usage", "Electric/Flying"),
     ):
         aside = edition.split(f'<aside id="{note}-note">')[1].split("</aside>")[0]
         assert example in aside and f'href="#{note}-reference"' in aside
@@ -93,9 +88,9 @@ def test_offline_reading_and_return_links(edition):
     assert 'href="#som-ties-reference"' in shared
     assert edition.count("<h2>Equal neighbors should survive a change of row order</h2>") == 1
     related = edition.split('<section class="related-notes"')[1]
-    assert '<aside id="boggle-note">' in related and '<aside id="pokemon-note">' in related
-    pokemon = edition.split('<article id="pokemon">')[1].split("</article>")[0]
-    assert '<aside id="pokemon-note">' not in pokemon
+    assert '<aside id="boggle-note">' in related
+    boggle = edition.split('<article id="boggle">')[1].split("</article>")[0]
+    assert '<aside id="boggle-note">' not in boggle
 
 
 def test_only_table_values_survive_a_rich_output():

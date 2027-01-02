@@ -77,10 +77,10 @@
     "claim": "Four and five layers cannot both give square totals.",
     "method": "Add the two counts and take the remainder modulo 25. Change four layers to seven and infinitely many gaps work. The first is 23.",
     "test": "tests/test_cannonballs.py::test_four_and_five_layer_squares_by_gap",
-    "related": "pokemon",
+    "related": "boggle",
     "bridge": {
-      "title": "How few examples will do?",
-      "body": "Adding the two totals forbids every common gap. The next argument also sidesteps a long search. Find a few defenders whose lists of weaknesses do not overlap."
+      "title": "How many dice do we need?",
+      "body": "Adding the two totals forbids every common gap. The next argument also sidesteps a long search. Try counting the dice that can supply the two Cs, P and K of CUPCAKE. One die can carry several of those letters. How many can it show at once?"
     }
   },
   {
@@ -221,20 +221,6 @@
     "bridge": {
       "title": "How far would you go to avoid one jump?",
       "body": "The New Ireland run takes two extra jumps but saves a landing. On a shelf of 139 colors we can avoid the sharpest change in color by increasing the total distance just 0.069%. Which pair of books forces the smallest possible worst jump?"
-    }
-  },
-  {
-    "slug": "pokemon",
-    "name": "Pokémon",
-    "topic": "An extra attack",
-    "condition": "Consider the 18 single types on the Generation 6 chart. Ignore abilities.",
-    "claim": "No six attack types hit every single type super-effectively. Exactly ten sets of seven do.",
-    "method": "Enumerate attack sets and check all defenders. Combining two types changes the problem.",
-    "test": "tests/test_pokemon_scoring.py::test_no_six_types_cover_and_ten_sets_of_seven_do",
-    "related": "boggle",
-    "bridge": {
-      "title": "How many dice do we need?",
-      "body": "Seven defenders have no weaknesses in common, so covering them takes seven attacks. Try counting the dice that can supply the two Cs, P and K of CUPCAKE. One die can carry several of those letters. How many can it show at once?"
     }
   },
   {

@@ -122,8 +122,8 @@ def check_contents(reader, page, ids, chapters, papers):
 
 
 def verify_edition(reader, info, catalog, edition, repo):
-    require(len(catalog) == 18, "Expected 18 papers")
-    require(len({row["slug"] for row in catalog}) == 18, "Duplicate catalog slug")
+    require(len(catalog) == 17, "Expected 17 papers")
+    require(len({row["slug"] for row in catalog}) == 17, "Duplicate catalog slug")
     count = len(reader.pages)
     require(count == info["total_pages"], "Page count disagrees with index")
     for key, value in info.items():
@@ -148,8 +148,8 @@ def verify_edition(reader, info, catalog, edition, repo):
             else:
                 require(destination(reader, a) is not None, "Unknown link action")
         links.append(set(targets(reader, page, ids)))
-    chapter_starts = [info[f"c{i:02}"] for i in range(1, 19)]
-    paper_starts = [info[f"p{i}"] for i in range(1, 19)]
+    chapter_starts = [info[f"c{i:02}"] for i in range(1, 18)]
+    paper_starts = [info[f"p{i}"] for i in range(1, 18)]
     require(chapter_starts == sorted(set(chapter_starts)), "Chapter order")
     require(paper_starts == sorted(set(paper_starts)), "Paper order")
     require(
@@ -194,7 +194,7 @@ def verify_edition(reader, info, catalog, edition, repo):
     require(("Full papers", paper_starts[0]) in top, "Full papers bookmark")
     for i, row in enumerate(catalog):
         chapter, start = chapter_starts[i], paper_starts[i]
-        chapter_end = chapter_starts[i + 1] if i < 17 else info["voices"]
+        chapter_end = chapter_starts[i + 1] if i < 16 else info["voices"]
         require((row["name"], chapter) in top, f"Chapter bookmark: {row['slug']}")
         require((row["name"], start) in all_bookmarks, f"Paper bookmark: {row['slug']}")
         for page in range(chapter, chapter_end):
@@ -231,7 +231,7 @@ def verify_edition(reader, info, catalog, edition, repo):
         original = PdfReader(directory / (slug + ("-phone" if edition == "Phone" else "") + ".pdf"))
         if slug == "cannonballs":
             verify_opening_piles(original.pages[0])
-        stop = paper_starts[i + 1] if i < 17 else count + 1
+        stop = paper_starts[i + 1] if i < 16 else count + 1
         require(stop - start == (len(original.pages) + step - 1) // step, f"Paper coverage: {slug}")
         source_ids = page_ids(original)
         for page in range(start, stop):

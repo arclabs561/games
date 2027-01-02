@@ -28,7 +28,7 @@ def test_preview_and_bad_path(source, monkeypatch):
 def test_every_indexed_game_has_a_question_and_study(tmp_path):
     report = asyncio.run(review.run(review.ROOT, [], tmp_path))
     assert report["coverage"]["failed"] == 0
-    assert report["coverage"]["preview"] == 18
+    assert report["coverage"]["preview"] == 17
     assert {row["game"] for row in report["games"]} == set(review.inventory(review.ROOT)[1])
 
 

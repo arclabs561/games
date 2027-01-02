@@ -31,7 +31,6 @@
 #let titles = (
   ("Boggle", "Who gets the spare E?", <boggle>),
   ("Egyptian Ratscrew", "Can card 100 end the game?", <cards>),
-  ("Pokémon", "One extra Ground attack", <ground>),
   ("Sorting books", "Where does black go?", <shelf>),
   ("Codenames", "Why change the guess?", <clue>),
   ("Mapping Pokémon", "Who is closest to Clauncher?", <maps>),
@@ -135,34 +134,6 @@ Why does this repeat? Counting all deals and slap outcomes shows that after card
 Add thirteen cycles to cards 22 and 23. Card 100 is safe. Card 101 ends one game in five that reach it.
 
 #start(2)
-#let P = json("/pokemon/results/ground-defense.json")
-Give every Pokémon the same defenses. Let one attack of each of the 18 types hit it. Each hit would deal one point before type effects. Ignore abilities and items. Which typing takes the least damage?
-
-#figure(table(columns: 3, table.header([Typing], [Total], [Ground alone]), rule,
-  [Steel/Fairy], [#num(P.steel_fairy.first())], [×#P.steel_fairy.last()],
-  [Steel/Flying], [#num(P.steel_flying.first())], [×#P.steel_flying.last()], rule))
-
-These two beat all the other typings that occur in Generation VII. The next best takes #num(P.other_typings_minimum_intercept) points.
-
-Steel/Fairy wins by a quarter of a point per round. But Ground hits it for double damage and can’t touch Steel/Flying.
-
-*How often would you need an extra Ground attack to wipe out the lead?*
-
-#next(2, "A tie on hit 145")
-Run eight rounds of the eighteen attacks. Steel/Fairy saves a quarter of a point each round, enough to pay for one extra Ground hit.
-#let total(t) = int(8 * num(t.first()))
-#diagram("Eight rounds cost Steel/Fairy 106 and Steel/Flying 108. One more Ground hit ties them at 108.",
-  grid(columns: 4, column-gutter: 11pt, row-gutter: 9pt, align: (left,right,center,right),
-    [], small[8 rounds], [], small[Total],
-    [Steel/Fairy], [#total(P.steel_fairy)], text(fill: rust)[+2 →], strong[108],
-    [Steel/Flying], [#total(P.steel_flying)], [+0 →], strong[108]))
-With two extra Ground hits, Steel/Flying wins. Could a third typing overtake it?
-
-Every other typing starts at #int(8 * num(P.other_typings_minimum_intercept)) or more. An extra hit can only add damage. Steel/Flying stays at 108 however many more you throw at it.
-
-That settles all #P.typings typings for this test. To pick a team, you’d still want to know which attacks your opponents actually use.
-
-#start(3)
 #let S = json("/maps/results/shelf-distance.json")
 Arrange black, midnight blue and dark slate gray books to minimize the sum of the two color changes. *Which book goes in the middle?*
 
@@ -185,7 +156,7 @@ Only two of the three pairs touch. To leave out the largest distance, put that p
     shelf("Oklab"), shelf("CIEDE2000"), [Oklab], [CIEDE2000]))
 Oklab puts blue in the middle. On the other scale, black and blue are just far enough apart to put gray between them.
 
-#next(3, "One bad neighbor")
+#next(2, "One bad neighbor")
 Now use all #S.colors distinct named CSS colors and stick to Oklab. Would the row with the smallest total change also have the smallest worst jump?
 
 #let best = S.orders.shortest.Oklab
@@ -200,7 +171,7 @@ Black needs a neighbor even if you put it at an end. Its unique closest neighbor
 
 *Black must go at an end* in every order that achieves this bound. Give it two neighbors and one has to be worse.
 
-#start(4)
+#start(3)
 Give the clue *BORDER* to a computer playing Codenames. On the first 25 words in our deck, it picks AREA. Move its entire word map without changing a single distance and it picks AGENT.
 
 The computer picks the word making the smallest angle with the clue, seen from the origin. Move your eye instead of the map. Here’s a sketch.
@@ -219,7 +190,7 @@ The three words stay put. From the upper dot the lower gap looks narrower. From 
 
 Why move? A common step before principal component analysis is to center the data. Here that puts the origin at the average position of all 400 words.
 
-#next(4, "How often does it matter?")
+#next(3, "How often does it matter?")
 A larger cosine means a smaller angle with BORDER.
 #figure(table(columns: 3, table.header([Viewpoint], [AREA], [AGENT]), rule,
   [Original origin], strong[0.136], [0.131],
@@ -230,7 +201,7 @@ How often do both lists pick AREA for BORDER? Include AREA. Of the 398 other can
 
 *Can two different lists always agree?* Shuffle the last 24 words. Every board has at least one better word. Now swap places 375 and 376 in the original list. Exactly one board changes its answer. It holds the bottom 25 words.
 
-#start(5)
+#start(4)
 Clauncher is a Water type. Which is closer to it in base stats, Squirtle or Chikorita? Squirtle is also Water. Chikorita is Grass.
 
 #figure(table(columns: 4, align: (left, right, right, right),
@@ -253,7 +224,7 @@ No other set of stats comes this close among the 705 in the first six generation
 
 Both Pokémon are equally close. How should we score a map that puts one first?
 
-#next(5, "How good is a perfect copy?")
+#next(4, "How good is a perfect copy?")
 Flip a coin to choose Squirtle or Chikorita. Make an exact copy of all six stats and flip again. The two names agree only half the time.
 
 The notebook’s precision score breaks ties independently. Ask instead whether each pick is a nearest neighbor and both copies score *100%*.

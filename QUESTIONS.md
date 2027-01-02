@@ -450,39 +450,6 @@ With 139 books, even a quick approximation for CIEDE2000 beats the best Oklab or
 
 </details>
 
-## Pokémon
-
-### What if your opponent stops flipping a coin?
-
-Choose a defender before you see your opponent. Half the time you face a Normal type. Half the time you face Fire/Poison. Each uses only its own types. The table shows how much damage each attack does. Lower is better.
-
-| Defender | Normal | Fire | Poison |
-|---|---:|---:|---:|
-| Steel/Flying | ½ | 2 | 0 |
-| Electric/Flying | 1 | 1 | 1 |
-
-Which defender takes less damage on average if the Fire/Poison player flips a fair coin to choose an attack? What if that player always picks the stronger one?
-
-<details>
-<summary>Hint</summary>
-
-Electric/Flying always takes one. Against Steel/Flying, how often does Fire/Poison waste its turn?
-
-</details>
-
-<details>
-<summary>Answer</summary>
-
-Steel/Flying wins with the coin. It takes (½ + 1) / 2 = ¾. With the stronger attack it takes (½ + 2) / 2 = 1¼. Electric/Flying wins that comparison. The defenses tie when the player picks Fire three times in four.
-
-Why include the Normal opponent? **One opponent alone could never flip the winner** under these rules. The nonzero chart values double at each step. If one defender’s worst hit is larger, it’s at least twice as large. Even averaged with zero, it still does at least as much damage as the other defender’s worst hit. The best you can do is tie.
-
-These same winners trade places across twelve months of [Smogon team data](https://www.smogon.com/forums/threads/weighted-stats-faq.3478570/) for Generation 9 OU at the 1500 cutoff. The team lists tell us who was present. They cannot tell us which moves people used.
-
-[The two attack policies](pokemon/results/weighted-chart.md)
-
-</details>
-
 ## Yu-Gi-Oh!
 
 ### Can secrecy help even when you never bluff?

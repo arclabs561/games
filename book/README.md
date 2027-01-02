@@ -8,9 +8,8 @@ For the chapter alone, `just chapter maps` writes desktop spreads and a phone
 edition to `dist/chapters`. Replace `maps` with another game’s catalog slug.
 For one paper, `just paper maps` rebuilds its print, phone and HTML editions.
 It also builds any required standalone figure. Use `just papers` for the whole catalog.
-For HTML alone, run `just paper-html pokemon`. Run `just paper-site` to build
+For HTML alone, run `just paper-html maps`. Run `just paper-site` to build
 the catalog at `dist/papers/index.html` with the PDFs that `just papers` last built.
-Only `just publish-papers PATH` copies it to a registered private gallery.
 For the full mathematical paper on sorting a bookcase, read
 [the desktop PDF](https://github.com/arclabs561/games/releases/latest/download/maps.pdf) or [the phone PDF](https://github.com/arclabs561/games/releases/latest/download/maps-phone.pdf).
 
@@ -42,7 +41,7 @@ The first command builds the individual papers, the two introductory booklets an
 The second command checks different kinds of evidence.
 
 - **Example replay.** Each catalog entry names a test. The [Boggle test](../tests/test_boggle_word_probability.py), for instance, checks the difference between paths and boards. A test of a small example makes no general claim about every board.
-- **Proofs.** [The constraint checks](../tools/prove_book.py) ask Z3 for legal dice assignments, type covers and rings of nuts. Python checks the witnesses. For Cannonballs, Z3 also looks for a counterexample to the forward and backward steps for widths five and seven. The negative results rely on the encoding, input data and solver. [Erase](../erase/smt/z3_lemmas.py) checks arithmetic lemmas separately.
+- **Proofs.** [The constraint checks](../tools/prove_book.py) ask Z3 for legal dice assignments and rings of nuts. Python checks the witnesses. For Cannonballs, Z3 also looks for a counterexample to the forward and backward steps for widths five and seven. The negative results rely on the encoding, input data and solver. [Erase](../erase/smt/z3_lemmas.py) checks arithmetic lemmas separately.
 - **Publication checks.** The [verifier](verify.py) reopens both books, compares the embedded page contents with each original and checks the destinations of links and bookmarks. It deliberately swaps two valid contents links and redirects chapter and paper footers to prove the checker notices.
 
 These checks cover specific claims. Assumed clocks and opponents still need measurements. Repeating the full EV Nova map search requires an original game export, which is absent from the checkout.
