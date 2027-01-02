@@ -37,7 +37,7 @@ def pokemon() -> tuple[list[str], np.ndarray, list[list[str]]]:
     """
     import csv
 
-    with open(ROOT / "pokemon" / "Pokemon.csv", newline="") as f:
+    with open(ROOT / "maps" / "Pokemon.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     seen: set[str] = set()
     groups: dict[tuple[int, ...], list[str]] = {}
@@ -54,7 +54,7 @@ def pokemon_types() -> dict[str, str]:
     """Primary type of each species, by name."""
     import csv
 
-    with open(ROOT / "pokemon" / "Pokemon.csv", newline="") as f:
+    with open(ROOT / "maps" / "Pokemon.csv", newline="") as f:
         return {row["Name"]: row["Type 1"] for row in csv.DictReader(f)}
 
 

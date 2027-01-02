@@ -334,7 +334,7 @@ That lookup table works only for the fixed vocabulary and ranking rule. It canno
 | Source | What it is | License | Committed |
 |---|---|---|---|
 | CSS Color Module Level 4 named colors, as `matplotlib.colors.CSS4_COLORS` | 148 names, 139 colors | part of matplotlib (PSF-based license) and the W3C specification | no; read from matplotlib |
-| `pokemon/Pokemon.csv` | base stats of 800 Pokémon and forms | CC0 1.0 (see `pokemon/README.md`) | already in the repository |
+| `maps/Pokemon.csv` | base stats of 800 Pokémon and forms ([Kaggle, Pokemon with stats](https://www.kaggle.com/datasets/abcsds/pokemon), version 2) | CC0 1.0 | already in the repository |
 | `data/codenames-wordllama.npz` | 400 × 256 float16 unit vectors for the words of `codenames/words.txt` | wordllama's l2_supercat table is under the MIT license (wordllama 0.4.0.post1 on PyPI, pinned by SHA-256 in `codenames/fetch.py`) | yes, 191 KB |
 
 `python -m maps.data` rebuilds the word vectors with `codenames.embed`; it needs the codenames group and network access to PyPI.
