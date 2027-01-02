@@ -39,16 +39,6 @@ CHECKS: dict[str, Evidence] = {
         "inputs": "Archived Git objects, original private model logs and cached WordNet morphology archive",
         "test": "tests/test_codenames_c13_replay.py::test_original_replay_and_corrupted_log",
     },
-    "p11": {
-        "env": ["P11_ARCHIVE", "POKEEMERALD_SOURCE"],
-        "inputs": "Verified Frontier archive p11 folder and pinned Emerald source checkout",
-        "test": "tests/test_pokemon_tower_results.py::test_all_validation_points_and_panel_weights",
-    },
-    "p14": {
-        "env": ["P14_ARCHIVE"],
-        "inputs": "Verified Frontier archive p14 folder with original battle records",
-        "test": "tests/test_pokemon_tower_probe_report.py::test_recount",
-    },
 }
 
 

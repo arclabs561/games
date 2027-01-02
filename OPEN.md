@@ -1,6 +1,6 @@
 # Open questions
 
-78 open questions from 18 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
+72 open questions from 17 games' READMEs, collected by `tools/open_questions.py`. Edit the READMEs, not this file, then run `python3 tools/open_questions.py`; a test checks that this file is current.
 
 Each status comes from the question's wording, by the rules in the script's docstring. It guides the choice of what to work on next and is not itself a finding.
 
@@ -9,7 +9,7 @@ Each status comes from the question's wording, by the rules in the script's docs
 | blocked on data | 7 |
 | blocked on compute | 3 |
 | partly answered | 6 |
-| open | 62 |
+| open | 56 |
 
 No open-questions section: [Battle Line](battle_line/README.md).
 
@@ -74,12 +74,6 @@ No open-questions section: [Battle Line](battle_line/README.md).
 | [Peggle: who is the better player?](peggle/README.md) | **Drift and stopping.** A player whose chance rises from 0.45 to 0.55 halfway through 1,000 games is usually declared the worse player by the 95% rule. Does some rule that looks only at wins and games avoid this, or does it need the order of the games? For skill that changes smoothly, is there a stopping rule whose verdict keeps a clear meaning, such as "better over the last 100 games", with a guarantee like Ville's inequality? | open |
 | [Peggle: who is the better player?](peggle/README.md) | **Other boundaries.** Waiting until the cap and drawing lots at the cutoff maximizes the chance of a correct verdict at p = 0.55 under the 5% limit for equal players. If the threshold can change with the number of games but drawing lots is forbidden, which symmetric boundary does best? | open |
 | [Peggle: who is the better player?](peggle/README.md) | **The Kiefer–Weiss test for 0.45 against 0.55.** Weiss gives a scheme for the test that minimizes the largest mean length over all p. Computing it with the dynamic program here, and comparing its length at p = 1/2 with the 225 games of Wald's test, is left undone. | open |
-| [Pokémon](pokemon/README.md) | **Schmitz's typing duel.** The scoring table agrees, but the leaders differ. Which typings and damage multipliers went into his matrix? The [checks so far](pokemon/results/games.md) rule out duplicating reversed pairs as the explanation. | open |
-| [Pokémon](pokemon/README.md) | **Actual attacks.** Usage weighting changes the chart's defense winner, but the result still depends on how opponents choose moves. What attack frequencies and switching choices would a battle-based score need? The [weighted chart](pokemon/results/weighted-chart.md) makes the remaining assumptions explicit. | open |
-| [Pokémon](pokemon/README.md) | **Sets beyond damage.** Setup moves, recovery, hazards, items and Terastallization. The [archived P2 study](pokemon/results/p2.md) adds voluntary switching. The six most used Pokémon do far better in full battles than under perfect switching. | open |
-| [Pokémon](pokemon/README.md) | **Beyond 63 teams.** A double oracle whose best response is searched in the simulator would say whether some other team beats the full-battle equilibrium. | open |
-| [Pokémon](pokemon/README.md) | **Level 4 played out**, through six-against-six battles with the level-5 policy, to separate perfect switching from Showdown's mechanics; and **a larger pool** of 60 or 80 Pokémon. | open |
-| [Pokémon](pokemon/README.md) | **Emerald Kaizo encounters.** How often each species appears, and the generator's timing. | open |
 | [Spot It](spot_it/README.md) | What is the largest maximal family of order 7 that is not a plane? Random searches found 37 cards, and Theorem 4 allows at most 47. | partly answered |
 | [Spot It](spot_it/README.md) | Does a plane of order 12, a deck of 157 cards, exist? It is the smallest order still open. | open |
 | [Spot It](spot_it/README.md) | Does checking recently called symbols first improve play? The ten-game observation has no randomized strategy comparison, and the proposed null model needs to account for how the two players select the next card. | open |

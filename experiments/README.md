@@ -5,7 +5,7 @@ Most results in this repository are exact and run in seconds on a laptop. The ex
 ## Where things live
 
 - **Code** is in this repository. A run names the commit it used, so it can be repeated.
-- **Plans** are in `plans/<id>.md`, one per experiment. An id is a letter for the topic and a number for the order of planning: P94 is the 94th Pokémon plan, and C and H are Codenames and Hanabi. Each names its question, metric, seeds and held-out partners. A plan is merged before its runs and is not changed after; a later change goes in a dated amendment at its end. `METHOD.md` gives the rules all plans share.
+- **Plans** are in `plans/<id>.md`, one per experiment. An id is a letter for the topic and a number for the order of planning: C14 is the 14th Codenames plan, and H is Hanabi. Each names its question, metric, seeds and held-out partners. A plan is merged before its runs and is not changed after; a later change goes in a dated amendment at its end. `METHOD.md` gives the rules all plans share.
 - **Summaries** (small JSON files with every number a README quotes) go in the game's own `results/` folder, committed with the README that uses them.
 - **Artifacts** that are large or whose license forbids publishing (vectors, fine-tuned adapters, model outputs, downloaded datasets) go in the private run store, with a `manifest.json` that records the commit, command, hardware, GPU and run time.
 - **Runner outputs** from GitHub Actions are committed to the branch `compute/<name>` that ran them. Outputs that later work reads are kept, without that branch's history, on `outputs/<name>`: `outputs/codenames-embed` holds the Hugging Face vectors and `outputs/hanabi-h1` the H1 runs. A summary that a README quotes is copied into the game's `results/`.
@@ -39,7 +39,6 @@ Costs are recorded per run. A number from a run that did not happen is never rep
 | H2 | How far below the open-game ceiling do hosted language models play, and, at three players, below the hat strategy? | Inference Providers, about $2 to $5 | [H2](plans/H2.md) | done (PR #44): both models far below the ceiling. [Deduction help](../hanabi/results/h2.md) changed the gpt-oss-120b score by −0.79 points on 24 paired deals (95% interval −3.71 to +2.25). DeepSeek scored zero either way. Three-player part not run |
 | H3 | In a two-color game, does Qwen3.5-2B trained by self-play score more with partners from other seeds and with a rule-based player? | L40S, about $10.40; cap $13.50 | [H3](plans/H3.md) | proposed, needs approval |
 | H4 | In a two-color game, does an entropy bonus of 0.05 instead of 0.01 make independent PPO policies from different seeds compatible? | L4, about $4.60; cap $6.40 | [H4](plans/H4.md) | done (PR #59): yes, cross-play rises by 1.12 of 10 (0.83 to 1.41), but self-play still leads cross-play by 0.34; $2.21 on an A10G |
-| P1 | Does the type-chart equilibrium predict which types people play? | CPU (GitHub Actions) | [P1](plans/P1.md) | done (PR #47): null; the number of Pokémon per typing predicts use better (Δρ = −0.32, interval −0.56 to −0.08) |
 | C12 | With the whole clue rule, the costs, one retry and medium reasoning, does gpt-oss-120b still give clues worth less than the embedding giver's, to embedding strangers and to language models of other families? | Inference Providers, about $0.70; cap $1.20 (part B, DeepSeek-V3.2: about $0.40, cap $0.70) | [C12](plans/C12.md) | proposed, needs approval |
 | C13 | Scored by language-model guessers, does C3's population giver beat its self-play giver and the count-1 rule? | Inference Providers, about $0.40; cap $0.70 | [C13](plans/C13.md) | [Replay](../codenames/results/archived-followups.md#c13-who-is-guessing) on 375 boards. Population lost to self-play by 0.170 per turn and beat count-1 by 0.116. On the 269 boards passing the stricter clue check, the first interval includes zero. |
 | C14 | C6 again, with reply caps that cut off under 5% of replies and strictly legal candidates | Inference Providers, about $0.30; cap $0.55 | [C14](plans/C14.md) | proposed, needs approval |
@@ -47,9 +46,6 @@ Costs are recorded per run. A number from a run that did not happen is never rep
 | H5 | H2's unrun three-player part: gpt-oss-120b against the information strategy, with the reply cap at 16,384 | Inference Providers, about $2.20; amended cap $3.45 | [H5](plans/H5.md) | [Corrected comparison](../hanabi/results/matched.md). The reference led by 11.33 points (9.57 to 13.37) on 30 deals. The original comparator decoded hidden cards incorrectly. |
 | H6 | H4's gap between self-play and cross-play, compared at matched self-play, with checkpoints kept and 2.5 times the steps | A10G, about $5.25; cap $7.50 | [H6](plans/H6.md) | proposed, needs approval |
 | M1 | Do Fallout screens of common words (wordfreq Zipf ≥ 3.0) change the share of passwords cracked within four attempts? | CPU (GitHub Actions) | [M1](plans/M1.md) | [Archived simulation](../mastermind/README.md#does-the-word-list-change-the-answer). Common words gained 1.09 percentage points (0.85 to 1.33). The order of the replication check is uncertain. |
-| P2 | Does the 63-team full-battle equilibrium survive when both sides switch by poke-env's heuristic rule? | CPU (GitHub Actions) | [P2](plans/P2.md) | [Archived battles](../pokemon/results/p2.md). The best response gained 0.232 (0.101 to 0.349) against the fixed mixture. The five flagged games have zero weight here. |
-| P3–P87, P90–P108, P114–P119 | Which teams and players perform well? | Local CPU | [Study index](../pokemon/results/frontier-studies.md) | [Frontier results](../pokemon/results/frontier.md), [IV combinations](../pokemon/results/p106.md) and [search comparisons](../pokemon/results/evolution-research.md). P110 replaces the unrun P99 plan. |
-| P110–P113, P120–P123, P125–P141 | Can players and teams evolve together? | Local CPU | [Plans](plans/) | [Changelog](../pokemon/CHANGELOG.md), with what worked, what failed and what is still running. [Evolving teams with a better player](../pokemon/results/p110.md) came first. |
 | R1 | Does Maia-3's chance of finding each solution move lower the error of a predicted Lichess puzzle rating? | Actions, or T4 about $0.70; cap $1.00 | [R1](plans/R1.md) | [Archived curves](../chess_ratings/README.md#does-a-puzzle-have-a-single-difficulty). The written rule conflicts with the first crossing on 1,251 validation puzzles. The primary error comparison remains open. |
 | R2 | Do Maia3-23M and Maia3-79M estimate a rating from one game better than Maia3-5M? | T4, about $2.80; cap $5.00 | [R2](plans/R2.md) | proposed, needs approval |
 
@@ -59,7 +55,7 @@ Costs are estimates from the plans. Each plan has a hard cap, and the paid ones 
 
 The notes below record the proposed order and amendments before the runs. Use the [plans table](#plans) for current status.
 
-**2026-11-20, proposed plans and amendments.** C12 to C15, H5, H6, M1, P2, R1 and R2 are new plans; R is the prefix for `chess_ratings/` and M for `mastermind/`. Three merged plans gain dated amendments:
+**2026-11-20, proposed plans and amendments.** C12 to C15, H5, H6, M1, R1 and R2 are new plans; R is the prefix for `chess_ratings/` and M for `mastermind/`. Three merged plans gain dated amendments:
 
 - C4: its giving part rescored under the rulebook's clue rule, exploratory, with no paid calls.
 - C11: part B's fixes to consent, storage, delivery and blinding, and a target of 12 volunteers.
@@ -73,7 +69,7 @@ The paid ones are approved one at a time, each under its own cap.
 - `codenames/results/guesser-calibration.md` (exploratory): calibration of the guessers on human turns, the turns with several picks, and agreement between people on shared words. People agree with each other 4.6 to 16.1 points more often than a guesser agrees with a person.
 - `hanabi/results/h2-harness.md`: 24% of gpt-oss-120b's turns in H2 reached the 4,096-token cap and got a fallback move, nearly always a discard, so H2's numbers for that model are partly limited by the harness.
 
-**Order.** C1, C3, H1 and P1 cost nothing and can run now, side by side. C2 and C4 use C1's split. H2 uses H1's verdict for each deal. C5 runs only if C4's second hypothesis holds. Two changes from the first version of this table:
+**Order.** C1, C3 and H1 cost nothing and can run now, side by side. C2 and C4 use C1's split. H2 uses H1's verdict for each deal. C5 runs only if C4's second hypothesis holds. Two changes from the first version of this table:
 
 - C3 no longer waits for C1. Its comparison is between givers scored by the same guessers, and C1 changes only the guessers' fitted temperatures, which are the same for both arms.
 - C5 moves from an A100 to an L4 with a 0.6B model, and its reward is computed exactly from embedding guessers instead of by a judge model. H2 drops the pairing of a language model with partners that play the information strategy. Those partners read every hint as a code the model does not know.

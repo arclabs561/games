@@ -68,23 +68,3 @@ A review of the results written under the rules above found three more gaps. Nul
 | Cultural Codes, C1's exploratory split by guesser (705 turns) | exploratory | none | C1 maps and the same reply counts with a uniform fallback |
 
 Every test game of this split shares a player with the training games ([c1.md](../codenames/results/c1.md)). A plan that scores human guesses after C8, such as C9, reserves a split by player first.
-
-#### Pokémon evaluation records
-
-These entries distinguish reusing a field of teams from reusing the
-opponents and luck that score them. The linked studies give the seeds
-and units. Each P number has its own schedule unless noted.
-
-| Source | Use | Result |
-|---|---|---|
-| P98 finalists | Fresh individual battles with three players | [P100](../pokemon/results/p100.md) |
-| P101 final schedules | Partly exercised before an interruption, then replayed from scratch on the same seeds | [P101 exploratory rerun](../pokemon/results/p101.md) |
-| P101 practice populations | Fresh, separate opponents for individual changes and joint changes | [P102](../pokemon/results/p102.md) and [P106](../pokemon/results/p106.md) |
-| Fresh populations and schedules | One paired comparison per study | [P103](../pokemon/results/p103.md), [P104](../pokemon/results/p104.md) and [P108](../pokemon/results/p108.md) |
-| P101 donor pairs | Enumeration without battles followed by fresh practice and test schedules | [P105](../pokemon/results/p105.md) and [P107](../pokemon/results/p107.md) |
-| P107 final schedules | Exploratory reuse after correcting duplicate positions in ties | [Unique-team replay](../pokemon/results/p107-unique.md) |
-| P106 outcome records | Two complementary splits by luck within each matchup, analyzed together as one exploratory replay | [P113](../pokemon/results/p113.md) |
-| P114 edit pools and proposal draws | Fresh paired schedules to compare sampling with ranking after inspecting P114. Exploratory, same underlying teams. | [P117](../pokemon/results/p117.md) |
-| P106 paired IV edits | Freeze 20 earlier matchups to guide edits in 76 other cases. Reuse recorded luck and average repeated starts within each case. | [P118](../pokemon/results/p118.md) |
-| Separate new schedules per study | Local edits, EV optimization, categorical proposals, battle rules and archive retention. P112 and P115 draw teams from P101. P114 trains on historical P101 practice records. | [P111](../pokemon/results/p111.md), [P112](../pokemon/results/p112.md), [P114](../pokemon/results/p114.md), [P115](../pokemon/results/p115.md), [P116](../pokemon/results/p116.md) |
-

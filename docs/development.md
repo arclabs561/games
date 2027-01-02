@@ -16,7 +16,7 @@ just ci                          # lint, formatting, types, tests and notebook r
 
 For offline reading, `just reader` builds two files. In `dist/questions.html`, open the hint, the answer or a passage from the study. In `dist/notebooks.html`, follow the calculations with saved figures, formulas and code you can expand.
 
-For HTML papers, `just paper-html pokemon` builds one paper. `just paper-site`
+For HTML papers, `just paper-html maps` builds one paper. `just paper-site`
 builds the full library at `dist/papers/index.html`, with the phone and print
 PDFs that `just papers` last built. The [book guide](../book/README.md) describes the
 shared catalog and edition commands.
@@ -25,24 +25,18 @@ To compare revisions at phone and desktop sizes, [review the rendered pages](rev
 
 ## Replay the original records
 
-Run `just evidence-check` to see the six archive checks and their inputs.
-With the relevant dependency groups installed, `just evidence-check p11 p14`
-requires both Pokémon checks to run without skips. Use `all` for all six.
+Run `just evidence-check` to see the four archive checks and their inputs.
+With the relevant dependency groups installed, `just evidence-check freecell hanabi`
+requires both checks to run without skips. Use `all` for all four.
 
 The FreeCell and Hanabi checks need records outside a checkout of main. The ordinary test suite skips them when their inputs are unset. Run `just evidence` to require both. It checks the FreeCell survey against the archived solver records and repeats the Hanabi deductions from the original games.
 
 Fetch the [three FreeCell compute commits](../freecell/README.md#data) or point `FREECELL_SURVEY_REPO` at a clone that has them. Follow the [Hanabi download instructions](../hanabi/results/matched.md#reproduce) or set `AH2AC2` to the folder holding the four files. The defaults are this checkout and `data/ah2ac2`.
 
-The [Pokémon replay guide](../pokemon/README.md#replay-an-emerald-battle-from-a-checkout)
-uses `just frontier-setup DEPS` to fetch and build pinned external dependencies,
-then `just frontier-check DEPS` to replay recorded battles and run the tests.
-It also explains which checks need separate historical archives.
-
 ## Run a study
 
 The [experiment index](../experiments/README.md) links plans and results across
-games. For Pokémon, the [Frontier study index](../pokemon/results/frontier-studies.md)
-tracks the later team, player and tournament experiments.
+games.
 
 Each game except Erase is a Python package. Run a module from the repository root:
 
@@ -50,7 +44,6 @@ Each game except Erase is a Python package. Run a module from the repository roo
 uv run python -m drive_ya_nuts.solver
 uv run python -m hanabi.information
 uv run python -m peggle.peggle
-uv run python -m pokemon.graph   # writes display/graph.json, then serves the page on port 8000
 uv run python -m tenzi.tenzi
 ```
 

@@ -41,7 +41,7 @@ def test_only_files_that_belong_are_tracked():
 
 @pytest.mark.parametrize(
     "name",
-    ["pokemon/tower-reference.png", "a/Emerald.gba", "x/model.safetensors", ".env", "a/b.log"],
+    ["a/screenshot.png", "a/game.gba", "x/model.safetensors", ".env", "a/b.log"],
 )
 def test_unwanted_files_are_caught(name):
     assert problem(name, 1)
@@ -50,4 +50,4 @@ def test_unwanted_files_are_caught(name):
 def test_licensed_pictures_and_plain_files_pass():
     assert problem("maps/data/spines/581.webp", 1) is None
     assert problem("book/build.py", 1) is None
-    assert problem("pokemon/results/huge.json", LARGEST + 1)
+    assert problem("maps/results/huge.json", LARGEST + 1)

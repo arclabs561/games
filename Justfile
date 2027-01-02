@@ -25,11 +25,6 @@ typecheck:
 test:
     uv run pytest
 
-# The belief programs that forecast how strong new teams are. NumPyro is not in the project's own environment.
-belief-test:
-    PYTHONPATH=. uv run -q --no-project --python 3.12 --with numpyro --with jax --with pytest \
-        python -m pytest -q -rs -p no:cacheprovider tests/test_pokemon_beliefs.py
-
 # Replay the published counts from the original survey records. Require both inputs.
 evidence:
     FREECELL_SURVEY_REPO="${FREECELL_SURVEY_REPO:-.}" AH2AC2="${AH2AC2:-data/ah2ac2}" uv run pytest tests/test_freecell.py::test_recover_coverage_from_local_compute_commits tests/test_hanabi_deductions.py::test_all_recorded_turns
@@ -69,11 +64,6 @@ paper-html slug:
 # Build the offline HTML library with the standalone PDFs that `just papers` last built.
 paper-site:
     uv run --no-project -m book.paper_site
-
-# Publish the built library to a registered private Pokémon gallery.
-[positional-arguments]
-publish-papers folder: paper-site
-    uv run --locked -m pokemon.paper_publish "$1"
 
 # Build both books and check their saved pages against the individual papers.
 book: papers
@@ -135,53 +125,7 @@ review-history +args:
 review-relevance +args:
     uv run --locked --group tools python -m tools.review_relevance "$@"
 
-# Fetch and build pinned public battle dependencies in an external folder.
-[positional-arguments]
-frontier-setup deps:
-    uv run --locked --group pokemon python -m pokemon.frontier_setup "$1"
-
-# Serve the local level-50 Tower against the pinned trainer scripts.
-[positional-arguments]
-frontier-play deps:
-    uv run --locked --group pokemon python -m pokemon.tower_play --deps "$1" --port 17435
-
-# Verify the recorded battles and run the integration tests against those sources.
-[positional-arguments]
-frontier-check deps:
-    uv run --locked --group pokemon python -m pokemon.tower_story --sim "$1/showdown/dist/sim"
-    uv run --locked --group pokemon python -m pokemon.submission pokemon/submissions/emerald.json --deps "$1" > /dev/null
-    POKEEMERALD_SOURCE="$1/pokeemerald" SHOWDOWN_SIM="$1/showdown/dist/sim" uv run --locked --group pokemon python -m pytest -q -rs tests/test_pokemon*.py
-
-# Render the portable study pages and link them to the game papers.
-[positional-arguments]
-frontier-site deps: (frontier-editions deps)
-
-# Rebuild all Pokémon editions and recorded plots; omit folder for the portable site.
-[positional-arguments]
-frontier-editions deps folder="":
-    uv run --locked --group pokemon --group tools python -m pokemon.edition_build "$1" "$2"
-
 # List archived checks, or require the named checks to execute without skips.
 [positional-arguments]
 evidence-check *names:
     uv run --locked --inexact python -m tools.evidence "$@"
-
-# Download the default ten retail-game source reconstructions outside the checkout.
-[positional-arguments]
-frontier-sources folder:
-    uv run --locked --group pokemon python -m pokemon.game_sources --root "$1"
-
-# One seed through all seven Emerald facility models.
-[positional-arguments]
-frontier-island deps out seed="1":
-    uv run --locked --group pokemon python -m pokemon.frontier_island --deps "$1" --out "$2" --seed "$3"
-
-# Run the P82 batch worker. Feed newline-delimited Tower requests on stdin.
-[positional-arguments]
-frontier-batch deps:
-    node --max-semi-space-size=32 pokemon/emerald_worker.js "$1/showdown/dist/sim" "$1/pokeemerald"
-
-# Replay the whole P42 panel, updating counters on the registered private gallery.
-[positional-arguments]
-frontier-live deps out:
-    uv run --locked --group pokemon python -m pokemon.replay_board --deps "$1" --out "$2"

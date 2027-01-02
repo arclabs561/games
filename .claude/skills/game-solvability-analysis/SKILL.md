@@ -188,7 +188,7 @@ solver, and compare with the text:
   - Check it against direct orbit listing on smaller sizes. Also check that every weighted
     sum is divisible by the group's order.
   - Say which symmetries are counted, such as rotation, relabeling and reflection.
-- **Equilibria and optimization** (Pokémon type chart, EV Nova trade routes):
+- **Equilibria and optimization** (EV Nova trade routes):
   - Solve linear programs in floats, then verify the solution in exact rationals.
   - Treat best routes as maximum-ratio cycles. Check any published route against the solver.
 - **Termination** (Egyptian Ratscrew, beggar-my-neighbour): detect cycles in the full state.

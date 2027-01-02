@@ -1364,18 +1364,6 @@ mastermind = [
     { name = "matplotlib" },
     { name = "numpy" },
 ]
-pokemon = [
-    { name = "duckdb" },
-    { name = "jax" },
-    { name = "matplotlib" },
-    { name = "networkx" },
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "scikit-learn" },
-    { name = "scipy" },
-    { name = "seaborn" },
-    { name = "typst" },
-]
 tenzi = [
     { name = "matplotlib" },
     { name = "numpy" },
@@ -1476,18 +1464,6 @@ maps = [
 mastermind = [
     { name = "matplotlib", specifier = ">=3.11" },
     { name = "numpy", specifier = ">=2.5" },
-]
-pokemon = [
-    { name = "duckdb", specifier = ">=2.0.0" },
-    { name = "jax", specifier = ">=0.11" },
-    { name = "matplotlib", specifier = ">=3.11" },
-    { name = "networkx", specifier = ">=3.7" },
-    { name = "numpy", specifier = ">=2.5" },
-    { name = "pandas", specifier = ">=3.1" },
-    { name = "scikit-learn", specifier = ">=1.9" },
-    { name = "scipy", specifier = ">=1.18" },
-    { name = "seaborn", specifier = ">=0.13.2" },
-    { name = "typst", specifier = "==0.15.2" },
 ]
 tenzi = [
     { name = "matplotlib", specifier = ">=3.11" },
